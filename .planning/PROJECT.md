@@ -16,14 +16,36 @@ local-only tool — no accounts, no network, no registry access. Ships as a sing
 A user can put a game's save data somewhere safe and get it back again, from one window, and can
 see at a glance whether either action is worth doing right now.
 
-## Current Milestone
+## Current Milestone: v2.0 Architecture rebuild
 
-**v1.0.1 — Hardening & Refactoring — released.**
+**Goal:** Rebuild SavegameBunker so that every safety promise is structurally enforced and
+provably tested instead of held by comments and discipline; the user notices only fewer odd
+states, clearer messages, more accurate status and the ability to cancel.
 
-Behavior-locked hardening: close the remaining R2 audit defects and split `MainViewModel.cs`
-into sealed coordinators. The 629-test suite is the regression contract; the Owner's Windows
-run is the verification of record. Scope and execution order: `REQUIREMENTS.md` + `ROADMAP.md`
-Phase 1.
+**Target features** (phases 1–9; full plan, owner decisions OD1–OD17 and rejected options in
+`.planning/MILESTONE-CONTEXT.md` as of commit `8f89bc3`):
+- Knowledge capture: `docs/wiki/` with lint in CI, fixture corpus, black-box acceptance suite
+  proven against v1 through `V1Driver`, v1 test inventory, feature inventory and UI acceptance
+  script
+- Skeleton and contracts: v1 moved to `legacy/`; `SavegameBunker.Core` (`net10.0`) and
+  `SavegameBunker.App` (WPF); architecture tests, strict build, API bans proven by failing
+  fixtures; `GameId`/`ArchiveName`, typed outcomes, `.resx` strings, `TimeProvider`,
+  cancellation, `IFileOperations`, operation-queue contract, `V2Driver`
+- Catalog: overlap rule on resolved paths (OD1), compare-before-replace writes, catalog
+  resolution order, single instance (OD14)
+- Backup and status: `Snapshot`/`Diff`, `EnsureBackup`, manifest inside every archive (OD12),
+  persisted hashes, skip-if-unchanged with "Back up anyway" (OD8), legacy reader for v1 archives
+- Restore: ask first (OD13), `RestorePlan` journal, recovery state table, swap at a link's
+  target, call-index crash-point tests and a recovery drill; then `legacy/` is deleted
+- Design: screenshot inventory, main-window variants, owner decision, `UI-SPEC.md` (OD16)
+- App shell and remaining UI: one operation queue as state, small thread-agnostic view models,
+  Cancel, crash-recovery prompt, overlap fix with backup-root change, `settings.json` (OD2),
+  file log, every v1 function and shortcut kept
+- Cutover: SPEC/DECISIONS/CLAUDE.md/README/user guide/CHANGELOG for v2, deterministic release
+  build, v2.0.0 release with a v1 fallback note
+
+**Previous milestone:** v1.0.1 — Hardening & Refactoring — released (phases 01–02, archived
+under `.planning/milestones/v1.0.1-phases/`).
 
 ## Requirements
 
@@ -55,6 +77,12 @@ Phase 1.
 Covered by 555+ xUnit tests in `tests/SavegameBunker.Tests/`.
 
 ### Active
+
+v2.0 scope: `.planning/REQUIREMENTS.md` (REQ-IDs) and `.planning/ROADMAP.md`. In v2.0 by owner
+decision: cancel-in-flight, `settings.json` (OD2), logging, the overlap rule (OD1), single
+instance (OD14), skip-if-unchanged (OD8). Deferred to v2.1 (OD10): mutation testing, SBOM,
+winget. Deferred beyond v2.0: online known-games source (OD7), High Contrast, screen-reader
+support, Alt access keys.
 
 Candidates not yet scoped into a milestone, carried in `.planning/WISHLIST.md`:
 
@@ -179,7 +207,7 @@ specification constraints and may be revised only by revising the SPEC.
 | Free-space check is advisory only, never a gate | Backup destination choice is the user's; a warning on a deliberate configuration is noise | ✓ Good |
 | Per-row keyboard shortcuts (Ctrl+B/Ctrl+R) route through the existing RelayCommands | One command implementation for keyboard and mouse; no parallel code path to drift | ✓ Good |
 | Block per-row backup/restore while a bulk operation runs | A per-row action on an unrelated row could otherwise start concurrently with a bulk run | ✓ Good |
-| REF-02's ~700-line `MainViewModel.cs` ceiling accepted as measured (1,556 total / 761 code-only) rather than re-split further | Not reachable under the phase's own constraints (no abstraction beyond the named seams, XML docs explaining why); owner accepted the measured figure — Phase 1 (2026-11-17) | ✓ Good — accepted, no further split attempted |
+| REF-02's ~700-line `MainViewModel.cs` ceiling accepted as measured (1,556 total / 761 code-only) rather than re-split further | Not reachable under the phase's own constraints (no abstraction beyond the named seams, XML docs explaining why); owner accepted the measured figure — Phase 2 (2026-11-17) | ✓ Good — accepted, no further split attempted |
 
 ## Evolution
 
@@ -199,4 +227,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-19 after Phase 1 (v1.0.1)*
+*Last updated: 2026-12-07 at the start of milestone v2.0*

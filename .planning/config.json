@@ -1,6 +1,6 @@
 {
   "model_profile": "balanced",
-  "commit_docs": false,
+  "commit_docs": true,
   "search_gitignored": false,
   "workflow": {
     "research": true,
@@ -8,10 +8,10 @@
     "verifier": true,
     "nyquist_validation": true,
     "_auto_chain_active": false,
-    "use_worktrees": false,
+    "use_worktrees": true,
     "ai_integration_phase": true
   },
-  "parallelization": 1,
+  "parallelization": 4,
   "brave_search": false,
   "git": {
     "branching_strategy": "none"

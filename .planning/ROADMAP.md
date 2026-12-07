@@ -2,289 +2,315 @@
 
 ## Milestones
 
-- ✅ **v1.0 — Initial Release** — shipped 2026-11-17
-- ✅ **v1.0.1 — Hardening & Refactoring** — released
+- 🚧 **v2.0 Architecture rebuild** - Phases 1-9 (in progress, started 2026-12-07)
+- ✅ **v1.0.1 Hardening & Refactoring** - Phases 01-02 (released, archived)
+- ✅ **v1.0 Initial Release** - shipped 2026-11-17
 
-## v1.0 — Initial Release
+## Overview
 
-A self-contained Windows desktop app that backs up PC game save data to a folder the user
-chooses and restores it again: catalog management, a known-games scan, bulk backup/restore with
-selection and search, startup health checks, and keyboard/text-scaling accessibility. Full detail
-in `CHANGELOG.md`'s `[1.0.0]` entry.
+v2.0 rebuilds SavegameBunker so that every safety promise is structurally enforced and provably
+tested instead of held by comments and discipline. The user notices only fewer odd states,
+clearer messages, more accurate status and the ability to cancel. The journey runs knowledge
+before code (Phase 1: wiki, fixtures and a black-box acceptance suite proven against v1), then
+contracts before features (Phase 2), then the engine in vertical slices (Phases 3-5: catalog,
+backup and status, restore), then design and UI (Phases 6-8), then cutover (Phase 9). v1 stays in
+`legacy/` behind `V1Driver` until Phase 5's exit as the tie-breaker for "is v2 or the test wrong?";
+v2 replaces v1 at the end of Phase 9.
 
-## v1.0.1 — Hardening & Refactoring
-
-Behavior-preserving hardening of the v1.0 codebase: the post-release audit rounds (R1/R2,
-2026-11-17) produced a fix batch already merged; this milestone completes the remaining
-audit-derived defects and pays down the single structural debt item — `MainViewModel.cs`
-(1,885 lines) — via an incremental, behavior-locked split.
-
-**Goal:** Same behavior everywhere (the 629-test suite stays green, verified on Windows),
-remaining R2 defects closed, and `MainViewModel` reduced to a composition root of sealed
-coordinators with no new dependencies and no abstraction beyond the named seams.
+The phase structure is fixed by the owner (`.planning/MILESTONE-CONTEXT.md` §4); phases were not
+derived from `granularity` and were neither added, merged nor renumbered. All 85 v2.0
+requirements map to exactly one phase.
 
 ## Phases
 
-### Phase 1: Bugfixing & Refactoring
+**Phase Numbering:**
+- Phases are numbered 1-9 as in MILESTONE-CONTEXT §4. They were first numbered 0-8; GSD reserves
+  phase 0 (with 999) as a backlog sentinel and does not resolve it as a real phase, so all nine moved
+  up by one on 2026-12-08. v1.0.1's numbering (01-02) is not continued.
+- Phase directories are named `01-...` through `09-...` under `.planning/phases/`. v1.0.1's
+  `01-bugfixing-refactoring` and `02-audit-follow-ups` are archived under
+  `.planning/milestones/v1.0.1-phases/`, so the names do not collide.
+- Decimal phases (e.g. 2.1) are reserved for urgent insertions via `/gsd-phase --insert`.
 
-**Goal:** Close the remaining R2 audit defects and split `MainViewModel.cs` (1,885 lines)
-into sealed, single-responsibility coordinators — behavior-locked at every step, verified by
-the unchanged 629-test suite.
+- [ ] **Phase 1: Knowledge capture** - Wiki, fixture corpus and a black-box acceptance suite proven green against v1, so nothing v1 knows is lost
+- [ ] **Phase 2: Skeleton and contracts** - `legacy/` move, Core and App projects, enforced boundaries and API bans, and every cross-cutting contract fixed once
+- [ ] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance
+- [ ] **Phase 4: Backup and status** - Manifest-bearing, verified, never-partial archives; one comparison for status and skip-if-unchanged; legacy reader, scan and relocator
+- [ ] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; then `legacy/` is deleted
+- [ ] **Phase 6: Design** - Screenshot inventory, main-window variants, owner decision and an approved `UI-SPEC.md`
+- [ ] **Phase 7: App shell** - Operation queue as state, main window, Cancel, crash-recovery prompt, overlap fix, root change with copy offer, settings and log
+- [ ] **Phase 8: Remaining UI** - Add Game, Scan, restore picker, change save folder, About, theme, shortcuts and 125-150 % scaling
+- [ ] **Phase 9: Cutover** - v2 documentation, deterministic release build, v2.0.0 with a v1 fallback note, merge to `main`
 
-**Requirements**: REF-01, REF-02, REF-03, REF-04, REF-05
-**Depends on:** —
-**Plans:** 5/5 plans complete
+## Cross-Phase Rules
 
-Plans:
-**Wave 1**
-- [x] 01-01-PLAN.md — Baseline pin: tag + branch, Release 0/0, green suite and CI recorded; six guard characterization pins
+### Test status rule (Phases 2-5)
 
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 01-02-PLAN.md — Pure helpers (BulkRunRules) + REF-05 reflection-driven never-throw contract test
+Every acceptance test runs against `V1Driver` and `V2Driver` and is reported per driver in three
+buckets: passed, pending, failed. A test whose slice is not built yet is pending (`[Trait("Slice",
+"...")]` plus a driver that reports "not implemented", which the test infrastructure turns into a
+`pending:` skip with a reason). Failed is never acceptable at a phase exit. The pending-skip gate
+(KNOW-09) enforces each phase's allowance and rejects any skip-reason prefix other than
+`pending:`, `decision:` and `platform:`.
 
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 01-03-PLAN.md — BulkBackupCoordinator (bulk backup + bulk restore) + REF-04a rename-retry-limit message
+| Exit of | `V1Driver` | `V2Driver` |
+|---------|------------|------------|
+| Phase 2 | Everything passes; tests changed by a decision are skipped with its ID | Paths slice passed; every other slice pending with a reason; none failed |
+| Phase 3 | Same | Catalog slice passed with zero pending; later slices still pending; none failed |
+| Phase 4 | Same | Backup, Status and Scan slices passed with zero pending; Restore still pending; none failed |
+| Phase 5 | Deleted with `legacy/` | Whole suite passed, zero pending, none failed |
 
-**Wave 4** *(blocked on Wave 3 completion)*
-- [x] 01-04-PLAN.md — StatusSweepCoordinator (sweep engine + advisory I/O) + REF-04b per-row unreadable-path warning
+### Parallelism and order
 
-**Wave 5** *(blocked on Wave 4 completion)*
-- [x] 01-05-PLAN.md — RowActionsCoordinator + composition-root pass + owner decision on REF-02's ~700-line ceiling
+- Phase 1 gates Phase 2. Inside Phase 1, tests are ported and ingested file by file in parallel
+  agents with separate worktrees (`.planning/config.json`: `parallelization: 4`,
+  `use_worktrees: true`, set 2026-12-08).
+- Phase 6 (design) needs only the feature inventory and may run any time after Phase 1, in
+  parallel with Phases 2-5.
+- Phase 7 may start once Phases 2 and 6 are done, against a fake engine behind the Phase 2
+  contracts, in parallel with Phases 3-5. It is accepted only after it has run against the real
+  engine built through `EngineServices.Create(...)`.
+- Phases 3, 4 and 5 run in that order: status reads what backup writes, restore needs both.
+  Phase 8 follows Phase 7. Phase 9 follows Phases 5 and 8.
 
-**Execution order is strictly sequential (Plan 01→05):** baseline test pin → pure helpers →
-bulk-backup coordinator → status-sweep coordinator → row-actions service → rest form. Each
-plan ends with: Linux Release build 0/0, a dispatched `test.yml` run green, one commit per
-concern; the Owner's Windows suite run is the verification of record at phase close.
+### Reviews and research flags
 
-### Phase 2: Audit follow-ups
+- Cross-AI plan review (`/gsd-review`) for Phase 2 (contracts) and Phase 5 (restore) only.
+  Phase 5's plan contains the recovery state table before any code is written.
+- `/gsd-ui-phase` produces `UI-SPEC.md` in Phase 6. `/gsd-ui-review` closes Phases 7 and 8
+  against it.
+- Spike or research before planning: Phase 2 (ban-list generation and completeness, path
+  validator and comparer, `TimeProvider` bans, cancellation and progress contracts,
+  `IPathCanonicalizer` shape, `10.0-all` suppression list), Phase 3 (Windows path-resolution and
+  mutex spike), Phase 4 (manifest from packed bytes, OneDrive cost, archive naming and time,
+  async ZIP APIs, entry-name encoding, compression level), Phase 5 (swap mechanics and recorded
+  HResults, link-target swap, durability order). Standard patterns, no research phase: 0 (apart
+  from the xUnit spike), 5, 6, 7, 8.
 
-**Goal:** Close the open findings from the 2026-11-18 audit scan that need a design decision or
-test-harness work, plus the clean-code items from the same day's scan that remove real
-duplication or real defects. The quick fixes from the audit scan (archive timestamp culture,
-workflow token hardening, release SDK pin, restore-picker cancel rescan) already landed.
+### Cut order if time runs short
 
-*Revised 2026-11-18 after checking every item against the code: causes and line numbers
-corrected, one missed defect added as item 0, seven items dropped (listed at the end with
-reasons). Line numbers refer to `dev/v1.1` at 7f6ddd5.*
+Decided up front. First to move to v2.1: screen-reader and High Contrast work (already out of
+scope), Alt access keys (already out), the copy offer on a backup-root change (APP-08; the message
+about where the old archives remain stays, and the relocator built in Phase 4 stays), then the
+number of design variants (one instead of three, DSGN-02). Never cut: Phases 1-5, the single
+instance (CAT-06), the overlap rule (CAT-03), the file log (APP-10), the settings file (APP-09)
+and `UI-SPEC.md` itself.
 
-#### Defects
+### Placement notes
 
-0. **Save subfolders are silently left out of a backup when the save folder sits inside the
-   backup root.** `DirectoryWalk.cs:106-108` skips every subfolder that is the same as or
-   *inside* an excluded directory, and the exclusions are the backup root and the game's target
-   folder (`BackupService.cs:116`). Nothing rejects a save folder inside the backup root
-   (`RestoreService.cs:68` checks only the reverse), and CLAUDE.md requires that no path be
-   refused. Example: backup root `Documents`, save folder `Documents\My Games\X`: every
-   subfolder of `X` is pruned, only top-level files are archived, and no skip is reported.
-   Restore then replaces the whole save folder with that archive, so the subfolders are lost;
-   the safety backup before it is equally incomplete. Fix direction (settle in planning): when the
-   backup root is an ancestor of the save folder, stop treating "inside the backup root" as a
-   reason to prune; keep pruning a subfolder that is or contains the backup root, and any
-   folder that is or lies inside a per-game archive folder (`<backupRoot>\<id>`). Report what
-   was excluded instead of skipping silently. Test first. Must land before
-   item 4, because correcting the drive-root case there would extend the loss to a backup root
-   like `E:\`.
-1. **Startup prompt can be lost.** `MainViewModel` starts the status sweep in its constructor
-   (`MainViewModel.cs:150`); `App.xaml.cs:206` arms the prompt only after
-   `await vm.ReportLoad()`. ReportLoad's error dialog is not the cause: `DialogService.Error` is
-   fire-and-forget and `Confirm` queues behind it, so the two can never overlap. The real gap is
-   ReportLoad's `await Task.Run(() => _backup.IsBackupRootReachable(root))`
-   (`MainViewModel.cs:721-722`), which runs on every load with a configured backup root, the
-   most common start. The sweep can settle during that await, before the prompt is armed; the
-   prompt then fires on the next full sweep (Refresh), mid-session. Seeded, problem and fatal
-   loads and an unset root never await, so they cannot race; an unreachable root marks every
-   row `FolderNotAvailable`, so nothing is prompted either way. Fix: record "first full sweep
-   settled" (one bool) and run the check immediately on arming if it already settled.
-   `StartupUnsecuredPromptTests` arm after the sweep and drive `PromptUnsecuredGamesOnce`
-   directly, so this changes that test contract.
-2. **A row action can run beside "Back up selected" while its folder probe/picker is open.**
-   `RunBulkBackupAsync` (`MainViewModel.cs:1330`) awaits `EnsureBackupRootAsync` (`:1460`,
-   the `DriveHints` probe in `Task.Run`, then the picker) before any guard is raised. The
-   toolkit only disables the running command itself, so row Backup, Refresh and
-   ChangeBackupRoot stay enabled. A row Backup then runs alongside the bulk loop on the same
-   game: each run's `CleanStaleTempFiles` can delete the other's in-flight `.zip.tmp`, and the
-   bulk `finally` clears that row's `IsBusy` early. (The originally described pairing of two
-   bulk commands cannot happen: with no root set every row is `FolderNotAvailable`
-   (`BackupComparer.cs:30`), so "Back up all changed" has no targets and returns before the
-   probe.) Fix: raise a guard before the await, as `RowActionsCoordinator.cs:69` already does,
-   counted in `IsAnyOperationRunning`. Overlaps item 14.
-3. **`DriveHints` blocks on network drives; two tests flake under load.**
-   `SuggestBackupStartFolder` reads `drive.IsReady` for every drive (`DriveHints.cs:69`),
-   network drives included, although its own comment excludes network drives because `IsReady`
-   blocks. Check `DriveType` before `IsReady`; this is a user-facing fix and likely also cures
-   the timeouts of
-   `StartupUnsecuredPromptTests.Yes_with_an_unset_backup_root_opens_the_picker_and_cancelling_is_a_no_op`
-   and `MainViewModelTests.A_cancelled_first_backup_folder_prompt_writes_nothing` at the 3 s
-   `WaitForAsync`. The first test drives a path the app cannot reach (no root means no row
-   needs a backup, so the prompt never shows); rework or justify it. Overlaps items 2 and 24.
+Requirement placement follows the owner's guidance (KNOW to 0; ARCH and CONT to 1; CAT to 2; BAK to
+3 including scan, `BackupNeed` and the relocator; RST to 4; DSGN to 5; APP-01 to APP-12 to 6;
+APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touches:
 
-#### Clean-code backlog (2026-11-18 clean-code scan)
+- **RST-08 sits in Phase 7, not Phase 5.** It is a prompt the user sees, and MILESTONE-CONTEXT §4
+  lists the "crash-recovery prompt" under Phase 7; Phase 5 has no window to show it in. Phase 5
+  still fixes everything the prompt displays: allowed actions (RST-07), the "safe" sentence only
+  after a fully verified safety archive, disk state re-read before acting, and the OD19 cleanup
+  rule (RST-09). Phase 7 only presents them.
+- **CAT-03's pre-action check** is built in Phase 3. Phases 4 and 5 call it before every backup
+  and every restore swap and prove the refusal in their own slices' tests; no separate requirement.
+- **RST-10 and RST-13** are engine rules in Phase 5 (a leftover-folder report; cancellation honoured
+  only at stage boundaries). Phase 7's startup flow shows the report and its Cancel button shows
+  "disabled with a reason" during the swap.
+- **BAK-06 and BAK-07** are engine outcomes in Phase 4 ("already backed up since <time>", a force flag
+  that skips only the reuse). The strings and the "Back up anyway" row-menu entry arrive in Phase 7.
+- **OD22's single exempt `MessageBoxW` file** is created in Phase 2 (ARCH-04) and first used by the
+  second-instance notice in Phase 3 (CAT-06).
+- Research gaps C1-C10 are placed: scan, `BackupNeed`, relocator to Phase 4; `IPathCanonicalizer`,
+  the mutation inventory, `Failed(AllUnreadable)` and `EngineServices.Create` to Phase 2; single
+  instance to Phase 3; `SettingsStore` and `FileLog` logic in Core to Phase 7; the `Acceptance.V1`
+  whitelist to Phase 2's architecture test; UX gaps G3, G4, G6, G8, G9 to `UI-SPEC.md` (Phase 6), with
+  G8 and G9 first to cut.
 
-Structural items too large for the quick-fix pass. Patterns only where they remove real
-duplication; no speculative abstraction (CLAUDE.md). Original numbering kept; dropped numbers
-are listed at the end.
+## Phase Details
 
-**Services**
+### Phase 1: Knowledge capture
+**Goal**: Everything v1 knows and everything needed to prove it is captured as a wiki and an executable acceptance suite proven green against v1 at `v1.0.2`, before any v1 code moves or any v2 code exists
+**Depends on**: Nothing (first phase)
+**Requirements**: KNOW-01, KNOW-02, KNOW-03, KNOW-04, KNOW-05, KNOW-06, KNOW-07, KNOW-08, KNOW-09, KNOW-10
+**Success Criteria** (what must be TRUE):
+  1. Wiki lint runs clean in CI on `ubuntu-latest` for changes under `docs/wiki/` and `tests/`: every behaviour ID resolves to an acceptance test or a prose block, no test names an unknown ID, and every claim cites `@v1.0.2`, a commit or a document (KNOW-01, KNOW-02)
+  2. The acceptance suite (`Acceptance` on net10.0, `Acceptance.V1` on net10.0-windows) passes completely against `V1Driver` on Windows; tests changed by a decision are tagged with its ID and skipped there; no test touches a v1 or v2 class; `V1Driver` derives outcomes from result fields and filesystem state and its known-message map fails on unknown text, with the mapping table reviewed against the v1 service code (KNOW-03, KNOW-04, KNOW-05)
+  3. The full v1 test inventory at `v1.0.2` and its results are recorded, and every v1 test not ported is listed with a reason in `docs/wiki/behaviors/unmapped-v1-tests.md`, so the baseline survives deleting `tests/SavegameBunker.Tests` in Phase 2 (KNOW-06)
+  4. The fixture corpus is committed with fixtures marked binary in `.gitattributes` before the first one; every layout generator (junction, file symlink, linked save folder, locked file, transient sharing violation, denied ACL including a deny-read subfolder only, empty subfolders, overlapping backup folder, OneDrive placeholder) builds its layout or skips with a `platform:` reason; the pending-skip CI gate fails on `pending:` skips beyond the phase's allowance and on any unknown skip-reason prefix (KNOW-07, KNOW-08, KNOW-09)
+  5. Every user-visible v1 function is in `behaviors/feature-inventory.md` (High Contrast, screen-reader support and Alt access keys marked "deferred") and linked from the wiki, and the v2 UI acceptance script covers each one, written by function rather than control position (KNOW-10)
+**Plans**: TBD
+**Process**:
+  - No plan review. Research: standard, apart from an xUnit spike settled before the first port (`xunit.v3.mtp-off` for new projects; the v1 project stays on 2.9.3 until Phase 2 deletes it).
+  - The `InternalsVisibleTo` line is the only v1 edit and lands before the move. Exit gate: lint clean; suite green on `V1Driver`; every v1 test ported or listed; every inventory entry linked.
+  - Pending-reason vocabulary (`pending:` / `decision:` / `platform:`) is fixed here. Decisions that change a test: OD1, OD8, OD12, OD13, OD17 (tagged `[Trait("Decision", "ODn")]`, skipped against `V1Driver`).
 
-4. **Path-comparison bugs at drive roots.** `PathResolver.ToTemplate` (`PathResolver.cs:150`)
-   trims `C:\` to `C:`, which resolves to the current directory; `BackupService.IsSameOrInside`
-   appends a separator to a root that still ends in one, so nothing is ever "inside" a drive
-   root (`E:\` becomes `E:\\`). `KnownGamesScanner` trims both sides the same way and is
-   correct. Extract one internal `PathCompare` helper for the broken call sites and
-   `DirectoryWalk` (which depends on `BackupService` only for this). After item 0.
-5. **Empty archive when the save folder holds only excluded content.**
-   `ReparseFile.HasAnyFile` (used at `BackupService.cs:382`) walks without the exclusions, so a
-   save folder whose only files sit in a nested backup folder passes the empty-check and yields
-   a zero-entry archive that verifies (0 equals 0). Restore refuses that layout
-   (`RestoreService.cs:68`), so no data is lost. Fix: fail when `ArchiveSaveDir` collected zero
-   entries, rather than rebuilding `HasAnyFile` on `DirectoryWalk` (which has no early exit).
-   Test first.
-6. **Shorten `BackupService.Backup`** (~140 lines, `BackupService.cs:67-206`) by extracting only
-   the rename/suffix ladder. The inner and outer catch are not duplicates (the inner one also
-   deletes the temp file); leave them.
-7. **Untangle `DescribeVerificationFailure`** (three modes behind two optional flags). The
-   name+length-only mode is used by tests only (`BackupServiceTests.cs:272-322`): move those
-   tests onto a production mode and delete that mode.
-9. **One file-system-fault predicate.** Exception lists differ per file and list subclasses
-   beside `IOException` (e.g. `DirectoryWalk.cs:53`). The two stale-temp cleanups do different
-   jobs (files in the archive folder vs. folders beside the save folder); leave them separate.
-11. **`DialogService` constructs `new BackupService()`** for the restore picker's delete
-    (`DialogService.cs:191`); pass the delegate from the view model instead. The UI-thread
-    branch of `Confirm` is unreachable (all four callers use `Task.Run`); remove it or assert.
-    Do not route it through the dialog queue: it blocks the UI thread and would deadlock. Also
-    check, not yet verified: the picker's delete confirmation is queued to the main window's
-    dialog host while the modal picker is open.
+### Phase 2: Skeleton and contracts
+**Goal**: The solution has its final shape and every cross-cutting contract is fixed once and enforced by the build, so no later phase retrofits cancellation, the clock, typed outcomes, the filesystem seam, the operation queue or string ownership
+**Depends on**: Phase 1
+**Requirements**: ARCH-01, ARCH-02, ARCH-03, ARCH-04, ARCH-05, ARCH-06, ARCH-07, ARCH-08, CONT-01, CONT-02, CONT-03, CONT-04, CONT-05, CONT-06, CONT-07, CONT-08, CONT-09, CONT-10, CONT-11, CONT-12
+**Success Criteria** (what must be TRUE):
+  1. v1 builds and runs unchanged from `legacy/` with its own `Directory.Build.props`; `tests/SavegameBunker.Tests` is deleted after Phase 1's inventory; `SavegameBunker.Core` (net10.0, no Windows API) and `SavegameBunker.App` build; an architecture test fails if Core references `System.Windows*` or any v2 project except `Acceptance.V1` references `legacy/`; CLAUDE.md says "exactly two shipped packages" and no longer claims ZIP has no async overload (ARCH-01, ARCH-02, ARCH-08)
+  2. Every v2 project builds under `TreatWarningsAsErrors` and `AnalysisLevel=10.0-all` with a curated per-project suppression list, and every API ban is proven: each ban entry resolves to a symbol, a default-deny completeness test finds no unlisted mutator on `File`, `Directory`, `FileInfo`, `DirectoryInfo`, `FileStream`, `ZipFile` and `ZipArchive`, exemptions equal an allowlist, and one deliberately noncompliant fixture build per syntax category fails while a compliant control builds (ARCH-03, ARCH-04, ARCH-05)
+  3. CI runs on every push to `dev/refactoring` and `main` and on pull requests, with Core tests and the `V2Driver` suite on `ubuntu-latest` and `windows-latest` and the `V1Driver` suite and App tests on `windows-latest`; at exit the path tests pass on `V2Driver` over leaf code copied from `legacy/` and adapted (Known Folders resolved in App and handed to Core as data), every other test is pending with a reason, none failed, and `V1Driver` still passes everything (ARCH-06, ARCH-07, CONT-12)
+  4. Unsafe names and ids cannot get through: `GameId` builds no path that escapes `backupRoot`, `ArchiveName` parses and orders v1 and v2 names by its own comparer, one `ArchiveEntryPath` validator and one `WindowsPathComparer` reject the entry-names corpus (`CON`, `a.`, `a `, `C:x`, `..\x`, `a:b`, NFC/NFD pairs), and services return typed outcomes and error codes with parameters (never text, never `out` parameters) with a coverage test proving every code has a `.resx` string in App (CONT-01, CONT-02, CONT-03, CONT-04)
+  5. The seams are fixed and testable: every clock read, timer and delay goes through `TimeProvider` with `FakeTimeProvider` in tests; cancellation flows through every service and maps to a first-class `Cancelled` outcome with cleanup under `CancellationToken.None`; progress reports carry the operation id and are throttled at the producer; `IFileOperations` covers a mutation inventory reviewed against Phases 3-8 plus a shared-read open, and its fault-injecting wrapper fails or crashes at the N-th mutating call then goes dead; `IPathCanonicalizer`, `Snapshot`/`Diff`/`EnsureBackup` (including `Failed(AllUnreadable)` and the restore continuations they allow), the single-slot `OperationQueue` and the one `EngineServices.Create(...)` wiring function exist (CONT-05, CONT-06, CONT-07, CONT-08, CONT-09, CONT-10, CONT-11)
+**Plans**: TBD
+**Process**:
+  - Cross-AI plan review (`/gsd-review`) before execution. It must cover the mutation inventory, the ban-list completeness strategy, the `EnsureBackup`/`Snapshot`/`Diff`/queue contracts and `IPathCanonicalizer`.
+  - Decisions: OD3 (build-only analyzers), OD20 (an `AllowPartial` choice in the `EnsureBackup` contract), OD21 (`10.0-all`), OD22 (one exempt `MessageBoxW` file in the exemptions allowlist).
+  - `legacy/` is never edited after the move. Strictness must not reach it (`legacy/Directory.Build.props` chained or standalone). Fixture builds live outside the test project directory and outside the `.sln`; the Linux CI job names projects, not the solution.
+  - Phase 7 may start right after this phase and Phase 6, so `OperationQueue` is fully implemented here.
 
-**ViewModels**
+### Phase 3: Catalog
+**Goal**: The user's catalog loads, seeds and saves without ever losing a hand edit, a layout where a backup folder overlaps a save folder is refused before any file is touched, and a second copy of the app cannot run
+**Depends on**: Phase 2
+**Requirements**: CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-06
+**Success Criteria** (what must be TRUE):
+  1. An absent catalog is seeded with a commented template and a malformed one is reported and left untouched; the catalog is the command-line path, else `games.json` beside the .exe, and one whose folder is missing or unreachable is reported and never replaced by a seeded template or another catalog; the Catalog slice's acceptance tests pass on `V2Driver` with none pending or failed (CAT-01, CAT-02)
+  2. A backup root, archive folder or save folder that equals, contains or lies inside another is refused on resolved paths at catalog load, when the backup folder is chosen, when a game is added or changed, and by a pre-action check Phases 4 and 5 call before every backup and restore swap; junction, `subst`, 8.3, SMB-loopback, nonexistent-subfolder, trailing-separator and `..` fixtures give the same verdict as the plain path, and `D:\Backup` is not inside `D:\Backups` (CAT-03)
+  3. Overlap resolution is tri-state: catalog load never blocks on `Unknown` while an action refuses on it, and resolution runs off the UI thread with a time limit and a per-volume cache so a dead network share cannot freeze startup (CAT-04)
+  4. A catalog edit from the UI never overwrites an external edit: the writer re-reads and byte-compares with what the session loaded, writes through a temp file in the same folder and resolves a linked catalog path once; tests cover an edit between load and save, first creation, external deletion and symlinked, read-only and held-open catalogs (CAT-05)
+  5. A user who launches a second copy is told "SavegameBunker is already running", with the open catalog named, and the second copy exits; the guard is a `Global\SavegameBunker.<user SID>` mutex, an elevated or cross-session `UnauthorizedAccessException` counts as "already running", and a GC test proves the guard survives collection (CAT-06)
+**Plans**: TBD
+**Process**:
+  - Start with a short Windows spike (Step 0): final-path resolution for a junction, a directory symlink (skips without privilege), `subst`, a mapped drive, SMB loopback (`\\localhost\C$`), an unlettered volume and a dead SMB share; mutex ACL under elevation and cross-session scope. Record findings in the wiki. Decide in the plan whether the Windows leg of `Acceptance` references App for the real canonicalizer.
+  - Decisions: OD1, OD14, OD22 (the second-instance notice uses the one exempt file), OD25. Core owns the nearest-existing-ancestor walk (by error code, not `Directory.Exists`); App owns the P/Invoke.
+  - Single instance has no driver slice: App-level class plus App tests, named explicitly in this phase's exit.
+  - CAT-03's refusal on `Unknown` and on `Overlap` is proven again in Phases 4 and 5 for backup and restore.
 
-14. **One `RequeryOperationGates()`** instead of four `[NotifyCanExecuteChangedFor]` lists that
-    already differ (`BulkBackupTotal` 7 commands, `IsBackupRunning` 5, `IsRestoreRunning` 5,
-    `IsScanRunning` 1) plus hand calls in four places (`MainViewModel.cs:128-130`, `:191-193`,
-    `:197-201`, `:213-214`). The `IsBusy` branch never notifies `BackupCommand`/
-    `RestoreCommand` although `CanBackupRow` reads `row.IsBusy` (`:1132`); invisible today only
-    because busy rows collapse those buttons. `MainViewModelGuardPinTests` pins the behavior.
-    After item 2.
-15. **One bulk-progress callback type.** Backup takes `IProgress<(int,string)>`, restore
-    `Action<int,string>`. The difference has a reason (the backup loop runs in `Task.Run`,
-    `BulkBackupCoordinator.cs:99`; restore on the caller's context), so unify by giving backup
-    an `Action<int,string>` invoked through `_onUi`, as the loop already does for row writes.
-    That removes the late-arrival guard (`MainViewModel.cs:1337-1343`) and makes the tests
-    deterministic. Keep the bulk-progress state in `MainViewModel` (XAML binds it directly) and
-    keep both empty-target checks (the view-model one stops a zero-target run from opening the
-    folder picker; the coordinator one protects `targets[0]`).
-16. **Share the save-folder resolution** of `AddGameDialogViewModel` and
-    `ChangeSaveFolderDialogViewModel` (~40 duplicated lines,
-    `ChangeSaveFolderDialogViewModel.cs:58-102` vs. `AddGameDialogViewModel.cs:187-195`,
-    `:379-407`) as one pure static `ResolveFolder`; no stateful probe object. `BrowseAsync`
-    returning `Task.CompletedTask` becomes a synchronous `Browse()` (the generated name stays
-    `BrowseCommand`).
+### Phase 4: Backup and status
+**Goal**: A backup writes a self-describing, verified, never-partial archive; status and skip-if-unchanged come from one comparison of two snapshots without opening a file where metadata suffices; every archive v1 could list and restore stays restorable
+**Depends on**: Phase 3
+**Requirements**: BAK-01, BAK-02, BAK-03, BAK-04, BAK-05, BAK-06, BAK-07, BAK-08, BAK-09, BAK-10, BAK-11, BAK-12, BAK-13, BAK-14, BAK-15
+**Success Criteria** (what must be TRUE):
+  1. Every backup writes an archive that opens in Explorer with the game's files at the archive root and `.savegamebunker/manifest.json` built from the bytes actually packed (a file that changed while read is noted; a stale-walk test and a 65,536-entry fixture pass); staging in the destination folder, flush and rename without overwrite leave no partial archive and replace no earlier one; stale staging files are cleaned on the next run; a `.savegamebunker/` folder at the save-folder root is never packed and is named in a note (BAK-01, BAK-02, BAK-03, BAK-05)
+  2. The verifier reads every entry to the end and checks SHA-256 against the manifest (legacy archives: entry names and lengths), and a corrupt stream is a `Corrupt` outcome, not a crash; an existing archive whose manifest matches the live saves but whose payload is corrupt is never reported as "already backed up" (BAK-04)
+  3. Backup on an unchanged game reports "Already backed up - nothing changed since <time>" and writes no new archive, decided only by full SHA-256 equality with the newest complete, verified v2 archive (never a legacy or `-partial` one); "Back up anyway" forces a new archive but never skips verification; online-only OneDrive files are downloaded and hashed with progress and cancel (BAK-06, BAK-07)
+  4. A save set with unreadable files yields a `-partial` archive named as such with the unreadable files listed, and "access denied" is never treated as empty (a save folder whose files sit only in unreadable subfolders is not "nothing to protect"); archives open for reading with shared access and a bounded retry on sharing violations only, and an offline cloud provider is reported differently from a locked file (BAK-08, BAK-12)
+  5. Status comes from one `Diff` against the newest complete archive's manifest by path, length and mtime without opening or hydrating any file; legacy archives keep v1's mtime verdict until the first v2 backup; unreadable paths show "not fully checked"; a proven-equal result is remembered for the session so row, summary and startup reminder agree; `BackupNeed` counts a newest `-partial` as needing a backup; every v1 archive (renamed `.zip`, `-pre-restore` names) lists and restores through the legacy reader with no migration step; the known-games scan finds and adds several games on the v2 walker; the relocator copies per game, keeps originals, verifies each copy, never overwrites a different archive of the same name and is idempotent; at exit the Backup, Status and Scan slices pass on `V2Driver` with none pending or failed (BAK-09, BAK-10, BAK-11, BAK-13, BAK-14, BAK-15)
+**Plans**: TBD
+**Process**:
+  - Research flagged: manifest-from-bytes and symmetric name validation, OneDrive hashing cost (decided, OD18), archive naming and time ("newest" is manifest `createdUtc`; legacy uses the name stamp with ambiguous DST resolved to the earlier instant), async ZIP APIs for entry-level cancellation (exist on .NET 10, not yet exercised), ZIP entry-name encoding (explicit UTF-8 without BOM; docs conflict, test it), compression level measured on a real save set. Decide in the plan: time tolerance for v2 manifests on exFAT/FAT32 (status hint only; skip decisions use full content).
+  - Build order: `Diff` and `WindowsPathComparer` tables (pure, Linux) → walker and hasher → store with legacy reader → writer and verifier → `EnsureBackup` → `StatusEngine` and `BackupNeed` → scan and relocator.
+  - Decisions: OD8, OD12, OD15, OD18, OD24. Tests changed by OD8 and OD12 are tagged and skipped against `V1Driver`. The CAT-03 pre-action check runs before every backup.
+  - Engine only: strings and the "Back up anyway" row-menu entry are Phase 7.
 
-**Views**
+### Phase 5: Restore
+**Goal**: A restore replaces a save folder only after the user confirmed and a verified safety copy exists, any crash or kill at any point leaves a state the app can finish or undo, and v1 is then retired
+**Depends on**: Phase 4
+**Requirements**: RST-01, RST-02, RST-03, RST-04, RST-05, RST-06, RST-07, RST-09, RST-10, RST-11, RST-12, RST-13
+**Success Criteria** (what must be TRUE):
+  1. Restore asks before anything is written, so a declined restore leaves no archive behind and restore never deletes an archive; after confirmation `EnsureBackup` runs and restore continues only on `Created`, `Reused` or `NothingToProtect`; a readability probe stops it before any write when a file is unreadable, naming the file; the result names the archive that served as the safety copy and new archives carry no `-pre-restore` suffix; the CAT-03 check refuses before the swap (RST-01, RST-02, RST-05)
+  2. Extraction uses its own extractor (never `ExtractToDirectory`) into a sibling staging folder, rejects every entry the validator refuses, skips `.savegamebunker/`, verifies against the manifest (version, game identity, unique Windows-style destination paths, exact membership), sets each file's last-write time from the manifest and fails closed on a broken v2 manifest; when the save folder is a junction or directory symlink the swap runs at its resolved target, the link is never moved, and the target is re-resolved immediately before the move-aside (RST-03, RST-04)
+  3. A write-once `RestorePlan` journal in `%LOCALAPPDATA%\SavegameBunker\journals\` is flushed before the first mutation and deleted when the restore ends, and cancelling before the swap deletes it with no prompt; recovery is a pure function from the plan and the folders found on disk to the allowed actions, specified as a state table in the plan before code and covered by a totality test, preserving and reporting unknown states, never re-resolving the catalog, and offering "safe" wording only after a fully verified safety archive; a leftover old folder is cleaned silently only in exactly the live + old state with matching ids and a verified safety archive (RST-06, RST-07, RST-09)
+  4. Move and delete retry a bounded number of times only on the error codes recorded for transient locks on `windows-latest`; the aside-folder delete clears read-only attributes and never follows reparse points; a failed cleanup after the swap is "succeeded with a leftover", not a failed restore; startup reports v1's leftover `*.savegamebunker-restore-old-*` folders and stray `*-restore-tmp-*` staging folders without touching them (RST-10, RST-12)
+  5. Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state, and a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume; restore can be cancelled at every stage boundary and not during the swap; the whole acceptance suite passes on `V2Driver` with zero pending and none failed, and `legacy/` and `V1Driver` are then deleted as the phase's last commit (RST-11, RST-13)
+**Plans**: TBD
+**Process**:
+  - Cross-AI plan review (`/gsd-review`) before execution. The plan contains the recovery state table before any code: inputs are the plan, live, old and new present, safety archive readable and `LiveExistedBefore`; "new is trusted only when old exists without live"; recovery validates that staging and aside names carry the plan's operation id and sit beside the recorded save folder.
+  - Record HResults on `windows-latest` for (a) an open `FileStream` inside the folder, (b) a child process with its cwd inside, (c) an ACL deny on the parent, and key the retry classifier on them before fixing it. Inject "live + old + new" through the fault wrapper (Linux renames over empty directories). Fixtures: dangling link, volume-root target, link in an ancestor.
+  - Decide in the plan: full (recommended) versus cheap verification of the safety archive at recovery; distinguishing "volume not found" from "corrupt" without disabling "Put old saves back"; the prompt re-reads disk state on click and refuses if it changed.
+  - Decisions: OD13, OD15, OD17 (tests for the two v1 defects assert v2's behaviour and are skipped against `V1Driver`), OD19, OD20. The prompt itself is Phase 7 (RST-08).
 
-19. **Toolbar button template.** Ten buttons (`MainWindow.xaml:36-161`) repeat the same 6-line
-    content block; use a `ContentTemplate` on the `ToolbarButton` style (icon in `Tag`, label
-    as Content; two labels are bound, all use `_` access keys, so check access keys by hand).
-    The overflow menu repeats a 13-line header three times (`:551-590`); share it. Leave the
-    three 4-line Click handlers as they are.
-20. **Shared row-action button style and dialog footer style.** The `IconActionButton` +
-    `IsBusy` collapse block is duplicated (`MainWindow.xaml:447-455`, `:521-529`). Dialog
-    footer button MinWidths are 80/110/90/90; use one shared minimum that fits "Update folder".
-21. **Spacing-token cleanup, not full tokenization.** 57 raw Margin/Padding literals vs. 12
-    token uses, mostly one-sided (`0,0,8,0`, `0,0,0,4`); tokenizing them all would need ~10
-    directional tokens and read worse. Instead: fix the misused uniform tokens (`md` at
-    `MainWindow.xaml:202`, `sm` at `:215`/`:634`, `xs` at `:223`/`:605`; visible layout
-    change, check in the running app) and delete the unused `lg`, `xl`, `radiusControl`,
-    `radiusControlValue` (`Styles.xaml:60-61`, `:72`, `:74`). `PaletteRed*` breaks the
-    `SavegameBunker*` prefix, but WPF-UI 4.3.0 defines the same keys, so `App.xaml:39-40`
-    currently overrides the library's red app-wide; renaming drops that override. Rename the
-    four references deliberately and check visually.
+### Phase 6: Design
+**Goal**: The owner has chosen a main-window design and `UI-SPEC.md` specifies the main window and every dialog before any v2 XAML is written, so the UI is built once
+**Depends on**: Phase 1
+**Requirements**: DSGN-01, DSGN-02, DSGN-03
+**Success Criteria** (what must be TRUE):
+  1. A screenshot inventory of every v1 window and state (main list, empty, busy, bulk, restore progress, every dialog, both themes, 150 % scaling) exists with a heuristic review (DSGN-01)
+  2. Two or three main-window variants were explored within the fixed constraints (WPF-UI 4.x Fluent, light and dark, 100-150 % scaling, keyboard operation, no new packages) and the owner chose one (DSGN-02)
+  3. `UI-SPEC.md` covers the main window and every dialog, the closed status vocabulary and its word ("backed up" or "protected"), the hierarchy of actions and the list control chosen with the DataGrid and ContextMenu pitfalls in hand (DSGN-03)
+  4. `UI-SPEC.md` carries the copy for restore confirmation, recovery prompt, close-while-running, bulk outcome summary, overlap explanation and migration offer, every feature-inventory entry has a place in it, and the owner has approved it (DSGN-03)
+**Plans**: TBD
+**Process**:
+  - May run any time after Phase 1, in parallel with Phases 2-5. `/gsd-ui-phase` produces `UI-SPEC.md`; variants are explored with Claude Design, ideally shown to two or three players before the owner decides. Cut candidate: one variant instead of three.
+  - Decisions: OD16. The status word ("backed up" per research, versus "protected") is decided here. The list control choice weighs P-21: DataGrid sort glyph desync, ContextMenu as a separate visual tree, right-click not selecting, row state living only on the row view model.
+  - Cover the UX gaps G3 (non-committal recovery choice), G4 (close dialog), G6 (bulk outcome summary), G8 (result links) and G9 ("Show details" route to the log); G8 and G9 are first to cut.
+**UI hint**: yes
 
-**Tests**
+### Phase 7: App shell
+**Goal**: The main window runs on one operation queue whose current item is the state, with Cancel, progress, the crash-recovery prompt, the overlap fix, backup-root change, settings and a log, accepted only against the real engine
+**Depends on**: Phase 2, Phase 6
+**Requirements**: APP-01, APP-02, APP-03, APP-04, APP-05, APP-06, APP-07, APP-08, APP-09, APP-10, APP-11, APP-12, RST-08
+**Success Criteria** (what must be TRUE):
+  1. The user sees the main window per `UI-SPEC.md` with one-click backup and restore per row, Ctrl+B/Ctrl+R and an overall summary; the window is usable within 1 second with 100 games while the status sweep continues, and startup shows the unbacked-up-changes reminder, the backup-destination health check and any leftover-folder report (APP-03, APP-11)
+  2. No row action can start during a bulk run because command enablement is derived from the operation queue's state and only the queue writes row state, on the UI thread; view models are small and thread-agnostic behind dispatcher and timer interfaces; App tests cover actions blocked mid-bulk, per-game confirmation in order, cancel, window close during an operation, rescan with selection kept, partial failure in a bulk run, late progress ignored and menu target versus selection, and every UI pitfall in the wiki has an App test or a dated deferral (APP-01, APP-02, APP-12)
+  3. The user can cancel a running bulk operation and a single-row backup while it hashes or writes (finished games stay finished), sees phase, bytes and an MB/s figure so hashing is never mistaken for a hang, is asked what to do when closing during an operation, and gets one count per outcome kind at the end of a bulk run (APP-04, APP-05, APP-06)
+  4. A user whose restore was interrupted sees a plain-language prompt offering only the actions the state allows; a user with an overlapping layout sees the affected rows explain why, naming both paths, with one guided fix; a user who picks a new backup root while the old one holds archives is offered a copy per game, and declining says where the old archives remain and how to switch back; the upgrade drill passes against the real engine (a v1 backup folder with two games and a renamed archive is listed and restored, including after a change of backup root) (RST-08, APP-07, APP-08)
+  5. Window state and the last catalog (as a "Reopen" offer only) persist in `%LOCALAPPDATA%\SavegameBunker\settings.json` (every entry optional, invalid values fall back and are logged, an unparsable file is reported and left untouched, unknown entries survive a save, no comments), and a rotated file log in `%LOCALAPPDATA%\SavegameBunker\logs` writes at the `logLevel` from settings and opens from About (APP-09, APP-10)
+**Plans**: TBD
+**Process**:
+  - May start once Phases 2 and 6 are done, against a fake engine behind the Phase 2 contracts, in parallel with Phases 3-5; accepted only after running against the real engine (Phases 3-5 complete) through `EngineServices.Create(...)`. UI acceptance script (main-window part) and `/gsd-ui-review` against `UI-SPEC.md` close the phase.
+  - XAML is copied from `legacy/` only after the view model it binds to exists and only with a working binding check. `CommandGate` is the only command factory; the VM-boundary test is green before any XAML.
+  - `SettingsStore` and `FileLog` logic lives in Core with paths from App via `AppLocations`; the logger receives the unwrapped `RealFileOperations` so log writes do not shift call indices. Decisions: OD1 (fix), OD2, OD23, OD24. The migration copy offer is idempotent, never overwrites a same-named different archive and offers nothing when the old root is gone or the new root already holds archives; it is the first v2.0 item to move to v2.1.
+  - Measure the 1-second startup target on the reference machine; spike the DataGrid sort-glyph desync for an hour if DataGrid is kept.
+**UI hint**: yes
 
-22. **Shared fixtures.** Temp-dir setup is copied into 21 files (20 with `Dispose`, bodies
-    vary: deny-rule removal, junction cleanup); one `TempDir : IDisposable` beside
-    `TestFileSystem.cs` that always does the full cleanup. `WaitForAsync` exists 5x plus a
-    variant (`RestorePickerViewModelTests.cs:381`). `GameWithSaves` exists 5x with two
-    signatures (`(fileName, content)` in the service tests, `(id, displayName)` in the
-    coordinator tests), so two helpers. Move `RecordingDialogService`
-    (`MainViewModelTests.cs:15`, used by 7 files) to its own file.
-23. **Split `MainViewModelTests.cs`** (3,272 lines) along its existing section markers. Pure
-    move; review with `git diff --color-moved`. After 22 and 24.
-24. **No unasserted polls; named timeouts.** Fix the `Thread.Sleep` poll loop without a final
-    assert (`MainViewModelTests.cs:2486-2488`). Replace the 3000 ms helper default and the
-    15000 ms call-site timeouts (12 sites) with named constants. Keep the fixed waits that prove
-    something did *not* happen (`Task.Delay(300)` at `AddGameDialogViewModelTests.cs:560` and
-    `StartupUnsecuredPromptTests.cs:184`, `Delay(50)` at `:266`) behind a named constant, and
-    keep `Thread.Sleep(1100)` (`RestoreServiceTests.cs:374`, `:522`) and the 20 ms
-    NTFS-timestamp waits: archive names have one-second resolution.
+### Phase 8: Remaining UI
+**Goal**: Every remaining v1 dialog and shortcut works again in the v2 UI, at 125-150 % text scaling, and the UI acceptance script passes completely
+**Depends on**: Phase 7
+**Requirements**: APP-13, APP-14
+**Success Criteria** (what must be TRUE):
+  1. The user can add a game with known-games type-ahead, a PCGamingWiki search and drag and drop, and can scan for known games and add several at once, as in v1 (APP-13)
+  2. The user can open the restore picker and delete an archive from it, change a save folder, open About and switch the theme, as in v1 (APP-13)
+  3. Every dialog and menu popup is usable at 125-150 % text scaling (APP-14)
+  4. Ctrl+B and Ctrl+R act on the selection with a focused search box and after filtering, never on a stale selection (APP-14)
+  5. The UI acceptance script passes completely against the current approved copy and the wiki's UI pitfalls for these dialogs each have an App test or a dated deferral, closing the checklist APP-12 opened (APP-13, APP-14)
+**Plans**: TBD
+**Process**:
+  - Standard patterns. Keyboard shortcut tests (Ctrl+B and Ctrl+R with a focused search box and a stale selection after filtering) and menu-popup scaling checks come from P-21. `/gsd-ui-review` against `UI-SPEC.md` closes the phase.
+  - XAML copied from `legacy/` only after its view model exists. Wiki marks High Contrast, screen-reader support and Alt access keys as deferred; SPEC says so.
+**UI hint**: yes
 
-**Order:** 0 → 4 → 5 (all touch `DirectoryWalk`); 2 → 14; 3 → 24; tests 22 → 24 → 23.
-Everything else is independent.
+### Phase 9: Cutover
+**Goal**: v2.0.0 is released with documentation that describes v2, a reproducible release build and a v1 fallback note, and `dev/refactoring` is merged to `main`
+**Depends on**: Phase 5, Phase 8
+**Requirements**: REL-01, REL-02, REL-03, REL-04
+**Success Criteria** (what must be TRUE):
+  1. SPEC.md, docs/DECISIONS.md, CLAUDE.md, README, the user guide (en, de) and CHANGELOG describe v2, including the known limits listed in MILESTONE-CONTEXT §5 and the portable-run note that settings, journals and logs stay under `%LOCALAPPDATA%` (REL-01)
+  2. The release build is deterministic (`Deterministic`, `ContinuousIntegrationBuild` on CI only, `eol=lf` for source files) and README and SPEC word the claim as "rebuild on the same CI image" (REL-02)
+  3. A user can still download v1.0.x from the releases page, and the v2.0.0 release notes say how to go back and what a downgrade loses (REL-03)
+  4. The whole acceptance suite passes against `V2Driver` with zero pending, the UI acceptance script passes, wiki lint passes with the exit-gate rules, and v2.0.0 is released and merged to `main` (REL-04)
+**Plans**: TBD
+**Process**:
+  - Standard. Confirm the pending-skip gate is green and wired into CI. SPEC states: ZIP entry times are DOS-time local and untrusted (the manifest is truth); directory-entry durability is not forced and exFAT/FAT32 have no metadata journal; restore into a synced folder causes sync churn; per-directory case-sensitive folders are unsupported; manual restore in Explorer can fail beyond 260 characters; v1 restoring a v2 archive extracts a harmless `.savegamebunker/` folder; a catalog field v2 adds is lost when v1 saves the catalog; ZIP verification relies on hashes because .NET does not check CRC-32 on read.
+  - Success criteria of the milestone (MILESTONE-CONTEXT §5) are verified here: both §5 acceptance cases, the upgrade drill, Linux build of Core and `V2Driver` suite, no service returning preformatted UI text, performance figures recorded in SPEC.
 
-#### Considered and dropped (2026-11-18 review)
+## Progress
 
-- **8. Result records instead of `out`.** `TryListBackups` is the standard Try pattern;
-  `Backup(..., out)` has one production caller (`RestoreService.cs:96`), and
-  `ServiceContractTests` look methods up by signature. Churn without payoff.
-- **10. User-facing service messages through `Strings`.** `SPEC.md:19` rules out localization;
-  moving ~50 messages buys nothing.
-- **12. Shared parallelism constant.** The status sweep (`StatusSweepCoordinator.cs:86`) and the
-  known-games scan (`KnownGamesScanner.cs:30`) are unrelated tuning knobs in different layers.
-  At most name the sweep's literal.
-- **13. Operation scope instead of Started/Finished pairs.** The four counter members are used
-  in two `try/finally` blocks only (`RowActionsCoordinator.cs:76/97`, `:151/172`); restore's
-  `finally` must still clear `RestoreStep` first, so a disposable scope saves ~4 lines.
-  `EnsureBackupRootAsync` has to stay on the host (picker, property changes).
-- **17. Shorter `StartStatusScan`, startup prompt and `FindGamesAsync`.** 55/42/54 lines,
-  linear and mostly comments; helpers would only add indirection.
-- **18. `CanExecute` on `ChangeSaveFolderCommand`/`RemoveGameCommand`.** Both run via
-  `.Execute()` from Click handlers (`MainWindow.xaml.cs:45`, `:51`), which never consult
-  `CanExecute`; the flyout is disabled via `!IsBusy` (`MainWindow.xaml:538`) and both methods
-  guard `IsBusy` (`MainViewModel.cs:1169`, `:1224`). Only the stale comment at
-  `MainWindow.xaml:286-287` needs correcting.
-- **20 (part). Shared empty-state template.** Two copies that differ
-  (`MainWindow.xaml:620-638`, `:644-655`).
+**Execution Order:**
+Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9, with the permitted overlaps in "Parallelism and order": Phase 6 any time after Phase 1, Phase 7 once Phases 2 and 6 are done.
 
-**Requirements**: none registered — scope is items 0–7, 9, 11, 14–16, 19–24 above, the
-`MainWindow.xaml:286-287` comment, and decisions D-01..D-13 (`02-CONTEXT.md`)
-**Depends on:** Phase 1
-**Plans:** 18/18 plans complete
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Knowledge capture | 0/0 | Not started | - |
+| 2. Skeleton and contracts | 0/0 | Not started | - |
+| 3. Catalog | 0/0 | Not started | - |
+| 4. Backup and status | 0/0 | Not started | - |
+| 5. Restore | 0/0 | Not started | - |
+| 6. Design | 0/0 | Not started | - |
+| 7. App shell | 0/0 | Not started | - |
+| 8. Remaining UI | 0/0 | Not started | - |
+| 9. Cutover | 0/0 | Not started | - |
 
-Plans:
-**Wave 1**
-- [x] 02-01-PLAN.md — Item 0: save subfolders archived (D-10), left-out note (D-01), restore refuses a save folder holding the archives (D-11, D-02), SPEC/CHANGELOG (D-03)
-- [x] 02-02-PLAN.md — Item 16: shared SaveFolderPreview.Describe, synchronous Browse
-- [x] 02-03-PLAN.md — D-07 baseline: demo data, reusable capture tooling, before screenshots from the unchanged UI
+## History
 
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 02-04-PLAN.md — Items 19–20: toolbar/menu templates, RowActionButton, DialogFooterButton (D-12); after-19-20 screenshots and access-key pass (D-07)
-- [x] 02-05-PLAN.md — Item 3: DriveType before IsReady, drive-probe seam (D-05), reachable bulk picker-cancel fact (D-04, D-13)
+<details>
+<summary>✅ v1.0.1 Hardening & Refactoring (Phases 01-02) - RELEASED</summary>
 
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 02-06-PLAN.md — Items 1–2: startup prompt evaluated on arming after the first sweep; IsBulkPreparing guard
+Behaviour-preserving hardening of v1.0. Phase 01 (Bugfixing & Refactoring, 5 plans) closed the
+remaining audit defects and split the 1,885-line `MainViewModel.cs` into sealed coordinators.
+Phase 02 (Audit follow-ups, 18 plans) fixed save subfolders left out of a backup, the startup
+prompt race, the first-run concurrent bulk backup and the network-drive probe, and cleaned up
+duplication in services, view models, views and tests. The 629-test suite stayed green. Full
+detail: `.planning/milestones/v1.0.1-ROADMAP.md`, requirements in
+`.planning/milestones/v1.0.1-REQUIREMENTS.md`, phase artifacts in
+`.planning/milestones/v1.0.1-phases/`. Tag `v1.0.2` is the reference for every v1 citation in v2.0.
 
-**Wave 4** *(blocked on Wave 3 completion)*
-- [x] 02-07-PLAN.md — Items 4–5: PathCompare at drive roots, ToTemplate root fix, no empty archives
-- [x] 02-08-PLAN.md — Items 14–15: RequeryOperationGates, one bulk progress callback type
+</details>
 
-**Wave 5** *(blocked on Wave 4 completion)*
-- [x] 02-09-PLAN.md — Items 7, 6, 9: two verification modes, rename ladder extracted, FileSystemFault predicate
-- [x] 02-10-PLAN.md — Item 11: picker delete action from the caller, Confirm asserts its thread contract
-- [x] 02-11-PLAN.md — Item 21 + item-18 comment: SavegameBunkerDanger* rename (D-06), one-sided margins, unused tokens; after-21 screenshots
+<details>
+<summary>✅ v1.0 Initial Release - SHIPPED 2026-11-17</summary>
 
-**Wave 6** *(blocked on Wave 5 completion)*
-- [x] 02-12-PLAN.md — Item 22 (part 1): TempDir, TestWait, RecordingDialogService file; view-model test classes
+A self-contained Windows desktop app that backs up PC game save data to a folder the user chooses
+and restores it again: catalog management, a known-games scan, bulk backup and restore with
+selection and search, startup health checks, and keyboard and text-scaling accessibility. Full
+detail in `CHANGELOG.md`'s `[1.0.0]` entry.
 
-**Wave 7** *(blocked on Wave 6 completion)*
-- [x] 02-13-PLAN.md — Item 22 (part 2): TestGames builders; service and coordinator test classes
-
-**Wave 8** *(blocked on Wave 7 completion)*
-- [x] 02-14-PLAN.md — Item 24: named wait budgets, asserted poll
-
-**Wave 9** *(blocked on Wave 8 completion)*
-- [x] 02-15-PLAN.md — Item 23: split MainViewModelTests.cs into seven classes in one collection
-
-**Gap closure (UAT 2026-11-19)** *(waves continue the numbering above; no file overlap with the plans that share a wave number; strictly sequential — 02-17 and 02-18 launch and kill the app)*
-- [x] 02-16-PLAN.md — Wave 6 · G-02-6: the restore picker hosts its own delete confirmation (picker-owned DialogService + ContentDialogHost), proven by real mouse clicks
-- [x] 02-17-PLAN.md — Wave 7 · G-02-7: capture.ps1 arithmetic arguments, DataItem row lookup, restore picker / overflow menu / dialog flows — all fourteen shots capturable
-- [x] 02-18-PLAN.md — Wave 8 · G-02-7: the five missing shots added to before/, after-19-20/ and after-21/ from their recorded builds
+</details>

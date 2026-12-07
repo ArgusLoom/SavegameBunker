@@ -4,6 +4,10 @@ phase: 02-audit-follow-ups
 source: [02-VERIFICATION.md]
 started: 2026-11-19T00:00:00Z
 updated: 2026-11-24T13:00:00Z
+audit_acknowledged:
+  milestone: v2.0
+  at: 2026-12-08
+  gap_snapshot: "complete::scenarios=0"
 ---
 
 ## Current Test
