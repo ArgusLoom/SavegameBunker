@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-23-PLAN.md
-last_updated: "2026-12-08T09:10:20.270Z"
+stopped_at: Completed 01-08-PLAN.md
+last_updated: "2026-12-08T09:20:04.174Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: a9440b6eeaf5659b3ed52b9664b236322056b244
+state_head: 90acf187e5b4d6c8062ca2ca2755afda214b0998
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 10 of 24
+Plan: 11 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -57,6 +57,7 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: 01-06: wiki log op set gains 'create' (documented in about.md); body citations of v1 code use full repository paths
 - [Phase 01]: 01-07: fixture corpus generated once against v1.0.2 code; catalogs UTF-8 no BOM, LF; ancestor check is a verify-time git command, not a unit test
 - [Phase 01]: 01-23: diagnostics step uses if !cancelled() so runner capabilities print even when tests fail; skip gate keeps success()
+- [Phase 01]: 01-08: index.md gets a top level section for about.md; failed-resolution tests assert PathFailureKind and assert Subject only where v1 asserted message content; PathCompare.Normalize observed through ToTemplate, IPathsDriver unchanged
 
 ## Pending Todos
 
@@ -111,8 +112,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T09:10:20.171Z
-**Stopped At:** Completed 01-23-PLAN.md
+**Last Date:** 2026-12-08T09:20:04.096Z
+**Stopped At:** Completed 01-08-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -140,3 +141,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P06 | 20 min | 2 tasks | 12 files |
 | Phase 01 P07 | 17 min | 2 tasks | 33 files |
 | Phase 01 P23 | 6 min | 2 tasks | 2 files |
+| Phase 01 P08 | 9 min | 3 tasks | 8 files |
