@@ -70,6 +70,8 @@ downstream treats the result as complete.
 
 ## Related
 
+- [Files locked during a backup](../pitfalls/files-locked-during-backup.md)
+- [Verification must be independent](../pitfalls/verification-must-be-independent.md)
 - [Backup archive](../behaviors/backup-archive.md)
 - [Archive layout](../concepts/archive-layout.md)
 - [A partial archive is named](../invariants/partial-archive-is-named.md)

@@ -62,6 +62,7 @@ the signal.
 
 ## Related
 
+- [Same-second archive names](../pitfalls/same-second-archive-names.md)
 - [Archive naming](../concepts/archive-naming.md)
 - [Wall-clock comparison](../concepts/wall-clock-comparison.md)
 - [Status comparison](../behaviors/status-comparison.md)

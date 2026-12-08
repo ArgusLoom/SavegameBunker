@@ -65,5 +65,6 @@ platform does not verify content on read, the application has to.
 
 ## Related
 
+- [Verification must be independent](../pitfalls/verification-must-be-independent.md)
 - [Archive layout](../concepts/archive-layout.md)
 - [The save folder is never left half-written](../invariants/save-folder-never-half-written.md)

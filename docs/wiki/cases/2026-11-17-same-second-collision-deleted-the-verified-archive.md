@@ -67,5 +67,6 @@ overwrite and retry instead of throwing into a catch-all.
 
 ## Related
 
+- [Same-second archive names](../pitfalls/same-second-archive-names.md)
 - [Archive naming](../concepts/archive-naming.md)
 - [Backup archive](../behaviors/backup-archive.md)

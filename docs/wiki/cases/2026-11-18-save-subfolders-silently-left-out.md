@@ -74,6 +74,7 @@ left out.
 
 ## Related
 
+- [Overlapping backup and save folders](../pitfalls/overlapping-backup-and-save-folders.md)
 - [Backup overlap](../behaviors/backup-overlap.md)
 - [The destination is the user's choice](../invariants/destination-is-the-users-choice.md)
 - [Restore ordering](../invariants/restore-ordering.md)

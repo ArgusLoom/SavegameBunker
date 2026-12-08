@@ -66,6 +66,7 @@ ask which backups, staging files or logs the protected data's owner keeps inside
 
 ## Related
 
+- [Overlapping backup and save folders](../pitfalls/overlapping-backup-and-save-folders.md)
 - [Restore ordering](../invariants/restore-ordering.md)
 - [Restore limits](../behaviors/restore-limits.md)
 - [Backup overlap](../behaviors/backup-overlap.md)

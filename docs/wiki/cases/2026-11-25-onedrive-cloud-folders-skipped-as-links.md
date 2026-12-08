@@ -68,6 +68,8 @@ operation that follows (here restore's replace step) does to the objects the fil
 
 ## Related
 
+- [Reparse points in save folders](../pitfalls/reparse-points-in-save-folders.md)
+- [OneDrive Known Folder Move](../pitfalls/onedrive-known-folder-move.md)
 - [Reparse points](../concepts/reparse-points.md)
 - [Links are never followed](../invariants/links-are-never-followed.md)
 - [Windows reparse points and cloud files](../sources/windows-reparse-points-and-cloud-files.md)
