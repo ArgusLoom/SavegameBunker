@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-10-PLAN.md
-last_updated: "2026-12-08T09:32:33.281Z"
+stopped_at: Completed 01-11-PLAN.md
+last_updated: "2026-12-08T09:38:07.623Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 6e5546c69466df448f985ab5677b076ccdfd9ff7
+state_head: 76d0888e9a31195dfb4425c0ed14726df44a7e7f
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 12 of 24
+Plan: 13 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -61,6 +61,7 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: BackupOutcome gets an optional Subject (the folder or game a failure names) so ported failure assertions keep their strength without reading prose
 - [Phase 01]: Archive kind is asserted through NameKind, not the -partial file-name suffix, because v2 may carry the kind in a manifest (OD12)
 - [Phase 01]: The two OD1 failure texts (save folder is also the backup folder) have no BackupRules row; WriteFailed excludes them so plan 01-13 adds rows without ambiguity
+- [Phase 01]: 01-11: IScanDriver records unchanged; display-name order tests (BHV-SCAN-003, 012) use ids that sort opposite to display names
 
 ## Pending Todos
 
@@ -115,8 +116,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T09:32:33.197Z
-**Stopped At:** Completed 01-10-PLAN.md
+**Last Date:** 2026-12-08T09:38:07.546Z
+**Stopped At:** Completed 01-11-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -146,3 +147,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P23 | 6 min | 2 tasks | 2 files |
 | Phase 01 P08 | 9 min | 3 tasks | 8 files |
 | Phase 01 P10 | 11 min | 2 tasks | 8 files |
+| Phase 01 P11 | 7 min | 2 tasks | 5 files |
