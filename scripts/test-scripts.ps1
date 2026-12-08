@@ -7,6 +7,8 @@
       ExpectedExitCode  exit code the script must return
       Arguments         hashtable of parameters; a string value is a path and resolves against the case
                         folder, $true passes a switch
+      LiteralArguments  optional hashtable of parameters whose string value is passed as written (for
+                        enum parameters such as -ExitGate on)
       ExpectedOutput    optional substring the script's output must contain
     The runner runs `pwsh -NoProfile -File scripts/<script-name>.ps1` once per case and prints
     PASS or FAIL for it. It exits 1 when any case fails or when it finds no case at all.
@@ -36,6 +38,10 @@ foreach ($caseFile in $caseFiles) {
         } else {
             $scriptArgs += "-$name", [IO.Path]::GetFullPath((Join-Path $caseDir.FullName $value))
         }
+    }
+
+    foreach ($name in ($case.LiteralArguments.Keys | Sort-Object)) {
+        $scriptArgs += "-$name", [string]$case.LiteralArguments[$name]
     }
 
     $output = (& pwsh -NoProfile -File $script @scriptArgs 2>&1 | Out-String)
