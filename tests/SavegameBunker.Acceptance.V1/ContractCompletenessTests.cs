@@ -6,11 +6,47 @@ namespace SavegameBunker.Acceptance.V1;
 /// <summary>
 /// Guards against a contract that runs nowhere: every public abstract contract needs exactly one
 /// <c>&lt;Contract&gt;_V1</c> subclass in this assembly and at least one test, or the skip gate
-/// would count zero results for it and still look green (RED stub).
+/// would count zero results for it and still look green (T-01-05).
 /// </summary>
 public sealed class ContractCompletenessTests
 {
-    internal static IReadOnlyList<string> FindProblems(IEnumerable<Type> contracts, IEnumerable<Type> candidates) => [];
+    /// <summary>
+    /// Returns one sentence per defect: a contract with no concrete subclass among
+    /// <paramref name="candidates"/>, with more than one, with one that is not named
+    /// <c>&lt;Contract&gt;_V1</c>, or with no public <c>Fact</c>/<c>Theory</c> method.
+    /// </summary>
+    internal static IReadOnlyList<string> FindProblems(IEnumerable<Type> contracts, IEnumerable<Type> candidates)
+    {
+        var concrete = candidates.Where(t => t is { IsClass: true, IsAbstract: false }).ToList();
+        var problems = new List<string>();
+
+        foreach (var contract in contracts)
+        {
+            var subclasses = concrete.Where(t => t.IsSubclassOf(contract)).ToList();
+            if (subclasses.Count == 0)
+            {
+                problems.Add($"{contract.Name} has no _V1 subclass.");
+            }
+            else if (subclasses.Count > 1)
+            {
+                problems.Add($"{contract.Name} has more than one concrete subclass: {string.Join(", ", subclasses.Select(t => t.Name))}.");
+            }
+            else if (subclasses[0].Name != contract.Name + "_V1")
+            {
+                problems.Add($"{contract.Name}'s only subclass is named {subclasses[0].Name}, not {contract.Name}_V1.");
+            }
+
+            var hasTest = contract
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                .Any(m => m.IsDefined(typeof(FactAttribute), inherit: true) || m.IsDefined(typeof(TheoryAttribute), inherit: true));
+            if (!hasTest)
+            {
+                problems.Add($"{contract.Name} declares no test method.");
+            }
+        }
+
+        return problems;
+    }
 
     [Fact]
     public void The_acceptance_assembly_holds_at_least_one_contract()

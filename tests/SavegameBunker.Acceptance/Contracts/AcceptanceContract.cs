@@ -1,4 +1,5 @@
 using SavegameBunker.Acceptance.Driver;
+using SavegameBunker.Acceptance.Infrastructure;
 
 namespace SavegameBunker.Acceptance.Contracts;
 
@@ -20,18 +21,11 @@ public abstract class AcceptanceContract : IAsyncLifetime
         var traits = TestContext.Current.TestCase?.Traits;
         if (IsLegacy && traits is not null && traits.TryGetValue("Decision", out var ids) && ids.Count > 0)
         {
-            var ordered = ids.OrderBy(NumericPart).ThenBy(id => id, StringComparer.Ordinal);
-            Assert.Skip("decision:" + string.Join(",", ordered));
+            Assert.Skip(DecisionSkipReason.For(ids));
         }
 
         return ValueTask.CompletedTask;
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-
-    private static int NumericPart(string id)
-    {
-        var digits = new string(id.Where(char.IsDigit).ToArray());
-        return int.TryParse(digits, out var n) ? n : int.MaxValue;
-    }
 }
