@@ -5,6 +5,9 @@
 
 ## Log lines
 
+## [2026-12-08] ingest | view-model and coordinator tests@v1.0.2
+
+Listed all 325 methods of the 22 view-model, coordinator and dialog test classes as unmapped rows with a reason and the BHV-UI or engine block that holds the rule; none is ported. Where one reason and one pointer fit a whole class the row is `Class.*` with the inventory count (ScanHitRowViewModelTests, AboutDialogViewModelTests, MainViewModelStartupHealthTests, AddGameFlowTests). Four prose blocks were added for rules no block held (BHV-UI-058 to 061: row note precedence, the stored form of a picked backup folder, edits refused while the games list cannot be trusted, the plain-language crash report), and nine existing blocks gained the detail a test pinned (BHV-UI-003, 011, 012, 013, 026, 038, 043, 046, 049). One engine gap is reported to plan 01-20: `BackupService.DeleteArchive` has no contract test. Pages touched: `behaviors/ui-main-window.md`, `behaviors/ui-dialogs.md`.
 
 ## Unmapped rows
 
