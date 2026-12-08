@@ -17,25 +17,26 @@ public sealed partial class V1Driver
     /// text throws <see cref="UnmappedV1MessageException"/> instead of being guessed at. The patterns are
     /// disjoint: the general <see cref="BackupFailureCode.WriteFailed"/> rule excludes the texts that have
     /// their own rule, and the two "save folder is also the backup folder" texts (OD1 layouts) have no rule
-    /// here, so they fail closed until the layout contract maps them. A <c>skipped</c> group is the list of
-    /// paths v1 names in the message.
+    /// here, so they fail closed until the layout contract maps them. A <c>subject</c> group is what the message
+    /// names (a folder, or the game for an unresolvable template; for an unavailable backup folder it ends at the
+    /// last " (" before the closing detail); a <c>skipped</c> group is the list of paths v1 names.
     /// </summary>
     private static readonly MessageRule<BackupFailureCode>[] BackupRules =
     [
         new(BackupFailureCode.PathUnresolvable, Exact: null,
-            Pattern: "Save folder for .*",
+            Pattern: "Save folder for (?<subject>.*?): .*",
             Source: BackupServiceSource + "#L87@v1.0.2"),
         new(BackupFailureCode.SaveFolderMissing, Exact: null,
-            Pattern: "Save folder not found: .*",
+            Pattern: "Save folder not found: (?<subject>.*)",
             Source: BackupServiceSource + "#L90@v1.0.2"),
         new(BackupFailureCode.SaveFolderEmpty, Exact: null,
-            Pattern: "Save folder is empty: .*",
+            Pattern: "Save folder is empty: (?<subject>.*)",
             Source: BackupServiceSource + "#L95@v1.0.2 and #L175@v1.0.2"),
         new(BackupFailureCode.SaveFolderUnreadable, Exact: null,
-            Pattern: "Save folder could not be read: .*",
+            Pattern: "Save folder could not be read: (?<subject>.*)",
             Source: BackupServiceSource + "#L97@v1.0.2"),
         new(BackupFailureCode.BackupRootUnavailable, Exact: null,
-            Pattern: "Backup folder not available: .*",
+            Pattern: "Backup folder not available: (?<subject>.*) \\(.*\\)",
             Source: BackupServiceSource + "#L574@v1.0.2"),
         new(BackupFailureCode.AllFilesUnreadable, Exact: null,
             Pattern: "Backup failed for .*: no file in the save folder could be read, so nothing was backed up\\. "
@@ -102,7 +103,8 @@ public sealed partial class V1Driver
             var named = code == BackupFailureCode.AllFilesUnreadable
                 ? SplitNamedList(NamedGroup(result.Message, "skipped"))
                 : [];
-            return Failed(code, named);
+            var subject = NamedGroup(result.Message, "subject");
+            return Failed(code, named, subject.Length > 0 ? subject : null);
         }
 
         var nameKind = NameKindOf(archivePath!);
@@ -151,8 +153,8 @@ public sealed partial class V1Driver
         return GameCatalog.TryResolveBackupRoot(load, out var root, out _) && _backup.IsBackupRootReachable(root);
     }
 
-    private static BackupOutcome Failed(BackupFailureCode code, IReadOnlyList<string> skippedPaths) =>
-        new(OutcomeKind.Failed, null, null, skippedPaths, [], code);
+    private static BackupOutcome Failed(BackupFailureCode code, IReadOnlyList<string> skippedPaths, string? subject = null) =>
+        new(OutcomeKind.Failed, null, null, skippedPaths, [], code, subject);
 
     /// <summary>
     /// What the file name says, through v1's own <see cref="BackupArchive"/> rules so the collision suffix

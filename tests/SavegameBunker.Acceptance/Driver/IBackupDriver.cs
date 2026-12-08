@@ -38,13 +38,20 @@ public sealed record BackupWarning(BackupWarningKind Kind, string? Path);
 /// The result of a backup. Warnings are a list so a clean backup and a backup with skipped files
 /// never look alike (KNOW-03); <paramref name="Failure"/> is set only when the kind is Failed.
 /// </summary>
+/// <param name="Subject">
+/// What a failure tells the user it is about, so a contract can hold "the message names the folder"
+/// without reading prose: the save folder for a missing, empty or unreadable one, the backup folder
+/// for an unavailable one, the game's display name for an unresolvable template. Null on success and
+/// when a failure names nothing.
+/// </param>
 public sealed record BackupOutcome(
     OutcomeKind Kind,
     string? ArchivePath,
     ArchiveNameKind? NameKind,
     IReadOnlyList<string> SkippedPaths,
     IReadOnlyList<BackupWarning> Warnings,
-    BackupFailureCode? Failure);
+    BackupFailureCode? Failure,
+    string? Subject = null);
 
 /// <summary>One archive found in a game's backup folder.</summary>
 /// <param name="FilePath">The archive file.</param>
