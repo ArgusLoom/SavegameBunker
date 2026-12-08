@@ -177,3 +177,5 @@ None. No new network, auth, file-access or schema surface; the new tests write o
 - Merger 01-18 reads `returns/01-14-returns.md` for three index lines, the ingest log entry, the `RestoreServiceTests` set-ingested heading and invariant links. The `concepts/archive-naming.md` reference of plan 01-13 is unrelated to this plan.
 - `docs/wiki/invariants/restore-ordering.md` still has an empty `verified_by` list; wiring it to the restore tests belongs to the merger or a later plan.
 - Plans 01-16, 01-17 and 01-24 are unaffected: this plan touched only restore files.
+
+## Self-Check: PASSED
