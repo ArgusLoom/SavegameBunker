@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-14-PLAN.md
-last_updated: "2026-12-08T14:19:03.731Z"
+stopped_at: Completed 01-16-PLAN.md
+last_updated: "2026-12-08T18:05:34.516Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 2d031dbbde78e3b2158a03f44bf8f2c670a9cf2a
+state_head: 946a67ff3ce464f63b2dec91b71e47ba8aa0450e
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 17
+  completed_plans: 18
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 18 of 24
+Plan: 19 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -72,6 +72,7 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: 01-13: OD1 overlap tests assert the refusal only (Failed, LayoutOverlap, no archive, byte-identical files); status/size of an overlapping game is not asserted, wording belongs to APP-07
 - [Phase 01]: 01-13: V1Driver maps no pruned-subfolders or oversized-archive warning; every test that would meet them is skipped on V1 or lives in RestoreServiceTests
 - [Phase 01]: 01-14: archive limits asserted end to end through crafted zips; RestoreOutcome gains Subject/Detail; OD17 restore tests (junction, unreadable subfolder) skip on V1
+- [Phase 01]: Plan 01-16: engine-pinning view-model tests are listed as impl-detail naming the gap (BackupService.DeleteArchive for 01-20), not omitted, so every class can read ingested
 
 ## Pending Todos
 
@@ -126,8 +127,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T14:19:03.648Z
-**Stopped At:** Completed 01-14-PLAN.md
+**Last Date:** 2026-12-08T18:05:34.417Z
+**Stopped At:** Completed 01-16-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -163,3 +164,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P09 | 6 min | 2 tasks | 7 files |
 | Phase 01 P13 | 6 min | 2 tasks | 7 files |
 | Phase 01 P14 | 20min | 3 tasks | 8 files |
+| Phase 01 P16 | not captured | 3 tasks | 8 files |
