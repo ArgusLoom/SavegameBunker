@@ -92,3 +92,12 @@ Unordered by design — these are correctness edges, not features.
   the shell library's dictionary, a piece of work, not a patch
 - **Light theme exists only as the session-only toggle** — no persisted theme choice without a
   machine-level settings file (see the `settings.json` item above)
+- **Generate real OneDrive Cloud Files placeholders in tests** (2026-12-08, UD-2) — the acceptance
+  suite's layout generators cannot build a Files On-Demand placeholder, so the placeholder
+  capability probe always skips with a `platform:` reason. On the research machine
+  `CfRegisterSyncRoot` succeeded but `CfCreatePlaceholders` returned `0x8007017C` for every flag
+  combination tried; a working generator would probably need a properly registered sync root with a
+  connected provider, plus a check of the `CF_PLACEHOLDER_CREATE_INFO` struct layout against the
+  header. Until then the "placeholder is real content, not a link" rule (`ReparseFile`) is covered
+  only by its `LinkTarget` reasoning, not by a real placeholder. See
+  `docs/wiki/concepts/layout-generators.md`
