@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-19-PLAN.md
-last_updated: "2026-12-08T21:24:39.613Z"
+stopped_at: Completed 01-20-PLAN.md
+last_updated: "2026-12-08T23:03:19.028Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 4e760eedb5be524f669b4e1a47389e2f3b45fe18
+state_head: 339b5649ae0237830f7e5276d3e7b96e27f138ea
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 22
+  completed_plans: 23
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 23 of 24
+Plan: 24 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -79,6 +79,8 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: Eight case pages for user-visible or long-diagnosis defects; 13 of 61 fix commits listed as too small with a reason
 - [Phase 01]: Two extra pitfalls (overlapping backup and save folders, verification must be independent) for classes with several fixes
 - [Phase 01]: Commit 030053d subject claims duplicate zip entry names are tolerated but the diff and v1.0.2 line 689 show otherwise; page records it as inference
+- [Phase 01]: 01-20: a game id absent from the catalog is not tested; the neutral outcomes have no code for it (Phase 2 to decide)
+- [Phase 01]: 01-20: the three OD1 backup failure texts stay unmapped and fail closed; V1Driver message rules are reviewed in concepts/v1-driver-mapping.md
 
 ## Pending Todos
 
@@ -133,8 +135,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T21:24:39.521Z
-**Stopped At:** Completed 01-19-PLAN.md
+**Last Date:** 2026-12-08T23:03:18.878Z
+**Stopped At:** Completed 01-20-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -175,3 +177,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P24 | 12 min | 2 tasks | 13 files |
 | Phase 01 P18 | 40min | 3 tasks | 12 files |
 | Phase 01 P19 | 30min | 2 tasks | 18 files |
+| Phase 01 P20 | not captured | 2 tasks | 7 files |
