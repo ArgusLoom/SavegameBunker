@@ -176,7 +176,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
 **Process**:
   - No plan review. Research: standard, apart from an xUnit spike settled before the first port (`xunit.v3.mtp-off` for new projects; the v1 project stays on 2.9.3 until Phase 2 deletes it).
   - The `InternalsVisibleTo` line is the only v1 edit and lands before the move. Exit gate: lint clean; suite green on `V1Driver`; every v1 test ported or listed; every inventory entry linked.
-  - Pending-reason vocabulary (`pending:` / `decision:` / `platform:`) is fixed here. Decisions that change a test: OD1, OD8, OD12, OD13, OD17 (tagged `[Trait("Decision", "ODn")]`, skipped against `V1Driver`).
+  - Pending-reason vocabulary (`pending:` / `decision:` / `platform:`) is fixed here. Decisions that change a test: OD1, OD8, OD12, OD13, OD15, OD17, OD20 (tagged `[Trait("Decision", "ODn")]`, skipped against `V1Driver`); OD15 and OD20 were added by the owner on 2026-12-08 (UD-1).
 
 ### Phase 2: Skeleton and contracts
 **Goal**: The solution has its final shape and every cross-cutting contract is fixed once and enforced by the build, so no later phase retrofits cancellation, the clock, typed outcomes, the filesystem seam, the operation queue or string ownership
