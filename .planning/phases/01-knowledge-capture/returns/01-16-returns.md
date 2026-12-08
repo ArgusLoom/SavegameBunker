@@ -2,12 +2,21 @@
 
 ## Index lines
 
+- pitfalls: - [Busy gating](pitfalls/ui-busy-gating.md): why row actions must stay inert during a bulk run, a Refresh or a folder pick, and why one counted gate beats per-command flags (BHV-UI-002, BHV-UI-012).
+- pitfalls: - [Progress on the thread pool](pitfalls/ui-progress-on-the-thread-pool.md): progress reports land late without a synchronization context, so tests wait for settled state and row writes go through the UI thread (BHV-UI-019, BHV-UI-020).
+- pitfalls: - [Read-only grid bindings](pitfalls/ui-readonly-grid-bindings.md): a read-only DataGrid never commits a CellTemplate control's binding, so the tick box flushes its own value (BHV-UI-013).
+- pitfalls: - [Dialog thread marshalling](pitfalls/ui-dialog-thread-marshalling.md): services call back from background threads, so one dialog service marshals every call and no view model touches a window (BHV-UI-054, BHV-UI-055).
+- pitfalls: - [Resource lookups that fail quietly](pitfalls/ui-silent-resource-failures.md): a missing DynamicResource key renders the default, and a lazily loaded resource dictionary is not safe to read from worker threads (BHV-UI-016, BHV-UI-017).
 
 ## Log lines
 
 ## [2026-12-08] ingest | view-model and coordinator tests@v1.0.2
 
 Listed all 325 methods of the 22 view-model, coordinator and dialog test classes as unmapped rows with a reason and the BHV-UI or engine block that holds the rule; none is ported. Where one reason and one pointer fit a whole class the row is `Class.*` with the inventory count (ScanHitRowViewModelTests, AboutDialogViewModelTests, MainViewModelStartupHealthTests, AddGameFlowTests). Four prose blocks were added for rules no block held (BHV-UI-058 to 061: row note precedence, the stored form of a picked backup folder, edits refused while the games list cannot be trusted, the plain-language crash report), and nine existing blocks gained the detail a test pinned (BHV-UI-003, 011, 012, 013, 026, 038, 043, 046, 049). One engine gap is reported to plan 01-20: `BackupService.DeleteArchive` has no contract test. Pages touched: `behaviors/ui-main-window.md`, `behaviors/ui-dialogs.md`.
+
+## [2026-12-08] create | UI pitfalls
+
+Created five pitfall pages distilled from the view-model tests, v1 commits and the retrospective: `pitfalls/ui-busy-gating.md`, `pitfalls/ui-progress-on-the-thread-pool.md`, `pitfalls/ui-readonly-grid-bindings.md`, `pitfalls/ui-dialog-thread-marshalling.md` and `pitfalls/ui-silent-resource-failures.md`. Each follows the pitfall template with a Rebuild checklist and names the BHV-UI blocks that guard it. Pages touched: the five new pages.
 
 ## Unmapped rows
 
