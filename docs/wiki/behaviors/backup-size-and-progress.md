@@ -18,7 +18,8 @@ Entries for the numbers around a backup: the size of what would be archived, the
 reports, the last-write time each archive entry keeps, the free space of the backup volume and the name of a
 safety archive. The tests hold the behaviour; this page maps each ID to its test and does not restate the
 Given/When/Then. What a backup writes is on [Backup archive](backup-archive.md), how archives are listed on
-[Backup listing](backup-listing.md).
+[Backup listing](backup-listing.md), and the layouts in which the backup folder overlaps a save folder (OD1) on
+[Backup overlap](backup-overlap.md).
 
 The driver reaches these numbers through `IBackupDriver.ComputeSaveDataSizeAsync` (the save-data size, zero when the
 save folder cannot be resolved or does not exist), the optional progress argument of `BackupAsync` and

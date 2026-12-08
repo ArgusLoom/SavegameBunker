@@ -381,7 +381,162 @@ public abstract class BackupLayoutContract : AcceptanceContract
         Assert.Null(driver.TryGetAvailableFreeSpace("not-a-drive-path"));
     }
 
-    // <<overlap tests are added by the next task>>
+    // ------------------------------------------------------------------ overlapping layouts (OD1)
+
+    // OD1 compares resolved paths on segment boundaries, never name prefixes: "Backups" is not inside
+    // "Backup". v1 backs this layout up like any other and so does v2, so no decision is involved.
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-121")]
+    [Trait("Slice", "Backup")]
+    public async Task A_backup_folder_that_only_shares_a_name_prefix_with_the_save_folder_is_not_an_overlap()
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        var layout = LayoutGenerator.Overlap(world.Root, OverlapKind.PrefixSibling);
+        var catalog = world.WriteCatalog(layout.BackupRoot, (GameId, DisplayName, layout.SaveDir));
+
+        var outcome = await driver.BackupAsync(catalog, GameId, Default, ct: TestContext.Current.CancellationToken);
+
+        Assert.Equal(OutcomeKind.Created, outcome.Kind);
+        var archive = Assert.Single(ArchiveInspector.ArchivesIn(Path.Combine(layout.BackupRoot, GameId)));
+        AssertEntries(archive, "save.dat");
+    }
+
+    // v1 honoured these layouts and stepped over the backup folder so an archive never packed an
+    // earlier one. v2 refuses them: the backup fails, nothing is written and every file that existed
+    // before, the earlier archive and the saves included, is byte-identical afterwards.
+    [Theory]
+    [InlineData(OverlapKind.Equal)]
+    [InlineData(OverlapKind.BackupInsideSave)]
+    [InlineData(OverlapKind.SaveInsideBackup)]
+    [Trait("Behavior", "BHV-BACKUP-122")]
+    [Trait("Slice", "Backup")]
+    [Trait("Decision", "OD1")]
+    public async Task A_backup_folder_equal_to_containing_or_inside_the_save_folder_is_refused_and_writes_nothing(OverlapKind kind)
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        var layout = LayoutGenerator.Overlap(world.Root, kind);
+        var catalog = world.WriteCatalog(layout.BackupRoot, (GameId, DisplayName, layout.SaveDir));
+        SeedEarlierArchive(Path.Combine(layout.BackupRoot, GameId));
+        var before = SnapshotFiles(world);
+
+        await AssertRefusedAsync(driver, catalog, GameId, world, before);
+    }
+
+    // The save folder sits where an archive folder lives: this game's own (<backupRoot>/<id>), another
+    // game's (<backupRoot>/<other>) or below this game's own (<backupRoot>/<id>/saves). v1 packed
+    // everything except the archives the app wrote by name; v2 refuses all three.
+    [Theory]
+    [InlineData(GameId)]
+    [InlineData("other-game")]
+    [InlineData(GameId + "/saves")]
+    [Trait("Behavior", "BHV-BACKUP-123")]
+    [Trait("Slice", "Backup")]
+    [Trait("Decision", "OD1")]
+    public async Task A_save_folder_at_or_below_an_archive_folder_is_refused_and_writes_nothing(string saveFolderBelowBackupRoot)
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        var backupRoot = world.Root.Combine("bunker");
+        var saveDir = Path.GetFullPath(Path.Combine(backupRoot, saveFolderBelowBackupRoot));
+        Directory.CreateDirectory(saveDir);
+        File.WriteAllText(Path.Combine(saveDir, "save.dat"), "payload");
+        SeedEarlierArchive(saveDir);
+        var catalog = world.WriteCatalog(backupRoot, (GameId, DisplayName, saveDir));
+        var before = SnapshotFiles(world);
+
+        await AssertRefusedAsync(driver, catalog, GameId, world, before);
+    }
+
+    // Two games share one save folder and the backup folder is that folder. Each game's archive folder
+    // is inside the other game's save folder, so every backup would pack the other's archives; v1 stepped
+    // over them, v2 refuses both games.
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-124")]
+    [Trait("Slice", "Backup")]
+    [Trait("Decision", "OD1")]
+    public async Task A_backup_folder_equal_to_a_save_folder_shared_by_two_games_is_refused_for_both()
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        var shared = world.Root.Combine("shared-saves");
+        world.WriteFile(Path.Combine("shared-saves", "save.dat"), "payload");
+        var catalog = world.WriteCatalog(shared, ("game-a", "Game A", shared), ("game-b", "Game B", shared));
+        var before = SnapshotFiles(world);
+
+        await AssertRefusedAsync(driver, catalog, "game-a", world, before);
+        await AssertRefusedAsync(driver, catalog, "game-b", world, before);
+    }
+
+    // The only content of the save folder is the backup folder. v1 failed this one too, with a message
+    // about "nothing but the backup folder"; v2 fails it as an overlap, before it looks at the content.
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-125")]
+    [Trait("Slice", "Backup")]
+    [Trait("Decision", "OD1")]
+    public async Task A_save_folder_holding_only_the_backup_folder_is_refused_and_leaves_its_archives_untouched()
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        var saveDir = world.Root.Combine("s4");
+        var backupRoot = Path.Combine(saveDir, "bk");
+        var oldArchive = Path.Combine(backupRoot, "old.zip");
+        Directory.CreateDirectory(backupRoot);
+        File.WriteAllText(oldArchive, "not a real archive");
+        var catalog = world.WriteCatalog(backupRoot, (GameId, DisplayName, saveDir));
+        var before = SnapshotFiles(world);
+
+        await AssertRefusedAsync(driver, catalog, GameId, world, before);
+
+        Assert.Empty(ArchiveInspector.ArchivesIn(Path.Combine(backupRoot, GameId)));
+        Assert.Equal("not a real archive", File.ReadAllText(oldArchive));
+    }
+
+    // The backup folder is the save folder and the saves are in subfolders, with or without a file at
+    // the top. v1 backed up the top file and warned that the subfolders were NOT in the backup, or failed
+    // and named them; v2 refuses both shapes, because no part of the save set can be told apart from archives.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Behavior", "BHV-BACKUP-126")]
+    [Trait("Slice", "Backup")]
+    [Trait("Decision", "OD1")]
+    public async Task A_backup_folder_equal_to_a_save_folder_with_saves_in_subfolders_is_refused(bool withTopLevelFile)
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        var saveDir = world.Root.Combine("eq");
+        world.WriteFile(Path.Combine("eq", "profiles", "slot1.sav"), "payload");
+        if (withTopLevelFile)
+            world.WriteFile(Path.Combine("eq", "top.dat"), "payload");
+        var catalog = world.WriteCatalog(saveDir, (GameId, DisplayName, saveDir));
+        var before = SnapshotFiles(world);
+
+        await AssertRefusedAsync(driver, catalog, GameId, world, before);
+    }
+
+    // A backup folder buried in a subfolder of the save folder (S\data\Backups beside S\data\slot.sav).
+    // v1 walked the subfolder that contains the backup folder and archived the files beside it; v2
+    // refuses the layout like any other containment, however deep.
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-127")]
+    [Trait("Slice", "Backup")]
+    [Trait("Decision", "OD1")]
+    public async Task A_backup_folder_nested_deeper_inside_the_save_folder_is_refused()
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        var saveDir = world.Root.Combine("nest");
+        var backupRoot = Path.Combine(saveDir, "data", "Backups");
+        Directory.CreateDirectory(backupRoot);
+        world.WriteFile(Path.Combine("nest", "data", "slot.sav"), "payload");
+        SeedEarlierArchive(Path.Combine(backupRoot, GameId));
+        var catalog = world.WriteCatalog(backupRoot, (GameId, DisplayName, saveDir));
+        var before = SnapshotFiles(world);
+
+        await AssertRefusedAsync(driver, catalog, GameId, world, before);
+    }
 
     // ------------------------------------------------------------------ helpers
 
@@ -426,6 +581,52 @@ public abstract class BackupLayoutContract : AcceptanceContract
         Directory.GetFileSystemEntries(world.Root.Path, "*", SearchOption.AllDirectories)
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+    /// <summary>Puts an earlier archive with known bytes into <paramref name="archiveDir"/>, the file a refusal must leave alone.</summary>
+    private static void SeedEarlierArchive(string archiveDir)
+    {
+        Directory.CreateDirectory(archiveDir);
+        File.WriteAllBytes(Path.Combine(archiveDir, "2020-01-01_000000.zip"), [1, 2, 3]);
+    }
+
+    /// <summary>Every file below the world's root with its bytes, keyed by path relative to the root.</summary>
+    private static Dictionary<string, byte[]> SnapshotFiles(TestWorld world) =>
+        Directory.GetFiles(world.Root.Path, "*", SearchOption.AllDirectories)
+            .ToDictionary(
+                path => Path.GetRelativePath(world.Root.Path, path),
+                File.ReadAllBytes,
+                StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The backup is refused as an overlap: failed with <see cref="BackupFailureCode.LayoutOverlap"/>, no
+    /// archive path, and the files below the root are exactly those of <paramref name="before"/>, byte for byte.
+    /// </summary>
+    private static async Task AssertRefusedAsync(
+        IBackupDriver driver,
+        string catalogPath,
+        string gameId,
+        TestWorld world,
+        Dictionary<string, byte[]> before)
+    {
+        var outcome = await driver.BackupAsync(catalogPath, gameId, Default, ct: TestContext.Current.CancellationToken);
+
+        Assert.Equal(OutcomeKind.Failed, outcome.Kind);
+        Assert.Equal(BackupFailureCode.LayoutOverlap, outcome.Failure);
+        Assert.Null(outcome.ArchivePath);
+        var after = SnapshotFiles(world);
+        Assert.Equal(before.Keys.Order(StringComparer.OrdinalIgnoreCase), after.Keys.Order(StringComparer.OrdinalIgnoreCase));
+        foreach (var (path, bytes) in before)
+            Assert.True(bytes.AsSpan().SequenceEqual(after[path]), $"'{path}' changed during a refused backup.");
+    }
+
+    /// <summary>The archive holds exactly these file entries, in any order, ignoring a <c>.savegamebunker/</c> folder.</summary>
+    private static void AssertEntries(string archive, params string[] expected)
+    {
+        var actual = ArchiveInspector.EntryNames(archive);
+        Assert.True(
+            actual.SetEquals(expected),
+            $"Expected entries [{string.Join(", ", expected.Order())}] but the archive holds [{string.Join(", ", actual.Order())}].");
+    }
 
     /// <summary>The entry exists and carries the source file's last-write time within the ZIP format's two seconds.</summary>
     private static void AssertEntryTime(ZipArchive zip, string name, DateTime sourceLastWrite)
