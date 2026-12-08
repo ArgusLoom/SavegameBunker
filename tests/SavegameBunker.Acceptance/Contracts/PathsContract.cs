@@ -1,8 +1,12 @@
+using SavegameBunker.Acceptance.Driver;
+
 namespace SavegameBunker.Acceptance.Contracts;
 
 /// <summary>
 /// Path-template behaviours, asserted through the driver only. Each engine runs them through its
-/// own concrete subclass.
+/// own concrete subclass. Expected folder values come from <see cref="IEngineDriver.Folders"/>,
+/// never from the machine, so an engine that resolves folders another way (v2) is held to the
+/// same assertions.
 /// </summary>
 public abstract class PathsContract : AcceptanceContract
 {
@@ -19,5 +23,385 @@ public abstract class PathsContract : AcceptanceContract
         Assert.True(withSlashes.Ok);
         Assert.True(withBackslashes.Ok);
         Assert.Equal(withBackslashes.Path, withSlashes.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-002")]
+    [Trait("Slice", "Paths")]
+    public void Resolves_documents_pseudo_variable()
+    {
+        var driver = CreateDriver();
+        var documents = RequireDocuments(driver);
+
+        var result = driver.Resolve(@"%DOCUMENTS%\The Witcher 3", null);
+
+        Assert.True(result.Ok);
+        Assert.Null(result.Failure);
+        Assert.Equal(Path.Combine(documents, "The Witcher 3"), result.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-003")]
+    [Trait("Slice", "Paths")]
+    public void Resolves_savedgames_pseudo_variable()
+    {
+        var driver = CreateDriver();
+        var savedGames = RequireSavedGames(driver);
+
+        var result = driver.Resolve(@"%SAVEDGAMES%\MyGame", null);
+
+        Assert.True(result.Ok);
+        Assert.Null(result.Failure);
+        Assert.Equal(Path.Combine(savedGames, "MyGame"), result.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-004")]
+    [Trait("Slice", "Paths")]
+    public void Forward_and_back_slashes_resolve_identically_for_savedgames()
+    {
+        var driver = CreateDriver();
+
+        var withSlashes = driver.Resolve("%SAVEDGAMES%/MyGame", null);
+        var withBackslashes = driver.Resolve(@"%SAVEDGAMES%\MyGame", null);
+
+        Assert.True(withSlashes.Ok);
+        Assert.True(withBackslashes.Ok);
+        Assert.Equal(withBackslashes.Path, withSlashes.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-005")]
+    [Trait("Slice", "Paths")]
+    public void Savedgames_mixed_with_an_unknown_variable_is_still_reported_as_unresolved()
+    {
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(@"%SAVEDGAMES%\%NOT_A_REAL_VARIABLE%\saves", null);
+
+        Assert.False(result.Ok);
+        Assert.Null(result.Path);
+        Assert.Equal(PathFailureKind.UnresolvedVariable, result.Failure);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-006")]
+    [Trait("Slice", "Paths")]
+    public void Resolves_standard_environment_variables()
+    {
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(@"%APPDATA%\StardewValley\Saves", null);
+
+        Assert.True(result.Ok);
+        Assert.Equal(Path.Combine(driver.Folders.AppData, "StardewValley", "Saves"), result.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-007")]
+    [Trait("Slice", "Paths")]
+    public void Unknown_variable_is_reported_instead_of_becoming_a_relative_path()
+    {
+        // v1's old implementation handed this to Path.GetFullPath, which produced an
+        // absolute-looking path under the application directory.
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(@"%NOT_A_REAL_VARIABLE%\saves", null);
+
+        Assert.False(result.Ok);
+        Assert.Null(result.Path);
+        Assert.Equal(PathFailureKind.UnresolvedVariable, result.Failure);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-008")]
+    [Trait("Slice", "Paths")]
+    public void Process_environment_variables_outside_the_documented_five_are_not_expanded()
+    {
+        // A general environment expansion would silently expand %TEMP% (or any other process
+        // variable) even though it is not part of the catalog's documented variable set.
+        // %TEMP% is guaranteed to be set on every Windows machine, so this is deterministic.
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(@"%TEMP%\saves", null);
+
+        Assert.False(result.Ok);
+        Assert.Null(result.Path);
+        Assert.Equal(PathFailureKind.UnresolvedVariable, result.Failure);
+        Assert.Equal("%TEMP%", result.Subject);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-009")]
+    [Trait("Slice", "Paths")]
+    public void A_literal_percent_sign_in_a_path_is_not_mistaken_for_an_unresolved_variable()
+    {
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(@"%APPDATA%\100% saves", null);
+
+        Assert.True(result.Ok);
+        Assert.Null(result.Failure);
+        Assert.EndsWith(@"100% saves", result.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-010")]
+    [Trait("Slice", "Paths")]
+    public void Relative_template_without_a_base_directory_is_rejected()
+    {
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(@"some\relative\path", null);
+
+        Assert.False(result.Ok);
+        Assert.Equal(PathFailureKind.NotAbsolute, result.Failure);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-011")]
+    [Trait("Slice", "Paths")]
+    public void Relative_template_resolves_against_the_base_directory()
+    {
+        var driver = CreateDriver();
+        var baseDir = Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar);
+
+        var result = driver.Resolve("SavegameBunkerBackups", baseDir);
+
+        Assert.True(result.Ok);
+        Assert.Equal(Path.Combine(baseDir, "SavegameBunkerBackups"), result.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-012")]
+    [Trait("Slice", "Paths")]
+    public void Absolute_template_ignores_the_base_directory()
+    {
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(@"E:/SavegameBunkerBackups", @"C:\somewhere\else");
+
+        Assert.True(result.Ok);
+        Assert.Equal(@"E:\SavegameBunkerBackups", result.Path);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [Trait("Behavior", "BHV-PATHS-013")]
+    [Trait("Slice", "Paths")]
+    public void Empty_template_is_rejected(string? template)
+    {
+        var driver = CreateDriver();
+
+        var result = driver.Resolve(template, null);
+
+        Assert.False(result.Ok);
+        Assert.Equal(PathFailureKind.Empty, result.Failure);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-014")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_folder_directly_under_documents_returns_the_documents_template()
+    {
+        var driver = CreateDriver();
+        var absolute = Path.Combine(RequireDocuments(driver), "The Witcher 3", "gamesaves");
+
+        var template = driver.ToTemplate(absolute);
+
+        Assert.Equal("%DOCUMENTS%/The Witcher 3/gamesaves", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-015")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_documents_root_itself_returns_the_bare_token_with_no_trailing_separator()
+    {
+        var driver = CreateDriver();
+
+        var template = driver.ToTemplate(RequireDocuments(driver));
+
+        Assert.Equal("%DOCUMENTS%", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-016")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_folder_under_appdata_returns_the_appdata_template()
+    {
+        var driver = CreateDriver();
+        var absolute = Path.Combine(driver.Folders.AppData, "StardewValley", "Saves");
+
+        var template = driver.ToTemplate(absolute);
+
+        Assert.Equal("%APPDATA%/StardewValley/Saves", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-017")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_longest_matching_root_wins_when_two_candidates_both_match()
+    {
+        // %APPDATA% normally lives under %USERPROFILE%, so a folder directly under AppData must
+        // template against the longer, more specific root rather than the profile root.
+        var driver = CreateDriver();
+        var appData = driver.Folders.AppData;
+        Assert.StartsWith(driver.Folders.UserProfile, appData, StringComparison.OrdinalIgnoreCase);
+
+        var template = driver.ToTemplate(appData);
+
+        Assert.Equal("%APPDATA%", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-018")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_sibling_directory_sharing_a_prefix_is_not_templated_against_documents()
+    {
+        var driver = CreateDriver();
+        var lookalike = RequireDocuments(driver) + "Backup";
+
+        var template = driver.ToTemplate(lookalike);
+
+        // Must never wrongly match %DOCUMENTS% via a bare prefix check. It may legitimately match
+        // a different candidate root (e.g. %USERPROFILE%, if Documents lives directly under it) -
+        // what matters is that the result round-trips back to the exact original absolute path,
+        // which a dropped directory-separator boundary check would corrupt.
+        Assert.DoesNotContain("%DOCUMENTS%", template);
+        var resolved = driver.Resolve(template, null);
+        Assert.True(resolved.Ok);
+        Assert.Null(resolved.Failure);
+        Assert.Equal(Path.GetFullPath(lookalike), resolved.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-019")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_path_outside_every_known_root_returns_an_absolute_path_with_forward_slashes()
+    {
+        var driver = CreateDriver();
+
+        var template = driver.ToTemplate(@"D:\SomeGame\saves");
+
+        Assert.Equal("D:/SomeGame/saves", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-020")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_keeps_a_drive_root_a_root()
+    {
+        // v1 once trimmed E:\ to E:, which Windows reads as the current directory on that drive
+        // rather than its root.
+        var driver = CreateDriver();
+
+        var template = driver.ToTemplate(@"E:\");
+
+        Assert.Equal("E:/", template);
+        var resolved = driver.Resolve(template, null);
+        Assert.True(resolved.Ok);
+        Assert.Null(resolved.Failure);
+        Assert.Equal(@"E:\", resolved.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-021")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_output_round_trips_through_TryResolve()
+    {
+        var driver = CreateDriver();
+        var absolute = Path.Combine(RequireDocuments(driver), "RoundTripGame", "saves");
+
+        var template = driver.ToTemplate(absolute);
+
+        var resolved = driver.Resolve(template, null);
+        Assert.True(resolved.Ok);
+        Assert.Null(resolved.Failure);
+        Assert.Equal(Path.GetFullPath(absolute), resolved.Path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-022")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_folder_under_saved_games_returns_the_savedgames_template()
+    {
+        var driver = CreateDriver();
+        var absolute = Path.Combine(RequireSavedGames(driver), "CD Projekt Red", "Cyberpunk 2077");
+
+        var template = driver.ToTemplate(absolute);
+
+        Assert.Equal("%SAVEDGAMES%/CD Projekt Red/Cyberpunk 2077", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-023")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_savedgames_root_itself_returns_the_bare_token_with_no_trailing_separator()
+    {
+        var driver = CreateDriver();
+
+        var template = driver.ToTemplate(RequireSavedGames(driver));
+
+        Assert.Equal("%SAVEDGAMES%", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-024")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_savedgames_wins_over_userprofile_when_both_match()
+    {
+        var driver = CreateDriver();
+        var savedGames = RequireSavedGames(driver);
+        Assert.StartsWith(driver.Folders.UserProfile, savedGames, StringComparison.OrdinalIgnoreCase);
+
+        var template = driver.ToTemplate(savedGames);
+
+        Assert.Equal("%SAVEDGAMES%", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-025")]
+    [Trait("Slice", "Paths")]
+    public void ToTemplate_documents_wins_over_userprofile_when_both_match()
+    {
+        var driver = CreateDriver();
+        var documents = RequireDocuments(driver);
+        Assert.StartsWith(driver.Folders.UserProfile, documents, StringComparison.OrdinalIgnoreCase);
+
+        var template = driver.ToTemplate(documents);
+
+        Assert.Equal("%DOCUMENTS%", template);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-026")]
+    [Trait("Slice", "Paths")]
+    public void Savedgames_template_round_trips_through_TryResolve()
+    {
+        var driver = CreateDriver();
+        var absolute = Path.Combine(RequireSavedGames(driver), "RoundTripGame", "saves");
+
+        var template = driver.ToTemplate(absolute);
+
+        var resolved = driver.Resolve(template, null);
+        Assert.True(resolved.Ok);
+        Assert.Null(resolved.Failure);
+        Assert.Equal(Path.GetFullPath(absolute), resolved.Path);
+    }
+
+    private static string RequireDocuments(IEngineDriver driver)
+    {
+        var documents = driver.Folders.Documents;
+        Assert.NotNull(documents);
+        return documents;
+    }
+
+    private static string RequireSavedGames(IEngineDriver driver)
+    {
+        var savedGames = driver.Folders.SavedGames;
+        Assert.NotNull(savedGames);
+        return savedGames;
     }
 }
