@@ -1,0 +1,4 @@
+BarTests.X
+BarTests.Y
+FooTests.A
+FooTests.B

@@ -6,4 +6,9 @@
     # UD-1: the one place the accepted decision IDs live. Scripts read this key with
     # Import-PowerShellDataFile and never repeat the list.
     AcceptedDecisionIds = @('OD1', 'OD8', 'OD12', 'OD13', 'OD15', 'OD17', 'OD20')
+
+    # Flipped to $true by the Phase 1 exit-gate plan (01-21). scripts/lint-wiki.ps1 -ExitGate auto reads it:
+    # while it is $false the deferred schema rules (missing tests, unknown trait IDs, missing @v1.0.2 files,
+    # pending class sections, uncovered features) are warnings; once it is $true they are errors.
+    ExitGatePassed = $false
 }
