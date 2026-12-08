@@ -153,6 +153,21 @@ public sealed partial class V1Driver
         return GameCatalog.TryResolveBackupRoot(load, out var root, out _) && _backup.IsBackupRootReachable(root);
     }
 
+    /// <summary>
+    /// v1's <c>ComputeSaveDataSize</c> with the catalog's backup folder, the way the app calls it, so the
+    /// figure follows the archive walk's own exclusions. It never throws and returns zero for a save
+    /// folder it cannot resolve.
+    /// </summary>
+    public async Task<long> ComputeSaveDataSizeAsync(string catalogPath, string gameId)
+    {
+        var context = await LoadGameAsync(catalogPath, gameId);
+        return await Task.Run(() => _backup.ComputeSaveDataSize(context.Game, context.BackupRoot));
+    }
+
+    /// <summary>v1's <c>TryGetAvailableFreeSpace</c>: false with zero bytes becomes null.</summary>
+    public long? TryGetAvailableFreeSpace(string path) =>
+        _backup.TryGetAvailableFreeSpace(path, out var freeBytes) ? freeBytes : null;
+
     private static BackupOutcome Failed(BackupFailureCode code, IReadOnlyList<string> skippedPaths, string? subject = null) =>
         new(OutcomeKind.Failed, null, null, skippedPaths, [], code, subject);
 

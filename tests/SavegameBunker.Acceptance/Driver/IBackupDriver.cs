@@ -90,4 +90,18 @@ public interface IBackupDriver
 
     /// <summary>True when the catalog's backup folder is currently reachable.</summary>
     bool IsBackupRootReachable(string catalogPath);
+
+    /// <summary>
+    /// The size in bytes of what a backup of the game would archive: the denominator of the progress
+    /// bar and the figure the free-space advisory compares against. Zero, never a failure, when the
+    /// save folder cannot be resolved or does not exist, because both consumers only display it.
+    /// </summary>
+    Task<long> ComputeSaveDataSizeAsync(string catalogPath, string gameId);
+
+    /// <summary>
+    /// The free space of the volume <paramref name="path"/> lies on, or null when it cannot be known
+    /// (an unmounted drive, a UNC path, an empty string, a path with no drive). It only reads: it
+    /// never creates the folder it is asked about and never throws.
+    /// </summary>
+    long? TryGetAvailableFreeSpace(string path);
 }
