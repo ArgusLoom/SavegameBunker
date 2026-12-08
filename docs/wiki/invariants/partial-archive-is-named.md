@@ -15,7 +15,13 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L100-L123@v1.0.2
   - SPEC.md#3-backup
   - .planning/MILESTONE-CONTEXT.md
-verified_by: []
+verified_by:
+  - BHV-BACKUP-008
+  - BHV-BACKUP-009
+  - BHV-BACKUP-010
+  - BHV-BACKUP-011
+  - BHV-STATUS-003
+  - BHV-STATUS-004
 ---
 
 # A partial archive is named

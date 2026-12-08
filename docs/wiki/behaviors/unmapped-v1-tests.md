@@ -56,7 +56,7 @@ Methods at v1.0.2: 1
 
 ## BackupComparerTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 18
 
 | Test | Count | Reason | Knowledge now in |
@@ -69,6 +69,10 @@ Methods at v1.0.2: 79
 
 | Test | Count | Reason | Knowledge now in |
 |------|-------|--------|------------------|
+| `BackupServiceTests.DescribeVerificationFailure_returns_null_when_the_archive_matches_its_source` | 1 | impl-detail: internal verification message builder; outcome covered by BHV-BACKUP-007 | BHV-BACKUP-007 |
+| `BackupServiceTests.DescribeVerificationFailure_names_the_entry_count_difference_after_a_file_is_added` | 1 | impl-detail: internal verification message builder; outcome covered by BHV-BACKUP-007 | BHV-BACKUP-007 |
+| `BackupServiceTests.DescribeVerificationFailure_names_the_byte_counts_after_a_source_file_grows` | 1 | impl-detail: internal verification message builder; outcome covered by BHV-BACKUP-007 | BHV-BACKUP-007 |
+| `BackupServiceTests.DescribeVerificationFailure_reports_an_unreadable_archive_without_throwing` | 1 | impl-detail: internal verification message builder; outcome covered by BHV-BACKUP-007 | BHV-BACKUP-007 |
 
 ## BulkBackupCoordinatorTests
 
@@ -80,7 +84,7 @@ Methods at v1.0.2: 12
 
 ## BulkRunRulesTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 10
 
 | Test | Count | Reason | Knowledge now in |
@@ -184,7 +188,7 @@ Methods at v1.0.2: 20
 
 ## KnownGamesScannerTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 22
 
 | Test | Count | Reason | Knowledge now in |
@@ -320,11 +324,12 @@ Methods at v1.0.2: 9
 
 ## SaveStatusScannerTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 14
 
 | Test | Count | Reason | Knowledge now in |
 |------|-------|--------|------------------|
+| `SaveStatusScannerTests.FormatSkippedList_names_five_and_counts_the_rest` | 1 | impl-detail: DirectoryWalk's wording of a skipped-path list in v1 messages ("a, b, c, d, e, and 2 more"); the contract carries skipped paths as a list, not as prose | BHV-STATUS-028 |
 
 ## ScanHitRowViewModelTests
 

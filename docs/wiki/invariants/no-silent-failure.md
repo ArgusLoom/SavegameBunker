@@ -11,7 +11,17 @@ sources:
   - tests/SavegameBunker.Tests/ServiceContractTests.cs#L8-L26@v1.0.2
   - SPEC.md#error-handling
   - SPEC.md#3-backup
-verified_by: []
+verified_by:
+  - BHV-STATUS-012
+  - BHV-STATUS-024
+  - BHV-STATUS-028
+  - BHV-STATUS-029
+  - BHV-STATUS-030
+  - BHV-STATUS-031
+  - BHV-STATUS-035
+  - BHV-STATUS-036
+  - BHV-STATUS-037
+  - BHV-STATUS-039
 ---
 
 # No silent failure

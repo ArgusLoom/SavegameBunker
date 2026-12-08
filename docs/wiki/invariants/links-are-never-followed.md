@@ -12,7 +12,10 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L168-L200@v1.0.2
   - SPEC.md#known-limits-of-the-promise
   - .planning/MILESTONE-CONTEXT.md
-verified_by: []
+verified_by:
+  - BHV-BACKUP-019
+  - BHV-BACKUP-020
+  - BHV-STATUS-025
 ---
 
 # Links are never followed

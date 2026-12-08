@@ -26,8 +26,17 @@ applies_to: both
 
 ## behaviors
 
+- [Backup archive](behaviors/backup-archive.md): what a backup writes, verifies and warns about, from the archive contents to skipped paths, empty and unreadable folders, links and name collisions (BHV-BACKUP-001 to 023 and 034).
+- [Backup listing](behaviors/backup-listing.md): how a game's archives are listed, newest first, and the difference between none yet and cannot look (BHV-BACKUP-024 to 033).
+- [Bulk runs](behaviors/bulk-runs.md): which verdicts make a bulk run back a game up, which rows it covers and how a bulk backup or restore closes (BHV-STATUS-032 to 041).
+- [Feature inventory](behaviors/feature-inventory.md): every user-visible v1 function with its status and the page that describes it, the parity checklist for the rebuild.
 - [Game ids](behaviors/game-ids.md): how a game id is derived from a display name and which ids are safe to name a backup folder (BHV-IDS-001 to 007).
+- [Known-games scan](behaviors/known-games-scan.md): what the Find Games scan offers from the known-games table and what it leaves out as shared, already known, unsafe or empty (BHV-SCAN-001 to 022).
 - [Path resolution](behaviors/path-resolution.md): path-template, template round-trip and path containment behaviours held by the acceptance suite (BHV-PATHS-001 to 029).
+- [Save status scan](behaviors/save-status-scan.md): what the status scan reports about a save folder, its counts and write time, skipped paths and the size warning (BHV-STATUS-019 to 031).
+- [Status comparison](behaviors/status-comparison.md): how a save folder's state is compared with the newest backup to give the status verdict, including partial archives and the hint after a restore (BHV-STATUS-001 to 018).
+- [UI behaviour of the dialogs](behaviors/ui-dialogs.md): what the v1 dialogs, startup prompt and message surfaces do that no engine test can hold, from Add Game and Scan to the restore picker, About and error reports (BHV-UI-037 to 057).
+- [UI behaviour of the main window](behaviors/ui-main-window.md): what the v1 main window does that no engine test can hold, from row actions and bulk runs to the status line, startup reminder, drag and drop, theme and scaling (BHV-UI-001 to 036).
 - [Unmapped v1 tests](behaviors/unmapped-v1-tests.md): every v1.0.2 test that was not ported, one section per test class, with the reason and where its knowledge now lives.
 - [v1.0.2 test baseline](behaviors/v1-baseline.md): every v1.0.2 test method with its recorded result count and outcome from a real run at the tag.
 

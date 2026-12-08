@@ -2,6 +2,36 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create` or `merge`.
 
+## [2026-12-08] merge | wave 4 returns
+
+Applied the returns files of plans 01-10, 01-11, 01-12 and 01-15 to `index.md`, this log, `behaviors/unmapped-v1-tests.md`
+and the `verified_by` lists of three invariants (`returns/01-10-returns.md`, `returns/01-11-returns.md`,
+`returns/01-12-returns.md`, `returns/01-15-returns.md`). `KnownGamesScannerTests`, `BackupComparerTests`,
+`SaveStatusScannerTests` and `BulkRunRulesTests` now read `Status: ingested`; `BackupServiceTests` stays pending with its four
+`DescribeVerificationFailure_*` rows until the second half of the class is ingested. Verified with
+`check-returns-merged.ps1 -Merger 01-17`. Pages touched: `index.md`, `log.md`, `behaviors/unmapped-v1-tests.md`,
+`invariants/partial-archive-is-named.md`, `invariants/links-are-never-followed.md`, `invariants/no-silent-failure.md`.
+
+## [2026-12-08] ingest | BackupServiceTests.cs lines 78-756@v1.0.2
+
+Ported the first half of the backup slice through `IBackupDriver`: 33 of the 37 `BackupServiceTests` declared at lines 78 to 737 became `BackupContract` methods (BHV-BACKUP-001 to 033), and the four `DescribeVerificationFailure_*` tests are listed as implementation detail. One new test, BHV-BACKUP-034, asserts the OD8 expectation that a backup of unchanged saves reuses the newest archive; it is skipped on V1 with `decision:OD8`. Archive contents are asserted as entry-name sets that ignore `.savegamebunker/` (OD12). Pages touched: `behaviors/backup-archive.md` (new), `behaviors/backup-listing.md` (new). The class stays pending until the second half (lines 757 and later) is ingested.
+
+## [2026-12-08] ingest | KnownGamesScannerTests.cs@v1.0.2
+
+Ported all 22 `KnownGamesScannerTests` through `IScanDriver` as `ScanContract` methods (BHV-SCAN-001 to 022); none is listed as unmapped. Tables are built under the test's own temp folder, so no real known-games table or save folder is read. Results compare as sets of game ids, except the two display-name orders the window shows (BHV-SCAN-003 and 012), which keep their order and use ids that sort opposite to the display names. Pages touched: `behaviors/known-games-scan.md` (new). The class is ingested.
+
+## [2026-12-08] create | feature inventory
+
+Created `behaviors/feature-inventory.md`: 46 rows (FI-001 to FI-046) naming each user-visible v1 function by what it does, with the controls and shortcuts that reach it cited at `v1.0.2`. High Contrast support, screen-reader support and Alt access keys are listed with the status `deferred (2026-12-07)`. Pages touched: `behaviors/feature-inventory.md` (new).
+
+## [2026-12-08] create | UI behaviour prose blocks
+
+Created `behaviors/ui-main-window.md` (BHV-UI-001 to 036) and `behaviors/ui-dialogs.md` (BHV-UI-037 to 057): 57 prose blocks for the v1 behaviour that no engine test can hold, each with Given, When, Then, Evidence and v2 coverage, quoting the v1 strings at `v1.0.2`. Three blocks (High Contrast, screen-reader names, Alt access keys) carry the coverage `deferred (..., 2026-12-07)`. Every feature-inventory row now links the blocks that describe it. Two points where v1's code differs from its SPEC or ships dead wording are recorded in the blocks (BHV-UI-005, BHV-UI-043). Pages touched: `behaviors/ui-main-window.md` (new), `behaviors/ui-dialogs.md` (new), `behaviors/feature-inventory.md`.
+
+## [2026-12-08] ingest | BackupComparerTests, SaveStatusScannerTests, BulkRunRulesTests@v1.0.2
+
+Ported 41 of the 42 tests of the three classes through `IStatusDriver` as `StatusContract` methods (BHV-STATUS-001 to 041): all 18 `BackupComparerTests` as a pure truth table over `Compare`, 13 of the 14 `SaveStatusScannerTests` through `GetStatusAsync` and the pure `IsOversized` member, and all 10 `BulkRunRulesTests` through `NeedsBackup`, the two target selections and the two closing-outcome members. The one test not ported, `FormatSkippedList_names_five_and_counts_the_rest`, pins v1's wording of a skipped-path list and is listed as implementation detail. The `NeedsBackup` theory gains a `LastBackupPartial` row that v1's own theory lacked, and loses its transient "checking" row, which has no driver kind. One v1 assertion has no counterpart: the scan's error text is not null (implied by the path-error kind). Pages touched: `behaviors/status-comparison.md`, `behaviors/save-status-scan.md`, `behaviors/bulk-runs.md` (all new). The three classes are ingested.
+
 ## [2026-12-08] ingest | PathResolverTests, IdSlugTests, PathCompareTests@v1.0.2
 
 Ported the whole Paths slice of v1 through `IPathsDriver`: 26 `PathResolverTests` (BHV-PATHS-001 to 026),
