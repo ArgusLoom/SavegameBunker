@@ -20,6 +20,7 @@ sources:
   - tests/SavegameBunker.Tests/PathCompareTests.cs#L28-L37@v1.0.2
   - src/SavegameBunker/Services/PathCompare.cs#L36-L49@v1.0.2
   - src/SavegameBunker/Services/ReparseFile.cs#L1-L31@v1.0.2
+  - src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L862-L865@v1.0.2
 ---
 
@@ -43,20 +44,20 @@ junction would delete the link's target, which is why v1's cleanup unlinked junc
 
 | Layout | Generator | v1 risk it reproduces | Capability probe |
 |--------|-----------|-----------------------|------------------|
-| Junction inside or as the save folder | `Junction`, `LinkedSaveFolder(..., LinkKind.Junction)` | Backup must neither follow nor archive a junction (`BackupServiceTests.cs#L491-L522@v1.0.2`); a self-referencing junction must not make the status walk loop (`SaveStatusScannerTests.cs#L118-L132@v1.0.2`) | `Capabilities.Junction` |
-| File symlink | `FileSymlink` | A save folder holding only a symlinked file is refused as empty, not archived empty (`BackupServiceTests.cs#L525-L554@v1.0.2`); restore replaces a symlinked save file instead of writing through it (`RestoreServiceTests.cs#L150-L174@v1.0.2`) | `Capabilities.Symlink` |
-| Save folder that is itself a link, as a directory symlink | `LinkedSaveFolder(..., LinkKind.DirectorySymlink)` | Same link rules as above for the folder level; `ReparseFile.IsLinkDirectory` only treats real links (`LinkTarget` set) as links (`ReparseFile.cs#L1-L31@v1.0.2`) | `Capabilities.Symlink` |
-| Locked file | `LockedFile` (`FileShare.None`) | A locked source file is skipped with a warning and the archive is partial (`BackupServiceTests.cs#L209-L232@v1.0.2`) | `Capabilities.FileLock` |
+| Junction inside or as the save folder | `Junction`, `LinkedSaveFolder(..., LinkKind.Junction)` | Backup must neither follow nor archive a junction (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L491-L522@v1.0.2`); a self-referencing junction must not make the status walk loop (`tests/SavegameBunker.Tests/SaveStatusScannerTests.cs#L118-L132@v1.0.2`) | `Capabilities.Junction` |
+| File symlink | `FileSymlink` | A save folder holding only a symlinked file is refused as empty, not archived empty (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L525-L554@v1.0.2`); restore replaces a symlinked save file instead of writing through it (`tests/SavegameBunker.Tests/RestoreServiceTests.cs#L150-L174@v1.0.2`) | `Capabilities.Symlink` |
+| Save folder that is itself a link, as a directory symlink | `LinkedSaveFolder(..., LinkKind.DirectorySymlink)` | Not the subfolder rules above: `DirectoryWalk.ForEachFile` checks every subfolder with `IsLinkDirectory` but begins at the save folder itself without checking it (`src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2`), so a save folder that is itself a link is read through, a limit that owner decision OD17 leaves to v2 ([Reparse points](reparse-points.md)); `ReparseFile.IsLinkDirectory` only treats real links (`LinkTarget` set) as links (`src/SavegameBunker/Services/ReparseFile.cs#L1-L31@v1.0.2`) | `Capabilities.Symlink` |
+| Locked file | `LockedFile` (`FileShare.None`) | A locked source file is skipped with a warning and the archive is partial (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L209-L232@v1.0.2`) | `Capabilities.FileLock` |
 | Transient sharing violation | `TransientSharingViolation` (released by an event, not a timer) | v1 has no retry; the generator exists so a retry loop can be observed succeeding, and is self-tested only | `Capabilities.FileLock` |
-| Writer-open file | `WriterOpenFile` (write access, `FileShare.ReadWrite`) | v1 opens sources with `File.OpenRead`, which shares only `Read` and conflicts with a writer (`BackupService.cs#L862-L865@v1.0.2`); see Known gaps | `Capabilities.FileLock` |
-| Denied save folder | `DenyRead` | A folder the process cannot list is reported separately from an empty one (`BackupServiceTests.cs#L429-L451@v1.0.2`); restore aborts when the safety backup could not read every file (`RestoreServiceTests.cs#L104-L125@v1.0.2`) | `Capabilities.DenyAcl` |
-| Deny-read subfolder only | `DenyReadSubfolderOnly` | An unreadable subfolder still reports the files that could be read (`SaveStatusScannerTests.cs#L99-L115@v1.0.2`); the parent and its siblings stay readable | `Capabilities.DenyAcl` |
+| Writer-open file | `WriterOpenFile` (write access, `FileShare.ReadWrite`) | v1 opens sources with `File.OpenRead`, which shares only `Read` and conflicts with a writer (`src/SavegameBunker/Services/BackupService.cs#L862-L865@v1.0.2`); see Known gaps | `Capabilities.FileLock` |
+| Denied save folder | `DenyRead` | A folder the process cannot list is reported separately from an empty one (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L429-L451@v1.0.2`); restore aborts when the safety backup could not read every file (`tests/SavegameBunker.Tests/RestoreServiceTests.cs#L104-L125@v1.0.2`) | `Capabilities.DenyAcl` |
+| Deny-read subfolder only | `DenyReadSubfolderOnly` | An unreadable subfolder still reports the files that could be read (`tests/SavegameBunker.Tests/SaveStatusScannerTests.cs#L99-L115@v1.0.2`); the parent and its siblings stay readable | `Capabilities.DenyAcl` |
 | Empty subfolders | `EmptySubfolders` | A save folder whose subfolders hold no files must not read as "has files" | none (plain directories) |
-| Backup root equal to the save folder | `Overlap(..., OverlapKind.Equal)` | The user's chosen folder is honoured and never archived into itself (`BackupServiceTests.cs#L777-L794@v1.0.2`) | none |
-| Backup root inside the save folder | `Overlap(..., OverlapKind.BackupInsideSave)` | Backup still succeeds and packs no archives (`BackupServiceTests.cs#L864-L881@v1.0.2`) | none |
-| Save folder inside the backup root | `Overlap(..., OverlapKind.SaveInsideBackup)` | A save folder holding only the backup folder fails and writes no archive (`BackupServiceTests.cs#L832-L857@v1.0.2`) | none |
-| Prefix sibling (`Backup` next to `Backups`) | `Overlap(..., OverlapKind.PrefixSibling)` | A string-prefix check calls `Backups` inside `Backup`; `PathCompare.IsSameOrInside` appends a separator first and rejects it (`PathCompareTests.cs#L28-L37@v1.0.2`, `PathCompare.cs#L36-L49@v1.0.2`) | none |
-| OneDrive Files On-Demand placeholder | `CloudPlaceholder` (always throws) | A placeholder is reparse-flagged but is real save content, not a link; `ReparseFile` tells them apart by `LinkTarget` (`ReparseFile.cs#L1-L31@v1.0.2`) | `Capabilities.CloudPlaceholder` (always a reason) |
+| Backup root equal to the save folder | `Overlap(..., OverlapKind.Equal)` | The user's chosen folder is honoured and never archived into itself (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L777-L794@v1.0.2`) | none |
+| Backup root inside the save folder | `Overlap(..., OverlapKind.BackupInsideSave)` | Backup still succeeds and packs no archives (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L864-L881@v1.0.2`) | none |
+| Save folder inside the backup root | `Overlap(..., OverlapKind.SaveInsideBackup)` | A save folder holding only the backup folder fails and writes no archive (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L832-L857@v1.0.2`) | none |
+| Prefix sibling (`Backup` next to `Backups`) | `Overlap(..., OverlapKind.PrefixSibling)` | A string-prefix check calls `Backups` inside `Backup`; `PathCompare.IsSameOrInside` appends a separator first and rejects it (`tests/SavegameBunker.Tests/PathCompareTests.cs#L28-L37@v1.0.2`, `src/SavegameBunker/Services/PathCompare.cs#L36-L49@v1.0.2`) | none |
+| OneDrive Files On-Demand placeholder | `CloudPlaceholder` (always throws) | A placeholder is reparse-flagged but is real save content, not a link; `ReparseFile` tells them apart by `LinkTarget` (`src/SavegameBunker/Services/ReparseFile.cs#L1-L31@v1.0.2`) | `Capabilities.CloudPlaceholder` (always a reason) |
 
 Overlap layouts expect Phase 1 tests to pin v1's behaviour only where no decision changes it; the
 tests that decision OD1 changes are tagged in the suite, not here.

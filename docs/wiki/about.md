@@ -177,12 +177,18 @@ one whose diagnosis took more than about an hour or was wrong at first.
 ## Operations
 
 Every operation logs to `log.md`, newest entry first, as `## [YYYY-MM-DD] <op> | <subject>`. The ops are
-`ingest`, `query`, `lint`, `update` and `create`.
+`ingest`, `query`, `lint`, `update`, `create`, `merge` and `review`.
 
 `create` is an adaptation: it names a new page written from the repository's own artefacts (the
 acceptance suite's tooling, the invariants) rather than from one ingested source area. Why: the pages
 written in phase 1 use it, the lint does not pin the set of ops, and renaming those entries to `ingest`
 would erase the difference between reading a source and writing from the repository.
+
+`merge` and `review` are adaptations of the same kind. `merge` names the entry in which a batch merger
+applies the returns files of parallel agents (see Parallel work below). `review` names a pass that reads
+existing code or pages against a source and corrects what it finds, without ingesting a new source area
+(phase 1 used it for the review of the V1Driver message mapping). Why: folding either into `ingest` or
+`update` would hide who wrote the entry and what kind of work it records.
 
 - **Ingest**: one source area per session, supervised. Read the source, then create or update the affected
   pages, update `index.md` and add a log entry naming the source and the pages touched.

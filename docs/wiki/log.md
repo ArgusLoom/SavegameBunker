@@ -1,6 +1,10 @@
 # Wiki log
 
-Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create` or `merge`.
+Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
+
+## [2026-12-09] update | citations in layout generators
+
+Rewrote the 16 bare-filename `@v1.0.2` citations in `concepts/layout-generators.md` (for example `ReparseFile.cs@v1.0.2`) as the full repository paths that exist at the tag, which the exit-gate lint reports as errors. Corrected the row for a save folder that is itself a directory symlink: it said the folder follows "the same link rules" as the subfolders, but `DirectoryWalk.ForEachFile` checks every subfolder with `IsLinkDirectory` and begins at the save folder without checking it (`src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2`), so v1 reads a linked save folder through, the limit OD17 leaves to v2 (`concepts/reparse-points.md`). Added `merge` and `review` to the ops list of `about.md`, which the log already used. Pages touched: `concepts/layout-generators.md`, `about.md`, `log.md`.
 
 ## [2026-12-09] merge | wave 6 returns
 
