@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-11-PLAN.md
-last_updated: "2026-12-08T09:38:07.623Z"
+stopped_at: Completed 01-12-PLAN.md
+last_updated: "2026-12-08T13:15:00.852Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 76d0888e9a31195dfb4425c0ed14726df44a7e7f
+state_head: 1eaff9e19c1ea0f1e9520493e09b1e0f771a73d0
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 12
+  completed_plans: 13
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 13 of 24
+Plan: 14 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -62,6 +62,8 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: Archive kind is asserted through NameKind, not the -partial file-name suffix, because v2 may carry the kind in a manifest (OD12)
 - [Phase 01]: The two OD1 failure texts (save folder is also the backup folder) have no BackupRules row; WriteFailed excludes them so plan 01-13 adds rows without ambiguity
 - [Phase 01]: 01-11: IScanDriver records unchanged; display-name order tests (BHV-SCAN-003, 012) use ids that sort opposite to display names
+- [Phase 01]: 01-12: UI prose blocks record v1 code where it differs from SPEC (Restore stays enabled with an unset backup folder) and record that v1 shows no message after the PCGamingWiki button
+- [Phase 01]: 01-12: BHV-UI IDs run 001-036 main window, 037-057 dialogs; plan 01-16 appends from 058
 
 ## Pending Todos
 
@@ -116,8 +118,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T09:38:07.546Z
-**Stopped At:** Completed 01-11-PLAN.md
+**Last Date:** 2026-12-08T13:15:00.751Z
+**Stopped At:** Completed 01-12-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -148,3 +150,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P08 | 9 min | 3 tasks | 8 files |
 | Phase 01 P10 | 11 min | 2 tasks | 8 files |
 | Phase 01 P11 | 7 min | 2 tasks | 5 files |
+| Phase 01 P12 | not captured | 2 tasks | 4 files |
