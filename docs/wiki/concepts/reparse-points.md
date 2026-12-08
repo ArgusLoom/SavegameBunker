@@ -12,6 +12,7 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L98-L110@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L168-L205@v1.0.2
   - SPEC.md#known-limits-of-the-promise
+  - ../sources/windows-reparse-points-and-cloud-files.md
   - .planning/MILESTONE-CONTEXT.md
 ---
 
@@ -20,7 +21,9 @@ sources:
 A reparse point is a filesystem object that Windows resolves to something else on access. Three kinds meet
 the backup engine, and only two of them are links. Telling them apart is the whole mechanic: treating all
 three as links drops real save data, and treating none as links lets a backup walk out of the save folder.
-The promise built on this is [Links are never followed](../invariants/links-are-never-followed.md).
+The promise built on this is [Links are never followed](../invariants/links-are-never-followed.md); the
+research behind the Windows side is summarised in
+[Windows reparse points and cloud files](../sources/windows-reparse-points-and-cloud-files.md).
 
 ## The three kinds
 

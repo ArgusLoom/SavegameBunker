@@ -14,6 +14,7 @@ sources:
   - src/SavegameBunker/Services/DirectoryWalk.cs#L53-L190@v1.0.2
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L1062-L1079@v1.0.2
   - SPEC.md#3-backup
+  - ../sources/dotnet-zip-and-file-apis.md
   - .planning/MILESTONE-CONTEXT.md
 ---
 
@@ -21,7 +22,8 @@ sources:
 
 A backup archive is a plain ZIP holding the game's save files. v1 puts nothing else in it, which is why a
 user can restore by hand with any ZIP tool. This page is the contract for what goes in, what stays out
-and how an archive is checked. The file name is on [Archive naming](archive-naming.md).
+and how an archive is checked. The file name is on [Archive naming](archive-naming.md); the ZIP APIs it
+relies on are summarised in [.NET ZIP and file APIs](../sources/dotnet-zip-and-file-apis.md).
 
 ## What goes in
 
