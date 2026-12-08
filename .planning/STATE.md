@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-12-PLAN.md
-last_updated: "2026-12-08T13:15:00.852Z"
+stopped_at: Completed 01-15-PLAN.md
+last_updated: "2026-12-08T13:36:14.882Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 1eaff9e19c1ea0f1e9520493e09b1e0f771a73d0
+state_head: b78864dea4fd4dda8aed8c435ff6b019d52f38f6
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 13
+  completed_plans: 14
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 14 of 24
+Plan: 15 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -64,6 +64,9 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: 01-11: IScanDriver records unchanged; display-name order tests (BHV-SCAN-003, 012) use ids that sort opposite to display names
 - [Phase 01]: 01-12: UI prose blocks record v1 code where it differs from SPEC (Restore stays enabled with an unset backup folder) and record that v1 shows no message after the PCGamingWiki button
 - [Phase 01]: 01-12: BHV-UI IDs run 001-036 main window, 037-057 dialogs; plan 01-16 appends from 058
+- [Phase 01]: 01-15: Compare returns ComparisonResult (verdict, newest archive time, elapsed) because the ported assertions read NewestTakenAt and Elapsed; StatusOutcome carries LastModified
+- [Phase 01]: 01-15: oversized limits, bulk target selections and bulk closing outcomes are pure IStatusDriver members; the bulk outcome shape is read by matching v1 prose through V1MessageMap and fails on unknown text
+- [Phase 01]: 01-15: SaveStatus.Error text is not carried through the driver; the PathError kind is the contract
 
 ## Pending Todos
 
@@ -118,8 +121,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T13:15:00.751Z
-**Stopped At:** Completed 01-12-PLAN.md
+**Last Date:** 2026-12-08T13:36:14.804Z
+**Stopped At:** Completed 01-15-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -151,3 +154,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P10 | 11 min | 2 tasks | 8 files |
 | Phase 01 P11 | 7 min | 2 tasks | 5 files |
 | Phase 01 P12 | not captured | 2 tasks | 4 files |
+| Phase 01 P15 | 35 min | 2 tasks | 8 files |
