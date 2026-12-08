@@ -26,12 +26,20 @@ public enum CatalogProblemKind
 {
     DuplicateId,
     UnsafeId,
+    MissingId,
     MissingDisplayName,
     MissingSaveDir,
     UnresolvablePath,
+
+    /// <summary>The games list holds a null where a game object belongs.</summary>
+    NullEntry,
 }
 
-/// <summary>One dropped entry. <paramref name="Subject"/> names the offending id or template.</summary>
+/// <summary>
+/// One dropped entry or rejected setting. <paramref name="Subject"/> is the label the problem leads
+/// with: the entry's display name (or its id when the display name is the missing part), the
+/// position <c>entry N</c> when the entry has no name to show, or <c>backupRoot</c>.
+/// </summary>
 public sealed record CatalogProblem(CatalogProblemKind Kind, string? Subject);
 
 /// <summary>
@@ -47,13 +55,19 @@ public sealed record LoadStamp(object Token);
 /// <param name="Data">The valid games and the backup folder template.</param>
 /// <param name="Problems">The entries that were dropped, and why.</param>
 /// <param name="Stamp">Pass this to <see cref="ICatalogDriver.SaveAsync"/>; null when nothing was read.</param>
+/// <param name="FatalMessage">
+/// The engine's own report of why the catalog could not be used, set exactly when
+/// <paramref name="Fatal"/> is. Its wording is not part of the contract; the contract only requires
+/// that it names the catalog file.
+/// </param>
 public sealed record CatalogLoadResult(
     string Path,
     bool Seeded,
     CatalogFatalKind? Fatal,
     CatalogData Data,
     IReadOnlyList<CatalogProblem> Problems,
-    LoadStamp? Stamp);
+    LoadStamp? Stamp,
+    string? FatalMessage = null);
 
 /// <summary>Why a catalog save did not happen.</summary>
 public enum CatalogSaveFailure
@@ -66,7 +80,13 @@ public enum CatalogSaveFailure
 }
 
 /// <summary>The result of saving a catalog.</summary>
-public sealed record CatalogSaveOutcome(OutcomeKind Kind, CatalogSaveFailure? Failure);
+/// <param name="Kind"><see cref="OutcomeKind.Created"/> when the file was written, otherwise <see cref="OutcomeKind.Failed"/>.</param>
+/// <param name="Failure">Why nothing was written; null on success.</param>
+/// <param name="Message">
+/// The engine's own report, which on a failure to write must name the catalog file. Its wording is
+/// not part of the contract.
+/// </param>
+public sealed record CatalogSaveOutcome(OutcomeKind Kind, CatalogSaveFailure? Failure, string? Message = null);
 
 /// <summary>The backup folder a catalog points at, after template expansion.</summary>
 /// <param name="Ok">True when the template expanded to a usable folder.</param>
@@ -86,7 +106,10 @@ public interface ICatalogDriver
     /// <summary>Saves a catalog unless the file changed since <paramref name="stamp"/> was taken.</summary>
     Task<CatalogSaveOutcome> SaveAsync(string catalogPath, CatalogData data, LoadStamp? stamp);
 
-    /// <summary>Picks the catalog path from command-line arguments, falling back to the default beside the program.</summary>
+    /// <summary>The catalog used when no path is given on the command line: <c>games.json</c> beside the program.</summary>
+    string DefaultCatalogPath { get; }
+
+    /// <summary>Picks the catalog path from command-line arguments, falling back to <see cref="DefaultCatalogPath"/>.</summary>
     string ResolveCatalogPath(IReadOnlyList<string> args);
 
     /// <summary>Expands the loaded catalog's backup folder template; a relative one resolves next to the catalog file.</summary>
