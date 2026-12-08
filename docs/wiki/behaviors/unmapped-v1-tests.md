@@ -168,7 +168,7 @@ Methods at v1.0.2: 8
 
 ## IdSlugTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 7
 
 | Test | Count | Reason | Knowledge now in |
@@ -256,7 +256,7 @@ Methods at v1.0.2: 34
 
 ## PathCompareTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 3
 
 | Test | Count | Reason | Knowledge now in |
@@ -264,7 +264,7 @@ Methods at v1.0.2: 3
 
 ## PathResolverTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 26
 
 | Test | Count | Reason | Knowledge now in |
@@ -360,11 +360,12 @@ Methods at v1.0.2: 5
 
 ## SizeFormatTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 1
 
 | Test | Count | Reason | Knowledge now in |
 |------|-------|--------|------------------|
+| `SizeFormatTests.*` | 1 | leaf-copy | Phase 2 leaf copy (ARCH-07) |
 
 ## StartupUnsecuredPromptTests
 

@@ -7,13 +7,16 @@ applies_to: v1
 sources:
   - src/SavegameBunker/Services/PathResolver.cs#L25-L175@v1.0.2
   - tests/SavegameBunker.Tests/PathResolverTests.cs@v1.0.2
+  - src/SavegameBunker/Services/PathCompare.cs@v1.0.2
+  - tests/SavegameBunker.Tests/PathCompareTests.cs@v1.0.2
 ---
 
 # Path resolution
 
-Entries for how a path template from the catalog becomes an absolute path and how an absolute path
-becomes a template again. The tests hold the behaviour; this page maps
-each ID to its test and does not restate the Given/When/Then.
+Entries for how a path template from the catalog becomes an absolute path, how an absolute path
+becomes a template again and how two paths are compared. The tests hold the behaviour; this page maps
+each ID to its test and does not restate the Given/When/Then. Game identifiers have their own page,
+[Game ids](game-ids.md).
 
 Expected folder values in these tests come from the driver (`driver.Folders`), not from the machine. A
 failed resolution is reported as a kind (`PathFailureKind`) and, where v1 asserted the message, the
@@ -148,3 +151,18 @@ offending token (`Subject`); v1's prose is mapped to the kind by the rule table 
 - **Test:** `PathsContract.Savedgames_template_round_trips_through_TryResolve` (acceptance suite)
 - **Ported from:** `PathResolverTests.Savedgames_template_round_trips_through_TryResolve@v1.0.2`
 - **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): a stored template must resolve back to the folder that was picked.
+
+### BHV-PATHS-027 — A folder contains itself and everything below it
+- **Test:** `PathsContract.IsSameOrInside_holds_for_a_folder_and_everything_below_it` (acceptance suite; nine path pairs, including drive roots, case, forward slashes and UNC shares)
+- **Ported from:** `PathCompareTests.IsSameOrInside_holds_for_a_folder_and_everything_below_it@v1.0.2`
+- **Why it matters:** [The destination is the user's choice](../invariants/destination-is-the-users-choice.md): backup leaves its own archive folder out of the walk of the save folder by containment, wherever the user put it, so a drive root must contain what is on it.
+
+### BHV-PATHS-028 — Siblings, parents and prefix lookalikes are not inside
+- **Test:** `PathsContract.IsSameOrInside_rejects_siblings_parents_and_prefix_lookalikes` (acceptance suite; five path pairs)
+- **Ported from:** `PathCompareTests.IsSameOrInside_rejects_siblings_parents_and_prefix_lookalikes@v1.0.2`
+- **Why it matters:** [The destination is the user's choice](../invariants/destination-is-the-users-choice.md): a bare prefix check would treat `E:\xy` as inside `E:\x` and leave an unrelated folder out of the walk as if it were the backup's own.
+
+### BHV-PATHS-029 — A drive root keeps its separator and any other trailing separator is trimmed
+- **Test:** `PathsContract.Normalize_keeps_a_drive_root_and_trims_any_other_trailing_separator` (acceptance suite; three paths, observed through `ToTemplate`)
+- **Ported from:** `PathCompareTests.Normalize_keeps_a_drive_root_and_trims_any_other_trailing_separator@v1.0.2`
+- **Why it matters:** [The destination is the user's choice](../invariants/destination-is-the-users-choice.md): backup compares normalised paths when it decides which folders to leave out, and a trimmed `E:` would mean the current directory on that drive.

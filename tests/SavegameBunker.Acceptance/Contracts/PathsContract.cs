@@ -391,6 +391,169 @@ public abstract class PathsContract : AcceptanceContract
         Assert.Equal(Path.GetFullPath(absolute), resolved.Path);
     }
 
+    [Theory]
+    [InlineData(@"E:\Saves\X", @"E:\")]
+    [InlineData(@"E:\Saves", @"E:\")]
+    [InlineData(@"E:\", @"E:\")]
+    [InlineData(@"E:\Saves\X", @"E:\Saves")]
+    [InlineData(@"E:\Saves\", @"E:\Saves")]
+    [InlineData(@"e:\saves\x", @"E:\Saves")]
+    [InlineData(@"E:/Saves/X", @"E:\Saves")]
+    [InlineData(@"\\server\share\saves", @"\\server\share")]
+    [InlineData(@"\\server\share\saves", @"\\server\share\")]
+    [Trait("Behavior", "BHV-PATHS-027")]
+    [Trait("Slice", "Paths")]
+    public void IsSameOrInside_holds_for_a_folder_and_everything_below_it(string candidate, string parent)
+    {
+        var driver = CreateDriver();
+
+        Assert.True(driver.IsSameOrInside(candidate, parent));
+    }
+
+    [Theory]
+    [InlineData(@"E:\xy", @"E:\x")]
+    [InlineData(@"E:\", @"E:\Saves")]
+    [InlineData(@"F:\Saves", @"E:\")]
+    [InlineData(@"E:\Saves", @"E:\Saves\X")]
+    [InlineData(@"\\server\share2", @"\\server\share")]
+    [Trait("Behavior", "BHV-PATHS-028")]
+    [Trait("Slice", "Paths")]
+    public void IsSameOrInside_rejects_siblings_parents_and_prefix_lookalikes(string candidate, string parent)
+    {
+        var driver = CreateDriver();
+
+        Assert.False(driver.IsSameOrInside(candidate, parent));
+    }
+
+    // v1 pinned PathCompare.Normalize directly. That helper is internal and has no driver member,
+    // so the same normalisation is observed through ToTemplate, which normalises its input first and
+    // then only swaps the separator: a drive root keeps its separator, any other trailing one goes.
+    [Theory]
+    [InlineData(@"E:\", "E:/")]
+    [InlineData(@"E:\Saves\", "E:/Saves")]
+    [InlineData("E:/Saves", "E:/Saves")]
+    [Trait("Behavior", "BHV-PATHS-029")]
+    [Trait("Slice", "Paths")]
+    public void Normalize_keeps_a_drive_root_and_trims_any_other_trailing_separator(string path, string expectedTemplate)
+    {
+        var driver = CreateDriver();
+
+        Assert.Equal(expectedTemplate, driver.ToTemplate(path));
+    }
+
+    [Theory]
+    [InlineData("The Witcher 3: Wild Hunt", "the-witcher-3-wild-hunt")]
+    [InlineData("  Cyberpunk 2077  ", "cyberpunk-2077")]
+    [InlineData("Ōkami HD", "kami-hd")]
+    [InlineData("!!!", "")]
+    [InlineData("", "")]
+    [InlineData("   ", "")]
+    [InlineData("A -- B", "a-b")]
+    [Trait("Behavior", "BHV-IDS-001")]
+    [Trait("Slice", "Paths")]
+    public void Derivation_produces_the_expected_id(string displayName, string expected)
+    {
+        var driver = CreateDriver();
+
+        Assert.Equal(expected, driver.DeriveId(displayName));
+    }
+
+    [Theory]
+    [InlineData("The Witcher 3: Wild Hunt")]
+    [InlineData("  Cyberpunk 2077  ")]
+    [InlineData("Ōkami HD")]
+    [InlineData("!!!")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("A -- B")]
+    [Trait("Behavior", "BHV-IDS-002")]
+    [Trait("Slice", "Paths")]
+    public void Derivation_is_idempotent_because_a_derived_id_is_valid_input_to_itself(string displayName)
+    {
+        var driver = CreateDriver();
+
+        var once = driver.DeriveId(displayName);
+        var twice = driver.DeriveId(once);
+
+        Assert.Equal(once, twice);
+    }
+
+    [Theory]
+    [InlineData("witcher3")]
+    [InlineData("a")]
+    [InlineData("a-b")]
+    [InlineData("2077")]
+    [Trait("Behavior", "BHV-IDS-003")]
+    [Trait("Slice", "Paths")]
+    public void Well_formed_id_is_safe(string id)
+    {
+        var driver = CreateDriver();
+
+        Assert.True(driver.IsSafeId(id));
+    }
+
+    [Theory]
+    [InlineData("Witcher3")]
+    [InlineData("../escape")]
+    [InlineData("with space")]
+    [InlineData("with_underscore")]
+    [InlineData("wîtcher")]
+    [Trait("Behavior", "BHV-IDS-004")]
+    [Trait("Slice", "Paths")]
+    public void Malformed_id_is_rejected_because_it_names_a_backup_folder(string id)
+    {
+        var driver = CreateDriver();
+
+        Assert.False(driver.IsSafeId(id));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-IDS-005")]
+    [Trait("Slice", "Paths")]
+    public void Empty_id_is_not_safe_because_it_names_no_folder_at_all()
+    {
+        var driver = CreateDriver();
+
+        Assert.False(driver.IsSafeId(""));
+    }
+
+    [Theory]
+    [InlineData("con")]
+    [InlineData("prn")]
+    [InlineData("aux")]
+    [InlineData("nul")]
+    [InlineData("com1")]
+    [InlineData("com9")]
+    [InlineData("lpt1")]
+    [InlineData("lpt9")]
+    [Trait("Behavior", "BHV-IDS-006")]
+    [Trait("Slice", "Paths")]
+    public void Windows_reserved_device_name_is_not_safe_even_though_it_passes_the_character_check(string id)
+    {
+        // A folder named "con" or "nul" cannot be created or addressed normally through Explorer or
+        // most Win32 APIs, whatever backup root it sits under - and every one of these names is
+        // otherwise well-formed by the a-z0-9- rule alone.
+        var driver = CreateDriver();
+
+        Assert.False(driver.IsSafeId(id));
+    }
+
+    [Theory]
+    [InlineData("console")]
+    [InlineData("nulled")]
+    [InlineData("com10")]
+    [InlineData("con-fig")]
+    [Trait("Behavior", "BHV-IDS-007")]
+    [Trait("Slice", "Paths")]
+    public void Id_merely_containing_a_reserved_name_as_a_substring_is_still_safe(string id)
+    {
+        // The reserved-name check is an exact match on the whole id, not a substring scan - only
+        // the literal device name itself is unsafe.
+        var driver = CreateDriver();
+
+        Assert.True(driver.IsSafeId(id));
+    }
+
     private static string RequireDocuments(IEngineDriver driver)
     {
         var documents = driver.Folders.Documents;

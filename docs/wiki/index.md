@@ -26,7 +26,8 @@ applies_to: both
 
 ## behaviors
 
-- [Path resolution](behaviors/path-resolution.md): path-template behaviours held by the acceptance suite (BHV-PATHS-001).
+- [Game ids](behaviors/game-ids.md): how a game id is derived from a display name and which ids are safe to name a backup folder (BHV-IDS-001 to 007).
+- [Path resolution](behaviors/path-resolution.md): path-template, template round-trip and path containment behaviours held by the acceptance suite (BHV-PATHS-001 to 029).
 - [Unmapped v1 tests](behaviors/unmapped-v1-tests.md): every v1.0.2 test that was not ported, one section per test class, with the reason and where its knowledge now lives.
 - [v1.0.2 test baseline](behaviors/v1-baseline.md): every v1.0.2 test method with its recorded result count and outcome from a real run at the tag.
 

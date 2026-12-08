@@ -2,6 +2,14 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create` or `merge`.
 
+## [2026-12-08] ingest | PathResolverTests, IdSlugTests, PathCompareTests@v1.0.2
+
+Ported the whole Paths slice of v1 through `IPathsDriver`: 26 `PathResolverTests` (BHV-PATHS-001 to 026),
+3 `PathCompareTests` (BHV-PATHS-027 to 029) and 7 `IdSlugTests` (BHV-IDS-001 to 007) became
+`PathsContract` methods. `SizeFormatTests` (1) is listed in `behaviors/unmapped-v1-tests.md` as a
+leaf copy; all four class sections read `Status: ingested`. Pages touched: `behaviors/path-resolution.md`,
+`behaviors/game-ids.md` (new), `behaviors/unmapped-v1-tests.md`, `index.md`.
+
 ## [2026-12-08] merge | wave 3 returns
 
 Applied the returns files of plans 01-03, 01-04, 01-05, 01-06 and 01-07 to `index.md` and this log
