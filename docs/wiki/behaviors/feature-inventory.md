@@ -12,7 +12,7 @@ Every function a v1 user can trigger or observe, one row per function, named by 
 control sits. A function reachable from two controls (a toolbar button and a keyboard shortcut, for example) is one
 row that names both. The Behaviour page column links the engine page first when engine tests hold the function, then
 the prose block that describes what the window adds; a row without an engine page is held by the UI alone, and the
-UI acceptance script (`ui-acceptance-script.md`) covers every active row. The
+[UI acceptance script](ui-acceptance-script.md) covers every active row. The
 functions the owner deferred on 2026-12-07 (High Contrast, screen-reader support, Alt access keys) stay in the list
 with the status `deferred (2026-12-07)` so the rebuild does not drop them silently.
 

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create` or `merge`.
 
+## [2026-12-08] create | UI acceptance script
+
+Created `behaviors/ui-acceptance-script.md`: 53 items (UIA-001 to UIA-053) that together cover all 43 active rows of the feature inventory, ordered as a tester walks them (startup, games list file, status, backup, bulk runs, restore, scan and add game, dialogs, scaling and theme). Each item states its own precondition, describes its steps by function and takes the v1 strings at `v1.0.2` as the starting expected text; the busy-gating items name the running operation and the disabled actions. The three deferred functions have no item. Derived from the prose blocks of `behaviors/ui-main-window.md` and `behaviors/ui-dialogs.md` and from the v1 UAT files. Also pointed 20 rows of `behaviors/feature-inventory.md` at the engine pages that now exist. Pages touched: `behaviors/ui-acceptance-script.md` (new), `behaviors/feature-inventory.md`, `index.md`, `log.md`.
+
 ## [2026-12-08] merge | wave 5 returns
 
 Applied the returns files of plans 01-09, 01-13, 01-14, 01-16 and 01-24 to `index.md`, this log, `behaviors/unmapped-v1-tests.md`
