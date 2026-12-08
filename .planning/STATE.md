@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-24-PLAN.md
-last_updated: "2026-12-08T18:21:18.259Z"
+stopped_at: Completed 01-18-PLAN.md
+last_updated: "2026-12-08T21:07:40.798Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 219faf90d2a97d6f7c485be19c4fe52ebf1d0391
+state_head: f6463818b16b522728db2267e09c5873f3799ba3
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 20
+  completed_plans: 21
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 21 of 24
+Plan: 22 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -75,6 +75,7 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: Plan 01-16: engine-pinning view-model tests are listed as impl-detail naming the gap (BackupService.DeleteArchive for 01-20), not omitted, so every class can read ingested
 - [Phase 01]: 01-17: wave-5 pages stay unindexed until 01-18 merges their returns; strict lint cannot reach 0 errors in 01-17 alone
 - [Phase 01]: 01-24: claims no v1 test pins (empty folders lost across a restore, walk root entered when it is a link) are worded as code readings; source pages say they were written from research notes and name no URL when none is recorded
+- [Phase 01]: 01-18: inventory rows name the engine page first and keep BHV-UI prose links; UIA-047 needs a v2 diagnostic hook and is blocked, not passed, without one
 
 ## Pending Todos
 
@@ -129,8 +130,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T18:21:18.179Z
-**Stopped At:** Completed 01-24-PLAN.md
+**Last Date:** 2026-12-08T21:07:40.692Z
+**Stopped At:** Completed 01-18-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -169,3 +170,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P16 | not captured | 3 tasks | 8 files |
 | Phase 01 P17 | 12 min | 1 tasks | 6 files |
 | Phase 01 P24 | 12 min | 2 tasks | 13 files |
+| Phase 01 P18 | 40min | 3 tasks | 12 files |
