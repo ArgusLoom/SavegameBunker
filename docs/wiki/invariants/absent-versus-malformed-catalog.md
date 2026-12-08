@@ -1,0 +1,64 @@
+---
+type: invariant
+description: "An absent games.json is seeded with a template; a malformed one is reported and left byte-for-byte untouched; startup has no fatal path"
+last_verified: 2026-12-08
+status: stable
+applies_to: both
+sources:
+  - src/SavegameBunker/Services/GameCatalog.cs#L9-L28@v1.0.2
+  - src/SavegameBunker/Services/GameCatalog.cs#L60-L131@v1.0.2
+  - src/SavegameBunker/Services/GameCatalog.cs#L252-L253@v1.0.2
+  - src/SavegameBunker/App.xaml.cs#L178-L199@v1.0.2
+  - src/SavegameBunker/ViewModels/MainViewModel.cs#L807-L814@v1.0.2
+  - src/SavegameBunker/ViewModels/MainViewModel.cs#L1153-L1171@v1.0.2
+  - SPEC.md#catalog-bootstrap
+  - docs/DECISIONS.md#catalog-and-configuration
+  - .planning/MILESTONE-CONTEXT.md
+verified_by: []
+---
+
+# Absent is not the same as malformed
+
+## Promise
+
+A missing catalog file is created from a commented template. A catalog file that exists but cannot be read
+or parsed is reported by name and is never written to, so a file the user hand-edited is never lost.
+
+## Why
+
+[SPEC, catalog bootstrap](../../../SPEC.md#catalog-bootstrap) keeps the three startup states deliberately
+distinct, and says silently replacing a broken catalog "would destroy the user's own configuration".
+The [design decisions](../../DECISIONS.md#catalog-and-configuration) give the same reason: absent and
+broken are different situations. The catalog file is the app's entire configuration, so losing it loses
+the game list and the backup folder at once.
+
+## Failure modes it guards against
+
+- A typo in a hand-edited file (a missing comma, an unclosed brace) being "fixed" by overwriting it
+  with the empty seed template.
+- A startup that refuses to open the window because the catalog is broken, leaving the user no way to
+  read the error. Startup has no fatal path: the error is reported in the running window and the app
+  continues with an empty list.
+- A Refresh onto a file that has become malformed emptying the list the user is working from.
+
+## v1 behaviour
+
+- `GameCatalog.LoadAsync` writes only when `File.Exists(path)` is false, and then writes the seed
+  template with `Seeded: true` (`src/SavegameBunker/Services/GameCatalog.cs#L78-L97@v1.0.2`). If even that write fails, the result
+  is a fatal error that names the path.
+- A file that exists is read and parsed; a read failure, invalid JSON, empty content or a null `games`
+  list returns a `CatalogLoad` with `FatalError` set and an empty catalog, and the file is not touched
+  (`src/SavegameBunker/Services/GameCatalog.cs#L99-L131@v1.0.2`). No exception crosses the boundary.
+- `OnStartup` always builds the window and the view model from the `CatalogLoad` it receives
+  (`src/SavegameBunker/App.xaml.cs#L178-L199@v1.0.2`); `MainViewModel.ReportLoad` then shows the fatal error in the status
+  line and an error dialog (`src/SavegameBunker/ViewModels/MainViewModel.cs#L807-L814@v1.0.2`).
+- Refresh reports a malformed file exactly as at startup and leaves the previously loaded rows on screen
+  (`src/SavegameBunker/ViewModels/MainViewModel.cs#L1153-L1171@v1.0.2`).
+- Which catalog is loaded is stateless: a path on the command line, else `games.json` beside the
+  executable (`src/SavegameBunker/Services/GameCatalog.cs#L60-L69@v1.0.2`).
+
+## v2 change
+
+None. The milestone keeps the rule as a guardrail ("catalog loading keeps v1's rules: an absent catalog
+is seeded, a malformed one is reported and left untouched"), and adds only that the loaded catalog is
+never chosen silently.
