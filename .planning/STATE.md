@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-12-08T08:14:12.891Z"
+stopped_at: Completed 01-22-PLAN.md
+last_updated: "2026-12-08T08:18:26.668Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 5f92d00decd737618d2bc331b4c29f8af52f1ad9
+state_head: 4b65fe9fe9d4a680bb55d20b8df2ae78c796a4d2
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 2 of 24
+Plan: 3 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -48,6 +48,7 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: REF-02's ~700-line ceiling accepted as measured (1,556 total / 761 code-only) — owner decision, no further split
 - [Phase 01]: Plan 01-01: .gitattributes/.gitignore lines appended LF so CRLF-sensitive grep criteria match; git normalises on commit
 - [Phase 01]: Plan 01-01: inventory-v1-tests.ps1 -Format Markdown requires -TrxFile (rows carry recorded results)
+- [Phase 01]: Plan 01-22: skip gate <f> failed counts findings (failed results, bad skip reasons, zero-result case); a nonexistent lint -TestsPath skips the trait checks
 
 ## Pending Todos
 
@@ -102,8 +103,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T08:14:12.802Z
-**Stopped At:** Completed 01-01-PLAN.md
+**Last Date:** 2026-12-08T08:18:26.587Z
+**Stopped At:** Completed 01-22-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -123,3 +124,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P03 | 25min | 3 tasks | 6 files |
 | Phase 01 P04 | 45min | 3 tasks | 9 files |
 | Phase 01 P01 | 7 min | 2 tasks | 14 files |
+| Phase 01 P22 | 11 min | 2 tasks | 20 files |
