@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 1
+current_phase: 01
 current_phase_name: Knowledge capture
-status: planning
-stopped_at: v2.0 roadmap created — ready to discuss Phase 1
-last_updated: "2026-12-08T03:43:09.904Z"
+status: executing
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-12-08T08:14:12.891Z"
 last_activity: 2026-12-08
-last_activity_desc: Roadmap created for milestone v2.0 (9 phases, 85/85 requirements mapped)
-state_head: 2f05f20cf6ffb0993979cf17b264c5db98e904a8
+last_activity_desc: Phase 01 execution started
+state_head: 5f92d00decd737618d2bc331b4c29f8af52f1ad9
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -24,14 +24,14 @@ progress:
 See: `.planning/PROJECT.md`
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 1 — Knowledge capture
+**Current focus:** Phase 01 — Knowledge capture
 
 ## Current Position
 
-Phase: 1 (Knowledge capture) — READY TO EXECUTE
-Plan: — (Phase 1 not yet planned)
-Status: Roadmap created, ready to discuss Phase 1
-Last activity: 2026-12-08 — Roadmap created for milestone v2.0 (9 phases, 85/85 requirements mapped)
+Phase: 01 (Knowledge capture) — EXECUTING
+Plan: 2 of 24
+Status: Ready to execute
+Last activity: 2026-12-08 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -46,6 +46,8 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: REF-04's rename cap is pinned at the code's real boundary — the ladder tries the bare name plus -1…-100, so 101 occupied names fail and 100 still succeed as -100.zip; only the failure message changed
 - [Phase 01]: StatusSweepCoordinator extracted; REF-04b surfaced per-row on the Game cell (D-P04-01)
 - [Phase 01]: REF-02's ~700-line ceiling accepted as measured (1,556 total / 761 code-only) — owner decision, no further split
+- [Phase 01]: Plan 01-01: .gitattributes/.gitignore lines appended LF so CRLF-sensitive grep criteria match; git normalises on commit
+- [Phase 01]: Plan 01-01: inventory-v1-tests.ps1 -Format Markdown requires -TrxFile (rows carry recorded results)
 
 ## Pending Todos
 
@@ -100,8 +102,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-07T23:30:00.000Z
-**Stopped At:** v2.0 roadmap created — ready to discuss Phase 1
+**Last Date:** 2026-12-08T08:14:12.802Z
+**Stopped At:** Completed 01-01-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -120,3 +122,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P02 | 40min | 2 tasks | 4 files |
 | Phase 01 P03 | 25min | 3 tasks | 6 files |
 | Phase 01 P04 | 45min | 3 tasks | 9 files |
+| Phase 01 P01 | 7 min | 2 tasks | 14 files |

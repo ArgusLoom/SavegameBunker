@@ -134,9 +134,9 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   3. The full v1 test inventory at `v1.0.2` and its results are recorded, and every v1 test not ported is listed with a reason in `docs/wiki/behaviors/unmapped-v1-tests.md`, so the baseline survives deleting `tests/SavegameBunker.Tests` in Phase 2 (KNOW-06)
   4. The fixture corpus is committed with fixtures marked binary in `.gitattributes` before the first one; every layout generator (junction, file symlink, linked save folder, locked file, transient sharing violation, denied ACL including a deny-read subfolder only, empty subfolders, overlapping backup folder, OneDrive placeholder) builds its layout or skips with a `platform:` reason; the pending-skip CI gate fails on `pending:` skips beyond the phase's allowance and on any unknown skip-reason prefix (KNOW-07, KNOW-08, KNOW-09)
   5. Every user-visible v1 function is in `behaviors/feature-inventory.md` (High Contrast, screen-reader support and Alt access keys marked "deferred") and linked from the wiki, and the v2 UI acceptance script covers each one, written by function rather than control position (KNOW-10)
-**Plans**: 24 plans in 7 waves (shared formats in `phases/01-knowledge-capture/01-CONVENTIONS.md`; plan numbers 22-24 were split off later and run in waves 2, 3 and 5)
+**Plans**: 1/24 plans executed in 7 waves (shared formats in `phases/01-knowledge-capture/01-CONVENTIONS.md`; plan numbers 22-24 were split off later and run in waves 2, 3 and 5)
 **Wave 1**
-  - [ ] 01-01-PLAN.md — Tracer part 1: one ported behaviour from contract through V1Driver into a trx; .gitattributes, v1 test extractor
+  - [x] 01-01-PLAN.md — Tracer part 1: one ported behaviour from contract through V1Driver into a trx; .gitattributes, v1 test extractor
 
 **Wave 2** *(blocked on Wave 1 completion)*
   - [ ] 01-22-PLAN.md — Tracer part 2: the same behaviour through the TRX skip gate and the wiki lint; script self-tests; UD-1 note
@@ -317,7 +317,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Knowledge capture | 0/0 | Not started | - |
+| 1. Knowledge capture | 1/24 | In Progress | - |
 | 2. Skeleton and contracts | 0/0 | Not started | - |
 | 3. Catalog | 0/0 | Not started | - |
 | 4. Backup and status | 0/0 | Not started | - |
