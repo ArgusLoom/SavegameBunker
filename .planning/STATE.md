@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-15-PLAN.md
-last_updated: "2026-12-08T13:36:14.882Z"
+stopped_at: Completed 01-09-PLAN.md
+last_updated: "2026-12-08T13:46:13.413Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: b78864dea4fd4dda8aed8c435ff6b019d52f38f6
+state_head: 5fd914a6970e774126dcb3864a804c9b3ccb5f36
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 15 of 24
+Plan: 16 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -67,6 +67,8 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: 01-15: Compare returns ComparisonResult (verdict, newest archive time, elapsed) because the ported assertions read NewestTakenAt and Elapsed; StatusOutcome carries LastModified
 - [Phase 01]: 01-15: oversized limits, bulk target selections and bulk closing outcomes are pure IStatusDriver members; the bulk outcome shape is read by matching v1 prose through V1MessageMap and fails on unknown text
 - [Phase 01]: 01-15: SaveStatus.Error text is not carried through the driver; the PathError kind is the contract
+- [Phase 01]: 01-09: ICatalogDriver gains DefaultCatalogPath, FatalMessage, Message, MissingId and NullEntry so ported catalog assertions are not weakened; CatalogProblem.Subject is the label the message leads with
+- [Phase 01]: 01-09: Shipped_games_json test listed as impl-detail; the Unreadable fatal kind is pinned with an exclusive FileHold (BHV-CATALOG-036)
 
 ## Pending Todos
 
@@ -121,8 +123,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T13:36:14.804Z
-**Stopped At:** Completed 01-15-PLAN.md
+**Last Date:** 2026-12-08T13:46:13.329Z
+**Stopped At:** Completed 01-09-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -155,3 +157,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P11 | 7 min | 2 tasks | 5 files |
 | Phase 01 P12 | not captured | 2 tasks | 4 files |
 | Phase 01 P15 | 35 min | 2 tasks | 8 files |
+| Phase 01 P09 | 6 min | 2 tasks | 7 files |
