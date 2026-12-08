@@ -2,12 +2,17 @@
 #
 # The tests target net10.0-windows (WPF), so they need a Windows runner. Runs on
 # every pull request to main, on demand, and is called by release.yml so a tag
-# cannot produce a release while the suite is red. Plain pushes to main do not
-# trigger it.
+# cannot produce a release while the suite is red. Pushes to dev/refactoring also run
+# it; plain pushes to main do not trigger it.
+#
+# The Test step writes trx files; the pending-skip gate then reads them. The gate step is
+# guarded by hashFiles so a v1.0.x hotfix on main, which has no scripts/, still passes.
 
 name: test
 
 on:
+  push:
+    branches: [dev/refactoring]
   pull_request:
     branches: [main]
   workflow_call:
@@ -39,4 +44,17 @@ jobs:
         run: dotnet build SavegameBunker.sln -c Release
 
       - name: Test
-        run: dotnet test SavegameBunker.sln -c Release --no-build
+        run: dotnet test SavegameBunker.sln -c Release --no-build --logger trx --results-directory TestResults
+
+      # A runner image change can turn layout tests into platform skips; the group list
+      # makes that visible in the log. Never fails the job.
+      - name: Capability diagnostics
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: pwsh
+        run: whoami /groups
+
+      - name: Pending-skip gate
+        if: hashFiles('scripts/check-test-skips.ps1') != ''
+        shell: pwsh
+        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json
