@@ -2,6 +2,32 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create` or `merge`.
 
+## [2026-12-09] merge | wave 6 returns
+
+Applied the returns files of plans 01-19 and 01-20 to `index.md`, this log, `behaviors/unmapped-v1-tests.md` and the
+`verified_by` lists of five invariants (`returns/01-19-returns.md`, `returns/01-20-returns.md`). 19 index lines were added (nine cases,
+eight pitfall, one behavior and one concept page, and the `## cases` section that held no entry before). The last pending class,
+`ServiceContractTests`, was set to `Status: ingested`, so all 46 classes are ingested. Verified with
+`check-returns-merged.ps1 -Merger 01-21`. Pages touched: `index.md`, `log.md`, `behaviors/unmapped-v1-tests.md`,
+`invariants/no-silent-failure.md`, `invariants/absent-versus-malformed-catalog.md`, `invariants/untrusted-archive-limits.md`,
+`invariants/save-folder-never-half-written.md` and `invariants/destination-is-the-users-choice.md`.
+
+## [2026-12-09] ingest | ServiceContractTests.cs@v1.0.2
+
+Ported the two behavioural `ServiceContractTests` as `RobustnessContract` (BHV-ROBUST-001 to 020): the hostile-input pass became per-slice tests over strings, catalogs, folders and archives that return an outcome and leave everything outside the save and backup folders unchanged, and the failed-backup test became BHV-ROBUST-011. New tests with no v1 counterpart hold `DeleteArchive` (012, 013, the gap plan 01-16 reported), a restore into an unusable save template (017), the `hostile-names.zip` restore (019) and archives that cannot be extracted as they stand (020: duplicate names, `case-pair.zip`, `empty.zip`). The reflection test of the public surface is listed as `impl-detail`. A game id absent from the catalog is not tested: the neutral outcomes have no code for it and v1 never receives an id. Observed v1 outcomes: the hostile archive fails as `ArchiveUnreadable` because `a.` and `a ` both extract to `a`, and v1 removes its staging folder; the dictionary at `BackupService.cs#L689@v1.0.2` that commit 030053d says tolerates duplicate names still throws on one, but only after an extraction that a duplicate name already stops.
+
+## [2026-12-09] review | V1Driver message mapping
+
+Reviewed every message-producing line of the v1 services against `v1.0.2` and wrote `concepts/v1-driver-mapping.md` (67 rows plus the eight bulk-sentence rules). All cited source lines held their messages; two citation faults were fixed in the driver (the bulk rules had no line numbers, the left-out note cited the signature). A run of the whole V1 suite with a temporary log in the matching engine recorded which rule each of 107 messages matched, none twice. Rules no contract test reaches, and the three OD1 backup texts that stay unmapped on purpose, are listed on the page.
+
+## [2026-12-08] ingest | v1 fix history@v1.0.2
+
+Read the 61 commits whose subject starts with fix at tag v1.0.2, the retrospective, the concerns map, both phase reviews with their fix report and dispositions, and both UAT files. Wrote `cases/README.md`, a ledger with one row per fix commit and the page that now holds its knowledge, and eight case pages for the defects with user-visible impact or a diagnosis that went long or wrong first: `cases/2026-11-25-onedrive-cloud-folders-skipped-as-links.md`, `cases/2026-11-20-restore-picker-delete-confirmation-hidden.md`, `cases/2026-11-18-save-subfolders-silently-left-out.md`, `cases/2026-11-18-restore-deleted-the-games-own-archives.md`, `cases/2026-11-18-archive-name-in-the-users-calendar.md`, `cases/2026-11-17-same-second-collision-deleted-the-verified-archive.md`, `cases/2026-11-17-incomplete-walk-verified-clean.md` and `cases/2026-11-17-torn-file-passed-verification.md`. Pages touched: the nine new pages.
+
+## [2026-12-08] create | pitfalls from v1 history
+
+Created eight pitfall pages from the fix ledger, the retrospective, the concerns map and the phase reviews: the six the plan names (`pitfalls/onedrive-known-folder-move.md`, `pitfalls/reparse-points-in-save-folders.md`, `pitfalls/zip-entry-names.md`, `pitfalls/same-second-archive-names.md`, `pitfalls/hand-edited-json.md`, `pitfalls/files-locked-during-backup.md`) and two more for classes with several fixes (`pitfalls/overlapping-backup-and-save-folders.md`, `pitfalls/verification-must-be-independent.md`). Each follows the pitfall template with a Rebuild checklist and names the BHV IDs that guard it. The ledger rows now point at the pitfalls and the case pages gained links to them. One finding is recorded in `pitfalls/zip-entry-names.md`: the subject of `030053d` says duplicate entry names are tolerated, but its diff does not change the expected-set dictionary and line 689 of `BackupService.cs` at v1.0.2 still throws on a duplicate. Pages touched: the eight new pitfall pages, `cases/README.md` and the eight case pages.
+
 ## [2026-12-08] create | UI acceptance script
 
 Created `behaviors/ui-acceptance-script.md`: 53 items (UIA-001 to UIA-053) that together cover all 43 active rows of the feature inventory, ordered as a tester walks them (startup, games list file, status, backup, bulk runs, restore, scan and add game, dialogs, scaling and theme). Each item states its own precondition, describes its steps by function and takes the v1 strings at `v1.0.2` as the starting expected text; the busy-gating items name the running operation and the disabled actions. The three deferred functions have no item. Derived from the prose blocks of `behaviors/ui-main-window.md` and `behaviors/ui-dialogs.md` and from the v1 UAT files. Also pointed 20 rows of `behaviors/feature-inventory.md` at the engine pages that now exist. Pages touched: `behaviors/ui-acceptance-script.md` (new), `behaviors/feature-inventory.md`, `index.md`, `log.md`.

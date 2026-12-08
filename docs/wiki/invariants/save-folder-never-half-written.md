@@ -21,6 +21,8 @@ verified_by:
   - BHV-RESTORE-019
   - BHV-RESTORE-020
   - BHV-RESTORE-021
+  - BHV-ROBUST-017
+  - BHV-ROBUST-018
 ---
 
 # The save folder is never left half-written

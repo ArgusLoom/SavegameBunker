@@ -21,6 +21,8 @@ verified_by:
   - BHV-RESTORE-031
   - BHV-RESTORE-038
   - BHV-RESTORE-039
+  - BHV-ROBUST-019
+  - BHV-ROBUST-020
 ---
 
 # Untrusted archive limits

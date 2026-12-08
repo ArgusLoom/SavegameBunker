@@ -40,6 +40,7 @@ applies_to: both
 - [Restore limits](behaviors/restore-limits.md): what restore refuses before it writes anything: archives over 100,000 files or 32 GB declared, and layouts where replacing the save folder would delete archives, refused for more layouts in v2 (OD1) (BHV-RESTORE-007, 029 to 039).
 - [Restore safety backup](behaviors/restore-safety-backup.md): the safety copy a restore takes first and the question it asks, changed in v2 by ask first (OD13), plain safety archives (OD15), a readability probe (OD20), reuse (OD8) and two v1 defects closed by design (OD17) (BHV-RESTORE-002 to 006, 008 to 010, 012, 025, 026, 040 and 041).
 - [Restore swap](behaviors/restore-swap.md): restore's extract, verify and swap stages as observable state after each failure point, the leftovers of an earlier run and the three progress steps (BHV-RESTORE-001, 011, 013 to 024, 027 and 028).
+- [Robustness](behaviors/robustness.md): hostile input never makes the engine throw or touch anything outside the save and backup folders: bad strings, damaged catalogs, unusable folders, missing and locked archives, and the crafted hostile and duplicate-name archives (BHV-ROBUST-001 to 020).
 - [Save status scan](behaviors/save-status-scan.md): what the status scan reports about a save folder, its counts and write time, skipped paths and the size warning (BHV-STATUS-019 to 031).
 - [Status comparison](behaviors/status-comparison.md): how a save folder's state is compared with the newest backup to give the status verdict, including partial archives and the hint after a restore (BHV-STATUS-001 to 018).
 - [UI acceptance script](behaviors/ui-acceptance-script.md): the manual script for the v2 UI, one item per active function of the feature inventory, with its precondition, steps by function and the v1 strings as expected text (UIA-001 to 053).
@@ -57,17 +58,36 @@ applies_to: both
 - [Layout generators](concepts/layout-generators.md): which filesystem layout each acceptance-suite generator builds, the v1 risk it reproduces, and the layouts that cannot be built (OneDrive placeholder, writer-open).
 - [Reparse points](concepts/reparse-points.md): how junctions, symlinks and OneDrive cloud placeholders differ and how v1 treats each, with the two limits OD17 leaves to v2.
 - [Threading and progress](concepts/threading-and-progress.md): how v1 keeps filesystem work off the UI thread, with Task.Run around synchronous services, progress reporters built on the UI thread and dialogs marshalled by one service.
+- [V1 driver mapping](concepts/v1-driver-mapping.md): how V1Driver turns v1's prose failure messages into neutral codes: derivation order, matching rules, and one reviewed row per message-producing line of the v1 services.
 - [Wall-clock comparison](concepts/wall-clock-comparison.md): how the save-versus-backup verdict compares two local wall-clock times, the restored-archive hint and the cases where the clock misleads.
 
 ## pitfalls
 
 - [Busy gating](pitfalls/ui-busy-gating.md): why row actions must stay inert during a bulk run, a Refresh or a folder pick, and why one counted gate beats per-command flags (BHV-UI-002, BHV-UI-012).
 - [Dialog thread marshalling](pitfalls/ui-dialog-thread-marshalling.md): services call back from background threads, so one dialog service marshals every call and no view model touches a window (BHV-UI-054, BHV-UI-055).
+- [Files locked during backup](pitfalls/files-locked-during-backup.md): an unreadable file, a vanished file and a failing listing are three outcomes, and a partial archive is never complete (BHV-BACKUP-008, BHV-BACKUP-011).
+- [Hand-edited JSON](pitfalls/hand-edited-json.md): the catalog is edited by hand and while the app runs, so loading tolerates the dialect and every save survives an external change (BHV-CATALOG-022, BHV-CATALOG-027).
+- [OneDrive Known Folder Move](pitfalls/onedrive-known-folder-move.md): why `%USERPROFILE%\Documents` is wrong where Documents or Saved Games is relocated, and why a failed known-folder lookup must surface as the unresolved token (BHV-PATHS-002, BHV-PATHS-007).
+- [Overlapping backup and save folders](pitfalls/overlapping-backup-and-save-folders.md): excluding the backup folder by location or name took nine review-pass commits, so v2 refuses overlapping layouts instead (BHV-BACKUP-121 to 127).
 - [Progress on the thread pool](pitfalls/ui-progress-on-the-thread-pool.md): progress reports land late without a synchronization context, so tests wait for settled state and row writes go through the UI thread (BHV-UI-019, BHV-UI-020).
 - [Read-only grid bindings](pitfalls/ui-readonly-grid-bindings.md): a read-only DataGrid never commits a CellTemplate control's binding, so the tick box flushes its own value (BHV-UI-013).
+- [Reparse points in save folders](pitfalls/reparse-points-in-save-folders.md): why the reparse attribute cannot decide whether a folder is a link, so junctions and symlinks are skipped and OneDrive placeholders are data (BHV-BACKUP-019, BHV-STATUS-025).
 - [Resource lookups that fail quietly](pitfalls/ui-silent-resource-failures.md): a missing DynamicResource key renders the default, and a lazily loaded resource dictionary is not safe to read from worker threads (BHV-UI-016, BHV-UI-017).
+- [Same-second archive names](pitfalls/same-second-archive-names.md): a wall-clock name is neither unique nor culture-safe, so the final publish never overwrites and one reader parses every suffix (BHV-BACKUP-002, BHV-BACKUP-022).
+- [Verification must be independent](pitfalls/verification-must-be-independent.md): a check that derives its expectation from the same walk, or compares only names and lengths, cannot fail (BHV-RESTORE-017).
+- [ZIP entry names](pitfalls/zip-entry-names.md): the entry name, the relative skip path and the extracted file are three strings that must be compared in one key form (BHV-RESTORE-017).
 
 ## cases
+
+- [v1 fix history](cases/README.md): ledger of the 61 v1 fix commits up to v1.0.2, each with the page that now holds its knowledge, and the list of case pages.
+- [OneDrive cloud folders skipped as links](cases/2026-11-25-onedrive-cloud-folders-skipped-as-links.md): the walk skipped every reparse-flagged folder, so online-only OneDrive folders were in no backup while restore still replaced them.
+- [The restore picker's delete confirmation was hidden](cases/2026-11-20-restore-picker-delete-confirmation-hidden.md): the question rendered behind the modal picker, and a UI Automation check first reported it as working.
+- [Save subfolders silently left out](cases/2026-11-18-save-subfolders-silently-left-out.md): a save folder inside the backup folder lost every subfolder from its backups with no message.
+- [Restore could delete the game's own archives](cases/2026-11-18-restore-deleted-the-games-own-archives.md): the restore guard missed the case where the game's archive folder lies inside the save folder.
+- [Archive name in the user's calendar](cases/2026-11-18-archive-name-in-the-users-calendar.md): a Thai, Persian or Arabic regional format named backups in another calendar's year, so every game read up to date.
+- [Same-second collision deleted the verified archive](cases/2026-11-17-same-second-collision-deleted-the-verified-archive.md): a taken final name threw, and the cleanup deleted the archive that had just been verified.
+- [Incomplete walk verified clean](cases/2026-11-17-incomplete-walk-verified-clean.md): unreadable subtrees were dropped silently and verification re-ran the same walk, so an incomplete archive read as a plain success.
+- [Torn file passed verification](cases/2026-11-17-torn-file-passed-verification.md): name-and-length verification could not see a file torn mid-write whose length survived.
 
 ## sources
 

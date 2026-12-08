@@ -32,6 +32,7 @@ verified_by:
   - BHV-RESTORE-035
   - BHV-RESTORE-036
   - BHV-RESTORE-037
+  - BHV-ROBUST-009
 ---
 
 # The destination is the user's choice

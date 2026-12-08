@@ -675,11 +675,12 @@ Methods at v1.0.2: 14
 
 ## ServiceContractTests
 
-Status: pending
+Status: ingested
 Methods at v1.0.2: 3
 
 | Test | Count | Reason | Knowledge now in |
 |------|-------|--------|------------------|
+| `ServiceContractTests.The_public_service_surface_is_exactly_the_cases_plus_the_documented_exemptions` | 1 | impl-detail: v1 public service surface (reflection) | BHV-ROBUST-001 |
 
 ## ShellOpenTests
 

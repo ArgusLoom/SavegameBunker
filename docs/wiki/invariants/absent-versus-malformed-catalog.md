@@ -24,6 +24,8 @@ verified_by:
   - BHV-CATALOG-028
   - BHV-CATALOG-034
   - BHV-CATALOG-036
+  - BHV-ROBUST-003
+  - BHV-ROBUST-004
 ---
 
 # Absent is not the same as malformed
