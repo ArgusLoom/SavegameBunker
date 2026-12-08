@@ -11,7 +11,23 @@ sources:
   - SPEC.md#4-restore
   - docs/DECISIONS.md#backup-and-restore
   - .planning/MILESTONE-CONTEXT.md
-verified_by: []
+verified_by:
+  - BHV-RESTORE-002
+  - BHV-RESTORE-003
+  - BHV-RESTORE-005
+  - BHV-RESTORE-006
+  - BHV-RESTORE-008
+  - BHV-RESTORE-009
+  - BHV-RESTORE-010
+  - BHV-RESTORE-012
+  - BHV-RESTORE-019
+  - BHV-RESTORE-023
+  - BHV-RESTORE-024
+  - BHV-RESTORE-025
+  - BHV-RESTORE-026
+  - BHV-RESTORE-027
+  - BHV-RESTORE-028
+  - BHV-RESTORE-040
 ---
 
 # Restore ordering

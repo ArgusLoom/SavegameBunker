@@ -2,6 +2,46 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create` or `merge`.
 
+## [2026-12-08] merge | wave 5 returns
+
+Applied the returns files of plans 01-09, 01-13, 01-14, 01-16 and 01-24 to `index.md`, this log, `behaviors/unmapped-v1-tests.md`
+and the `verified_by` lists of seven invariants (`returns/01-09-returns.md`, `returns/01-13-returns.md`,
+`returns/01-14-returns.md`, `returns/01-16-returns.md`, `returns/01-24-returns.md`). 24 index lines were added (two catalog,
+two backup, three restore and five pitfall pages, six concept pages and six source pages). 37 classes were set to
+`Status: ingested` (`GameCatalogTests`, `BackupServiceTests`, `RestoreServiceTests` and the 34 view-model, coordinator and leaf
+classes); only `ServiceContractTests` stays pending until plan 01-20. Verified with `check-returns-merged.ps1 -Merger 01-18`.
+Pages touched: `index.md`, `log.md`, `behaviors/unmapped-v1-tests.md`, `invariants/absent-versus-malformed-catalog.md`,
+`invariants/destination-is-the-users-choice.md`, `invariants/links-are-never-followed.md`, `invariants/no-silent-failure.md`,
+`invariants/restore-ordering.md`, `invariants/save-folder-never-half-written.md`, `invariants/untrusted-archive-limits.md`.
+
+## [2026-12-08] ingest | GameCatalogTests.cs@v1.0.2
+
+Ported 30 of the 31 `GameCatalogTests` through `ICatalogDriver` as `CatalogContract` methods (BHV-CATALOG-001 to 030), and added eight tests with no v1 counterpart (BHV-CATALOG-031 to 038): one per fixture catalog (`comments`, `trailing-commas`, `forward-slashes`, `malformed`, `empty-games`) so the corpus has a consumer, a catalog that cannot be read (`Unreadable`), and an entry without an id or without a display name. The one v1 test not ported, `Shipped_games_json_is_the_same_empty_seed_template_a_fresh_run_would_write`, pins a build-output file and is listed as implementation detail. The driver surface grew by `DefaultCatalogPath`, the engine's own report on a fatal load and on a save outcome, and the problem kinds `MissingId` and `NullEntry`, because ported assertions read them. The "file changed on disk" test sets the other writer's file time explicitly instead of sleeping 20 ms. Pages touched: `behaviors/catalog-load.md`, `behaviors/catalog-save.md` (both new). The class is ingested.
+
+## [2026-12-08] ingest | BackupServiceTests.cs lines 757-1626@v1.0.2
+
+Ported the second half of the backup slice through `IBackupDriver`: 40 of the 42 `BackupServiceTests` declared at lines 757 to 1626 became `BackupLayoutContract` methods (BHV-BACKUP-101 to 127), and the two rename-limit tests are listed as implementation detail, which with the 37 handled by plan 01-10 accounts for all 79 methods of the class. `IBackupDriver` gained `ComputeSaveDataSizeAsync` and `TryGetAvailableFreeSpace`. The overlap block is the OD1 change: six contract tests (BHV-BACKUP-122 to 127, some with theory cases) assert the v2 expectation that a backup in an overlapping layout fails with `LayoutOverlap`, writes nothing and leaves every existing file byte-identical, and are skipped on V1 with `decision:OD1`; their entries record what v1 did. The safety-archive writing half of line 757 is tagged OD15 (BHV-BACKUP-102). The `Backup` next to `Backups` layout is a decision-free test that backs up normally (BHV-BACKUP-121). Pages touched: `behaviors/backup-size-and-progress.md` (new), `behaviors/backup-overlap.md` (new). Class `BackupServiceTests` is now fully accounted for.
+
+## [2026-12-08] ingest | RestoreServiceTests.cs@v1.0.2
+
+Ported all 37 `RestoreServiceTests` through `IRestoreDriver` as `RestoreContract` methods (BHV-RESTORE-001 to 037), and added four tests with no v1 counterpart: two edges of the archive limits (BHV-RESTORE-038 and 039) and the two OD17 tests for the suspected v1 defects (BHV-RESTORE-040 and 041). `IRestoreDriver` gained a `ArchiveNotInBackupFolder` failure code and `RestoreOutcome` gained `Subject` and `Detail`. `V1Driver.Restore` records every question with its answer, so a declined restore is the only way to `Declined`, and maps every v1 restore failure text through a table that fails closed. Decision tags: OD13 on 002 (with OD20), 005 and 025, OD15 on 003 and 012 (012 also OD8), OD1 on 036 and 037, OD17 on 040 and 041; every one asserts the v2 expectation and is skipped on V1. The 100,001-file and 33.75 GiB limits are asserted end to end through a restore, with the size built as a central directory that declares sizes and holds no data. The class `RestoreServiceTests` is fully accounted for. Pages touched: `behaviors/restore-swap.md` (new), `behaviors/restore-safety-backup.md` (new), `behaviors/restore-limits.md` (new).
+
+## [2026-12-08] ingest | view-model and coordinator tests@v1.0.2
+
+Listed all 325 methods of the 22 view-model, coordinator and dialog test classes as unmapped rows with a reason and the BHV-UI or engine block that holds the rule; none is ported. Where one reason and one pointer fit a whole class the row is `Class.*` with the inventory count (ScanHitRowViewModelTests, AboutDialogViewModelTests, MainViewModelStartupHealthTests, AddGameFlowTests). Four prose blocks were added for rules no block held (BHV-UI-058 to 061: row note precedence, the stored form of a picked backup folder, edits refused while the games list cannot be trusted, the plain-language crash report), and nine existing blocks gained the detail a test pinned (BHV-UI-003, 011, 012, 013, 026, 038, 043, 046, 049). One engine gap is reported to plan 01-20: `BackupService.DeleteArchive` has no contract test. Pages touched: `behaviors/ui-main-window.md`, `behaviors/ui-dialogs.md`.
+
+## [2026-12-08] create | UI pitfalls
+
+Created five pitfall pages distilled from the view-model tests, v1 commits and the retrospective: `pitfalls/ui-busy-gating.md`, `pitfalls/ui-progress-on-the-thread-pool.md`, `pitfalls/ui-readonly-grid-bindings.md`, `pitfalls/ui-dialog-thread-marshalling.md` and `pitfalls/ui-silent-resource-failures.md`. Each follows the pitfall template with a Rebuild checklist and names the BHV-UI blocks that guard it. Pages touched: the five new pages.
+
+## [2026-12-08] create | source summaries
+
+Created six pages under `sources/`, one per external reference the wiki relies on: `sources/karpathy-llm-wiki.md`, `sources/okf-frontmatter.md` and `sources/keystone-wiki.md` (the origin of the wiki's shape, each linking to `about.md`), `sources/dotnet-zip-and-file-apis.md` and `sources/windows-reparse-points-and-cloud-files.md` (each linked from `concepts/archive-layout.md` and `concepts/reparse-points.md` respectively) and `sources/ludusavi.md` (peer precedent, cited by no page as a source). Each gives its URL or says none is recorded, when it was consulted, a summary in the wiki's own words and what the wiki took from it. Pages touched: the six new source pages, with a link added to each of `concepts/archive-layout.md` and `concepts/reparse-points.md`.
+
+## [2026-12-08] create | concept pages
+
+Created six concept pages that the behaviour pages and the other returns point at: `concepts/archive-naming.md` (name format, the `-pre-restore`, `-partial` and `-N` suffixes, the 100-name collision ladder, how a name is read back, notes for OD8, OD12 and OD15), `concepts/archive-layout.md` (files at the archive root, no directory entries, entry times, what the walk leaves out, verification, the OD12 manifest folder), `concepts/reparse-points.md` (junction, symlink and OneDrive placeholder, the `LinkTarget` test, and the two limits of the rule that OD17 leaves to v2), `concepts/known-folders.md` (the two pseudo-variables, their resolution and the longest-match conversion back), `concepts/threading-and-progress.md` (v1's threading arrangement and the test host without a synchronization context) and `concepts/wall-clock-comparison.md` (the eight-step verdict rule and the restored-archive hint). All cite v1 code at `v1.0.2`. Pages touched: the six new concept pages.
+
 ## [2026-12-08] merge | wave 4 returns
 
 Applied the returns files of plans 01-10, 01-11, 01-12 and 01-15 to `index.md`, this log, `behaviors/unmapped-v1-tests.md`

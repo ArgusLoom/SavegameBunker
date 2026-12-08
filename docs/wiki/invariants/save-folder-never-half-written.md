@@ -11,7 +11,16 @@ sources:
   - SPEC.md#4-restore
   - SPEC.md#why-one-save-directory-per-entry
   - docs/DECISIONS.md#backup-and-restore
-verified_by: []
+verified_by:
+  - BHV-RESTORE-001
+  - BHV-RESTORE-011
+  - BHV-RESTORE-013
+  - BHV-RESTORE-016
+  - BHV-RESTORE-017
+  - BHV-RESTORE-018
+  - BHV-RESTORE-019
+  - BHV-RESTORE-020
+  - BHV-RESTORE-021
 ---
 
 # The save folder is never left half-written

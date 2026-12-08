@@ -14,7 +14,16 @@ sources:
   - SPEC.md#catalog-bootstrap
   - docs/DECISIONS.md#catalog-and-configuration
   - .planning/MILESTONE-CONTEXT.md
-verified_by: []
+verified_by:
+  - BHV-CATALOG-001
+  - BHV-CATALOG-004
+  - BHV-CATALOG-005
+  - BHV-CATALOG-006
+  - BHV-CATALOG-020
+  - BHV-CATALOG-022
+  - BHV-CATALOG-028
+  - BHV-CATALOG-034
+  - BHV-CATALOG-036
 ---
 
 # Absent is not the same as malformed

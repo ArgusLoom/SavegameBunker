@@ -14,7 +14,24 @@ sources:
   - SPEC.md#3-backup
   - docs/DECISIONS.md#backup-and-restore
   - .planning/MILESTONE-CONTEXT.md
-verified_by: []
+verified_by:
+  - BHV-BACKUP-115
+  - BHV-BACKUP-116
+  - BHV-BACKUP-118
+  - BHV-BACKUP-121
+  - BHV-BACKUP-122
+  - BHV-BACKUP-123
+  - BHV-BACKUP-124
+  - BHV-BACKUP-125
+  - BHV-BACKUP-126
+  - BHV-BACKUP-127
+  - BHV-RESTORE-007
+  - BHV-RESTORE-032
+  - BHV-RESTORE-033
+  - BHV-RESTORE-034
+  - BHV-RESTORE-035
+  - BHV-RESTORE-036
+  - BHV-RESTORE-037
 ---
 
 # The destination is the user's choice

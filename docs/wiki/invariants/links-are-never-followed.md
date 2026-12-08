@@ -15,6 +15,9 @@ sources:
 verified_by:
   - BHV-BACKUP-019
   - BHV-BACKUP-020
+  - BHV-BACKUP-109
+  - BHV-RESTORE-004
+  - BHV-RESTORE-041
   - BHV-STATUS-025
 ---
 

@@ -12,7 +12,15 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L363-L372@v1.0.2
   - SPEC.md#known-limits-of-the-promise
   - .planning/MILESTONE-CONTEXT.md
-verified_by: []
+verified_by:
+  - BHV-RESTORE-008
+  - BHV-RESTORE-014
+  - BHV-RESTORE-015
+  - BHV-RESTORE-029
+  - BHV-RESTORE-030
+  - BHV-RESTORE-031
+  - BHV-RESTORE-038
+  - BHV-RESTORE-039
 ---
 
 # Untrusted archive limits

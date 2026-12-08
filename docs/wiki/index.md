@@ -28,11 +28,18 @@ applies_to: both
 
 - [Backup archive](behaviors/backup-archive.md): what a backup writes, verifies and warns about, from the archive contents to skipped paths, empty and unreadable folders, links and name collisions (BHV-BACKUP-001 to 023 and 034).
 - [Backup listing](behaviors/backup-listing.md): how a game's archives are listed, newest first, and the difference between none yet and cannot look (BHV-BACKUP-024 to 033).
+- [Backup overlap](behaviors/backup-overlap.md): backups where the backup folder and a save folder are equal, nested or containing, refused in v2 (OD1) and honoured by stepping over the backup folder in v1 (BHV-BACKUP-121 to 127).
+- [Backup size and progress](behaviors/backup-size-and-progress.md): the pre-restore archive name, save-data size, byte progress, entry times and free space of the backup volume (BHV-BACKUP-101 to 120).
 - [Bulk runs](behaviors/bulk-runs.md): which verdicts make a bulk run back a game up, which rows it covers and how a bulk backup or restore closes (BHV-STATUS-032 to 041).
+- [Catalog load](behaviors/catalog-load.md): how a catalog file is found, seeded, read and validated, from absent versus malformed to the entries that are dropped and the backup folder it names (BHV-CATALOG-001 to 013 and 030 to 038).
+- [Catalog save](behaviors/catalog-save.md): how a catalog is written back, with game order, the atomic write, the changed-on-disk guard and what a failed save leaves behind (BHV-CATALOG-014 to 029).
 - [Feature inventory](behaviors/feature-inventory.md): every user-visible v1 function with its status and the page that describes it, the parity checklist for the rebuild.
 - [Game ids](behaviors/game-ids.md): how a game id is derived from a display name and which ids are safe to name a backup folder (BHV-IDS-001 to 007).
 - [Known-games scan](behaviors/known-games-scan.md): what the Find Games scan offers from the known-games table and what it leaves out as shared, already known, unsafe or empty (BHV-SCAN-001 to 022).
 - [Path resolution](behaviors/path-resolution.md): path-template, template round-trip and path containment behaviours held by the acceptance suite (BHV-PATHS-001 to 029).
+- [Restore limits](behaviors/restore-limits.md): what restore refuses before it writes anything: archives over 100,000 files or 32 GB declared, and layouts where replacing the save folder would delete archives, refused for more layouts in v2 (OD1) (BHV-RESTORE-007, 029 to 039).
+- [Restore safety backup](behaviors/restore-safety-backup.md): the safety copy a restore takes first and the question it asks, changed in v2 by ask first (OD13), plain safety archives (OD15), a readability probe (OD20), reuse (OD8) and two v1 defects closed by design (OD17) (BHV-RESTORE-002 to 006, 008 to 010, 012, 025, 026, 040 and 041).
+- [Restore swap](behaviors/restore-swap.md): restore's extract, verify and swap stages as observable state after each failure point, the leftovers of an earlier run and the three progress steps (BHV-RESTORE-001, 011, 013 to 024, 027 and 028).
 - [Save status scan](behaviors/save-status-scan.md): what the status scan reports about a save folder, its counts and write time, skipped paths and the size warning (BHV-STATUS-019 to 031).
 - [Status comparison](behaviors/status-comparison.md): how a save folder's state is compared with the newest backup to give the status verdict, including partial archives and the hint after a restore (BHV-STATUS-001 to 018).
 - [UI behaviour of the dialogs](behaviors/ui-dialogs.md): what the v1 dialogs, startup prompt and message surfaces do that no engine test can hold, from Add Game and Scan to the restore picker, About and error reports (BHV-UI-037 to 057).
@@ -42,11 +49,30 @@ applies_to: both
 
 ## concepts
 
+- [Archive layout](concepts/archive-layout.md): what is inside a backup archive, files at the root with forward-slash names and no directory entries, how it is verified, and the manifest folder of OD12.
+- [Archive naming](concepts/archive-naming.md): how v1 names an archive, the timestamp, the `-pre-restore`, `-partial` and `-N` suffixes, the collision ladder and how a name is read back.
 - [Fixture corpus](concepts/fixture-corpus.md): the static archives and catalogs the acceptance suite reads, what each proves for v2, how v1 wrote them, and why they are regenerated only by a deliberate decision.
+- [Known folders](concepts/known-folders.md): why templates use the `%DOCUMENTS%` and `%SAVEDGAMES%` pseudo-variables, how they are resolved and converted back, and why `%USERPROFILE%` is wrong on a relocated machine.
 - [Layout generators](concepts/layout-generators.md): which filesystem layout each acceptance-suite generator builds, the v1 risk it reproduces, and the layouts that cannot be built (OneDrive placeholder, writer-open).
+- [Reparse points](concepts/reparse-points.md): how junctions, symlinks and OneDrive cloud placeholders differ and how v1 treats each, with the two limits OD17 leaves to v2.
+- [Threading and progress](concepts/threading-and-progress.md): how v1 keeps filesystem work off the UI thread, with Task.Run around synchronous services, progress reporters built on the UI thread and dialogs marshalled by one service.
+- [Wall-clock comparison](concepts/wall-clock-comparison.md): how the save-versus-backup verdict compares two local wall-clock times, the restored-archive hint and the cases where the clock misleads.
 
 ## pitfalls
+
+- [Busy gating](pitfalls/ui-busy-gating.md): why row actions must stay inert during a bulk run, a Refresh or a folder pick, and why one counted gate beats per-command flags (BHV-UI-002, BHV-UI-012).
+- [Dialog thread marshalling](pitfalls/ui-dialog-thread-marshalling.md): services call back from background threads, so one dialog service marshals every call and no view model touches a window (BHV-UI-054, BHV-UI-055).
+- [Progress on the thread pool](pitfalls/ui-progress-on-the-thread-pool.md): progress reports land late without a synchronization context, so tests wait for settled state and row writes go through the UI thread (BHV-UI-019, BHV-UI-020).
+- [Read-only grid bindings](pitfalls/ui-readonly-grid-bindings.md): a read-only DataGrid never commits a CellTemplate control's binding, so the tick box flushes its own value (BHV-UI-013).
+- [Resource lookups that fail quietly](pitfalls/ui-silent-resource-failures.md): a missing DynamicResource key renders the default, and a lazily loaded resource dictionary is not safe to read from worker threads (BHV-UI-016, BHV-UI-017).
 
 ## cases
 
 ## sources
+
+- [.NET ZIP and file APIs](sources/dotnet-zip-and-file-apis.md): the Microsoft Learn pages on ZIP extraction, entry-name encoding and the entry last-write-time limits.
+- [Karpathy's LLM-wiki pattern](sources/karpathy-llm-wiki.md): the three layers, the three operations and the index and log files this wiki is built on.
+- [Keystone's wiki](sources/keystone-wiki.md): the working wiki and lint script this one is adapted from, and what was kept and changed.
+- [Ludusavi](sources/ludusavi.md): an open-source game save backup tool, read as peer precedent for skip-if-unchanged, change status, validation and restore guards.
+- [Open Knowledge Format frontmatter](sources/okf-frontmatter.md): the type, description and status fields this wiki adopts from the format, pinned to the v0.3 naming.
+- [Windows reparse points and cloud files](sources/windows-reparse-points-and-cloud-files.md): Microsoft's placeholder guidance and a user report on what opening a OneDrive placeholder does.
