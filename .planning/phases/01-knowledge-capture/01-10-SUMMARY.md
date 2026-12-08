@@ -165,7 +165,7 @@ status: complete
 - **Files modified:** `tests/SavegameBunker.Acceptance/Contracts/BackupContract.cs`
 - **Commit:** `4d92349`
 
-**Total deviations:** 3 (1 Rule 2, 2 interpretations). **Impact:** no scope change; no assertion weakened except the unrepresentable message wording named in deviation 2; no file outside the plan's list touched except none (`tests/SavegameBunker.Tests` untouched).
+**Total deviations:** 3 (1 Rule 2, 2 interpretations). **Impact:** no scope change; no assertion weakened except the unrepresentable message wording named in deviation 2; `tests/SavegameBunker.Tests` untouched.
 
 ## Issues Encountered
 
