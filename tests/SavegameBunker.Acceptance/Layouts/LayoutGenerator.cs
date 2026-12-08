@@ -28,6 +28,164 @@ public static class LayoutGenerator
     }
 
     /// <summary>
+    /// Creates the file symbolic link <paramref name="linkName"/> under <paramref name="root"/>
+    /// pointing at <paramref name="targetFile"/>. Needs the symlink capability; throws otherwise.
+    /// </summary>
+    public static string FileSymlink(TempRoot root, string linkName, string targetFile)
+    {
+        var link = root.Combine(linkName);
+        Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+        File.CreateSymbolicLink(link, targetFile);
+        return link;
+    }
+
+    /// <summary>
+    /// Creates a save folder that is itself a link, as a junction or as a directory symlink, and
+    /// returns the link path. The target is expected to exist and may lie outside the root.
+    /// </summary>
+    public static string LinkedSaveFolder(TempRoot root, string linkName, string targetDir, LinkKind kind)
+    {
+        var link = root.Combine(linkName);
+        switch (kind)
+        {
+            case LinkKind.Junction:
+                CreateJunction(link, targetDir);
+                break;
+            case LinkKind.DirectorySymlink:
+                Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+                Directory.CreateSymbolicLink(link, targetDir);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, null);
+        }
+
+        return link;
+    }
+
+    /// <summary>Opens <paramref name="path"/> with <see cref="FileShare.None"/>, so any other open fails with a sharing violation.</summary>
+    public static FileHold LockedFile(string path) => FileHold.Open(path, FileShare.None);
+
+    /// <summary>
+    /// A writer that holds the file open for write while still sharing read and write (UD-3).
+    /// v1 opens source files with <c>FileShare.Read</c>, which a writer-open file refuses; no
+    /// acceptance test consumes this in Phase 1 because no decision covers the change.
+    /// </summary>
+    public static FileHold WriterOpenFile(string path) =>
+        FileHold.Open(path, FileShare.ReadWrite, FileAccess.Write);
+
+    /// <summary>
+    /// Locks <paramref name="path"/> exclusively and releases it only when <paramref name="release"/>
+    /// is set (on a worker thread), so a retry loop can be seen to succeed without any timer. A hold
+    /// that is disposed first, or never released within a minute, lets go on its own.
+    /// </summary>
+    public static FileHold TransientSharingViolation(string path, out ManualResetEventSlim release)
+    {
+        var gate = new ManualResetEventSlim(initialState: false);
+        var cancel = new CancellationTokenSource();
+        var hold = FileHold.Open(path, FileShare.None, () =>
+        {
+            cancel.Cancel();
+        });
+
+        var worker = new Thread(() =>
+        {
+            try
+            {
+                gate.Wait(TimeSpan.FromMinutes(1), cancel.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // The hold was disposed before anyone set the event; nothing left to release.
+            }
+
+            hold.Release();
+        })
+        {
+            IsBackground = true,
+            Name = "transient-sharing-violation",
+        };
+        worker.Start();
+
+        release = gate;
+        return hold;
+    }
+
+    /// <summary>
+    /// Creates <paramref name="subfolder"/> below <paramref name="saveDir"/> with one file in it and
+    /// denies read on that subfolder only, so the parent lists fine but the files under the child
+    /// cannot be read. Returns the subfolder path.
+    /// </summary>
+    public static string DenyReadSubfolderOnly(string saveDir, string subfolder)
+    {
+        var child = Path.GetFullPath(Path.Combine(saveDir, subfolder));
+        EnsureInsideTestRoot(child);
+        if (!child.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(saveDir)) + Path.DirectorySeparatorChar,
+                StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException($"'{subfolder}' is not below '{saveDir}'.", nameof(subfolder));
+
+        Directory.CreateDirectory(child);
+        File.WriteAllText(Path.Combine(child, "hidden.dat"), "unreadable");
+        DenyRead(child);
+        return child;
+    }
+
+    /// <summary>Creates the folders given relative to <paramref name="saveDir"/> with no file in any of them.</summary>
+    public static void EmptySubfolders(string saveDir, params string[] relative)
+    {
+        EnsureInsideTestRoot(saveDir);
+        foreach (var sub in relative)
+        {
+            var path = Path.GetFullPath(Path.Combine(saveDir, sub));
+            EnsureInsideTestRoot(path);
+            Directory.CreateDirectory(path);
+        }
+    }
+
+    /// <summary>
+    /// Builds a save folder and a backup root that overlap in the given way, both under
+    /// <paramref name="root"/>, and returns both paths. The save folder holds one file. For
+    /// <see cref="OverlapKind.PrefixSibling"/> the save folder is <c>Backup</c> and the backup root
+    /// <c>Backups</c>: a plain string-prefix check wrongly calls the second inside the first.
+    /// </summary>
+    public static OverlapLayout Overlap(TempRoot root, OverlapKind kind)
+    {
+        string saveDir;
+        string backupRoot;
+        switch (kind)
+        {
+            case OverlapKind.Equal:
+                saveDir = backupRoot = root.Combine("shared");
+                break;
+            case OverlapKind.BackupInsideSave:
+                saveDir = root.Combine("save");
+                backupRoot = root.Combine("save", "backups");
+                break;
+            case OverlapKind.SaveInsideBackup:
+                backupRoot = root.Combine("backups");
+                saveDir = root.Combine("backups", "save");
+                break;
+            case OverlapKind.PrefixSibling:
+                saveDir = root.Combine("Backup");
+                backupRoot = root.Combine("Backups");
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, null);
+        }
+
+        Directory.CreateDirectory(saveDir);
+        Directory.CreateDirectory(backupRoot);
+        File.WriteAllText(Path.Combine(saveDir, "save.dat"), "payload");
+        return new OverlapLayout(saveDir, backupRoot);
+    }
+
+    /// <summary>
+    /// Not buildable (UD-2): throws with the same text <see cref="Capabilities.CloudPlaceholder"/>
+    /// returns, so a caller that skipped the probe fails loudly instead of passing.
+    /// </summary>
+    public static string CloudPlaceholder(TempRoot root, string name) =>
+        throw new InvalidOperationException(CloudPlaceholderProbe.Reason);
+
+    /// <summary>
     /// Makes <paramref name="dir"/> unreadable for the current user (a Deny ACE on list and read,
     /// inherited by everything below) and confirms that enumeration now throws, because an ACE that
     /// an elevated or bypass context ignores would turn the layout into a no-op.
@@ -37,6 +195,7 @@ public static class LayoutGenerator
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Deny ACEs are only built on Windows.");
 
+        EnsureInsideTestRoot(dir);
         ApplyDenyRead(dir);
 
         try
@@ -49,6 +208,19 @@ public static class LayoutGenerator
         }
 
         throw new InvalidOperationException($"The deny ACE on '{dir}' did not block enumeration.");
+    }
+
+    /// <summary>
+    /// Generators that change a folder they were handed by path (an ACL, new subfolders) refuse
+    /// anything outside a <c>sbk-*</c> folder under the temp path, so a wrong argument cannot
+    /// deny access to, or litter, real user data.
+    /// </summary>
+    private static void EnsureInsideTestRoot(string path)
+    {
+        var temp = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
+        var full = Path.GetFullPath(path);
+        if (!full.StartsWith(temp + Path.DirectorySeparatorChar + "sbk-", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"Refusing to build a layout at '{full}': it is not inside a TempRoot.");
     }
 
     [SupportedOSPlatform("windows")]
@@ -107,3 +279,29 @@ public static class LayoutGenerator
             throw new IOException($"mklink /J failed with exit code {process.ExitCode}: {error}{output}".Trim());
     }
 }
+
+/// <summary>How a linked save folder is made: a junction (no privilege) or a directory symlink (privilege or Developer Mode).</summary>
+public enum LinkKind
+{
+    Junction,
+    DirectorySymlink,
+}
+
+/// <summary>How a backup root relates to a save folder.</summary>
+public enum OverlapKind
+{
+    /// <summary>The same folder.</summary>
+    Equal,
+
+    /// <summary>The backup root is inside the save folder.</summary>
+    BackupInsideSave,
+
+    /// <summary>The backup root contains the save folder.</summary>
+    SaveInsideBackup,
+
+    /// <summary>Siblings whose names share a prefix (<c>Backup</c> and <c>Backups</c>); neither contains the other.</summary>
+    PrefixSibling,
+}
+
+/// <summary>The two folders an <see cref="OverlapKind"/> produced.</summary>
+public sealed record OverlapLayout(string SaveDir, string BackupRoot);

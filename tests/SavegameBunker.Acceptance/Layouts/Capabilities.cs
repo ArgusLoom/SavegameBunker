@@ -31,6 +31,12 @@ public static class Capabilities
     /// <summary>An exclusive handle that makes a second open fail with a sharing violation.</summary>
     public static string? FileLock(string dir) => FileLockProbe.Get(dir);
 
+    /// <summary>
+    /// A OneDrive Files On-Demand placeholder. Always returns a reason (UD-2): the layout cannot be
+    /// generated, and no Cloud Files API is called to find that out.
+    /// </summary>
+    public static string? CloudPlaceholder(string dir) => CloudPlaceholderProbe.Probe(dir);
+
     /// <summary>Builds the <c>platform: ...</c> text, appending the exception type and HResult in hex when there is one.</summary>
     internal static string Reason(string capability, string detail, Exception? ex = null) =>
         ex is null
