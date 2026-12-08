@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-18-PLAN.md
-last_updated: "2026-12-08T21:07:40.798Z"
+stopped_at: Completed 01-19-PLAN.md
+last_updated: "2026-12-08T21:24:39.613Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: f6463818b16b522728db2267e09c5873f3799ba3
+state_head: 4e760eedb5be524f669b4e1a47389e2f3b45fe18
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 21
+  completed_plans: 22
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 22 of 24
+Plan: 23 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -76,6 +76,9 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: 01-17: wave-5 pages stay unindexed until 01-18 merges their returns; strict lint cannot reach 0 errors in 01-17 alone
 - [Phase 01]: 01-24: claims no v1 test pins (empty folders lost across a restore, walk root entered when it is a link) are worded as code readings; source pages say they were written from research notes and name no URL when none is recorded
 - [Phase 01]: 01-18: inventory rows name the engine page first and keep BHV-UI prose links; UIA-047 needs a v2 diagnostic hook and is blocked, not passed, without one
+- [Phase 01]: Eight case pages for user-visible or long-diagnosis defects; 13 of 61 fix commits listed as too small with a reason
+- [Phase 01]: Two extra pitfalls (overlapping backup and save folders, verification must be independent) for classes with several fixes
+- [Phase 01]: Commit 030053d subject claims duplicate zip entry names are tolerated but the diff and v1.0.2 line 689 show otherwise; page records it as inference
 
 ## Pending Todos
 
@@ -130,8 +133,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T21:07:40.692Z
-**Stopped At:** Completed 01-18-PLAN.md
+**Last Date:** 2026-12-08T21:24:39.521Z
+**Stopped At:** Completed 01-19-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -171,3 +174,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P17 | 12 min | 1 tasks | 6 files |
 | Phase 01 P24 | 12 min | 2 tasks | 13 files |
 | Phase 01 P18 | 40min | 3 tasks | 12 files |
+| Phase 01 P19 | 30min | 2 tasks | 18 files |
