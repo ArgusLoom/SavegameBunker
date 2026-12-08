@@ -1,0 +1,50 @@
+# Lints docs/wiki and self-tests the lint and skip-gate scripts.
+#
+# The lint runs outside xUnit on purpose: the test suite never depends on docs, but a change
+# to a test can still break a behaviour link in the wiki (a renamed test, a removed trait),
+# so tests/** triggers it too. scripts/** and this file trigger it because a change to the
+# lint itself can break the gate. Runs on ubuntu-latest; the scripts are plain PowerShell.
+#
+# Full history and tags are fetched because the lint reads the v1.0.2 tag.
+
+name: wiki-lint
+
+on:
+  push:
+    branches: [dev/refactoring, main]
+    paths:
+      - 'docs/wiki/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - '.github/workflows/wiki-lint.yml'
+  pull_request:
+    paths:
+      - 'docs/wiki/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - '.github/workflows/wiki-lint.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: PowerShell version
+        shell: pwsh
+        run: pwsh --version
+
+      - name: Wiki lint
+        shell: pwsh
+        run: ./scripts/lint-wiki.ps1
+
+      - name: Script self-tests
+        shell: pwsh
+        run: ./scripts/test-scripts.ps1
