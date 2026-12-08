@@ -11,6 +11,7 @@
 - invariants: - [No silent failure](invariants/no-silent-failure.md): every failed action gives visible feedback; services return results instead of throwing.
 - invariants: - [Untrusted archive limits](invariants/untrusted-archive-limits.md): restore refuses an archive over 100,000 files or 32 GB uncompressed before extracting.
 - invariants: - [No registry, no install detection](invariants/no-registry.md): the app never reads the registry, detects installs, launches or uninstalls games.
+- top level: - [About this wiki](about.md): origin, layout, frontmatter, page-type rules, operations, lint and the adaptations from Keystone.
 
 ## Log lines
 
