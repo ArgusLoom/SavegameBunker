@@ -85,13 +85,13 @@ public sealed partial class V1Driver
 
         var rules = new List<MessageRule<BulkOutcomeKind>>
         {
-            Rule(BulkOutcomeKind.AllSucceeded, Strings.Format(allSucceeded, targets.Count)),
+            Rule(BulkOutcomeKind.AllSucceeded, Strings.Format(allSucceeded, targets.Count), "#L70"),
             Rule(BulkOutcomeKind.PartialFailure, Strings.Format(
-                partialFailure, targets.Count - failed.Count, targets.Count, string.Join(", ", failed))),
+                partialFailure, targets.Count - failed.Count, targets.Count, string.Join(", ", failed)), "#L71-L72"),
         };
         if (targets.Count > 0)
         {
-            rules.Add(Rule(BulkOutcomeKind.SingleSucceeded, Strings.Format("str_bulkBackup_one", targets[0])));
+            rules.Add(Rule(BulkOutcomeKind.SingleSucceeded, Strings.Format("str_bulkBackup_one", targets[0]), "#L69"));
         }
 
         return Shape(V1MessageMap.Map(rules, result.Message), result, targets, restored: targets.Count - failed.Count, failed, []);
@@ -105,23 +105,24 @@ public sealed partial class V1Driver
 
         var rules = new List<MessageRule<BulkOutcomeKind>>
         {
-            Rule(BulkOutcomeKind.Cancelled, Strings.Get("str_restore_cancelled")),
+            Rule(BulkOutcomeKind.Cancelled, Strings.Get("str_restore_cancelled"), "#L90"),
             Rule(BulkOutcomeKind.PartialFailure, Strings.Format(
-                "str_bulkRestoreSelected_partialFailure", restored, targets.Count, string.Join(", ", failed))),
+                "str_bulkRestoreSelected_partialFailure", restored, targets.Count, string.Join(", ", failed)), "#L93-L94"),
             Rule(BulkOutcomeKind.PartialSkipped, Strings.Format(
-                "str_bulkRestoreSelected_partialSkipped", restored, targets.Count, string.Join(", ", declined))),
-            Rule(BulkOutcomeKind.AllSucceeded, Strings.Format("str_bulkRestoreSelected_allSucceeded", targets.Count)),
+                "str_bulkRestoreSelected_partialSkipped", restored, targets.Count, string.Join(", ", declined)), "#L97-L98"),
+            Rule(BulkOutcomeKind.AllSucceeded, Strings.Format("str_bulkRestoreSelected_allSucceeded", targets.Count), "#L102"),
         };
         if (targets.Count > 0)
         {
-            rules.Add(Rule(BulkOutcomeKind.SingleSucceeded, Strings.Format("str_bulkRestore_one", targets[0])));
+            rules.Add(Rule(BulkOutcomeKind.SingleSucceeded, Strings.Format("str_bulkRestore_one", targets[0]), "#L101"));
         }
 
         return Shape(V1MessageMap.Map(rules, result.Message), result, targets, restored, failed, declined);
     }
 
-    private static MessageRule<BulkOutcomeKind> Rule(BulkOutcomeKind kind, string message) =>
-        new(kind, message, null, "src/SavegameBunker/ViewModels/BulkRunRules.cs@v1.0.2");
+    /// <summary>One exact bulk sentence; <paramref name="lines"/> is the <c>#Lx</c> anchor of the line that composes it.</summary>
+    private static MessageRule<BulkOutcomeKind> Rule(BulkOutcomeKind kind, string message, string lines) =>
+        new(kind, message, null, "src/SavegameBunker/ViewModels/BulkRunRules.cs" + lines + "@v1.0.2");
 
     /// <summary>
     /// Fills the numbers and names a shape reports from the inputs the sentence was composed from,

@@ -58,7 +58,7 @@ public sealed partial class V1Driver
 
     /// <summary>
     /// The note v1 appends when it left backup folders out of an archive on purpose
-    /// (<c>DescribeLeftOutNote</c>, <c>BackupService.cs#L350@v1.0.2</c>). The paths exist only in the message.
+    /// (<c>DescribeLeftOutNote</c>, <c>BackupService.cs#L350-L351@v1.0.2</c>). The paths exist only in the message.
     /// </summary>
     private static readonly Regex LeftOutNote = new(
         @"\sLeft out: (?<list>.+?) \((?:backup folder|backup folders)\)\.",
