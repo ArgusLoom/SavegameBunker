@@ -134,7 +134,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   3. The full v1 test inventory at `v1.0.2` and its results are recorded, and every v1 test not ported is listed with a reason in `docs/wiki/behaviors/unmapped-v1-tests.md`, so the baseline survives deleting `tests/SavegameBunker.Tests` in Phase 2 (KNOW-06)
   4. The fixture corpus is committed with fixtures marked binary in `.gitattributes` before the first one; every layout generator (junction, file symlink, linked save folder, locked file, transient sharing violation, denied ACL including a deny-read subfolder only, empty subfolders, overlapping backup folder, OneDrive placeholder) builds its layout or skips with a `platform:` reason; the pending-skip CI gate fails on `pending:` skips beyond the phase's allowance and on any unknown skip-reason prefix (KNOW-07, KNOW-08, KNOW-09)
   5. Every user-visible v1 function is in `behaviors/feature-inventory.md` (High Contrast, screen-reader support and Alt access keys marked "deferred") and linked from the wiki, and the v2 UI acceptance script covers each one, written by function rather than control position (KNOW-10)
-**Plans**: 5/24 plans executed in 7 waves (shared formats in `phases/01-knowledge-capture/01-CONVENTIONS.md`; plan numbers 22-24 were split off later and run in waves 2, 3 and 5)
+**Plans**: 6/24 plans executed in 7 waves (shared formats in `phases/01-knowledge-capture/01-CONVENTIONS.md`; plan numbers 22-24 were split off later and run in waves 2, 3 and 5)
 **Wave 1**
   - [x] 01-01-PLAN.md — Tracer part 1: one ported behaviour from contract through V1Driver into a trx; .gitattributes, v1 test extractor
 
@@ -145,7 +145,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   - [x] 01-02-PLAN.md — Full neutral driver surface, V1Driver core, message-map engine, decision-skip reason, contract completeness guard
   - [x] 01-03-PLAN.md — TempRoot, TestWorld, capability probes and all KNOW-08 layout generators with self-tests
   - [x] 01-04-PLAN.md — Full wiki lint with fixtures, exit-gate switch, 46-section unmapped skeleton
-  - [ ] 01-05-PLAN.md — Full pending-skip gate with fixtures; v1.0.2 baseline run recorded
+  - [x] 01-05-PLAN.md — Full pending-skip gate with fixtures; v1.0.2 baseline run recorded
   - [ ] 01-06-PLAN.md — Invariant pages from SPEC and DECISIONS; about.md and CLAUDE.md "The Wiki"
   - [ ] 01-07-PLAN.md — Static fixture corpus (v1-written archives, crafted archives, catalogs) with integrity tests
   - [ ] 01-23-PLAN.md — CI: ubuntu wiki-lint job; trx and skip gate on the Windows test job
@@ -317,7 +317,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Knowledge capture | 5/24 | In Progress | - |
+| 1. Knowledge capture | 6/24 | In Progress | - |
 | 2. Skeleton and contracts | 0/0 | Not started | - |
 | 3. Catalog | 0/0 | Not started | - |
 | 4. Backup and status | 0/0 | Not started | - |

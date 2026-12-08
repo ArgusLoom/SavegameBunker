@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
 status: executing
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-12-08T08:46:59.926Z"
+stopped_at: Completed 01-05-PLAN.md
+last_updated: "2026-12-08T08:51:47.683Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 01 execution started
-state_head: 2ad1350ec30e15a43088ce90067f57da34c01e93
+state_head: dbbf064d196fa53e4d07d087b490a87cb4fdf842
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 24
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 6 of 24
+Plan: 7 of 24
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 01 execution started
 
@@ -53,6 +53,7 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: Plan 01-02: V1MessageMap wraps patterns as anchored invariant-culture regexes with no IgnoreCase; zero or several matching rules throw UnmappedV1MessageException
 - [Phase 01]: Plan 01-03: probes run the real operation in a scratch folder and the deny-acl and junction probes call the generators themselves; path-taking generators refuse anything outside <temp>/sbk-*
 - [Phase 01]: 01-04: lint-wiki does not pin the log.md op set (heading shape and date only); pending class sections warn once per class; citations checked via one git ls-tree of v1.0.2
+- [Phase 01]: check-test-skips: a decision: skip is legal only on a class ending _V1; an unresolvable class counts as other
 
 ## Pending Todos
 
@@ -107,8 +108,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-08T08:46:59.846Z
-**Stopped At:** Completed 01-04-PLAN.md
+**Last Date:** 2026-12-08T08:51:47.583Z
+**Stopped At:** Completed 01-05-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -132,3 +133,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P02 | 15 min | 3 tasks | 19 files |
 | Phase 01 P03 | 9 min | 3 tasks | 12 files |
 | Phase 01 P04 | 40 min | 3 tasks | 108 files |
+| Phase 01 P05 | 15 min | 2 tasks | 26 files |
