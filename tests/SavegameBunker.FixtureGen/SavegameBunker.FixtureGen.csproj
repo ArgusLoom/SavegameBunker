@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    One-shot generator for the static fixture corpus under
+    tests/SavegameBunker.Acceptance/Fixtures. It is deliberately NOT in SavegameBunker.sln and the
+    app grants it no InternalsVisibleTo: it may call only v1's public API, because the point of
+    the corpus is archives exactly as a user's v1 install writes them.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>SavegameBunker.FixtureGen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SavegameBunker\SavegameBunker.csproj" />
+  </ItemGroup>
+
+</Project>

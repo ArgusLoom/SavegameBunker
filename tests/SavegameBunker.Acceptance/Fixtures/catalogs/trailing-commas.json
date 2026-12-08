@@ -1,0 +1,15 @@
+{
+  "backupRoot": "backups",
+  "games": [
+    {
+      "id": "fixture-game",
+      "displayName": "Fixture Game",
+      "saveDirTemplate": "%APPDATA%/Fixture Game/Saves",
+    },
+    {
+      "id": "second-game",
+      "displayName": "Second Game",
+      "saveDirTemplate": "%LOCALAPPDATA%/Second Game",
+    },
+  ],
+}
