@@ -156,7 +156,7 @@ status: complete
 - **v1 test 257 is vacuous.** Its name promises a safety-backup failure, but the archive it restores sits outside the catalog's archive folder, so the safety backup is never tried. It is ported as written (`Failed`, no question, saves untouched) and the entry says so. The real safety-backup failure is v1 line 696 (BHV-RESTORE-026). The provenance rule has no other test in this plan.
 - **OD tagging.** OD13 is on the three tests whose v1 expectation depends on the question coming after the safety backup (002, 005, 025); the declined-restore test (006) asserts the end state, which holds in both engines, and carries no tag.
 - **OD17 bodies were never run as tests against v1.** A probe with the trait removed showed `Restored` in both cases. The entries record that as the replaced behaviour and call it a suspected defect, because v1 was not investigated beyond the probe.
-- **Skips that depend on the machine.** The two symlink-dependent tests (004 and the symlink case of the Junction/Symlink probes) skip here because the privilege is not held; the DenyAcl tests ran and passed.
+- **Skips that depend on the machine.** The one symlink-dependent test (004) skips here with `platform: symlink privilege not held`; the DenyAcl tests (023, 026) ran and passed. The other nine skips are all `decision:` skips.
 - **`LeftoverFolder` is never produced on V1.** v1 names no leftover folder anywhere, so the v1 driver returns no such warning.
 - **Test 019 uses a handle opened with `FileShare.ReadWrite | FileShare.Delete`**, as v1 did, because an ACL deny does not block a rename.
 
