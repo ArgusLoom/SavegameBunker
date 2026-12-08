@@ -1,12 +1,13 @@
 ---
 type: behavior
-description: "The safety copy a restore takes first, the question it asks, and how v2 changes both: ask first (OD13), plain safety archives (OD15), a readability probe (OD20), reuse (OD8)"
+description: "The safety copy a restore takes first, the question it asks, and how v2 changes both: ask first (OD13), plain safety archives (OD15), a readability probe (OD20), reuse (OD8), and two v1 defects closed by design (OD17)"
 last_verified: 2026-12-08
 status: stable
 applies_to: both
 sources:
   - src/SavegameBunker/Services/RestoreService.cs#L96-L136@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L138-L141@v1.0.2
+  - src/SavegameBunker/Services/RestoreService.cs#L168-L232@v1.0.2
   - src/SavegameBunker/Services/ReparseFile.cs#L33-L76@v1.0.2
   - src/SavegameBunker/Models/RestorePrompt.cs#L1-L16@v1.0.2
   - tests/SavegameBunker.Tests/RestoreServiceTests.cs#L104-L325@v1.0.2
@@ -30,8 +31,8 @@ declined restore is `OutcomeKind.Declined` and always has a recorded "no"; a res
 reason is `Failed` or `Cancelled`, never `Declined`, so the two cannot be confused. `RestoreOutcome.SafetyArchivePath` is the
 archive that served as the safety copy and still exists, `SafetyNameKind` how its name classifies it.
 
-Four owner decisions of 2026-12-07 change the front of the sequence, and the tests they change assert the v2 expectation
-and are skipped on v1 with `decision:`:
+Four owner decisions of 2026-12-07 change the front of the sequence, and a fifth closes two suspected v1 defects; the tests
+they change assert the v2 expectation and are skipped on v1 with `decision:`:
 
 - **OD13**, restore asks first: confirm, then the shared `EnsureBackup` step, then extract. v1 took the safety backup
   first, asked, and deleted the archive again when the answer was no. v2 writes nothing before the answer, so the question
@@ -42,6 +43,8 @@ and are skipped on v1 with `decision:`:
 - **OD20**, a readability probe runs first and stops before any write, naming the file it could not read.
 - **OD8**, the safety step may be `Reused`: when the saves are unchanged since the newest archive, that archive is the safety
   copy and no new one is written.
+- **OD17**, two suspected v1 defects are closed by design and each has a new test (BHV-RESTORE-040 and 041): "access denied" is
+  never "empty", and a save folder that is a link is replaced at its target.
 
 ### BHV-RESTORE-002 — A save file the safety step cannot read stops the restore before any write
 - **Test:** `RestoreContract.Restore_aborts_when_the_safety_backup_could_not_read_every_file` (acceptance suite; skipped on v1 with `decision:OD13,OD20`)
@@ -102,3 +105,15 @@ and are skipped on v1 with `decision:`:
 - **Test:** `RestoreContract.A_restore_whose_safety_backup_fails_reports_step_one_and_no_further_step` (acceptance suite; skipped with `platform:` where a deny ACE does not block enumeration)
 - **Ported from:** `RestoreServiceTests.A_restore_whose_safety_backup_fails_reports_step_one_and_no_further_step@v1.0.2`
 - **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): a safety backup that fails aborts before anything else is written. The archive folder is made unreadable for the current user, which fails the safety backup (`SafetyBackupFailed`); the steps recorded are exactly `[1]` and the saves are byte-identical. v1 returned early when the ACL could not be applied; the contract skips through the probe.
+
+### BHV-RESTORE-040 — Saves only in an unreadable subfolder stop the restore before the swap
+- **Test:** `RestoreContract.Restore_with_saves_only_in_an_unreadable_subfolder_stops_before_the_swap` (acceptance suite; skipped on v1 with `decision:OD17`, and with `platform:` where a deny ACE does not block enumeration)
+- **Ported from:** none (new test; no v1 test covers it)
+- **Replaced v1 behaviour:** v1's `ReparseFile.HasAnyFile` treats a subfolder that throws while it is listed as holding no file (the `continue` statements at `src/SavegameBunker/Services/ReparseFile.cs#L53@v1.0.2`, `#L63@v1.0.2` and `#L72@v1.0.2`), and restore asks it whether a safety backup is owed (`src/SavegameBunker/Services/RestoreService.cs#L105@v1.0.2`). A save folder whose only file sits in an unreadable subfolder therefore reads as "nothing to protect": the safety backup is skipped and the swap goes ahead. This was a suspected defect that no v1 test covered and that v1 was not investigated for; running the test body against `V1Driver` while porting ended `Restored`, not `Failed`. v2 treats "access denied" as never "empty" (OD17): the restore ends `Failed` with `SafetyBackupIncomplete` (or `SafetyBackupFailed`), before the swap
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the swap deletes the current save set, which is only defensible because a verified copy of it exists first. The test holds that the folder still holds only the unreadable subfolder, nothing of the archive is in it, no restore folder sits beside it and no archive was deleted.
+
+### BHV-RESTORE-041 — A save folder that is a junction is replaced at its target and the link stays
+- **Test:** `RestoreContract.Restore_into_a_save_folder_that_is_a_junction_replaces_the_target_and_keeps_the_link` (acceptance suite; skipped on v1 with `decision:OD17`, and with `platform:` where junctions cannot be created)
+- **Ported from:** none (new test; no v1 test covers it)
+- **Replaced v1 behaviour:** v1 swaps by moving the save folder path itself aside (`src/SavegameBunker/Services/RestoreService.cs#L175-L180@v1.0.2`) and renaming the extracted folder into that path (`#L199@v1.0.2`). When the save folder is a junction, the link is what moves, and a plain folder takes its place. This was a suspected defect that no v1 test covered and that v1 was not investigated for; running the test body against `V1Driver` while porting ended `Restored` with the save folder no longer a link. v2 swaps at the resolved target (OD17, requirement RST-04): the result is `Restored`, the path is still a reparse point to the same target, the target holds the archive's files and not the file it held before, and the safety copy the result names holds what the target held
+- **Why it matters:** [Links are never followed](../invariants/links-are-never-followed.md): the link is the user's own arrangement (a save folder kept on another drive, say) and a restore must replace what it points at, not the arrangement. The junction and its target are built below the test's root by `LayoutGenerator.LinkedSaveFolder`, and the temporary root is removed without following the link.

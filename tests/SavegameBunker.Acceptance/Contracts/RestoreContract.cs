@@ -928,6 +928,88 @@ public abstract class RestoreContract : AcceptanceContract
         Assert.Single(ArchiveInspector.ArchivesIn(Path.Combine(backupRoot, "x")));
     }
 
+    // ------------------------------------------------------------------ two suspected v1 defects (OD17)
+
+    // OD17: v1's HasAnyFile treats a subfolder that throws while it is listed as holding no file, so a save
+    // folder whose only files sit in an unreadable subfolder can read as "nothing to protect". v1 then skips
+    // the safety backup and goes on to swap the folder. v2 treats "access denied" as never "empty": the
+    // restore stops before the swap and the saves, the unreadable subfolder and every archive are left as
+    // they were. No v1 test covers this and v1 is not investigated, so the test is skipped there.
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-040")]
+    [Trait("Slice", "Restore")]
+    [Trait("Decision", "OD17")]
+    public async Task Restore_with_saves_only_in_an_unreadable_subfolder_stops_before_the_swap()
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        if (Capabilities.DenyAcl(world.Root.Path) is { } why)
+            Assert.Skip(why);
+        var game = WithSaveFile(world);
+        var archive = await BackUpAsync(driver, game);
+        File.Delete(Path.Combine(game.SaveDir, "save.dat"));
+        var denied = LayoutGenerator.DenyReadSubfolderOnly(game.SaveDir, "locked");
+        var archivesBefore = ArchiveInspector.ArchivesIn(game.ArchiveDir);
+
+        var outcome = await RestoreAsync(driver, game, archive);
+
+        Assert.Equal(OutcomeKind.Failed, outcome.Kind);
+        Assert.True(
+            outcome.Failure is RestoreFailureCode.SafetyBackupIncomplete or RestoreFailureCode.SafetyBackupFailed,
+            $"Expected the restore to stop for want of a safety copy but it failed with {outcome.Failure}.");
+
+        // No swap: the folder still holds only the unreadable subfolder, nothing of the archive is in it,
+        // and nothing was moved aside or staged beside it.
+        Assert.Equal(["locked"], Directory.GetFileSystemEntries(game.SaveDir).Select(entry => Path.GetFileName(entry)).ToArray());
+        Assert.False(File.Exists(Path.Combine(game.SaveDir, "save.dat")));
+        Assert.True(Directory.Exists(denied));
+        AssertNothingBesideTheSaveFolder(game.SaveDir);
+        Assert.All(archivesBefore, existing => Assert.True(File.Exists(existing), $"'{existing}' was deleted."));
+    }
+
+    // OD17: v1 swaps by moving the save folder itself aside. When the save folder is a junction that moves
+    // the link, and a plain folder takes its place, so the link is gone and its target keeps the old files.
+    // v2 swaps at the resolved target: the link stays a link to the same target, and the target holds the
+    // archive's files. No v1 test covers this and v1 is not investigated, so the test is skipped there.
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-041")]
+    [Trait("Slice", "Restore")]
+    [Trait("Decision", "OD17")]
+    public async Task Restore_into_a_save_folder_that_is_a_junction_replaces_the_target_and_keeps_the_link()
+    {
+        var driver = CreateDriver();
+        using var world = TestWorld.Create();
+        if (Capabilities.Junction(world.Root.Path) is { } why)
+            Assert.Skip(why);
+        var game = WithSaveFile(world);
+        var archive = await BackUpAsync(driver, game);
+
+        // The save folder becomes a junction to a target that holds other files.
+        Directory.Delete(game.SaveDir, recursive: true);
+        var target = world.Root.Combine("real-saves");
+        Directory.CreateDirectory(target);
+        File.WriteAllText(Path.Combine(target, "mutated.dat"), "mutated");
+        var link = LayoutGenerator.LinkedSaveFolder(world.Root, Path.Combine("saves", GameId), target, LinkKind.Junction);
+        AssertSamePath(game.SaveDir, link);
+
+        var outcome = await RestoreAsync(driver, game, archive);
+
+        AssertRestored(outcome);
+        var info = new DirectoryInfo(link);
+        Assert.True(info.Attributes.HasFlag(FileAttributes.ReparsePoint), "The save folder is no longer a link.");
+        Assert.NotNull(info.LinkTarget);
+        AssertSamePath(target, info.LinkTarget!.StartsWith(@"\??\", StringComparison.Ordinal) ? info.LinkTarget[4..] : info.LinkTarget);
+        Assert.Equal("payload", File.ReadAllText(Path.Combine(target, "save.dat")));
+        Assert.False(File.Exists(Path.Combine(target, "mutated.dat")));
+        Assert.Equal("payload", File.ReadAllText(Path.Combine(link, "save.dat")));
+        AssertNothingBesideTheSaveFolder(link);
+
+        // What the target held before the swap is protected by the safety copy the result names.
+        var safety = outcome.SafetyArchivePath;
+        Assert.NotNull(safety);
+        AssertEntries(safety, "mutated.dat");
+    }
+
     // ------------------------------------------------------------------ the limits at their edge
 
     // An archive at the entry cap is not refused for its size. The question is declined so nothing is
