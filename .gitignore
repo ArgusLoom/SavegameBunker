@@ -19,3 +19,6 @@ TestResults/
 
 # Local user-guide build venv (regenerable; CI installs zensical itself)
 .venv-userguide/
+
+# Obsidian is optional for browsing docs/wiki; its vault state stays local.
+.obsidian/
