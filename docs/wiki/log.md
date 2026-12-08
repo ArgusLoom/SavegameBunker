@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-09] lint | phase 1 exit gate passed
+
+Set `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`. The full solution ran in Release with TRX, the skip gate passed with an empty allowance (`pendingAllowedSlices` stays `[]`) and `lint-wiki.ps1 -ExitGate on` reported 0 errors, so the deferred rules (missing tests, unknown trait IDs, `@v1.0.2` files, pending class sections, uncovered features) are errors from now on. All 46 v1 test classes are `Status: ingested`, the tag `v1.0.2` is unchanged and `src/` plus `tests/SavegameBunker.Tests` differ from it by the one `InternalsVisibleTo` line. `.planning/WIKI-SCHEMA.md` was compared with `about.md` and the wiki section of `CLAUDE.md`, found fully carried and removed; remaining references point at `about.md`. Pages touched: `log.md`.
+
 ## [2026-12-09] update | citations in layout generators
 
 Rewrote the 16 bare-filename `@v1.0.2` citations in `concepts/layout-generators.md` (for example `ReparseFile.cs@v1.0.2`) as the full repository paths that exist at the tag, which the exit-gate lint reports as errors. Corrected the row for a save folder that is itself a directory symlink: it said the folder follows "the same link rules" as the subfolders, but `DirectoryWalk.ForEachFile` checks every subfolder with `IsLinkDirectory` and begins at the save folder without checking it (`src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2`), so v1 reads a linked save folder through, the limit OD17 leaves to v2 (`concepts/reparse-points.md`). Added `merge` and `review` to the ops list of `about.md`, which the log already used. Pages touched: `concepts/layout-generators.md`, `about.md`, `log.md`.

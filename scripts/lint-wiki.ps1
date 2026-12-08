@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Lints docs/wiki against WIKI-SCHEMA section 7 plus the Phase 1 cross-reference rules.
+    Lints docs/wiki against the lint rules of docs/wiki/about.md plus the Phase 1 cross-reference rules.
 
 .DESCRIPTION
     Structure follows Keystone's lint-wiki.ps1. Wiki text and test sources are data: they are parsed

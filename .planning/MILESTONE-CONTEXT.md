@@ -113,7 +113,7 @@ IDs are provisional handles for requirements; the roadmapper assigns final REQ-I
 
 ### W. Knowledge capture (phase 1)
 
-- **W1 Wiki** in `docs/wiki/` per `.planning/WIKI-SCHEMA.md` (Karpathy pattern + OKF field
+- **W1 Wiki** in `docs/wiki/` per `docs/wiki/about.md` (Karpathy pattern + OKF field
   names + Keystone's proven rules): invariants, behaviour index (IDs pointing at acceptance tests,
   plus prose blocks only for behaviour no test can hold), concepts, pitfalls, a few cases, sources.
   Every claim cites `@v1.0.2`, a commit or a document. The knowledge in v1's view-model and
@@ -554,7 +554,7 @@ with the reasoning inline, not before.
 | OD6 | German UI as a deliverable, or only make it possible? | **Only make it possible** (B3) |
 | OD7 | Online known-games source (Ludusavi manifest) in this milestone? | **Deferred to the next milestone**; stays on the wishlist |
 | OD8 | Skip-if-unchanged: always, or a "back up anyway" override? | **Always skip; "Back up anyway" in the row menu** (C4) |
-| OD9 | Wiki schema as drafted in `.planning/WIKI-SCHEMA.md`? | **Yes** |
+| OD9 | Wiki schema as drafted (now `docs/wiki/about.md`)? | **Yes** |
 | OD10 | One milestone, or split it? | **Split.** v2.0 = phases 1–9 with a lean cutover. v2.1 = mutation testing (Stryker.NET as a `dotnet tool`), SBOM, winget manifest |
 | OD11 | Trim the plan against overengineering? | **Yes**: only engine tests ported, leaf reuse, two projects, no event reducer, journal for restore only, two value types, cross-AI review only for phases 2 and 5. **Revised after the review:** v1 stays in `legacy/` with `V1Driver` until the end of phase 5, as the tie-breaker when a v2 test fails |
 | OD12 | Reserved manifest path vs. a payload subfolder in the ZIP? | **Reserved path** `.savegamebunker/` with the game's files at the archive root; backup never packs that folder, restore never extracts it (C1). A payload subfolder would make every manual restore one level deeper for a collision no game is known to cause |
