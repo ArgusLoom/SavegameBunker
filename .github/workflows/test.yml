@@ -22,9 +22,19 @@ on:
 permissions:
   contents: read
 
+# Repeated pushes cancel the superseded run. The group is "test-" plus the ref, never the
+# caller's "release-" group (release.yml calls this workflow, and a shared group would make
+# the callee wait on its own caller), and a run on a tag (the release path) is never cancelled.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
 jobs:
   test:
     runs-on: windows-latest
+    # A hung test (the suite holds file locks, creates junctions and spawns cmd.exe) would
+    # otherwise run until the 6-hour default.
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
