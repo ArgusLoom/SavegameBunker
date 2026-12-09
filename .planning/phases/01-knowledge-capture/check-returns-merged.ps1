@@ -14,13 +14,15 @@
       UNKNOWN   a 01-NN-returns.md in -ReturnsDir whose plan is in no merger's list
       MISSING   a producer mapped to -Merger has no returns file
       UNMERGED  in a mapped returns file:
-                  (a) an Index bullet "- <folder>: <line>" whose <line> is not a line of index.md
-                      (compared trimmed and ordinal, anywhere in the file; a top-level page has no folder heading)
+                  (a) an Index bullet "- <folder>: <line>" whose <line> is not a line of the "## <folder>"
+                      section of index.md (compared trimmed and ordinal; a line under another folder's
+                      heading does not count)
                   (b) a log entry heading ("## [") that is not a line of log.md
                   (c) an Unmapped table row that is not a line inside the "## <Class>" section of
                       behaviors/unmapped-v1-tests.md named by the "### <Class> - ..." heading above it
                   (d) a "### <Class> - set ingested" heading whose class section lacks "Status: ingested"
                   (e) an Invariant links ID that is absent from the frontmatter of the named invariants/<page>.md
+                      (matched as a whole token, so BHV-RESTORE-04 is not satisfied by BHV-RESTORE-040)
 
     Returns text and wiki text are data: regular expressions and ordinal string comparison only, never
     executed, dot-sourced or turned into script blocks.
@@ -67,13 +69,25 @@ function Read-Lines([string]$Path) { @(Get-Content -LiteralPath $Path -Encoding 
 $returnsRoot = (Resolve-Path -LiteralPath $ReturnsDir).Path
 $wikiRoot = (Resolve-Path -LiteralPath $WikiPath).Path
 
-$indexLines = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$indexSections = @{}   # "## <folder>" heading text -> the trimmed lines under it
 $logLines = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $unmappedLines = @()
-foreach ($pair in @(@('index.md', $indexLines), @('log.md', $logLines))) {
-    $file = Join-Path $wikiRoot $pair[0]
-    if (Test-Path -LiteralPath $file) {
-        foreach ($l in Read-Lines $file) { [void]$pair[1].Add($l.Trim()) }
+$logFile = Join-Path $wikiRoot 'log.md'
+if (Test-Path -LiteralPath $logFile) {
+    foreach ($l in Read-Lines $logFile) { [void]$logLines.Add($l.Trim()) }
+}
+$indexFile = Join-Path $wikiRoot 'index.md'
+if (Test-Path -LiteralPath $indexFile) {
+    $heading = ''
+    foreach ($l in Read-Lines $indexFile) {
+        if ($l -match '^## (.+?)\s*$') {
+            $heading = $Matches[1]
+            if (-not $indexSections.ContainsKey($heading)) {
+                $indexSections[$heading] = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            }
+        } elseif ($indexSections.ContainsKey($heading)) {
+            [void]$indexSections[$heading].Add($l.Trim())
+        }
     }
 }
 $unmappedFile = Join-Path $wikiRoot 'behaviors' 'unmapped-v1-tests.md'
@@ -146,8 +160,10 @@ foreach ($f in $mine) {
             'Index lines' {
                 if ($text -match '^- ([^:]+): (.+)$') {
                     $script:checked++
-                    if (-not $indexLines.Contains($Matches[2].Trim())) {
-                        Write-Finding 'UNMERGED' $rel $no "index line for '$($Matches[1])' is not in index.md: $($Matches[2].Trim())"
+                    if (-not $indexSections.ContainsKey($Matches[1].Trim())) {
+                        Write-Finding 'UNMERGED' $rel $no "index.md has no '## $($Matches[1].Trim())' section for: $($Matches[2].Trim())"
+                    } elseif (-not $indexSections[$Matches[1].Trim()].Contains($Matches[2].Trim())) {
+                        Write-Finding 'UNMERGED' $rel $no "index line is not in the '## $($Matches[1].Trim())' section of index.md: $($Matches[2].Trim())"
                     }
                 }
             }
@@ -191,7 +207,7 @@ foreach ($f in $mine) {
                         $script:checked++
                         if ($null -eq $front) {
                             Write-Finding 'UNMERGED' $rel $no "$page has no readable frontmatter, so $id cannot be linked"
-                        } elseif (-not $front.Contains($id.Trim())) {
+                        } elseif ($front -cnotmatch "(?<![\w-])$([regex]::Escape($id.Trim()))(?![\w-])") {
                             Write-Finding 'UNMERGED' $rel $no "$id is not in the frontmatter of $page"
                         }
                     }
