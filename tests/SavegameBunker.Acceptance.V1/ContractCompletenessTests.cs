@@ -99,7 +99,8 @@ public sealed class ContractCompletenessTests
             .Where(t => t.IsAbstract && !t.IsSealed && t.IsSubclassOf(typeof(AcceptanceContract)))
             .ToList();
 
-    // The samples are internal so xUnit never discovers or runs them.
+    // xUnit never runs the samples: the public ones are abstract (abstract classes are not
+    // discovered) and their _V1 subclasses are internal (xUnit discovers public classes only).
     public abstract class SampleLonely
     {
         [Fact]
