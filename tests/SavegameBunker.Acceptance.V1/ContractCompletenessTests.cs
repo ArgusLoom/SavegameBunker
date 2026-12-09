@@ -13,7 +13,8 @@ public sealed class ContractCompletenessTests
     /// <summary>
     /// Returns one sentence per defect: a contract with no concrete subclass among
     /// <paramref name="candidates"/>, with more than one, with one that is not named
-    /// <c>&lt;Contract&gt;_V1</c>, or with no public <c>Fact</c>/<c>Theory</c> method.
+    /// <c>&lt;Contract&gt;_V1</c>, with one that is not publicly visible (xUnit discovers only public classes),
+    /// or with no public <c>Fact</c>/<c>Theory</c> method.
     /// </summary>
     internal static IReadOnlyList<string> FindProblems(IEnumerable<Type> contracts, IEnumerable<Type> candidates)
     {
@@ -34,6 +35,10 @@ public sealed class ContractCompletenessTests
             else if (subclasses[0].Name != contract.Name + "_V1")
             {
                 problems.Add($"{contract.Name}'s only subclass is named {subclasses[0].Name}, not {contract.Name}_V1.");
+            }
+            else if (!subclasses[0].IsVisible)
+            {
+                problems.Add($"{contract.Name}'s subclass {subclasses[0].Name} is not public, so xUnit never discovers it.");
             }
 
             var hasTest = contract
@@ -89,9 +94,18 @@ public sealed class ContractCompletenessTests
     [Fact]
     public void A_complete_contract_has_no_problems()
     {
-        var problems = FindProblems([typeof(SampleFull)], [typeof(SampleFull), typeof(SampleFull_V1)]);
+        // A real pair: a visible subclass of a sample would itself be discovered and run by xUnit.
+        var problems = FindProblems([typeof(ScanContract)], [typeof(ScanContract), typeof(ScanContract_V1)]);
 
         Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void A_contract_whose_only_subclass_is_not_public_is_reported()
+    {
+        var problems = FindProblems([typeof(SampleHidden)], [typeof(SampleHidden), typeof(SampleHidden_V1)]);
+
+        Assert.Contains(problems, p => p.Contains(nameof(SampleHidden)) && p.Contains("not public"));
     }
 
     private static List<Type> ContractsOf(Assembly assembly) =>
@@ -121,12 +135,11 @@ public sealed class ContractCompletenessTests
 
     internal sealed class SampleEmpty_V1 : SampleEmpty;
 
-    public abstract class SampleFull
+    public abstract class SampleHidden
     {
-        [Theory]
-        [InlineData(1)]
-        public void T(int _) { }
+        [Fact]
+        public void T() { }
     }
 
-    internal sealed class SampleFull_V1 : SampleFull;
+    internal sealed class SampleHidden_V1 : SampleHidden;
 }
