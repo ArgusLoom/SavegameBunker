@@ -6,7 +6,8 @@
 # it; plain pushes to main do not trigger it.
 #
 # The Test step writes trx files; the pending-skip gate then reads them. The gate step is
-# guarded by hashFiles so a v1.0.x hotfix on main, which has no scripts/, still passes.
+# guarded by hashFiles so a v1.0.x hotfix on main, which has no scripts/, still passes; on
+# dev/refactoring a missing script fails the job instead.
 
 name: test
 
@@ -53,6 +54,16 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: whoami /groups
+
+      # The hashFiles guard below only exists for hotfix branches off main. On dev/refactoring
+      # (a push, or a pull request from it) the script is required, so a change that deletes or
+      # renames it fails here instead of turning the gate step into a silent skip.
+      - name: Require the pending-skip gate script on dev/refactoring
+        if: hashFiles('scripts/check-test-skips.ps1') == '' && (github.ref_name == 'dev/refactoring' || github.head_ref == 'dev/refactoring')
+        shell: pwsh
+        run: |
+          Write-Host '::error::scripts/check-test-skips.ps1 is missing on dev/refactoring; the skip gate cannot be dropped.'
+          exit 1
 
       - name: Pending-skip gate
         if: hashFiles('scripts/check-test-skips.ps1') != ''
