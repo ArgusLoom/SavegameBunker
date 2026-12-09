@@ -134,7 +134,9 @@ function Test-RelativeLink([string]$PageDir, [string]$Target) {
 }
 
 function Test-LinkAndReport([string]$Rel, [int]$LineNo, [string]$PageDir, [string]$Target) {
-    if ($Target -match '^([a-z][a-z0-9+.-]*:|#)') { return }
+    # A Windows drive path is not a URL scheme: a one-letter "scheme" is a path that leaves the repository.
+    if ($Target -match '^[A-Za-z]:[\\/]') { Write-Finding 'error' $Rel "line ${LineNo}: link '$Target' leaves the repository"; return }
+    if ($Target -match '^([a-z][a-z0-9+.-]+:|#)') { return }
     switch (Test-RelativeLink $PageDir $Target) {
         'missing' { Write-Finding 'error' $Rel "line ${LineNo}: broken relative link '$Target'" }
         'outside' { Write-Finding 'error' $Rel "line ${LineNo}: link '$Target' leaves the repository" }
