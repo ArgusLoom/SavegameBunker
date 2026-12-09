@@ -21,6 +21,10 @@ The phase structure is fixed by the owner (`.planning/MILESTONE-CONTEXT.md` §4)
 derived from `granularity` and were neither added, merged nor renumbered. All 85 v2.0
 requirements map to exactly one phase.
 
+## v2.0 Architecture rebuild
+
+Active milestone. Everything from here to the History section belongs to v2.0.
+
 ## Phases
 
 **Phase Numbering:**
