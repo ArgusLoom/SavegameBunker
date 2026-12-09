@@ -267,13 +267,20 @@ public static class LayoutGenerator
         start.ArgumentList.Add(target);
 
         using var process = Process.Start(start) ?? throw new IOException("cmd.exe did not start.");
-        var output = process.StandardOutput.ReadToEnd();
-        var error = process.StandardError.ReadToEnd();
+        // Both pipes are drained concurrently and the wait carries the timeout: a blocking ReadToEnd
+        // before WaitForExit would never return from a hung cmd.exe, and reading stdout to the end
+        // before stderr can deadlock once stderr fills its buffer.
+        var outputTask = process.StandardOutput.ReadToEndAsync();
+        var errorTask = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(15_000))
         {
-            process.Kill();
+            process.Kill(entireProcessTree: true);
             throw new IOException("mklink /J did not finish within 15 seconds.");
         }
+
+        Task.WaitAll(outputTask, errorTask);
+        var output = outputTask.Result;
+        var error = errorTask.Result;
 
         if (process.ExitCode != 0 || !Directory.Exists(link))
             throw new IOException($"mklink /J failed with exit code {process.ExitCode}: {error}{output}".Trim());
