@@ -360,7 +360,10 @@ if (Test-Path -LiteralPath $TestsPath -PathType Container) {
                         if ($kind -eq 'Behavior') { $traits.Add([pscustomobject]@{ Id = $val; File = $srcRel }) }
                     }
                 }
-                continue
+                # An attribute line may carry the declaration too: "[Fact] public void X() { }".
+                $rest = $l -replace '^\s*(\[[^\]]*\]\s*)+', ''
+                if ($rest -notmatch $classRe -and $rest -notmatch $methodRe) { continue }
+                $l = $rest
             }
             if ($l -match $classRe) { $class = $Matches[1]; $cur = @{ IsTest = $false; Behavior = @(); Slice = @() }; continue }
             if ($l -match $methodRe) {
