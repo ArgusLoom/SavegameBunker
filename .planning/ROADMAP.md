@@ -36,7 +36,7 @@ Active milestone. Everything from here to the History section belongs to v2.0.
   `.planning/milestones/v1.0.1-phases/`, so the names do not collide.
 - Decimal phases (e.g. 2.1) are reserved for urgent insertions via `/gsd-phase --insert`.
 
-- [ ] **Phase 1: Knowledge capture** - Wiki, fixture corpus and a black-box acceptance suite proven green against v1, so nothing v1 knows is lost
+- [x] **Phase 1: Knowledge capture** - Wiki, fixture corpus and a black-box acceptance suite proven green against v1, so nothing v1 knows is lost (completed 2026-12-09)
 - [ ] **Phase 2: Skeleton and contracts** - `legacy/` move, Core and App projects, enforced boundaries and API bans, and every cross-cutting contract fixed once
 - [ ] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance
 - [ ] **Phase 4: Backup and status** - Manifest-bearing, verified, never-partial archives; one comparison for status and skip-if-unchanged; legacy reader, scan and relocator
@@ -138,7 +138,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   3. The full v1 test inventory at `v1.0.2` and its results are recorded, and every v1 test not ported is listed with a reason in `docs/wiki/behaviors/unmapped-v1-tests.md`, so the baseline survives deleting `tests/SavegameBunker.Tests` in Phase 2 (KNOW-06)
   4. The fixture corpus is committed with fixtures marked binary in `.gitattributes` before the first one; every layout generator (junction, file symlink, linked save folder, locked file, transient sharing violation, denied ACL including a deny-read subfolder only, empty subfolders, overlapping backup folder, OneDrive placeholder) builds its layout or skips with a `platform:` reason; the pending-skip CI gate fails on `pending:` skips beyond the phase's allowance and on any unknown skip-reason prefix (KNOW-07, KNOW-08, KNOW-09)
   5. Every user-visible v1 function is in `behaviors/feature-inventory.md` (High Contrast, screen-reader support and Alt access keys marked "deferred") and linked from the wiki, and the v2 UI acceptance script covers each one, written by function rather than control position (KNOW-10)
-**Plans**: 24/24 plans executed in 7 waves (shared formats in `phases/01-knowledge-capture/01-CONVENTIONS.md`; plan numbers 22-24 were split off later and run in waves 2, 3 and 5)
+**Plans**: 24/24 plans complete in 7 waves (shared formats in `phases/01-knowledge-capture/01-CONVENTIONS.md`; plan numbers 22-24 were split off later and run in waves 2, 3 and 5)
 **Wave 1**
   - [x] 01-01-PLAN.md — Tracer part 1: one ported behaviour from contract through V1Driver into a trx; .gitattributes, v1 test extractor
 
@@ -321,7 +321,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Knowledge capture | 24/24 | In Progress | - |
+| 1. Knowledge capture | 24/24 | Complete    | 2026-12-09 |
 | 2. Skeleton and contracts | 0/0 | Not started | - |
 | 3. Catalog | 0/0 | Not started | - |
 | 4. Backup and status | 0/0 | Not started | - |
