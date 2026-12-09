@@ -4,12 +4,12 @@ milestone: v2.0
 milestone_name: Architecture rebuild
 current_phase: 01
 current_phase_name: Knowledge capture
-status: executing
-stopped_at: Completed 01-20-PLAN.md
-last_updated: "2026-12-08T23:03:19.028Z"
-last_activity: 2026-12-08
-last_activity_desc: Phase 01 execution started
-state_head: 339b5649ae0237830f7e5276d3e7b96e27f138ea
+status: awaiting-signoff
+stopped_at: 01-21-PLAN.md Task 3 (owner sign-off checkpoint)
+last_updated: "2026-12-09T10:06:03.578Z"
+last_activity: 2026-12-09
+last_activity_desc: Phase 01 code review fixed (17 of 17 warnings); CI green; awaiting owner sign-off
+state_head: b3d31a5a6bbeeea128d6cfb253244ababfc4d3d1
 progress:
   total_phases: 9
   completed_phases: 0
@@ -29,9 +29,9 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 01 (Knowledge capture) — EXECUTING
-Plan: 24 of 24
-Status: Ready to execute
-Last activity: 2026-12-08 — Phase 01 execution started
+Plan: 01-21 (24 of 24), Task 3 of 3 — owner sign-off checkpoint
+Status: Awaiting owner sign-off. Tasks 1–2 of 01-21 done (wave 6 merged, exit gate passed, WIKI-SCHEMA.md retired). Code review: 17 of 17 warnings fixed (01-REVIEW-FIX.md); IN-01 to IN-07 open, out of fix scope. CI green on dev/refactoring at b3d31a5.
+Last activity: 2026-12-09 — Phase 01 code review fixes applied and verified
 
 Progress: [░░░░░░░░░░] 0%
 
