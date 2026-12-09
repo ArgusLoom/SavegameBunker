@@ -73,35 +73,35 @@ findings:
     title: "A relative link written as a Windows drive path bypasses the \"leaves the repository\" rule"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Skip-gate details: `pending:` slice pattern is unanchored and reasons are echoed into workflow commands"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Several lint enum checks are case-insensitive and `last_verified` accepts future dates"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "A page counts as indexed when `index.md` links it from a code fence or inline code"
   - id: IN-04
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Comment in `ContractCompletenessTests` contradicts the code"
   - id: IN-05
     severity: info
-    disposition: open
+    disposition: fixed
     title: "A few assertions pass when the behaviour under test did not happen"
   - id: IN-06
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Generality without instantiation: `LayoutGenerator.TransientSharingViolation`"
   - id: IN-07
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`check-returns-merged.ps1` compares by substring and by \"anywhere in the file\""
-open: 7
+open: 0
 total: 24
-recorded: 2026-12-09T10:03:37.502Z
+recorded: 2026-12-09T12:04:27.019Z
 ---
 
 # Phase 01: Code Review Disposition
@@ -125,13 +125,13 @@ recorded: 2026-12-09T10:03:37.502Z
 | WR-15 | warning | fixed | 01-REVIEW-FIX.md |
 | WR-16 | warning | fixed | 01-REVIEW-FIX.md |
 | WR-17 | warning | fixed | 01-REVIEW-FIX.md |
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
-| IN-03 | info | open | - |
-| IN-04 | info | open | - |
-| IN-05 | info | open | - |
-| IN-06 | info | open | - |
-| IN-07 | info | open | - |
+| IN-01 | info | fixed | 01-REVIEW-FIX.md |
+| IN-02 | info | fixed | 01-REVIEW-FIX.md |
+| IN-03 | info | fixed | 01-REVIEW-FIX.md |
+| IN-04 | info | fixed | 01-REVIEW-FIX.md |
+| IN-05 | info | fixed | 01-REVIEW-FIX.md |
+| IN-06 | info | fixed | 01-REVIEW-FIX.md |
+| IN-07 | info | fixed | 01-REVIEW-FIX.md |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
