@@ -14,8 +14,8 @@
       - a 'decision:' skip is not 'decision:OD<n>[,OD<m>...]' with every ID in AcceptedDecisionIds
         (test-vocabulary.psd1, the single list of accepted decisions), or sits in a class whose
         name does not end in _V1;
-      - a 'pending:' skip has no 'slice=<Slice>' or names a slice outside pendingAllowedSlices of
-        -AllowanceFile (the committed allowance is empty, so any pending skip fails);
+      - a 'pending:' skip is not exactly 'pending: slice=<Slice> op=<Operation>' or names a slice outside
+        pendingAllowedSlices of -AllowanceFile (the committed allowance is empty, so any pending skip fails);
       - a 'decision:' skip names a test method that carries no Decision traits with exactly those IDs
         in the contract sources under -ContractsDir (CONVENTIONS section 3: decision skips are never
         written by hand, so one the contracts do not explain is a hidden test);
@@ -23,8 +23,9 @@
         PlatformCapabilities of test-vocabulary.psd1 (the probes of Capabilities.cs);
       - fewer than -MinV1Results results come from classes ending _V1 (default 0; CI passes 1), so a
         V1 project that was dropped or discovered nothing cannot hide behind the other projects' results.
-    Each violation prints one line 'Skip gate: <test name>: <rule>'. The summary line counts
-    results, passes, skips and findings. When GITHUB_STEP_SUMMARY is set, a markdown table of
+    Each violation prints one line 'Skip gate: <test name>: <rule>'; CR/LF in a reason are collapsed
+    to one space first, so a reason cannot start a second line (or a workflow command) in the log.
+    The summary line counts results, passes, skips and findings. When GITHUB_STEP_SUMMARY is set, a markdown table of
     result counts per class suffix (_V1 versus other) is appended to that file.
 
 .EXAMPLE
@@ -138,7 +139,8 @@ foreach ($file in $trxFiles) {
         switch ($r.GetAttribute('outcome')) {
             'Passed' { $passed++ }
             'NotExecuted' {
-                $reason = [string]$r.SelectSingleNode('t:Output/t:ErrorInfo/t:Message', $ns)?.InnerText
+                # CR/LF collapsed so a multi-line reason cannot start a second '::command' line in the Actions log.
+                $reason = ([string]$r.SelectSingleNode('t:Output/t:ErrorInfo/t:Message', $ns)?.InnerText).TrimEnd() -replace '[\r\n]+', ' '
                 $prefix = $null
                 foreach ($p in $prefixes) { if ($reason.StartsWith("${p}:", [StringComparison]::Ordinal)) { $prefix = $p } }
 
@@ -173,12 +175,12 @@ foreach ($file in $trxFiles) {
                     }
                 }
                 elseif ($prefix -eq 'pending') {
-                    if ($reason -cmatch 'slice=(\w+)') {
+                    if ($reason -cmatch '^pending: slice=(\w+) op=\w+$') {
                         if ($allowedSlices -cnotcontains $Matches[1]) {
                             $rule = "pending skip: slice '$($Matches[1])' is not in pendingAllowedSlices"
                         }
                     } else {
-                        $rule = "pending reason must name 'slice=<Slice>' (got '$reason')"
+                        $rule = "pending reason must read 'pending: slice=<Slice> op=<Operation>' (got '$reason')"
                     }
                 }
 
