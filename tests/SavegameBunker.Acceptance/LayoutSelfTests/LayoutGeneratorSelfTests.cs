@@ -236,6 +236,19 @@ public sealed class LayoutGeneratorSelfTests
     }
 
     [Fact]
+    public void A_generator_that_changes_a_folder_by_path_refuses_to_go_through_a_link()
+    {
+        using var root = TempRoot.Create();
+        if (Capabilities.Junction(root.Path) is { } why) Assert.Skip(why);
+        using var elsewhere = TempRoot.Create();
+        var link = LayoutGenerator.Junction(root, "link", elsewhere.Path);
+
+        Assert.Throws<InvalidOperationException>(() => LayoutGenerator.EmptySubfolders(link, "x"));
+        Assert.Throws<InvalidOperationException>(() => LayoutGenerator.DenyRead(Path.Combine(link, "sub")));
+        Assert.Empty(Directory.GetDirectories(elsewhere.Path));
+    }
+
+    [Fact]
     public void EmptySubfolders_creates_directories_with_no_files_and_they_stay_on_disk()
     {
         using var root = TempRoot.Create();

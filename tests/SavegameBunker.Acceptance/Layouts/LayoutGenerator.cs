@@ -221,6 +221,17 @@ public static class LayoutGenerator
         var full = Path.GetFullPath(path);
         if (!full.StartsWith(temp + Path.DirectorySeparatorChar + "sbk-", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"Refusing to build a layout at '{full}': it is not inside a TempRoot.");
+
+        // The check above is lexical. A junction or symlink inside the root (the suite creates these on
+        // purpose) would carry a Deny ACE or new folders to its target outside the root, so every
+        // existing component from the sbk-* folder down must be a plain directory or file.
+        var rootEnd = full.IndexOf(Path.DirectorySeparatorChar, temp.Length + 1);
+        var rootPath = rootEnd < 0 ? full : full[..rootEnd];
+        for (var p = full; p.Length > rootPath.Length; p = Path.GetDirectoryName(p)!)
+        {
+            if ((Directory.Exists(p) || File.Exists(p)) && File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint))
+                throw new InvalidOperationException($"Refusing to build a layout through the link '{p}'.");
+        }
     }
 
     [SupportedOSPlatform("windows")]
