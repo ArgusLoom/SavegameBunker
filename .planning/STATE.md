@@ -4,8 +4,8 @@ milestone: v2.0
 milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
-status: verifying
-stopped_at: Phase 01 complete, ready to verify Phase 2
+status: planning
+stopped_at: Phase 01 complete, Phase 2 ready to discuss and plan
 last_updated: "2026-12-09T11:29:53.876Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 01 complete, transitioned to Phase 2
@@ -30,8 +30,8 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 18
-Status: Phase complete — ready for verification
+Plan: 0 of 0 (not planned yet)
+Status: Ready to discuss and plan — next: /gsd-discuss-phase 2
 Last activity: 2026-12-09 — Phase 01 complete, transitioned to Phase 2
 
 Progress: [█░░░░░░░░░] 11%
@@ -130,20 +130,27 @@ save folder that is itself a junction is replaced by a real folder on restore). 
 reproduced or fixed in v1; v2.0 closes both by design (`.planning/MILESTONE-CONTEXT.md` C2, D5,
 OD17).
 
+**Concern (non-blocking, 2026-12-09):** the v1 test
+`MainViewModelBusyTests.Two_overlapping_row_backups_keep_the_window_gated_until_the_last_one_finishes`
+is intermittent: it failed 1 of 5 local Release runs of the full solution with "Timed out waiting for
+the expected view model state" (`TestWait.WaitForAsync`, 3 s default). `tests/SavegameBunker.Tests`
+stays byte-identical to `v1.0.2` until Phase 2 deletes it (ARCH-01), so it is not changed; its
+behaviour is held by BHV-UI-002. A red CI run with only this failure is a re-run, not a regression.
+
 None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind the modal
 `RestorePickerWindow`) was fixed by `02-16-PLAN.md` (picker-owned `ContentDialogHost` +
 `DialogService`) and confirmed with a real mouse click in UAT test 8 (2026-11-24).
 
 ## Session
 
-**Last Date:** 2026-12-08T23:03:18.878Z
-**Stopped At:** Phase 01 complete, ready to verify Phase 2
+**Last Date:** 2026-12-09
+**Stopped At:** Phase 01 complete (verified, validated, secured; 24 of 24 review findings fixed); Phase 2 ready to discuss and plan
 **Resume File:** None
 
 ## Operator Next Steps
 
-- Roadmap and traceability are in place. Run `/gsd-discuss-phase 1` (or `/gsd-plan-phase 1`) for
-  Knowledge capture.
+- Phase 1 is complete. Run `/gsd-discuss-phase 2` (or `/gsd-plan-phase 2`) for Skeleton and
+  contracts.
 - Phase 6 (Design) can start any time after Phase 1, in parallel with Phases 2–5.
 
 ## Performance Metrics

@@ -124,7 +124,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [ ] **REL-03**: User can download v1.0.x from the releases page, and the v2.0.0 release notes say how to go back and what a downgrade loses
 - [ ] **REL-04**: The whole acceptance suite passes against `V2Driver` with zero pending, the UI acceptance script passes, wiki lint passes with the exit-gate rules, and v2.0.0 is released and merged to `main`
 
-## v2.1 and later
+## Deferred: v2.1 and later
 
 Deferred, tracked, not in this roadmap.
 
