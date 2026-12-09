@@ -8,7 +8,8 @@
 
     Always errors (exit code 1):
       - frontmatter missing, or type / description / last_verified missing or malformed, type outside
-        the enum, status outside draft|stable|deprecated, applies_to outside v1|v2|both, deprecated
+        the enum, status outside draft|stable|deprecated, applies_to outside v1|v2|both (all three enum
+        checks are case-sensitive: 'Invariant', 'STABLE' and 'V1' are errors), deprecated
         without superseded_by, sources missing or empty (page types other than index, page, source), a
         sources entry matching no CONVENTIONS section 6 form, naming a file that does not exist or
         naming a commit git does not know;
@@ -30,7 +31,8 @@
       - a path@v1.0.2 citation whose file is absent at the tag;
       - a class section still Status: pending (a warning also names its uncovered methods);
       - an active feature-inventory ID that no UI acceptance script item covers.
-    Warnings always: last_verified older than -MaxAgeDays, an invariant page with an empty verified_by.
+    Warnings always: last_verified older than -MaxAgeDays or more than one day in the future (the day
+    of slack covers a local date ahead of UTC), an invariant page with an empty verified_by.
     A -TestsPath that does not exist skips the trait checks.
 
 .PARAMETER ExitGate
@@ -224,7 +226,7 @@ foreach ($page in $pages) {
             }
         }
         $type = if ($fields['type'] -is [string]) { $fields['type'] } else { $null }
-        if ($type -and $type -notin $validTypes) {
+        if ($type -and $type -cnotin $validTypes) {
             Write-Finding 'error' $rel "type '$type' is not one of: $($validTypes -join ', ')"
         }
         $date = [DateTime]::MinValue
@@ -232,14 +234,16 @@ foreach ($page in $pages) {
             if (-not [DateTime]::TryParseExact($fields['last_verified'], 'yyyy-MM-dd',
                     [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$date)) {
                 Write-Finding 'error' $rel "last_verified '$($fields['last_verified'])' is not a yyyy-MM-dd date"
+            } elseif ($date -gt $today.AddDays(1)) {
+                Write-Finding 'warning' $rel "last_verified '$($fields['last_verified'])' is in the future"
             } elseif (($today - $date).Days -gt $MaxAgeDays) {
                 Write-Finding 'warning' $rel "last verified $(($today - $date).Days) days ago ($($fields['last_verified'])); re-check against code"
             }
         }
-        if ($fields['status'] -is [string] -and $fields['status'] -notin 'draft', 'stable', 'deprecated') {
+        if ($fields['status'] -is [string] -and $fields['status'] -cnotin 'draft', 'stable', 'deprecated') {
             Write-Finding 'error' $rel "status '$($fields['status'])' is not one of: draft, stable, deprecated"
         }
-        if ($fields['applies_to'] -is [string] -and $fields['applies_to'] -notin 'v1', 'v2', 'both') {
+        if ($fields['applies_to'] -is [string] -and $fields['applies_to'] -cnotin 'v1', 'v2', 'both') {
             Write-Finding 'error' $rel "applies_to '$($fields['applies_to'])' is not one of: v1, v2, both"
         }
         if ($fields['status'] -eq 'deprecated') {
