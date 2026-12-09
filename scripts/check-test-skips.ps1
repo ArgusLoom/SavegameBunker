@@ -15,7 +15,12 @@
         (test-vocabulary.psd1, the single list of accepted decisions), or sits in a class whose
         name does not end in _V1;
       - a 'pending:' skip has no 'slice=<Slice>' or names a slice outside pendingAllowedSlices of
-        -AllowanceFile (the committed allowance is empty, so any pending skip fails).
+        -AllowanceFile (the committed allowance is empty, so any pending skip fails);
+      - a 'decision:' skip names a test method that carries no Decision traits with exactly those IDs
+        in the contract sources under -ContractsDir (CONVENTIONS section 3: decision skips are never
+        written by hand, so one the contracts do not explain is a hidden test);
+      - a 'platform:' skip is not 'platform: <capability> <detail>' with a capability listed in
+        PlatformCapabilities of test-vocabulary.psd1 (the probes of Capabilities.cs).
     Each violation prints one line 'Skip gate: <test name>: <rule>'. The summary line counts
     results, passes, skips and findings. When GITHUB_STEP_SUMMARY is set, a markdown table of
     result counts per class suffix (_V1 versus other) is appended to that file.
@@ -25,7 +30,8 @@
 #>
 param(
     [Parameter(Mandatory)][string]$ResultsDir,
-    [Parameter(Mandatory)][string]$AllowanceFile
+    [Parameter(Mandatory)][string]$AllowanceFile,
+    [string]$ContractsDir = (Join-Path $PSScriptRoot '..' 'tests' 'SavegameBunker.Acceptance' 'Contracts')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,6 +53,32 @@ function Write-Violation([string]$Test, [string]$Rule) {
 $vocabulary = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'test-vocabulary.psd1')
 $prefixes = @($vocabulary.SkipPrefixes)
 $decisionIds = @($vocabulary.AcceptedDecisionIds)
+$platformCapabilities = @($vocabulary.PlatformCapabilities)
+
+# Method name -> the decision ID lists (sorted like DecisionSkipReason, comma-joined) its Decision traits
+# give it in the contract sources. Parsed as text, never executed.
+$decisionTagged = @{}
+$haveContracts = Test-Path -LiteralPath $ContractsDir -PathType Container
+if ($haveContracts) {
+    $traitRe = 'Trait\(\s*"Decision"\s*,\s*"([^"]*)"\s*\)'
+    $methodRe = '(?:Task|ValueTask|void)\s+(\w+)\s*\('
+    foreach ($src in (Get-ChildItem -LiteralPath $ContractsDir -Recurse -Filter '*.cs' -File)) {
+        $ids = @()
+        foreach ($l in (Get-Content -LiteralPath $src.FullName -Encoding utf8)) {
+            if ($l -match '^\s*//') { continue }
+            foreach ($m in [regex]::Matches($l, $traitRe)) { $ids += $m.Groups[1].Value }
+            $rest = $l -replace '^\s*(\[[^\]]*\]\s*)+', ''
+            if ($rest -match "^\s*(?:(?:public|internal|protected|private|static|async|override|virtual|sealed)\s+)*$methodRe") {
+                if ($ids.Count -gt 0) {
+                    $key = ($ids | Select-Object -Unique | Sort-Object { [int]($_ -replace '\D', '') }, { $_ }) -join ','
+                    if (-not $decisionTagged.ContainsKey($Matches[1])) { $decisionTagged[$Matches[1]] = [Collections.Generic.List[string]]::new() }
+                    $decisionTagged[$Matches[1]].Add($key)
+                }
+                $ids = @()
+            } elseif ($l -notmatch '^\s*\[' -and $l.Trim()) { $ids = @() }
+        }
+    }
+}
 
 $allowedSlices = @()
 if (-not (Test-Path -LiteralPath $AllowanceFile -PathType Leaf)) {
@@ -84,16 +116,19 @@ foreach ($file in $trxFiles) {
         continue
     }
 
-    # testId -> className, so a result can be attributed to its test class.
+    # testId -> className and method name, so a result can be attributed to its test class and method.
     $classOf = @{}
+    $methodOf = @{}
     foreach ($def in $doc.SelectNodes('//t:UnitTest', $ns)) {
         $classOf[$def.GetAttribute('id')] = $def.SelectSingleNode('t:TestMethod', $ns)?.GetAttribute('className')
+        $methodOf[$def.GetAttribute('id')] = $def.SelectSingleNode('t:TestMethod', $ns)?.GetAttribute('name')
     }
 
     foreach ($r in $doc.SelectNodes('//t:UnitTestResult', $ns)) {
         $total++
         $name = $r.GetAttribute('testName')
         $class = [string]$classOf[$r.GetAttribute('testId')]
+        $method = [string]$methodOf[$r.GetAttribute('testId')]
         $isV1 = $class.EndsWith('_V1', [StringComparison]::Ordinal)
         if ($isV1) { $countsV1++ } else { $countsOther++ }
 
@@ -118,7 +153,20 @@ foreach ($file in $trxFiles) {
                             $rule = "decision ID $($unknown -join ', ') is not in AcceptedDecisionIds"
                         } elseif (-not $isV1) {
                             $rule = "decision skip is allowed only in a class ending _V1 (class '$class')"
+                        } elseif (-not $haveContracts) {
+                            $rule = "decision skip cannot be checked: contracts folder '$ContractsDir' not found"
+                        } elseif (-not ($decisionTagged.ContainsKey($method) -and $decisionTagged[$method].Contains($ids))) {
+                            $rule = "decision skip '$reason' names '$method', which carries no Decision traits with exactly those IDs in $ContractsDir"
                         }
+                    }
+                }
+                elseif ($prefix -eq 'platform') {
+                    if ($reason -cmatch '^platform: (\S+)') {
+                        if ($platformCapabilities -cnotcontains $Matches[1]) {
+                            $rule = "platform skip: capability '$($Matches[1])' is not in PlatformCapabilities ($($platformCapabilities -join ', '))"
+                        }
+                    } else {
+                        $rule = "platform reason must read 'platform: <capability> <detail>' (got '$reason')"
                     }
                 }
                 elseif ($prefix -eq 'pending') {
