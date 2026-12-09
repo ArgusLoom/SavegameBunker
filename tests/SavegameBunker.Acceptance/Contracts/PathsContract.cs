@@ -354,7 +354,7 @@ public abstract class PathsContract : AcceptanceContract
     {
         var driver = CreateDriver();
         var savedGames = RequireSavedGames(driver);
-        Assert.StartsWith(driver.Folders.UserProfile, savedGames, StringComparison.OrdinalIgnoreCase);
+        RequireInsideProfile(driver, savedGames, "Saved Games");
 
         var template = driver.ToTemplate(savedGames);
 
@@ -368,7 +368,7 @@ public abstract class PathsContract : AcceptanceContract
     {
         var driver = CreateDriver();
         var documents = RequireDocuments(driver);
-        Assert.StartsWith(driver.Folders.UserProfile, documents, StringComparison.OrdinalIgnoreCase);
+        RequireInsideProfile(driver, documents, "Documents");
 
         var template = driver.ToTemplate(documents);
 
@@ -554,17 +554,28 @@ public abstract class PathsContract : AcceptanceContract
         Assert.True(driver.IsSafeId(id));
     }
 
+    // A machine may relocate Documents or Saved Games, or not resolve Saved Games at all (the reason the
+    // pseudo-variables exist). That is a platform skip (CONVENTIONS section 3), not a failure of the engine.
     private static string RequireDocuments(IEngineDriver driver)
     {
         var documents = driver.Folders.Documents;
-        Assert.NotNull(documents);
+        if (documents is null)
+            Assert.Skip("platform: known-folder Documents does not resolve on this machine");
         return documents;
     }
 
     private static string RequireSavedGames(IEngineDriver driver)
     {
         var savedGames = driver.Folders.SavedGames;
-        Assert.NotNull(savedGames);
+        if (savedGames is null)
+            Assert.Skip("platform: known-folder Saved Games does not resolve on this machine");
         return savedGames;
+    }
+
+    // The ToTemplate precedence tests need the folder to lie inside the profile, or there is nothing to win over.
+    private static void RequireInsideProfile(IEngineDriver driver, string folder, string name)
+    {
+        if (!folder.StartsWith(driver.Folders.UserProfile, StringComparison.OrdinalIgnoreCase))
+            Assert.Skip($"platform: known-folder {name} is outside the user profile on this machine");
     }
 }
