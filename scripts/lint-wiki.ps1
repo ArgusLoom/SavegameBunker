@@ -276,8 +276,15 @@ foreach ($page in $pages) {
             $name = $Matches[1].Trim().TrimEnd(':').Trim()
             $value = $Matches[2].Trim()
             if ($value) { $entry.Fields[$name] = $value }
-            if ($name -eq 'Test' -and $value -match '^`([^`]+)`') {
-                $testLines.Add([pscustomobject]@{ Id = $entry.Id; Test = $Matches[1]; File = $rel; Line = $i + 1 })
+            if ($name -eq 'Test' -and $value) {
+                # Every backticked Class.Method is queued; a value with none would otherwise skip the test-link check.
+                $testKeys = [regex]::Matches($value, '`([A-Za-z_]\w*\.[A-Za-z_]\w*)`')
+                if ($testKeys.Count -eq 0) {
+                    Write-Finding 'error' $rel "line $($i + 1): $($entry.Id) Test line names no backticked Class.Method"
+                }
+                foreach ($tk in $testKeys) {
+                    $testLines.Add([pscustomobject]@{ Id = $entry.Id; Test = $tk.Groups[1].Value; File = $rel; Line = $i + 1 })
+                }
             } elseif ($name -eq 'Ported from') {
                 foreach ($m in [regex]::Matches($value, '(?<![\w./])([A-Za-z_]\w*\.[A-Za-z_]\w*)@v1\.0\.2')) {
                     $k = $m.Groups[1].Value
