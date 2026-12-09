@@ -1,8 +1,8 @@
 ---
 type: index
 description: "Every v1.0.2 test that was not ported, with the reason and where its knowledge now lives"
-last_verified: 2026-12-08
-status: draft
+last_verified: 2026-12-09
+status: stable
 applies_to: v1
 ---
 

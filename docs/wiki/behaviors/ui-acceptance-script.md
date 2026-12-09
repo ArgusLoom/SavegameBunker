@@ -1,8 +1,8 @@
 ---
 type: page
 description: "Manual acceptance script for the v2 UI, one item per function, derived from the feature inventory and v1 UAT"
-last_verified: 2026-12-08
-status: draft
+last_verified: 2026-12-09
+status: stable
 applies_to: v2
 ---
 

@@ -1,8 +1,8 @@
 ---
 type: index
 description: "Map of every wiki page, one line each, grouped by folder; read first on every query"
-last_verified: 2026-12-08
-status: draft
+last_verified: 2026-12-09
+status: stable
 applies_to: both
 ---
 
