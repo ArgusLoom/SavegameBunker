@@ -33,6 +33,7 @@
       - an active feature-inventory ID that no UI acceptance script item covers.
     Warnings always: last_verified older than -MaxAgeDays or more than one day in the future (the day
     of slack covers a local date ahead of UTC), an invariant page with an empty verified_by.
+    A link inside a fenced code block or inline code does not count as an index.md link.
     A -TestsPath that does not exist skips the trait checks.
 
 .PARAMETER ExitGate
@@ -183,10 +184,17 @@ $pages = @(Get-ChildItem -LiteralPath $root -Recurse -Filter '*.md' -File | Sort
 $indexed = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $indexFile = Join-Path $root 'index.md'
 if (Test-Path -LiteralPath $indexFile) {
-    foreach ($m in [regex]::Matches((Get-Content -LiteralPath $indexFile -Raw -Encoding utf8), '\]\(([^)#\s]+)(?:#[^)]*)?\)')) {
-        $target = $m.Groups[1].Value
-        if ($target -notmatch '^[a-z][a-z0-9+.-]*:') {
-            [void]$indexed.Add([IO.Path]::GetFullPath((Join-Path $root $target)))
+    # Same code stripping as the body scan: an example link in a fence or in backticks is not an index link.
+    $inIndexCode = $false
+    foreach ($indexLine in (Get-Content -LiteralPath $indexFile -Encoding utf8)) {
+        if ($indexLine -match '^\s*```') { $inIndexCode = -not $inIndexCode; continue }
+        if ($inIndexCode) { continue }
+        $indexProse = $indexLine -replace '`[^`]*`', ''
+        foreach ($m in [regex]::Matches($indexProse, '\]\(([^)#\s]+)(?:#[^)]*)?\)')) {
+            $target = $m.Groups[1].Value
+            if ($target -notmatch '^[a-z][a-z0-9+.-]*:') {
+                [void]$indexed.Add([IO.Path]::GetFullPath((Join-Path $root $target)))
+            }
         }
     }
 }
