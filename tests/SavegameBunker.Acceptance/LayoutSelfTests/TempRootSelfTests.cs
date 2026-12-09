@@ -154,31 +154,30 @@ public sealed class TempRootSelfTests
     }
 
     [Fact]
-    public void SweepStale_removes_only_old_sbk_folders_and_a_second_run_finds_nothing()
+    public void SweepStale_removes_only_old_folders_shaped_like_a_temp_root_and_a_second_run_finds_nothing()
     {
-        var stale = TempRoot.Create();
-        File.WriteAllText(stale.Combine("old.txt"), "x");
-        Directory.SetCreationTimeUtc(stale.Path, DateTime.UtcNow.AddHours(-3));
-        using var fresh = TempRoot.Create();
-        var unrelated = Path.Combine(Path.GetTempPath(), "keep-" + Guid.NewGuid().ToString("N")[..8]);
-        Directory.CreateDirectory(unrelated);
-        Directory.SetCreationTimeUtc(unrelated, DateTime.UtcNow.AddHours(-3));
-        try
-        {
-            var first = TempRoot.SweepStale(TimeSpan.FromHours(1));
-            var second = TempRoot.SweepStale(TimeSpan.FromHours(1));
+        // Sweeps a scratch folder this test made, not the machine's temp path: the sweep deletes by name
+        // and age, so a run over the real temp path would also remove another process's old folders.
+        using var scratch = TempRoot.Create();
+        var stale = scratch.Combine("sbk-0a1b2c3d");
+        var fresh = scratch.Combine("sbk-4e5f6a7b");
+        var lookalike = scratch.Combine("sbk-notes");
+        var unrelated = scratch.Combine("keep-me");
+        foreach (var dir in new[] { stale, fresh, lookalike, unrelated })
+            Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(stale, "old.txt"), "x");
+        foreach (var dir in new[] { stale, lookalike, unrelated })
+            Directory.SetCreationTimeUtc(dir, DateTime.UtcNow.AddHours(-3));
 
-            Assert.True(first >= 1);
-            Assert.Equal(0, second);
-            Assert.False(Directory.Exists(stale.Path));
-            Assert.True(Directory.Exists(fresh.Path));
-            Assert.True(Directory.Exists(unrelated));
-        }
-        finally
-        {
-            stale.Dispose();
-            Directory.Delete(unrelated, recursive: true);
-        }
+        var first = TempRoot.SweepStale(scratch.Path, TimeSpan.FromHours(1));
+        var second = TempRoot.SweepStale(scratch.Path, TimeSpan.FromHours(1));
+
+        Assert.Equal(1, first);
+        Assert.Equal(0, second);
+        Assert.False(Directory.Exists(stale));
+        Assert.True(Directory.Exists(fresh));
+        Assert.True(Directory.Exists(lookalike));
+        Assert.True(Directory.Exists(unrelated));
     }
 
     [Fact]

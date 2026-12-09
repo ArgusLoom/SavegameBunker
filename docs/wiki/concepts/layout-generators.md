@@ -36,7 +36,7 @@ It never returns early: v1's helpers returned `false` and 32 call sites silently
 
 Cleanup is link-safe: `TempRoot.Dispose` unlinks a junction or symlink without entering it, resets
 ACLs and read-only bits, retries three times and records anything left in `Leftovers`;
-`TempRoot.SweepStale` removes old `sbk-*` folders on a later run. A recursive delete through a
+`TempRoot.SweepStale` removes old `sbk-<8 hex digits>` folders on a later run (a folder that only starts with `sbk-` is left alone). A recursive delete through a
 junction would delete the link's target, which is why v1's cleanup unlinked junctions first
 (`TestFileSystem.RemoveJunctions@v1.0.2`).
 
@@ -63,7 +63,8 @@ Overlap layouts expect Phase 1 tests to pin v1's behaviour only where no decisio
 tests that decision OD1 changes are tagged in the suite, not here.
 
 Generators that change a folder they are handed by path (`DenyRead`, `DenyReadSubfolderOnly`,
-`EmptySubfolders`) refuse any path outside a `sbk-*` folder under the temp path, so a wrong argument
+`EmptySubfolders`) refuse any path outside a `sbk-*` folder under the temp path, and any path that
+runs through a junction or symlink inside it, so a wrong argument
 cannot deny access to real user data. The junction generator passes paths to `cmd.exe` through an
 argument list and refuses a path holding a cmd metacharacter.
 

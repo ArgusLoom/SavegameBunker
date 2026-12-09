@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text.RegularExpressions;
 
 namespace SavegameBunker.Acceptance.World;
 
@@ -10,12 +11,14 @@ namespace SavegameBunker.Acceptance.World;
 /// link would remove the link's target, which may be outside the root (v1 helpers unlinked
 /// junctions first for the same reason). Anything that cannot be removed after retries is
 /// recorded in <see cref="Leftovers"/> instead of failing an unrelated test, and
-/// <see cref="SweepStale"/> collects such folders on a later run.
+/// <see cref="SweepStale(TimeSpan)"/> collects such folders on a later run.
 /// </summary>
 public sealed class TempRoot : IDisposable
 {
     private const string FolderPrefix = "sbk-";
     private const int DeleteAttempts = 3;
+
+    private static readonly Regex OwnFolderName = new("^sbk-[0-9a-f]{8}$", RegexOptions.CultureInvariant);
 
     private readonly List<string> _leftovers = [];
     private bool _disposed;
@@ -68,18 +71,29 @@ public sealed class TempRoot : IDisposable
     }
 
     /// <summary>
-    /// Deletes every <c>sbk-*</c> folder directly under the temp path whose creation time is older
+    /// Deletes every <c>sbk-&lt;8 hex digits&gt;</c> folder directly under the temp path whose creation time is older
     /// than <paramref name="olderThan"/>, through the same link-safe walk. Returns how many folders
     /// are gone, so a second run over the same state returns 0.
     /// </summary>
-    public static int SweepStale(TimeSpan olderThan)
+    public static int SweepStale(TimeSpan olderThan) =>
+        SweepStale(System.IO.Path.GetFullPath(System.IO.Path.GetTempPath()), olderThan);
+
+    /// <summary>
+    /// <see cref="SweepStale(TimeSpan)"/> over <paramref name="temp"/> instead of the system temp path,
+    /// so a self-test can sweep a folder it made itself. Only folders shaped exactly like the ones
+    /// <see cref="Create"/> makes (<c>sbk-</c> and 8 lower-case hex digits) are candidates: a folder
+    /// that merely starts with <c>sbk-</c> may belong to the user or another tool.
+    /// </summary>
+    internal static int SweepStale(string temp, TimeSpan olderThan)
     {
-        var temp = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath());
         var cutoff = DateTime.UtcNow - olderThan;
         var removed = 0;
 
         foreach (var dir in Directory.EnumerateDirectories(temp, FolderPrefix + "*"))
         {
+            if (!OwnFolderName.IsMatch(System.IO.Path.GetFileName(dir)))
+                continue;
+
             if (Directory.GetCreationTimeUtc(dir) >= cutoff)
                 continue;
 
