@@ -581,6 +581,13 @@ section (b), items B1–B7), all as the research recommended:
 The status word ("backed up" vs. "protected") stays open for the design phase (phase 6); the
 research recommends "backed up".
 
+**OD16 clarified (owner, 2026-12-09):** "the game list at its centre" means the games are the
+centre of the one main window, not that they must be a table: cards, a list with a detail panel,
+or a summary above a list all qualify; a dashboard that hides the games behind a click does not.
+The toolbar, the restore picker as a separate dialog and the v1 visual identity are not fixed. The
+design brief (`phases/06-design/06-DESIGN-BRIEF.md`) asks for three variants, one of them a
+wildcard bound only by the technical and safety limits.
+
 ## 7. Considered and rejected
 
 - DI container, MediatR, CQRS layers: ceremony at ~10k lines and one maintainer; one explicit
