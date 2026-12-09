@@ -1,0 +1,13 @@
+// A hand-edited catalog: line comments, block comments and an inline comment.
+{
+  /* Relative backupRoot resolves next to this file. */
+  "backupRoot": "backups", // inline comment
+  "games": [
+    {
+      // The id is also the backup sub-folder name.
+      "id": "fixture-game",
+      "displayName": "Fixture Game",
+      "saveDirTemplate": "%DOCUMENTS%/Fixture Game/Saves"
+    }
+  ]
+}

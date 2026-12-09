@@ -1,0 +1,15 @@
+{
+  "backupRoot": "D:/Backups/Savegames",
+  "games": [
+    {
+      "id": "fixture-game",
+      "displayName": "Fixture Game",
+      "saveDirTemplate": "%SAVEDGAMES%/Fixture Game"
+    },
+    {
+      "id": "second-game",
+      "displayName": "Second Game",
+      "saveDirTemplate": "C:/Games/Second Game/saves"
+    }
+  ]
+}

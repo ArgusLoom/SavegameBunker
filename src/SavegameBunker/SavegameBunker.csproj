@@ -91,6 +91,7 @@
     <!-- KnownFolders is internal; the test project asserts %SAVEDGAMES% resolves against its
          real value (no mocking — same approach the %DOCUMENTS% tests already use). -->
     <InternalsVisibleTo Include="SavegameBunker.Tests" />
+    <InternalsVisibleTo Include="SavegameBunker.Acceptance.V1" />
   </ItemGroup>
 
 </Project>

@@ -170,3 +170,16 @@ depend on it. It holds:
 Anything a reader of the public repository needs belongs in tracked files instead: behaviour in
 `SPEC.md`, design reasoning in `docs/DECISIONS.md`, shipped changes in `CHANGELOG.md`, user-facing
 limitations in `README.md`.
+
+## The Wiki
+
+The project's accumulated knowledge lives in `docs/wiki/`. It is secondary to the code, the tests,
+`SPEC.md` and `docs/DECISIONS.md`, and never overrides them.
+
+- Read `docs/wiki/index.md` first on any question about behaviour or design.
+- A behaviour change updates its test and its `BHV` entry in the same commit.
+- A v1 test is never deleted without being ported or listed in
+  `docs/wiki/behaviors/unmapped-v1-tests.md`.
+- Run `pwsh -NoProfile -File scripts/lint-wiki.ps1` before committing wiki or test changes.
+- The full rules (layout, frontmatter, page types, operations, lint) are in
+  [`docs/wiki/about.md`](docs/wiki/about.md).

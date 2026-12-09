@@ -1,0 +1,111 @@
+---
+type: behavior
+description: "How a catalog is written back: game order, the atomic write, the changed-on-disk guard and what a failed save leaves behind"
+last_verified: 2026-12-08
+status: stable
+applies_to: both
+sources:
+  - src/SavegameBunker/Services/GameCatalog.cs#L134-L238@v1.0.2
+  - tests/SavegameBunker.Tests/GameCatalogTests.cs#L251-L563@v1.0.2
+  - SPEC.md#data-model-gamesjson
+---
+
+# Catalog save
+
+Entries for writing the catalog back: the order games are saved in, the write that never leaves a half-written
+file, the refusal to overwrite a file that someone else changed, and what a failed save leaves on disk. The tests
+hold the behaviour; this page maps each ID to its test and does not restate the Given/When/Then. Reading a
+catalog is on [Catalog load](catalog-load.md), and the promise that a hand-edited file is never lost is the
+invariant [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md).
+
+The driver saves a `CatalogData` with an optional `LoadStamp` taken at load time and reports a
+`CatalogSaveOutcome`: `Created` on success, otherwise `Failed` with `ChangedOnDisk` or `WriteFailed` and the
+engine's own report. The stamp is opaque on purpose: v1 compares the file's last-write time and v2 will compare
+bytes, so a contract never reads it. v1 reports a refusal as prose only, and `V1Driver.Catalog.cs` classifies it
+with a rule that cites its `GameCatalog.cs` line and throws on text it does not know. The v1 driver also checks
+that v1 never reorders the list it was handed, so BHV-CATALOG-018 is not satisfied merely because the driver made
+a copy.
+
+One v1 test waited 20 ms so that its second write got a distinct timestamp. The contract sets the other writer's
+file time explicitly instead (BHV-CATALOG-022), because a sleep that depends on the volume's timestamp
+granularity has no place in a contract; an engine that compares bytes sees the change either way.
+
+### BHV-CATALOG-014 — Games are written ordered by display name, ignoring case
+- **Test:** `CatalogContract.SaveAsync_writes_games_ordered_by_display_name_case_insensitively` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_writes_games_ordered_by_display_name_case_insensitively@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): ordering happens at the one write boundary, so a load never rewrites a file the user did not ask to change.
+
+### BHV-CATALOG-015 — A lowercase name sorts among uppercase ones by letter
+- **Test:** `CatalogContract.SaveAsync_orders_a_lowercase_name_among_uppercase_ones_by_letter` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_orders_a_lowercase_name_among_uppercase_ones_by_letter@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): a case-sensitive order would put every capitalised game before every lowercase one and read as random.
+
+### BHV-CATALOG-016 — Equal display names keep the order they were passed in
+- **Test:** `CatalogContract.SaveAsync_keeps_equal_display_names_in_the_order_they_were_passed_in` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_keeps_equal_display_names_in_the_order_they_were_passed_in@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): an unstable sort would swap equal names on every save and churn the file.
+
+### BHV-CATALOG-017 — Names that differ only in case keep their relative order
+- **Test:** `CatalogContract.SaveAsync_keeps_case_only_display_name_ties_in_their_relative_order` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_keeps_case_only_display_name_ties_in_their_relative_order@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): "Doom" and "doom" are equal for ordering, so they must not trade places between saves.
+
+### BHV-CATALOG-018 — A save does not reorder the caller's games list
+- **Test:** `CatalogContract.SaveAsync_does_not_reorder_the_caller_s_games_list` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_does_not_reorder_the_caller_s_games_list@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the app saves its own live list, and an in-place reorder would break the index it rolls back to when a save fails.
+
+### BHV-CATALOG-019 — An empty catalog and a single game round-trip without error
+- **Test:** `CatalogContract.SaveAsync_round_trips_an_empty_catalog_and_a_single_game_without_error` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_round_trips_an_empty_catalog_and_a_single_game_without_error@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): the smallest catalogs are the first ones every user has.
+
+### BHV-CATALOG-020 — A load returns an unsorted file in file order and does not write
+- **Test:** `CatalogContract.LoadAsync_returns_an_unsorted_file_in_file_order_and_does_not_write` (acceptance suite)
+- **Ported from:** `GameCatalogTests.LoadAsync_returns_an_unsorted_file_in_file_order_and_does_not_write@v1.0.2`
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a load that reordered would mean writing a file the user did not ask to change.
+
+### BHV-CATALOG-021 — A successful save leaves no temporary file behind
+- **Test:** `CatalogContract.SaveAsync_leaves_no_temp_file_behind_on_success` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_leaves_no_temp_file_behind_on_success@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): the catalog is written through a staging file beside it, and a leftover would litter the folder the user hand-edits.
+
+### BHV-CATALOG-022 — A save refuses when the file changed on disk since it was loaded
+- **Test:** `CatalogContract.SaveAsync_with_a_stamp_refuses_when_the_file_changed_on_disk_since_it_was_loaded` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_with_a_stamp_refuses_when_the_file_changed_on_disk_since_it_was_loaded@v1.0.2`
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a second copy of the app can change the catalog between this one's load and save, and overwriting it would silently lose that edit. The other writer's bytes must still be on disk afterwards.
+
+### BHV-CATALOG-023 — A save with a stamp succeeds when nothing changed the file
+- **Test:** `CatalogContract.SaveAsync_with_a_stamp_succeeds_when_nothing_changed_the_file_since_it_was_loaded` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_with_a_stamp_succeeds_when_nothing_changed_the_file_since_it_was_loaded@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the guard must not turn every ordinary save into a refusal.
+
+### BHV-CATALOG-024 — A save without a stamp never checks and always overwrites
+- **Test:** `CatalogContract.SaveAsync_with_a_null_stamp_never_checks_and_always_overwrites` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_with_a_null_stamp_never_checks_and_always_overwrites@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): a caller with nothing loaded to compare against has opted out of the guard, and the write must not be refused for that.
+
+### BHV-CATALOG-025 — A save into a missing folder fails and names the path
+- **Test:** `CatalogContract.SaveAsync_to_a_missing_directory_fails_and_names_the_path` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_to_a_missing_directory_fails_and_names_the_path@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#error-handling): a failed write is reported with the path, never swallowed.
+
+### BHV-CATALOG-026 — Saving over a hand-edited catalog drops its comments but keeps every entry
+- **Test:** `CatalogContract.Saving_over_a_hand_edited_catalog_drops_comments_but_keeps_every_entry` (acceptance suite)
+- **Ported from:** `GameCatalogTests.Saving_over_a_hand_edited_catalog_drops_comments_but_keeps_every_entry@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): comments do not survive a write from the app, and the seeded template says so where the user will read it.
+
+### BHV-CATALOG-027 — A save writes the file even when it was deleted externally
+- **Test:** `CatalogContract.SaveAsync_writes_the_file_even_when_the_destination_was_deleted_externally` (acceptance suite)
+- **Ported from:** `GameCatalogTests.SaveAsync_writes_the_file_even_when_the_destination_was_deleted_externally@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): a catalog deleted since it was loaded is not a reason to lose the games the user just added.
+
+### BHV-CATALOG-028 — A failed save leaves the existing catalog byte for byte unchanged
+- **Test:** `CatalogContract.Failed_save_leaves_the_existing_catalog_byte_for_byte_unchanged` (acceptance suite)
+- **Ported from:** `GameCatalogTests.Failed_save_leaves_the_existing_catalog_byte_for_byte_unchanged@v1.0.2`
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): the catalog is the app's whole configuration, so a write that fails halfway must not damage the file it was replacing. The test makes the write fail by holding the file open with no sharing, and the failure is `WriteFailed`.
+
+### BHV-CATALOG-029 — Concurrent saves all succeed and leave one readable catalog
+- **Test:** `CatalogContract.Concurrent_saves_all_succeed_and_leave_one_readable_catalog` (acceptance suite)
+- **Ported from:** `GameCatalogTests.Concurrent_saves_all_succeed_and_leave_one_readable_catalog@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): "Add game" and "Change backup folder" can both reach a save once their dialogs close, and nothing upstream serialises them; the survivor must be one complete catalog, not a blend.

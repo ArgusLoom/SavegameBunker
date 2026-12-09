@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="00000000-0000-0000-0000-000000000000" name="fixture" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="11111111-1111-1111-1111-111111111111" testName="Sample.Passes" outcome="Passed" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Passes" id="11111111-1111-1111-1111-111111111111">
+      <TestMethod className="ContractA" name="Passes" />
+    </UnitTest>
+  </TestDefinitions>
+</TestRun>

@@ -2,12 +2,18 @@
 #
 # The tests target net10.0-windows (WPF), so they need a Windows runner. Runs on
 # every pull request to main, on demand, and is called by release.yml so a tag
-# cannot produce a release while the suite is red. Plain pushes to main do not
-# trigger it.
+# cannot produce a release while the suite is red. Pushes to dev/refactoring also run
+# it; plain pushes to main do not trigger it.
+#
+# The Test step writes trx files; the pending-skip gate then reads them. The gate step is
+# guarded by hashFiles so a v1.0.x hotfix on main, which has no scripts/, still passes; on
+# dev/refactoring a missing script fails the job instead.
 
 name: test
 
 on:
+  push:
+    branches: [dev/refactoring]
   pull_request:
     branches: [main]
   workflow_call:
@@ -16,9 +22,19 @@ on:
 permissions:
   contents: read
 
+# Repeated pushes cancel the superseded run. The group is "test-" plus the ref, never the
+# caller's "release-" group (release.yml calls this workflow, and a shared group would make
+# the callee wait on its own caller), and a run on a tag (the release path) is never cancelled.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
 jobs:
   test:
     runs-on: windows-latest
+    # A hung test (the suite holds file locks, creates junctions and spawns cmd.exe) would
+    # otherwise run until the 6-hour default.
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,4 +55,27 @@ jobs:
         run: dotnet build SavegameBunker.sln -c Release
 
       - name: Test
-        run: dotnet test SavegameBunker.sln -c Release --no-build
+        run: dotnet test SavegameBunker.sln -c Release --no-build --logger trx --results-directory TestResults
+
+      # A runner image change can turn layout tests into platform skips; the group list
+      # makes that visible in the log. Never fails the job.
+      - name: Capability diagnostics
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: pwsh
+        run: whoami /groups
+
+      # The hashFiles guard below only exists for hotfix branches off main. On dev/refactoring
+      # (a push, or a pull request from it) the script is required, so a change that deletes or
+      # renames it fails here instead of turning the gate step into a silent skip.
+      - name: Require the pending-skip gate script on dev/refactoring
+        if: hashFiles('scripts/check-test-skips.ps1') == '' && (github.ref_name == 'dev/refactoring' || github.head_ref == 'dev/refactoring')
+        shell: pwsh
+        run: |
+          Write-Host '::error::scripts/check-test-skips.ps1 is missing on dev/refactoring; the skip gate cannot be dropped.'
+          exit 1
+
+      - name: Pending-skip gate
+        if: hashFiles('scripts/check-test-skips.ps1') != ''
+        shell: pwsh
+        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json -MinV1Results 1

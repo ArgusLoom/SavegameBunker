@@ -1,0 +1,172 @@
+# Wiki log
+
+Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
+
+## [2026-12-09] review | AppData outside the profile
+
+`behaviors/path-resolution.md` (BHV-PATHS-017) now says the longest-root test skips with `platform: known-folder` on a machine that redirects AppData out of the user profile, as BHV-PATHS-025 already does for Documents. The test previously asserted the redirect away with a bare prefix check, which also accepted a sibling profile such as `Player2` next to `Player`; the shared guard now compares by relative path. Pages touched: `behaviors/path-resolution.md`, `log.md`.
+
+## [2026-12-09] review | temp root sweep wiring
+
+Iteration 2 of the phase 1 code review found that `TempRoot.SweepStale` had no caller, so the "removes old folders on a later run" sentence in `concepts/layout-generators.md` described a sweep that never ran. The first `TempRoot.Create` in each test process now runs it over folders older than six hours, and the page says so. Pages touched: `concepts/layout-generators.md`, `log.md`.
+
+## [2026-12-09] update | no-registry enforcement
+
+Recorded on `invariants/no-registry.md` that v2 enforces the invariant at build time: ARCH-04 now also bans `Microsoft.Win32.Registry` and `Microsoft.Win32.RegistryKey` in every v2 project. The page keeps an empty `verified_by`, and the lint its warning, until Phase 2 adds the ban, because no behaviour test can show a registry read did not happen. Pages touched: `invariants/no-registry.md`, `log.md`.
+
+## [2026-12-09] update | phase 1 pages out of draft
+
+Set `status: stable` and `last_verified: 2026-12-09` on `index.md`, `behaviors/feature-inventory.md`, `behaviors/ui-acceptance-script.md` and `behaviors/unmapped-v1-tests.md`. They were drafts while the phase 1 merges filled them; the exit gate passed with every class ingested and every page indexed, and the owner approved the feature inventory and the UI acceptance script at the phase 1 sign-off. Pages touched: `index.md`, `behaviors/feature-inventory.md`, `behaviors/ui-acceptance-script.md`, `behaviors/unmapped-v1-tests.md`, `log.md`.
+
+## [2026-12-09] review | phase 1 code review fixes
+
+The phase 1 code review (24 findings, all fixed; `.planning/phases/01-knowledge-capture/01-REVIEW-FIX.md`) changed three pages. `behaviors/status-comparison.md` (BHV-STATUS-004) now requires an elapsed span for a changed-since-backup verdict and none for any other verdict; `behaviors/backup-archive.md` (BHV-BACKUP-013, BHV-BACKUP-022) requires a refused second backup to fail with no second archive, and a same-second archive to avoid the plain timestamp name. `concepts/layout-generators.md` now says the TempRoot sweep removes only folders shaped like a TempRoot and the path-taking generators also refuse a path that runs through a link inside the root, and it records `TransientSharingViolation` as kept for UD-3. Pages touched: `behaviors/status-comparison.md`, `behaviors/backup-archive.md`, `concepts/layout-generators.md`, `log.md`.
+
+## [2026-12-09] lint | phase 1 exit gate passed
+
+Set `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`. The full solution ran in Release with TRX, the skip gate passed with an empty allowance (`pendingAllowedSlices` stays `[]`) and `lint-wiki.ps1 -ExitGate on` reported 0 errors, so the deferred rules (missing tests, unknown trait IDs, `@v1.0.2` files, pending class sections, uncovered features) are errors from now on. All 46 v1 test classes are `Status: ingested`, the tag `v1.0.2` is unchanged and `src/` plus `tests/SavegameBunker.Tests` differ from it by the one `InternalsVisibleTo` line. `.planning/WIKI-SCHEMA.md` was compared with `about.md` and the wiki section of `CLAUDE.md`, found fully carried and removed; remaining references point at `about.md`. Pages touched: `log.md`.
+
+## [2026-12-09] update | citations in layout generators
+
+Rewrote the 16 bare-filename `@v1.0.2` citations in `concepts/layout-generators.md` (for example `ReparseFile.cs@v1.0.2`) as the full repository paths that exist at the tag, which the exit-gate lint reports as errors. Corrected the row for a save folder that is itself a directory symlink: it said the folder follows "the same link rules" as the subfolders, but `DirectoryWalk.ForEachFile` checks every subfolder with `IsLinkDirectory` and begins at the save folder without checking it (`src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2`), so v1 reads a linked save folder through, the limit OD17 leaves to v2 (`concepts/reparse-points.md`). Added `merge` and `review` to the ops list of `about.md`, which the log already used. Pages touched: `concepts/layout-generators.md`, `about.md`, `log.md`.
+
+## [2026-12-09] merge | wave 6 returns
+
+Applied the returns files of plans 01-19 and 01-20 to `index.md`, this log, `behaviors/unmapped-v1-tests.md` and the
+`verified_by` lists of five invariants (`returns/01-19-returns.md`, `returns/01-20-returns.md`). 19 index lines were added (nine cases,
+eight pitfall, one behavior and one concept page, and the `## cases` section that held no entry before). The last pending class,
+`ServiceContractTests`, was set to `Status: ingested`, so all 46 classes are ingested. Verified with
+`check-returns-merged.ps1 -Merger 01-21`. Pages touched: `index.md`, `log.md`, `behaviors/unmapped-v1-tests.md`,
+`invariants/no-silent-failure.md`, `invariants/absent-versus-malformed-catalog.md`, `invariants/untrusted-archive-limits.md`,
+`invariants/save-folder-never-half-written.md` and `invariants/destination-is-the-users-choice.md`.
+
+## [2026-12-09] ingest | ServiceContractTests.cs@v1.0.2
+
+Ported the two behavioural `ServiceContractTests` as `RobustnessContract` (BHV-ROBUST-001 to 020): the hostile-input pass became per-slice tests over strings, catalogs, folders and archives that return an outcome and leave everything outside the save and backup folders unchanged, and the failed-backup test became BHV-ROBUST-011. New tests with no v1 counterpart hold `DeleteArchive` (012, 013, the gap plan 01-16 reported), a restore into an unusable save template (017), the `hostile-names.zip` restore (019) and archives that cannot be extracted as they stand (020: duplicate names, `case-pair.zip`, `empty.zip`). The reflection test of the public surface is listed as `impl-detail`. A game id absent from the catalog is not tested: the neutral outcomes have no code for it and v1 never receives an id. Observed v1 outcomes: the hostile archive fails as `ArchiveUnreadable` because `a.` and `a ` both extract to `a`, and v1 removes its staging folder; the dictionary at `BackupService.cs#L689@v1.0.2` that commit 030053d says tolerates duplicate names still throws on one, but only after an extraction that a duplicate name already stops.
+
+## [2026-12-09] review | V1Driver message mapping
+
+Reviewed every message-producing line of the v1 services against `v1.0.2` and wrote `concepts/v1-driver-mapping.md` (67 rows plus the eight bulk-sentence rules). All cited source lines held their messages; two citation faults were fixed in the driver (the bulk rules had no line numbers, the left-out note cited the signature). A run of the whole V1 suite with a temporary log in the matching engine recorded which rule each of 107 messages matched, none twice. Rules no contract test reaches, and the three OD1 backup texts that stay unmapped on purpose, are listed on the page.
+
+## [2026-12-08] ingest | v1 fix history@v1.0.2
+
+Read the 61 commits whose subject starts with fix at tag v1.0.2, the retrospective, the concerns map, both phase reviews with their fix report and dispositions, and both UAT files. Wrote `cases/README.md`, a ledger with one row per fix commit and the page that now holds its knowledge, and eight case pages for the defects with user-visible impact or a diagnosis that went long or wrong first: `cases/2026-11-25-onedrive-cloud-folders-skipped-as-links.md`, `cases/2026-11-20-restore-picker-delete-confirmation-hidden.md`, `cases/2026-11-18-save-subfolders-silently-left-out.md`, `cases/2026-11-18-restore-deleted-the-games-own-archives.md`, `cases/2026-11-18-archive-name-in-the-users-calendar.md`, `cases/2026-11-17-same-second-collision-deleted-the-verified-archive.md`, `cases/2026-11-17-incomplete-walk-verified-clean.md` and `cases/2026-11-17-torn-file-passed-verification.md`. Pages touched: the nine new pages.
+
+## [2026-12-08] create | pitfalls from v1 history
+
+Created eight pitfall pages from the fix ledger, the retrospective, the concerns map and the phase reviews: the six the plan names (`pitfalls/onedrive-known-folder-move.md`, `pitfalls/reparse-points-in-save-folders.md`, `pitfalls/zip-entry-names.md`, `pitfalls/same-second-archive-names.md`, `pitfalls/hand-edited-json.md`, `pitfalls/files-locked-during-backup.md`) and two more for classes with several fixes (`pitfalls/overlapping-backup-and-save-folders.md`, `pitfalls/verification-must-be-independent.md`). Each follows the pitfall template with a Rebuild checklist and names the BHV IDs that guard it. The ledger rows now point at the pitfalls and the case pages gained links to them. One finding is recorded in `pitfalls/zip-entry-names.md`: the subject of `030053d` says duplicate entry names are tolerated, but its diff does not change the expected-set dictionary and line 689 of `BackupService.cs` at v1.0.2 still throws on a duplicate. Pages touched: the eight new pitfall pages, `cases/README.md` and the eight case pages.
+
+## [2026-12-08] create | UI acceptance script
+
+Created `behaviors/ui-acceptance-script.md`: 53 items (UIA-001 to UIA-053) that together cover all 43 active rows of the feature inventory, ordered as a tester walks them (startup, games list file, status, backup, bulk runs, restore, scan and add game, dialogs, scaling and theme). Each item states its own precondition, describes its steps by function and takes the v1 strings at `v1.0.2` as the starting expected text; the busy-gating items name the running operation and the disabled actions. The three deferred functions have no item. Derived from the prose blocks of `behaviors/ui-main-window.md` and `behaviors/ui-dialogs.md` and from the v1 UAT files. Also pointed 20 rows of `behaviors/feature-inventory.md` at the engine pages that now exist. Pages touched: `behaviors/ui-acceptance-script.md` (new), `behaviors/feature-inventory.md`, `index.md`, `log.md`.
+
+## [2026-12-08] merge | wave 5 returns
+
+Applied the returns files of plans 01-09, 01-13, 01-14, 01-16 and 01-24 to `index.md`, this log, `behaviors/unmapped-v1-tests.md`
+and the `verified_by` lists of seven invariants (`returns/01-09-returns.md`, `returns/01-13-returns.md`,
+`returns/01-14-returns.md`, `returns/01-16-returns.md`, `returns/01-24-returns.md`). 24 index lines were added (two catalog,
+two backup, three restore and five pitfall pages, six concept pages and six source pages). 37 classes were set to
+`Status: ingested` (`GameCatalogTests`, `BackupServiceTests`, `RestoreServiceTests` and the 34 view-model, coordinator and leaf
+classes); only `ServiceContractTests` stays pending until plan 01-20. Verified with `check-returns-merged.ps1 -Merger 01-18`.
+Pages touched: `index.md`, `log.md`, `behaviors/unmapped-v1-tests.md`, `invariants/absent-versus-malformed-catalog.md`,
+`invariants/destination-is-the-users-choice.md`, `invariants/links-are-never-followed.md`, `invariants/no-silent-failure.md`,
+`invariants/restore-ordering.md`, `invariants/save-folder-never-half-written.md`, `invariants/untrusted-archive-limits.md`.
+
+## [2026-12-08] ingest | GameCatalogTests.cs@v1.0.2
+
+Ported 30 of the 31 `GameCatalogTests` through `ICatalogDriver` as `CatalogContract` methods (BHV-CATALOG-001 to 030), and added eight tests with no v1 counterpart (BHV-CATALOG-031 to 038): one per fixture catalog (`comments`, `trailing-commas`, `forward-slashes`, `malformed`, `empty-games`) so the corpus has a consumer, a catalog that cannot be read (`Unreadable`), and an entry without an id or without a display name. The one v1 test not ported, `Shipped_games_json_is_the_same_empty_seed_template_a_fresh_run_would_write`, pins a build-output file and is listed as implementation detail. The driver surface grew by `DefaultCatalogPath`, the engine's own report on a fatal load and on a save outcome, and the problem kinds `MissingId` and `NullEntry`, because ported assertions read them. The "file changed on disk" test sets the other writer's file time explicitly instead of sleeping 20 ms. Pages touched: `behaviors/catalog-load.md`, `behaviors/catalog-save.md` (both new). The class is ingested.
+
+## [2026-12-08] ingest | BackupServiceTests.cs lines 757-1626@v1.0.2
+
+Ported the second half of the backup slice through `IBackupDriver`: 40 of the 42 `BackupServiceTests` declared at lines 757 to 1626 became `BackupLayoutContract` methods (BHV-BACKUP-101 to 127), and the two rename-limit tests are listed as implementation detail, which with the 37 handled by plan 01-10 accounts for all 79 methods of the class. `IBackupDriver` gained `ComputeSaveDataSizeAsync` and `TryGetAvailableFreeSpace`. The overlap block is the OD1 change: six contract tests (BHV-BACKUP-122 to 127, some with theory cases) assert the v2 expectation that a backup in an overlapping layout fails with `LayoutOverlap`, writes nothing and leaves every existing file byte-identical, and are skipped on V1 with `decision:OD1`; their entries record what v1 did. The safety-archive writing half of line 757 is tagged OD15 (BHV-BACKUP-102). The `Backup` next to `Backups` layout is a decision-free test that backs up normally (BHV-BACKUP-121). Pages touched: `behaviors/backup-size-and-progress.md` (new), `behaviors/backup-overlap.md` (new). Class `BackupServiceTests` is now fully accounted for.
+
+## [2026-12-08] ingest | RestoreServiceTests.cs@v1.0.2
+
+Ported all 37 `RestoreServiceTests` through `IRestoreDriver` as `RestoreContract` methods (BHV-RESTORE-001 to 037), and added four tests with no v1 counterpart: two edges of the archive limits (BHV-RESTORE-038 and 039) and the two OD17 tests for the suspected v1 defects (BHV-RESTORE-040 and 041). `IRestoreDriver` gained a `ArchiveNotInBackupFolder` failure code and `RestoreOutcome` gained `Subject` and `Detail`. `V1Driver.Restore` records every question with its answer, so a declined restore is the only way to `Declined`, and maps every v1 restore failure text through a table that fails closed. Decision tags: OD13 on 002 (with OD20), 005 and 025, OD15 on 003 and 012 (012 also OD8), OD1 on 036 and 037, OD17 on 040 and 041; every one asserts the v2 expectation and is skipped on V1. The 100,001-file and 33.75 GiB limits are asserted end to end through a restore, with the size built as a central directory that declares sizes and holds no data. The class `RestoreServiceTests` is fully accounted for. Pages touched: `behaviors/restore-swap.md` (new), `behaviors/restore-safety-backup.md` (new), `behaviors/restore-limits.md` (new).
+
+## [2026-12-08] ingest | view-model and coordinator tests@v1.0.2
+
+Listed all 325 methods of the 22 view-model, coordinator and dialog test classes as unmapped rows with a reason and the BHV-UI or engine block that holds the rule; none is ported. Where one reason and one pointer fit a whole class the row is `Class.*` with the inventory count (ScanHitRowViewModelTests, AboutDialogViewModelTests, MainViewModelStartupHealthTests, AddGameFlowTests). Four prose blocks were added for rules no block held (BHV-UI-058 to 061: row note precedence, the stored form of a picked backup folder, edits refused while the games list cannot be trusted, the plain-language crash report), and nine existing blocks gained the detail a test pinned (BHV-UI-003, 011, 012, 013, 026, 038, 043, 046, 049). One engine gap is reported to plan 01-20: `BackupService.DeleteArchive` has no contract test. Pages touched: `behaviors/ui-main-window.md`, `behaviors/ui-dialogs.md`.
+
+## [2026-12-08] create | UI pitfalls
+
+Created five pitfall pages distilled from the view-model tests, v1 commits and the retrospective: `pitfalls/ui-busy-gating.md`, `pitfalls/ui-progress-on-the-thread-pool.md`, `pitfalls/ui-readonly-grid-bindings.md`, `pitfalls/ui-dialog-thread-marshalling.md` and `pitfalls/ui-silent-resource-failures.md`. Each follows the pitfall template with a Rebuild checklist and names the BHV-UI blocks that guard it. Pages touched: the five new pages.
+
+## [2026-12-08] create | source summaries
+
+Created six pages under `sources/`, one per external reference the wiki relies on: `sources/karpathy-llm-wiki.md`, `sources/okf-frontmatter.md` and `sources/keystone-wiki.md` (the origin of the wiki's shape, each linking to `about.md`), `sources/dotnet-zip-and-file-apis.md` and `sources/windows-reparse-points-and-cloud-files.md` (each linked from `concepts/archive-layout.md` and `concepts/reparse-points.md` respectively) and `sources/ludusavi.md` (peer precedent, cited by no page as a source). Each gives its URL or says none is recorded, when it was consulted, a summary in the wiki's own words and what the wiki took from it. Pages touched: the six new source pages, with a link added to each of `concepts/archive-layout.md` and `concepts/reparse-points.md`.
+
+## [2026-12-08] create | concept pages
+
+Created six concept pages that the behaviour pages and the other returns point at: `concepts/archive-naming.md` (name format, the `-pre-restore`, `-partial` and `-N` suffixes, the 100-name collision ladder, how a name is read back, notes for OD8, OD12 and OD15), `concepts/archive-layout.md` (files at the archive root, no directory entries, entry times, what the walk leaves out, verification, the OD12 manifest folder), `concepts/reparse-points.md` (junction, symlink and OneDrive placeholder, the `LinkTarget` test, and the two limits of the rule that OD17 leaves to v2), `concepts/known-folders.md` (the two pseudo-variables, their resolution and the longest-match conversion back), `concepts/threading-and-progress.md` (v1's threading arrangement and the test host without a synchronization context) and `concepts/wall-clock-comparison.md` (the eight-step verdict rule and the restored-archive hint). All cite v1 code at `v1.0.2`. Pages touched: the six new concept pages.
+
+## [2026-12-08] merge | wave 4 returns
+
+Applied the returns files of plans 01-10, 01-11, 01-12 and 01-15 to `index.md`, this log, `behaviors/unmapped-v1-tests.md`
+and the `verified_by` lists of three invariants (`returns/01-10-returns.md`, `returns/01-11-returns.md`,
+`returns/01-12-returns.md`, `returns/01-15-returns.md`). `KnownGamesScannerTests`, `BackupComparerTests`,
+`SaveStatusScannerTests` and `BulkRunRulesTests` now read `Status: ingested`; `BackupServiceTests` stays pending with its four
+`DescribeVerificationFailure_*` rows until the second half of the class is ingested. Verified with
+`check-returns-merged.ps1 -Merger 01-17`. Pages touched: `index.md`, `log.md`, `behaviors/unmapped-v1-tests.md`,
+`invariants/partial-archive-is-named.md`, `invariants/links-are-never-followed.md`, `invariants/no-silent-failure.md`.
+
+## [2026-12-08] ingest | BackupServiceTests.cs lines 78-756@v1.0.2
+
+Ported the first half of the backup slice through `IBackupDriver`: 33 of the 37 `BackupServiceTests` declared at lines 78 to 737 became `BackupContract` methods (BHV-BACKUP-001 to 033), and the four `DescribeVerificationFailure_*` tests are listed as implementation detail. One new test, BHV-BACKUP-034, asserts the OD8 expectation that a backup of unchanged saves reuses the newest archive; it is skipped on V1 with `decision:OD8`. Archive contents are asserted as entry-name sets that ignore `.savegamebunker/` (OD12). Pages touched: `behaviors/backup-archive.md` (new), `behaviors/backup-listing.md` (new). The class stays pending until the second half (lines 757 and later) is ingested.
+
+## [2026-12-08] ingest | KnownGamesScannerTests.cs@v1.0.2
+
+Ported all 22 `KnownGamesScannerTests` through `IScanDriver` as `ScanContract` methods (BHV-SCAN-001 to 022); none is listed as unmapped. Tables are built under the test's own temp folder, so no real known-games table or save folder is read. Results compare as sets of game ids, except the two display-name orders the window shows (BHV-SCAN-003 and 012), which keep their order and use ids that sort opposite to the display names. Pages touched: `behaviors/known-games-scan.md` (new). The class is ingested.
+
+## [2026-12-08] create | feature inventory
+
+Created `behaviors/feature-inventory.md`: 46 rows (FI-001 to FI-046) naming each user-visible v1 function by what it does, with the controls and shortcuts that reach it cited at `v1.0.2`. High Contrast support, screen-reader support and Alt access keys are listed with the status `deferred (2026-12-07)`. Pages touched: `behaviors/feature-inventory.md` (new).
+
+## [2026-12-08] create | UI behaviour prose blocks
+
+Created `behaviors/ui-main-window.md` (BHV-UI-001 to 036) and `behaviors/ui-dialogs.md` (BHV-UI-037 to 057): 57 prose blocks for the v1 behaviour that no engine test can hold, each with Given, When, Then, Evidence and v2 coverage, quoting the v1 strings at `v1.0.2`. Three blocks (High Contrast, screen-reader names, Alt access keys) carry the coverage `deferred (..., 2026-12-07)`. Every feature-inventory row now links the blocks that describe it. Two points where v1's code differs from its SPEC or ships dead wording are recorded in the blocks (BHV-UI-005, BHV-UI-043). Pages touched: `behaviors/ui-main-window.md` (new), `behaviors/ui-dialogs.md` (new), `behaviors/feature-inventory.md`.
+
+## [2026-12-08] ingest | BackupComparerTests, SaveStatusScannerTests, BulkRunRulesTests@v1.0.2
+
+Ported 41 of the 42 tests of the three classes through `IStatusDriver` as `StatusContract` methods (BHV-STATUS-001 to 041): all 18 `BackupComparerTests` as a pure truth table over `Compare`, 13 of the 14 `SaveStatusScannerTests` through `GetStatusAsync` and the pure `IsOversized` member, and all 10 `BulkRunRulesTests` through `NeedsBackup`, the two target selections and the two closing-outcome members. The one test not ported, `FormatSkippedList_names_five_and_counts_the_rest`, pins v1's wording of a skipped-path list and is listed as implementation detail. The `NeedsBackup` theory gains a `LastBackupPartial` row that v1's own theory lacked, and loses its transient "checking" row, which has no driver kind. One v1 assertion has no counterpart: the scan's error text is not null (implied by the path-error kind). Pages touched: `behaviors/status-comparison.md`, `behaviors/save-status-scan.md`, `behaviors/bulk-runs.md` (all new). The three classes are ingested.
+
+## [2026-12-08] ingest | PathResolverTests, IdSlugTests, PathCompareTests@v1.0.2
+
+Ported the whole Paths slice of v1 through `IPathsDriver`: 26 `PathResolverTests` (BHV-PATHS-001 to 026),
+3 `PathCompareTests` (BHV-PATHS-027 to 029) and 7 `IdSlugTests` (BHV-IDS-001 to 007) became
+`PathsContract` methods. `SizeFormatTests` (1) is listed in `behaviors/unmapped-v1-tests.md` as a
+leaf copy; all four class sections read `Status: ingested`. Pages touched: `behaviors/path-resolution.md`,
+`behaviors/game-ids.md` (new), `behaviors/unmapped-v1-tests.md`, `index.md`.
+
+## [2026-12-08] merge | wave 3 returns
+
+Applied the returns files of plans 01-03, 01-04, 01-05, 01-06 and 01-07 to `index.md` and this log
+(`returns/01-03-returns.md` through `returns/01-07-returns.md`). Their Unmapped rows and Invariant links
+sections were empty, so `behaviors/unmapped-v1-tests.md` and the `verified_by` lists did not change.
+Verified with `check-returns-merged.ps1 -Merger 01-08`. Pages touched: `index.md`, `log.md`.
+
+## [2026-12-08] create | layout generators
+
+Created `concepts/layout-generators.md`: one row per generator in `tests/SavegameBunker.Acceptance/Layouts/LayoutGenerator.cs` with the v1 risk it reproduces and its capability probe, plus the two known gaps (OneDrive placeholder UD-2, writer-open versus `FileShare.Read` UD-3).
+
+## [2026-12-08] create | unmapped-v1-tests skeleton
+
+Created `behaviors/unmapped-v1-tests.md`: one `Status: pending` section for each of the 46 v1.0.2 test classes (676 methods), generated from `scripts/inventory-v1-tests.ps1`. Port plans fill the rows and set their classes ingested.
+
+## [2026-12-08] ingest | v1.0.2 test baseline
+
+Recorded the real result of the v1 suite at tag `v1.0.2` (commit `2eebb47`, .NET SDK 10.0.404) in `behaviors/v1-baseline.md`: 676 test methods, 782 results (Theory rows), all Passed, none Failed or Skipped. Pages touched: `behaviors/v1-baseline.md` (new).
+
+## [2026-12-08] create | invariants from SPEC and DECISIONS
+
+Created nine invariant pages from `SPEC.md`, `docs/DECISIONS.md` and the code at `v1.0.2`: `restore-ordering`, `save-folder-never-half-written`, `partial-archive-is-named`, `links-are-never-followed`, `absent-versus-malformed-catalog`, `destination-is-the-users-choice`, `no-silent-failure`, `untrusted-archive-limits` and `no-registry`. Each states the promise, why it exists, the failure modes it guards against, the v1 behaviour with `@v1.0.2` line citations and, where a decision changes it, the v2 change (OD1, OD8, OD12, OD13, OD15, OD17, OD20). `verified_by` is empty until the port plans' invariant links are merged.
+
+## [2026-12-08] create | fixture corpus
+
+Created `concepts/fixture-corpus.md`: one row per fixture under `tests/SavegameBunker.Acceptance/Fixtures` (six archives written by v1's own `BackupService`, four crafted archives, five catalogs) with how it was made and what it proves for v2, the hash manifest and binary-marking rules, and the rule that the corpus changes only by a deliberate decision. Commit of the corpus: `9b57a7a`.
+
+## [2026-12-08] ingest | PathResolverTests.cs@v1.0.2 (tracer)
+
+First behaviour ported end to end: `PathResolverTests.Forward_and_back_slashes_resolve_identically` became
+`PathsContract.Forward_and_back_slashes_resolve_identically` (BHV-PATHS-001). Pages touched:
+`behaviors/path-resolution.md` (new), `index.md` (new).

@@ -1,0 +1,139 @@
+---
+type: behavior
+description: "What the Find Games scan offers from the known-games table, and what it leaves out as shared, already known, unsafe or empty"
+last_verified: 2026-12-08
+status: stable
+applies_to: both
+sources:
+  - src/SavegameBunker/Services/KnownGamesScanner.cs@v1.0.2
+  - tests/SavegameBunker.Tests/KnownGamesScannerTests.cs@v1.0.2
+  - SPEC.md#1-catalog
+---
+
+# Known-games scan
+
+Entries for the scan that probes the known-games table against this machine and offers the games whose save
+folder holds at least one file. The tests hold the behaviour; this page maps each ID to its test and does not
+restate the Given/When/Then. Every test builds its own table with templates that point into the test's own temp
+folder, so no real table or real save folder is read.
+
+The driver reports a scan as `ScanOutcome(Hits, SkippedSharedIds, SkippedAlreadyKnown)`. v1's scanner reports no
+free-text outcome, so the mapping needs no message table. Results compare as sets of game ids. Two orders are
+user-visible and stay pinned: the window lists hits by display name (BHV-SCAN-003) and its details disclosure lists
+the games skipped as shared by display name (BHV-SCAN-012). Those two tests give each game an id that sorts opposite
+to its display name, because the driver reports ids and not display names; an engine that sorted by id or kept the
+table's order would fail them. A hit's save folder is the one v1 resolved (BHV-SCAN-001), with its file count and
+total size.
+
+The order of the rules matters: a game that is both shared and already known is reported only as shared
+(BHV-SCAN-021), and a shared game is reported even when its id is unsafe or its folder is missing (BHV-SCAN-014).
+
+### BHV-SCAN-001 — A folder with one file is one hit with its path, count and size
+- **Test:** `ScanContract.A_directory_holding_one_file_produces_exactly_one_hit_matching_the_fixture_tree` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_directory_holding_one_file_produces_exactly_one_hit_matching_the_fixture_tree@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the scan lists the games whose folder holds at least one file, and the hit carries what the user is shown before ticking it.
+
+### BHV-SCAN-002 — A hit keeps the table entry's stored id
+- **Test:** `ScanContract.A_hits_game_carries_the_table_entrys_stored_id_unchanged` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_hits_game_carries_the_table_entrys_stored_id_unchanged@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the stored id is taken verbatim and never re-derived, because it names the folder that holds the backups.
+
+### BHV-SCAN-003 — Hits are listed by display name, not in table order
+- **Test:** `ScanContract.Hits_are_sorted_by_display_name_regardless_of_the_tables_own_order` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.Hits_are_sorted_by_display_name_regardless_of_the_tables_own_order@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the window's list must not depend on the order the probes finish in.
+
+### BHV-SCAN-004 — A folder with no file anywhere in its tree is not a hit
+- **Test:** `ScanContract.An_existing_directory_holding_no_file_anywhere_in_its_tree_yields_zero_hits` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.An_existing_directory_holding_no_file_anywhere_in_its_tree_yields_zero_hits@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): only a folder that holds at least one file is offered.
+
+### BHV-SCAN-005 — A folder holding only an empty subfolder is not a hit
+- **Test:** `ScanContract.A_directory_holding_zero_files_but_one_empty_subdirectory_still_yields_zero_hits` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_directory_holding_zero_files_but_one_empty_subdirectory_still_yields_zero_hits@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): a folder tree with no file has nothing to back up.
+
+### BHV-SCAN-006 — A folder that does not exist is not a hit
+- **Test:** `ScanContract.A_template_pointing_at_a_directory_that_does_not_exist_yields_zero_hits` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_template_pointing_at_a_directory_that_does_not_exist_yields_zero_hits@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): a table entry for a game this machine does not have is the normal case, not an error.
+
+### BHV-SCAN-007 — A template that does not resolve is dropped and the scan goes on
+- **Test:** `ScanContract.A_template_with_an_unknown_variable_yields_zero_hits_and_does_not_abort_the_other_entries` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_template_with_an_unknown_variable_yields_zero_hits_and_does_not_abort_the_other_entries@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): one bad table entry must not hide the games after it.
+
+### BHV-SCAN-008 — An entry with an empty id is never offered
+- **Test:** `ScanContract.A_table_entry_with_an_empty_id_is_skipped_even_though_its_directory_holds_files` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_table_entry_with_an_empty_id_is_skipped_even_though_its_directory_holds_files@v1.0.2`
+- **Why it matters:** [Game ids](game-ids.md): the id names a folder under the backup root, and the scan is the gate between a malformed table and that folder.
+
+### BHV-SCAN-009 — An entry with a path-traversal id is never offered
+- **Test:** `ScanContract.A_table_entry_with_a_traversal_id_is_skipped_even_though_its_directory_holds_files` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_table_entry_with_a_traversal_id_is_skipped_even_though_its_directory_holds_files@v1.0.2`
+- **Why it matters:** [Game ids](game-ids.md): an id such as `../escape` would place backups outside the backup root.
+
+### BHV-SCAN-010 — An entry with an uppercase or spaced id is never offered
+- **Test:** `ScanContract.A_table_entry_with_an_uppercase_and_spaced_id_is_skipped_for_the_same_reason` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_table_entry_with_an_uppercase_and_spaced_id_is_skipped_for_the_same_reason@v1.0.2`
+- **Why it matters:** [Game ids](game-ids.md): only ids made of `a-z0-9-` are safe folder names.
+
+### BHV-SCAN-011 — Shared templates are skipped and reported, only the lone entry is offered
+- **Test:** `ScanContract.A_table_with_two_independent_collision_groups_and_one_lone_entry_hits_only_the_lone_entry` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_table_with_two_independent_collision_groups_and_one_lone_entry_hits_only_the_lone_entry@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): offering one folder once per game would create entries that back up the same folder into identical archives.
+
+### BHV-SCAN-012 — Skipped-as-shared games are listed by display name
+- **Test:** `ScanContract.SkippedShared_comes_back_sorted_by_display_name_regardless_of_the_tables_own_order` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.SkippedShared_comes_back_sorted_by_display_name_regardless_of_the_tables_own_order@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the skipped games can be shown on demand, and that list must not shuffle with the table.
+
+### BHV-SCAN-013 — Templates that differ only by letter case are the same template
+- **Test:** `ScanContract.Two_entries_whose_templates_differ_only_by_letter_case_are_both_treated_as_shared` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.Two_entries_whose_templates_differ_only_by_letter_case_are_both_treated_as_shared@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the sharing check groups templates without regard to letter case, so a case difference does not make a second folder.
+
+### BHV-SCAN-014 — A shared entry is reported even when its folder does not exist
+- **Test:** `ScanContract.A_shared_template_entry_whose_directory_does_not_exist_is_still_reported_as_skipped` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_shared_template_entry_whose_directory_does_not_exist_is_still_reported_as_skipped@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the sharing check needs no folder on disk, so it gives the same answer on every machine.
+
+### BHV-SCAN-015 — A game whose resolved folder is already in the catalog is not offered again
+- **Test:** `ScanContract.A_table_entry_whose_resolved_path_matches_a_catalog_entrys_resolved_path_is_already_known` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_table_entry_whose_resolved_path_matches_a_catalog_entrys_resolved_path_is_already_known@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): entries already in the catalog are skipped, so the scan never adds a second entry for a folder the user has.
+
+### BHV-SCAN-016 — A trailing separator does not hide an already-known folder
+- **Test:** `ScanContract.A_trailing_separator_on_either_side_does_not_prevent_the_already_known_match` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_trailing_separator_on_either_side_does_not_prevent_the_already_known_match@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): a folder picked in the dialog and a folder written in the table name the same place.
+
+### BHV-SCAN-017 — A game whose id is already in the catalog is not offered again, in any letter case
+- **Test:** `ScanContract.A_table_entry_whose_id_matches_a_catalog_entrys_id_case_insensitively_is_already_known` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_table_entry_whose_id_matches_a_catalog_entrys_id_case_insensitively_is_already_known@v1.0.2`
+- **Why it matters:** [Game ids](game-ids.md): the scanner compares ids without regard to letter case, so an id that differs only by case is the same game.
+
+### BHV-SCAN-018 — A game matching by id and by folder is counted once
+- **Test:** `ScanContract.An_entry_matching_by_both_path_and_id_counts_once_not_twice` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.An_entry_matching_by_both_path_and_id_counts_once_not_twice@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the skipped-as-known figure counts games, so one game is never counted for both of its matches.
+
+### BHV-SCAN-019 — A catalog entry that does not resolve suppresses nothing
+- **Test:** `ScanContract.A_catalog_entry_whose_own_template_does_not_resolve_does_not_suppress_unrelated_hits` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.A_catalog_entry_whose_own_template_does_not_resolve_does_not_suppress_unrelated_hits@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): a hand-edited catalog entry with a bad template must not hide other games from the scan.
+
+### BHV-SCAN-020 — An empty catalog suppresses nothing
+- **Test:** `ScanContract.An_empty_catalog_suppresses_nothing` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.An_empty_catalog_suppresses_nothing@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): with no catalog entry nothing is excluded, so every game with saves is offered.
+
+### BHV-SCAN-021 — A game that is both shared and already known is reported only as shared
+- **Test:** `ScanContract.An_entry_that_is_both_shared_and_already_known_is_reported_only_as_shared` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.An_entry_that_is_both_shared_and_already_known_is_reported_only_as_shared@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the shared exclusion runs first, so a game has one skip reason and is counted only as shared.
+
+### BHV-SCAN-022 — Scanning twice over unchanged input gives the same result
+- **Test:** `ScanContract.Running_scan_twice_over_unchanged_inputs_returns_an_equal_result` (acceptance suite)
+- **Ported from:** `KnownGamesScannerTests.Running_scan_twice_over_unchanged_inputs_returns_an_equal_result@v1.0.2`
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the scan only reads, so running it again must not change what it offers.

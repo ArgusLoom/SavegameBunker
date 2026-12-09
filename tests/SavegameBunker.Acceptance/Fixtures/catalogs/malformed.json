@@ -1,0 +1,6 @@
+{
+  "backupRoot": "backups",
+  "games": [
+    {
+      "id": "fixture-game",
+      "displayName": "Fixture Game",

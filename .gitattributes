@@ -7,3 +7,8 @@
 *.json    text
 *.md      text
 *.manifest text
+*.zip      binary
+
+# Fixture bytes are test inputs: never normalise line endings or encoding. This rule must
+# stay below the *.json and *.md rules, because the last matching pattern wins.
+tests/SavegameBunker.Acceptance/Fixtures/** -text

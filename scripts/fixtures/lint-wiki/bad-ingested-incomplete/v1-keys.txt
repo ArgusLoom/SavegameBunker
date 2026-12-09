@@ -1,0 +1,2 @@
+FooTests.A
+FooTests.B
