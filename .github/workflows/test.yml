@@ -57,4 +57,4 @@ jobs:
       - name: Pending-skip gate
         if: hashFiles('scripts/check-test-skips.ps1') != ''
         shell: pwsh
-        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json
+        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json -MinV1Results 1

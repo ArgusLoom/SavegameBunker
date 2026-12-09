@@ -20,7 +20,9 @@
         in the contract sources under -ContractsDir (CONVENTIONS section 3: decision skips are never
         written by hand, so one the contracts do not explain is a hidden test);
       - a 'platform:' skip is not 'platform: <capability> <detail>' with a capability listed in
-        PlatformCapabilities of test-vocabulary.psd1 (the probes of Capabilities.cs).
+        PlatformCapabilities of test-vocabulary.psd1 (the probes of Capabilities.cs);
+      - fewer than -MinV1Results results come from classes ending _V1 (default 0; CI passes 1), so a
+        V1 project that was dropped or discovered nothing cannot hide behind the other projects' results.
     Each violation prints one line 'Skip gate: <test name>: <rule>'. The summary line counts
     results, passes, skips and findings. When GITHUB_STEP_SUMMARY is set, a markdown table of
     result counts per class suffix (_V1 versus other) is appended to that file.
@@ -31,7 +33,8 @@
 param(
     [Parameter(Mandatory)][string]$ResultsDir,
     [Parameter(Mandatory)][string]$AllowanceFile,
-    [string]$ContractsDir = (Join-Path $PSScriptRoot '..' 'tests' 'SavegameBunker.Acceptance' 'Contracts')
+    [string]$ContractsDir = (Join-Path $PSScriptRoot '..' 'tests' 'SavegameBunker.Acceptance' 'Contracts'),
+    [int]$MinV1Results = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -191,6 +194,10 @@ foreach ($file in $trxFiles) {
 
 if ($total -eq 0) {
     Write-Finding 'error' $ResultsDir 'no test results found (wrong filter, missing trx, or a crashed run)'
+    $errors++
+}
+elseif ($countsV1 -lt $MinV1Results) {
+    Write-Finding 'error' $ResultsDir "only $countsV1 result(s) from classes ending _V1, expected at least $MinV1Results (V1 project not run or not discovered)"
     $errors++
 }
 
