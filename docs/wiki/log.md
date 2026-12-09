@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-09] review | AppData outside the profile
+
+`behaviors/path-resolution.md` (BHV-PATHS-017) now says the longest-root test skips with `platform: known-folder` on a machine that redirects AppData out of the user profile, as BHV-PATHS-025 already does for Documents. The test previously asserted the redirect away with a bare prefix check, which also accepted a sibling profile such as `Juri2` next to `Juri`; the shared guard now compares by relative path. Pages touched: `behaviors/path-resolution.md`, `log.md`.
+
 ## [2026-12-09] review | temp root sweep wiring
 
 Iteration 2 of the phase 1 code review found that `TempRoot.SweepStale` had no caller, so the "removes old folders on a later run" sentence in `concepts/layout-generators.md` described a sweep that never ran. The first `TempRoot.Create` in each test process now runs it over folders older than six hours, and the page says so. Pages touched: `concepts/layout-generators.md`, `log.md`.

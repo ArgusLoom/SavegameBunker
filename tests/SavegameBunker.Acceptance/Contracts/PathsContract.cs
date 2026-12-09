@@ -245,10 +245,11 @@ public abstract class PathsContract : AcceptanceContract
     public void ToTemplate_longest_matching_root_wins_when_two_candidates_both_match()
     {
         // %APPDATA% normally lives under %USERPROFILE%, so a folder directly under AppData must
-        // template against the longer, more specific root rather than the profile root.
+        // template against the longer, more specific root rather than the profile root. On a machine
+        // that redirects AppData out of the profile there is no second candidate, so the test skips.
         var driver = CreateDriver();
         var appData = driver.Folders.AppData;
-        Assert.StartsWith(driver.Folders.UserProfile, appData, StringComparison.OrdinalIgnoreCase);
+        RequireInsideProfile(driver, appData, "AppData");
 
         var template = driver.ToTemplate(appData);
 
@@ -575,7 +576,9 @@ public abstract class PathsContract : AcceptanceContract
     // The ToTemplate precedence tests need the folder to lie inside the profile, or there is nothing to win over.
     private static void RequireInsideProfile(IEngineDriver driver, string folder, string name)
     {
-        if (!folder.StartsWith(driver.Folders.UserProfile, StringComparison.OrdinalIgnoreCase))
+        // Compared by relative path, not by string prefix: "C:\Users\Juri2" is not inside "C:\Users\Juri".
+        var relative = Path.GetRelativePath(driver.Folders.UserProfile, folder);
+        if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
             Assert.Skip($"platform: known-folder {name} is outside the user profile on this machine");
     }
 }

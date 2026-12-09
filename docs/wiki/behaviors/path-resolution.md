@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "Which path-template behaviours the acceptance suite holds, by stable behaviour ID"
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 status: stable
 applies_to: v1
 sources:
@@ -105,7 +105,7 @@ offending token (`Subject`); v1's prose is mapped to the kind by the rule table 
 ### BHV-PATHS-017 — The longest matching root wins
 - **Test:** `PathsContract.ToTemplate_longest_matching_root_wins_when_two_candidates_both_match` (acceptance suite)
 - **Ported from:** `PathResolverTests.ToTemplate_longest_matching_root_wins_when_two_candidates_both_match@v1.0.2`
-- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): AppData lives inside the profile, and the more specific root is the one that survives a relocation.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): AppData normally lives inside the profile, and the more specific root is the one that survives a relocation; on a machine that redirects AppData out of the profile there is no second candidate and the test skips with `platform: known-folder`.
 
 ### BHV-PATHS-018 — A sibling sharing a name prefix is not templated against Documents
 - **Test:** `PathsContract.ToTemplate_sibling_directory_sharing_a_prefix_is_not_templated_against_documents` (acceptance suite)
