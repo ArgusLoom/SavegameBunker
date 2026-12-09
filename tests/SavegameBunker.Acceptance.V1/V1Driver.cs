@@ -67,6 +67,10 @@ public sealed partial class V1Driver : IEngineDriver
         }
         else
         {
+            // Fail closed for every slice that goes through here (backup, listing, size, status, restore):
+            // an unusable backup folder must carry one of v1's known path errors, or the driver would be
+            // collapsing text it has never seen into "unavailable". Throws UnmappedV1MessageException otherwise.
+            _ = V1MessageMap.Map(PathRules, error);
             backupRootError = error;
         }
 
