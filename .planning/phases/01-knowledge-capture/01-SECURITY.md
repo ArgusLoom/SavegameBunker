@@ -61,7 +61,7 @@ after the phase code review fixes (WR-01 to WR-17), which touched the lint, the 
 | T-01-05 | Tampering | ContractCompletenessTests | medium | mitigate | A contract without exactly one _V1 subclass fails the run, so no test silently runs nowhere (plan 01-02) | closed |
 | T-01-SC | Tampering | NuGet | low | accept | No package added in this plan (plan 01-02) | closed |
 | T-01-06 | Tampering | TempRoot.Dispose | high | mitigate | Link entries deleted non-recursively; full-path containment check throws on any path outside the root; self-test with a junction to an outside folder proves the target survives (plan 01-03) | closed |
-| T-01-07 | Denial of service | Deny ACL layouts | medium | mitigate | ACL reset to inherited before every delete; leftovers recorded, SweepStale removes them next run (plan 01-03) | closed |
+| T-01-07 | Denial of service | Deny ACL layouts | medium | mitigate | ACL reset to inherited before every delete; leftovers recorded; the first `TempRoot.Create` in each test process runs `SweepStale` over `sbk-<8 hex>` roots older than 6 hours (wired in the iteration-2 WR-03 fix, proved by `Create_runs_the_stale_sweep_once_per_process` and `SweepOnce_sweeps_a_stale_root_on_the_first_call_and_leaves_a_later_one_for_the_next_process`) (plan 01-03) | closed |
 | T-01-08 | Elevation | junction creation via cmd | medium | mitigate | ProcessStartInfo.ArgumentList, no shell string concatenation of paths (plan 01-03) | closed |
 | T-01-SC | Tampering | NuGet | low | accept | No package added (plan 01-03) | closed |
 | T-01-09 | Elevation | lint-wiki.ps1 | high | mitigate | Regex parsing only; grep gate forbids Invoke-Expression, iex and scriptblock creation (plan 01-04) | closed |

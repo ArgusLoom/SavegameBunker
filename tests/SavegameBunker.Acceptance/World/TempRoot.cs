@@ -10,8 +10,8 @@ namespace SavegameBunker.Acceptance.World;
 /// itself and never lets a delete follow a junction or symlink: a recursive delete through a
 /// link would remove the link's target, which may be outside the root (v1 helpers unlinked
 /// junctions first for the same reason). Anything that cannot be removed after retries is
-/// recorded in <see cref="Leftovers"/> instead of failing an unrelated test, and
-/// <see cref="SweepStale(TimeSpan)"/> collects such folders on a later run.
+/// recorded in <see cref="Leftovers"/> instead of failing an unrelated test, and the first
+/// <see cref="Create"/> in a process sweeps such folders from earlier runs (<see cref="SweepOnce"/>).
 /// </summary>
 public sealed class TempRoot : IDisposable
 {
@@ -19,6 +19,11 @@ public sealed class TempRoot : IDisposable
     private const int DeleteAttempts = 3;
 
     private static readonly Regex OwnFolderName = new("^sbk-[0-9a-f]{8}$", RegexOptions.CultureInvariant);
+
+    /// <summary>Older than any plausible run (the CI job times out after 30 minutes), so a concurrent run's roots are safe.</summary>
+    private static readonly TimeSpan StaleAfter = TimeSpan.FromHours(6);
+
+    private static int s_sweepState; // 0 = this process has not swept yet, 1 = it has
 
     private readonly List<string> _leftovers = [];
     private bool _disposed;
@@ -35,6 +40,7 @@ public sealed class TempRoot : IDisposable
     public static TempRoot Create()
     {
         var temp = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(System.IO.Path.GetTempPath()));
+        SweepOnce(temp, ref s_sweepState);
         while (true)
         {
             var path = System.IO.Path.Combine(temp, FolderPrefix + Guid.NewGuid().ToString("N")[..8]);
@@ -69,6 +75,31 @@ public sealed class TempRoot : IDisposable
 
         _leftovers.AddRange(RemoveTree(Path, Path));
     }
+
+    /// <summary>
+    /// Runs <see cref="SweepStale(string, TimeSpan)"/> over <paramref name="temp"/> the first time it is called with
+    /// <paramref name="state"/> still 0, and never again for that state. <see cref="Create"/> calls it, so a test
+    /// process that created any root first clears the roots a killed earlier host left behind (a host that never
+    /// reached <see cref="Dispose"/> keeps a held-open or Deny-ACL root forever otherwise). The
+    /// <see cref="StaleAfter"/> age keeps it away from a concurrent run, and a failed sweep is not a failed test.
+    /// </summary>
+    internal static void SweepOnce(string temp, ref int state)
+    {
+        if (Interlocked.Exchange(ref state, 1) != 0)
+            return;
+
+        try
+        {
+            SweepStale(temp, StaleAfter);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best effort: the next process sweeps again.
+        }
+    }
+
+    /// <summary>True once this process has run its one sweep of the system temp path.</summary>
+    internal static bool HasSweptThisProcess => Volatile.Read(ref s_sweepState) == 1;
 
     /// <summary>
     /// Deletes every <c>sbk-&lt;8 hex digits&gt;</c> folder directly under the temp path whose creation time is older

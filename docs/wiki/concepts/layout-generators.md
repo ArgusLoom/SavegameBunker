@@ -1,7 +1,7 @@
 ---
 type: concept
 description: "Which filesystem layout each acceptance-suite generator builds, which v1 risk it reproduces, and which layouts cannot be built"
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 status: stable
 applies_to: both
 sources:
@@ -36,7 +36,7 @@ It never returns early: v1's helpers returned `false` and 32 call sites silently
 
 Cleanup is link-safe: `TempRoot.Dispose` unlinks a junction or symlink without entering it, resets
 ACLs and read-only bits, retries three times and records anything left in `Leftovers`;
-`TempRoot.SweepStale` removes old `sbk-<8 hex digits>` folders on a later run (a folder that only starts with `sbk-` is left alone). A recursive delete through a
+the first `TempRoot.Create` in each test process runs `TempRoot.SweepStale`, which removes `sbk-<8 hex digits>` folders older than six hours that a killed host left behind (a folder that only starts with `sbk-` is left alone). A recursive delete through a
 junction would delete the link's target, which is why v1's cleanup unlinked junctions first
 (`TestFileSystem.RemoveJunctions@v1.0.2`).
 

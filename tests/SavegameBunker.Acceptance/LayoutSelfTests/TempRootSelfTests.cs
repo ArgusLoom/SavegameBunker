@@ -181,6 +181,37 @@ public sealed class TempRootSelfTests
     }
 
     [Fact]
+    public void SweepOnce_sweeps_a_stale_root_on_the_first_call_and_leaves_a_later_one_for_the_next_process()
+    {
+        using var scratch = TempRoot.Create();
+        var firstStale = scratch.Combine("sbk-0a1b2c3d");
+        var laterStale = scratch.Combine("sbk-4e5f6a7b");
+        var recent = scratch.Combine("sbk-8c9d0e1f");
+        Directory.CreateDirectory(firstStale);
+        Directory.SetCreationTimeUtc(firstStale, DateTime.UtcNow.AddHours(-7));
+        Directory.CreateDirectory(recent);
+        Directory.SetCreationTimeUtc(recent, DateTime.UtcNow.AddHours(-2));
+        var state = 0;
+
+        TempRoot.SweepOnce(scratch.Path, ref state);
+        Directory.CreateDirectory(laterStale);
+        Directory.SetCreationTimeUtc(laterStale, DateTime.UtcNow.AddHours(-7));
+        TempRoot.SweepOnce(scratch.Path, ref state);
+
+        Assert.False(Directory.Exists(firstStale));
+        Assert.True(Directory.Exists(recent)); // younger than the sweep threshold: a concurrent run may own it
+        Assert.True(Directory.Exists(laterStale)); // the second call is a no-op
+    }
+
+    [Fact]
+    public void Create_runs_the_stale_sweep_once_per_process()
+    {
+        using var root = TempRoot.Create();
+
+        Assert.True(TempRoot.HasSweptThisProcess);
+    }
+
+    [Fact]
     public void TestWorld_gives_each_game_a_save_folder_and_one_backup_folder_inside_its_root()
     {
         using var world = TestWorld.Create();

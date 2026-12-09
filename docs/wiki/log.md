@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-09] review | temp root sweep wiring
+
+Iteration 2 of the phase 1 code review found that `TempRoot.SweepStale` had no caller, so the "removes old folders on a later run" sentence in `concepts/layout-generators.md` described a sweep that never ran. The first `TempRoot.Create` in each test process now runs it over folders older than six hours, and the page says so. Pages touched: `concepts/layout-generators.md`, `log.md`.
+
 ## [2026-12-09] update | no-registry enforcement
 
 Recorded on `invariants/no-registry.md` that v2 enforces the invariant at build time: ARCH-04 now also bans `Microsoft.Win32.Registry` and `Microsoft.Win32.RegistryKey` in every v2 project. The page keeps an empty `verified_by`, and the lint its warning, until Phase 2 adds the ban, because no behaviour test can show a registry read did not happen. Pages touched: `invariants/no-registry.md`, `log.md`.
