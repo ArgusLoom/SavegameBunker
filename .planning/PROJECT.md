@@ -76,6 +76,12 @@ under `.planning/milestones/v1.0.1-phases/`).
 
 Covered by 555+ xUnit tests in `tests/SavegameBunker.Tests/`.
 
+v2.0, validated by phase:
+
+- ✓ KNOW-01 to KNOW-10, knowledge capture (wiki with lint in CI, fixture corpus, black-box acceptance
+  suite green against v1 through `V1Driver`, v1 test inventory, feature inventory, UI acceptance
+  script) — Phase 1, verified, Nyquist-validated and threat-verified 2026-12-09
+
 ### Active
 
 v2.0 scope: `.planning/REQUIREMENTS.md` (REQ-IDs) and `.planning/ROADMAP.md`. In v2.0 by owner
@@ -208,6 +214,12 @@ specification constraints and may be revised only by revising the SPEC.
 | Per-row keyboard shortcuts (Ctrl+B/Ctrl+R) route through the existing RelayCommands | One command implementation for keyboard and mouse; no parallel code path to drift | ✓ Good |
 | Block per-row backup/restore while a bulk operation runs | A per-row action on an unrelated row could otherwise start concurrently with a bulk run | ✓ Good |
 | REF-02's ~700-line `MainViewModel.cs` ceiling accepted as measured (1,556 total / 761 code-only) rather than re-split further | Not reachable under the phase's own constraints (no abstraction beyond the named seams, XML docs explaining why); owner accepted the measured figure — Phase 2 (2026-11-17) | ✓ Good — accepted, no further split attempted |
+| Phase 1 exit gate: `ExitGatePassed = $true`, skip allowance stays empty | From here on the CI lint treats missing tests, unknown trait IDs, missing `@v1.0.2` files and uncovered features as errors, so the knowledge base cannot silently rot | ✓ Good |
+| `V1MessageMap` fails closed: unmapped, empty or ambiguous v1 text throws | A mapping that guesses would let a wrong v1 outcome pass as truth; every message site was reviewed against `v1.0.2` | ✓ Good |
+| Decision-changed tests are tagged `[Trait("Decision", "ODn")]` and skipped only on `_V1` classes, tied to that trait by the skip gate | The suite holds the v2 expectation now, and v1 cannot quietly satisfy a decision it never implemented | ✓ Good |
+| Layout generators refuse paths outside a TempRoot and through links inside it; `TransientSharingViolation` kept for UD-3 | Tests run with the developer's rights; a wrong argument must not delete anything outside the test root | ✓ Good |
+| The intermittent v1 test `MainViewModelBusyTests.Two_overlapping_row_backups...` is not fixed | `tests/SavegameBunker.Tests` stays identical to `v1.0.2` until ARCH-01 deletes it; BHV-UI-002 holds the behaviour | — Pending (ends with Phase 2) |
+| ARCH-04 also bans `Microsoft.Win32.Registry`/`RegistryKey` in every v2 project | Gives the no-registry invariant a build-enforced check, which no black-box behaviour test can provide | — Pending (Phase 2) |
 
 ## Evolution
 
@@ -227,4 +239,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-07 at the start of milestone v2.0*
+*Last updated: 2026-12-09 after Phase 1 (Knowledge capture)*

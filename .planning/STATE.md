@@ -25,7 +25,7 @@ progress:
 See: `.planning/PROJECT.md`
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 01 — Knowledge capture
+**Current focus:** Phase 2 — Skeleton and contracts (PROJECT.md updated 2026-12-09 after Phase 1)
 
 ## Current Position
 
@@ -47,6 +47,8 @@ v1.0.1 entries (archived with the milestone):
 - [Phase 01]: REF-04's rename cap is pinned at the code's real boundary — the ladder tries the bare name plus -1…-100, so 101 occupied names fail and 100 still succeed as -100.zip; only the failure message changed
 - [Phase 01]: StatusSweepCoordinator extracted; REF-04b surfaced per-row on the Game cell (D-P04-01)
 - [Phase 01]: REF-02's ~700-line ceiling accepted as measured (1,556 total / 761 code-only) — owner decision, no further split
+
+v2.0 Phase 1 (Knowledge capture) entries; the main ones are also in PROJECT.md Key Decisions:
 - [Phase 01]: Plan 01-01: .gitattributes/.gitignore lines appended LF so CRLF-sensitive grep criteria match; git normalises on commit
 - [Phase 01]: Plan 01-01: inventory-v1-tests.ps1 -Format Markdown requires -TrxFile (rows carry recorded results)
 - [Phase 01]: Plan 01-22: skip gate <f> failed counts findings (failed results, bad skip reasons, zero-result case); a nonexistent lint -TestsPath skips the trait checks

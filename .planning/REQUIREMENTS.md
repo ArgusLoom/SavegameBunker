@@ -30,7 +30,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [ ] **ARCH-01**: The v1 app project lives in `legacy/` with its own `Directory.Build.props` so v2 strictness never reaches it; `tests/SavegameBunker.Tests` is deleted after KNOW-06 is recorded
 - [ ] **ARCH-02**: `SavegameBunker.Core` (net10.0, no Windows or WPF API) and `SavegameBunker.App` (WPF) exist; an architecture test fails if Core references `System.Windows*` or if any v2 project except `Acceptance.V1` references `legacy/`
 - [ ] **ARCH-03**: `TreatWarningsAsErrors` and `AnalysisLevel=10.0-all` (OD21) apply to every v2 project with a curated, per-project suppression list
-- [ ] **ARCH-04**: BannedApiAnalyzers (build-only, OD3) bans every mutating file and ZIP API outside the one `IFileOperations` implementation, every wall-clock and delay API outside `TimeProvider`, `MessageBox` everywhere except the one pre-window file (OD22), and `System.Windows.Threading`/`System.Windows.Data` in view models
+- [ ] **ARCH-04**: BannedApiAnalyzers (build-only, OD3) bans every mutating file and ZIP API outside the one `IFileOperations` implementation, every wall-clock and delay API outside `TimeProvider`, `MessageBox` everywhere except the one pre-window file (OD22), and `System.Windows.Threading`/`System.Windows.Data` in view models, and `Microsoft.Win32.Registry`/`Microsoft.Win32.RegistryKey` in every v2 project without exception (enforces the no-registry invariant; added 2026-12-09 so `docs/wiki/invariants/no-registry.md` gains a verifying check)
 - [ ] **ARCH-05**: Ban-list guards prove the rules: every entry resolves to a symbol; a default-deny completeness test over `File`, `Directory`, `FileInfo`, `DirectoryInfo`, `FileStream`, `ZipFile` and `ZipArchive` finds no unlisted mutator; exemptions equal an allowlist; and one deliberately noncompliant fixture build per syntax category fails while a compliant control builds
 - [ ] **ARCH-06**: CI runs on every push to `dev/refactoring` and `main` and on pull requests: Core tests and the `V2Driver` acceptance suite on `ubuntu-latest` and `windows-latest`; the `V1Driver` suite and App tests on `windows-latest`
 - [ ] **ARCH-07**: Proven leaf code (path resolution, reparse rules, `known-games.json`, PCGamingWiki URL builder, formatters, icons, styles) is copied from `legacy/` and adapted to the v2 rules; Known Folders are resolved in App and handed to Core as data; the walk's overlap-exclusion logic is not copied
@@ -268,4 +268,4 @@ the owner's placement guidance.
 
 ---
 *Requirements defined: 2026-12-08*
-*Last updated: 2026-12-08 after roadmap creation (traceability filled, 85/85 mapped)*
+*Last updated: 2026-12-09 — ARCH-04 also bans the registry API (no-registry invariant)*
