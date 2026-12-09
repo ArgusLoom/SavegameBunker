@@ -48,7 +48,7 @@ junction would delete the link's target, which is why v1's cleanup unlinked junc
 | File symlink | `FileSymlink` | A save folder holding only a symlinked file is refused as empty, not archived empty (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L525-L554@v1.0.2`); restore replaces a symlinked save file instead of writing through it (`tests/SavegameBunker.Tests/RestoreServiceTests.cs#L150-L174@v1.0.2`) | `Capabilities.Symlink` |
 | Save folder that is itself a link, as a directory symlink | `LinkedSaveFolder(..., LinkKind.DirectorySymlink)` | Not the subfolder rules above: `DirectoryWalk.ForEachFile` checks every subfolder with `IsLinkDirectory` but begins at the save folder itself without checking it (`src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2`), so a save folder that is itself a link is read through, a limit that owner decision OD17 leaves to v2 ([Reparse points](reparse-points.md)); `ReparseFile.IsLinkDirectory` only treats real links (`LinkTarget` set) as links (`src/SavegameBunker/Services/ReparseFile.cs#L1-L31@v1.0.2`) | `Capabilities.Symlink` |
 | Locked file | `LockedFile` (`FileShare.None`) | A locked source file is skipped with a warning and the archive is partial (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L209-L232@v1.0.2`) | `Capabilities.FileLock` |
-| Transient sharing violation | `TransientSharingViolation` (released by an event, not a timer) | v1 has no retry; the generator exists so a retry loop can be observed succeeding, and is self-tested only | `Capabilities.FileLock` |
+| Transient sharing violation | `TransientSharingViolation` (released by an event, not a timer) | v1 has no retry; the generator is kept for UD-3 (later retry work, see Known gaps) so a retry loop can be observed succeeding, and is self-tested only | `Capabilities.FileLock` |
 | Writer-open file | `WriterOpenFile` (write access, `FileShare.ReadWrite`) | v1 opens sources with `File.OpenRead`, which shares only `Read` and conflicts with a writer (`src/SavegameBunker/Services/BackupService.cs#L862-L865@v1.0.2`); see Known gaps | `Capabilities.FileLock` |
 | Denied save folder | `DenyRead` | A folder the process cannot list is reported separately from an empty one (`tests/SavegameBunker.Tests/BackupServiceTests.cs#L429-L451@v1.0.2`); restore aborts when the safety backup could not read every file (`tests/SavegameBunker.Tests/RestoreServiceTests.cs#L104-L125@v1.0.2`) | `Capabilities.DenyAcl` |
 | Deny-read subfolder only | `DenyReadSubfolderOnly` | An unreadable subfolder still reports the files that could be read (`tests/SavegameBunker.Tests/SaveStatusScannerTests.cs#L99-L115@v1.0.2`); the parent and its siblings stay readable | `Capabilities.DenyAcl` |
@@ -82,6 +82,11 @@ argument list and refuses a path holding a cmd metacharacter.
   acceptance test (UD-3).** v1 reads source files with `File.OpenRead`, so a file held open by a
   writer that shares reads and writes is refused. No decision covers changing that, so a test
   asserting a different outcome would be a v2-only expectation with no decision to tag it with.
+- **`TransientSharingViolation` has no consumer yet and is kept for UD-3.** It is the generator a
+  later retry loop needs: it locks a file and lets go only when an event is set, so a retry can be
+  seen to succeed without a timer. v1 has no retry, so nothing outside its self-tests calls it. It is
+  retained on purpose rather than removed and rebuilt; the cancellation source is disposed when the
+  hold is released and the event when the worker ends, so keeping it leaks nothing.
 - **Symlink layouts need a privilege.** `File.CreateSymbolicLink` needs an elevated token or Developer
   Mode; without it the symlink probe returns `platform: symlink privilege not held (IOException 0x80070522)`
   and every symlink-based test skips with that reason. Junctions need no privilege on NTFS.

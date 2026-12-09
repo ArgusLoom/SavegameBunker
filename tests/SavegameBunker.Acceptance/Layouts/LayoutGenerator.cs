@@ -76,29 +76,38 @@ public static class LayoutGenerator
     /// <summary>
     /// Locks <paramref name="path"/> exclusively and releases it only when <paramref name="release"/>
     /// is set (on a worker thread), so a retry loop can be seen to succeed without any timer. A hold
-    /// that is disposed first, or never released within a minute, lets go on its own.
+    /// that is disposed first, or never released within a minute, lets go on its own. No acceptance
+    /// test consumes it in Phase 1; it is kept for the retry work UD-3 anticipates. Whichever way the
+    /// hold ends, the cancellation source is disposed when the hold is released and the event when
+    /// the worker is done with it.
     /// </summary>
     public static FileHold TransientSharingViolation(string path, out ManualResetEventSlim release)
     {
         var gate = new ManualResetEventSlim(initialState: false);
         var cancel = new CancellationTokenSource();
+        var token = cancel.Token;
         var hold = FileHold.Open(path, FileShare.None, () =>
         {
+            // Runs once, when the hold is let go: wake a worker still waiting, then free the source.
             cancel.Cancel();
+            cancel.Dispose();
         });
 
         var worker = new Thread(() =>
         {
             try
             {
-                gate.Wait(TimeSpan.FromMinutes(1), cancel.Token);
+                gate.Wait(TimeSpan.FromMinutes(1), token);
             }
             catch (OperationCanceledException)
             {
                 // The hold was disposed before anyone set the event; nothing left to release.
             }
-
-            hold.Release();
+            finally
+            {
+                hold.Release();
+                gate.Dispose();
+            }
         })
         {
             IsBackground = true,
