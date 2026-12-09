@@ -359,10 +359,9 @@ public sealed class LayoutGeneratorSelfTests
     {
         using var root = TempRoot.Create();
 
-        _ = Capabilities.Symlink(root.Path);
-        _ = Capabilities.Junction(root.Path);
-        _ = Capabilities.DenyAcl(root.Path);
-        _ = Capabilities.FileLock(root.Path);
+        // The cached probes may already have run in this process and would create nothing here,
+        // so run the probe bodies again.
+        _ = Capabilities.RunAllUncached(root.Path);
 
         Assert.Empty(Directory.EnumerateFileSystemEntries(root.Path));
     }

@@ -37,6 +37,13 @@ public static class Capabilities
     /// </summary>
     public static string? CloudPlaceholder(string dir) => CloudPlaceholderProbe.Probe(dir);
 
+    /// <summary>
+    /// Runs every probe once more, bypassing the per-process cache, and returns their results. A self-test
+    /// uses it to exercise the probe bodies and their cleanup whatever ran before it in the process.
+    /// </summary>
+    internal static IReadOnlyList<string?> RunAllUncached(string dir) =>
+        [SymlinkProbe.Execute(dir), JunctionProbe.Execute(dir), DenyAclProbe.Execute(dir), FileLockProbe.Execute(dir)];
+
     /// <summary>Builds the <c>platform: ...</c> text, appending the exception type and HResult in hex when there is one.</summary>
     internal static string Reason(string capability, string detail, Exception? ex = null) =>
         ex is null
@@ -133,7 +140,7 @@ public static class Capabilities
             return _result.Value;
         }
 
-        private string? Execute(string dir)
+        public string? Execute(string dir)
         {
             var scratch = Path.Combine(Path.GetFullPath(dir), "probe-" + Guid.NewGuid().ToString("N")[..8]);
             try
