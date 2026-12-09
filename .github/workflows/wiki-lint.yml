@@ -3,7 +3,9 @@
 # The lint runs outside xUnit on purpose: the test suite never depends on docs, but a change
 # to a test can still break a behaviour link in the wiki (a renamed test, a removed trait),
 # so tests/** triggers it too. scripts/** and this file trigger it because a change to the
-# lint itself can break the gate. Runs on ubuntu-latest; the scripts are plain PowerShell.
+# lint itself can break the gate. The lint also resolves links and `sources:` entries from wiki
+# pages to SPEC.md, CLAUDE.md, README.md, CHANGELOG.md, docs/**, src/** and .planning/**, so deleting or
+# renaming one of those triggers it as well. Runs on ubuntu-latest; the scripts are plain PowerShell.
 #
 # Full history and tags are fetched because the lint reads the v1.0.2 tag.
 
@@ -13,13 +15,25 @@ on:
   push:
     branches: [dev/refactoring, main]
     paths:
-      - 'docs/wiki/**'
+      - 'docs/**'
+      - 'SPEC.md'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - 'src/**'
+      - '.planning/**'
       - 'tests/**'
       - 'scripts/**'
       - '.github/workflows/wiki-lint.yml'
   pull_request:
     paths:
-      - 'docs/wiki/**'
+      - 'docs/**'
+      - 'SPEC.md'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - 'src/**'
+      - '.planning/**'
       - 'tests/**'
       - 'scripts/**'
       - '.github/workflows/wiki-lint.yml'
