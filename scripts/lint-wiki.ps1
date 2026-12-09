@@ -379,7 +379,10 @@ if (Test-Path -LiteralPath $TestsPath -PathType Container) {
             $lineNo++
             if ($l -match '^\s*//') { continue }
             if ($l -match '^\s*\[') {
-                if ($l -match '^\s*\[(Fact|Theory)\b') { $cur.IsTest = $true }
+                # Fact or Theory may sit anywhere in the attribute list ("[Trait(...), Fact]", "[Trait(...)] [Fact]");
+                # string literals are blanked first so a trait value such as "Fact" cannot make a non-test one.
+                $attrText = $l -replace '"[^"]*"', '""'
+                if ($attrText -cmatch '[\[,]\s*(Fact|Theory)\b') { $cur.IsTest = $true }
                 foreach ($m in [regex]::Matches($l, $traitRe)) {
                     $kind = $m.Groups[1].Value
                     $val = $m.Groups[2].Value
