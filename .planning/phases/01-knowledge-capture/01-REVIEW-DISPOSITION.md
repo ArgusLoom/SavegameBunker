@@ -6,19 +6,19 @@ findings:
   - id: WR-01
     severity: warning
     disposition: fixed
-    title: "lint-wiki accepts a `Test` line that is not a backticked key and never checks it against the code"
+    title: "ContractCompletenessTests accepts a non-public `_V1` subclass, which xUnit never runs, and the gate floor of 1 cannot catch it"
   - id: WR-02
     severity: warning
     disposition: fixed
-    title: "A single-line `[Fact] public ...` contract test evades the Behavior/Slice trait rule"
+    title: "lint-wiki still misses a contract test whose `Trait` attribute comes before `Fact`/`Theory`"
   - id: WR-03
     severity: warning
     disposition: fixed
-    title: "The skip gate does not constrain `platform:` reasons or tie `decision:` skips to a Decision trait"
+    title: "`TempRoot.SweepStale` is never called, so the documented mitigation for T-01-07 does not exist"
   - id: WR-04
     severity: warning
     disposition: fixed
-    title: "The skip gate passes when the V1 project produced zero results"
+    title: "BHV-PATHS-017 still fails hard on a machine whose AppData is redirected outside the profile"
   - id: WR-05
     severity: warning
     disposition: fixed
@@ -101,37 +101,37 @@ findings:
     title: "`check-returns-merged.ps1` compares by substring and by \"anywhere in the file\""
 open: 0
 total: 24
-recorded: 2026-12-09T12:04:27.019Z
+recorded: 2026-12-09T12:51:34.787Z
 ---
 
 # Phase 01: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-02 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-03 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-04 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-05 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-06 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-07 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-08 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-09 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-10 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-11 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-12 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-13 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-14 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-15 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-16 | warning | fixed | 01-REVIEW-FIX.md |
-| WR-17 | warning | fixed | 01-REVIEW-FIX.md |
-| IN-01 | info | fixed | 01-REVIEW-FIX.md |
-| IN-02 | info | fixed | 01-REVIEW-FIX.md |
-| IN-03 | info | fixed | 01-REVIEW-FIX.md |
-| IN-04 | info | fixed | 01-REVIEW-FIX.md |
-| IN-05 | info | fixed | 01-REVIEW-FIX.md |
-| IN-06 | info | fixed | 01-REVIEW-FIX.md |
-| IN-07 | info | fixed | 01-REVIEW-FIX.md |
+| WR-01 | warning | fixed | 01-REVIEW-FIX.md (not in the current review) |
+| WR-02 | warning | fixed | 01-REVIEW-FIX.md (not in the current review) |
+| WR-03 | warning | fixed | 01-REVIEW-FIX.md (not in the current review) |
+| WR-04 | warning | fixed | 01-REVIEW-FIX.md (not in the current review) |
+| WR-05 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-06 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-07 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-08 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-09 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-10 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-11 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-12 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-13 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-14 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-15 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-16 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| WR-17 | warning | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| IN-01 | info | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| IN-02 | info | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| IN-03 | info | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| IN-04 | info | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| IN-05 | info | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| IN-06 | info | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
+| IN-07 | info | fixed | 01-REVIEW-FIX.iter1.md (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
