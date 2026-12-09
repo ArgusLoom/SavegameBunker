@@ -9,8 +9,9 @@
     Always errors (exit code 1):
       - frontmatter missing, or type / description / last_verified missing or malformed, type outside
         the enum, status outside draft|stable|deprecated, applies_to outside v1|v2|both, deprecated
-        without superseded_by, sources missing or empty (page types other than index, page, source) or
-        an entry matching no CONVENTIONS section 6 form;
+        without superseded_by, sources missing or empty (page types other than index, page, source), a
+        sources entry matching no CONVENTIONS section 6 form, naming a file that does not exist or
+        naming a commit git does not know;
       - a page other than index.md and log.md is not linked from index.md (a warning with -AllowUnindexed);
       - a [[wikilink]] outside code; a relative link whose target does not exist or leaves the repository;
       - a behaviour ID defined twice; an entry with neither a Test line nor a complete prose block;
@@ -64,13 +65,13 @@ $v1Tag = 'v1.0.2'
 $sep = [IO.Path]::DirectorySeparatorChar
 $validTypes = 'invariant', 'behavior', 'concept', 'pitfall', 'case', 'source', 'index', 'page'
 $noSourceTypes = 'index', 'page', 'source'
-$sourceForms = @(
-    '^[\w./-]+(#L\d+(-L\d+)?)?@v1\.0\.2$',
-    '^[0-9a-f]{7,40}\b',
-    '^(SPEC\.md|docs/|CHANGELOG\.md|README\.md)',
-    '^\.planning/',
-    '^\.\./sources/'
+$tagSourceForm = '^[\w./-]+(#L\d+(-L\d+)?)?@v1\.0\.2$'
+$hashSourceForm = '^([0-9a-f]{7,40})(\s.*)?$'
+$pathSourceForms = @(
+    '^(SPEC\.md|CHANGELOG\.md|README\.md|docs/[\w./-]+)(#[\w-]+)?$',
+    '^\.planning/[\w./-]+(#[\w-]+)?$'
 )
+$siblingSourceForm = '^\.\./sources/[\w./-]+$'
 $proseFields = 'Given', 'When', 'Then', 'Evidence', 'v2 coverage'
 $reasonForms = '^(impl-detail:|leaf-copy|vm-structure|duplicate:)'
 
@@ -138,6 +139,29 @@ function Test-LinkAndReport([string]$Rel, [int]$LineNo, [string]$PageDir, [strin
         'missing' { Write-Finding 'error' $Rel "line ${LineNo}: broken relative link '$Target'" }
         'outside' { Write-Finding 'error' $Rel "line ${LineNo}: link '$Target' leaves the repository" }
     }
+}
+
+# Why a sources entry is rejected, or $null. A path@tag entry is checked against the tag by the citation pass.
+function Get-SourceProblem([string]$S, [string]$PageDir) {
+    if ($S -cmatch $tagSourceForm) { return $null }
+    if ($S -cmatch $hashSourceForm) {
+        $hash = $Matches[1]
+        & git -C $repoRoot cat-file -e "$hash^{commit}" 2>$null
+        if ($LASTEXITCODE -ne 0) { return "sources entry '$S' names no commit in this repository" }
+        return $null
+    }
+    if ($S -cmatch $siblingSourceForm) {
+        if ((Test-RelativeLink $PageDir $S) -ne 'ok') { return "sources entry '$S' does not resolve to a page" }
+        return $null
+    }
+    foreach ($form in $pathSourceForms) {
+        if ($S -cmatch $form) {
+            $p = $S -replace '#.*$', ''
+            if (-not (Test-Path -LiteralPath (Join-Path $repoRoot $p))) { return "sources entry '$S' names a file that does not exist" }
+            return $null
+        }
+    }
+    return "sources entry '$S' matches no accepted form (path@$v1Tag, commit hash, repository document, .planning path or ../sources link)"
 }
 
 # Entry validation: a Test line, or a complete prose block.
@@ -229,9 +253,8 @@ foreach ($page in $pages) {
                 Write-Finding 'error' $rel "type '$type' requires a non-empty sources list"
             }
             foreach ($s in $sourceList) {
-                if (-not ($sourceForms | Where-Object { $s -cmatch $_ })) {
-                    Write-Finding 'error' $rel "sources entry '$s' matches no accepted form (path@$v1Tag, commit hash, repository document, .planning path or ../sources link)"
-                }
+                $problem = Get-SourceProblem $s $page.DirectoryName
+                if ($problem) { Write-Finding 'error' $rel $problem }
                 Add-Citations $s $rel 1
             }
         }
