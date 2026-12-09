@@ -14,16 +14,16 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Knowledge capture (KNOW)
 
-- [ ] **KNOW-01**: `docs/wiki/` exists per `.planning/WIKI-SCHEMA.md` (invariants, behaviour index, concepts, pitfalls, cases, sources), and every claim cites `@v1.0.2`, a commit or a document
-- [ ] **KNOW-02**: `scripts/lint-wiki.ps1` runs in CI on `ubuntu-latest` for changes under `docs/wiki/` and `tests/`, and fails on an unresolved behaviour ID or a test naming an unknown ID
+- [x] **KNOW-01**: `docs/wiki/` exists per `.planning/WIKI-SCHEMA.md` (invariants, behaviour index, concepts, pitfalls, cases, sources), and every claim cites `@v1.0.2`, a commit or a document
+- [x] **KNOW-02**: `scripts/lint-wiki.ps1` runs in CI on `ubuntu-latest` for changes under `docs/wiki/` and `tests/`, and fails on an unresolved behaviour ID or a test naming an unknown ID
 - [x] **KNOW-03**: `tests/SavegameBunker.Acceptance` (net10.0, xunit.v3.mtp-off) and `tests/SavegameBunker.Acceptance.V1` (net10.0-windows) exist; tests talk only to slice interfaces of `IEngineDriver` (Paths, Catalog, Backup, Status, Scan, Restore) with a confirmation callback and a warning list, never to a v1 or v2 class
 - [x] **KNOW-04**: Every v1 test that pins engine behaviour (services, plus pure rules such as `BulkRunRules.NeedsBackup`) is ported with a `[Trait("Behavior", "BHV-…")]` and passes against `V1Driver` on Windows; tests changed by a decision are tagged with it and skipped against `V1Driver`
 - [x] **KNOW-05**: `V1Driver` derives outcome kinds from result fields and filesystem state, never from message text except a hand-reviewed known-message map that fails on unknown text; the mapping table is reviewed against v1 service code
 - [x] **KNOW-06**: The full v1 test inventory at `v1.0.2` and its results are recorded, and every v1 test not ported is listed with a reason in `docs/wiki/behaviors/unmapped-v1-tests.md`
-- [ ] **KNOW-07**: The fixture corpus holds the static v1 archives (plain, `-partial`, `-pre-restore`, same-second collision, renamed `.zip`, case and NFC/NFD entry pairs), the catalogs (comments, trailing commas, forward slashes, malformed) and an entry-names corpus (`CON`, `a.`, `a `, `C:x`, `..\x`, `a:b`), with `.gitattributes` marking fixtures binary before the first fixture is committed
+- [x] **KNOW-07**: The fixture corpus holds the static v1 archives (plain, `-partial`, `-pre-restore`, same-second collision, renamed `.zip`, case and NFC/NFD entry pairs), the catalogs (comments, trailing commas, forward slashes, malformed) and an entry-names corpus (`CON`, `a.`, `a `, `C:x`, `..\x`, `a:b`), with `.gitattributes` marking fixtures binary before the first fixture is committed
 - [x] **KNOW-08**: Layout generators create junction, file symlink, linked save folder, locked file, transient sharing violation, denied ACL (including deny-read subfolder only), empty subfolders, overlapping backup folder and OneDrive placeholder; a capability probe turns an unsupported layout into a `platform:` skip with a reason
-- [ ] **KNOW-09**: A pending-skip CI gate parses test results and fails on `pending:` skips beyond the phase's allowance and on any unknown skip-reason prefix (`pending:` / `decision:` / `platform:`)
-- [ ] **KNOW-10**: `behaviors/feature-inventory.md` lists every user-visible v1 function (High Contrast, screen-reader support and Alt access keys marked "deferred"), and a v2 UI acceptance script derived from it and the v1 UAT files describes steps by function, not by control position
+- [x] **KNOW-09**: A pending-skip CI gate parses test results and fails on `pending:` skips beyond the phase's allowance and on any unknown skip-reason prefix (`pending:` / `decision:` / `platform:`)
+- [x] **KNOW-10**: `behaviors/feature-inventory.md` lists every user-visible v1 function (High Contrast, screen-reader support and Alt access keys marked "deferred"), and a v2 UI acceptance script derived from it and the v1 UAT files describes steps by function, not by control position
 
 ### Solution structure and boundaries (ARCH)
 
@@ -156,16 +156,16 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| KNOW-01 | Phase 1 | Pending |
-| KNOW-02 | Phase 1 | Pending |
+| KNOW-01 | Phase 1 | Complete |
+| KNOW-02 | Phase 1 | Complete |
 | KNOW-03 | Phase 1 | Complete |
 | KNOW-04 | Phase 1 | Complete |
 | KNOW-05 | Phase 1 | Complete |
 | KNOW-06 | Phase 1 | Complete |
-| KNOW-07 | Phase 1 | Pending |
+| KNOW-07 | Phase 1 | Complete |
 | KNOW-08 | Phase 1 | Complete |
-| KNOW-09 | Phase 1 | Pending |
-| KNOW-10 | Phase 1 | Pending |
+| KNOW-09 | Phase 1 | Complete |
+| KNOW-10 | Phase 1 | Complete |
 | ARCH-01 | Phase 2 | Pending |
 | ARCH-02 | Phase 2 | Pending |
 | ARCH-03 | Phase 2 | Pending |
