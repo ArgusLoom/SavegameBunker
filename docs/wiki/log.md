@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-09] update | no-registry enforcement
+
+Recorded on `invariants/no-registry.md` that v2 enforces the invariant at build time: ARCH-04 now also bans `Microsoft.Win32.Registry` and `Microsoft.Win32.RegistryKey` in every v2 project. The page keeps an empty `verified_by`, and the lint its warning, until Phase 2 adds the ban, because no behaviour test can show a registry read did not happen. Pages touched: `invariants/no-registry.md`, `log.md`.
+
 ## [2026-12-09] update | phase 1 pages out of draft
 
 Set `status: stable` and `last_verified: 2026-12-09` on `index.md`, `behaviors/feature-inventory.md`, `behaviors/ui-acceptance-script.md` and `behaviors/unmapped-v1-tests.md`. They were drafts while the phase 1 merges filled them; the exit gate passed with every class ingested and every page indexed, and the owner approved the feature inventory and the UI acceptance script at the phase 1 sign-off. Pages touched: `index.md`, `behaviors/feature-inventory.md`, `behaviors/ui-acceptance-script.md`, `behaviors/unmapped-v1-tests.md`, `log.md`.

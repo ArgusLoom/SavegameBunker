@@ -1,7 +1,7 @@
 ---
 type: invariant
 description: "The app never reads the registry, detects installs, launches games or uninstalls them, and every action works whether or not the game is installed"
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 status: stable
 applies_to: both
 sources:
@@ -57,3 +57,8 @@ and [CLAUDE.md](../../../CLAUDE.md) forbids adding them back.
 ## v2 change
 
 None. The rebuild keeps the scope exactly: no registry, no launch, no uninstall, no install detection.
+
+v2 also enforces it: ARCH-04 (Phase 2) bans `Microsoft.Win32.Registry` and `Microsoft.Win32.RegistryKey` in every
+v2 project through BannedApiAnalyzers, so a registry call fails the build. No black-box behaviour test can
+show the absence of a registry read, which is why `verified_by` stays empty and the lint keeps its
+warning until that ban exists.
