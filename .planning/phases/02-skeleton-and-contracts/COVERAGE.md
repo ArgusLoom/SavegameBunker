@@ -1,0 +1,1 @@
+No external API integration: Phase 2 builds the solution skeleton, build-time API bans and in-process contracts; its P/Invoke calls are local Win32 functions, and it calls no external service or web API.
