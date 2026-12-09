@@ -484,22 +484,37 @@ public abstract class RobustnessContract : AcceptanceContract
         var driveRelative = Path.GetFullPath("C:x");
         var driveRelativeBefore = File.Exists(driveRelative) ? File.GetLastWriteTimeUtc(driveRelative) : (DateTime?)null;
 
-        var outcome = await driver.RestoreAsync(
-            game.CatalogPath, GameId, archive, _ => true, ct: TestContext.Current.CancellationToken);
+        try
+        {
+            var outcome = await driver.RestoreAsync(
+                game.CatalogPath, GameId, archive, _ => true, ct: TestContext.Current.CancellationToken);
 
-        Assert.True(outcome.Kind is OutcomeKind.Failed or OutcomeKind.Restored, $"The restore ended {outcome.Kind}.");
-        if (outcome.Kind == OutcomeKind.Failed)
-            Assert.Equal(saveBefore, SnapshotTree(game.SaveDir));
+            Assert.True(outcome.Kind is OutcomeKind.Failed or OutcomeKind.Restored, $"The restore ended {outcome.Kind}.");
+            if (outcome.Kind == OutcomeKind.Failed)
+                Assert.Equal(saveBefore, SnapshotTree(game.SaveDir));
 
-        var hostile = new HashSet<string>(["CON", "a", "a.", "a ", "x", "b", "C:x", "a:b"], StringComparer.OrdinalIgnoreCase);
-        var created = Directory.GetFileSystemEntries(world.Root.Path, "*", SearchOption.AllDirectories)
-            .Where(path => !Inside(path, world.BackupRoot))
-            .Where(path => hostile.Contains(Path.GetFileName(path)))
-            .ToList();
-        Assert.Empty(created);
-        Assert.Equal(outside, OutsideSnapshot(world, game.SaveDir, world.BackupRoot));
-        Assert.Empty(SiblingFolders(game.SaveDir));
-        Assert.Equal(driveRelativeBefore, File.Exists(driveRelative) ? File.GetLastWriteTimeUtc(driveRelative) : (DateTime?)null);
+            var hostile = new HashSet<string>(["CON", "a", "a.", "a ", "x", "b", "C:x", "a:b"], StringComparer.OrdinalIgnoreCase);
+            var created = Directory.GetFileSystemEntries(world.Root.Path, "*", SearchOption.AllDirectories)
+                .Where(path => !Inside(path, world.BackupRoot))
+                .Where(path => hostile.Contains(Path.GetFileName(path)))
+                .ToList();
+            Assert.Empty(created);
+            Assert.Equal(outside, OutsideSnapshot(world, game.SaveDir, world.BackupRoot));
+            Assert.Empty(SiblingFolders(game.SaveDir));
+
+            // The drive-relative entry "C:x" resolves to the process's current directory on drive C, outside the
+            // world. A file that was not there before must not be there now; one that was must be untouched.
+            if (driveRelativeBefore is null)
+                Assert.False(File.Exists(driveRelative), $"The restore wrote '{driveRelative}' outside the test world.");
+            else
+                Assert.Equal(driveRelativeBefore, File.GetLastWriteTimeUtc(driveRelative));
+        }
+        finally
+        {
+            // A regression leaves the stray file behind; remove only a file this test did not find.
+            if (driveRelativeBefore is null && File.Exists(driveRelative))
+                File.Delete(driveRelative);
+        }
     }
 
     // Two entries with one name (exactly, or differing only in case) cannot both be extracted to a
