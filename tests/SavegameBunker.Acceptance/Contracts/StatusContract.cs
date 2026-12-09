@@ -101,7 +101,17 @@ public abstract class StatusContract : AcceptanceContract
         var comparison = driver.Compare(save, true, [partial, complete], restoredArchiveTakenAt: partialAt);
 
         Assert.NotEqual(ComparisonKind.UpToDate, comparison.Kind);
-        Assert.True(comparison.Elapsed is null || comparison.Elapsed >= TimeSpan.Zero);
+        // A span exists exactly for a "changed since backup" verdict (IStatusDriver), so a missing span
+        // cannot satisfy the test for such a verdict, and a span on any other verdict is wrong.
+        if (comparison.Kind == ComparisonKind.SavesChangedSinceBackup)
+        {
+            Assert.NotNull(comparison.Elapsed);
+            Assert.True(comparison.Elapsed.Value >= TimeSpan.Zero);
+        }
+        else
+        {
+            Assert.Null(comparison.Elapsed);
+        }
     }
 
     [Fact]

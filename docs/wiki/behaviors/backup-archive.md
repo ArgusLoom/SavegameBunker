@@ -99,7 +99,7 @@ to the second half of the slice. No acceptance test depends on a writer holding 
 - **Test:** `BackupContract.Two_consecutive_backups_of_the_same_game_never_lose_or_collide_on_the_first_archive` (acceptance suite)
 - **Ported from:** `BackupServiceTests.Two_consecutive_backups_of_the_same_game_never_lose_or_collide_on_the_first_archive@v1.0.2`
 - **Replaced v1 behaviour:** v1 always wrote a new archive for a second backup; v2 reuses the newest archive when the saves are unchanged (OD8). The test requests "Back up anyway" (`AllowReuse: false`), so it holds under both and stays decision-free (OD8)
-- **Why it matters:** [SPEC.md](../../../SPEC.md#3-backup): an earlier archive is never replaced by a later backup.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#3-backup): an earlier archive is never replaced by a later backup. When the second backup is refused instead of written, the test requires a failure outcome and no second archive; a reused, empty or declined result does not satisfy it.
 
 ### BHV-BACKUP-014 — An empty save folder is reported and nothing is written
 - **Test:** `BackupContract.Backup_reports_an_empty_save_folder_and_writes_nothing` (acceptance suite)
@@ -145,7 +145,7 @@ to the second half of the slice. No acceptance test depends on a writer holding 
 - **Test:** `BackupContract.Backup_survives_a_final_rename_collision_by_suffixing_the_archive` (acceptance suite)
 - **Ported from:** `BackupServiceTests.Backup_survives_a_final_rename_collision_by_suffixing_the_archive@v1.0.2`
 - **Replaced v1 behaviour:** v1 asserted the new archive ends in `-1.zip`; the contract does not pin the collision number (it counts the archives and checks that the existing files are intact), and it requests "Back up anyway" so the second backup is not skipped for unchanged saves (OD8)
-- **Why it matters:** [SPEC.md](../../../SPEC.md#3-backup): a verified archive is never overwritten and never thrown away because its name was taken.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#3-backup): a verified archive is never overwritten and never thrown away because its name was taken. The test also requires the new archive to take a name other than the plain timestamp name, so a backup that never met the filled names cannot pass.
 
 ### BHV-BACKUP-023 — The archive timestamp is taken after the write
 - **Test:** `BackupContract.Archive_timestamp_is_taken_after_writing_and_verifying_not_before` (acceptance suite)

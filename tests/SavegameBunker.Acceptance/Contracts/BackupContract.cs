@@ -291,6 +291,12 @@ public abstract class BackupContract : AcceptanceContract
             var secondArchive = ArchiveInspector.ArchivesIn(game.ArchiveDir).Single(a => a != firstArchive);
             Assert.NotEqual(firstArchive, secondArchive);
         }
+        else
+        {
+            // A refusal is a failure that wrote no second archive, not a reused, empty or declined result.
+            Assert.Equal(OutcomeKind.Failed, second.Kind);
+            Assert.Equal(firstArchive, Assert.Single(ArchiveInspector.ArchivesIn(game.ArchiveDir)));
+        }
     }
 
     [Fact]
@@ -473,6 +479,9 @@ public abstract class BackupContract : AcceptanceContract
         Assert.Equal(colliding.Count + 1, archives.Count);
         var added = Assert.Single(archives.Except(colliding, StringComparer.OrdinalIgnoreCase));
         AssertSamePath(added, outcome.ArchivePath);
+        // The archive took another name: a backup slow enough to land after both filled seconds would
+        // take the plain name and never meet a collision, which must not read as a pass.
+        Assert.DoesNotMatch(@"^\d{4}-\d{2}-\d{2}_\d{6}\.zip$", Path.GetFileName(added));
         Assert.Empty(Directory.GetFiles(game.ArchiveDir, "*.zip.tmp"));
         foreach (var path in colliding)
             Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(path));

@@ -50,7 +50,7 @@ another machine or written under a wrong clock can invert the verdict, which is 
 ### BHV-STATUS-004 — After restoring a partial archive the elapsed time is never negative
 - **Test:** `StatusContract.After_restoring_a_partial_archive_the_elapsed_time_is_never_negative` (acceptance suite)
 - **Ported from:** `BackupComparerTests.After_restoring_a_partial_archive_the_elapsed_time_is_never_negative@v1.0.2`
-- **Why it matters:** [A partial archive is named](../invariants/partial-archive-is-named.md): the "play not backed up" span must be a real amount of time, never a negative one.
+- **Why it matters:** [A partial archive is named](../invariants/partial-archive-is-named.md): the "play not backed up" span must be a real amount of time, never a negative one. The test also pins that a span exists exactly for a "changed since backup" verdict: such a verdict without a span, or any other verdict with one, fails it.
 
 ### BHV-STATUS-005 — A backup taken exactly at the last change is up to date
 - **Test:** `StatusContract.Found_saves_with_a_backup_taken_at_exactly_LastModified_returns_UpToDate` (acceptance suite)
