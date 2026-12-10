@@ -124,13 +124,34 @@ public sealed partial class BanExemptionTests
         [
             .. ConfigFiles()
                 .SelectMany(ParseConfig)
-                .Where(setting => setting.Key.StartsWith("dotnet_analyzer_diagnostic.", StringComparison.OrdinalIgnoreCase)
-                    && !string.Equals(setting.Value, "error", StringComparison.OrdinalIgnoreCase)
-                    && !string.Equals(setting.Value, "warning", StringComparison.OrdinalIgnoreCase))
+                .Where(LowersAnalyzerDiagnostics)
                 .Select(setting => setting.File + " | " + setting.Section + " | " + setting.Key + " = " + setting.Value),
         ];
 
         Assert.True(hits.Count == 0, "These settings lower every analyzer rule, RS0030 included:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+    }
+
+    // Positive control for the guard above: the parser and predicate must flag each bypass form, including a
+    // key before any section, odd casing and spacing, and a trailing comment (re-review WR-06).
+    [Theory]
+    [InlineData("dotnet_analyzer_diagnostic.severity = none")]
+    [InlineData("[*.cs]\ndotnet_analyzer_diagnostic.category-ApiDesign.severity = silent")]
+    [InlineData("[*]\n  Dotnet_Analyzer_Diagnostic.Severity=SUGGESTION  # quiet")]
+    [InlineData("is_global = true\ndotnet_analyzer_diagnostic.category-Usage.severity = default")]
+    public void The_severity_guard_flags_every_lowering_form(string config)
+    {
+        IReadOnlyList<ConfigSetting> settings = ParseLines("probe", config.Split('\n'));
+
+        Assert.Contains(settings, LowersAnalyzerDiagnostics);
+    }
+
+    [Theory]
+    [InlineData("dotnet_analyzer_diagnostic.severity = error")]
+    [InlineData("dotnet_analyzer_diagnostic.category-Usage.severity = warning")]
+    [InlineData("dotnet_diagnostic.CA1000.severity = none")]
+    public void The_severity_guard_leaves_raising_and_single_rule_settings_alone(string config)
+    {
+        Assert.DoesNotContain(ParseLines("probe", [config]), LowersAnalyzerDiagnostics);
     }
 
     public static TheoryData<string> SrcProjects()
@@ -148,6 +169,8 @@ public sealed partial class BanExemptionTests
         IReadOnlyDictionary<string, string> properties = MsBuildProbe.GetProperties(
             Path.Combine(RepoPaths.Root, project), "RunAnalyzers", "RunAnalyzersDuringBuild");
 
+        // An empty map would pass the check below without having read anything.
+        Assert.Equal(["RunAnalyzers", "RunAnalyzersDuringBuild"], properties.Keys.Order(StringComparer.Ordinal));
         Assert.All(properties, property => Assert.False(
             string.Equals(property.Value, "false", StringComparison.OrdinalIgnoreCase),
             $"{project} sets {property.Key}=false, which switches the ban analyzer off."));
@@ -196,8 +219,11 @@ public sealed partial class BanExemptionTests
 
     private static string CodeText(string file) => string.Join('\n', SourceScan.CodeLines(file).Select(line => line.Text));
 
+    // The repository root counts too: a config there applies to every project below it (re-review WR-06).
     private static IReadOnlyList<string> ConfigFiles() =>
-        [.. SourceScan.Files(RepoPaths.Src, ".editorconfig")
+        [.. Directory.EnumerateFiles(RepoPaths.Root, ".editorconfig")
+            .Concat(Directory.EnumerateFiles(RepoPaths.Root, "*.globalconfig"))
+            .Concat(SourceScan.Files(RepoPaths.Src, ".editorconfig"))
             .Concat(SourceScan.Files(RepoPaths.Src, "*.globalconfig"))
             .Concat(SourceScan.Files(RepoPaths.Tests, ".editorconfig"))
             .Concat(SourceScan.Files(RepoPaths.Tests, "*.globalconfig"))];
@@ -216,6 +242,11 @@ public sealed partial class BanExemptionTests
         [.. SourceScan.Files(RepoPaths.Src, "*.cs")
             .Concat(SourceScan.Files(RepoPaths.Tests, "*.cs"))
             .Where(file => !SourceScan.Relative(file).StartsWith(GuardSources, StringComparison.Ordinal))];
+
+    private static bool LowersAnalyzerDiagnostics(ConfigSetting setting) =>
+        setting.Key.StartsWith("dotnet_analyzer_diagnostic.", StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(setting.Value, "error", StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(setting.Value, "warning", StringComparison.OrdinalIgnoreCase);
 
     private static IReadOnlyList<ConfigSetting> ParseConfig(string file) =>
         ParseLines(SourceScan.Relative(file), System.IO.File.ReadAllLines(file));
