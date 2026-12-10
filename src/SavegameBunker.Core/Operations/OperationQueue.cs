@@ -157,8 +157,6 @@ public sealed class OperationQueue
     /// </summary>
     public void CancelCurrent()
     {
-        Slot slot;
-        bool cancelToken;
         lock (_gate)
         {
             if (_running is not { } running || _current.CancelRequested)
@@ -166,14 +164,15 @@ public sealed class OperationQueue
                 return;
             }
 
-            slot = running;
-            cancelToken = _current.Phase != QueuePhase.Finishing;
             Publish(_current with { CancelRequested = true });
-        }
 
-        if (cancelToken)
-        {
-            slot.Cancel();
+            // Decided and signalled in the critical section EnterFinishing also takes, so a body that enters
+            // Finishing right after this check cannot have its token cancelled. Slot.Cancel runs no callback
+            // inline (CancelAsync), and _gate before the slot lock is the order Complete already uses.
+            if (_current.Phase != QueuePhase.Finishing)
+            {
+                running.Cancel();
+            }
         }
 
         Deliver();

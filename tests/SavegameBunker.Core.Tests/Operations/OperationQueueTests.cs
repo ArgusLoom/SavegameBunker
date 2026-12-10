@@ -641,6 +641,40 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    public async Task A_cancel_racing_EnterFinishing_cancels_the_token_only_when_it_was_recorded_before_Finishing()
+    {
+        // The phase check and the token signal must sit in one critical section with EnterFinishing:
+        // a cancel recorded while Running cancels the token, one recorded in Finishing never does.
+        for (int round = 0; round < 300; round++)
+        {
+            (OperationQueue queue, RecordingObserver observer) = NewQueue();
+            TaskCompletionSource entered = NewGate();
+            TaskCompletionSource go = NewGate();
+            TaskCompletionSource cancelReturned = NewGate();
+            TaskCompletionSource<bool> cancelledAtEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            queue.TryStart(new OperationRequest(OperationKind.Restore, async (context, token) =>
+            {
+                entered.SetResult();
+                await go.Task;
+                context.EnterFinishing();
+                await cancelReturned.Task;
+                cancelledAtEnd.SetResult(token.IsCancellationRequested);
+            }));
+            await entered.Task;
+
+            Task cancel = Task.Run(queue.CancelCurrent, TestContext.Current.CancellationToken);
+            go.SetResult();
+            await cancel;
+            cancelReturned.SetResult();
+            bool cancelled = await cancelledAtEnd.Task;
+            await queue.Drained;
+
+            OperationState recorded = observer.States.First(state => state.CancelRequested);
+            Assert.Equal(recorded.Phase != QueuePhase.Finishing, cancelled);
+        }
+    }
+
+    [Fact]
     public async Task A_throwing_cancel_callback_neither_escapes_CancelCurrent_nor_hides_the_cancel_state()
     {
         (OperationQueue queue, RecordingObserver observer) = NewQueue();
