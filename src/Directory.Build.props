@@ -1,0 +1,26 @@
+<Project>
+
+  <!--
+    Strictness for every v2 project under src/ (ARCH-03, OD21). It lives here and in
+    tests/Directory.Build.props, never in the repository-root Directory.Build.props: legacy/ chains
+    to the root only, so anything set at the root would reach the frozen v1 code (ARCH-01).
+
+    MSBuild takes only the nearest Directory.Build.props, so this file imports the root first and
+    sets the strict values after it, which makes them win over anything the root defines.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Pinning the level to the .NET 10 band means a newer SDK feature band cannot
+         add rules and break a build nobody touched (OD21). -->
+    <AnalysisLevel>10.0-all</AnalysisLevel>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

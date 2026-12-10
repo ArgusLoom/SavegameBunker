@@ -1,0 +1,16 @@
+# Analyzer severities for every v2 test project. Not a root file: it layers on top of any parent
+# editorconfig, and legacy/.editorconfig (root = true) keeps v1 out of it.
+# Every severity line below carries a comment saying why the rule is off. Suppressions live here
+# and never in a csproj NoWarn, so each one is scoped and reviewable.
+root = false
+
+[*.cs]
+
+# Test names use underscores to read as sentences (Relative_template_resolves_against_the_base).
+dotnet_diagnostic.CA1707.severity = none
+# xUnit discovers only public classes, so the "could be internal" advice cannot be followed.
+dotnet_diagnostic.CA1515.severity = none
+# xUnit's own analyzer (xUnit1030) forbids ConfigureAwait(false) in tests.
+dotnet_diagnostic.CA2007.severity = none
+# xUnit supplies test arguments, not callers, so public-method null checks guard nothing.
+dotnet_diagnostic.CA1062.severity = none
