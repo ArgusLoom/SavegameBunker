@@ -1,0 +1,35 @@
+using SavegameBunker.Acceptance.Driver;
+using SavegameBunker.Core.Outcomes;
+
+namespace SavegameBunker.Acceptance.V2;
+
+public sealed partial class V2Driver
+{
+    public PathResolution Resolve(string? template, string? baseDir)
+    {
+        var result = _engine.Paths.Resolve(template, baseDir);
+        if (result.IsSuccess)
+        {
+            return new PathResolution(true, result.Value, null, null);
+        }
+
+        var error = result.Error!;
+        var kind = error.Code switch
+        {
+            ErrorCode.PathEmpty => PathFailureKind.Empty,
+            ErrorCode.PathUnresolvedVariable => PathFailureKind.UnresolvedVariable,
+            ErrorCode.PathNotAbsolute => PathFailureKind.NotAbsolute,
+            ErrorCode.PathUnusable => PathFailureKind.Unusable,
+            _ => throw new InvalidOperationException($"Resolve returned an error code outside the path set: {error.Code}."),
+        };
+        return new PathResolution(false, null, kind, error.Arguments.Count > 0 ? error.Arguments[0] : null);
+    }
+
+    public string ToTemplate(string absolutePath) => _engine.Paths.ToTemplate(absolutePath);
+
+    public bool IsSafeId(string id) => Pending.Op<bool>(Slice.Paths, nameof(IsSafeId));
+
+    public string DeriveId(string displayName) => Pending.Op<string>(Slice.Paths, nameof(DeriveId));
+
+    public bool IsSameOrInside(string candidate, string parent) => Pending.Op<bool>(Slice.Paths, nameof(IsSameOrInside));
+}

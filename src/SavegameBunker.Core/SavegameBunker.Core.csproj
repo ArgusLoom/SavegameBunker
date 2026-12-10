@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SavegameBunker.Core</RootNamespace>
+    <!-- Explicitly off: WindowsPathComparer (plan 02-07) relies on ICU normalisation. With
+         invariant globalization on, NFC normalisation silently becomes a no-op on a machine
+         without ICU, so the choice is written down instead of left to a default. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Same choice as the app project: the XML doc comments are compiled so a dead cref is a
+         build warning, and CS1591 stays off because doc comments explain why, not every member. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SavegameBunker.Core.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,52 @@
+using SavegameBunker.Acceptance.Driver;
+using SavegameBunker.Core;
+using AcceptanceFolders = SavegameBunker.Acceptance.Driver.KnownFolderValues;
+using CoreFolders = SavegameBunker.Core.Paths.KnownFolderValues;
+
+namespace SavegameBunker.Acceptance.V2;
+
+/// <summary>
+/// Adapts the v2 engine (<c>SavegameBunker.Core</c>) to the neutral driver interfaces. Core
+/// exposes its own types; this is the only place they are mapped to the acceptance vocabulary, and
+/// contracts never see a Core type. Each slice lives in its own partial file so the plans that
+/// build a slice never edit the same file, and every member whose Core code does not exist yet
+/// reports <see cref="Pending"/>.
+/// </summary>
+public sealed partial class V2Driver : IEngineDriver
+{
+    private readonly EngineServices _engine;
+
+    public V2Driver()
+    {
+        Folders = SyntheticFolders();
+
+        // The same wiring function the App uses (CONT-11); the driver only maps the folder record.
+        _engine = EngineServices.Create(new CoreFolders(
+            Folders.Documents,
+            Folders.SavedGames,
+            Folders.AppData,
+            Folders.LocalAppData,
+            Folders.UserProfile));
+    }
+
+    public DriverKind Kind => DriverKind.V2;
+
+    /// <summary>
+    /// A synthetic, deterministic set of known folders under the temp directory: absolute and
+    /// host-shaped on every OS, and never the real machine's, because v2 takes its folders as input.
+    /// </summary>
+    public AcceptanceFolders Folders { get; }
+
+    public Task NextBackupMomentAsync() => Pending.Op<Task>(Slice.Backup, nameof(NextBackupMomentAsync));
+
+    private static AcceptanceFolders SyntheticFolders()
+    {
+        var profile = Path.Combine(Path.GetTempPath(), "SavegameBunker.V2Folders", "Users", "Player");
+        return new AcceptanceFolders(
+            Documents: Path.Combine(profile, "Documents"),
+            SavedGames: Path.Combine(profile, "Saved Games"),
+            AppData: Path.Combine(profile, "AppData", "Roaming"),
+            LocalAppData: Path.Combine(profile, "AppData", "Local"),
+            UserProfile: profile);
+    }
+}

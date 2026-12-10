@@ -14,19 +14,23 @@
       - a 'decision:' skip is not 'decision:OD<n>[,OD<m>...]' with every ID in AcceptedDecisionIds
         (test-vocabulary.psd1, the single list of accepted decisions), or sits in a class whose
         name does not end in _V1;
-      - a 'pending:' skip is not exactly 'pending: slice=<Slice> op=<Operation>' or names a slice outside
-        pendingAllowedSlices of -AllowanceFile (the committed allowance is empty, so any pending skip fails);
+      - a 'pending:' skip is not exactly 'pending: slice=<Slice> op=<Operation>', names a slice outside
+        pendingAllowedSlices of -AllowanceFile, or sits in a class whose name does not end in _V2 (the V2
+        driver is the only one that reports an unbuilt operation);
       - a 'decision:' skip names a test method that carries no Decision traits with exactly those IDs
         in the contract sources under -ContractsDir (CONVENTIONS section 3: decision skips are never
         written by hand, so one the contracts do not explain is a hidden test);
       - a 'platform:' skip is not 'platform: <capability> <detail>' with a capability listed in
         PlatformCapabilities of test-vocabulary.psd1 (the probes of Capabilities.cs);
       - fewer than -MinV1Results results come from classes ending _V1 (default 0; CI passes 1), so a
-        V1 project that was dropped or discovered nothing cannot hide behind the other projects' results.
+        V1 project that was dropped or discovered nothing cannot hide behind the other projects' results;
+      - fewer than -MinV2Results results come from classes ending _V2 (default 0; the Linux leg passes 1),
+        for the same reason on the V2 side. Every result is checked on its own, so the verdict does not
+        depend on the order the TRX files are read in (they are read sorted by path).
     Each violation prints one line 'Skip gate: <test name>: <rule>'; CR/LF in a reason are collapsed
     to one space first, so a reason cannot start a second line (or a workflow command) in the log.
     The summary line counts results, passes, skips and findings. When GITHUB_STEP_SUMMARY is set, a markdown table of
-    result counts per class suffix (_V1 versus other) is appended to that file.
+    result counts per class suffix (_V1, _V2 and other) is appended to that file.
 
 .EXAMPLE
     pwsh -NoProfile -File scripts/check-test-skips.ps1 -ResultsDir TestResults/tracer -AllowanceFile scripts/skip-allowance.json
@@ -35,7 +39,8 @@ param(
     [Parameter(Mandatory)][string]$ResultsDir,
     [Parameter(Mandatory)][string]$AllowanceFile,
     [string]$ContractsDir = (Join-Path $PSScriptRoot '..' 'tests' 'SavegameBunker.Acceptance' 'Contracts'),
-    [int]$MinV1Results = 0
+    [int]$MinV1Results = 0,
+    [int]$MinV2Results = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -97,7 +102,7 @@ if (-not (Test-Path -LiteralPath $AllowanceFile -PathType Leaf)) {
 }
 
 $total = 0; $passed = 0; $skipped = 0
-$countsV1 = 0; $countsOther = 0
+$countsV1 = 0; $countsV2 = 0; $countsOther = 0
 $trxFiles = if (Test-Path -LiteralPath $ResultsDir -PathType Container) {
     @(Get-ChildItem -LiteralPath $ResultsDir -Recurse -Filter '*.trx' -File | Sort-Object FullName)
 } else { @() }
@@ -134,7 +139,8 @@ foreach ($file in $trxFiles) {
         $class = [string]$classOf[$r.GetAttribute('testId')]
         $method = [string]$methodOf[$r.GetAttribute('testId')]
         $isV1 = $class.EndsWith('_V1', [StringComparison]::Ordinal)
-        if ($isV1) { $countsV1++ } else { $countsOther++ }
+        $isV2 = $class.EndsWith('_V2', [StringComparison]::Ordinal)
+        if ($isV1) { $countsV1++ } elseif ($isV2) { $countsV2++ } else { $countsOther++ }
 
         switch ($r.GetAttribute('outcome')) {
             'Passed' { $passed++ }
@@ -178,6 +184,8 @@ foreach ($file in $trxFiles) {
                     if ($reason -cmatch '^pending: slice=(\w+) op=\w+$') {
                         if ($allowedSlices -cnotcontains $Matches[1]) {
                             $rule = "pending skip: slice '$($Matches[1])' is not in pendingAllowedSlices"
+                        } elseif (-not $isV2) {
+                            $rule = "pending skip is allowed only in a class ending _V2 (class '$class')"
                         }
                     } else {
                         $rule = "pending reason must read 'pending: slice=<Slice> op=<Operation>' (got '$reason')"
@@ -202,10 +210,14 @@ elseif ($countsV1 -lt $MinV1Results) {
     Write-Finding 'error' $ResultsDir "only $countsV1 result(s) from classes ending _V1, expected at least $MinV1Results (V1 project not run or not discovered)"
     $errors++
 }
+if ($total -gt 0 -and $countsV2 -lt $MinV2Results) {
+    Write-Finding 'error' $ResultsDir "only $countsV2 result(s) from classes ending _V2, expected at least $MinV2Results (V2 project not run or not discovered)"
+    $errors++
+}
 
 if ($env:GITHUB_STEP_SUMMARY) {
     @('### Skip gate: results per class suffix', '', '| Suffix | Results |', '|---|---|',
-      "| _V1 | $countsV1 |", "| other | $countsOther |", '') |
+      "| _V1 | $countsV1 |", "| _V2 | $countsV2 |", "| other | $countsOther |", '') |
         Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
 }
 
