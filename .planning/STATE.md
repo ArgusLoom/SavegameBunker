@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-12-10T05:38:32.379Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-12-10T05:56:58.890Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 4b30d6cc0f609dfbafca2a7da9ff029ef5ac364a
+state_head: 3b137dfcf82353bba9e0d65f46957cacea08cd22
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 30
+  completed_plans: 31
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 6 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 7 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -114,6 +114,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: Plan 02-03: A T: ban flags typeof and construction only, so every FileStream member is banned directly next to T:System.IO.FileStream
 - [Phase 02]: Plan 02-03: Ban-list sets are disjoint: Mutations, Time, CoreEnvironment and ReadOnlyApis classify each of 443 universe IDs once
 - [Phase 02]: Plan 02-03: Fixture projects import the root props directly and pick lists in Directory.Build.targets by ApiBanProfile
+- [Phase 02]: 02-04: guards read // as the only list comment; a # line is an entry because the analyzer reads it as one
+- [Phase 02]: 02-04: RS0030 source scan exempts only the Core.Tests Guards folder; a pragma without ids counts as silencing RS0030
+- [Phase 02]: 02-04: App.Tests links BanEntry, DocIdUniverse and RepoPaths from Core.Tests so the Ui list resolves where WPF loads
 
 ## Pending Todos
 
@@ -176,8 +179,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T05:38:31.931Z
-**Stopped At:** Completed 02-03-PLAN.md
+**Last Date:** 2026-12-10T05:56:58.440Z
+**Stopped At:** Completed 02-04-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -230,3 +233,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P02 | 6 min | 2 tasks | 26 files |
 | Phase 02 P16 | 4 min | 2 tasks | 17 files |
 | Phase 02 P03 | 17 min | 3 tasks | 51 files |
+| Phase 02 P04 | 16 min | 3 tasks | 16 files |
