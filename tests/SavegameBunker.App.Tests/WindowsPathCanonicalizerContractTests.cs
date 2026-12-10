@@ -16,6 +16,24 @@ public sealed class WindowsPathCanonicalizerContractTests : PathCanonicalizerCon
     protected override IPathCanonicalizer Create() => new WindowsPathCanonicalizer();
 
     [Fact]
+    public void A_path_longer_than_MAX_PATH_resolves_instead_of_being_refused()
+    {
+        // A deep backup root is legitimate; without the extended-length prefix CreateFileW refused it
+        // with ERROR_FILENAME_EXCED_RANGE (code review IN-02).
+        using var scratch = new ScratchFolder();
+        string deep = scratch.Root;
+        while (deep.Length <= 300)
+            deep = Path.Combine(deep, new string('d', 40));
+        Directory.CreateDirectory(deep);
+
+        string? canonical = Create().Canonicalize(Path.Combine(deep, "save.dat"));
+
+        Assert.NotNull(canonical);
+        Assert.EndsWith(Path.Combine(new string('d', 40), "save.dat"), canonical, StringComparison.Ordinal);
+        Assert.True(canonical.Length > 300, canonical);
+    }
+
+    [Fact]
     public void A_junction_resolves_to_its_target()
     {
         using var scratch = new ScratchFolder();
