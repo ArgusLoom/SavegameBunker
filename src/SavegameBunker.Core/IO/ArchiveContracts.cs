@@ -9,7 +9,7 @@ namespace SavegameBunker.Core.IO;
 public sealed record ArchivePayloadEntry(ArchiveEntryPath EntryPath, string SourcePath, DateTime LastWriteUtc);
 
 /// <summary>What was actually packed for one file: the byte count and SHA-256 of the bytes read.</summary>
-/// <param name="EntryPath">The archive name of the entry.</param>
+/// <param name="EntryPath">The archive name of the entry. Manifest keys use its <see cref="ArchiveEntryPath.ZipName"/>, the spelling the ZIP holds.</param>
 /// <param name="Length">The number of bytes read from the source, not a size taken before packing.</param>
 /// <param name="Sha256Hex">The SHA-256 of those bytes, lowercase hexadecimal.</param>
 public sealed record PackedEntry(ArchiveEntryPath EntryPath, long Length, string Sha256Hex);

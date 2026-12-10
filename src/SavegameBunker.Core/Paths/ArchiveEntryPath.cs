@@ -52,6 +52,13 @@ public sealed class ArchiveEntryPath
     /// <summary>True when the name ends in a separator, the way a directory entry is written.</summary>
     public bool IsDirectory { get; }
 
+    /// <summary>
+    /// The one spelling the entry has inside a ZIP and in the manifest: the segments joined with <c>/</c>
+    /// (APPNOTE 4.4.17), plus a trailing <c>/</c> when <see cref="IsDirectory"/>. <see cref="Value"/> keeps the
+    /// caller's spelling, which may use <c>\</c>; that must never reach an archive as a literal character.
+    /// </summary>
+    public string ZipName => string.Join('/', Segments) + (IsDirectory ? "/" : "");
+
     /// <summary>Checks <paramref name="entryName"/> against the rules above.</summary>
     public static Result<ArchiveEntryPath> Validate(string? entryName)
     {

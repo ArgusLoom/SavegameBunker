@@ -162,7 +162,7 @@ public sealed class PhysicalFileOperations : IFileOperations
                 foreach (ArchiveEntryPath directory in payload.EmptyDirectories)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ZipArchiveEntry directoryEntry = archive.CreateEntry(ZipName(directory), CompressionLevel.NoCompression);
+                    ZipArchiveEntry directoryEntry = archive.CreateEntry(DirectoryZipName(directory), CompressionLevel.NoCompression);
                     directoryEntry.LastWriteTime = ToZipTime(payload.ManifestLastWriteUtc);
                 }
 
@@ -220,7 +220,7 @@ public sealed class PhysicalFileOperations : IFileOperations
                 List<(ExtractionEntry Planned, ZipArchiveEntry Source, string Target)> work = new(plan.Entries.Count);
                 foreach (ExtractionEntry planned in plan.Entries)
                 {
-                    string name = ZipName(planned.EntryPath);
+                    string name = planned.EntryPath.ZipName;
                     if (!byName.TryGetValue(name, out ZipArchiveEntry? source) || ambiguous.Contains(name))
                     {
                         throw new InvalidDataException($"The archive has no single entry named '{name}'.");
@@ -439,10 +439,10 @@ public sealed class PhysicalFileOperations : IFileOperations
         return target;
     }
 
-    // The one spelling an entry has inside a ZIP: segments joined with '/' (APPNOTE 4.4.17), a directory with a
-    // trailing '/'. ArchiveEntryPath also accepts '\', which must never reach the archive as a literal character.
-    private static string ZipName(ArchiveEntryPath entry) =>
-        string.Join('/', entry.Segments) + (entry.IsDirectory ? "/" : "");
+    // An EmptyDirectories item is a folder whether or not its name ends in a separator: Snapshot holds empty
+    // folders as plain names, and without the trailing '/' the archive would record a zero-byte file.
+    private static string DirectoryZipName(ArchiveEntryPath directory) =>
+        directory.IsDirectory ? directory.ZipName : directory.ZipName + "/";
 
     private static DateTimeOffset ToZipTime(DateTime utc)
     {
@@ -457,7 +457,7 @@ public sealed class PhysicalFileOperations : IFileOperations
         Stream source = await OpenSharedReadAsync(entry.SourcePath, cancellationToken).ConfigureAwait(false);
         await using (source.ConfigureAwait(false))
         {
-            ZipArchiveEntry zipEntry = archive.CreateEntry(ZipName(entry.EntryPath), CompressionLevel.Optimal);
+            ZipArchiveEntry zipEntry = archive.CreateEntry(entry.EntryPath.ZipName, CompressionLevel.Optimal);
             zipEntry.LastWriteTime = ToZipTime(entry.LastWriteUtc);
 
             using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

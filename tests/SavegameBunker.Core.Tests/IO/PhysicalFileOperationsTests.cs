@@ -572,6 +572,22 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    public async Task CreateArchive_writes_an_empty_directory_given_without_a_trailing_separator_as_a_directory_entry()
+    {
+        // Snapshot holds empty folders as plain names ("empty"); the archive must still record a folder, not a file.
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        DateTime stamp = new(2023, 3, 4, 5, 6, 7, DateTimeKind.Utc);
+        ArchivePayload payload = new([], [Entry("empty"), Entry("dir\\sub")], stamp, _ => Encoding.UTF8.GetBytes("{}"));
+        string archive = _temp.Combine("dirs.zip");
+
+        await ops.CreateArchiveAsync(archive, payload, null, CancellationToken.None);
+
+        Assert.Equal(
+            ["empty/", "dir/sub/", ArchivePayload.ManifestEntryName],
+            ReadEntries(archive).Select(entry => entry.Name));
+    }
+
+    [Fact]
     public async Task ExtractArchive_finds_a_backslash_entry_by_its_forward_slash_name_and_refuses_both_spellings_at_once()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);

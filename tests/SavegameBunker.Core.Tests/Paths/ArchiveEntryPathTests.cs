@@ -167,4 +167,15 @@ public sealed class ArchiveEntryPathTests
     {
         Assert.Equal(expected, ArchiveEntryPath.Validate(entryName).Error!.Code);
     }
+
+    // The one spelling an entry has inside a ZIP (APPNOTE 4.4.17) and in the manifest: '/' between segments.
+    [Theory]
+    [InlineData("a.txt", "a.txt")]
+    [InlineData("dir\\b.bin", "dir/b.bin")]
+    [InlineData("dir/b.bin", "dir/b.bin")]
+    [InlineData("dir\\sub\\", "dir/sub/")]
+    public void ZipName_joins_segments_with_forward_slashes(string entryName, string expected)
+    {
+        Assert.Equal(expected, ArchiveEntryPath.Validate(entryName).Value!.ZipName);
+    }
 }
