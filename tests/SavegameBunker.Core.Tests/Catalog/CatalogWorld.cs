@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.Extensions.Time.Testing;
 using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Paths;
 using SavegameBunker.Core.Tests.IO;
 
@@ -110,7 +111,7 @@ internal sealed class CatalogWorld : IDisposable
         while (!task.IsCompleted)
         {
             Assert.True(DateTime.UtcNow < deadline, "the task did not complete after the clock passed the time limit");
-            clock.Advance(Layout.LayoutChecker.ResolveTimeLimit + TimeSpan.FromSeconds(1));
+            clock.Advance(LayoutChecker.ResolveTimeLimit + TimeSpan.FromSeconds(1));
             await Task.Delay(10, cancellationToken);
         }
     }

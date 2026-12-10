@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-10] create | layout overlap and single instance
+
+New pages `behaviors/layout-overlap.md` (BHV-LAYOUT-001 to 018: the overlap verdicts on resolved paths, the spellings, the time limit and the per-volume slow mark, and where the rule applies at load and at save) and `behaviors/single-instance.md` (BHV-INSTANCE-001 to 007: the per-user Global mutex, its survival of a garbage collection, access denied as running, and the open-catalog marker). The Windows spellings are proven in App tests on the real canonicalizer; the junction and `subst` cases ran on the dev host, the 8.3 and loopback cases skip there with `platform: windows-paths`. `pitfalls/final-paths-on-windows.md` now lists its proving IDs in `verified_by`, and `pitfalls/overlapping-backup-and-save-folders.md` links the new layout page. Pages touched: `behaviors/layout-overlap.md`, `behaviors/single-instance.md`, `pitfalls/final-paths-on-windows.md`, `pitfalls/overlapping-backup-and-save-folders.md`, `index.md`, `log.md`.
+
 ## [2026-12-10] update | catalog writer rules and load limits tested
 
 `behaviors/catalog-save.md` gains BHV-CATALOG-039 to 053 and 058, the Core tests for the writer rules: the changed-on-disk refusal and reload (D-01, D-02), the per-session `.bak` (D-03 to D-05, including the fault and crash sequences), the damaged-entry block and its order after D-01 (D-06), the malformed session (D-07) and the CAT-05 edge cases. `behaviors/catalog-load.md` gains BHV-CATALOG-054 to 057 and 059: the missing folder, the resolve time limit, entry lines under a BOM and comments, and the size check before the read. `invariants/absent-versus-malformed-catalog.md` has a v2 paragraph on them and the new IDs in `verified_by`. Pages touched: `behaviors/catalog-save.md`, `behaviors/catalog-load.md`, `invariants/absent-versus-malformed-catalog.md`, `index.md`, `log.md`.

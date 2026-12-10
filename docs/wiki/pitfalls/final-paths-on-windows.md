@@ -7,6 +7,13 @@ applies_to: v2
 sources:
   - .planning/spikes/02-catalog-paths-and-mutex/README.md
   - .planning/MILESTONE-CONTEXT.md
+verified_by:
+  - BHV-LAYOUT-004
+  - BHV-LAYOUT-009
+  - BHV-LAYOUT-015
+  - BHV-LAYOUT-016
+  - BHV-LAYOUT-017
+  - BHV-LAYOUT-018
 ---
 
 # Final paths on Windows
