@@ -41,10 +41,10 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [ ] **CONT-01**: `GameId` validates its slug at construction so no path built from it can escape `backupRoot`
 - [ ] **CONT-02**: `ArchiveName` parses and produces timestamp, kind and sequence for v1 and v2 name forms and sorts by its own comparer, never by string
 - [ ] **CONT-03**: One portable `ArchiveEntryPath` validator (Windows rules: device names, colons, drive-relative names, trailing dots and spaces, `..`) and one `WindowsPathComparer` (NFC, then case-insensitive) are the only name and path rules used by both backup and restore
-- [ ] **CONT-04**: Services return typed outcomes and error codes with parameters, never preformatted text and never `out` parameters; every error code has a `.resx` string in App, proven by a coverage test
-- [ ] **CONT-05**: Every clock read, timer and delay goes through `TimeProvider`; tests use `FakeTimeProvider` instead of polling
-- [ ] **CONT-06**: `CancellationToken` flows through every service; one helper maps cancellation to a first-class `Cancelled` outcome, and cleanup runs with `CancellationToken.None`
-- [ ] **CONT-07**: Progress reports carry the operation id and are throttled at the producer; Core tests use a synchronous `IProgress` double
+- [x] **CONT-04**: Services return typed outcomes and error codes with parameters, never preformatted text and never `out` parameters; every error code has a `.resx` string in App, proven by a coverage test
+- [x] **CONT-05**: Every clock read, timer and delay goes through `TimeProvider`; tests use `FakeTimeProvider` instead of polling
+- [x] **CONT-06**: `CancellationToken` flows through every service; one helper maps cancellation to a first-class `Cancelled` outcome, and cleanup runs with `CancellationToken.None`
+- [x] **CONT-07**: Progress reports carry the operation id and are throttled at the producer; Core tests use a synchronous `IProgress` double
 - [ ] **CONT-08**: `IFileOperations` holds every mutation listed in a mutation inventory reviewed against phases 3–8 (including copy-new, log append, durable write, replace, temp files) plus a shared-read open (`FileShare.ReadWrite | Delete`); a fault-injecting wrapper fails or crashes at the N-th mutating call and enters a dead state afterwards
 - [ ] **CONT-09**: `IPathCanonicalizer` resolves existing paths (App: `GetFinalPathNameByHandle`; Core tests and `V2Driver`: a portable implementation that runs the same contract tests)
 - [ ] **CONT-10**: `Snapshot`, `Diff`, `EnsureBackup` with its results (`Created`, `Reused`, `Partial`, `NothingToProtect`, `Failed`, including `Failed(AllUnreadable)`) and the restore continuations they allow are fixed as contracts; outcome types are created only through factory methods
@@ -177,10 +177,10 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | CONT-01 | Phase 2 | Pending |
 | CONT-02 | Phase 2 | Pending |
 | CONT-03 | Phase 2 | Pending |
-| CONT-04 | Phase 2 | Pending |
-| CONT-05 | Phase 2 | Pending |
-| CONT-06 | Phase 2 | Pending |
-| CONT-07 | Phase 2 | Pending |
+| CONT-04 | Phase 2 | Complete |
+| CONT-05 | Phase 2 | Complete |
+| CONT-06 | Phase 2 | Complete |
+| CONT-07 | Phase 2 | Complete |
 | CONT-08 | Phase 2 | Pending |
 | CONT-09 | Phase 2 | Pending |
 | CONT-10 | Phase 2 | Pending |
