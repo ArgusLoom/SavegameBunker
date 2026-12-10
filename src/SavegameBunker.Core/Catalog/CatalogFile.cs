@@ -260,8 +260,8 @@ internal static class CatalogFile
         // This file lists the games SavegameBunker knows about and where their backups go.
         // Comments and trailing commas are allowed — but note that adding a game from the
         // application rewrites this file, and comments do not survive that.
-        // Before the first change SavegameBunker makes in a session, the previous file is kept
-        // beside it with .bak added to its name, comments included.
+        // Before SavegameBunker first rewrites a version of this file it has not kept yet, that
+        // version is kept beside it with .bak added to its name, comments included.
 
         {
           // Where backups are written. A relative path is resolved next to THIS file, so an
