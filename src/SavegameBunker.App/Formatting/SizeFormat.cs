@@ -13,6 +13,7 @@ internal static class SizeFormat
     private const long Kb = 1024;
     private const long Mb = Kb * 1024;
     private const long Gb = Mb * 1024;
+    private static readonly long[] Divisors = [Kb, Mb, Gb];
 
     /// <summary>
     /// Below 1 MB reports KB, below 1 GB reports MB, at or above 1 GB reports GB: always one decimal
@@ -23,20 +24,22 @@ internal static class SizeFormat
     /// </summary>
     internal static string Describe(long bytes)
     {
-        (double value, string template) = bytes switch
+        // The unit is chosen as a number, not by comparing unit texts, so two units that share a text in
+        // some translation cannot pick the wrong branch (re-review IN-02).
+        int unit = bytes >= Gb ? 2 : bytes >= Mb ? 1 : 0;
+        double rounded = Math.Round(bytes / (double)Divisors[unit], 1, MidpointRounding.AwayFromZero);
+        if (rounded >= Kb && unit < 2)
         {
-            >= Gb => (bytes / (double)Gb, Strings.Size_Gigabytes),
-            >= Mb => (bytes / (double)Mb, Strings.Size_Megabytes),
-            _ => (bytes / (double)Kb, Strings.Size_Kilobytes),
-        };
-
-        double rounded = Math.Round(value, 1, MidpointRounding.AwayFromZero);
-        if (rounded >= Kb && template != Strings.Size_Gigabytes)
-        {
-            (rounded, template) = template == Strings.Size_Kilobytes
-                ? (1.0, Strings.Size_Megabytes)
-                : (1.0, Strings.Size_Gigabytes);
+            unit++;
+            rounded = 1.0;
         }
+
+        string template = unit switch
+        {
+            0 => Strings.Size_Kilobytes,
+            1 => Strings.Size_Megabytes,
+            _ => Strings.Size_Gigabytes,
+        };
         return string.Format(CultureInfo.InvariantCulture, CompositeFormat.Parse(template), rounded.ToString("0.0", CultureInfo.InvariantCulture));
     }
 }
