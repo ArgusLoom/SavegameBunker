@@ -12,7 +12,7 @@ namespace SavegameBunker.Core.Tests.Guards;
 public sealed partial class PInvokeInventoryTests
 {
     /// <summary>
-    /// Every native entry point in <c>src/</c>, as "file | entry point". Plan 02-06 adds
+    /// Every native entry point in <c>src/</c>, as "file | entry point". Plan 02-06 added
     /// <c>CreateFileW</c> and <c>GetFinalPathNameByHandleW</c> for the path canonicalizer.
     /// </summary>
     private static readonly string[] Allowed =
@@ -20,6 +20,10 @@ public sealed partial class PInvokeInventoryTests
         // Known Folder resolution for the %SAVEDGAMES% pseudo-variable (the App hands Core data).
         "src/SavegameBunker.App/Infrastructure/KnownFolders.cs | CoTaskMemFree",
         "src/SavegameBunker.App/Infrastructure/KnownFolders.cs | SHGetKnownFolderPath",
+
+        // CONT-09: the path canonicalizer opens an access-0 handle and asks for its final path.
+        "src/SavegameBunker.App/Infrastructure/WindowsPathCanonicalizer.cs | CreateFileW",
+        "src/SavegameBunker.App/Infrastructure/WindowsPathCanonicalizer.cs | GetFinalPathNameByHandleW",
 
         // OD22: the one message shown before any window exists, wrapped in a single file.
         "src/SavegameBunker.App/StartupErrorBox.cs | MessageBoxW",
