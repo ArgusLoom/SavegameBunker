@@ -104,6 +104,18 @@
     <value>SavegameBunker couldn't keep the previous games list as {1} before saving {0}, so nothing was changed.</value>
     <comment>ErrorCode.CatalogSafetyCopyFailed; {0} is the catalog path, {1} the safety copy's path.</comment>
   </data>
+  <data name="Error_LayoutSaveFolderContainsBackup" xml:space="preserve">
+    <value>This folder contains your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder.</value>
+    <comment>ErrorCode.LayoutSaveFolderContainsBackup; {0} is the backup folder. UI-SPEC §9 literal copy, shown under the Save folder field.</comment>
+  </data>
+  <data name="Error_LayoutSaveFolderInsideBackup" xml:space="preserve">
+    <value>This folder is inside your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder.</value>
+    <comment>ErrorCode.LayoutSaveFolderInsideBackup; {0} is the backup folder. UI-SPEC §9 literal copy, shown under the Save folder field.</comment>
+  </data>
+  <data name="Error_LayoutUnknown" xml:space="preserve">
+    <value>SavegameBunker couldn't check where {0} really points, so it won't back up or restore there until it can.</value>
+    <comment>ErrorCode.LayoutUnknown; {0} is the folder that could not be resolved.</comment>
+  </data>
   <data name="CatalogDamagedLine" xml:space="preserve">
     <value>line {0}</value>
     <comment>One damaged catalog entry in Error_CatalogHasDamagedEntries; {0} is its start line number.</comment>

@@ -1,5 +1,6 @@
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Paths;
 
@@ -39,7 +40,11 @@ public sealed class EngineServices
         FileOperations = fileOperations;
         Canonicalizer = pathCanonicalizer;
         Clock = clock;
-        Catalog = new CatalogService(paths, locations, fileOperations, pathCanonicalizer);
+        // One bounded canonicalizer for the catalog path and every overlap check, so a volume marked slow
+        // by one is short-circuited for the other (CAT-04).
+        var bounded = new BoundedCanonicalizer(pathCanonicalizer, clock, LayoutChecker.ResolveTimeLimit);
+        Layout = new LayoutChecker(bounded);
+        Catalog = new CatalogService(paths, locations, fileOperations, bounded, Layout);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -50,6 +55,9 @@ public sealed class EngineServices
 
     /// <summary>Chooses, opens and resolves the catalog; the sessions it opens are the one catalog writer (CAT-01, CAT-05).</summary>
     public CatalogService Catalog { get; }
+
+    /// <summary>The overlap rule on resolved paths; Phases 4 and 5 call its pre-action check before every backup and restore swap (CAT-03).</summary>
+    public LayoutChecker Layout { get; }
 
     internal AppLocations Locations { get; }
 

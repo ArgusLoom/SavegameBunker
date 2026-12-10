@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.Core.Catalog;
@@ -145,6 +147,17 @@ public sealed class CatalogSession
             return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, ex.Message), edit);
         }
 
+        // CAT-03: an overlap on a game this save adds or changes refuses it before anything is written.
+        // No safety copy and no reload: the file is unchanged, and the user picks another folder.
+        var overlap = await FindOverlapAsync(data, CatalogService.CatalogDirectory(Path), cancellationToken).ConfigureAwait(false);
+        if (overlap is not null)
+        {
+            var code = overlap.Relation == OverlapRelation.SaveFolderContainsBackup
+                ? ErrorCode.LayoutSaveFolderContainsBackup
+                : ErrorCode.LayoutSaveFolderInsideBackup;
+            return CatalogSaveResult.Refused(OperationError.Of(code, overlap.BackupFolder), edit);
+        }
+
         // D-03 to D-05: no write without its safety copy; once per session, through temp and rename.
         if (!_safetyCopyMade)
         {
@@ -167,7 +180,7 @@ public sealed class CatalogSession
             return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, writeFailure), edit);
         }
 
-        SetLoaded(resolved, bytes, CatalogService.CatalogDirectory(Path), seeded: false);
+        await SetLoadedAsync(resolved, bytes, CatalogService.CatalogDirectory(Path), seeded: false, cancellationToken).ConfigureAwait(false);
         return CatalogSaveResult.Saved(edit);
     }
 
@@ -250,8 +263,13 @@ public sealed class CatalogSession
             return SetFatal(ErrorCode.CatalogUnreadable, ex.Message);
         }
 
-        var canonicalizer = _service.Canonicalizer;
-        var resolved = await Task.Run(() => canonicalizer.Canonicalize(full), cancellationToken).ConfigureAwait(false);
+        var (resolved, timedOut) = await _service.Canonicalizer.ResolveAsync(full, cancellationToken).ConfigureAwait(false);
+        if (timedOut)
+        {
+            // A folder that does not answer within the time limit is unreachable for this load (CAT-02, CAT-04).
+            return SetFatal(ErrorCode.CatalogFolderUnavailable, "The catalog path did not resolve within the time limit.");
+        }
+
         if (resolved is null)
         {
             // Fail closed: a path that cannot be resolved could point anywhere (CAT-05).
@@ -281,7 +299,7 @@ public sealed class CatalogSession
                 var seed = await SeedAsync(resolved, cancellationToken).ConfigureAwait(false);
                 if (seed.Outcome == SeedOutcome.Seeded)
                 {
-                    return SetLoaded(resolved, seed.Bytes!, catalogDirectory, seeded: true);
+                    return await SetLoadedAsync(resolved, seed.Bytes!, catalogDirectory, seeded: true, cancellationToken).ConfigureAwait(false);
                 }
 
                 if (seed.Outcome == SeedOutcome.Failed)
@@ -315,7 +333,7 @@ public sealed class CatalogSession
                 return SetFatal(ErrorCode.CatalogUnreadable, ex.Message);
             }
 
-            return SetLoaded(resolved, bytes, catalogDirectory, seeded: false);
+            return await SetLoadedAsync(resolved, bytes, catalogDirectory, seeded: false, cancellationToken).ConfigureAwait(false);
         }
 
         return SetFatal(ErrorCode.CatalogUnreadable, "The catalog file kept appearing and disappearing while it was read.");
@@ -361,7 +379,7 @@ public sealed class CatalogSession
         }
     }
 
-    private CatalogLoad SetLoaded(string resolved, byte[] bytes, string? catalogDirectory, bool seeded)
+    private async Task<CatalogLoad> SetLoadedAsync(string resolved, byte[] bytes, string? catalogDirectory, bool seeded, CancellationToken cancellationToken)
     {
         var parse = CatalogFile.Parse(bytes, _service.Paths, catalogDirectory);
         if (parse.Data is null)
@@ -370,10 +388,74 @@ public sealed class CatalogSession
             return SetFatal(ErrorCode.CatalogMalformed, parse.MalformedDetail ?? "The file is not a catalog.");
         }
 
+        // CAT-04: the verdicts are reported, never a reason to fail the load or drop a game.
+        var games = LayoutGamesOf(parse.Data);
+        var layout = await _service.Layout
+            .CheckSomeAsync(BackupRootOf(parse.Data, catalogDirectory), [.. games.Select(g => g.Layout)], [.. games.Select(g => g.Layout)], cancellationToken)
+            .ConfigureAwait(false);
+
         ResolvedPath = resolved;
         _baseline = bytes;
-        Current = new CatalogLoad(Path, seeded, null, parse.Data, parse.Problems);
+        Current = new CatalogLoad(Path, seeded, null, parse.Data, parse.Problems, layout);
         return Current;
+    }
+
+    /// <summary>
+    /// The first overlap among the games a save adds or changes: a new id or a changed save folder, or
+    /// every game when the backup folder changed (CAT-03). Unknown does not refuse a save, because a save
+    /// moves no save data; the action that would is refused by the pre-action check instead (CAT-04).
+    /// </summary>
+    private async Task<LayoutOverlap?> FindOverlapAsync(CatalogData data, string? catalogDirectory, CancellationToken cancellationToken)
+    {
+        var previous = Current.Data;
+        var rootChanged = !string.Equals(previous.BackupRootTemplate, data.BackupRootTemplate, StringComparison.Ordinal);
+        var previousFolders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var game in previous.Games)
+        {
+            previousFolders.TryAdd(game.Id, game.SaveDirTemplate);
+        }
+
+        var games = LayoutGamesOf(data);
+        var toCheck = games
+            .Where(g => rootChanged
+                || !previousFolders.TryGetValue(g.Game.Id, out var folder)
+                || !string.Equals(folder, g.Game.SaveDirTemplate, StringComparison.Ordinal))
+            .Select(g => g.Layout)
+            .ToList();
+        if (toCheck.Count == 0)
+        {
+            return null;
+        }
+
+        var layouts = await _service.Layout
+            .CheckSomeAsync(BackupRootOf(data, catalogDirectory), [.. games.Select(g => g.Layout)], toCheck, cancellationToken)
+            .ConfigureAwait(false);
+        return layouts.Select(l => l.Verdict).OfType<LayoutOverlap>().FirstOrDefault();
+    }
+
+    /// <summary>Each game with a valid id, its save folder expanded (null when the template does not expand).</summary>
+    private List<(CatalogGame Game, LayoutGame Layout)> LayoutGamesOf(CatalogData data)
+    {
+        var games = new List<(CatalogGame, LayoutGame)>(data.Games.Count);
+        foreach (var game in data.Games)
+        {
+            // A game whose id is not a folder name has no archive folder to compare; the load drops it anyway.
+            if (GameId.Create(game.Id) is not { } id)
+            {
+                continue;
+            }
+
+            var saveFolder = _service.Paths.Resolve(game.SaveDirTemplate, null);
+            games.Add((game, new LayoutGame(id, saveFolder.IsSuccess ? saveFolder.Value : null)));
+        }
+
+        return games;
+    }
+
+    private string? BackupRootOf(CatalogData data, string? catalogDirectory)
+    {
+        var root = _service.Paths.Resolve(data.BackupRootTemplate, catalogDirectory);
+        return root.IsSuccess ? root.Value : null;
     }
 
     private CatalogLoad SetFatal(ErrorCode code, string detail)

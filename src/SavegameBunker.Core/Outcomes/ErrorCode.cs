@@ -135,4 +135,26 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("path", "safetyCopy")]
     CatalogSafetyCopyFailed,
+
+    /// <summary>
+    /// The save folder is the backup root or an archive folder, or contains one, compared on resolved
+    /// paths (CAT-03). The first argument is the backup-side folder as the catalog spells it; the save
+    /// folder is not a parameter because the message sits under the Save folder field.
+    /// </summary>
+    [ErrorParameters("backupFolder")]
+    LayoutSaveFolderContainsBackup,
+
+    /// <summary>
+    /// The save folder lies inside the backup root or an archive folder, compared on resolved paths
+    /// (CAT-03). The first argument is the backup-side folder as the catalog spells it.
+    /// </summary>
+    [ErrorParameters("backupFolder")]
+    LayoutSaveFolderInsideBackup,
+
+    /// <summary>
+    /// A folder of the layout could not be resolved in time or at all, so whether it overlaps is not
+    /// known, and an action refuses rather than guess (CAT-04). The first argument is that folder.
+    /// </summary>
+    [ErrorParameters("path")]
+    LayoutUnknown,
 }

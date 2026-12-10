@@ -268,6 +268,33 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to This folder contains your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder..
+        /// </summary>
+        public static string Error_LayoutSaveFolderContainsBackup {
+            get {
+                return ResourceManager.GetString("Error_LayoutSaveFolderContainsBackup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This folder is inside your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder..
+        /// </summary>
+        public static string Error_LayoutSaveFolderInsideBackup {
+            get {
+                return ResourceManager.GetString("Error_LayoutSaveFolderInsideBackup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't check where {0} really points, so it won't back up or restore there until it can..
+        /// </summary>
+        public static string Error_LayoutUnknown {
+            get {
+                return ResourceManager.GetString("Error_LayoutUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The path is empty..
         /// </summary>
         public static string Error_PathEmpty {

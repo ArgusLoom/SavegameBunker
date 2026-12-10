@@ -1,4 +1,5 @@
 using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Paths;
 
@@ -22,12 +23,14 @@ public sealed class CatalogService
         PathResolver paths,
         AppLocations locations,
         IFileOperations fileOperations,
-        IPathCanonicalizer canonicalizer)
+        BoundedCanonicalizer canonicalizer,
+        LayoutChecker layout)
     {
         Paths = paths;
         Locations = locations;
         FileOperations = fileOperations;
         Canonicalizer = canonicalizer;
+        Layout = layout;
     }
 
     internal PathResolver Paths { get; }
@@ -36,7 +39,9 @@ public sealed class CatalogService
 
     internal IFileOperations FileOperations { get; }
 
-    internal IPathCanonicalizer Canonicalizer { get; }
+    internal BoundedCanonicalizer Canonicalizer { get; }
+
+    internal LayoutChecker Layout { get; }
 
     /// <summary><c>games.json</c> beside the program: the catalog when the command line names none (CAT-01).</summary>
     public string DefaultCatalogPath => Path.Combine(Locations.ExeDirectory, DefaultFileName);

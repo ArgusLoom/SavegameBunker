@@ -1,3 +1,4 @@
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.Core.Catalog;
@@ -13,13 +14,15 @@ public sealed class CatalogLoad
         bool seeded,
         OperationError? fatal,
         CatalogData data,
-        IReadOnlyList<CatalogProblem> problems)
+        IReadOnlyList<CatalogProblem> problems,
+        IReadOnlyList<GameLayout> layout)
     {
         Path = path;
         Seeded = seeded;
         Fatal = fatal;
         Data = data;
         Problems = problems;
+        Layout = layout;
     }
 
     /// <summary>The catalog path as given, which is what the user recognises in a message.</summary>
@@ -40,6 +43,12 @@ public sealed class CatalogLoad
     /// <summary>The entries that were dropped and the backup root that does not expand.</summary>
     public IReadOnlyList<CatalogProblem> Problems { get; }
 
+    /// <summary>
+    /// The overlap verdict for each valid game (CAT-03). A load reports an overlapping or unchecked game here
+    /// and still loads it; only an action refuses on Overlap or Unknown (CAT-04). Empty on a fatal load.
+    /// </summary>
+    public IReadOnlyList<GameLayout> Layout { get; }
+
     internal static CatalogLoad FatalLoad(string path, OperationError error) =>
-        new(path, false, error, new CatalogData(null, []), []);
+        new(path, false, error, new CatalogData(null, []), [], []);
 }
