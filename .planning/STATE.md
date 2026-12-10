@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-11-PLAN.md
-last_updated: "2026-12-10T10:40:31.189Z"
+stopped_at: Completed 02-12-PLAN.md
+last_updated: "2026-12-10T10:55:16.422Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 83f15be45d4ea450c905a2bbd923fb7627922518
+state_head: 1c6e2712eaead2c7232fb5d5134d963d5b16a64c
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 38
+  completed_plans: 39
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 14 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 15 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -133,6 +133,10 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-10: DriveHints and HelpPath live in App/Platform (no RS0030 exemption); v1 catch-all blocks were narrowed or dropped instead of suppressing CA1031
 - [Phase 02]: 02-11: Match is the exhaustive form for outcome unions (private protected base, internal case constructors, factories only); RestoreGate.MayContinue is the single restore-continuation rule
 - [Phase 02]: 02-11: RestoreAsync's confirm callback is the queue's confirmation (OperationContext.AwaitConfirmationAsync, plan 02-12); RestorePlan is deferred to phase 5 as an extension of RestoreRequest
+- [Phase 02]: Plan 02-12: OperationQueue delivers to the observer through an outbox drained by one deliverer outside the lock; observer exceptions are swallowed and TryStart may return before the observer has seen the new state
+- [Phase 02]: Plan 02-12: Drained completes only when the queue is idle and every notification has been delivered
+- [Phase 02]: Plan 02-12: A user operation during a StatusSweep pre-empts it cooperatively; the successor starts without an Idle state in between and the sweep re-runs after the user operation; a Busy sweep is dropped, not remembered
+- [Phase 02]: Plan 02-12: Core exposes its internals to SavegameBunker.App.Tests so AppCompositionTests can assert the engine's wired implementations
 
 ## Pending Todos
 
@@ -195,8 +199,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T10:40:30.726Z
-**Stopped At:** Completed 02-11-PLAN.md
+**Last Date:** 2026-12-10T10:55:15.959Z
+**Stopped At:** Completed 02-12-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -257,3 +261,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P09 | 5 min | 2 tasks | 11 files |
 | Phase 02 P10 | 12 min | 3 tasks | 21 files |
 | Phase 02 P11 | 14 min | 3 tasks | 12 files |
+| Phase 02 P12 | 13 min | 3 tasks | 15 files |
