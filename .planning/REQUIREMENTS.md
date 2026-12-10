@@ -46,7 +46,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [x] **CONT-06**: `CancellationToken` flows through every service; one helper maps cancellation to a first-class `Cancelled` outcome, and cleanup runs with `CancellationToken.None`
 - [x] **CONT-07**: Progress reports carry the operation id and are throttled at the producer; Core tests use a synchronous `IProgress` double
 - [ ] **CONT-08**: `IFileOperations` holds every mutation listed in a mutation inventory reviewed against phases 3–8 (including copy-new, log append, durable write, replace, temp files) plus a shared-read open (`FileShare.ReadWrite | Delete`); a fault-injecting wrapper fails or crashes at the N-th mutating call and enters a dead state afterwards
-- [ ] **CONT-09**: `IPathCanonicalizer` resolves existing paths (App: `GetFinalPathNameByHandle`; Core tests and `V2Driver`: a portable implementation that runs the same contract tests)
+- [x] **CONT-09**: `IPathCanonicalizer` resolves existing paths (App: `GetFinalPathNameByHandle`; Core tests and `V2Driver`: a portable implementation that runs the same contract tests)
 - [ ] **CONT-10**: `Snapshot`, `Diff`, `EnsureBackup` with its results (`Created`, `Reused`, `Partial`, `NothingToProtect`, `Failed`, including `Failed(AllUnreadable)`) and the restore continuations they allow are fixed as contracts; outcome types are created only through factory methods
 - [ ] **CONT-11**: `OperationQueue` is implemented as a single-slot runner (user operations rejected when busy, the background status sweep pre-emptible) and reports state changes to an observer; `EngineServices.Create(...)` is the one wiring function used by App, `V2Driver` and Core integration tests
 - [ ] **CONT-12**: `V2Driver` exists and reports "not implemented" per operation, which the test infrastructure turns into a `pending:` skip with a reason
@@ -182,7 +182,7 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | CONT-06 | Phase 2 | Complete |
 | CONT-07 | Phase 2 | Complete |
 | CONT-08 | Phase 2 | Pending |
-| CONT-09 | Phase 2 | Pending |
+| CONT-09 | Phase 2 | Complete |
 | CONT-10 | Phase 2 | Pending |
 | CONT-11 | Phase 2 | Pending |
 | CONT-12 | Phase 2 | Pending |

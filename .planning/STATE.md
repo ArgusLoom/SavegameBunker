@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-05-PLAN.md
-last_updated: "2026-12-10T06:07:08.961Z"
+stopped_at: Completed 02-06-PLAN.md
+last_updated: "2026-12-10T06:18:26.583Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: b2d8b0a7a0fa18352452085371f13a23f0a4238e
+state_head: 64b1eb37613fad8a3e6b9cfb9fce24af936bc553
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 32
+  completed_plans: 33
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 8 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 9 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -119,6 +119,10 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-04: App.Tests links BanEntry, DocIdUniverse and RepoPaths from Core.Tests so the Ui list resolves where WPF loads
 - [Phase 02]: 02-05: OutcomeShapeTests exempts Deconstruct from the out-parameter rule (positional records carry one); cleanup exceptions are dropped unless the body returned normally, with CA1031 off for Cancellable.cs only
 - [Phase 02]: 02-05: ProgressThrottle serves one operation, measures the interval from the last forwarded report and forwards under its lock; IsFinal is the producer's flag, never inferred from byte counts
+- [Phase 02]: 02-06: Windows canonicalizer walks up only on file-not-found and path-not-found; every other open failure returns null (fail closed)
+- [Phase 02]: 02-06: a missing path that is a dangling link is followed to its target in both canonicalizers (bounded to 40 hops)
+- [Phase 02]: 02-06: App Infrastructure reads links via static Directory/File.ResolveLinkTarget, since the exempt-folder scan forbids naming DirectoryInfo there
+- [Phase 02]: 02-06: shared contract namespace is SavegameBunker.Tests.SharedContracts (CA1716 rejects 'Shared')
 
 ## Pending Todos
 
@@ -181,8 +185,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T06:07:08.509Z
-**Stopped At:** Completed 02-05-PLAN.md
+**Last Date:** 2026-12-10T06:18:16.461Z
+**Stopped At:** Completed 02-06-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -237,3 +241,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P03 | 17 min | 3 tasks | 51 files |
 | Phase 02 P04 | 16 min | 3 tasks | 16 files |
 | Phase 02 P05 | 8 min | 3 tasks | 18 files |
+| Phase 02 P06 | 12 min | 2 tasks | 7 files |
