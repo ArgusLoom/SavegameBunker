@@ -162,7 +162,7 @@ public sealed class PhysicalFileOperations : IFileOperations
                 foreach (ArchiveEntryPath directory in payload.EmptyDirectories)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ZipArchiveEntry directoryEntry = archive.CreateEntry(string.Join('/', directory.Segments) + "/", CompressionLevel.NoCompression);
+                    ZipArchiveEntry directoryEntry = archive.CreateEntry(ZipName(directory), CompressionLevel.NoCompression);
                     directoryEntry.LastWriteTime = ToZipTime(payload.ManifestLastWriteUtc);
                 }
 
@@ -183,7 +183,7 @@ public sealed class PhysicalFileOperations : IFileOperations
 
     /// <inheritdoc />
     /// <remarks>
-    /// Entries are looked up by exact ordinal name and the plan is checked against the archive and the
+    /// Entries are looked up by the ordinal ZIP form of their name (segments joined with <c>/</c>) and the plan is checked against the archive and the
     /// destination before the destination is created, so a refused plan writes nothing. Progress
     /// reports the bytes written so far, across all entries.
     /// </remarks>
@@ -203,21 +203,24 @@ public sealed class PhysicalFileOperations : IFileOperations
             ZipArchive archive = await ZipArchive.CreateAsync(file, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken).ConfigureAwait(false);
             await using (archive.ConfigureAwait(false))
             {
-                // ZipArchive accepts duplicate names; a planned name that occurs twice cannot be told apart, so it fails closed.
+                // Names are compared in their ZIP form, so an entry written as "dir\\b.bin" is found by "dir/b.bin".
+                // ZipArchive accepts duplicate names; a planned name that occurs twice, in either spelling, cannot be
+                // told apart, so it fails closed.
                 Dictionary<string, ZipArchiveEntry> byName = new(StringComparer.Ordinal);
                 HashSet<string> ambiguous = new(StringComparer.Ordinal);
                 foreach (ZipArchiveEntry candidate in archive.Entries)
                 {
-                    if (!byName.TryAdd(candidate.FullName, candidate))
+                    string key = candidate.FullName.Replace('\\', '/');
+                    if (!byName.TryAdd(key, candidate))
                     {
-                        ambiguous.Add(candidate.FullName);
+                        ambiguous.Add(key);
                     }
                 }
 
                 List<(ExtractionEntry Planned, ZipArchiveEntry Source, string Target)> work = new(plan.Entries.Count);
                 foreach (ExtractionEntry planned in plan.Entries)
                 {
-                    string name = planned.EntryPath.Value;
+                    string name = ZipName(planned.EntryPath);
                     if (!byName.TryGetValue(name, out ZipArchiveEntry? source) || ambiguous.Contains(name))
                     {
                         throw new InvalidDataException($"The archive has no single entry named '{name}'.");
@@ -436,6 +439,11 @@ public sealed class PhysicalFileOperations : IFileOperations
         return target;
     }
 
+    // The one spelling an entry has inside a ZIP: segments joined with '/' (APPNOTE 4.4.17), a directory with a
+    // trailing '/'. ArchiveEntryPath also accepts '\', which must never reach the archive as a literal character.
+    private static string ZipName(ArchiveEntryPath entry) =>
+        string.Join('/', entry.Segments) + (entry.IsDirectory ? "/" : "");
+
     private static DateTimeOffset ToZipTime(DateTime utc)
     {
         // The DOS time carries the wall-clock digits of the local time, which is what Explorer shows.
@@ -449,7 +457,7 @@ public sealed class PhysicalFileOperations : IFileOperations
         Stream source = await OpenSharedReadAsync(entry.SourcePath, cancellationToken).ConfigureAwait(false);
         await using (source.ConfigureAwait(false))
         {
-            ZipArchiveEntry zipEntry = archive.CreateEntry(entry.EntryPath.Value, CompressionLevel.Optimal);
+            ZipArchiveEntry zipEntry = archive.CreateEntry(ZipName(entry.EntryPath), CompressionLevel.Optimal);
             zipEntry.LastWriteTime = ToZipTime(entry.LastWriteUtc);
 
             using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

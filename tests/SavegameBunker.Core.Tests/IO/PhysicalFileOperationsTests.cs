@@ -550,6 +550,45 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    public async Task CreateArchive_writes_a_backslash_entry_name_with_forward_slashes()
+    {
+        // APPNOTE 4.4.17: a ZIP entry name separates folders with '/'. ArchiveEntryPath accepts '\' too.
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string source = _temp.Combine("b.bin");
+        await File.WriteAllBytesAsync(source, Beta, TestContext.Current.CancellationToken);
+        DateTime stamp = new(2023, 3, 4, 5, 6, 7, DateTimeKind.Utc);
+        ArchivePayload payload = new(
+            [new ArchivePayloadEntry(Entry("dir\\b.bin"), source, stamp)],
+            [Entry("empty\\")],
+            stamp,
+            _ => Encoding.UTF8.GetBytes("{}"));
+        string archive = _temp.Combine("slashes.zip");
+
+        await ops.CreateArchiveAsync(archive, payload, null, CancellationToken.None);
+
+        Assert.Equal(
+            ["dir/b.bin", "empty/", ArchivePayload.ManifestEntryName],
+            ReadEntries(archive).Select(entry => entry.Name));
+    }
+
+    [Fact]
+    public async Task ExtractArchive_finds_a_backslash_entry_by_its_forward_slash_name_and_refuses_both_spellings_at_once()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        string backslash = MakeArchive(("dir\\b.bin", Beta));
+        string both = MakeArchive(("dir\\b.bin", Beta), ("dir/b.bin", Alpha));
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("dir/b.bin"), stamp)], []);
+
+        await ops.ExtractArchiveAsync(backslash, _temp.Combine("r1"), plan, null, CancellationToken.None);
+        await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(
+            both, _temp.Combine("r2"), plan, null, CancellationToken.None));
+
+        Assert.Equal(Beta, await File.ReadAllBytesAsync(Path.Combine(_temp.Combine("r1"), "dir", "b.bin"), TestContext.Current.CancellationToken));
+        Assert.False(Directory.Exists(_temp.Combine("r2")));
+    }
+
+    [Fact]
     public async Task ExtractArchive_fails_when_a_planned_entry_is_missing_or_ambiguous_and_creates_nothing()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);

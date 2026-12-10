@@ -39,7 +39,7 @@ public sealed record ArchivePayload(
 }
 
 /// <summary>One file to extract: its archive name and the time it gets on disk.</summary>
-/// <param name="EntryPath">The validated archive name, looked up by exact ordinal comparison.</param>
+/// <param name="EntryPath">The validated archive name, looked up by ordinal comparison of its ZIP form (segments joined with <c>/</c>), so <c>dir\b.bin</c> and <c>dir/b.bin</c> name the same entry.</param>
 /// <param name="LastWriteUtc">The time set on the extracted file; it comes from the manifest, never from the ZIP entry.</param>
 public sealed record ExtractionEntry(ArchiveEntryPath EntryPath, DateTime LastWriteUtc);
 
