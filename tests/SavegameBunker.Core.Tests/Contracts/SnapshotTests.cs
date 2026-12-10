@@ -107,4 +107,36 @@ public sealed class SnapshotTests
         Assert.Throws<ArgumentNullException>(() => Snapshot.Create(Root, Presence.Present, [], null!, []));
         Assert.Throws<ArgumentNullException>(() => Snapshot.Create(Root, Presence.Present, [], [], null!));
     }
+
+    [Fact]
+    public void DiffResult_is_equal_only_without_differences_and_without_indeterminacy()
+    {
+        FileEntry entry = File;
+        ModifiedFile modified = new(entry.RelativePath, entry, entry);
+
+        Assert.True(new DiffResult([], [], [], 3, false).IsEqual);
+        Assert.False(new DiffResult(["a"], [], [], 0, false).IsEqual);
+        Assert.False(new DiffResult([], ["a"], [], 0, false).IsEqual);
+        Assert.False(new DiffResult([], [], [modified], 0, false).IsEqual);
+        Assert.False(new DiffResult([], [], [], 3, true).IsEqual);
+    }
+
+    [Fact]
+    public void The_diff_presets_fix_the_level_and_the_legacy_time_tolerance()
+    {
+        Assert.Equal(DiffLevel.Content, DiffOptions.ContentExact.Level);
+        Assert.Equal(TimeSpan.Zero, DiffOptions.ContentExact.TimeTolerance);
+        Assert.Equal(DiffLevel.Metadata, DiffOptions.LegacyMetadata.Level);
+        Assert.Equal(TimeSpan.FromSeconds(2), DiffOptions.LegacyMetadata.TimeTolerance);
+    }
+
+    [Fact]
+    public void Diff_Compare_is_a_contract_whose_logic_waits_for_BAK_09()
+    {
+        Snapshot empty = Make(Presence.Missing);
+
+        NotImplementedException thrown = Assert.Throws<NotImplementedException>(() => Diff.Compare(empty, empty, DiffOptions.ContentExact));
+
+        Assert.Contains("BAK-09", thrown.Message, StringComparison.Ordinal);
+    }
 }
