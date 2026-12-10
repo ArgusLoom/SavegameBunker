@@ -1,0 +1,660 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.Time.Testing;
+using SavegameBunker.Acceptance.World;
+using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Paths;
+
+namespace SavegameBunker.Core.Tests.IO;
+
+/// <summary>
+/// CONT-08: the real <see cref="IFileOperations"/> on a real folder. The lock retry runs on a fake
+/// clock and never sleeps; the archive members never trust entry names or ZIP times (T-02-25 to T-02-27).
+/// Windows-only cases skip elsewhere with the <c>platform:</c> reason vocabulary.
+/// </summary>
+public sealed class PhysicalFileOperationsTests : IDisposable
+{
+    private static readonly byte[] Alpha = Encoding.UTF8.GetBytes("alpha save data");
+    private static readonly byte[] Beta = [.. Enumerable.Range(0, 200_000).Select(i => (byte)(i % 251))];
+
+    private readonly TempFolder _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    private static ArchiveEntryPath Entry(string name) => ArchiveEntryPath.Validate(name).Value!;
+
+    private static void RequireWindowsLock()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: file-lock an exclusive handle blocks other opens only on Windows");
+        }
+    }
+
+    private static async Task WaitForAsync(Func<bool> condition)
+    {
+        for (int i = 0; i < 2000 && !condition(); i++)
+        {
+            await Task.Delay(5);
+        }
+
+        Assert.True(condition(), "The condition was not met within 10 seconds.");
+    }
+
+    // ---- bounded retry -------------------------------------------------------------------------
+
+    [Fact]
+    public async Task DeleteFile_on_a_held_file_waits_one_retry_delay_on_the_fake_clock_then_succeeds()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string file = _temp.Combine("held.txt");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+
+        FileStream hold = new(file, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task delete = ops.DeleteFileAsync(file, CancellationToken.None);
+        await WaitForAsync(() => clock.TimersCreated == 1);
+
+        Assert.False(delete.IsCompleted);
+        await hold.DisposeAsync();
+        clock.Advance(PhysicalFileOperations.RetryDelay);
+        await delete;
+
+        Assert.False(File.Exists(file));
+        Assert.Equal(1, clock.TimersCreated);
+    }
+
+    [Fact]
+    public async Task A_lock_that_is_never_released_propagates_the_original_IOException_after_the_fixed_attempt_count()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string file = _temp.Combine("held.txt");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+
+        using FileStream hold = new(file, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task delete = ops.DeleteFileAsync(file, CancellationToken.None);
+        for (int retry = 1; retry < PhysicalFileOperations.MaxAttempts; retry++)
+        {
+            await WaitForAsync(() => clock.TimersCreated == retry);
+            clock.Advance(PhysicalFileOperations.RetryDelay);
+        }
+
+        IOException error = await Assert.ThrowsAsync<IOException>(() => delete);
+
+        Assert.Equal(unchecked((int)0x80070020), error.HResult);
+        Assert.Equal(PhysicalFileOperations.MaxAttempts - 1, clock.TimersCreated);
+        Assert.True(File.Exists(file));
+    }
+
+    [Fact]
+    public async Task A_non_sharing_error_fails_at_once_without_a_delay()
+    {
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string source = _temp.Combine("src");
+        Directory.CreateDirectory(source);
+
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(
+            () => ops.MoveDirectoryAsync(source, _temp.Combine("no-such-parent", "dst"), CancellationToken.None));
+        await Assert.ThrowsAnyAsync<Exception>(
+            () => ops.DeleteFileAsync(source, CancellationToken.None));
+
+        Assert.Equal(0, clock.TimersCreated);
+    }
+
+    [Fact]
+    public async Task Cancellation_during_the_retry_delay_stops_the_call()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string file = _temp.Combine("held.txt");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+        using CancellationTokenSource cts = new();
+
+        using FileStream hold = new(file, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task delete = ops.DeleteFileAsync(file, cts.Token);
+        await WaitForAsync(() => clock.TimersCreated == 1);
+        await cts.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => delete);
+    }
+
+    // ---- simple members ------------------------------------------------------------------------
+
+    [Fact]
+    public async Task Existing_target_makes_WriteNew_PublishNew_and_CopyNew_fail()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string existing = _temp.Combine("existing.txt");
+        string other = _temp.Combine("other.txt");
+        await File.WriteAllBytesAsync(existing, Alpha, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(other, Beta, TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<IOException>(() => ops.WriteNewAsync(existing, Beta, CancellationToken.None));
+        await Assert.ThrowsAsync<IOException>(() => ops.PublishNewAsync(other, existing, CancellationToken.None));
+        await Assert.ThrowsAsync<IOException>(() => ops.CopyNewAsync(other, existing, CancellationToken.None));
+
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(existing, TestContext.Current.CancellationToken));
+        Assert.True(File.Exists(other));
+    }
+
+    [Fact]
+    public async Task CreateDirectory_and_the_deletes_are_idempotent()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string folder = _temp.Combine("a", "b");
+
+        await ops.CreateDirectoryAsync(folder, CancellationToken.None);
+        await ops.CreateDirectoryAsync(folder, CancellationToken.None);
+        await ops.DeleteFileAsync(_temp.Combine("missing.txt"), CancellationToken.None);
+        await ops.DeleteFileAsync(_temp.Combine("no-folder", "missing.txt"), CancellationToken.None);
+        await ops.DeleteDirectoryAsync(_temp.Combine("missing-folder"), CancellationToken.None);
+
+        Assert.True(Directory.Exists(folder));
+    }
+
+    [Fact]
+    public async Task WriteDurable_replaces_and_AppendLine_writes_utf8_without_bom_and_crlf()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string durable = _temp.Combine("durable.bin");
+        string log = _temp.Combine("log.txt");
+
+        await ops.WriteDurableAsync(durable, Beta, CancellationToken.None);
+        await ops.WriteDurableAsync(durable, Alpha, CancellationToken.None);
+        await ops.AppendLineAsync(log, "first ä", CancellationToken.None);
+        await ops.AppendLineAsync(log, "second", CancellationToken.None);
+
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(durable, TestContext.Current.CancellationToken));
+        Assert.Equal(
+            Encoding.UTF8.GetBytes("first ä\r\nsecond\r\n"),
+            await File.ReadAllBytesAsync(log, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task ReplaceFile_swaps_content_and_removes_the_source()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string target = _temp.Combine("catalog.json");
+        string temp = _temp.Combine("catalog.json.tmp");
+        await File.WriteAllBytesAsync(target, Alpha, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(temp, Beta, TestContext.Current.CancellationToken);
+
+        await ops.ReplaceFileAsync(temp, target, CancellationToken.None);
+
+        Assert.Equal(Beta, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
+        Assert.False(File.Exists(temp));
+        Assert.Single(Directory.GetFiles(_temp.Root));
+    }
+
+    [Fact]
+    public async Task OpenSharedRead_reads_a_file_that_a_writer_holds_open()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string file = _temp.Combine("live.sav");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+
+        using FileStream writer = new(file, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+        await using Stream read = await ops.OpenSharedReadAsync(file, CancellationToken.None);
+        using MemoryStream copy = new();
+        await read.CopyToAsync(copy, TestContext.Current.CancellationToken);
+
+        Assert.Equal(Alpha, copy.ToArray());
+    }
+
+    // ---- DeleteDirectory and MoveDirectory -----------------------------------------------------
+
+    [Fact]
+    public async Task DeleteDirectory_removes_a_tree_with_a_read_only_file()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string tree = _temp.Combine("tree");
+        Directory.CreateDirectory(Path.Combine(tree, "sub", "deeper"));
+        string readOnly = Path.Combine(tree, "sub", "deeper", "ro.txt");
+        await File.WriteAllBytesAsync(readOnly, Alpha, TestContext.Current.CancellationToken);
+        File.SetAttributes(readOnly, FileAttributes.ReadOnly);
+        await File.WriteAllBytesAsync(Path.Combine(tree, "plain.txt"), Beta, TestContext.Current.CancellationToken);
+
+        await ops.DeleteDirectoryAsync(tree, CancellationToken.None);
+
+        Assert.False(Directory.Exists(tree));
+    }
+
+    [Fact]
+    public async Task DeleteDirectory_removes_a_directory_symlink_as_a_link_and_the_outside_file_survives()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string outside = _temp.Combine("outside");
+        Directory.CreateDirectory(outside);
+        string keep = Path.Combine(outside, "keep.txt");
+        await File.WriteAllBytesAsync(keep, Alpha, TestContext.Current.CancellationToken);
+        string tree = _temp.Combine("tree");
+        Directory.CreateDirectory(tree);
+        await File.WriteAllBytesAsync(Path.Combine(tree, "inside.txt"), Beta, TestContext.Current.CancellationToken);
+        try
+        {
+            Directory.CreateSymbolicLink(Path.Combine(tree, "link"), outside);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Assert.Skip("platform: symlink could not be created (" + ex.GetType().Name + ")");
+        }
+
+        await ops.DeleteDirectoryAsync(tree, CancellationToken.None);
+
+        Assert.False(Directory.Exists(tree));
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(keep, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task DeleteDirectory_removes_a_junction_as_a_link_and_the_outside_file_survives()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: junction NTFS junctions exist only on Windows");
+        }
+
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string outside = _temp.Combine("outside");
+        Directory.CreateDirectory(outside);
+        string keep = Path.Combine(outside, "keep.txt");
+        await File.WriteAllBytesAsync(keep, Alpha, TestContext.Current.CancellationToken);
+        string tree = _temp.Combine("tree");
+        Directory.CreateDirectory(tree);
+        string reason = CreateJunction(Path.Combine(tree, "junction"), outside);
+        if (reason.Length > 0)
+        {
+            Assert.Skip("platform: junction " + reason);
+        }
+
+        await ops.DeleteDirectoryAsync(tree, CancellationToken.None);
+
+        Assert.False(Directory.Exists(tree));
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(keep, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task MoveDirectory_moves_a_tree_and_fails_when_the_target_exists()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string source = _temp.Combine("src");
+        Directory.CreateDirectory(Path.Combine(source, "sub"));
+        await File.WriteAllBytesAsync(Path.Combine(source, "sub", "a.txt"), Alpha, TestContext.Current.CancellationToken);
+        string target = _temp.Combine("dst");
+
+        await ops.MoveDirectoryAsync(source, target, CancellationToken.None);
+
+        Assert.False(Directory.Exists(source));
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(Path.Combine(target, "sub", "a.txt"), TestContext.Current.CancellationToken));
+
+        string again = _temp.Combine("src2");
+        Directory.CreateDirectory(again);
+        await Assert.ThrowsAsync<IOException>(() => ops.MoveDirectoryAsync(again, target, CancellationToken.None));
+    }
+
+    // ---- CreateArchive -------------------------------------------------------------------------
+
+    private static (string Source, ArchivePayload Payload, List<IReadOnlyList<PackedEntry>> Built) TwoFilePayload(TempFolder temp, DateTime lastWriteUtc)
+    {
+        string src = temp.Combine("save");
+        Directory.CreateDirectory(Path.Combine(src, "dir"));
+        File.WriteAllBytes(Path.Combine(src, "a.txt"), Alpha);
+        File.WriteAllBytes(Path.Combine(src, "dir", "b.bin"), Beta);
+        List<IReadOnlyList<PackedEntry>> built = [];
+        ArchivePayload payload = new(
+            [
+                new ArchivePayloadEntry(Entry("a.txt"), Path.Combine(src, "a.txt"), lastWriteUtc),
+                new ArchivePayloadEntry(Entry("dir/b.bin"), Path.Combine(src, "dir", "b.bin"), lastWriteUtc),
+            ],
+            [Entry("empty/")],
+            lastWriteUtc,
+            packed =>
+            {
+                built.Add(packed);
+                return Encoding.UTF8.GetBytes("{\"entries\":" + packed.Count + "}");
+            });
+        return (src, payload, built);
+    }
+
+    private static List<(string Name, DateTime Digits)> ReadEntries(string zipPath)
+    {
+        using ZipArchive zip = ZipFile.OpenRead(zipPath);
+        return [.. zip.Entries.Select(entry => (entry.FullName, entry.LastWriteTime.DateTime))];
+    }
+
+    private static string ReadEntryText(string zipPath, string entryName)
+    {
+        using ZipArchive zip = ZipFile.OpenRead(zipPath);
+        using StreamReader reader = new(zip.GetEntry(entryName)!.Open());
+        return reader.ReadToEnd();
+    }
+
+    private static DateTime ExpectedDosDigits(DateTime utc)
+    {
+        DateTime local = DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime();
+        return new DateTime(local.Year, local.Month, local.Day, local.Hour, local.Minute, local.Second - (local.Second % 2), DateTimeKind.Unspecified);
+    }
+
+    [Fact]
+    public async Task CreateArchive_packs_two_files_an_empty_directory_and_the_manifest_built_from_the_packed_bytes()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        DateTime stamp = new(2024, 6, 15, 10, 30, 45, DateTimeKind.Utc);
+        (_, ArchivePayload payload, List<IReadOnlyList<PackedEntry>> built) = TwoFilePayload(_temp, stamp);
+        string staging = _temp.Combine("out.zip.tmp");
+        RecordingProgress<long> progress = new();
+
+        await ops.CreateArchiveAsync(staging, payload, progress, CancellationToken.None);
+
+        List<(string Name, DateTime Digits)> entries = ReadEntries(staging);
+        Assert.Equal(
+            ["a.txt", "dir/b.bin", "empty/", ArchivePayload.ManifestEntryName],
+            entries.Select(entry => entry.Name));
+
+        IReadOnlyList<PackedEntry> packed = Assert.Single(built);
+        Assert.Equal(["a.txt", "dir/b.bin"], packed.Select(p => p.EntryPath.Value));
+        Assert.Equal([(long)Alpha.Length, Beta.Length], packed.Select(p => p.Length));
+        Assert.Equal(
+            [Convert.ToHexStringLower(SHA256.HashData(Alpha)), Convert.ToHexStringLower(SHA256.HashData(Beta))],
+            packed.Select(p => p.Sha256Hex));
+
+        Assert.Equal("{\"entries\":2}", ReadEntryText(staging, ArchivePayload.ManifestEntryName));
+
+        // The expectation goes through the same local-time conversion as the payload time, so the
+        // test holds on a UTC runner as well as in Bangkok.
+        DateTime expected = ExpectedDosDigits(stamp);
+        Assert.All(entries.Where(entry => !entry.Name.EndsWith('/')), entry => Assert.Equal(expected, entry.Digits));
+
+        long total = Alpha.Length + Beta.Length;
+        Assert.Equal(total, progress.Values[^1]);
+        Assert.Equal(progress.Values.Order(), progress.Values);
+    }
+
+    [Fact]
+    public async Task CreateArchive_clamps_entry_times_to_the_ZIP_range()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string src = _temp.Combine("save");
+        Directory.CreateDirectory(src);
+        await File.WriteAllBytesAsync(Path.Combine(src, "old.txt"), Alpha, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(Path.Combine(src, "future.txt"), Alpha, TestContext.Current.CancellationToken);
+        ArchivePayload payload = new(
+            [
+                new ArchivePayloadEntry(Entry("old.txt"), Path.Combine(src, "old.txt"), new DateTime(1975, 1, 1, 12, 0, 0, DateTimeKind.Utc)),
+                new ArchivePayloadEntry(Entry("future.txt"), Path.Combine(src, "future.txt"), new DateTime(2200, 1, 1, 12, 0, 0, DateTimeKind.Utc)),
+            ],
+            [],
+            new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            _ => Encoding.UTF8.GetBytes("{}"));
+        string staging = _temp.Combine("clamp.zip");
+
+        await ops.CreateArchiveAsync(staging, payload, null, CancellationToken.None);
+
+        List<(string Name, DateTime Digits)> entries = ReadEntries(staging);
+        Assert.Equal(new DateTime(1980, 1, 1, 0, 0, 0), entries.Single(e => e.Name == "old.txt").Digits);
+        Assert.Equal(new DateTime(2107, 12, 31, 23, 59, 58), entries.Single(e => e.Name == "future.txt").Digits);
+    }
+
+    [Fact]
+    public async Task CreateArchive_with_an_empty_payload_holds_only_the_manifest()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        ArchivePayload payload = new([], [], new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), packed => Encoding.UTF8.GetBytes("{\"n\":" + packed.Count + "}"));
+        string staging = _temp.Combine("empty.zip");
+
+        await ops.CreateArchiveAsync(staging, payload, null, CancellationToken.None);
+
+        Assert.Equal([ArchivePayload.ManifestEntryName], ReadEntries(staging).Select(e => e.Name));
+    }
+
+    [Fact]
+    public async Task CreateArchive_fails_when_the_staging_file_exists_and_leaves_it_alone()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        (_, ArchivePayload payload, _) = TwoFilePayload(_temp, new DateTime(2024, 6, 15, 10, 30, 45, DateTimeKind.Utc));
+        string staging = _temp.Combine("exists.zip");
+        await File.WriteAllBytesAsync(staging, Alpha, TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<IOException>(() => ops.CreateArchiveAsync(staging, payload, null, CancellationToken.None));
+
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(staging, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task CreateArchive_refuses_manifest_area_entries_and_duplicate_names_before_writing()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string src = _temp.Combine("save");
+        Directory.CreateDirectory(src);
+        string file = Path.Combine(src, "a.txt");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+        DateTime stamp = new(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        Func<IReadOnlyList<PackedEntry>, ReadOnlyMemory<byte>> manifest = _ => Encoding.UTF8.GetBytes("{}");
+
+        ArchivePayload inManifestArea = new([new ArchivePayloadEntry(Entry(".savegamebunker/x"), file, stamp)], [], stamp, manifest);
+        ArchivePayload duplicates = new(
+            [new ArchivePayloadEntry(Entry("A.txt"), file, stamp), new ArchivePayloadEntry(Entry("a.txt"), file, stamp)],
+            [],
+            stamp,
+            manifest);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => ops.CreateArchiveAsync(_temp.Combine("m.zip"), inManifestArea, null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() => ops.CreateArchiveAsync(_temp.Combine("d.zip"), duplicates, null, CancellationToken.None));
+
+        Assert.False(File.Exists(_temp.Combine("m.zip")));
+        Assert.False(File.Exists(_temp.Combine("d.zip")));
+    }
+
+    [Fact]
+    public async Task CreateArchive_stops_on_cancellation()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        (_, ArchivePayload payload, _) = TwoFilePayload(_temp, new DateTime(2024, 6, 15, 10, 30, 45, DateTimeKind.Utc));
+        using CancellationTokenSource cts = new();
+        CancelingProgress progress = new(cts, afterBytes: Alpha.Length);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => ops.CreateArchiveAsync(_temp.Combine("cancel.zip"), payload, progress, cts.Token));
+    }
+
+    // ---- ExtractArchive ------------------------------------------------------------------------
+
+    private string MakeArchive(params (string Name, byte[] Content)[] entries)
+    {
+        string path = _temp.Combine("archive-" + Guid.NewGuid().ToString("N")[..6] + ".zip");
+        using ZipArchive zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        foreach ((string name, byte[] content) in entries)
+        {
+            using Stream stream = zip.CreateEntry(name).Open();
+            stream.Write(content);
+        }
+
+        return path;
+    }
+
+    [Fact]
+    public async Task ExtractArchive_writes_only_the_planned_entry_with_the_planned_time()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha), ("dir/b.bin", Beta), (ArchivePayload.ManifestEntryName, Alpha));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(2023, 3, 4, 5, 6, 7, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("dir/b.bin"), stamp)], []);
+        RecordingProgress<long> progress = new();
+
+        await ops.ExtractArchiveAsync(archive, destination, plan, progress, CancellationToken.None);
+
+        string[] files = [.. Directory.EnumerateFiles(destination, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(destination, f).Replace('\\', '/'))];
+        Assert.Equal(["dir/b.bin"], files);
+        Assert.Equal(Beta, await File.ReadAllBytesAsync(Path.Combine(destination, "dir", "b.bin"), TestContext.Current.CancellationToken));
+        Assert.Equal(stamp, File.GetLastWriteTimeUtc(Path.Combine(destination, "dir", "b.bin")));
+        Assert.Equal(Beta.Length, progress.Values[^1]);
+    }
+
+    [Fact]
+    public async Task ExtractArchive_creates_planned_empty_directories()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha));
+        string destination = _temp.Combine("restored");
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc))], [Entry("saves/empty/")]);
+
+        await ops.ExtractArchiveAsync(archive, destination, plan, null, CancellationToken.None);
+
+        Assert.True(Directory.Exists(Path.Combine(destination, "saves", "empty")));
+        Assert.True(File.Exists(Path.Combine(destination, "a.txt")));
+    }
+
+    [Fact]
+    public async Task ExtractArchive_refuses_a_plan_that_names_the_manifest_before_any_write()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha), (ArchivePayload.ManifestEntryName, Alpha));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => ops.ExtractArchiveAsync(
+            archive,
+            destination,
+            new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp), new ExtractionEntry(Entry(ArchivePayload.ManifestEntryName), stamp)], []),
+            null,
+            CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() => ops.ExtractArchiveAsync(
+            archive,
+            destination,
+            new ExtractionPlan([], [Entry(".SavegameBunker/sub/")]),
+            null,
+            CancellationToken.None));
+
+        Assert.False(Directory.Exists(destination));
+    }
+
+    [Fact]
+    public async Task ExtractArchive_refuses_entries_that_are_equal_under_the_windows_comparer()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha), ("A.TXT", Beta));
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp), new ExtractionEntry(Entry("A.TXT"), stamp)], []);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => ops.ExtractArchiveAsync(archive, _temp.Combine("restored"), plan, null, CancellationToken.None));
+
+        Assert.False(Directory.Exists(_temp.Combine("restored")));
+    }
+
+    [Fact]
+    public async Task ExtractArchive_fails_when_a_planned_entry_is_missing_or_ambiguous_and_creates_nothing()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        string archive = MakeArchive(("a.txt", Alpha));
+        string twice = MakeArchive(("a.txt", Alpha), ("a.txt", Beta));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(
+            archive,
+            _temp.Combine("r1"),
+            new ExtractionPlan([new ExtractionEntry(Entry("b.txt"), stamp)], []),
+            null,
+            CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(
+            twice,
+            _temp.Combine("r2"),
+            new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp)], []),
+            null,
+            CancellationToken.None));
+
+        Assert.False(Directory.Exists(_temp.Combine("r1")));
+        Assert.False(Directory.Exists(_temp.Combine("r2")));
+    }
+
+    [Fact]
+    public async Task ExtractArchive_fails_when_the_destination_exists_and_an_empty_plan_creates_only_the_destination()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha));
+        string existing = _temp.Combine("existing");
+        Directory.CreateDirectory(existing);
+        string fresh = _temp.Combine("fresh");
+
+        await Assert.ThrowsAsync<IOException>(
+            () => ops.ExtractArchiveAsync(archive, existing, new ExtractionPlan([], []), null, CancellationToken.None));
+        await ops.ExtractArchiveAsync(archive, fresh, new ExtractionPlan([], []), null, CancellationToken.None);
+
+        Assert.True(Directory.Exists(fresh));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(fresh));
+    }
+
+    [Fact]
+    public async Task ExtractArchive_stops_on_cancellation()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha), ("b.bin", Beta));
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp), new ExtractionEntry(Entry("b.bin"), stamp)], []);
+        using CancellationTokenSource cts = new();
+        CancelingProgress progress = new(cts, afterBytes: Alpha.Length);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => ops.ExtractArchiveAsync(archive, _temp.Combine("restored"), plan, progress, cts.Token));
+    }
+
+    // ---- helpers -------------------------------------------------------------------------------
+
+    private static string CreateJunction(string link, string target)
+    {
+        ProcessStartInfo start = new("cmd.exe")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+        start.ArgumentList.Add("/c");
+        start.ArgumentList.Add("mklink");
+        start.ArgumentList.Add("/J");
+        start.ArgumentList.Add(link);
+        start.ArgumentList.Add(target);
+
+        using Process? process = Process.Start(start);
+        if (process is null)
+        {
+            return "could not be created (cmd.exe did not start)";
+        }
+
+        process.StandardOutput.ReadToEnd();
+        process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        return process.ExitCode == 0 && Directory.Exists(link) ? string.Empty : "could not be created (mklink failed)";
+    }
+
+    private sealed class CountingTimeProvider : FakeTimeProvider
+    {
+        private int _timersCreated;
+
+        public int TimersCreated => Volatile.Read(ref _timersCreated);
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            Interlocked.Increment(ref _timersCreated);
+            return base.CreateTimer(callback, state, dueTime, period);
+        }
+    }
+
+    private sealed class CancelingProgress(CancellationTokenSource source, long afterBytes) : IProgress<long>
+    {
+        public void Report(long value)
+        {
+            if (value >= afterBytes)
+            {
+                source.Cancel();
+            }
+        }
+    }
+}

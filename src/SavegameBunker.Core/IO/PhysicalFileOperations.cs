@@ -14,6 +14,15 @@ namespace SavegameBunker.Core.IO;
 /// </remarks>
 public sealed class PhysicalFileOperations : IFileOperations
 {
+    /// <summary>
+    /// How often a lock-tolerant call (move, delete) tries before the original exception propagates.
+    /// One logical call stays one counted index however many attempts it takes.
+    /// </summary>
+    internal const int MaxAttempts = 5;
+
+    /// <summary>The pause between two attempts, on the injected <see cref="TimeProvider"/>.</summary>
+    internal static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(200);
+
     private const int BufferSize = 81920;
 
     // \r\n always, never Environment.NewLine: a log reads the same on every host.
