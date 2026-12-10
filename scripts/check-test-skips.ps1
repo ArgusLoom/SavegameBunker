@@ -55,6 +55,8 @@ function Write-Finding([string]$Level, [string]$File, [string]$Message) {
 }
 
 function Write-Violation([string]$Test, [string]$Rule) {
+    # A theory's display name carries its arguments; a newline in one must not start a workflow command.
+    $Test = $Test -replace '[\r\n]+', ' '
     Write-Host "Skip gate: ${Test}: $Rule"
     if ($env:GITHUB_ACTIONS -eq 'true') { Write-Host "::error::Skip gate: ${Test}: $Rule" }
 }
