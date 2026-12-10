@@ -177,6 +177,12 @@ Settled inside the named phase's plan or discussion, not before:
   use full content equality).
 - Phase 5 plan: full versus cheap verification of the safety archive at recovery (research
   recommends full).
+- Phase 5 plan, from spike 01 (`.planning/spikes/01-restore-swap/`, 2026-12-10): the contract held.
+  (a) Add 0x80070005 to the `MoveDirectoryAsync` retry set, because a file held open in the folder
+  is ACCESS_DENIED whatever the share mode. (b) A failed aside delete leaves a half-deleted
+  `-old-` folder, so "Put old saves back" must never draw on `old` in the `live + old` state, which
+  contradicts PITFALLS M-07. Recommended: rename the aside folder to `-restore-trash-<id>` before
+  deleting it.
 - Phase 6: the status word, "backed up" versus "protected" (research recommends "backed up").
 
 ## Blockers

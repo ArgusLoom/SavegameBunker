@@ -1,0 +1,44 @@
+root: <root>  fs: NTFS
+E1 plain folder swap
+  swap: OK (10 ms)
+  live now: NEW; leftovers: 0
+E2 save folder is a junction
+  final path of link: <root>\02-junction-target (equals target: True)
+  v2 swap at target: OK (3 ms)
+  link still a link: True; read through link: NEW; target: NEW
+  v1 move at link path: OK (0 ms)
+  after v1 move: aside is link: True; target untouched: NEW
+E2 save folder is a dir-symlink
+  SKIP: mklink /D failed: You do not have sufficient privilege to perform this operation.
+E3 open file in live folder (FileShare.None)
+  move aside: IOException 0x80070005 after 3 ms: Access to the path '<root>\06-open-None' is denied.
+E3 open file in live folder (FileShare.Read)
+  move aside: IOException 0x80070005 after 1 ms: Access to the path '<root>\07-open-Read' is denied.
+E3 open file in live folder (FileShare.ReadWrite)
+  move aside: IOException 0x80070005 after 0 ms: Access to the path '<root>\08-open-ReadWrite' is denied.
+E3 open file in live folder (FileShare.ReadWrite|Delete)
+  move aside: IOException 0x80070005 after 0 ms: Access to the path '<root>\09-open-ReadWrite-Delete' is denied.
+E4 process with its working directory in the live folder
+  move aside: IOException 0x80070020 after 811 ms: The process cannot access the file because it is being used by another process.
+E4b FileSystemWatcher on the live folder (sync clients, launchers)
+  move aside: OK (0 ms)
+E4c memory-mapped save file in the live folder
+  move aside: IOException 0x80070005 after 0 ms: Access to the path '<root>\12-mapped' is denied.
+E5 live folder recreated mid-swap
+  move aside: OK (0 ms)
+  move in: IOException 0x800700B7 after 0 ms: Cannot create '<root>\13-recreated' because a file or directory with the same name already exists.
+  state: live=True old=True new=True (the 'live + old + new' row)
+E6 delete aside folder
+  delete (read-only + inner junction): OK (1 ms)
+  aside gone: True; other data intact: OLD / True
+  delete with a file held open: IOException 0x80070020 after 811 ms: The process cannot access the file '<root>\16-aside-open\save.dat' because it is being used by another process.
+  after a failed delete: folder exists=True, save.dat exists=True, sub exists=True
+E6c delete fails on a file that comes later in the walk
+  delete: IOException 0x80070020 after 823 ms: The process cannot access the file '<root>\17-aside-partial\sub\slot1.dat' because it is being used by another process.
+  after the failed delete: save.dat exists=False, sub/slot1.dat exists=True
+E3b transient lock released after 300 ms
+  move aside: IOException 0x80070005 after 1 ms: Access to the path '<root>\18-transient' is denied.
+E7 journal written durably
+  WriteDurableAsync 2 KB: OK (5 ms)
+cleanup: root gone True
+
