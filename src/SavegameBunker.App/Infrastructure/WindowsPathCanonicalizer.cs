@@ -157,7 +157,7 @@ internal sealed class WindowsPathCanonicalizer : IPathCanonicalizer
     // The extended-length form lets CreateFileW open a path over MAX_PATH whether or not the machine has
     // LongPathsEnabled set. It turns off Win32 normalisation, which is safe here: every path that reaches
     // this point has been through Path.GetFullPath (code review IN-02).
-    private static string ToExtendedLength(string fullPath)
+    internal static string ToExtendedLength(string fullPath)
     {
         if (fullPath.StartsWith(@"\\?\", StringComparison.Ordinal) || fullPath.StartsWith(@"\\.\", StringComparison.Ordinal))
             return fullPath;

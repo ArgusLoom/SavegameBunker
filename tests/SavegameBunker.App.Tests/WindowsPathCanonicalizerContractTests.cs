@@ -15,11 +15,26 @@ public sealed class WindowsPathCanonicalizerContractTests : PathCanonicalizerCon
 {
     protected override IPathCanonicalizer Create() => new WindowsPathCanonicalizer();
 
+    // The form CreateFileW is given. Tested on the string, because whether an unprefixed long path opens
+    // depends on the machine (LongPathsEnabled) and the host's manifest, not on this code (re-review WR-04).
+    [Theory]
+    [InlineData(@"C:\saves\game", @"\\?\C:\saves\game")]
+    [InlineData(@"\\server\share\saves", @"\\?\UNC\server\share\saves")]
+    [InlineData(@"\\server\share", @"\\?\UNC\server\share")]
+    [InlineData(@"\\?\C:\saves", @"\\?\C:\saves")]
+    [InlineData(@"\\?\UNC\server\share", @"\\?\UNC\server\share")]
+    [InlineData(@"\\.\C:\saves", @"\\.\C:\saves")]
+    public void CreateFileW_gets_the_extended_length_form(string fullPath, string expected)
+    {
+        Assert.Equal(expected, WindowsPathCanonicalizer.ToExtendedLength(fullPath));
+    }
+
     [Fact]
     public void A_path_longer_than_MAX_PATH_resolves_instead_of_being_refused()
     {
         // A deep backup root is legitimate; without the extended-length prefix CreateFileW refused it
-        // with ERROR_FILENAME_EXCED_RANGE (code review IN-02).
+        // with ERROR_FILENAME_EXCED_RANGE (code review IN-02). On a machine with LongPathsEnabled this
+        // passes either way; the theory above pins the prefix itself.
         using var scratch = new ScratchFolder();
         string deep = scratch.Root;
         while (deep.Length <= 300)
