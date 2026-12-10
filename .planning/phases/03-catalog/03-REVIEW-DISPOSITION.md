@@ -5,51 +5,51 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "A hand edit made between the D-01 compare and the write is overwritten, and the .bak does not hold it"
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "SaveAsync writes whatever the caller passes; invalid or duplicate entries make the file self-damaged"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Cancellation after the file is written throws out of SaveAsync, and a cancelled write leaves its temp behind"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The safety copy is once per session, so a hand edit adopted by a D-02 reload is not protected"
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "A save does not re-check unchanged games against a newly added archive folder"
   - id: WR-05
     severity: warning
-    disposition: open
+    disposition: skipped
     title: "Generality without instantiation, a static root that App already provides"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "WindowsIdentity is not disposed"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Fire-and-forget marker write can finish after the exit clear, and OnExit lets non-timeout errors skip the guard dispose"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The \"every path went through GetFullPath\" invariant is false for \\\\?\\ inputs"
   - id: IN-04
     severity: info
-    disposition: open
+    disposition: skipped
     title: "Loopback detection knows only localhost, loopback addresses and the NetBIOS machine name"
   - id: IN-05
     severity: info
-    disposition: open
+    disposition: fixed
     title: "ResolveCatalogPath calls Path.GetFullPath unguarded"
   - id: IN-06
     severity: info
-    disposition: open
+    disposition: fixed
     title: "BHV-CATALOG-059 asserts wall-clock and process-wide allocation limits"
 ---
 
