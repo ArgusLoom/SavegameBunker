@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-06-PLAN.md
-last_updated: "2026-12-10T06:18:26.583Z"
+stopped_at: Completed 02-07-PLAN.md
+last_updated: "2026-12-10T10:00:46.303Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 64b1eb37613fad8a3e6b9cfb9fce24af936bc553
+state_head: bcf062ca2c4cd07c656d172be47fe88a5e4b4f1b
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 33
+  completed_plans: 34
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 9 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 10 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -123,6 +123,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-06: a missing path that is a dangling link is followed to its target in both canonicalizers (bounded to 40 hops)
 - [Phase 02]: 02-06: App Infrastructure reads links via static Directory/File.ResolveLinkTarget, since the exempt-folder scan forbids naming DirectoryInfo there
 - [Phase 02]: 02-06: shared contract namespace is SavegameBunker.Tests.SharedContracts (CA1716 rejects 'Shared')
+- [Phase 02]: 02-07: a letter-plus-colon entry name (C:x, a:b) reports ArchiveEntryRooted; colons elsewhere are InvalidCharacter
+- [Phase 02]: 02-07: numeric ArchiveName sequence order and TakenAt-from-name are documented v2 rules; WindowsPathComparer never throws on unpaired surrogates
 
 ## Pending Todos
 
@@ -185,8 +187,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T06:18:16.461Z
-**Stopped At:** Completed 02-06-PLAN.md
+**Last Date:** 2026-12-10T10:00:45.849Z
+**Stopped At:** Completed 02-07-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -242,3 +244,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P04 | 16 min | 3 tasks | 16 files |
 | Phase 02 P05 | 8 min | 3 tasks | 18 files |
 | Phase 02 P06 | 12 min | 2 tasks | 7 files |
+| Phase 02 P07 | 45 min | 3 tasks | 16 files |

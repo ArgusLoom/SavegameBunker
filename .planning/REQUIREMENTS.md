@@ -38,9 +38,9 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Contracts and domain model (CONT)
 
-- [ ] **CONT-01**: `GameId` validates its slug at construction so no path built from it can escape `backupRoot`
-- [ ] **CONT-02**: `ArchiveName` parses and produces timestamp, kind and sequence for v1 and v2 name forms and sorts by its own comparer, never by string
-- [ ] **CONT-03**: One portable `ArchiveEntryPath` validator (Windows rules: device names, colons, drive-relative names, trailing dots and spaces, `..`) and one `WindowsPathComparer` (NFC, then case-insensitive) are the only name and path rules used by both backup and restore
+- [x] **CONT-01**: `GameId` validates its slug at construction so no path built from it can escape `backupRoot`
+- [x] **CONT-02**: `ArchiveName` parses and produces timestamp, kind and sequence for v1 and v2 name forms and sorts by its own comparer, never by string
+- [x] **CONT-03**: One portable `ArchiveEntryPath` validator (Windows rules: device names, colons, drive-relative names, trailing dots and spaces, `..`) and one `WindowsPathComparer` (NFC, then case-insensitive) are the only name and path rules used by both backup and restore
 - [x] **CONT-04**: Services return typed outcomes and error codes with parameters, never preformatted text and never `out` parameters; every error code has a `.resx` string in App, proven by a coverage test
 - [x] **CONT-05**: Every clock read, timer and delay goes through `TimeProvider`; tests use `FakeTimeProvider` instead of polling
 - [x] **CONT-06**: `CancellationToken` flows through every service; one helper maps cancellation to a first-class `Cancelled` outcome, and cleanup runs with `CancellationToken.None`
@@ -174,9 +174,9 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | ARCH-06 | Phase 2 | Pending |
 | ARCH-07 | Phase 2 | Pending |
 | ARCH-08 | Phase 2 | Complete |
-| CONT-01 | Phase 2 | Pending |
-| CONT-02 | Phase 2 | Pending |
-| CONT-03 | Phase 2 | Pending |
+| CONT-01 | Phase 2 | Complete |
+| CONT-02 | Phase 2 | Complete |
+| CONT-03 | Phase 2 | Complete |
 | CONT-04 | Phase 2 | Complete |
 | CONT-05 | Phase 2 | Complete |
 | CONT-06 | Phase 2 | Complete |
