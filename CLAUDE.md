@@ -61,10 +61,13 @@ dotnet run --project legacy/SavegameBunker                  # run the WPF app
 dotnet run --project legacy/SavegameBunker -- D:\retro.json  # run it against another catalog
 ```
 
-The app and its xUnit suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
+The app, the App tests and the V1 suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
 works on Linux/macOS, because `Directory.Build.props` sets `EnableWindowsTargeting` — that checks
-the compile, including XAML, but `dotnet test` and `dotnet run` still need Windows. CI runs the suite
-on `windows-latest` (`.github/workflows/test.yml`) for every pull request to `main` and on demand, and
+the compile, including XAML, but `dotnet run` still needs Windows. The Core tests and the V2 acceptance
+suite are portable and also run on Linux (locally through `pwsh -NoProfile -File scripts/test-linux-leg.ps1`,
+which runs them in the .NET SDK container). CI (`.github/workflows/test.yml`) runs on every push to
+`dev/refactoring` and `main` and on pull requests to `main`, with the Core tests and the V2 acceptance
+suite on `ubuntu-latest` and `windows-latest` and the V1 suite and the App tests on `windows-latest`, and
 `release.yml` calls it first, so a tag never ships while the suite is red. The test host has no
 `SynchronizationContext`, so `Progress<T>` reports land on the thread pool and can arrive late —
 assert settled state with `WaitForAsync`, not a snapshot right after a command finishes. `global.json` pins the

@@ -188,12 +188,12 @@ Releases are built by CI ([`release.yml`](.github/workflows/release.yml)) when a
 pushed. Before pushing the tag:
 
 - make sure the test suite is green. [`test.yml`](.github/workflows/test.yml) runs it on
-  `windows-latest` for every pull request (and on demand from the Actions tab), and the release
-  workflow runs it again and stops if it fails. Plain pushes to `main` are not tested;
+  Windows and Linux for every push and pull request (and on demand from the Actions tab), and the
+  release workflow runs it again and stops if it fails;
 - confirm the CHANGELOG has a `## [<Version>] - YYYY-MM-DD` section (it becomes the release
   notes) and the csproj `<Version>` matches the tag.
 
-CI first runs the full test suite on `windows-latest` and stops if it fails. It then publishes the
+CI first runs the full test suite on `windows-latest` and `ubuntu-latest` and stops if it fails. It then publishes the
 single-file exe, builds the user guide (en + de) into `help/`, zips it with a
 SHA-256 sidecar, and creates the GitHub release.
 
