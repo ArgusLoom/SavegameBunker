@@ -115,6 +115,10 @@ Existing tooling is kept working, not extended.
 
 ### Cut order if time runs short
 
+Scope check (2026-12-10): the open requirements were reviewed against MILESTONE-CONTEXT §1. APP-09,
+APP-10 and BAK-15 with APP-08 only add function, so they were offered for v2.1. The owner kept the
+full scope.
+
 Decided up front. First to move to v2.1: screen-reader and High Contrast work (already out of
 scope), Alt access keys (already out), the copy offer on a backup-root change (APP-08; the message
 about where the old archives remain stays, and the relocator built in Phase 4 stays), then the
