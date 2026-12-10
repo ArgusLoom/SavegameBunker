@@ -16,7 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Same file as ApplicationIcon above, but that embeds it as the .exe's Win32 resource only;
+    <!-- Same file as the application icon above, but that embeds it as the .exe's Win32 resource only;
          ui:TitleBar's Icon needs it reachable as a WPF pack resource too. A .png rather than the
          .ico itself: ImageSource's string TypeConverter handles .ico unreliably. -->
     <Resource Include="titlebar-icon.png" />
