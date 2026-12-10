@@ -27,7 +27,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Solution structure and boundaries (ARCH)
 
-- [ ] **ARCH-01**: The v1 app project lives in `legacy/` with its own `Directory.Build.props` so v2 strictness never reaches it; `tests/SavegameBunker.Tests` is deleted after KNOW-06 is recorded
+- [x] **ARCH-01**: The v1 app project lives in `legacy/` with its own `Directory.Build.props` so v2 strictness never reaches it; `tests/SavegameBunker.Tests` is deleted after KNOW-06 is recorded
 - [x] **ARCH-02**: `SavegameBunker.Core` (net10.0, no Windows or WPF API) and `SavegameBunker.App` (WPF) exist; an architecture test fails if Core references `System.Windows*` or if any v2 project except `Acceptance.V1` references `legacy/`
 - [x] **ARCH-03**: `TreatWarningsAsErrors` and `AnalysisLevel=10.0-all` (OD21) apply to every v2 project with a curated, per-project suppression list
 - [x] **ARCH-04**: BannedApiAnalyzers (build-only, OD3) bans every mutating file and ZIP API outside the one `IFileOperations` implementation, every wall-clock and delay API outside `TimeProvider`, `MessageBox` everywhere except the one pre-window file (OD22), and `System.Windows.Threading`/`System.Windows.Data` in view models, and `Microsoft.Win32.Registry`/`Microsoft.Win32.RegistryKey` in every v2 project without exception (enforces the no-registry invariant; added 2026-12-09 so `docs/wiki/invariants/no-registry.md` gains a verifying check)
@@ -166,7 +166,7 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | KNOW-08 | Phase 1 | Complete |
 | KNOW-09 | Phase 1 | Complete |
 | KNOW-10 | Phase 1 | Complete |
-| ARCH-01 | Phase 2 | Pending |
+| ARCH-01 | Phase 2 | Complete |
 | ARCH-02 | Phase 2 | Complete |
 | ARCH-03 | Phase 2 | Complete |
 | ARCH-04 | Phase 2 | Complete |

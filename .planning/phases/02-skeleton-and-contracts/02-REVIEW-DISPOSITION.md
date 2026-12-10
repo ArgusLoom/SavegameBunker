@@ -79,7 +79,7 @@ findings:
     severity: info
     disposition: fixed
     title: "The skip gate echoes the test name unsanitised"
-open: 19
+open: 0
 total: 19
 recorded: 2026-12-10T14:59:56.241Z
 ---

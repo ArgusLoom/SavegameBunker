@@ -37,7 +37,7 @@ Active milestone. Everything from here to the History section belongs to v2.0.
 - Decimal phases (e.g. 2.1) are reserved for urgent insertions via `/gsd-phase --insert`.
 
 - [x] **Phase 1: Knowledge capture** - Wiki, fixture corpus and a black-box acceptance suite proven green against v1, so nothing v1 knows is lost (completed 2026-12-09)
-- [ ] **Phase 2: Skeleton and contracts** - `legacy/` move, Core and App projects, enforced boundaries and API bans, and every cross-cutting contract fixed once
+- [x] **Phase 2: Skeleton and contracts** - `legacy/` move, Core and App projects, enforced boundaries and API bans, and every cross-cutting contract fixed once (completed 2026-12-10)
 - [ ] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance
 - [ ] **Phase 4: Backup and status** - Manifest-bearing, verified, never-partial archives; one comparison for status and skip-if-unchanged; legacy reader, scan and relocator
 - [ ] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; then `legacy/` is deleted
@@ -192,7 +192,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   3. CI runs on every push to `dev/refactoring` and `main` and on pull requests, with Core tests and the `V2Driver` suite on `ubuntu-latest` and `windows-latest` and the `V1Driver` suite and App tests on `windows-latest`; at exit the path tests pass on `V2Driver` over leaf code copied from `legacy/` and adapted (Known Folders resolved in App and handed to Core as data), every other test is pending with a reason, none failed, and `V1Driver` still passes everything (ARCH-06, ARCH-07, CONT-12)
   4. Unsafe names and ids cannot get through: `GameId` builds no path that escapes `backupRoot`, `ArchiveName` parses and orders v1 and v2 names by its own comparer, one `ArchiveEntryPath` validator and one `WindowsPathComparer` reject the entry-names corpus (`CON`, `a.`, `a `, `C:x`, `..\x`, `a:b`, NFC/NFD pairs), and services return typed outcomes and error codes with parameters (never text, never `out` parameters) with a coverage test proving every code has a `.resx` string in App (CONT-01, CONT-02, CONT-03, CONT-04)
   5. The seams are fixed and testable: every clock read, timer and delay goes through `TimeProvider` with `FakeTimeProvider` in tests; cancellation flows through every service and maps to a first-class `Cancelled` outcome with cleanup under `CancellationToken.None`; progress reports carry the operation id and are throttled at the producer; `IFileOperations` covers a mutation inventory reviewed against Phases 3-8 plus a shared-read open, and its fault-injecting wrapper fails or crashes at the N-th mutating call then goes dead; `IPathCanonicalizer`, `Snapshot`/`Diff`/`EnsureBackup` (including `Failed(AllUnreadable)` and the restore continuations they allow), the single-slot `OperationQueue` and the one `EngineServices.Create(...)` wiring function exist (CONT-05, CONT-06, CONT-07, CONT-08, CONT-09, CONT-10, CONT-11)
-**Plans**: 16/16 plans executed in 12 waves (execute-phase runs them in sequence on `dev/refactoring`)
+**Plans**: 16/16 plans complete in 12 waves (execute-phase runs them in sequence on `dev/refactoring`)
 **Wave 1**
   - [x] 02-01-PLAN.md — Tracer: Core skeleton, `V2Driver` with pending skips, one Paths test live on Windows and Linux; gate `_V2` rule and `-MinV2Results` with fail-closed fixtures
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -350,7 +350,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Knowledge capture | 24/24 | Complete    | 2026-12-09 |
-| 2. Skeleton and contracts | 16/16 | In Progress | - |
+| 2. Skeleton and contracts | 16/16 | Complete    | 2026-12-10 |
 | 3. Catalog | 0/0 | Not started | - |
 | 4. Backup and status | 0/0 | Not started | - |
 | 5. Restore | 0/0 | Not started | - |
