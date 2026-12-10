@@ -1,5 +1,7 @@
 using System.IO;
 using SavegameBunker.App.Infrastructure;
+using SavegameBunker.Core;
+using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.Tests;
@@ -21,5 +23,19 @@ public sealed class AppCompositionTests
 
         Assert.True(resolved.IsSuccess, resolved.Error?.ToString());
         Assert.Equal(Path.Combine(documents, "x"), resolved.Value);
+    }
+
+    [Fact]
+    public void Engine_is_wired_with_the_windows_implementations_the_system_clock_and_the_apps_locations()
+    {
+        EngineServices engine = AppComposition.CreateEngine();
+
+        Assert.IsType<WindowsPathCanonicalizer>(engine.Canonicalizer);
+        Assert.IsType<PhysicalFileOperations>(engine.FileOperations);
+        Assert.Same(TimeProvider.System, engine.Clock);
+        Assert.Equal(AppContext.BaseDirectory, engine.Locations.ExeDirectory);
+        Assert.Equal(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SavegameBunker"),
+            engine.Locations.LocalDataRoot);
     }
 }

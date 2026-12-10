@@ -31,6 +31,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="SavegameBunker.Core.Tests" />
+    <!-- AppCompositionTests asserts which implementations the App wires into the engine (plan 02-12). -->
+    <InternalsVisibleTo Include="SavegameBunker.App.Tests" />
   </ItemGroup>
 
 </Project>
