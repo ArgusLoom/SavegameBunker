@@ -1,5 +1,7 @@
 using SavegameBunker.Acceptance.Driver;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.Acceptance.V2;
 
@@ -27,9 +29,9 @@ public sealed partial class V2Driver
 
     public string ToTemplate(string absolutePath) => _engine.Paths.ToTemplate(absolutePath);
 
-    public bool IsSafeId(string id) => Pending.Op<bool>(Slice.Paths, nameof(IsSafeId));
+    public bool IsSafeId(string id) => GameId.IsValid(id);
 
-    public string DeriveId(string displayName) => Pending.Op<string>(Slice.Paths, nameof(DeriveId));
+    public string DeriveId(string displayName) => GameId.Derive(displayName);
 
-    public bool IsSameOrInside(string candidate, string parent) => Pending.Op<bool>(Slice.Paths, nameof(IsSameOrInside));
+    public bool IsSameOrInside(string candidate, string parent) => WindowsPathComparer.IsSameOrInside(candidate, parent);
 }

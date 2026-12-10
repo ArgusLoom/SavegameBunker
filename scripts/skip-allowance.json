@@ -1,1 +1,1 @@
-{ "pendingAllowedSlices": ["Paths", "Catalog", "Backup", "Status", "Scan", "Restore"] }
+{ "pendingAllowedSlices": ["Catalog", "Backup", "Status", "Scan", "Restore"] }

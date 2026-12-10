@@ -47,3 +47,8 @@ dotnet_diagnostic.CA1031.severity = none
 # Cleanup runs after the body in every case and its exception must never replace the body's exception
 # or a Cancelled outcome, so the helper catches every exception type from the cleanup on purpose.
 dotnet_diagnostic.CA1031.severity = none
+
+[SavegameBunker.Core/Domain/GameId.cs]
+# Derive lowercases with the invariant culture because the id alphabet is lowercase and v1's IdSlug
+# did the same (ARCH-07); CA1308 prefers an uppercase fold, which would not produce a valid id.
+dotnet_diagnostic.CA1308.severity = none

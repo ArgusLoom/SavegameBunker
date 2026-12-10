@@ -415,6 +415,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void IsSameOrInside_holds_for_a_folder_and_everything_below_it(string candidate, string parent)
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         Assert.True(driver.IsSameOrInside(candidate, parent));
@@ -430,6 +431,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void IsSameOrInside_rejects_siblings_parents_and_prefix_lookalikes(string candidate, string parent)
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         Assert.False(driver.IsSameOrInside(candidate, parent));
