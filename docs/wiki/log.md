@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-10] update | catalog writer rules and load limits tested
+
+`behaviors/catalog-save.md` gains BHV-CATALOG-039 to 053 and 058, the Core tests for the writer rules: the changed-on-disk refusal and reload (D-01, D-02), the per-session `.bak` (D-03 to D-05, including the fault and crash sequences), the damaged-entry block and its order after D-01 (D-06), the malformed session (D-07) and the CAT-05 edge cases. `behaviors/catalog-load.md` gains BHV-CATALOG-054 to 057 and 059: the missing folder, the resolve time limit, entry lines under a BOM and comments, and the size check before the read. `invariants/absent-versus-malformed-catalog.md` has a v2 paragraph on them and the new IDs in `verified_by`. Pages touched: `behaviors/catalog-save.md`, `behaviors/catalog-load.md`, `invariants/absent-versus-malformed-catalog.md`, `index.md`, `log.md`.
+
 ## [2026-12-10] update | catalog save on v2
 
 The Catalog slice now runs on the v2 driver with nothing pending. `behaviors/catalog-save.md` says how v2 reads the opaque stamp: it is the session that did the load, and a save on it is refused with `CatalogChangedExternally` when the file no longer holds the bytes that session read (D-01, D-02). A null stamp opens one session per path at the first such save, and a save refused because the file changed is repeated once on the reloaded session. BHV-CATALOG-022 to 024, 027 and 029 each name the v2 mechanism. Pages touched: `behaviors/catalog-save.md`, `log.md`.

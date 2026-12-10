@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "How a catalog file is found, seeded, read and validated: absent versus malformed, which entries are dropped and why, and how the backup folder resolves"
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 status: stable
 applies_to: both
 sources:
@@ -11,6 +11,7 @@ sources:
   - tests/SavegameBunker.Tests/GameCatalogTests.cs#L30-L249@v1.0.2
   - tests/SavegameBunker.Tests/GameCatalogTests.cs#L565-L596@v1.0.2
   - SPEC.md#catalog-bootstrap
+  - .planning/phases/03-catalog/03-CONTEXT.md
 ---
 
 # Catalog load
@@ -138,3 +139,23 @@ What it protects, a fresh build starting with an empty list, is BHV-CATALOG-001 
 ### BHV-CATALOG-038 — An entry without a display name is named by its id and dropped
 - **Test:** `CatalogContract.An_entry_without_a_display_name_is_named_by_its_id_and_dropped` (acceptance suite)
 - **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): the display name is what the UI shows, so with nothing to show the problem names the id instead.
+
+### BHV-CATALOG-054 — CAT-02: a catalog in a missing folder is reported and nothing is created
+- **Test:** `CatalogLoadTests.A_catalog_in_a_missing_folder_is_unavailable_and_nothing_is_created` (Core tests)
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a missing or unreachable folder is `CatalogFolderUnavailable`, never a reason to create the folder or to seed a file somewhere else.
+
+### BHV-CATALOG-055 — CAT-02, CAT-04: a catalog path that does not resolve in time is unavailable
+- **Test:** `CatalogLoadTests.A_catalog_path_that_does_not_resolve_within_the_time_limit_is_unavailable_without_waiting` (Core tests)
+- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md): a blocked canonicalizer on a fake clock stands in for a dead share. The load ends when the time limit passes, while the resolve is still blocked, and reports `CatalogFolderUnavailable`.
+
+### BHV-CATALOG-056 — A damaged entry reports the line its object starts on
+- **Test:** `CatalogLoadTests.A_damaged_entry_reports_the_line_its_object_starts_on_with_a_bom_and_comments_present` (Core tests)
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): the line counts on the BOM-stripped bytes and skips line and block comments, so it matches what the user sees in the editor (UI-SPEC section 9).
+
+### BHV-CATALOG-057 — A file over MaxCatalogBytes is malformed and untouched
+- **Test:** `CatalogLoadTests.A_file_over_the_size_limit_is_malformed_and_untouched` (Core tests)
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a catalog above 4 MiB is not a catalog this app wrote, so it is reported as malformed and left alone.
+
+### BHV-CATALOG-059 — T-03-01: the size check runs before the read
+- **Test:** `CatalogLoadTests.The_size_check_runs_before_the_read_so_a_one_gibibyte_file_is_reported_without_reading_it` (Core tests)
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a 1 GiB file, made with `SetLength`, is reported as malformed in under a second and with a small allocation. A load that read the file first would allocate the gigabyte and fail the test.
