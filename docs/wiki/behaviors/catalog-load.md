@@ -159,3 +159,7 @@ What it protects, a fresh build starting with an empty list, is BHV-CATALOG-001 
 ### BHV-CATALOG-059 — T-03-01: the size check runs before the read
 - **Test:** `CatalogLoadTests.The_size_check_runs_before_the_read_so_a_one_gibibyte_file_is_reported_without_reading_it` (Core tests)
 - **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a 1 GiB file, made with `SetLength`, is reported as malformed in under a second and with a small allocation. A load that read the file first would allocate the gigabyte and fail the test.
+
+### BHV-CATALOG-067 — A command-line argument that is not a path loads as unreadable and never throws
+- **Test:** `CatalogLoadTests.A_command_line_argument_that_is_not_a_path_does_not_throw_and_loads_as_unreadable` (Core tests)
+- **Why it matters:** [SPEC.md](../../../SPEC.md#catalog-bootstrap): startup has no fatal path. `ResolveCatalogPath` runs before the window exists, so an illegal first argument must not escape as an exception and end in the "could not start" box. It comes back as given, and the session reports `CatalogUnreadable` in the window like any other unreadable catalog.

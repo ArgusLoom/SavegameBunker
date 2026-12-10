@@ -19,6 +19,19 @@ public sealed class CatalogLoadTests : IDisposable
     public void Dispose() => _world.Dispose();
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-067")]
+    public async Task A_command_line_argument_that_is_not_a_path_does_not_throw_and_loads_as_unreadable()
+    {
+        var engine = _world.Engine();
+
+        var path = engine.Catalog.ResolveCatalogPath(["bad\0path"]);
+        var session = await engine.Catalog.OpenAsync(path, Ct);
+
+        Assert.Equal("bad\0path", path);
+        Assert.Equal(ErrorCode.CatalogUnreadable, session.Current.Fatal!.Code);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-CATALOG-054")]
     public async Task A_catalog_in_a_missing_folder_is_unavailable_and_nothing_is_created()
     {

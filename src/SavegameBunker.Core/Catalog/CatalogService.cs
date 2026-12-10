@@ -56,14 +56,26 @@ public sealed class CatalogService
     /// <summary>
     /// Picks the catalog from the command line: the first argument when it is not blank, otherwise
     /// <see cref="DefaultCatalogPath"/>. Nothing is remembered between runs, so one program can
-    /// drive any number of catalogs, and a setting never chooses which catalog loads (CAT-01).
+    /// drive any number of catalogs, and a setting never chooses which catalog loads (CAT-01). An argument
+    /// that is not a path at all (an illegal character, an unsupported form, too long) comes back as given,
+    /// so the session reports it as an unreadable catalog in the window instead of the start failing.
     /// </summary>
     public string ResolveCatalogPath(IReadOnlyList<string> args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        return args.Count > 0 && !string.IsNullOrWhiteSpace(args[0])
-            ? Path.GetFullPath(args[0])
-            : DefaultCatalogPath;
+        if (args.Count == 0 || string.IsNullOrWhiteSpace(args[0]))
+        {
+            return DefaultCatalogPath;
+        }
+
+        try
+        {
+            return Path.GetFullPath(args[0]);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return args[0];
+        }
     }
 
     /// <summary>
