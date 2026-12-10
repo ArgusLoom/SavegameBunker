@@ -263,11 +263,11 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   3. Overlap resolution is tri-state: catalog load never blocks on `Unknown` while an action refuses on it, and resolution runs off the UI thread with a time limit and a per-volume cache so a dead network share cannot freeze startup (CAT-04)
   4. A catalog edit from the UI never overwrites an external edit: the writer re-reads and byte-compares with what the session loaded, writes through a temp file in the same folder and resolves a linked catalog path once; tests cover an edit between load and save, first creation, external deletion and symlinked, read-only and held-open catalogs (CAT-05)
   5. A user who launches a second copy is told "SavegameBunker is already running", with the open catalog named, and the second copy exits; the guard is a `Global\SavegameBunker.<user SID>` mutex, an elevated or cross-session `UnauthorizedAccessException` counts as "already running", and a GC test proves the guard survives collection (CAT-06)
-**Plans**: 2 plans run in sequence (owner Planning Shape: Step 0 spike, then writer rules with overlap and single instance, then tests; split in two on 2026-12-10 because one plan exceeded the context window)
+**Plans**: 1/2 plans executed run in sequence (owner Planning Shape: Step 0 spike, then writer rules with overlap and single instance, then tests; split in two on 2026-12-10 because one plan exceeded the context window)
 
 Plans:
 **Wave 1**
-- [ ] 03-01-PLAN.md — Step 0 spike, catalog load/seed/save with D-01..D-07, overlap rule (tri-state, time-limited) (Tasks 1-4)
+- [x] 03-01-PLAN.md — Step 0 spike, catalog load/seed/save with D-01..D-07, overlap rule (tri-state, time-limited) (Tasks 1-4)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 03-02-PLAN.md — single instance (CAT-06), Core and App tests with BHV entries, SPEC/DECISIONS notes and the 151-of-357 exit gate (Tasks 5-8; depends on 03-01)
@@ -386,7 +386,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 |-------|----------------|--------|-----------|
 | 1. Knowledge capture | 24/24 | Complete    | 2026-12-09 |
 | 2. Skeleton and contracts | 16/16 | Complete    | 2026-12-10 |
-| 3. Catalog | 0/0 | Not started | - |
+| 3. Catalog | 1/2 | In Progress | - |
 | 4. Backup and status | 0/0 | Not started | - |
 | 5. Restore | 0/0 | Not started | - |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |

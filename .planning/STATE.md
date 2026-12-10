@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 03
 current_phase_name: Catalog
 status: executing
-stopped_at: Phase 6 complete, Phase 3 context captured, ready to plan Phase 3
-last_updated: "2026-12-10T21:37:15.126Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-12-10T22:18:42.192Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 03 execution started
-state_head: 5e62c40780c66ba42118cb6152f92e7051b98cad
+state_head: e87e9ae95efd8b4179302ed917dc0f88fa542a3e
 progress:
   total_phases: 9
   completed_phases: 3
   total_plans: 42
-  completed_plans: 40
+  completed_plans: 41
   percent: 33
 ---
 
@@ -30,8 +30,8 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 03 (Catalog) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 03
+Plan: 2 of 2
+Status: Ready to execute
 Last activity: 2026-12-10 — Phase 03 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
@@ -139,6 +139,11 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: Plan 02-12: A user operation during a StatusSweep pre-empts it cooperatively; the successor starts without an Idle state in between and the sweep re-runs after the user operation; a Busy sweep is dropped, not remembered
 - [Phase 02]: Plan 02-12: Core exposes its internals to SavegameBunker.App.Tests so AppCompositionTests can assert the engine's wired implementations
 - [Phase 02]: Plan 02-13: the Linux CI job builds and tests Core.Tests and Acceptance by project path, never the solution; both jobs gate with -MinV2Results 1 and Windows adds -MinV1Results 1; CiWorkflowTests keeps triggers, runners, SHA pins and gate flags honest
+- [Phase 03]: LayoutChecker.ResolveTimeLimit stays 3 s (spike 02: healthy resolves at most 15 ms, a dead share 21 s)
+- [Phase 03]: A catalog save proceeds on an Unknown layout verdict; an Overlap on a new or changed game refuses the save (CAT-04)
+- [Phase 03]: D-06 blocks saves on per-entry problems only; an unresolvable backupRoot is reported but does not block
+- [Phase 03]: V2Driver maps a null stamp to one cached session per path and repeats a CatalogChangedExternally refusal once after the D-02 reload
+- [Phase 03]: CatalogChangedExternally text ends at 'new contents.'; Phase 7 composes the repeat sentence from CatalogSaveResult.Edit
 
 ## Pending Todos
 
@@ -210,9 +215,9 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T16:36:36.774Z
-**Stopped At:** Phase 6 complete, Phase 3 context captured, ready to plan Phase 3
-**Resume File:** .planning/phases/03-catalog/03-CONTEXT.md
+**Last Date:** 2026-12-10T22:18:41.320Z
+**Stopped At:** Completed 03-01-PLAN.md
+**Resume File:** None
 
 ## Operator Next Steps
 
@@ -269,3 +274,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P11 | 14 min | 3 tasks | 12 files |
 | Phase 02 P12 | 13 min | 3 tasks | 15 files |
 | Phase 02 P13 | 8 min | 2 tasks | 5 files |
+| Phase 03 P01 | 19 min | 4 tasks | 28 files |
