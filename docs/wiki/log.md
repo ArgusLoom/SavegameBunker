@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] update | phase 3 review fixes
+
+`behaviors/catalog-save.md` gains BHV-CATALOG-060: the D-01 byte comparison is repeated after the overlap check, right before the first write, and the safety copy is cut from the bytes that comparison read, so a hand edit saved while a slow layout check runs is refused and survives. SPEC.md's F3 limit now names that second comparison. Pages touched: `behaviors/catalog-save.md`, `index.md`, `log.md`.
+
 ## [2026-12-10] create | layout overlap and single instance
 
 New pages `behaviors/layout-overlap.md` (BHV-LAYOUT-001 to 018: the overlap verdicts on resolved paths, the spellings, the time limit and the per-volume slow mark, and where the rule applies at load and at save) and `behaviors/single-instance.md` (BHV-INSTANCE-001 to 007: the per-user Global mutex, its survival of a garbage collection, access denied as running, and the open-catalog marker). The Windows spellings are proven in App tests on the real canonicalizer; the junction and `subst` cases ran on the dev host, the 8.3 and loopback cases skip there with `platform: windows-paths`. `pitfalls/final-paths-on-windows.md` now lists its proving IDs in `verified_by`, and `pitfalls/overlapping-backup-and-save-folders.md` links the new layout page. Pages touched: `behaviors/layout-overlap.md`, `behaviors/single-instance.md`, `pitfalls/final-paths-on-windows.md`, `pitfalls/overlapping-backup-and-save-folders.md`, `index.md`, `log.md`.

@@ -116,8 +116,10 @@ template says so where the user will read it.
 > - **A catalog that is a link is written at its target** and the link stays a link; a read-only or locked
 >   catalog is refused with the file left as it was (CAT-05).
 >
-> Documented limit (F3): an editor that saves between the byte comparison and the replace is not detected;
-> the window is a few milliseconds, and the `.bak` still holds the pre-session file.
+> Documented limit (F3): the byte comparison runs once at the start of a save and again right before the
+> first write, after the slow layout check, and the safety copy is cut from the bytes the second comparison
+> read. An editor that saves between that second comparison and the replace is not detected; the window is a
+> few milliseconds, and the `.bak` still holds the bytes that were on disk when the comparison passed.
 
 ### Why JSON and not XML or INI
 XML removes the backslash problem but costs roughly three times the typing per entry and introduces

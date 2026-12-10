@@ -33,7 +33,7 @@ applies_to: both
 - [Build enforcement](behaviors/build-enforcement.md): what the v2 build enforces by itself, starting with a registry call failing the build, proven by a failing fixture project (BHV-BUILD-001).
 - [Bulk runs](behaviors/bulk-runs.md): which verdicts make a bulk run back a game up, which rows it covers and how a bulk backup or restore closes (BHV-STATUS-032 to 041).
 - [Catalog load](behaviors/catalog-load.md): how a catalog file is found, seeded, read and validated, from absent versus malformed to the entries that are dropped and the backup folder it names (BHV-CATALOG-001 to 013, 030 to 038, 054 to 057 and 059).
-- [Catalog save](behaviors/catalog-save.md): how a catalog is written back, with game order, the atomic write, the changed-on-disk guard and what a failed save leaves behind, with the v2 writer rules D-01 to D-07 (BHV-CATALOG-014 to 029, 039 to 053 and 058).
+- [Catalog save](behaviors/catalog-save.md): how a catalog is written back, with game order, the atomic write, the changed-on-disk guard and what a failed save leaves behind, with the v2 writer rules D-01 to D-07 (BHV-CATALOG-014 to 029, 039 to 053, 058 and 060).
 - [Feature inventory](behaviors/feature-inventory.md): every user-visible v1 function with its status and the page that describes it, the parity checklist for the rebuild.
 - [Game ids](behaviors/game-ids.md): how a game id is derived from a display name and which ids are safe to name a backup folder (BHV-IDS-001 to 007).
 - [Known-games scan](behaviors/known-games-scan.md): what the Find Games scan offers from the known-games table and what it leaves out as shared, already known, unsafe or empty (BHV-SCAN-001 to 022).

@@ -72,9 +72,11 @@ public sealed class CatalogSession
     /// Writes <paramref name="data"/> as the catalog, or refuses and says why. The checks run in this
     /// order: a fatal load refuses (D-07); a file whose bytes differ from what this session last loaded
     /// or wrote refuses and reloads, without re-applying the change (D-01, D-02); damaged entries refuse
-    /// with their lines (D-06); a read-only file refuses (CAT-05). Then the session's first write keeps
-    /// the previous file as <c>&lt;name&gt;.bak</c> (D-03, D-04), and the catalog is written through a
-    /// temp file and a rename at the resolved path (D-05, CAT-05).
+    /// with their lines (D-06); a read-only file refuses (CAT-05). The byte comparison is repeated after the
+    /// overlap check, right before the first write, because that check can wait seconds on a slow volume.
+    /// Then the session's first write keeps the previous file as <c>&lt;name&gt;.bak</c> (D-03, D-04), cut
+    /// from the bytes that second comparison read, and the catalog is written through a temp file and a
+    /// rename at the resolved path (D-05, CAT-05).
     /// </summary>
     /// <remarks>
     /// The byte comparison runs before the damaged-entry check on purpose: a user who fixed the damaged
@@ -110,7 +112,7 @@ public sealed class CatalogSession
         var baseline = _baseline;
 
         // D-01 and D-02: refuse on any difference, then show the disk contents. Never merge, never re-apply.
-        var (disk, readError) = await CompareWithDiskAsync(resolved, baseline, cancellationToken).ConfigureAwait(false);
+        var (disk, _, readError) = await CompareWithDiskAsync(resolved, baseline, cancellationToken).ConfigureAwait(false);
         if (disk == DiskState.ReadFailed)
         {
             return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, readError), edit);
@@ -118,8 +120,7 @@ public sealed class CatalogSession
 
         if (disk == DiskState.Changed)
         {
-            await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
-            return CatalogSaveResult.Refused(OperationError.Of(ErrorCode.CatalogChangedExternally, Path), edit);
+            return await RefuseChangedAsync(edit, cancellationToken).ConfigureAwait(false);
         }
 
         // D-06: a rewrite would drop the entries that failed to load, which is a lost hand edit.
@@ -158,11 +159,25 @@ public sealed class CatalogSession
             return CatalogSaveResult.Refused(OperationError.Of(code, overlap.BackupFolder), edit);
         }
 
+        // D-01 again, now that the slow part is over: the overlap check can wait seconds on a slow volume,
+        // and a hand edit saved meanwhile must not be replaced. The safety copy is cut from the bytes this
+        // compare read, which are what the replace will overwrite, never from the in-memory baseline.
+        var (recheck, onDisk, recheckError) = await CompareWithDiskAsync(resolved, baseline, cancellationToken).ConfigureAwait(false);
+        if (recheck == DiskState.ReadFailed)
+        {
+            return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, recheckError), edit);
+        }
+
+        if (recheck == DiskState.Changed)
+        {
+            return await RefuseChangedAsync(edit, cancellationToken).ConfigureAwait(false);
+        }
+
         // D-03 to D-05: no write without its safety copy; once per session, through temp and rename.
         if (!_safetyCopyMade)
         {
             var safetyCopy = resolved + ".bak";
-            var failure = await WriteThroughTempAsync(baseline, safetyCopy, File.Exists(safetyCopy), cancellationToken).ConfigureAwait(false);
+            var failure = await WriteThroughTempAsync(onDisk!, safetyCopy, File.Exists(safetyCopy), cancellationToken).ConfigureAwait(false);
             if (failure is not null)
             {
                 return CatalogSaveResult.Refused(
@@ -186,28 +201,38 @@ public sealed class CatalogSession
 
     /// <summary>
     /// Compares the file with <paramref name="baseline"/>. A file that is gone counts as changed, so the
-    /// reload seeds it again (CAT-01); a file that cannot be read is a read failure, not a change.
+    /// reload seeds it again (CAT-01); a file that cannot be read is a read failure, not a change. The
+    /// bytes read are returned when they equal the baseline, so a caller can write them as the safety copy.
     /// </summary>
-    private static async Task<(DiskState State, string? Detail)> CompareWithDiskAsync(string resolved, byte[] baseline, CancellationToken cancellationToken)
+    private static async Task<(DiskState State, byte[]? Bytes, string? Detail)> CompareWithDiskAsync(string resolved, byte[] baseline, CancellationToken cancellationToken)
     {
         try
         {
             if (!File.Exists(resolved) || new FileInfo(resolved).Length != baseline.Length)
             {
-                return (DiskState.Changed, null);
+                return (DiskState.Changed, null, null);
             }
 
             var current = await File.ReadAllBytesAsync(resolved, cancellationToken).ConfigureAwait(false);
-            return (current.AsSpan().SequenceEqual(baseline) ? DiskState.Unchanged : DiskState.Changed, null);
+            return current.AsSpan().SequenceEqual(baseline)
+                ? (DiskState.Unchanged, current, null)
+                : (DiskState.Changed, null, null);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            return (DiskState.Changed, null);
+            return (DiskState.Changed, null, null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return (DiskState.ReadFailed, ex.Message);
+            return (DiskState.ReadFailed, null, ex.Message);
         }
+    }
+
+    /// <summary>D-01 and D-02: shows the disk contents by reloading and refuses; the change is never re-applied.</summary>
+    private async Task<CatalogSaveResult> RefuseChangedAsync(CatalogEdit? edit, CancellationToken cancellationToken)
+    {
+        await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
+        return CatalogSaveResult.Refused(OperationError.Of(ErrorCode.CatalogChangedExternally, Path), edit);
     }
 
     /// <summary>

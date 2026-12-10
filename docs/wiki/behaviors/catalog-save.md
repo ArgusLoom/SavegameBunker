@@ -179,3 +179,7 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-053 — D-05: a crash at any call leaves the complete old or new catalog, safety copy first
 - **Test:** `CatalogFaultTests.A_crash_after_any_call_leaves_the_complete_old_or_new_catalog_and_the_safety_copy_first` (Core tests)
 - **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-05: a process killed after any counted call leaves the catalog as the complete old or complete new file, and the `.bak` absent or complete. A new catalog without its complete `.bak` fails the test, so a safety copy written in place or after the catalog is caught.
+
+### BHV-CATALOG-060 — D-01 holds across the overlap check: a hand edit saved while it runs is refused and survives
+- **Test:** `CatalogWriterTests.A_hand_edit_saved_while_the_overlap_check_is_running_is_refused_and_survives` (Core tests)
+- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-01 and the phase goal "never lose a hand edit": the overlap check resolves paths behind a time limit and can wait seconds on a slow volume, so one byte comparison before it is not enough. The test blocks the canonicalizer during the check, edits the catalog meanwhile, releases it and asserts `CatalogChangedExternally`, the external bytes on disk, no `.bak` and no temp. The safety copy is cut from the bytes of the second comparison, never from the in-memory baseline.

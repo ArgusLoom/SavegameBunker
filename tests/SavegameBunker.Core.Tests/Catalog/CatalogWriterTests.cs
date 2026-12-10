@@ -42,6 +42,51 @@ public sealed class CatalogWriterTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-060")]
+    public async Task A_hand_edit_saved_while_the_overlap_check_is_running_is_refused_and_survives()
+    {
+        await _world.WriteAsync(_world.Standard("alpha"), Ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var armed = 0;
+        var blocked = 0;
+        var canonicalizer = new ScriptedCanonicalizer((path, _) =>
+        {
+            // Holds the first resolve after arming, which is the one the overlap check makes.
+            if (Volatile.Read(ref armed) == 1 && Interlocked.Exchange(ref blocked, 1) == 0)
+            {
+                entered.Set();
+                release.Wait(TimeSpan.FromSeconds(30));
+            }
+
+            return path;
+        });
+        var session = await _world.Engine(canonicalizer: canonicalizer).Catalog.OpenAsync(_world.CatalogPath, Ct);
+        Volatile.Write(ref armed, 1);
+
+        var save = session.SaveAsync(WithGame(session, _world, "ember"), AddOf("ember"), Ct);
+        try
+        {
+            Assert.True(await Task.Run(() => entered.Wait(TimeSpan.FromSeconds(30)), Ct), "the overlap check never reached the canonicalizer");
+            Assert.False(save.IsCompleted);
+            await _world.WriteAsync(_world.Standard("alpha", "external"), Ct);
+        }
+        finally
+        {
+            release.Set();
+        }
+
+        var external = await _world.ReadAsync(Ct);
+        var result = await save;
+
+        Assert.False(result.IsSaved);
+        Assert.Equal(ErrorCode.CatalogChangedExternally, result.Error!.Code);
+        Assert.Equal(external, await _world.ReadAsync(Ct));
+        Assert.Equal(["games.json"], _world.CatalogFolderFiles());
+        Assert.Equal(["alpha", "external"], session.Current.Data.Games.Select(g => g.Id).Order().ToArray());
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-CATALOG-040")]
     public async Task After_a_refusal_the_session_shows_the_external_content_and_lacks_the_refused_game()
     {
