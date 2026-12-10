@@ -39,30 +39,31 @@ created: "2026-12-09"
 
 ## Per-Task Verification Map
 
-Requirement-level map from research; the planner refines task IDs.
+Requirement-level map from research, with the plan, task and wave IDs of the final 16-plan breakdown
+(task IDs are `<plan>-T<n>`; every task's own `<verify>` command is authoritative).
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| TBD | TBD | 1 | ARCH-01 | — | `legacy/` props isolate strictness; old Tests project gone | architecture | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~Architecture"` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 1-2 | ARCH-02 | — | Core references no Windows API; only Acceptance.V1 references `legacy/` | architecture | same filter | ❌ W0 | ⬜ pending |
-| TBD | TBD | 2 | ARCH-03 | — | Strict props apply to every v2 csproj | architecture | same filter | ❌ W0 | ⬜ pending |
-| TBD | TBD | 2 | ARCH-04 | — | Each ban category fails a build; compliant control builds | fixture build | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~BanFixtures"` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 2 | ARCH-05 | — | Entries resolve; default-deny; exemption and P/Invoke allowlists | unit + fixture | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~BanGuards"` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 5 | ARCH-06 | — | CI jobs, names, gate flags | script + first CI run | `pwsh scripts/test-scripts.ps1` | partial | ⬜ pending |
-| TBD | TBD | 4 | ARCH-07 | — | Leaf copies obey rules; `PathResolver` over `KnownFolderValues` | unit + Paths contract | `dotnet test tests/SavegameBunker.Acceptance --filter "FullyQualifiedName~PathsContract_V2"` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 2 | ARCH-08 | — | CLAUDE.md wording | manual | diff review | manual-only | ⬜ pending |
-| TBD | TBD | 3 | CONT-01 | — | `GameId` rejects unsafe/reserved ids; no escape from `backupRoot` | unit | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~GameIdTests"` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 3 | CONT-02 | — | `ArchiveName` round-trips v1/v2 names; ordering | unit | `... --filter "FullyQualifiedName~ArchiveNameTests"` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 3 | CONT-03 | — | Entry-path validator and comparer reject the corpus (NFC canary, reserved names) | unit (Linux + Windows) | `... ~ArchiveEntryPathTests` / `~WindowsPathComparerTests` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 3 | CONT-04 | — | Every error code has a `.resx` string | App test (Windows) | `dotnet test tests/SavegameBunker.App.Tests --filter "FullyQualifiedName~ResxCoverage"` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 3 | CONT-05 | — | No wall-clock API; fake clock works | fixture + unit | `... ~TimeProviderTests` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 3 | CONT-06 | — | Cancellation maps to `Cancelled`; cleanup under `CancellationToken.None` | unit | `... ~CancellationTests` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 3 | CONT-07 | — | Throttled progress carries operation id | unit | `... ~ProgressTests` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 3 | CONT-08 | — | Seam members marked; decorator counts, injects, goes dead | unit + reflection | `... ~FileOperationsSeamTests` / `~FaultInjectionTests` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 4 | CONT-09 | — | Canonicalizer contract (portable + Windows impl) | contract | `... ~PathCanonicalizerContract` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 4 | CONT-10 | — | Result types factory-only; exhaustive switch | unit + compile fixture | `... ~EnsureBackupResultTests` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 5 | CONT-11 | — | Queue: busy rejection, pre-emption, cancel, ordered observer | deterministic unit | `... ~OperationQueueTests` | ❌ W0 | ⬜ pending |
-| TBD | TBD | 5 | CONT-12 | — | V2Driver reports `pending:` per op; Paths passes; none failed | acceptance + gate | `dotnet test tests/SavegameBunker.Acceptance -c Release` then the gate | ❌ W0 | ⬜ pending |
+| 02-14-T1, 02-02-T1 | 02-14, 02-02 | 2, 3 | ARCH-01 | T-02-02 | `legacy/` props isolate strictness; old Tests project gone | architecture | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~Architecture"` | ❌ W0 | ⬜ pending |
+| 02-02-T1, 02-02-T2, 02-16-T2 | 02-02, 02-16 | 3, 4 | ARCH-02 | — | Core references no Windows API; only Acceptance.V1 references `legacy/`; App references no registry assembly | architecture | same filter, plus `dotnet test tests/SavegameBunker.App.Tests --filter "FullyQualifiedName~AppArchitectureTests"` | ❌ W0 | ⬜ pending |
+| 02-02-T1, 02-02-T2, 02-16-T1 | 02-02, 02-16 | 3, 4 | ARCH-03 | — | Strict props apply to every v2 csproj | architecture | same filter | ❌ W0 | ⬜ pending |
+| 02-03-T1, 02-03-T3 | 02-03 | 5 | ARCH-04 | T-02-07, T-02-08 | Each ban category fails a build; compliant control builds | fixture build | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~ApiBanFixtureTests"` | ❌ W0 | ⬜ pending |
+| 02-04-T1, 02-04-T2 | 02-04 | 6 | ARCH-05 | — | Entries resolve; default-deny; exemption and P/Invoke allowlists | unit + fixture | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~BanListGuardTests\|FullyQualifiedName~BanExemptionTests\|FullyQualifiedName~PInvokeInventoryTests"` | ❌ W0 | ⬜ pending |
+| 02-01-T1, 02-01-T2, 02-15-T2, 02-13-T1 | 02-01, 02-15, 02-13 | 1, 2, 12 | ARCH-06 | T-02-01 | CI jobs, names, gate flags | script + first CI run | `pwsh scripts/test-scripts.ps1` | partial | ⬜ pending |
+| 02-01-T1, 02-16-T2, 02-07-T1, 02-09-T1, 02-10-T1 | 02-01, 02-16, 02-07, 02-09, 02-10 | 1, 4, 8, 9 | ARCH-07 | — | Leaf copies obey rules; `PathResolver` over `KnownFolderValues` | unit + Paths contract | `dotnet test tests/SavegameBunker.Acceptance --filter "FullyQualifiedName~PathsContract_V2"` | ❌ W0 | ⬜ pending |
+| 02-04-T3 | 02-04 | 6 | ARCH-08 | — | CLAUDE.md wording | manual | diff review | manual-only | ⬜ pending |
+| 02-07-T1 | 02-07 | 8 | CONT-01 | T-02-21 | `GameId` rejects unsafe/reserved ids; no escape from `backupRoot` | unit | `dotnet test tests/SavegameBunker.Core.Tests --filter "FullyQualifiedName~GameIdTests"` | ❌ W0 | ⬜ pending |
+| 02-07-T2 | 02-07 | 8 | CONT-02 | — | `ArchiveName` round-trips v1/v2 names; ordering | unit | `... --filter "FullyQualifiedName~ArchiveNameTests"` | ❌ W0 | ⬜ pending |
+| 02-07-T2, 02-07-T3 | 02-07 | 8 | CONT-03 | T-02-22 | Entry-path validator and comparer reject the corpus (NFC canary, reserved names) | unit (Linux + Windows) | `... ~ArchiveEntryPathTests` / `~WindowsPathComparerTests` | ❌ W0 | ⬜ pending |
+| 02-05-T1 | 02-05 | 7 | CONT-04 | — | Every error code has a `.resx` string | App test (Windows) | `dotnet test tests/SavegameBunker.App.Tests --filter "FullyQualifiedName~ResxCoverage"` | ❌ W0 | ⬜ pending |
+| 02-05-T2 | 02-05 | 7 | CONT-05 | — | No wall-clock API; fake clock works | fixture + unit | `... ~TimeProviderTests` | ❌ W0 | ⬜ pending |
+| 02-05-T2 | 02-05 | 7 | CONT-06 | — | Cancellation maps to `Cancelled`; cleanup under `CancellationToken.None` | unit | `... ~CancellationTests` | ❌ W0 | ⬜ pending |
+| 02-05-T3 | 02-05 | 7 | CONT-07 | — | Throttled progress carries operation id | unit | `... ~ProgressTests` | ❌ W0 | ⬜ pending |
+| 02-08-T1, 02-08-T2, 02-08-T3 | 02-08 | 9 | CONT-08 | T-02-24, T-02-26, T-02-27 | Seam members marked; decorator counts, injects, goes dead | unit + reflection | `... ~FileOperationsSeamTests` / `~FaultInjectionTests` | ❌ W0 | ⬜ pending |
+| 02-06-T1, 02-06-T2 | 02-06 | 7 | CONT-09 | — | Canonicalizer contract (portable + Windows impl) | contract | `... ~PathCanonicalizerContract` | ❌ W0 | ⬜ pending |
+| 02-11-T1, 02-11-T2, 02-11-T3 | 02-11 | 10 | CONT-10 | — | Result types factory-only; exhaustive `Match` | unit + reflection | `... ~EnsureBackupResultTests` | ❌ W0 | ⬜ pending |
+| 02-12-T1, 02-12-T2, 02-12-T3 | 02-12 | 11 | CONT-11 | T-02-34, T-02-35, T-02-40 | Queue: busy rejection, pre-emption, cancel, ordered observer called outside the queue lock (no deadlock, no re-entry) | deterministic unit | `... ~OperationQueueTests` | ❌ W0 | ⬜ pending |
+| 02-01-T1, 02-15-T1, 02-13-T1 | 02-01, 02-15, 02-13 | 1, 2, 12 | CONT-12 | T-02-01 | V2Driver reports `pending:` per op; Paths passes; none failed | acceptance + gate | `dotnet test tests/SavegameBunker.Acceptance -c Release` then the gate | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
