@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: Architecture rebuild
 current_phase: 03
 current_phase_name: Catalog
-status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-12-10T22:18:42.192Z"
+status: verifying
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-12-10T22:38:40.750Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 03 execution started
-state_head: e87e9ae95efd8b4179302ed917dc0f88fa542a3e
+state_head: 3d801e23be9c4dc39c1942a76fe76ce29b02c8e0
 progress:
   total_phases: 9
   completed_phases: 3
   total_plans: 42
-  completed_plans: 41
+  completed_plans: 42
   percent: 33
 ---
 
@@ -31,7 +31,7 @@ See: `.planning/PROJECT.md`
 
 Phase: 03 (Catalog) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-10 — Phase 03 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
@@ -144,6 +144,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 03]: D-06 blocks saves on per-entry problems only; an unresolvable backupRoot is reported but does not block
 - [Phase 03]: V2Driver maps a null stamp to one cached session per path and repeats a CatalogChangedExternally refusal once after the D-02 reload
 - [Phase 03]: CatalogChangedExternally text ends at 'new contents.'; Phase 7 composes the repeat sentence from CatalogSaveResult.Edit
+- [Phase 03]: 03-02: Windows-only path spellings are proven in App.Tests; the guard factory returns Mutex? (null = held); the open-catalog marker is best effort and a crash-stale marker is accepted
 
 ## Pending Todos
 
@@ -215,8 +216,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T22:18:41.320Z
-**Stopped At:** Completed 03-01-PLAN.md
+**Last Date:** 2026-12-10T22:38:39.838Z
+**Stopped At:** Completed 03-02-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -275,3 +276,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P12 | 13 min | 3 tasks | 15 files |
 | Phase 02 P13 | 8 min | 2 tasks | 5 files |
 | Phase 03 P01 | 19 min | 4 tasks | 28 files |
+| Phase 03 P02 | 20 min | 4 tasks | 29 files |
