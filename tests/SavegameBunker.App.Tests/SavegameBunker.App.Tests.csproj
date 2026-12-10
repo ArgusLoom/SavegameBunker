@@ -24,11 +24,18 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- WPF projects drop System.IO from the implicit usings; the linked guard sources need it. -->
+    <Using Include="System.IO" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Abstract contracts shared with other test projects (plan 02-06); empty until then. -->
     <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
+    <!-- The ban-list parser and resolver of the Core.Tests guards (plan 02-04), linked so the Ui list
+         resolves here, where the WPF assemblies load. -->
+    <Compile Include="..\SavegameBunker.Core.Tests\Guards\BanEntry.cs" Link="Guards\BanEntry.cs" />
+    <Compile Include="..\SavegameBunker.Core.Tests\Guards\DocIdUniverse.cs" Link="Guards\DocIdUniverse.cs" />
+    <Compile Include="..\SavegameBunker.Core.Tests\Architecture\RepoPaths.cs" Link="Guards\RepoPaths.cs" />
     <!-- Reused, not rewritten: the synchronous IProgress double the acceptance suite already has. -->
     <Compile Include="..\SavegameBunker.Acceptance\World\RecordingProgress.cs" Link="Shared\RecordingProgress.cs" />
   </ItemGroup>
