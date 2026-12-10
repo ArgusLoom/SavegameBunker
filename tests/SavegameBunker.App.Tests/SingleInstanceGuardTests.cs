@@ -71,7 +71,8 @@ public sealed class SingleInstanceGuardTests
     [Trait("Behavior", "BHV-INSTANCE-005")]
     public void The_per_user_name_is_the_global_prefix_and_the_current_SID()
     {
-        string sid = WindowsIdentity.GetCurrent().User!.Value;
+        using var identity = WindowsIdentity.GetCurrent();
+        string sid = identity.User!.Value;
 
         Assert.Equal(@"Global\SavegameBunker." + sid, SingleInstanceGuard.MutexNameForCurrentUser());
     }

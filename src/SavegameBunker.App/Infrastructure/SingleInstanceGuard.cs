@@ -24,9 +24,13 @@ internal sealed class SingleInstanceGuard : IDisposable
     private SingleInstanceGuard(Mutex mutex) => _mutex = mutex;
 
     /// <summary>The mutex name for the current user: <c>Global\SavegameBunker.&lt;user SID&gt;</c> (OD25).</summary>
-    internal static string MutexNameForCurrentUser() =>
-        @"Global\SavegameBunker." + (WindowsIdentity.GetCurrent().User?.Value
+    internal static string MutexNameForCurrentUser()
+    {
+        // The identity owns a token handle, so it is disposed as soon as the SID has been read.
+        using var identity = WindowsIdentity.GetCurrent();
+        return @"Global\SavegameBunker." + (identity.User?.Value
             ?? throw new InvalidOperationException("The current Windows identity has no SID."));
+    }
 
     /// <summary>
     /// Takes the guard under <paramref name="name"/>, or returns null when another copy already holds it.
