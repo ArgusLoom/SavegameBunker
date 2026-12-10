@@ -5,14 +5,14 @@ milestone_name: Architecture rebuild
 current_phase: 3
 current_phase_name: Catalog
 status: planning
-stopped_at: Phase 2 complete, ready to plan Phase 3
-last_updated: "2026-12-10T15:55:10.795Z"
+stopped_at: Phase 6 complete, Phase 3 context captured, ready to plan Phase 3
+last_updated: "2026-12-10T16:36:37.623Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 complete, transitioned to Phase 3
-state_head: 4636e7283bbebefa82115d6f314be142951eb196
+state_head: 8b2837a4602ec84a03990f6dc60ddaa43b86fe4b
 progress:
   total_phases: 9
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 40
   completed_plans: 40
   percent: 22
@@ -25,14 +25,14 @@ progress:
 See: `.planning/PROJECT.md`
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 2 — Skeleton and contracts (PROJECT.md updated 2026-12-09 after Phase 1)
+**Current focus:** Phase 3 — Catalog (Phases 1, 2 and 6 complete)
 
 ## Current Position
 
 Phase: 3 — Catalog
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-10 — Phase 2 complete, transitioned to Phase 3
+Last activity: 2026-12-10 — Phase 2 complete, transitioned to Phase 3; Phase 6 (Design) completed in parallel: `06-UI-SPEC.md` approved by the owner
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -200,20 +200,15 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T11:04:46.165Z
-**Stopped At:** Phase 2 complete, ready to plan Phase 3
-**Resume File:** None
+**Last Date:** 2026-12-10T16:36:36.774Z
+**Stopped At:** Phase 6 complete, Phase 3 context captured, ready to plan Phase 3
+**Resume File:** .planning/phases/03-catalog/03-CONTEXT.md
 
 ## Operator Next Steps
 
-- Phase 2 is planned. Before execution run `/gsd-review` (MILESTONE-CONTEXT §2.2, OD11), scoped
-  by the owner (2026-12-10) to the contracts and the mutation inventory only: `IFileOperations`
-  and the inventory table of plan 02-08, outcomes/cancellation/progress (02-05),
-  `IPathCanonicalizer` (02-06), `GameId`/`ArchiveName`/entry rules (02-07),
-  `EnsureBackup`/`Snapshot`/`Diff`/facades (02-11), `OperationQueue` and `EngineServices.Create`
-  (02-12). Ban-list syntax, wiring and fixtures (02-03, 02-04) are out of the review's scope.
-- Then `/gsd-execute-phase 2`.
-- Phase 6 (Design) can start any time after Phase 1, in parallel with Phases 2–5.
+- Phase 3 (Catalog): `/gsd-plan-phase 3`. The decisions and planning shape are in `03-CONTEXT.md`: one plan, no research redo.
+- Phases 1, 2 and 6 are complete. Do not re-run `/gsd-review` or `/gsd-execute-phase 2`.
+- Phase 7 may start against the fake engine as the roadmap allows: its precondition, the two save-refusal texts in `06-UI-SPEC.md` §9, is met. Acceptance happens only on the real engine (Phases 3-5) and in the owner's run on Windows.
 
 ## Performance Metrics
 
