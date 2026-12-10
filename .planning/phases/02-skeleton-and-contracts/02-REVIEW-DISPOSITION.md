@@ -17,7 +17,7 @@ findings:
     title: "A `%` character in a Known Folder value turns a valid template into \"unresolved variable\""
   - id: WR-03
     severity: warning
-    disposition: deferred
+    disposition: skipped
     title: "Rooted but not fully qualified templates resolve against the process's current directory"
   - id: WR-04
     severity: warning
@@ -91,7 +91,7 @@ recorded: 2026-12-10T14:59:56.241Z
 | CR-01 | critical | fixed | orchestrator 2026-12-10: CancelCurrent leaves the token live in Finishing; test A_cancel_after_EnterFinishing_leaves_the_body_token_uncancelled |
 | WR-01 | warning | fixed | 82bedbd: CancelAsync runs callbacks off the caller thread and outside the slot lock |
 | WR-02 | warning | fixed | f06812a: unresolved tokens decided on the template in one pass |
-| WR-03 | warning | deferred | owner decision: how backupRoot forms like /backups or C:backups resolve changes catalog semantics (SPEC); no code change until decided |
+| WR-03 | warning | skipped | owner 2026-12-10: keep v1 behaviour (rooted-not-qualified and drive-relative templates resolve against the process's current drive or folder); documented in SPEC.md, backupRoot field |
 | WR-04 | warning | skipped | f06812a: not applicable; NFC folding in ToTemplate would template an NFD folder to a different folder (NTFS keeps both); comment corrected, test pins it |
 | WR-05 | warning | fixed | cbafe97: ZIP names written and looked up in their forward-slash form |
 | WR-06 | warning | fixed | 2da4e80: a value rounding to 1024 moves up one unit |
