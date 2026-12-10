@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-08-PLAN.md
-last_updated: "2026-12-10T10:18:12.255Z"
+stopped_at: Completed 02-09-PLAN.md
+last_updated: "2026-12-10T10:24:55.301Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 0a63c9957c65fc39a9e11a2a1f50027f14a55627
+state_head: b18f01852de7fd386cdbed3533228ca79e9208a0
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 35
+  completed_plans: 36
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 11 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 12 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -127,6 +127,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-07: numeric ArchiveName sequence order and TakenAt-from-name are documented v2 rules; WindowsPathComparer never throws on unpaired surrogates
 - [Phase 02]: 02-08: calls after a crash take no index and are not logged; archive create and extract refuse .savegamebunker entries and comparer duplicates up front
 - [Phase 02]: 02-08: IProgress<long> on CreateArchive and ExtractArchive reports cumulative bytes; ZIP times come from the payload, local digits, clamped 1980..2107
+- [Phase 02]: 02-09: WikiUrl keeps IsAllowed beside ForGame (ported v1 tests assert it; App OpenHttps needs the allowlist)
+- [Phase 02]: 02-09: ReparseRules lets IO exceptions propagate; an unreadable path is never content, link or empty (BAK-08)
 
 ## Pending Todos
 
@@ -189,8 +191,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T10:18:11.732Z
-**Stopped At:** Completed 02-08-PLAN.md
+**Last Date:** 2026-12-10T10:24:54.819Z
+**Stopped At:** Completed 02-09-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -248,3 +250,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P06 | 12 min | 2 tasks | 7 files |
 | Phase 02 P07 | 45 min | 3 tasks | 16 files |
 | Phase 02 P08 | 60 min | 3 tasks | 10 files |
+| Phase 02 P09 | 5 min | 2 tasks | 11 files |
