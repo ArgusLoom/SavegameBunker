@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-12-10T05:14:39.478Z"
+stopped_at: Completed 02-16-PLAN.md
+last_updated: "2026-12-10T05:19:57.854Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 1534b3a604668fddbdc94721a8712197b65e15c4
+state_head: 017e3ba0d30e99128bd81ac5a4263c5e3648e7e2
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 28
+  completed_plans: 29
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 4 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 5 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -108,6 +108,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-15: one ContractCompleteness.FindProblems(contracts, candidates, suffix) serves the _V1 and _V2 guards
 - [Phase 02]: 02-02: CA1849 suppressed for Acceptance/Contracts only; other test-code findings fixed or suppressed per file with a reason comment above each severity line
 - [Phase 02]: 02-02: ShippedPackageTests expected-set map has only the Core row; plan 02-16 must add the App row with the App project
+- [Phase 02]: 02-16: CA1724 (App vs namespace SavegameBunker.App) and CA1031 (OnStartup last-resort catch) suppressed for App.xaml.cs only, via src/.editorconfig with reasons
+- [Phase 02]: 02-16: MainWindow takes the engine from the composition root; StartupErrorBox (MessageBoxW) is the only pre-window message path
 
 ## Pending Todos
 
@@ -170,8 +172,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T05:14:39.036Z
-**Stopped At:** Completed 02-02-PLAN.md
+**Last Date:** 2026-12-10T05:19:49.417Z
+**Stopped At:** Completed 02-16-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -222,3 +224,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P14 | 15 min | 2 tasks | 140 files |
 | Phase 02 P15 | 5 min | 2 tasks | 14 files |
 | Phase 02 P02 | 6 min | 2 tasks | 26 files |
+| Phase 02 P16 | 4 min | 2 tasks | 17 files |
