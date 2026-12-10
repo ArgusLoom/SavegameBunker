@@ -4,7 +4,7 @@ Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is 
 
 ## [2026-12-11] update | phase 3 review fixes
 
-`behaviors/catalog-save.md` gains BHV-CATALOG-060: the D-01 byte comparison is repeated after the overlap check, right before the first write, and the safety copy is cut from the bytes that comparison read, so a hand edit saved while a slow layout check runs is refused and survives. SPEC.md's F3 limit now names that second comparison. Pages touched: `behaviors/catalog-save.md`, `index.md`, `log.md`.
+`behaviors/catalog-save.md` gains BHV-CATALOG-060: the D-01 byte comparison is repeated after the overlap check, right before the first write, and the safety copy is cut from the bytes that comparison read, so a hand edit saved while a slow layout check runs is refused and survives. SPEC.md's F3 limit now names that second comparison. BHV-CATALOG-061: the writer applies the loader's entry rules (id, duplicate, display name, save folder) and refuses with the new `CatalogInvalidEntry` code before any write. Pages touched: `behaviors/catalog-save.md`, `index.md`, `log.md`.
 
 ## [2026-12-10] create | layout overlap and single instance
 

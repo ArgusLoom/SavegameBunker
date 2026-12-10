@@ -112,6 +112,10 @@
     <value>{0} has damaged entries ({1}). Saving from SavegameBunker would drop them, so nothing was changed. Fix them in the editor, then choose Refresh.</value>
     <comment>ErrorCode.CatalogHasDamagedEntries; {0} is the catalog path, {1} the damaged lines, each worded with CatalogDamagedLine and joined by ", ". UI-SPEC §9 literal copy.</comment>
   </data>
+  <data name="Error_CatalogInvalidEntry" xml:space="preserve">
+    <value>SavegameBunker didn't save the games list {0}, because entry {1} isn't a valid game. Nothing was changed.</value>
+    <comment>ErrorCode.CatalogInvalidEntry; {0} is the catalog path, {1} the 1-based position of the first offending game. A caller bug, not a user error, so the wording is generic.</comment>
+  </data>
   <data name="Error_CatalogSafetyCopyFailed" xml:space="preserve">
     <value>SavegameBunker couldn't keep the previous games list as {1} before saving {0}, so nothing was changed.</value>
     <comment>ErrorCode.CatalogSafetyCopyFailed; {0} is the catalog path, {1} the safety copy's path.</comment>

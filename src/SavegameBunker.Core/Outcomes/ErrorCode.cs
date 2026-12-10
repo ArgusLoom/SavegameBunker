@@ -130,6 +130,15 @@ public enum ErrorCode
     CatalogHasDamagedEntries,
 
     /// <summary>
+    /// The data handed to a save holds a game the next load would drop (an id that is not a folder name
+    /// or is used twice, or a blank display name or save folder), so nothing was written. This is a
+    /// caller bug, not a user error; the App words it generically. The arguments are the catalog path and
+    /// the 1-based position of the first offending game as an invariant number.
+    /// </summary>
+    [ErrorParameters("path", "position")]
+    CatalogInvalidEntry,
+
+    /// <summary>
     /// The safety copy of the catalog could not be written, so the catalog was not touched (D-04). The
     /// arguments are the catalog path and the safety copy's path.
     /// </summary>

@@ -232,6 +232,15 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker didn't save the games list {0}, because entry {1} isn't a valid game. Nothing was changed..
+        /// </summary>
+        public static string Error_CatalogInvalidEntry {
+            get {
+                return ResourceManager.GetString("Error_CatalogInvalidEntry", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The games list {0} isn't a valid games list, so SavegameBunker left it unchanged. Fix it in the editor, then choose Refresh..
         /// </summary>
         public static string Error_CatalogMalformed {

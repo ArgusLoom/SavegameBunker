@@ -87,6 +87,40 @@ public sealed class CatalogWriterTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-061")]
+    public async Task A_game_the_next_load_would_drop_is_refused_before_anything_is_written()
+    {
+        await _world.WriteAsync(_world.Standard("alpha"), Ct);
+        var before = await _world.ReadAsync(Ct);
+        var session = await _world.Engine().Catalog.OpenAsync(_world.CatalogPath, Ct);
+        var folder = CatalogWorld.Slash(_world.SaveFolder("x"));
+        CatalogGame[][] invalid =
+        [
+            [new CatalogGame("Upper", "Upper", folder)],
+            [new CatalogGame("con", "Reserved", folder)],
+            [new CatalogGame("", "No id", folder)],
+            [new CatalogGame("ember", "Ember", folder), new CatalogGame("EMBER", "Again", folder)],
+            [new CatalogGame("ember", " ", folder)],
+            [new CatalogGame("ember", "Ember", " ")],
+        ];
+        int[] positions = [1, 1, 1, 2, 1, 1];
+
+        for (var i = 0; i < invalid.Length; i++)
+        {
+            var result = await session.SaveAsync(new CatalogData(session.Current.Data.BackupRootTemplate, invalid[i]), edit: null, Ct);
+
+            Assert.False(result.IsSaved);
+            Assert.Equal(ErrorCode.CatalogInvalidEntry, result.Error!.Code);
+            Assert.Equal(positions[i].ToString(System.Globalization.CultureInfo.InvariantCulture), result.Error.Arguments[1]);
+            Assert.Equal(before, await _world.ReadAsync(Ct));
+            Assert.Equal(["games.json"], _world.CatalogFolderFiles());
+        }
+
+        // The refusals changed nothing in the session: a valid save still goes through.
+        Assert.True((await session.SaveAsync(WithGame(session, _world, "ember"), AddOf("ember"), Ct)).IsSaved);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-CATALOG-040")]
     public async Task After_a_refusal_the_session_shows_the_external_content_and_lacks_the_refused_game()
     {

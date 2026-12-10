@@ -100,6 +100,31 @@ internal static class CatalogFile
     }
 
     /// <summary>
+    /// The 1-based position of the first game in <paramref name="data"/> that a load would drop: no usable
+    /// id, a blank display name or save folder, or an id an earlier entry already has. These are the rules
+    /// <see cref="Validate"/> applies, so a file the writer produces always loads back whole (WR-01).
+    /// Null when every game is one the loader keeps.
+    /// </summary>
+    internal static int? FirstInvalidPosition(CatalogData data)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < data.Games.Count; i++)
+        {
+            var game = data.Games[i];
+            if (game is null
+                || !GameId.IsValid(game.Id)
+                || string.IsNullOrWhiteSpace(game.DisplayName)
+                || string.IsNullOrWhiteSpace(game.SaveDirTemplate)
+                || !seen.Add(game.Id))
+            {
+                return i + 1;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Drops entries the app could not act on later and says why now, at load, instead of as a
     /// puzzling failure when a button is pressed. The order of the checks is v1's.
     /// </summary>

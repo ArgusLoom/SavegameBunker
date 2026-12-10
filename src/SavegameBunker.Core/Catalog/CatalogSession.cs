@@ -72,9 +72,9 @@ public sealed class CatalogSession
     /// Writes <paramref name="data"/> as the catalog, or refuses and says why. The checks run in this
     /// order: a fatal load refuses (D-07); a file whose bytes differ from what this session last loaded
     /// or wrote refuses and reloads, without re-applying the change (D-01, D-02); damaged entries refuse
-    /// with their lines (D-06); a read-only file refuses (CAT-05). The byte comparison is repeated after the
-    /// overlap check, right before the first write, because that check can wait seconds on a slow volume.
-    /// Then the session's first write keeps the previous file as <c>&lt;name&gt;.bak</c> (D-03, D-04), cut
+    /// with their lines (D-06); a game the next load would drop refuses (WR-01); a read-only file refuses
+    /// (CAT-05). The byte comparison is repeated after the overlap check, right before the first write,
+    /// because that check can wait seconds on a slow volume. Then the session's first write keeps the previous file as <c>&lt;name&gt;.bak</c> (D-03, D-04), cut
     /// from the bytes that second comparison read, and the catalog is written through a temp file and a
     /// rename at the resolved path (D-05, CAT-05).
     /// </summary>
@@ -133,6 +133,15 @@ public sealed class CatalogSession
                 OperationError.Of(ErrorCode.CatalogHasDamagedEntries, Path, joined),
                 edit,
                 lines);
+        }
+
+        // WR-01: the writer is the one place that keeps the file loadable, so it does not trust its caller.
+        // A game the next load would drop would make D-06 refuse every later save until a hand repair.
+        if (CatalogFile.FirstInvalidPosition(data) is { } invalid)
+        {
+            return CatalogSaveResult.Refused(
+                OperationError.Of(ErrorCode.CatalogInvalidEntry, Path, invalid.ToString(CultureInfo.InvariantCulture)),
+                edit);
         }
 
         // CAT-05: a read-only catalog is refused on every host, not only where the rename would fail.
