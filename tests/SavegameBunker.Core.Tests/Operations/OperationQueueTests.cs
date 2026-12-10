@@ -640,6 +640,54 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    public async Task A_throwing_cancel_callback_neither_escapes_CancelCurrent_nor_hides_the_cancel_state()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource entered = NewGate();
+        TaskCompletionSource cancelled = NewGate();
+        queue.TryStart(new OperationRequest(OperationKind.Backup, async (_, token) =>
+        {
+            using CancellationTokenRegistration throwing = token.Register(() => throw new InvalidOperationException("callback"));
+            using CancellationTokenRegistration signal = token.Register(cancelled.SetResult);
+            entered.SetResult();
+            await cancelled.Task;
+        }));
+        await entered.Task;
+
+        Exception? escaped = Record.Exception(queue.CancelCurrent);
+        await queue.Drained;
+
+        Assert.Null(escaped);
+        Assert.Contains(observer.States, state => state.CancelRequested);
+    }
+
+    [Fact]
+    public async Task A_cancel_callback_runs_after_CancelCurrent_returns_and_not_inside_it()
+    {
+        // The callback blocks until the test signals that CancelCurrent has returned. Run inside
+        // CancelCurrent, it could never see that signal and would report false after the timeout.
+        (OperationQueue queue, _) = NewQueue();
+        TaskCompletionSource entered = NewGate();
+        TaskCompletionSource returned = NewGate();
+        TaskCompletionSource<bool> sawReturn = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        queue.TryStart(new OperationRequest(OperationKind.Backup, async (_, token) =>
+        {
+            using CancellationTokenRegistration registration =
+                token.Register(() => sawReturn.SetResult(returned.Task.Wait(TimeSpan.FromSeconds(20))));
+            entered.SetResult();
+            await sawReturn.Task;
+        }));
+        await entered.Task;
+
+        queue.CancelCurrent();
+        returned.SetResult();
+        bool callbackSawReturn = await sawReturn.Task;
+        await queue.Drained;
+
+        Assert.True(callbackSawReturn);
+    }
+
+    [Fact]
     public async Task SetCurrentGame_changes_the_state_once_per_change_and_idle_clears_it()
     {
         (OperationQueue queue, RecordingObserver observer) = NewQueue();

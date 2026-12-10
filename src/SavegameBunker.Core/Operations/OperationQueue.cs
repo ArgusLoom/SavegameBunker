@@ -416,15 +416,28 @@ public sealed class OperationQueue
         // Read once, before the source can be disposed; a token stays usable after its source is gone.
         public CancellationToken Token { get; }
 
+        // CancelAsync signals the token before it returns but runs the body's callbacks on the thread pool, so a
+        // callback never runs under this lock or on the caller's thread, and a callback that throws cannot escape
+        // into TryStart or CancelCurrent and skip Deliver. Its exception is observed and dropped: it belongs to
+        // the body, whose own task reports how the operation ended.
         public void Cancel()
         {
+            Task callbacks;
             lock (_lock)
             {
-                if (!_disposed)
+                if (_disposed)
                 {
-                    _source.Cancel();
+                    return;
                 }
+
+                callbacks = _source.CancelAsync();
             }
+
+            _ = callbacks.ContinueWith(
+                static finished => _ = finished.Exception,
+                CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
         }
 
         public void Dispose()
