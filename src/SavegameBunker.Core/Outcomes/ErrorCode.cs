@@ -71,4 +71,19 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("entry", "segment")]
     ArchiveEntryTrailingDotOrSpace,
+
+    /// <summary>
+    /// Nothing in the save folder could be read, so <c>EnsureBackup</c> wrote no archive (not even an
+    /// empty partial one). The first argument is the save folder.
+    /// </summary>
+    [ErrorParameters("saveFolder")]
+    AllUnreadable,
+
+    /// <summary>
+    /// A file in the save folder could not be read and the caller does not accept a partial archive
+    /// (the restore safety copy, OD20), so the restore stopped before changing anything. The first
+    /// argument is the unreadable path.
+    /// </summary>
+    [ErrorParameters("path")]
+    SaveFilesUnreadable,
 }

@@ -68,6 +68,14 @@
     <value>The backup contains "{0}", whose name "{1}" ends in a dot or a space, which Windows does not allow.</value>
     <comment>ErrorCode.ArchiveEntryTrailingDotOrSpace; {0} is the entry name, {1} the segment that ends in a dot or space.</comment>
   </data>
+  <data name="Error_AllUnreadable" xml:space="preserve">
+    <value>Nothing in "{0}" could be read, so no backup was made.</value>
+    <comment>ErrorCode.AllUnreadable; {0} is the save folder.</comment>
+  </data>
+  <data name="Error_SaveFilesUnreadable" xml:space="preserve">
+    <value>"{0}" could not be read, so the restore stopped before changing anything.</value>
+    <comment>ErrorCode.SaveFilesUnreadable; {0} is the path of the file that could not be read.</comment>
+  </data>
   <data name="RelativeTime_JustNow" xml:space="preserve">
     <value>just now</value>
     <comment>Relative timestamp under one minute; no arguments.</comment>

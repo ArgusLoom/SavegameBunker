@@ -124,6 +124,15 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Nothing in &quot;{0}&quot; could be read, so no backup was made..
+        /// </summary>
+        public static string Error_AllUnreadable {
+            get {
+                return ResourceManager.GetString("Error_AllUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The backup contains an entry with no name..
         /// </summary>
         public static string Error_ArchiveEntryEmpty {
@@ -219,6 +228,15 @@ namespace SavegameBunker.App.Properties {
         public static string Error_PathUnusable {
             get {
                 return ResourceManager.GetString("Error_PathUnusable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &quot;{0}&quot; could not be read, so the restore stopped before changing anything..
+        /// </summary>
+        public static string Error_SaveFilesUnreadable {
+            get {
+                return ResourceManager.GetString("Error_SaveFilesUnreadable", resourceCulture);
             }
         }
 
