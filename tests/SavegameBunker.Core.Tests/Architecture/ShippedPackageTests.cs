@@ -11,13 +11,22 @@ namespace SavegameBunker.Core.Tests.Architecture;
 public sealed class ShippedPackageTests
 {
     /// <summary>
-    /// Project folder name to the packages it ships as <c>Name Version</c>. Build-only analyzers
-    /// carry <c>PrivateAssets=all</c> and are not shipped.
+    /// Project folder name to the packages it ships as <c>Name Version</c>.
     /// </summary>
     private static readonly Dictionary<string, string[]> Expected = new(StringComparer.Ordinal)
     {
         ["SavegameBunker.Core"] = [],
         ["SavegameBunker.App"] = ["CommunityToolkit.Mvvm 8.4.2", "WPF-UI 4.3.0"],
+    };
+
+    /// <summary>
+    /// The build-only analyzers, the one exception the hard constraint allows. They count as unshipped only
+    /// by name and only with <c>PrivateAssets=all</c>: that metadata alone does not keep a library out of an
+    /// executable's output, so a third runtime package marked with it must still count (code review WR-09).
+    /// </summary>
+    private static readonly HashSet<string> BuildOnlyAnalyzers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Microsoft.CodeAnalysis.BannedApiAnalyzers",
     };
 
     private static readonly string[] TestOnlyPackagePrefixes =
@@ -46,7 +55,8 @@ public sealed class ShippedPackageTests
         string[] shipped =
         [
             .. MsBuildProbe.GetItems(Path.Combine(RepoPaths.Root, project), "PackageReference")
-                .Where(item => !string.Equals(item.Get("PrivateAssets"), "all", StringComparison.OrdinalIgnoreCase))
+                .Where(item => !(BuildOnlyAnalyzers.Contains(item.Identity)
+                    && string.Equals(item.Get("PrivateAssets"), "all", StringComparison.OrdinalIgnoreCase)))
                 .Select(item => item.Identity + " " + item.Get("Version"))
                 .Order(StringComparer.Ordinal),
         ];
