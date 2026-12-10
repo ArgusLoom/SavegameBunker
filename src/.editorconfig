@@ -25,3 +25,6 @@ dotnet_diagnostic.CA2007.severity = none
 # SavegameBunker.App (assembly name kept until phase 8 names the exe), so the two names collide by
 # design; renaming the application class would only trade a convention for silence.
 dotnet_diagnostic.CA1724.severity = none
+# OnStartup's last-resort catch must show any unexpected failure to the user before exiting, so it
+# catches every exception type on purpose.
+dotnet_diagnostic.CA1031.severity = none
