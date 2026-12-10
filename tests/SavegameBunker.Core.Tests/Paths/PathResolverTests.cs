@@ -71,12 +71,52 @@ public sealed class PathResolverTests
     {
         // Both spellings sit inside the profile, so the NFD folder is templated against %USERPROFILE%
         // with its own spelling kept, not against %DOCUMENTS%.
-        string documents = Path.Combine(Root, "Documénts");
-        string nfdChild = Path.Combine(Root, "Documénts", "Game");
+        string documents = Path.Combine(Root, "Docum\u00E9nts");
+        string nfdChild = Path.Combine(Root, "Docume\u0301nts", "Game");
         PathResolver resolver = ResolverWith(documents);
 
         string template = resolver.ToTemplate(nfdChild);
 
-        Assert.Equal("%USERPROFILE%/Documénts/Game", template);
+        Assert.Equal("%USERPROFILE%/Docume\u0301nts/Game", template);
+    }
+
+    // A variable name holds no path separator, so a percent sign on each side of one is literal text.
+    // Without that rule ToTemplate wrote "%USERPROFILE%/100%/50%" and Resolve read "%/50%" as an unknown
+    // variable (re-review WR-05).
+    [Fact]
+    public void A_folder_path_with_a_percent_sign_on_each_side_of_a_separator_round_trips()
+    {
+        string folder = Path.Combine(Root, "100%", "50%");
+        PathResolver resolver = ResolverWith(Path.Combine(Root, "Documents"));
+
+        string template = resolver.ToTemplate(folder);
+        Result<string> result = resolver.Resolve(template, baseDirectory: null);
+
+        Assert.Equal("%USERPROFILE%/100%/50%", template);
+        Assert.True(result.IsSuccess, result.Error?.Code.ToString());
+        Assert.Equal(folder, result.Value);
+    }
+
+    [Fact]
+    public void An_absolute_template_with_percent_signs_in_two_segments_resolves_literally()
+    {
+        string folder = Path.Combine(Root, "a%b", "c%d");
+        PathResolver resolver = ResolverWith(Path.Combine(Root, "Documents"));
+
+        Result<string> result = resolver.Resolve(folder.Replace('\\', '/'), baseDirectory: null);
+
+        Assert.True(result.IsSuccess, result.Error?.Code.ToString());
+        Assert.Equal(folder, result.Value);
+    }
+
+    [Theory]
+    [InlineData("%TEMP%/Game", "%TEMP%")]
+    [InlineData("%ProgramFiles(x86)%/Game", "%ProgramFiles(x86)%")]
+    public void A_separator_free_unknown_token_is_still_reported(string template, string token)
+    {
+        Result<string> result = ResolverWith(Path.Combine(Root, "Documents")).Resolve(template, baseDirectory: null);
+
+        Assert.Equal(ErrorCode.PathUnresolvedVariable, result.Error?.Code);
+        Assert.Equal([token], result.Error!.Arguments);
     }
 }

@@ -29,8 +29,9 @@ public sealed class PathResolver
 {
     // Matches a %...% pair, the only shape a variable token can take. A lone "%" that is not
     // paired with a closing one (a literal percent sign in a folder name, e.g. "C:\100% saves")
-    // never matches this and so is never mistaken for an unresolved variable.
-    private static readonly Regex VariableToken = new("%[^%]+%", RegexOptions.Compiled);
+    // never matches this and so is never mistaken for an unresolved variable. A variable name holds
+    // no path separator, so percent signs in two different segments ("100%/50%") are literal too.
+    private static readonly Regex VariableToken = new(@"%[^%/\\]+%", RegexOptions.Compiled);
 
     private readonly KnownFolderValues _folders;
 
