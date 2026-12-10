@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-14-PLAN.md
-last_updated: "2026-12-10T05:00:44.257Z"
+stopped_at: Completed 02-15-PLAN.md
+last_updated: "2026-12-10T05:06:46.284Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 34e5158165d663278c1f65c34a02d1e78164d999
+state_head: 9e782aafb827fbb239a7071af124868dd70eaeb6
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 26
+  completed_plans: 27
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 2 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 3 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -104,6 +104,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-01: pending skips are legal only in _V2 classes for slices in scripts/skip-allowance.json; -MinV2Results guards an undiscovered V2 project
 - [Phase 02]: 02-14: v1 lives in legacy/ chained to root props only; rename check baselined at pre-move HEAD 22e708e, not 3bb1003, after owner known-games commits
 - [Phase 02]: 02-14: wiki @v1.0.2 refs and V1Driver provenance strings keep old src/ and tests/ paths (tag-pinned); test.yml cache key left to plan 02-13
+- [Phase 02]: 02-15: windows-paths skips go only on Paths tests that fail on Linux (BHV-PATHS-001..004, 006, 012, 019, 020, 029); backslash-bearing tests whose assertion holds on any host (005, 007..010) stay live, and 027/028 wait for plan 02-07
+- [Phase 02]: 02-15: one ContractCompleteness.FindProblems(contracts, candidates, suffix) serves the _V1 and _V2 guards
 
 ## Pending Todos
 
@@ -166,8 +168,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T05:00:43.813Z
-**Stopped At:** Completed 02-14-PLAN.md
+**Last Date:** 2026-12-10T05:06:45.842Z
+**Stopped At:** Completed 02-15-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -216,3 +218,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P20 | not captured | 2 tasks | 7 files |
 | Phase 02 P01 | 70 min | 2 tasks | 28 files |
 | Phase 02 P14 | 15 min | 2 tasks | 140 files |
+| Phase 02 P15 | 5 min | 2 tasks | 14 files |
