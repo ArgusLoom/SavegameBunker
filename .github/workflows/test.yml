@@ -1,19 +1,23 @@
-# Builds and runs the full xUnit suite on Windows.
+# Builds and runs the xUnit suites on Windows and on Linux (ARCH-06).
 #
-# The tests target net10.0-windows (WPF), so they need a Windows runner. Runs on
-# every pull request to main, on demand, and is called by release.yml so a tag
-# cannot produce a release while the suite is red. Pushes to dev/refactoring also run
-# it; plain pushes to main do not trigger it.
+# Job "test" runs on windows-latest and builds the whole solution: Core.Tests, App.Tests (WPF, so
+# Windows only), the V2 acceptance suite and the V1 acceptance suite against legacy/. Job
+# "test-linux" runs on ubuntu-latest and builds only the portable projects, Core.Tests and the V2
+# acceptance suite; their Windows-only cases skip with a "platform:" reason. The portable engine is
+# proven on the OS it does not ship on, so a host assumption cannot hide.
 #
-# The Test step writes trx files; the pending-skip gate then reads them. The gate step is
-# guarded by hashFiles so a v1.0.x hotfix on main, which has no scripts/, still passes; on
-# dev/refactoring a missing script fails the job instead.
+# Runs on every push to dev/refactoring and main, on every pull request to main, on demand, and is
+# called by release.yml so a tag cannot produce a release while either job is red.
+#
+# Each Test step writes trx files; the pending-skip gate then reads them. The gate step is guarded
+# by hashFiles so a v1.0.x hotfix on main, which has no scripts/, still passes; on dev/refactoring a
+# missing script fails the job instead.
 
 name: test
 
 on:
   push:
-    branches: [dev/refactoring]
+    branches: [dev/refactoring, main]
   pull_request:
     branches: [main]
   workflow_call:
@@ -48,7 +52,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('src/SavegameBunker/SavegameBunker.csproj', 'tests/**/*.csproj', 'Directory.Build.props') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'legacy/**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Build
@@ -78,4 +82,51 @@ jobs:
       - name: Pending-skip gate
         if: hashFiles('scripts/check-test-skips.ps1') != ''
         shell: pwsh
-        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json -MinV1Results 1
+        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json -MinV1Results 1 -MinV2Results 1
+
+  # The Linux leg. The same commands run locally in the .NET SDK container through
+  # scripts/test-linux-leg.ps1. Only the portable projects build here: App and App.Tests are WPF,
+  # and the V1 suite drives the Windows-only v1 app.
+  test-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'legacy/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build Core tests
+        run: dotnet build tests/SavegameBunker.Core.Tests -c Release
+
+      - name: Build acceptance suite
+        run: dotnet build tests/SavegameBunker.Acceptance -c Release
+
+      - name: Test Core
+        run: dotnet test tests/SavegameBunker.Core.Tests -c Release --no-build --logger trx --results-directory TestResults
+
+      - name: Test acceptance suite (V2)
+        run: dotnet test tests/SavegameBunker.Acceptance -c Release --no-build --logger trx --results-directory TestResults
+
+      # Same guard pair as the Windows job: the script is optional only on hotfix branches off main.
+      - name: Require the pending-skip gate script on dev/refactoring
+        if: hashFiles('scripts/check-test-skips.ps1') == '' && (github.ref_name == 'dev/refactoring' || github.head_ref == 'dev/refactoring')
+        shell: pwsh
+        run: |
+          Write-Host '::error::scripts/check-test-skips.ps1 is missing on dev/refactoring; the skip gate cannot be dropped.'
+          exit 1
+
+      - name: Pending-skip gate
+        if: hashFiles('scripts/check-test-skips.ps1') != ''
+        shell: pwsh
+        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json -MinV2Results 1
