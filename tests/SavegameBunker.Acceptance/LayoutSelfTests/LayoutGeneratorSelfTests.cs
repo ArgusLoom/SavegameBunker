@@ -337,7 +337,7 @@ public sealed class LayoutGeneratorSelfTests
         var reason = Capabilities.CloudPlaceholder(root.Path);
 
         Assert.NotNull(reason);
-        Assert.StartsWith("platform: cloud-placeholder", reason);
+        Assert.StartsWith("platform: cloud-placeholder", reason, StringComparison.Ordinal);
         var thrown = Assert.Throws<InvalidOperationException>(() => LayoutGenerator.CloudPlaceholder(root, "placeholder.dat"));
         Assert.Equal(reason, thrown.Message);
         Assert.Empty(Directory.EnumerateFileSystemEntries(root.Path));
@@ -379,7 +379,7 @@ public sealed class LayoutGeneratorSelfTests
     private static void AssertNullOrReason(string? reason, string capability)
     {
         if (reason is not null)
-            Assert.StartsWith($"platform: {capability} ", reason);
+            Assert.StartsWith($"platform: {capability} ", reason, StringComparison.Ordinal);
     }
 
     private static bool TryOpenExclusive(string path)

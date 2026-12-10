@@ -1,11 +1,10 @@
 # Analyzer severities for every v2 test project. Not a root file: it layers on top of any parent
 # editorconfig, and legacy/.editorconfig (root = true) keeps v1 out of it.
-# Every severity line below carries a comment saying why the rule is off. Suppressions live here
-# and never in a csproj NoWarn, so each one is scoped and reviewable.
+# Every severity line below has a comment line directly above it saying why the rule is off.
+# Suppressions live here and never in a csproj NoWarn, so each one is scoped and reviewable.
 root = false
 
 [*.cs]
-
 # Test names use underscores to read as sentences (Relative_template_resolves_against_the_base).
 dotnet_diagnostic.CA1707.severity = none
 # xUnit discovers only public classes, so the "could be internal" advice cannot be followed.
@@ -14,3 +13,41 @@ dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA2007.severity = none
 # xUnit supplies test arguments, not callers, so public-method null checks guard nothing.
 dotnet_diagnostic.CA1062.severity = none
+
+[SavegameBunker.Acceptance/Contracts/**.cs]
+# The contract suite arranges and inspects disk state with plain synchronous File and Zip calls
+# inside async test bodies. The blocking is deliberate, harmless in a test host, and rewriting 70
+# call sites of frozen contracts to async would only add noise to the behaviour they pin.
+dotnet_diagnostic.CA1849.severity = none
+
+[SavegameBunker.Acceptance/Layouts/Capabilities.cs]
+# The capability probe must report any failure as a skip reason instead of throwing, so it catches
+# every exception type on purpose ("a probe never throws").
+dotnet_diagnostic.CA1031.severity = none
+
+[SavegameBunker.Acceptance/Layouts/LayoutGenerator.cs]
+# FileHold hands the cancellation source to its release callback and the event to the worker
+# thread, which dispose them when the hold ends; the analyzer cannot follow that ownership.
+dotnet_diagnostic.CA2000.severity = none
+
+[SavegameBunker.Acceptance/LayoutSelfTests/LayoutGeneratorSelfTests.cs]
+# The out parameter is an event owned and disposed by the hold's worker (see LayoutGenerator), so
+# the caller must not dispose it.
+dotnet_diagnostic.CA2000.severity = none
+
+[SavegameBunker.Acceptance.V1/ContractCompletenessTests.cs]
+# The sample contract classes are fed to the completeness guard through reflection, so they are
+# nested inside the one test that owns them.
+dotnet_diagnostic.CA1034.severity = none
+# The same sample classes are only ever discovered by reflection and never instantiated.
+dotnet_diagnostic.CA1812.severity = none
+
+[SavegameBunker.Acceptance.V1/V1Driver.Restore.cs]
+# The v1 driver stores an exception thrown by the confirm callback and rethrows it after the call,
+# so the catch of every exception type is deliberate.
+dotnet_diagnostic.CA1031.severity = none
+
+[SavegameBunker.Acceptance.V1/V1MessageMap.cs]
+# UnmappedV1MessageException only makes sense with the message and match count that explain the
+# failure; the standard parameterless and message-only constructors would build a meaningless one.
+dotnet_diagnostic.CA1032.severity = none

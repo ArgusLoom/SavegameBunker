@@ -141,7 +141,7 @@ public abstract class CatalogContract : AcceptanceContract
         var load = await driver.LoadAsync(path);
 
         Assert.Equal(CatalogFatalKind.Malformed, load.Fatal);
-        Assert.Contains(path, load.FatalMessage);
+        Assert.Contains(path, load.FatalMessage, StringComparison.Ordinal);
         Assert.Empty(load.Data.Games);
         Assert.Equal(before, File.ReadAllBytes(path));
     }
@@ -581,7 +581,7 @@ public abstract class CatalogContract : AcceptanceContract
 
         Assert.Equal(OutcomeKind.Failed, result.Kind);
         Assert.Equal(CatalogSaveFailure.WriteFailed, result.Failure);
-        Assert.Contains(path, result.Message);
+        Assert.Contains(path, result.Message, StringComparison.Ordinal);
         Assert.False(File.Exists(path));
     }
 
@@ -605,7 +605,7 @@ public abstract class CatalogContract : AcceptanceContract
         AssertSaved(await driver.SaveAsync(path, load.Data, null));
 
         var rawText = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
-        Assert.DoesNotContain("//", rawText);
+        Assert.DoesNotContain("//", rawText, StringComparison.Ordinal);
         var reloaded = await driver.LoadAsync(path);
         var game = Assert.Single(reloaded.Data.Games);
         Assert.Equal("a", game.Id);
@@ -816,7 +816,7 @@ public abstract class CatalogContract : AcceptanceContract
         }
 
         Assert.Equal(CatalogFatalKind.Unreadable, load.Fatal);
-        Assert.Contains(path, load.FatalMessage);
+        Assert.Contains(path, load.FatalMessage, StringComparison.Ordinal);
         Assert.Empty(load.Data.Games);
         Assert.Equal(before, File.ReadAllBytes(path));
     }

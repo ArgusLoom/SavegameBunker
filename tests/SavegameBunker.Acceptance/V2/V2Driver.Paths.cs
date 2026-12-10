@@ -5,9 +5,9 @@ namespace SavegameBunker.Acceptance.V2;
 
 public sealed partial class V2Driver
 {
-    public PathResolution Resolve(string? template, string? baseDir)
+    public PathResolution Resolve(string? pathTemplate, string? baseDir)
     {
-        var result = _engine.Paths.Resolve(template, baseDir);
+        var result = _engine.Paths.Resolve(pathTemplate, baseDir);
         if (result.IsSuccess)
         {
             return new PathResolution(true, result.Value, null, null);

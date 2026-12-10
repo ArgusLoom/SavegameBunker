@@ -148,7 +148,7 @@ public abstract class PathsContract : AcceptanceContract
 
         Assert.True(result.Ok);
         Assert.Null(result.Failure);
-        Assert.EndsWith(@"100% saves", result.Path);
+        Assert.EndsWith(@"100% saves", result.Path, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public abstract class PathsContract : AcceptanceContract
         // a different candidate root (e.g. %USERPROFILE%, if Documents lives directly under it) -
         // what matters is that the result round-trips back to the exact original absolute path,
         // which a dropped directory-separator boundary check would corrupt.
-        Assert.DoesNotContain("%DOCUMENTS%", template);
+        Assert.DoesNotContain("%DOCUMENTS%", template, StringComparison.Ordinal);
         var resolved = driver.Resolve(template, null);
         Assert.True(resolved.Ok);
         Assert.Null(resolved.Failure);

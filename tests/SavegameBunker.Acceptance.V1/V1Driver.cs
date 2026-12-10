@@ -53,7 +53,7 @@ public sealed partial class V1Driver : IEngineDriver
     /// Loads the catalog and finds one game in it, the way every v1 operation starts. A missing
     /// game is a fixture error in the test, never an outcome, so it throws.
     /// </summary>
-    internal async Task<V1GameContext> LoadGameAsync(string catalogPath, string gameId)
+    internal static async Task<V1GameContext> LoadGameAsync(string catalogPath, string gameId)
     {
         var load = await GameCatalog.LoadAsync(catalogPath);
         var game = load.Catalog.Games.FirstOrDefault(g => g.Id == gameId)

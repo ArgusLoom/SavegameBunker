@@ -29,9 +29,9 @@ public sealed partial class V1Driver
             Source: PathResolverSource + "#L117@v1.0.2"),
     ];
 
-    public PathResolution Resolve(string? template, string? baseDir)
+    public PathResolution Resolve(string? pathTemplate, string? baseDir)
     {
-        if (PathResolver.TryResolve(template, baseDir, out var path, out var error))
+        if (PathResolver.TryResolve(pathTemplate, baseDir, out var path, out var error))
         {
             return new PathResolution(true, path, null, null);
         }

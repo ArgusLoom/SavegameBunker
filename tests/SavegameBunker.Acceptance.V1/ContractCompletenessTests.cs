@@ -29,7 +29,7 @@ public sealed class ContractCompletenessTests
     {
         var problems = ContractCompleteness.FindProblems([typeof(SampleLonely)], [typeof(SampleLonely)], "_V1");
 
-        Assert.Contains(problems, p => p.Contains(nameof(SampleLonely)) && p.Contains("no _V1 subclass"));
+        Assert.Contains(problems, p => p.Contains(nameof(SampleLonely), StringComparison.Ordinal) && p.Contains("no _V1 subclass", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class ContractCompletenessTests
     {
         var problems = ContractCompleteness.FindProblems([typeof(SampleTwice)], [typeof(SampleTwice), typeof(SampleTwice_V1), typeof(SampleTwice_V1Again)], "_V1");
 
-        Assert.Contains(problems, p => p.Contains(nameof(SampleTwice)) && p.Contains("more than one"));
+        Assert.Contains(problems, p => p.Contains(nameof(SampleTwice), StringComparison.Ordinal) && p.Contains("more than one", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public sealed class ContractCompletenessTests
     {
         var problems = ContractCompleteness.FindProblems([typeof(SampleEmpty)], [typeof(SampleEmpty), typeof(SampleEmpty_V1)], "_V1");
 
-        Assert.Contains(problems, p => p.Contains(nameof(SampleEmpty)) && p.Contains("no test method"));
+        Assert.Contains(problems, p => p.Contains(nameof(SampleEmpty), StringComparison.Ordinal) && p.Contains("no test method", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class ContractCompletenessTests
     {
         var problems = ContractCompleteness.FindProblems([typeof(SampleHidden)], [typeof(SampleHidden), typeof(SampleHidden_V1)], "_V1");
 
-        Assert.Contains(problems, p => p.Contains(nameof(SampleHidden)) && p.Contains("not public"));
+        Assert.Contains(problems, p => p.Contains(nameof(SampleHidden), StringComparison.Ordinal) && p.Contains("not public", StringComparison.Ordinal));
     }
 
     // xUnit never runs the samples: the public ones are abstract (abstract classes are not
