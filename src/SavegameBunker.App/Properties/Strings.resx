@@ -68,4 +68,72 @@
     <value>The backup contains "{0}", whose name "{1}" ends in a dot or a space, which Windows does not allow.</value>
     <comment>ErrorCode.ArchiveEntryTrailingDotOrSpace; {0} is the entry name, {1} the segment that ends in a dot or space.</comment>
   </data>
+  <data name="RelativeTime_JustNow" xml:space="preserve">
+    <value>just now</value>
+    <comment>Relative timestamp under one minute; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_MinuteAgo" xml:space="preserve">
+    <value>1 minute ago</value>
+    <comment>Relative timestamp, exactly one minute; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_MinutesAgo" xml:space="preserve">
+    <value>{0} minutes ago</value>
+    <comment>Relative timestamp, 2 to 59 minutes; {0} is the whole number of minutes.</comment>
+  </data>
+  <data name="RelativeTime_HourAgo" xml:space="preserve">
+    <value>1 hour ago</value>
+    <comment>Relative timestamp, exactly one hour; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_HoursAgo" xml:space="preserve">
+    <value>{0} hours ago</value>
+    <comment>Relative timestamp, 2 to 23 hours; {0} is the whole number of hours.</comment>
+  </data>
+  <data name="RelativeTime_DayAgo" xml:space="preserve">
+    <value>1 day ago</value>
+    <comment>Relative timestamp, exactly one day; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_DaysAgo" xml:space="preserve">
+    <value>{0} days ago</value>
+    <comment>Relative timestamp, 2 to 29 days; {0} is the whole number of days.</comment>
+  </data>
+  <data name="Elapsed_LessThanMinute" xml:space="preserve">
+    <value>less than a minute</value>
+    <comment>Elapsed time under one minute (also any negative span); no arguments.</comment>
+  </data>
+  <data name="Elapsed_Minute" xml:space="preserve">
+    <value>1 minute</value>
+    <comment>Elapsed time, exactly one minute; no arguments.</comment>
+  </data>
+  <data name="Elapsed_Minutes" xml:space="preserve">
+    <value>{0} minutes</value>
+    <comment>Elapsed time in minutes; {0} is the whole number of minutes.</comment>
+  </data>
+  <data name="Elapsed_Hour" xml:space="preserve">
+    <value>1 hour</value>
+    <comment>Elapsed time, exactly one hour; no arguments.</comment>
+  </data>
+  <data name="Elapsed_Hours" xml:space="preserve">
+    <value>{0} hours</value>
+    <comment>Elapsed time in hours; {0} is the whole number of hours.</comment>
+  </data>
+  <data name="Elapsed_Day" xml:space="preserve">
+    <value>1 day</value>
+    <comment>Elapsed time, exactly one day; no arguments.</comment>
+  </data>
+  <data name="Elapsed_Days" xml:space="preserve">
+    <value>{0} days</value>
+    <comment>Elapsed time in days; {0} is the whole number of days.</comment>
+  </data>
+  <data name="Size_Kilobytes" xml:space="preserve">
+    <value>{0} KB</value>
+    <comment>Size below 1 MB; {0} is the number with one decimal, already formatted.</comment>
+  </data>
+  <data name="Size_Megabytes" xml:space="preserve">
+    <value>{0} MB</value>
+    <comment>Size from 1 MB to below 1 GB; {0} is the number with one decimal, already formatted.</comment>
+  </data>
+  <data name="Size_Gigabytes" xml:space="preserve">
+    <value>{0} GB</value>
+    <comment>Size from 1 GB; {0} is the number with one decimal, already formatted.</comment>
+  </data>
 </root>

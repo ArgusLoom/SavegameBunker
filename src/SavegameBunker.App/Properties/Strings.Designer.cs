@@ -61,6 +61,69 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 1 day.
+        /// </summary>
+        public static string Elapsed_Day {
+            get {
+                return ResourceManager.GetString("Elapsed_Day", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} days.
+        /// </summary>
+        public static string Elapsed_Days {
+            get {
+                return ResourceManager.GetString("Elapsed_Days", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 hour.
+        /// </summary>
+        public static string Elapsed_Hour {
+            get {
+                return ResourceManager.GetString("Elapsed_Hour", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hours.
+        /// </summary>
+        public static string Elapsed_Hours {
+            get {
+                return ResourceManager.GetString("Elapsed_Hours", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to less than a minute.
+        /// </summary>
+        public static string Elapsed_LessThanMinute {
+            get {
+                return ResourceManager.GetString("Elapsed_LessThanMinute", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 minute.
+        /// </summary>
+        public static string Elapsed_Minute {
+            get {
+                return ResourceManager.GetString("Elapsed_Minute", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} minutes.
+        /// </summary>
+        public static string Elapsed_Minutes {
+            get {
+                return ResourceManager.GetString("Elapsed_Minutes", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The backup contains an entry with no name..
         /// </summary>
         public static string Error_ArchiveEntryEmpty {
@@ -167,7 +230,97 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("MainWindowTitle", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 day ago.
+        /// </summary>
+        public static string RelativeTime_DayAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_DayAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} days ago.
+        /// </summary>
+        public static string RelativeTime_DaysAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_DaysAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 hour ago.
+        /// </summary>
+        public static string RelativeTime_HourAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_HourAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hours ago.
+        /// </summary>
+        public static string RelativeTime_HoursAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_HoursAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to just now.
+        /// </summary>
+        public static string RelativeTime_JustNow {
+            get {
+                return ResourceManager.GetString("RelativeTime_JustNow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 minute ago.
+        /// </summary>
+        public static string RelativeTime_MinuteAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_MinuteAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} minutes ago.
+        /// </summary>
+        public static string RelativeTime_MinutesAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_MinutesAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} GB.
+        /// </summary>
+        public static string Size_Gigabytes {
+            get {
+                return ResourceManager.GetString("Size_Gigabytes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} KB.
+        /// </summary>
+        public static string Size_Kilobytes {
+            get {
+                return ResourceManager.GetString("Size_Kilobytes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} MB.
+        /// </summary>
+        public static string Size_Megabytes {
+            get {
+                return ResourceManager.GetString("Size_Megabytes", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to SavegameBunker.
         /// </summary>
@@ -176,7 +329,7 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("StartupFailedCaption", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to SavegameBunker could not start: {0}.
         /// </summary>
