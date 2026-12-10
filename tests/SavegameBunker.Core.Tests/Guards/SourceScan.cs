@@ -24,10 +24,10 @@ internal static class SourceScan
     }
 
     /// <summary>
-    /// The numbered lines of a C# file without comment lines: a line whose first characters are
-    /// <c>//</c> (which includes XML doc comments), and the lines of a block comment that starts a
-    /// line with <c>/*</c>. A trailing comment stays in the line, so a token hidden behind a comment
-    /// marker on a code line is still found.
+    /// The numbered lines of a C# file without the lines that are comment and nothing else: a line whose
+    /// first characters are <c>//</c> (which includes XML doc comments), and a line wholly inside a block
+    /// comment. A line that holds any code is kept whole, comment text included, so code before or after
+    /// a <c>/* ... */</c> span is still scanned; the filter may report too much but never drops code.
     /// </summary>
     public static IReadOnlyList<(int Line, string Text)> CodeLines(string path) => CodeLines(System.IO.File.ReadAllLines(path));
 
@@ -40,26 +40,54 @@ internal static class SourceScan
         foreach (string line in lines)
         {
             number++;
-            string trimmed = line.TrimStart();
-            if (inBlock)
-            {
-                inBlock = !trimmed.Contains("*/", StringComparison.Ordinal);
-                continue;
-            }
-
-            if (trimmed.StartsWith("//", StringComparison.Ordinal))
-                continue;
-
-            if (trimmed.StartsWith("/*", StringComparison.Ordinal))
-            {
-                inBlock = !trimmed.Contains("*/", StringComparison.Ordinal);
-                continue;
-            }
-
-            code.Add((number, line));
+            (bool hasCode, inBlock) = Scan(line, inBlock);
+            if (hasCode)
+                code.Add((number, line));
         }
 
         return code;
+    }
+
+    // Walks one line: whether any code is on it outside comments, and whether a block comment is still
+    // open at its end. Strings are not parsed; a "/*" inside a literal at worst keeps a line that is code anyway.
+    private static (bool HasCode, bool InBlock) Scan(string line, bool inBlock)
+    {
+        bool hasCode = false;
+        int position = 0;
+        while (position < line.Length)
+        {
+            if (inBlock)
+            {
+                int end = line.IndexOf("*/", position, StringComparison.Ordinal);
+                if (end < 0)
+                    return (hasCode, true);
+
+                inBlock = false;
+                position = end + 2;
+                continue;
+            }
+
+            if (char.IsWhiteSpace(line[position]))
+            {
+                position++;
+                continue;
+            }
+
+            if (string.CompareOrdinal(line, position, "//", 0, 2) == 0)
+                return (hasCode, false);
+
+            if (string.CompareOrdinal(line, position, "/*", 0, 2) == 0)
+            {
+                inBlock = true;
+                position += 2;
+                continue;
+            }
+
+            hasCode = true;
+            position++;
+        }
+
+        return (hasCode, inBlock);
     }
 
     /// <summary>
