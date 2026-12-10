@@ -114,6 +114,71 @@ public sealed partial class BanExemptionTests
         Assert.True(hits.Count == 0, "dotnet_banned_api_analyzer.exclude_generated_code is set in:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
     }
 
+    // Switches that turn RS0030 off without naming it (code review WR-11): a global or category-wide analyzer
+    // severity, analyzers not running at all, and a project that no longer reads its ban lists.
+
+    [Fact]
+    public void No_config_lowers_analyzer_diagnostics_globally_or_by_category()
+    {
+        IReadOnlyList<string> hits =
+        [
+            .. ConfigFiles()
+                .SelectMany(ParseConfig)
+                .Where(setting => setting.Key.StartsWith("dotnet_analyzer_diagnostic.", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(setting.Value, "error", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(setting.Value, "warning", StringComparison.OrdinalIgnoreCase))
+                .Select(setting => setting.File + " | " + setting.Section + " | " + setting.Key + " = " + setting.Value),
+        ];
+
+        Assert.True(hits.Count == 0, "These settings lower every analyzer rule, RS0030 included:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+    }
+
+    public static TheoryData<string> SrcProjects()
+    {
+        TheoryData<string> data = [];
+        foreach (string project in RepoPaths.SrcProjectFiles())
+            data.Add(RepoPaths.Relative(project));
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(SrcProjects))]
+    public void Analyzers_run_in_every_src_project(string project)
+    {
+        IReadOnlyDictionary<string, string> properties = MsBuildProbe.GetProperties(
+            Path.Combine(RepoPaths.Root, project), "RunAnalyzers", "RunAnalyzersDuringBuild");
+
+        Assert.All(properties, property => Assert.False(
+            string.Equals(property.Value, "false", StringComparison.OrdinalIgnoreCase),
+            $"{project} sets {property.Key}=false, which switches the ban analyzer off."));
+    }
+
+    [Theory]
+    [InlineData("src/SavegameBunker.Core/SavegameBunker.Core.csproj", new[] { "CoreEnvironment", "Mutations", "Registry", "Time" })]
+    [InlineData("src/SavegameBunker.App/SavegameBunker.App.csproj", new[] { "Mutations", "Registry", "Time", "Ui" })]
+    public void Every_src_project_reads_its_ban_lists(string project, string[] lists)
+    {
+        string[] read =
+        [
+            .. MsBuildProbe.GetItems(Path.Combine(RepoPaths.Root, project), "AdditionalFiles")
+                .Select(item => Path.GetFileName(item.Identity))
+                .Where(name => name.StartsWith("BannedSymbols.", StringComparison.Ordinal))
+                .Select(name => name["BannedSymbols.".Length..^".txt".Length])
+                .Order(StringComparer.Ordinal),
+        ];
+
+        Assert.Equal(lists, read);
+    }
+
+    [Fact]
+    public void Every_src_project_has_a_row_in_the_ban_list_theory()
+    {
+        // A new src project must name its lists above, or it would build with no ban at all.
+        Assert.Equal(
+            ["src/SavegameBunker.App/SavegameBunker.App.csproj", "src/SavegameBunker.Core/SavegameBunker.Core.csproj"],
+            RepoPaths.SrcProjectFiles().Select(RepoPaths.Relative).Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public void Od22_the_one_pre_window_message_file_is_StartupErrorBox()
     {
