@@ -5,6 +5,9 @@
 root = false
 
 [*.cs]
+# RS0030 is the banned-API rule (ARCH-04). It is an explicit error here instead of relying on
+# TreatWarningsAsErrors, so it still fails the build if someone later turns that property off.
+dotnet_diagnostic.RS0030.severity = error
 
 [SavegameBunker.Core/**.cs]
 # Core returns error codes and never shows text to a user, so exception messages are for

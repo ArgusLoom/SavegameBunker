@@ -16,6 +16,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The analyzer only reads files named BannedSymbols.txt or BannedSymbols.*.txt. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Mutations.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="SavegameBunker.Core.Tests" />
   </ItemGroup>
 

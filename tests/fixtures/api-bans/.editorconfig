@@ -1,0 +1,6 @@
+# Analyzer severities for the failing-fixture projects. root = true keeps tests/.editorconfig (its
+# test-noise suppressions) out, so each fixture sees the same RS0030 setup as src/.
+root = true
+
+[*.cs]
+dotnet_diagnostic.RS0030.severity = error

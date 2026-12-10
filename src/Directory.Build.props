@@ -19,6 +19,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- API rules (ARCH-04, OD3): BannedApiAnalyzers reads the build/BannedSymbols.*.txt lists each
+         project adds as AdditionalFiles. Build-only: PrivateAssets=all keeps it out of the shipped
+         package set, and the shipping-package test ignores it for that reason. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+  </ItemGroup>
+
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>

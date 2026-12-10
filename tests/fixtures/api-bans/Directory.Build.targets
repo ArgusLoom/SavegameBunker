@@ -1,0 +1,14 @@
+<Project>
+
+  <!--
+    Selects the ban lists by the ApiBanProfile a fixture project sets in its csproj. It is a
+    targets file because a property set in the csproj body is not visible to Directory.Build.props.
+    The profiles mirror the real wiring: Core gets Mutations, Time, CoreEnvironment and Registry;
+    App gets Mutations, Time, Ui and Registry. A list file that does not exist is an error on
+    purpose (no Exists condition), so a renamed list cannot silently turn a fixture into a no-op.
+  -->
+  <ItemGroup Condition="'$(ApiBanProfile)' != ''">
+    <AdditionalFiles Include="$(BanListFolder)BannedSymbols.Mutations.txt" />
+  </ItemGroup>
+
+</Project>
