@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-10-PLAN.md
-last_updated: "2026-12-10T10:32:53.799Z"
+stopped_at: Completed 02-11-PLAN.md
+last_updated: "2026-12-10T10:40:31.189Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 01152a296d070ee9b428eb8769a25037f2862c8e
+state_head: 83f15be45d4ea450c905a2bbd923fb7627922518
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 37
+  completed_plans: 38
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 13 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 14 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -131,6 +131,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-09: ReparseRules lets IO exceptions propagate; an unreadable path is never content, link or empty (BAK-08)
 - [Phase 02]: 02-10: App.xaml carries v1's accent and severity brushes because Styles.xaml refers to them; RelativeTimeConverter is registered as RelTime with a TimeProvider Clock defaulting to the system clock
 - [Phase 02]: 02-10: DriveHints and HelpPath live in App/Platform (no RS0030 exemption); v1 catch-all blocks were narrowed or dropped instead of suppressing CA1031
+- [Phase 02]: 02-11: Match is the exhaustive form for outcome unions (private protected base, internal case constructors, factories only); RestoreGate.MayContinue is the single restore-continuation rule
+- [Phase 02]: 02-11: RestoreAsync's confirm callback is the queue's confirmation (OperationContext.AwaitConfirmationAsync, plan 02-12); RestorePlan is deferred to phase 5 as an extension of RestoreRequest
 
 ## Pending Todos
 
@@ -193,8 +195,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T10:32:53.316Z
-**Stopped At:** Completed 02-10-PLAN.md
+**Last Date:** 2026-12-10T10:40:30.726Z
+**Stopped At:** Completed 02-11-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -254,3 +256,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P08 | 60 min | 3 tasks | 10 files |
 | Phase 02 P09 | 5 min | 2 tasks | 11 files |
 | Phase 02 P10 | 12 min | 3 tasks | 21 files |
+| Phase 02 P11 | 14 min | 3 tasks | 12 files |
