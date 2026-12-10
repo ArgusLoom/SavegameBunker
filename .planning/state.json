@@ -31,7 +31,7 @@
     {
       "number": "6",
       "name": "Design",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "7",
@@ -54,5 +54,5 @@
     "label": "Advance to the next step (plan phase 3)",
     "reason": "Phase 3 of 9 — needs a plan"
   },
-  "updated_at": "2026-12-10T15:55:10.880Z"
+  "updated_at": "2026-12-10T18:00:00.000Z"
 }

@@ -96,9 +96,9 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Design (DSGN)
 
-- [ ] **DSGN-01**: A screenshot inventory of every v1 window and state (main list, empty, busy, bulk, restore progress, every dialog, both themes, 150 %) with a heuristic review exists
-- [ ] **DSGN-02**: Two or three main-window variants were explored within the fixed constraints (WPF-UI 4.x Fluent, light and dark, 100–150 % scaling, keyboard operation, no new packages), and the owner chose one
-- [ ] **DSGN-03**: `UI-SPEC.md` covers the main window and every dialog, the closed status vocabulary and its word ("backed up" or "protected"), the hierarchy of actions, the list control chosen with the DataGrid/ContextMenu pitfalls in hand, and the copy for restore confirmation, recovery prompt, close-while-running, bulk outcome summary, overlap explanation and migration offer; every feature-inventory entry has a place in it
+- [x] **DSGN-01**: A screenshot inventory of every v1 window and state (main list, empty, busy, bulk, restore progress, every dialog, both themes, 150 %) with a heuristic review exists
+- [x] **DSGN-02**: Two or three main-window variants were explored within the fixed constraints (WPF-UI 4.x Fluent, light and dark, 100–150 % scaling, keyboard operation, no new packages), and the owner chose one
+- [x] **DSGN-03**: `UI-SPEC.md` covers the main window and every dialog, the closed status vocabulary and its word ("backed up" or "protected"), the hierarchy of actions, the list control chosen with the DataGrid/ContextMenu pitfalls in hand, and the copy for restore confirmation, recovery prompt, close-while-running, bulk outcome summary, overlap explanation and migration offer; every feature-inventory entry has a place in it
 
 ### Application (APP)
 
@@ -220,9 +220,9 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | RST-11 | Phase 5 | Pending |
 | RST-12 | Phase 5 | Pending |
 | RST-13 | Phase 5 | Pending |
-| DSGN-01 | Phase 6 | Pending |
-| DSGN-02 | Phase 6 | Pending |
-| DSGN-03 | Phase 6 | Pending |
+| DSGN-01 | Phase 6 | Complete |
+| DSGN-02 | Phase 6 | Complete |
+| DSGN-03 | Phase 6 | Complete |
 | APP-01 | Phase 7 | Pending |
 | APP-02 | Phase 7 | Pending |
 | APP-03 | Phase 7 | Pending |

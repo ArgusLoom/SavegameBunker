@@ -41,7 +41,7 @@ Active milestone. Everything from here to the History section belongs to v2.0.
 - [ ] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance
 - [ ] **Phase 4: Backup and status** - Manifest-bearing, verified, never-partial archives; one comparison for status and skip-if-unchanged; legacy reader, scan and relocator
 - [ ] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; then `legacy/` is deleted
-- [ ] **Phase 6: Design** - Screenshot inventory, main-window variants, owner decision and an approved `UI-SPEC.md`
+- [x] **Phase 6: Design** - Screenshot inventory, main-window variants, owner decision and an approved `UI-SPEC.md` (completed 2026-12-10)
 - [ ] **Phase 7: App shell** - Operation queue as state, main window, Cancel, crash-recovery prompt, overlap fix, root change with copy offer, settings and log
 - [ ] **Phase 8: Remaining UI** - Add Game, Scan, restore picker, change save folder, About, theme, shortcuts and 125-150 % scaling
 - [ ] **Phase 9: Cutover** - v2 documentation, deterministic release build, v2.0.0 with a v1 fallback note, merge to `main`
@@ -287,7 +287,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   2. Two or three main-window variants were explored within the fixed constraints (WPF-UI 4.x Fluent, light and dark, 100-150 % scaling, keyboard operation, no new packages) and the owner chose one (DSGN-02)
   3. `UI-SPEC.md` covers the main window and every dialog, the closed status vocabulary and its word ("backed up" or "protected"), the hierarchy of actions and the list control chosen with the DataGrid and ContextMenu pitfalls in hand (DSGN-03)
   4. `UI-SPEC.md` carries the copy for restore confirmation, recovery prompt, close-while-running, bulk outcome summary, overlap explanation and migration offer, every feature-inventory entry has a place in it, and the owner has approved it (DSGN-03)
-**Plans**: TBD
+**Plans**: none. A design phase: the documents are the result. The evidence for criteria 1–4 is `06-SCREENSHOT-INVENTORY.md`, the canvas variants A–C with B chosen (`06-DESIGN-BRIEF.md` §6), and `06-UI-SPEC.md` (verified 7/7, approved by the owner 2026-12-10, amended for the Phase 3 writer decisions).
 **Process**:
   - May run any time after Phase 1, in parallel with Phases 2-5. `/gsd-ui-phase` produces `UI-SPEC.md`; variants are explored with Claude Design, ideally shown to two or three players before the owner decides. Cut candidate: one variant instead of three.
   - Decisions: OD16. The status word ("backed up" per research, versus "protected") is decided here. The list control choice weighs P-21: DataGrid sort glyph desync, ContextMenu as a separate visual tree, right-click not selecting, row state living only on the row view model.
@@ -310,6 +310,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   - XAML is copied from `legacy/` only after the view model it binds to exists and only with a working binding check. `CommandGate` is the only command factory; the VM-boundary test is green before any XAML.
   - `SettingsStore` and `FileLog` logic lives in Core with paths from App via `AppLocations`; the logger receives the unwrapped `RealFileOperations` so log writes do not shift call indices. Decisions: OD1 (fix), OD2, OD23, OD24. The migration copy offer is idempotent, never overwrites a same-named different archive and offers nothing when the old root is gone or the new root already holds archives; it is the first v2.0 item to move to v2.1.
   - Measure the 1-second startup target on the reference machine; spike the DataGrid sort-glyph desync for an hour if DataGrid is kept.
+  - "Complete" for this phase means the owner has run the window on Windows and accepted it against `UI-SPEC.md`. A ticked planning checkbox, green CI or a passing `/gsd-ui-review` is not acceptance of the window.
 **UI hint**: yes
 
 ### Phase 8: Remaining UI
@@ -326,6 +327,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
 **Process**:
   - Standard patterns. Keyboard shortcut tests (Ctrl+B and Ctrl+R with a focused search box and a stale selection after filtering) and menu-popup scaling checks come from P-21. `/gsd-ui-review` against `UI-SPEC.md` closes the phase.
   - XAML copied from `legacy/` only after its view model exists. Wiki marks High Contrast, screen-reader support and Alt access keys as deferred; SPEC says so.
+  - "Complete" for this phase means the owner has run the window on Windows and accepted it against `UI-SPEC.md`. A ticked planning checkbox, green CI or a passing `/gsd-ui-review` is not acceptance of the window.
 **UI hint**: yes
 
 ### Phase 9: Cutover
@@ -354,7 +356,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 3. Catalog | 0/0 | Not started | - |
 | 4. Backup and status | 0/0 | Not started | - |
 | 5. Restore | 0/0 | Not started | - |
-| 6. Design | 0/0 | Not started | - |
+| 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 0/0 | Not started | - |
 | 8. Remaining UI | 0/0 | Not started | - |
 | 9. Cutover | 0/0 | Not started | - |
