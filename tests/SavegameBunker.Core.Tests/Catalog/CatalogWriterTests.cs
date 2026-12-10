@@ -192,6 +192,40 @@ public sealed class CatalogWriterTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-065")]
+    public async Task A_hand_edit_adopted_by_a_reload_gets_its_own_safety_copy_on_the_next_write()
+    {
+        await _world.WriteAsync(_world.Standard("alpha"), Ct);
+        var session = await _world.Engine().Catalog.OpenAsync(_world.CatalogPath, Ct);
+        Assert.True((await session.SaveAsync(WithGame(session, _world, "ember"), AddOf("ember"), Ct)).IsSaved);
+        await _world.WriteAsync(_world.Standard("alpha", "ember", "external"), Ct);
+        var handEdit = await _world.ReadAsync(Ct);
+
+        var refused = await session.SaveAsync(WithGame(session, _world, "cinder"), AddOf("cinder"), Ct);
+        Assert.Equal(ErrorCode.CatalogChangedExternally, refused.Error!.Code);
+        Assert.Equal(handEdit, await File.ReadAllBytesAsync(_world.CatalogPath, Ct));
+        var repeated = await session.SaveAsync(WithGame(session, _world, "cinder"), AddOf("cinder"), Ct);
+
+        Assert.True(repeated.IsSaved);
+        Assert.Equal(handEdit, await File.ReadAllBytesAsync(_world.CatalogPath + ".bak", Ct));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-CATALOG-066")]
+    public async Task A_reload_that_finds_the_bytes_it_wrote_leaves_the_bak_holding_the_pre_session_file()
+    {
+        await _world.WriteAsync(_world.Standard("alpha"), Ct);
+        var original = await _world.ReadAsync(Ct);
+        var session = await _world.Engine().Catalog.OpenAsync(_world.CatalogPath, Ct);
+        Assert.True((await session.SaveAsync(WithGame(session, _world, "ember"), AddOf("ember"), Ct)).IsSaved);
+
+        await session.ReloadAsync(Ct);
+        Assert.True((await session.SaveAsync(WithGame(session, _world, "cinder"), AddOf("cinder"), Ct)).IsSaved);
+
+        Assert.Equal(original, await File.ReadAllBytesAsync(_world.CatalogPath + ".bak", Ct));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-CATALOG-043")]
     public async Task A_new_sessions_first_write_replaces_an_older_bak()
     {

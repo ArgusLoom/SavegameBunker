@@ -130,7 +130,7 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 
 ### BHV-CATALOG-042 — D-03: a second write in the same session leaves the .bak alone
 - **Test:** `CatalogWriterTests.A_second_write_in_the_same_session_leaves_the_bak_unchanged` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-03: the `.bak` is the file as it was before this session changed it, so a later write must not replace it with a state the session itself produced.
+- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-03: the `.bak` is the file as it was before this session changed it, so a later write must not replace it with a state the session itself produced. Amended in v2.0 by BHV-CATALOG-065: this holds as long as the session has not adopted a hand edit.
 
 ### BHV-CATALOG-043 — D-03: a new session's first write replaces an older .bak
 - **Test:** `CatalogWriterTests.A_new_sessions_first_write_replaces_an_older_bak` (Core tests)
@@ -199,3 +199,11 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-064 — A cancelled reload keeps the previous baseline
 - **Test:** `CatalogWriterTests.A_cancelled_reload_keeps_the_previous_baseline_so_the_next_save_is_not_refused` (Core tests)
 - **Why it matters:** A reload clears the baseline before it reads. If the user cancels it, the session returns to the state it had, so the next save is judged against the bytes it last loaded or wrote (D-01) instead of being refused as unreadable until a reload succeeds.
+
+### BHV-CATALOG-065 — D-03 amended: a hand edit adopted by a reload gets its own safety copy
+- **Test:** `CatalogWriterTests.A_hand_edit_adopted_by_a_reload_gets_its_own_safety_copy_on_the_next_write` (Core tests)
+- **Why it matters:** The phase goal is that a hand edit is never lost. D-03 as first written kept one `.bak` per session, so an edit made mid-session, adopted by the D-02 reload and then rewritten without its comments, was in no safety copy. The owner amended D-03 (SPEC.md, [DECISIONS.md](../../DECISIONS.md)): the safety copy is made once per adopted on-disk version. The test saves once, hand-edits the file, repeats the refused save after the reload, and checks the `.bak` holds the hand edit.
+
+### BHV-CATALOG-066 — A reload that finds the bytes the session wrote keeps the .bak
+- **Test:** `CatalogWriterTests.A_reload_that_finds_the_bytes_it_wrote_leaves_the_bak_holding_the_pre_session_file` (Core tests)
+- **Why it matters:** BHV-CATALOG-065 resets the safety copy only when a load adopts bytes that differ from what the session last loaded or wrote. A plain Refresh over the session's own output must not make the next write replace the `.bak` with that output, which would lose the pre-session file.

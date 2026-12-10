@@ -100,12 +100,14 @@ template says so where the user will read it.
 >   change is not applied, and the catalog is reloaded so the user sees the other edit and repeats the
 >   action. Refusing and reloading cannot silently merge two states, which re-applying onto the fresh file
 >   could.
-> - **A safety copy comes first (D-03 to D-05).** Before a session's first write to an existing catalog, the
->   current file is copied byte for byte to `<catalog file name>.bak` beside it, replacing an older one, so
->   the comments the rewrite drops stay in the `.bak`. Later writes in the session leave it alone, so it
->   always holds the file as it was before this session changed it. It is written through a temp file and a
->   rename like the catalog itself, and if it cannot be written the catalog is not written either.
->   Seeding an absent catalog needs no `.bak`.
+> - **A safety copy comes first (D-03 to D-05).** Before the first write to an existing catalog, and again
+>   before the first write after a reload adopts a version of the file the session did not write (a hand
+>   edit made while the app runs), the current file is copied byte for byte to `<catalog file name>.bak`
+>   beside it, replacing an older one, so the comments the rewrite drops stay in the `.bak`. Other writes
+>   leave it alone, and a reload that finds the bytes the session itself wrote does not count as a new
+>   version, so the `.bak` always holds the file as it was before the app last changed a version of it. It
+>   is written through a temp file and a rename like the catalog itself, and if it cannot be written the
+>   catalog is not written either. Seeding an absent catalog needs no `.bak`.
 > - **Damaged entries block a save (D-06).** If the last load dropped an entry, every save is refused: a
 >   rewrite would drop the entry for good, which is a lost hand edit. The refusal names the damaged lines.
 >   A reload that comes back clean lifts the block. The changed-file check runs first, so a user who fixed

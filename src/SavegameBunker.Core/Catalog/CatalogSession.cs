@@ -9,7 +9,7 @@ namespace SavegameBunker.Core.Catalog;
 /// <summary>
 /// One open catalog: what was last loaded, and the bytes it came from. The session is the unit the
 /// writer rules name: a save goes ahead only when the file still holds the bytes this session last
-/// loaded or wrote (D-01), and its first write keeps a safety copy (D-03).
+/// loaded or wrote (D-01), and the first write of each on-disk version it adopts keeps a safety copy (D-03).
 /// </summary>
 /// <remarks>
 /// The catalog path is resolved once per load (CAT-05), so a symlinked catalog is read and written at
@@ -30,9 +30,15 @@ public sealed class CatalogSession
     private readonly SemaphoreSlim _gate = new(1, 1);
     private byte[]? _baseline;
 
-    // D-03: set by the session's first successful safety copy and never reset, not even by a reload,
-    // because the session is the unit the rule names.
+    // D-03 as amended in v2.0 (WR-03): set by a successful safety copy and cleared whenever a load adopts
+    // disk bytes that differ from what the session last loaded or wrote, so the first write after a hand
+    // edit keeps that edit. A reload that finds the same bytes leaves it set, so the .bak keeps holding
+    // the file as it was before the session changed it.
     private bool _safetyCopyMade;
+
+    // The bytes of the last successful load or write; what a later load compares against to tell whether
+    // it adopts a hand edit.
+    private byte[]? _adopted;
 
     internal CatalogSession(CatalogService service, string path)
     {
@@ -74,7 +80,7 @@ public sealed class CatalogSession
     /// or wrote refuses and reloads, without re-applying the change (D-01, D-02); damaged entries refuse
     /// with their lines (D-06); a game the next load would drop refuses (WR-01); a read-only file refuses
     /// (CAT-05). The byte comparison is repeated after the overlap check, right before the first write,
-    /// because that check can wait seconds on a slow volume. Then the session's first write keeps the previous file as <c>&lt;name&gt;.bak</c> (D-03, D-04), cut
+    /// because that check can wait seconds on a slow volume. Then the first write of an adopted on-disk version keeps the previous file as <c>&lt;name&gt;.bak</c> (D-03, D-04, WR-03), cut
     /// from the bytes that second comparison read, and the catalog is written through a temp file and a
     /// rename at the resolved path (D-05, CAT-05).
     /// </summary>
@@ -206,7 +212,7 @@ public sealed class CatalogSession
 
         // The file is replaced, so the baseline must follow it: the token no longer applies. A cancelled
         // bookkeeping step would leave the old baseline and report the app's own write as an external edit.
-        await SetLoadedAsync(resolved, bytes, CatalogService.CatalogDirectory(Path), seeded: false, CancellationToken.None).ConfigureAwait(false);
+        await SetLoadedAsync(resolved, bytes, CatalogService.CatalogDirectory(Path), seeded: false, adoptsDisk: false, CancellationToken.None).ConfigureAwait(false);
         return CatalogSaveResult.Saved(edit);
     }
 
@@ -361,7 +367,7 @@ public sealed class CatalogSession
                 var seed = await SeedAsync(resolved, cancellationToken).ConfigureAwait(false);
                 if (seed.Outcome == SeedOutcome.Seeded)
                 {
-                    return await SetLoadedAsync(resolved, seed.Bytes!, catalogDirectory, seeded: true, cancellationToken).ConfigureAwait(false);
+                    return await SetLoadedAsync(resolved, seed.Bytes!, catalogDirectory, seeded: true, adoptsDisk: true, cancellationToken).ConfigureAwait(false);
                 }
 
                 if (seed.Outcome == SeedOutcome.Failed)
@@ -395,7 +401,7 @@ public sealed class CatalogSession
                 return SetFatal(ErrorCode.CatalogUnreadable, ex.Message);
             }
 
-            return await SetLoadedAsync(resolved, bytes, catalogDirectory, seeded: false, cancellationToken).ConfigureAwait(false);
+            return await SetLoadedAsync(resolved, bytes, catalogDirectory, seeded: false, adoptsDisk: true, cancellationToken).ConfigureAwait(false);
         }
 
         return SetFatal(ErrorCode.CatalogUnreadable, "The catalog file kept appearing and disappearing while it was read.");
@@ -441,7 +447,8 @@ public sealed class CatalogSession
         }
     }
 
-    private async Task<CatalogLoad> SetLoadedAsync(string resolved, byte[] bytes, string? catalogDirectory, bool seeded, CancellationToken cancellationToken)
+    // adoptsDisk: true for a load (the bytes came from disk), false for the session's own write.
+    private async Task<CatalogLoad> SetLoadedAsync(string resolved, byte[] bytes, string? catalogDirectory, bool seeded, bool adoptsDisk, CancellationToken cancellationToken)
     {
         var parse = CatalogFile.Parse(bytes, _service.Paths, catalogDirectory);
         if (parse.Data is null)
@@ -456,6 +463,14 @@ public sealed class CatalogSession
             .CheckSomeAsync(BackupRootOf(parse.Data, catalogDirectory), [.. games.Select(g => g.Layout)], [.. games.Select(g => g.Layout)], cancellationToken)
             .ConfigureAwait(false);
 
+        // WR-03: a hand edit adopted by a load is what the next write replaces, so it gets its own safety
+        // copy. A seeded template holds nothing to keep, so it never asks for one (D-04).
+        if (adoptsDisk && !seeded && _adopted is not null && !bytes.AsSpan().SequenceEqual(_adopted))
+        {
+            _safetyCopyMade = false;
+        }
+
+        _adopted = bytes;
         ResolvedPath = resolved;
         _baseline = bytes;
         Current = new CatalogLoad(Path, seeded, null, parse.Data, parse.Problems, layout);
