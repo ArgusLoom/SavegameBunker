@@ -83,4 +83,19 @@ public sealed class RelativeTimeConverterTests
         Assert.Throws<NotSupportedException>(
             () => Converter.ConvertBack(null, typeof(DateTime?), null, CultureInfo.InvariantCulture));
     }
+
+    // Core hands out UTC times (FileEntry.LastWriteUtc) next to local ones (ArchiveName.TakenAt). Under a
+    // clock two hours east of UTC, a UTC value five minutes old must not read as two hours old.
+    [Fact]
+    public void A_utc_value_is_compared_in_the_clocks_local_zone()
+    {
+        FakeTimeProvider clock = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+        clock.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("UTC+2", TimeSpan.FromHours(2), "UTC+2", "UTC+2"));
+        RelativeTimeConverter converter = new() { Clock = clock };
+        DateTime fiveMinutesAgoUtc = new(2026, 12, 10, 11, 55, 0, DateTimeKind.Utc);
+
+        string text = (string)converter.Convert(fiveMinutesAgoUtc, typeof(string), null, CultureInfo.InvariantCulture);
+
+        Assert.Equal("5 minutes ago", text);
+    }
 }

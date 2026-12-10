@@ -15,6 +15,8 @@ namespace SavegameBunker.App.Views.Converters;
 /// not <see cref="DateTimeOffset"/>: a type check against the wrong type fails silently,
 /// rendering every relative-time cell blank with no binding error. The wording itself lives in
 /// <see cref="RelativeTimeFormat"/>; this class only supplies "now" from <see cref="Clock"/>.
+/// A value of kind <see cref="DateTimeKind.Utc"/> (Core's <c>LastWriteUtc</c> times) is converted to
+/// the clock's local zone first; any other kind is taken as local already (<c>ArchiveName.TakenAt</c>).
 /// </remarks>
 [ValueConversion(typeof(DateTime?), typeof(string))]
 public sealed class RelativeTimeConverter : IValueConverter
@@ -27,7 +29,9 @@ public sealed class RelativeTimeConverter : IValueConverter
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is DateTime then
-            ? RelativeTimeFormat.Describe(then, Clock.GetLocalNow().DateTime)
+            ? RelativeTimeFormat.Describe(
+                then.Kind == DateTimeKind.Utc ? TimeZoneInfo.ConvertTimeFromUtc(then, Clock.LocalTimeZone) : then,
+                Clock.GetLocalNow().DateTime)
             : string.Empty;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
