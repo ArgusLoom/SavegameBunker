@@ -1,4 +1,6 @@
+using System.IO.Compression;
 using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Paths;
 using SavegameBunker.Core.Tests.IO;
 
 namespace SavegameBunker.Core.Tests.Faults;
@@ -12,6 +14,8 @@ namespace SavegameBunker.Core.Tests.Faults;
 public sealed class FaultInjectionTests
 {
     private static readonly byte[] Content = [1, 2, 3];
+
+    private static readonly string[] PlannedNames = ["d.txt", "a.txt", "c.txt", "b.txt"];
 
     private static PhysicalFileOperations Real() => new(TimeProvider.System);
 
@@ -259,5 +263,98 @@ public sealed class FaultInjectionTests
         // Once dead, a later call throws and writes nothing.
         await Assert.ThrowsAsync<SimulatedCrashException>(() => ops.WriteNewAsync(temp.Combine("late"), Content, CancellationToken.None));
         Assert.False(File.Exists(temp.Combine("late")));
+    }
+
+    [Fact]
+    public async Task Tear_on_WriteNew_leaves_a_half_length_file_and_a_dead_wrapper()
+    {
+        using TempFolder temp = new();
+        FaultInjectingFileOperations ops = new(Real(), FaultPlan.Tear(1));
+        string file = temp.Combine("torn.bin");
+
+        await Assert.ThrowsAsync<SimulatedCrashException>(() => ops.WriteNewAsync(file, new byte[10], CancellationToken.None));
+
+        Assert.True(ops.Triggered);
+        Assert.Equal(5, new FileInfo(file).Length);
+        await Assert.ThrowsAsync<SimulatedCrashException>(() => ops.DeleteFileAsync(file, CancellationToken.None));
+        Assert.True(File.Exists(file));
+    }
+
+    [Fact]
+    public async Task Tear_on_PublishNew_truncates_the_published_target_as_pessimistic_stress()
+    {
+        using TempFolder temp = new();
+        string staging = temp.Combine("staging");
+        string final = temp.Combine("final");
+        await File.WriteAllBytesAsync(staging, new byte[8], TestContext.Current.CancellationToken);
+        FaultInjectingFileOperations ops = new(Real(), FaultPlan.Tear(1));
+
+        await Assert.ThrowsAsync<SimulatedCrashException>(() => ops.PublishNewAsync(staging, final, CancellationToken.None));
+
+        Assert.False(File.Exists(staging));
+        Assert.Equal(4, new FileInfo(final).Length);
+    }
+
+    [Fact]
+    public async Task Tear_on_ExtractArchive_deletes_every_second_file_of_the_destination_in_ordinal_order()
+    {
+        using TempFolder temp = new();
+        string archive = temp.Combine("a.zip");
+        MakeZip(archive, "a.txt", "b.txt", "c.txt", "d.txt");
+        string destination = temp.Combine("restored");
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new(
+            [.. PlannedNames.Select(name => new ExtractionEntry(ArchiveEntryPath.Validate(name).Value!, stamp))],
+            []);
+        FaultInjectingFileOperations ops = new(Real(), FaultPlan.Tear(1));
+
+        await Assert.ThrowsAsync<SimulatedCrashException>(() => ops.ExtractArchiveAsync(archive, destination, plan, null, CancellationToken.None));
+
+        Assert.Equal(["a.txt", "c.txt"], Directory.EnumerateFiles(destination).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Tear_on_a_member_without_output_files_only_kills_the_process()
+    {
+        using TempFolder temp = new();
+        FaultInjectingFileOperations ops = new(Real(), FaultPlan.Tear(1));
+
+        await Assert.ThrowsAsync<SimulatedCrashException>(() => ops.CreateDirectoryAsync(temp.Combine("d"), CancellationToken.None));
+
+        Assert.True(Directory.Exists(temp.Combine("d")));
+        Assert.True(ops.Triggered);
+    }
+
+    [Fact]
+    public async Task CancelAfter_2_cancels_before_call_3_and_the_wrapper_stays_alive()
+    {
+        using TempFolder temp = new();
+        using CancellationTokenSource cts = new();
+        FaultInjectingFileOperations ops = new(Real(), FaultPlan.CancelAfter(2, cts));
+        string staging = Staging(temp);
+
+        await ops.CreateDirectoryAsync(temp.Combine("out"), cts.Token);
+        Assert.False(cts.IsCancellationRequested);
+        await ops.WriteNewAsync(staging, Content, cts.Token);
+
+        Assert.True(cts.IsCancellationRequested);
+        Assert.True(ops.Triggered);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ops.PublishNewAsync(staging, Final(temp), cts.Token));
+        Assert.True(File.Exists(staging));
+        Assert.False(File.Exists(Final(temp)));
+
+        // Alive: cleanup that ignores the cancelled token still reaches the disk.
+        await ops.DeleteFileAsync(staging, CancellationToken.None);
+        Assert.False(File.Exists(staging));
+    }
+
+    private static void MakeZip(string path, params string[] names)
+    {
+        using ZipArchive zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        foreach (string name in names)
+        {
+            using Stream stream = zip.CreateEntry(name).Open();
+            stream.Write(Content);
+        }
     }
 }

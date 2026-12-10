@@ -13,6 +13,12 @@ public enum FaultMode
 
     /// <summary>The process is killed right after the call returned.</summary>
     CrashAfter,
+
+    /// <summary>The process is killed while the call's output was only partly on disk.</summary>
+    Tear,
+
+    /// <summary>The user cancels right after the call returned; the process stays alive.</summary>
+    CancelAfter,
 }
 
 /// <summary>
@@ -21,10 +27,11 @@ public enum FaultMode
 /// </summary>
 public sealed class FaultPlan
 {
-    private FaultPlan(FaultMode mode, int callIndex)
+    private FaultPlan(FaultMode mode, int callIndex, CancellationTokenSource? source = null)
     {
         Mode = mode;
         CallIndex = callIndex;
+        Source = source;
     }
 
     /// <summary>A plan that never fails.</summary>
@@ -36,6 +43,9 @@ public sealed class FaultPlan
     /// <summary>The 1-based index of the mutating call the fault applies to; 0 for <see cref="None"/>.</summary>
     public int CallIndex { get; }
 
+    /// <summary>The source <see cref="CancelAfter"/> cancels.</summary>
+    internal CancellationTokenSource? Source { get; }
+
     /// <summary>Call <paramref name="callIndex"/> throws an <see cref="IOException"/> instead of reaching the inner implementation.</summary>
     public static FaultPlan FailBefore(int callIndex) => new(FaultMode.FailBefore, callIndex);
 
@@ -45,8 +55,32 @@ public sealed class FaultPlan
     /// </summary>
     public static FaultPlan CrashAfter(int callIndex) => new(FaultMode.CrashAfter, callIndex);
 
+    /// <summary>
+    /// Like <see cref="CrashAfter"/>, but first damages what call <paramref name="callIndex"/> produced: a file
+    /// it wrote (WriteNew, WriteDurable, PublishNew and CopyNew targets, the CreateArchive staging file,
+    /// AppendLine) is truncated to half its length, and ExtractArchive loses every second file of its
+    /// destination in ordinal order. Any other member is not damaged further.
+    /// </summary>
+    /// <remarks>
+    /// Tear is pessimistic stress, not a kill oracle: <c>File.Move</c> without overwrite (PublishNew) is
+    /// atomic, so a real kill never leaves a half file at its target. <see cref="CrashAfter"/> is the oracle
+    /// for what a killed process leaves (review 02-08); Tear checks that recovery code survives damage a
+    /// disk fault or an antivirus scanner could cause.
+    /// </remarks>
+    public static FaultPlan Tear(int callIndex) => new(FaultMode.Tear, callIndex);
+
+    /// <summary>
+    /// Call <paramref name="callIndex"/> reaches the inner implementation, then <paramref name="source"/> is
+    /// cancelled and the wrapper stays alive, as a user cancel at a boundary does.
+    /// </summary>
+    public static FaultPlan CancelAfter(int callIndex, CancellationTokenSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return new(FaultMode.CancelAfter, callIndex, source);
+    }
+
     /// <summary>True when the plan kills the process, so every call past <see cref="CallIndex"/> is dead.</summary>
-    internal bool KillsProcess => Mode == FaultMode.CrashAfter;
+    internal bool KillsProcess => Mode is FaultMode.CrashAfter or FaultMode.Tear;
 }
 
 /// <summary>
@@ -133,16 +167,16 @@ public sealed class FaultInjectingFileOperations : IFileOperations
         InvokeAsync(nameof(CreateDirectoryAsync), [path], () => _inner.CreateDirectoryAsync(path, cancellationToken));
 
     public Task WriteNewAsync(string path, ReadOnlyMemory<byte> content, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(WriteNewAsync), [path], () => _inner.WriteNewAsync(path, content, cancellationToken));
+        InvokeAsync(nameof(WriteNewAsync), [path], () => _inner.WriteNewAsync(path, content, cancellationToken), () => TruncateToHalf(path));
 
     public Task WriteDurableAsync(string path, ReadOnlyMemory<byte> content, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(WriteDurableAsync), [path], () => _inner.WriteDurableAsync(path, content, cancellationToken));
+        InvokeAsync(nameof(WriteDurableAsync), [path], () => _inner.WriteDurableAsync(path, content, cancellationToken), () => TruncateToHalf(path));
 
     public Task ReplaceFileAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
         InvokeAsync(nameof(ReplaceFileAsync), [sourcePath, targetPath], () => _inner.ReplaceFileAsync(sourcePath, targetPath, cancellationToken));
 
     public Task PublishNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(PublishNewAsync), [sourcePath, targetPath], () => _inner.PublishNewAsync(sourcePath, targetPath, cancellationToken));
+        InvokeAsync(nameof(PublishNewAsync), [sourcePath, targetPath], () => _inner.PublishNewAsync(sourcePath, targetPath, cancellationToken), () => TruncateToHalf(targetPath));
 
     public Task MoveDirectoryAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
         InvokeAsync(nameof(MoveDirectoryAsync), [sourcePath, targetPath], () => _inner.MoveDirectoryAsync(sourcePath, targetPath, cancellationToken));
@@ -154,16 +188,16 @@ public sealed class FaultInjectingFileOperations : IFileOperations
         InvokeAsync(nameof(DeleteDirectoryAsync), [path], () => _inner.DeleteDirectoryAsync(path, cancellationToken));
 
     public Task CreateArchiveAsync(string stagingPath, ArchivePayload payload, IProgress<long>? progress, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(CreateArchiveAsync), [stagingPath], () => _inner.CreateArchiveAsync(stagingPath, payload, progress, cancellationToken));
+        InvokeAsync(nameof(CreateArchiveAsync), [stagingPath], () => _inner.CreateArchiveAsync(stagingPath, payload, progress, cancellationToken), () => TruncateToHalf(stagingPath));
 
     public Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(ExtractArchiveAsync), [archivePath, destinationDirectory], () => _inner.ExtractArchiveAsync(archivePath, destinationDirectory, plan, progress, cancellationToken));
+        InvokeAsync(nameof(ExtractArchiveAsync), [archivePath, destinationDirectory], () => _inner.ExtractArchiveAsync(archivePath, destinationDirectory, plan, progress, cancellationToken), () => DeleteEverySecondFile(destinationDirectory));
 
     public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(CopyNewAsync), [sourcePath, targetPath], () => _inner.CopyNewAsync(sourcePath, targetPath, cancellationToken));
+        InvokeAsync(nameof(CopyNewAsync), [sourcePath, targetPath], () => _inner.CopyNewAsync(sourcePath, targetPath, cancellationToken), () => TruncateToHalf(targetPath));
 
     public Task AppendLineAsync(string path, string line, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(AppendLineAsync), [path], () => _inner.AppendLineAsync(path, line, cancellationToken));
+        InvokeAsync(nameof(AppendLineAsync), [path], () => _inner.AppendLineAsync(path, line, cancellationToken), () => TruncateToHalf(path));
 
     public async ValueTask<Stream> OpenSharedReadAsync(string path, CancellationToken cancellationToken)
     {
@@ -171,11 +205,11 @@ public sealed class FaultInjectingFileOperations : IFileOperations
         return await _inner.OpenSharedReadAsync(path, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task InvokeAsync(string member, string[] paths, Func<Task> forward)
+    private async Task InvokeAsync(string member, string[] paths, Func<Task> forward, Action? tear = null)
     {
         int index = Begin(member, paths);
         await forward().ConfigureAwait(false);
-        End(index);
+        End(index, tear);
     }
 
     // Takes the next index and applies FailBefore. A call made after the crash throws before it is logged.
@@ -202,14 +236,56 @@ public sealed class FaultInjectingFileOperations : IFileOperations
         return index;
     }
 
-    // Applies CrashAfter once the inner call has returned.
-    private void End(int index)
+    // Applies CrashAfter, Tear and CancelAfter once the inner call has returned.
+    private void End(int index, Action? tear)
     {
-        if (_plan.Mode == FaultMode.CrashAfter && index == _plan.CallIndex)
+        if (index != _plan.CallIndex)
         {
-            Volatile.Write(ref _triggered, true);
-            Volatile.Write(ref _dead, true);
-            throw new SimulatedCrashException($"Simulated crash after call {index}.");
+            return;
+        }
+
+        switch (_plan.Mode)
+        {
+            case FaultMode.CrashAfter:
+                Volatile.Write(ref _triggered, true);
+                Volatile.Write(ref _dead, true);
+                throw new SimulatedCrashException($"Simulated crash after call {index}.");
+            case FaultMode.Tear:
+                tear?.Invoke();
+                Volatile.Write(ref _triggered, true);
+                Volatile.Write(ref _dead, true);
+                throw new SimulatedCrashException($"Simulated crash during call {index}: its output is torn.");
+            case FaultMode.CancelAfter:
+                Volatile.Write(ref _triggered, true);
+                _plan.Source!.Cancel();
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static void TruncateToHalf(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        using FileStream stream = new(path, FileMode.Open, FileAccess.Write, FileShare.None);
+        stream.SetLength(stream.Length / 2);
+    }
+
+    private static void DeleteEverySecondFile(string directory)
+    {
+        if (!Directory.Exists(directory))
+        {
+            return;
+        }
+
+        string[] files = [.. Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)];
+        for (int i = 1; i < files.Length; i += 2)
+        {
+            File.Delete(files[i]);
         }
     }
 
