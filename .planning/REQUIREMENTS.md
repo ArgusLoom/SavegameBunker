@@ -53,12 +53,12 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Catalog and configuration (CAT)
 
-- [x] **CAT-01**: User sees an absent catalog seeded with a commented template, and a malformed one reported and left untouched, as in v1
-- [x] **CAT-02**: User's catalog is resolved as in v1 (command-line path, else `games.json` beside the .exe); a catalog whose folder is missing or unreachable is reported, never replaced by a seeded template, and no other catalog is ever chosen silently
-- [x] **CAT-03**: User cannot configure a backup root, archive folder or save folder that equals, contains or lies inside another (OD1); the check runs on resolved paths at load, when the backup folder is chosen, when a game is added or changed, and again before every backup and every restore swap
-- [x] **CAT-04**: Overlap resolution is tri-state (`Overlap`, `Disjoint`, `Unknown`): catalog load never blocks on `Unknown`, an action refuses on it; resolution runs off the UI thread with a time limit and a per-volume cache, and compares on segment boundaries (`D:\Backup` is not inside `D:\Backups`)
-- [x] **CAT-05**: User's catalog edits from the UI never overwrite an external edit: the writer re-reads the file and compares it byte-for-byte with what this session loaded before replacing it, writes via a temp file in the same folder, and resolves a linked catalog path once
-- [x] **CAT-06**: User who launches a second copy is told "SavegameBunker is already running" (naming the open catalog) and the second copy exits; the guard is a `Global\SavegameBunker.<user SID>` mutex (OD14, OD25)
+- [ ] **CAT-01**: User sees an absent catalog seeded with a commented template, and a malformed one reported and left untouched, as in v1
+- [ ] **CAT-02**: User's catalog is resolved as in v1 (command-line path, else `games.json` beside the .exe); a catalog whose folder is missing or unreachable is reported, never replaced by a seeded template, and no other catalog is ever chosen silently
+- [ ] **CAT-03**: User cannot configure a backup root, archive folder or save folder that equals, contains or lies inside another (OD1); the check runs on resolved paths at load, when the backup folder is chosen, when a game is added or changed, and again before every backup and every restore swap
+- [ ] **CAT-04**: Overlap resolution is tri-state (`Overlap`, `Disjoint`, `Unknown`): catalog load never blocks on `Unknown`, an action refuses on it; resolution runs off the UI thread with a time limit and a per-volume cache, and compares on segment boundaries (`D:\Backup` is not inside `D:\Backups`)
+- [ ] **CAT-05**: User's catalog edits from the UI never overwrite an external edit: the writer re-reads the file and compares it byte-for-byte with what this session loaded before replacing it, writes via a temp file in the same folder, and resolves a linked catalog path once
+- [ ] **CAT-06**: User who launches a second copy is told "SavegameBunker is already running" (naming the open catalog) and the second copy exits; the guard is a `Global\SavegameBunker.<user SID>` mutex (OD14, OD25)
 
 ### Backup and status (BAK)
 
@@ -186,12 +186,12 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | CONT-10 | Phase 2 | Complete |
 | CONT-11 | Phase 2 | Complete |
 | CONT-12 | Phase 2 | Complete |
-| CAT-01 | Phase 3 | Complete |
-| CAT-02 | Phase 3 | Complete |
-| CAT-03 | Phase 3 | Complete |
-| CAT-04 | Phase 3 | Complete |
-| CAT-05 | Phase 3 | Complete |
-| CAT-06 | Phase 3 | Complete |
+| CAT-01 | Phase 3 | Gaps Found |
+| CAT-02 | Phase 3 | Gaps Found |
+| CAT-03 | Phase 3 | Gaps Found |
+| CAT-04 | Phase 3 | Gaps Found |
+| CAT-05 | Phase 3 | Gaps Found |
+| CAT-06 | Phase 3 | Gaps Found |
 | BAK-01 | Phase 4 | Pending |
 | BAK-02 | Phase 4 | Pending |
 | BAK-03 | Phase 4 | Pending |
