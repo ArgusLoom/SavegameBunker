@@ -11,3 +11,17 @@ root = false
 # developers and CA1303 (use resources for literals) does not apply. Scoped to the Core folder so
 # the App, which does show text, stays under the rule.
 dotnet_diagnostic.CA1303.severity = none
+
+[SavegameBunker.App/**.cs]
+# The App is an executable, not a library: WPF instantiates its types through XAML and xUnit sees
+# its internals through InternalsVisibleTo, so "could be internal" advice cannot be followed.
+dotnet_diagnostic.CA1515.severity = none
+# UI code must resume on the dispatcher thread after an await; ConfigureAwait(false) would move it
+# off the thread that owns the controls.
+dotnet_diagnostic.CA2007.severity = none
+
+[SavegameBunker.App/App.xaml.cs]
+# The WPF application class is conventionally named App and the project's root namespace is
+# SavegameBunker.App (assembly name kept until phase 8 names the exe), so the two names collide by
+# design; renaming the application class would only trade a convention for silence.
+dotnet_diagnostic.CA1724.severity = none

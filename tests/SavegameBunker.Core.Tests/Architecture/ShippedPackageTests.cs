@@ -12,12 +12,12 @@ public sealed class ShippedPackageTests
 {
     /// <summary>
     /// Project folder name to the packages it ships as <c>Name Version</c>. Build-only analyzers
-    /// carry <c>PrivateAssets=all</c> and are not shipped. Plan 02-16 adds the App row (WPF-UI
-    /// 4.3.0, CommunityToolkit.Mvvm 8.4.2) together with the App project.
+    /// carry <c>PrivateAssets=all</c> and are not shipped.
     /// </summary>
     private static readonly Dictionary<string, string[]> Expected = new(StringComparer.Ordinal)
     {
         ["SavegameBunker.Core"] = [],
+        ["SavegameBunker.App"] = ["CommunityToolkit.Mvvm 8.4.2", "WPF-UI 4.3.0"],
     };
 
     private static readonly string[] TestOnlyPackagePrefixes =

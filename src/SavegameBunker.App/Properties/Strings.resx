@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainWindowTitle" xml:space="preserve">
+    <value>SavegameBunker</value>
+    <comment>Title of the main window.</comment>
+  </data>
+  <data name="StartupFailedCaption" xml:space="preserve">
+    <value>SavegameBunker</value>
+    <comment>Caption of the message box shown when startup fails before any window exists.</comment>
+  </data>
+  <data name="StartupFailedText" xml:space="preserve">
+    <value>SavegameBunker could not start: {0}</value>
+    <comment>{0} is the exception message.</comment>
+  </data>
+</root>

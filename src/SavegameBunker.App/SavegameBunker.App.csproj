@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SavegameBunker.App</RootNamespace>
+    <!-- The assembly keeps the default name SavegameBunker.App while v1 (legacy/) and v2 coexist;
+         phase 8 names the shipped exe. -->
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- Same choice as Core: the XML doc comments are compiled so a dead cref is a build warning,
+         and CS1591 stays off because doc comments explain why, not every member. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SavegameBunker.Core\SavegameBunker.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SavegameBunker.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every user-visible string; Strings.Designer.cs is checked in because dotnet build does not
+         run the resx generator (plan 02-05 keeps designer and resx in step). -->
+    <EmbeddedResource Update="Properties\Strings.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Strings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Properties\Strings.Designer.cs">
+      <DependentUpon>Strings.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+  </ItemGroup>
+
+</Project>
