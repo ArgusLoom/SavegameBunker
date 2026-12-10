@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-12-PLAN.md
-last_updated: "2026-12-10T10:55:16.422Z"
+stopped_at: Completed 02-13-PLAN.md
+last_updated: "2026-12-10T11:04:46.672Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: 1c6e2712eaead2c7232fb5d5134d963d5b16a64c
+state_head: b0847f96a6fd218f99ccb88e5b3dc315d1623a10
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 39
+  completed_plans: 40
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 15 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 16 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -137,6 +137,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: Plan 02-12: Drained completes only when the queue is idle and every notification has been delivered
 - [Phase 02]: Plan 02-12: A user operation during a StatusSweep pre-empts it cooperatively; the successor starts without an Idle state in between and the sweep re-runs after the user operation; a Busy sweep is dropped, not remembered
 - [Phase 02]: Plan 02-12: Core exposes its internals to SavegameBunker.App.Tests so AppCompositionTests can assert the engine's wired implementations
+- [Phase 02]: Plan 02-13: the Linux CI job builds and tests Core.Tests and Acceptance by project path, never the solution; both jobs gate with -MinV2Results 1 and Windows adds -MinV1Results 1; CiWorkflowTests keeps triggers, runners, SHA pins and gate flags honest
 
 ## Pending Todos
 
@@ -199,8 +200,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T10:55:15.959Z
-**Stopped At:** Completed 02-12-PLAN.md
+**Last Date:** 2026-12-10T11:04:46.165Z
+**Stopped At:** Completed 02-13-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -262,3 +263,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P10 | 12 min | 3 tasks | 21 files |
 | Phase 02 P11 | 14 min | 3 tasks | 12 files |
 | Phase 02 P12 | 13 min | 3 tasks | 15 files |
+| Phase 02 P13 | 8 min | 2 tasks | 5 files |

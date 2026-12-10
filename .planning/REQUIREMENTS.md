@@ -32,7 +32,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [x] **ARCH-03**: `TreatWarningsAsErrors` and `AnalysisLevel=10.0-all` (OD21) apply to every v2 project with a curated, per-project suppression list
 - [x] **ARCH-04**: BannedApiAnalyzers (build-only, OD3) bans every mutating file and ZIP API outside the one `IFileOperations` implementation, every wall-clock and delay API outside `TimeProvider`, `MessageBox` everywhere except the one pre-window file (OD22), and `System.Windows.Threading`/`System.Windows.Data` in view models, and `Microsoft.Win32.Registry`/`Microsoft.Win32.RegistryKey` in every v2 project without exception (enforces the no-registry invariant; added 2026-12-09 so `docs/wiki/invariants/no-registry.md` gains a verifying check)
 - [x] **ARCH-05**: Ban-list guards prove the rules: every entry resolves to a symbol; a default-deny completeness test over `File`, `Directory`, `FileInfo`, `DirectoryInfo`, `FileStream`, `ZipFile` and `ZipArchive` finds no unlisted mutator; exemptions equal an allowlist; and one deliberately noncompliant fixture build per syntax category fails while a compliant control builds
-- [ ] **ARCH-06**: CI runs on every push to `dev/refactoring` and `main` and on pull requests: Core tests and the `V2Driver` acceptance suite on `ubuntu-latest` and `windows-latest`; the `V1Driver` suite and App tests on `windows-latest`
+- [x] **ARCH-06**: CI runs on every push to `dev/refactoring` and `main` and on pull requests: Core tests and the `V2Driver` acceptance suite on `ubuntu-latest` and `windows-latest`; the `V1Driver` suite and App tests on `windows-latest`
 - [x] **ARCH-07**: Proven leaf code (path resolution, reparse rules, `known-games.json`, PCGamingWiki URL builder, formatters, icons, styles) is copied from `legacy/` and adapted to the v2 rules; Known Folders are resolved in App and handed to Core as data; the walk's overlap-exclusion logic is not copied
 - [x] **ARCH-08**: CLAUDE.md states "exactly two shipped packages" with build-only analyzers and test-only packages (xUnit, TimeProvider.Testing) as the exceptions, and drops the stale "no async ZIP overload" sentence
 
@@ -49,7 +49,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [x] **CONT-09**: `IPathCanonicalizer` resolves existing paths (App: `GetFinalPathNameByHandle`; Core tests and `V2Driver`: a portable implementation that runs the same contract tests)
 - [x] **CONT-10**: `Snapshot`, `Diff`, `EnsureBackup` with its results (`Created`, `Reused`, `Partial`, `NothingToProtect`, `Failed`, including `Failed(AllUnreadable)`) and the restore continuations they allow are fixed as contracts; outcome types are created only through factory methods
 - [x] **CONT-11**: `OperationQueue` is implemented as a single-slot runner (user operations rejected when busy, the background status sweep pre-emptible) and reports state changes to an observer; `EngineServices.Create(...)` is the one wiring function used by App, `V2Driver` and Core integration tests
-- [ ] **CONT-12**: `V2Driver` exists and reports "not implemented" per operation, which the test infrastructure turns into a `pending:` skip with a reason
+- [x] **CONT-12**: `V2Driver` exists and reports "not implemented" per operation, which the test infrastructure turns into a `pending:` skip with a reason
 
 ### Catalog and configuration (CAT)
 
@@ -171,7 +171,7 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | ARCH-03 | Phase 2 | Complete |
 | ARCH-04 | Phase 2 | Complete |
 | ARCH-05 | Phase 2 | Complete |
-| ARCH-06 | Phase 2 | Pending |
+| ARCH-06 | Phase 2 | Complete |
 | ARCH-07 | Phase 2 | Complete |
 | ARCH-08 | Phase 2 | Complete |
 | CONT-01 | Phase 2 | Complete |
@@ -185,7 +185,7 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | CONT-09 | Phase 2 | Complete |
 | CONT-10 | Phase 2 | Complete |
 | CONT-11 | Phase 2 | Complete |
-| CONT-12 | Phase 2 | Pending |
+| CONT-12 | Phase 2 | Complete |
 | CAT-01 | Phase 3 | Pending |
 | CAT-02 | Phase 3 | Pending |
 | CAT-03 | Phase 3 | Pending |
