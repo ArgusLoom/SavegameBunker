@@ -17,7 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SavegameBunker\SavegameBunker.csproj" />
+    <ProjectReference Include="..\SavegameBunker\SavegameBunker.csproj" />
   </ItemGroup>
 
 </Project>
