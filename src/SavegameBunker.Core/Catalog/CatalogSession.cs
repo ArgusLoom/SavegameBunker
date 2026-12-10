@@ -478,9 +478,13 @@ public sealed class CatalogSession
     }
 
     /// <summary>
-    /// The first overlap among the games a save adds or changes: a new id or a changed save folder, or
-    /// every game when the backup folder changed (CAT-03). Unknown does not refuse a save, because a save
-    /// moves no save data; the action that would is refused by the pre-action check instead (CAT-04).
+    /// The first overlap a save introduces (CAT-03): one on a game it adds or changes (a new id or a changed
+    /// save folder), on any game when the backup folder changed, or on an unchanged game that was not
+    /// overlapping at the last load. The last case is a new archive folder <c>&lt;root&gt;/&lt;id&gt;</c> that is a
+    /// link into an unchanged game's save folder, so when anything is added or changed the whole set is
+    /// checked. An overlap the user already had and did not touch does not block an unrelated save.
+    /// Unknown does not refuse a save, because a save moves no save data; the action that would is
+    /// refused by the pre-action check instead (CAT-04).
     /// </summary>
     private async Task<LayoutOverlap?> FindOverlapAsync(CatalogData data, string? catalogDirectory, CancellationToken cancellationToken)
     {
@@ -493,21 +497,30 @@ public sealed class CatalogSession
         }
 
         var games = LayoutGamesOf(data);
-        var toCheck = games
+        var touched = games
             .Where(g => rootChanged
                 || !previousFolders.TryGetValue(g.Game.Id, out var folder)
                 || !string.Equals(folder, g.Game.SaveDirTemplate, StringComparison.Ordinal))
-            .Select(g => g.Layout)
-            .ToList();
-        if (toCheck.Count == 0)
+            .Select(g => g.Layout.Id)
+            .ToHashSet();
+        if (touched.Count == 0)
         {
             return null;
         }
 
+        var alreadyOverlapping = Current.Layout
+            .Where(l => l.Verdict is LayoutOverlap)
+            .Select(l => l.Id)
+            .ToHashSet();
+        var all = games.Select(g => g.Layout).ToList();
         var layouts = await _service.Layout
-            .CheckSomeAsync(BackupRootOf(data, catalogDirectory), [.. games.Select(g => g.Layout)], toCheck, cancellationToken)
+            .CheckSomeAsync(BackupRootOf(data, catalogDirectory), all, all, cancellationToken)
             .ConfigureAwait(false);
-        return layouts.Select(l => l.Verdict).OfType<LayoutOverlap>().FirstOrDefault();
+        return layouts
+            .Where(l => touched.Contains(l.Id) || !alreadyOverlapping.Contains(l.Id))
+            .Select(l => l.Verdict)
+            .OfType<LayoutOverlap>()
+            .FirstOrDefault();
     }
 
     /// <summary>Each game with a valid id, its save folder expanded (null when the template does not expand).</summary>

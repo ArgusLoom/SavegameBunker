@@ -368,6 +368,30 @@ public sealed class LayoutCheckerTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-LAYOUT-019")]
+    public async Task A_save_that_adds_a_game_whose_archive_folder_is_a_link_into_an_unchanged_games_save_folder_is_refused()
+    {
+        await _world.WriteAsync(_world.Standard("alpha"), Ct);
+        var before = await _world.ReadAsync(Ct);
+        Directory.CreateDirectory(_world.SaveFolder("alpha"));
+        Directory.CreateDirectory(_world.BackupFolder);
+        LinkOrSkip(Path.Combine(_world.BackupFolder, "foo"), _world.SaveFolder("alpha"));
+        var session = await _world.Engine().Catalog.OpenAsync(_world.CatalogPath, Ct);
+        Assert.Equal("disjoint", Word(session.Current.Layout.Single().Verdict));
+
+        // The added game's own save folder is harmless; its archive folder is what overlaps alpha.
+        var added = new CatalogData(
+            session.Current.Data.BackupRootTemplate,
+            [.. session.Current.Data.Games, new CatalogGame("foo", "foo", CatalogWorld.Slash(_world.SaveFolder("foo")))]);
+        var result = await session.SaveAsync(added, new CatalogEdit(CatalogEditKind.AddGame, "foo", 1), Ct);
+
+        Assert.Equal(ErrorCode.LayoutSaveFolderContainsBackup, result.Error!.Code);
+        Assert.Equal(Path.Combine(_world.BackupFolder, "foo"), result.Error.Arguments[0]);
+        Assert.Equal(before, await _world.ReadAsync(Ct));
+        Assert.Equal(["games.json"], _world.CatalogFolderFiles());
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-LAYOUT-014")]
     public async Task A_load_reports_an_overlapping_game_and_still_returns_every_game()
     {

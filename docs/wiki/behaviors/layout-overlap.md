@@ -73,7 +73,7 @@ because the acceptance suite does not reference the App project and the portable
 
 ### BHV-LAYOUT-013 — A save refuses an added overlap and a root change into a save folder
 - **Test:** `LayoutCheckerTests.A_save_refuses_an_added_overlap_and_a_root_change_into_a_save_folder_but_allows_the_rest` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) and OD1: the catalog writer refuses a layout it would create, writes nothing and makes no `.bak`. An Unknown at save time is allowed, because a save moves no save data, and only added or changed games are checked, so an overlap that already existed does not block an unrelated edit.
+- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) and OD1: the catalog writer refuses a layout it would create, writes nothing and makes no `.bak`. An Unknown at save time is allowed, because a save moves no save data, and an overlap that already existed and was not touched does not block an unrelated edit (see BHV-LAYOUT-019 for the unchanged game a new archive folder overlaps).
 
 ### BHV-LAYOUT-014 — A load reports an overlapping game and still returns every game
 - **Test:** `LayoutCheckerTests.A_load_reports_an_overlapping_game_and_still_returns_every_game` (Core tests)
@@ -94,3 +94,7 @@ because the acceptance suite does not reference the App project and the portable
 ### BHV-LAYOUT-018 — A loopback admin-share spelling gives the plain verdict
 - **Test:** `LayoutWindowsFixtureTests.A_loopback_admin_share_spelling_gives_the_verdict_of_the_plain_path` (App tests)
 - **Why it matters:** [Final paths on Windows](../pitfalls/final-paths-on-windows.md): `\\localhost\C$` names the local drive. The spike could not observe it on the dev host, so the fail-closed mapping is proven here, and the test skips with `platform: windows-paths smb-loopback` where admin shares are off. It runs on a CI Windows runner.
+
+### BHV-LAYOUT-019 — A save that adds a game whose archive folder overlaps an unchanged game is refused
+- **Test:** `LayoutCheckerTests.A_save_that_adds_a_game_whose_archive_folder_is_a_link_into_an_unchanged_games_save_folder_is_refused` (Core tests)
+- **Why it matters:** CAT-03: adding game `foo` adds a backup-side folder `<root>/foo`, and that folder can be a link into another game's save folder. Checking only the added game would pass it, and the overlap would show up at the next load or at the first action. When a save adds or changes anything, the whole set is checked and a newly appearing overlap on any game refuses the save with the file untouched. An overlap the user already had at the last load stays reported, not blocking. Runs with a symlink or, on Windows, a junction; skipped with `platform: symlink` or `platform: junction` otherwise.
