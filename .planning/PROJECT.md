@@ -5,7 +5,7 @@
 SavegameBunker is a Windows 11 desktop application (WPF, .NET 10 LTS, WPF-UI Fluent dark shell)
 that backs up PC game save data to a folder the user chooses and restores it again. Games and the
 backup destination both live in one catalog file, edited from the UI or by hand, with an optional
-known-games scan (~280 curated entries) that can find and add several games' save folders in one
+known-games scan (about 1,000 curated entries) that can find and add several games' save folders in one
 pass. It also does bulk work: checkbox selection with "Back up selected" and "Restore selected", a
 real-time name search, and keyboard access to per-row actions. It is a single-user, offline,
 local-only tool — no accounts, no network, no registry access. Ships as a single self-contained
@@ -94,7 +94,7 @@ Candidates not yet scoped into a milestone, carried in `.planning/WISHLIST.md`:
 
 - Proactive, scheduled backup reminder — today's startup nudge is one-time per session, not a
   recurring schedule.
-- Extensible known-games table — the ~280-entry table is embedded in the `.exe` and can only grow
+- Extensible known-games table — the about-1,000-entry table is embedded in the `.exe` and can only grow
   by rebuilding from source.
 - `DialogService.Error` is fire-and-forget; `Confirm` blocks on `.GetResult()` from a worker
   thread — two `Report()` calls racing from different background operations could show two

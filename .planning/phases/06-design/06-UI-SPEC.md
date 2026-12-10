@@ -413,8 +413,9 @@ Snackbars (non-blocking, one follow-up, dismiss ×):
 - **Find games results:** every game found is ticked; most recently played first; "n games with save
   data found"; **Select all / Select none**; scrolling list (row: tick, monogram, name, "played …
   · size · …\path"); "Already in your list n" and "Left out n" as collapsed rows with the reason
-  (shared save folder, needs administrator rights). Shared save folders are common in the table.
-  No count of the table is written into this spec or into UI copy: the file is the number.
+  (shared save folder, needs administrator rights). The shipped table has no shared save folder.
+  Scan still skips a shared template if a later edit brings one back. No count of the table is
+  written into this spec or into UI copy: the file is the number.
 - **Add a game suggestions:** start after the first characters; at most 6–8 shown with "n of m
   matches · keep typing to narrow it down"; ranking: found on this PC first, then prefix matches;
   leading articles and punctuation ignored; aliases match ("also known as …"); games already in the
