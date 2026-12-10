@@ -43,7 +43,7 @@ internal sealed class WindowsPathCanonicalizer : IPathCanonicalizer
     /// <inheritdoc />
     public string? Canonicalize(string path)
     {
-        if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
+        if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || HasDotSegmentInVerbatimPath(path))
             return null;
 
         try
@@ -85,6 +85,20 @@ internal sealed class WindowsPathCanonicalizer : IPathCanonicalizer
             return null;
 
         return char.ToUpperInvariant(share[0]) + @":\" + rest;
+    }
+
+    /// <summary>
+    /// True for a <c>\\?\</c> or <c>\\.\</c> path that holds a <c>.</c> or <c>..</c> segment. Such a path
+    /// is passed through <c>Path.GetFullPath</c> unchanged and Windows takes the segment literally, so the
+    /// open would fail as "missing" and the walk would judge the lexical path, not the folder it names
+    /// (code review IN-03). It fails closed like any other path that cannot be resolved.
+    /// </summary>
+    private static bool HasDotSegmentInVerbatimPath(string path)
+    {
+        if (!path.StartsWith(@"\\?\", StringComparison.Ordinal) && !path.StartsWith(@"\\.\", StringComparison.Ordinal))
+            return false;
+
+        return path[4..].Split('\\').Any(segment => segment is "." or "..");
     }
 
     private static bool IsLoopbackUnc(string path) => TrySplitLoopbackUnc(path, out _, out _);
@@ -214,8 +228,9 @@ internal sealed class WindowsPathCanonicalizer : IPathCanonicalizer
     }
 
     // The extended-length form lets CreateFileW open a path over MAX_PATH whether or not the machine has
-    // LongPathsEnabled set. It turns off Win32 normalisation, which is safe here: every path that reaches
-    // this point has been through Path.GetFullPath (code review IN-02).
+    // LongPathsEnabled set. It turns off Win32 normalisation, which is safe here: a path that reaches
+    // this point has been through Path.GetFullPath, and a \\?\ or \\.\ input, which GetFullPath leaves
+    // alone, is refused earlier when it holds a dot segment (code review IN-02, IN-03).
     internal static string ToExtendedLength(string fullPath)
     {
         if (fullPath.StartsWith(@"\\?\", StringComparison.Ordinal) || fullPath.StartsWith(@"\\.\", StringComparison.Ordinal))

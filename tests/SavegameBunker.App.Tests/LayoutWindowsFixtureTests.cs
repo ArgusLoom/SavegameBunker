@@ -76,6 +76,18 @@ public sealed class LayoutWindowsFixtureTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-LAYOUT-020")]
+    public void A_verbatim_path_with_a_dot_segment_does_not_resolve()
+    {
+        string plain = Make("plain");
+        var canonicalizer = new WindowsPathCanonicalizer();
+
+        Assert.NotNull(canonicalizer.Canonicalize(@"\\?\" + plain));
+        Assert.Null(canonicalizer.Canonicalize(@"\\?\" + Path.Combine(plain, "a", "..", "b")));
+        Assert.Null(canonicalizer.Canonicalize(@"\\?\" + Path.Combine(plain, ".", "b")));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-LAYOUT-016")]
     public async Task A_subst_spelling_gives_the_verdict_of_the_plain_path()
     {

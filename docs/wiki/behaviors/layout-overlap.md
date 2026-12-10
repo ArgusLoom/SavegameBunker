@@ -98,3 +98,7 @@ because the acceptance suite does not reference the App project and the portable
 ### BHV-LAYOUT-019 — A save that adds a game whose archive folder overlaps an unchanged game is refused
 - **Test:** `LayoutCheckerTests.A_save_that_adds_a_game_whose_archive_folder_is_a_link_into_an_unchanged_games_save_folder_is_refused` (Core tests)
 - **Why it matters:** CAT-03: adding game `foo` adds a backup-side folder `<root>/foo`, and that folder can be a link into another game's save folder. Checking only the added game would pass it, and the overlap would show up at the next load or at the first action. When a save adds or changes anything, the whole set is checked and a newly appearing overlap on any game refuses the save with the file untouched. An overlap the user already had at the last load stays reported, not blocking. Runs with a symlink or, on Windows, a junction; skipped with `platform: symlink` or `platform: junction` otherwise.
+
+### BHV-LAYOUT-020 — A verbatim path with a dot segment does not resolve
+- **Test:** `LayoutWindowsFixtureTests.A_verbatim_path_with_a_dot_segment_does_not_resolve` (App tests)
+- **Why it matters:** [Final paths on Windows](../pitfalls/final-paths-on-windows.md): `Path.GetFullPath` leaves a `\\?\` path alone, so a `.` or `..` segment would reach `CreateFileW` literally, the open would fail as "missing" and the walk would judge the lexical path instead of the folder it names. The canonicalizer answers Unknown for it, like any path it cannot resolve. The same path without the dot segment still resolves.
