@@ -17,7 +17,9 @@ internal static class SizeFormat
     /// <summary>
     /// Below 1 MB reports KB, below 1 GB reports MB, at or above 1 GB reports GB: always one decimal
     /// place, rounded away from zero, formatted with the invariant culture so the reported size does
-    /// not change with the machine's locale. The unit texts come from <c>Strings.resx</c>.
+    /// not change with the machine's locale. A value that rounds up to 1024 of a unit is reported in the
+    /// next one, so 1,048,575 bytes reads "1.0 MB", not "1024.0 KB". The unit texts come from
+    /// <c>Strings.resx</c>.
     /// </summary>
     internal static string Describe(long bytes)
     {
@@ -29,6 +31,12 @@ internal static class SizeFormat
         };
 
         double rounded = Math.Round(value, 1, MidpointRounding.AwayFromZero);
+        if (rounded >= Kb && template != Strings.Size_Gigabytes)
+        {
+            (rounded, template) = template == Strings.Size_Kilobytes
+                ? (1.0, Strings.Size_Megabytes)
+                : (1.0, Strings.Size_Gigabytes);
+        }
         return string.Format(CultureInfo.InvariantCulture, CompositeFormat.Parse(template), rounded.ToString("0.0", CultureInfo.InvariantCulture));
     }
 }
