@@ -24,4 +24,20 @@
     <value>SavegameBunker could not start: {0}</value>
     <comment>{0} is the exception message.</comment>
   </data>
+  <data name="Error_PathEmpty" xml:space="preserve">
+    <value>The path is empty.</value>
+    <comment>ErrorCode.PathEmpty; no arguments.</comment>
+  </data>
+  <data name="Error_PathUnresolvedVariable" xml:space="preserve">
+    <value>The variable {0} cannot be resolved on this PC.</value>
+    <comment>ErrorCode.PathUnresolvedVariable; {0} is the variable token, for example %DOCUMENTS%.</comment>
+  </data>
+  <data name="Error_PathNotAbsolute" xml:space="preserve">
+    <value>"{0}" is not an absolute path.</value>
+    <comment>ErrorCode.PathNotAbsolute; {0} is the path template.</comment>
+  </data>
+  <data name="Error_PathUnusable" xml:space="preserve">
+    <value>"{0}" is not a usable path.</value>
+    <comment>ErrorCode.PathUnusable; {0} is the path template.</comment>
+  </data>
 </root>

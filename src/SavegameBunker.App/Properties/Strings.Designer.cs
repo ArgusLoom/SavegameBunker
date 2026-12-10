@@ -61,6 +61,42 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The path is empty..
+        /// </summary>
+        public static string Error_PathEmpty {
+            get {
+                return ResourceManager.GetString("Error_PathEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &quot;{0}&quot; is not an absolute path..
+        /// </summary>
+        public static string Error_PathNotAbsolute {
+            get {
+                return ResourceManager.GetString("Error_PathNotAbsolute", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The variable {0} cannot be resolved on this PC..
+        /// </summary>
+        public static string Error_PathUnresolvedVariable {
+            get {
+                return ResourceManager.GetString("Error_PathUnresolvedVariable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &quot;{0}&quot; is not a usable path..
+        /// </summary>
+        public static string Error_PathUnusable {
+            get {
+                return ResourceManager.GetString("Error_PathUnusable", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to SavegameBunker.
         /// </summary>
         public static string MainWindowTitle {
