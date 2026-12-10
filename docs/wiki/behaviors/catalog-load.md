@@ -158,7 +158,7 @@ What it protects, a fresh build starting with an empty list, is BHV-CATALOG-001 
 
 ### BHV-CATALOG-059 — T-03-01: the size check runs before the read
 - **Test:** `CatalogLoadTests.The_size_check_runs_before_the_read_so_a_one_gibibyte_file_is_reported_without_reading_it` (Core tests)
-- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a 1 GiB file, made with `SetLength`, is reported as malformed while the file cannot be read at all (an exclusive handle on Windows, mode 000 elsewhere). A load that read the file first would end as `CatalogUnreadable`, so the proof needs no timer and no allocation count. Skipped with `platform: file-permission` where the user reads a file with no permission bits, which is root.
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a 1 GiB file, made with `SetLength`, is reported as malformed while the file cannot be read at all (an exclusive handle on Windows, mode 000 elsewhere). A load that read the file first would end as `CatalogUnreadable`, so the proof needs no timer and no allocation count. Skipped with `platform: file-lock` where the user reads a file with no permission bits, which is root (the Linux leg runs as root).
 
 ### BHV-CATALOG-067 — A command-line argument that is not a path loads as unreadable and never throws
 - **Test:** `CatalogLoadTests.A_command_line_argument_that_is_not_a_path_does_not_throw_and_loads_as_unreadable` (Core tests)

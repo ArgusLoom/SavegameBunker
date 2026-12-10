@@ -138,7 +138,7 @@ public sealed class CatalogLoadTests : IDisposable
                 File.SetUnixFileMode(_world.CatalogPath, UnixFileMode.None);
                 if (CanRead(_world.CatalogPath))
                 {
-                    Assert.Skip("platform: file-permission this user reads a file with no permission bits (root)");
+                    Assert.Skip("platform: file-lock a read of this file cannot be blocked for this user (root ignores permission bits)");
                 }
             }
 
