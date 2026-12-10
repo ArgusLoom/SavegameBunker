@@ -57,9 +57,13 @@ you loop independently; weak criteria ("make it work") require constant clarific
 ```powershell
 dotnet build SavegameBunker.sln                          # build
 dotnet test SavegameBunker.sln                           # run the xUnit suite
-dotnet run --project legacy/SavegameBunker                  # run the WPF app
+dotnet run --project legacy/SavegameBunker                  # run the shipped v1 app
 dotnet run --project legacy/SavegameBunker -- D:\retro.json  # run it against another catalog
+dotnet run --project src/SavegameBunker.App                 # run the v2 shell (in progress)
 ```
+
+During the v2.0 milestone two apps live side by side: v1 in `legacy/` (shipped, frozen, the oracle
+behind `V1Driver`) and v2 in `src/` (being built). `legacy/` is deleted at the exit of Phase 5.
 
 The app, the App tests and the V1 suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
 works on Linux/macOS, because `Directory.Build.props` sets `EnableWindowsTargeting` — that checks
@@ -75,6 +79,11 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
 
 ## Hard constraints
 
+These constraints describe the shipped product. The v2.0 milestone revises three of them by owner
+decision (`.planning/MILESTONE-CONTEXT.md` §6). Each revision is marked **v2.0** below and applies to
+`src/` only; `legacy/` keeps v1 behaviour. `SPEC.md` and `docs/DECISIONS.md` change in the phase that
+implements each decision.
+
 - **Exactly two shipped packages.** `src/SavegameBunker.App` carries exactly two shipped
   `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no third; `src/SavegameBunker.Core`
   ships none. No DI container, no logging library, no serialization library, no auto-update framework.
@@ -86,7 +95,7 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
 - **`SPEC.md` is the public specification.** Scope changes revise it, carrying the reasoning
   inline in the relevant section, and `docs/DECISIONS.md` is updated alongside when a design
   decision changes. During an active milestone a local `.planning/REQUIREMENTS.md` holds that
-  milestone's contract and wins where the two disagree; it is never committed.
+  milestone's contract and wins where the two disagree. It is tracked with the rest of `.planning/`.
 - **The app does not touch the registry.** Launching, uninstalling and installation detection are
   deliberately out of scope; nothing reads `InstallLocation` or `UninstallString`. Do not add them back
   — every action is deliberately independent of whether a game is installed.
@@ -97,18 +106,49 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
   .exe takes a catalog path on the command line (falling back to `games.json` beside itself). Do not
   add a `settings.json` — `backupRoot` is catalog-level, not machine-level, and v1 has no value that
   belongs in a machine-level file. Relative `backupRoot` resolves next to the catalog file.
+  **v2.0 (OD2, OD23, APP-09, Phase 7):** v2 adds `%LOCALAPPDATA%\SavegameBunker\settings.json` for
+  machine-level preferences only: window state, the last catalog as a "Reopen" offer, `logLevel`.
+  `backupRoot` stays in the catalog, and a setting never chooses which catalog loads.
 - **The backup destination is whatever folder the user chose, including one on the save data's own
   volume.** The chosen folder is honoured without comment — no warning fires, by design; see SPEC.md's *Backup destination* section for the reasoning. There must be
   no code path that refuses, redirects or silently relocates a backup based on where it points.
   `DriveType.Removable` is not a rule anywhere — external SSDs report as `Fixed`; volume type only
   picks a starting folder for the picker.
+  **v2.0 (OD1, CAT-03, Phase 3):** v2 refuses one layout. The backup root, a game's archive folder
+  and a save folder must not be equal to, inside, or contain one another, compared on resolved paths.
+  The volume rule above is unchanged: same volume is still fine.
 - **Forward slashes are valid separators in every path in the catalog** and are the form the seeded
   template shows, because doubled backslashes are JSON's one real hand-editing hazard.
 - **Absent and malformed `games.json` are different.** Absent → write a commented template and start
   empty. Malformed → report the error and leave the file untouched. Never overwrite a file the user
   may have hand-edited.
 
-## Architecture
+## Architecture (v2, `src/`)
+
+Two projects, one real boundary. `SavegameBunker.Core` (`net10.0`, no Windows or WPF API) holds the
+engine; `SavegameBunker.App` (WPF) holds views, view models, `.resx` strings and the Windows-only
+implementations of small Core interfaces (`WindowsPathCanonicalizer`, `KnownFolders`).
+
+- **Wiring:** `EngineServices.Create(...)` is the one wiring function. App (`AppComposition`), the
+  acceptance `V2Driver` and Core integration tests all build the engine through it. No DI container.
+- **Disk mutations** go only through `IFileOperations`; `PhysicalFileOperations` is its one
+  implementation. BannedApiAnalyzers enforce this, with the lists in `build/BannedSymbols.*.txt`.
+  The same lists ban wall-clock reads (use `TimeProvider`), the registry, and `MessageBox` outside
+  `StartupErrorBox`.
+- **Outcomes:** services return typed results and `ErrorCode`s with parameters, never sentences.
+  Text comes only from App's `Strings.resx`.
+- **State:** `OperationQueue` is a single-slot runner; its current item is the UI state.
+- **Restore order (v2.0, OD13, Phase 5):** ask first, then `EnsureBackup`, then extract to a
+  staging sibling, move the live folder aside, move the new one in, and delete the aside folder.
+  The swap runs at the resolved target of a linked save folder. A write-once journal is flushed
+  before the first mutation. The order stays load-bearing.
+
+Slices are built in phases 3–5; `V2Driver` reports a slice "not implemented" (a `pending:` skip)
+until it lands.
+
+## Architecture (v1, `legacy/`)
+
+Frozen. It describes the shipped app that `V1Driver` drives.
 
 Hand-rolled MVVM, no framework. Three layers, one direction of dependency:
 

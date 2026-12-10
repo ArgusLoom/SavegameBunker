@@ -88,8 +88,30 @@ buckets: passed, pending, failed. A test whose slice is not built yet is pending
   `IPathCanonicalizer` shape, `10.0-all` suppression list), Phase 3 (Windows path-resolution and
   mutex spike), Phase 4 (manifest from packed bytes, OneDrive cost, archive naming and time,
   async ZIP APIs, entry-name encoding, compression level), Phase 5 (swap mechanics and recorded
-  HResults, link-target swap, durability order). Standard patterns, no research phase: 0 (apart
+  HResults, link-target swap, durability order). **The Phase 5 swap spike was pulled ahead of
+  Phase 3 (owner, 2026-12-10)**, so the Phase 2 contracts (`IFileOperations`, `IRestoreEngine`)
+  meet the riskiest mechanics before three phases build on them. Its result is in
+  `.planning/spikes/`. Standard patterns, no research phase: 0 (apart
   from the xUnit spike), 5, 6, 7, 8.
+
+### Progress metric (owner, 2026-12-10)
+
+Milestone progress is measured by how many `_V2` acceptance results pass, not by completed phases.
+Completed phases overstate progress: Phases 1, 2 and 6 were the easy ones to verify, while
+Phases 3-5 hold most of the risk. The skip gate prints the figure as `V2 progress: <passed> of
+<total> _V2 result(s) pass.` on every run. `STATE.md` records it at every phase exit.
+
+| Date | V2 passed | V2 total | Note |
+|------|-----------|----------|------|
+| 2026-12-10 | 93 | 357 | Phase 2 exit: Paths slice plus the Paths part of Robustness |
+
+### Tooling freeze (owner, 2026-12-10)
+
+Phases 1 and 2 built enough meta-infrastructure: ban lists and their guards, analyzer fixtures, wiki
+lint, the skip gate and contract-completeness guards. From Phase 3 on, no new guard, lint, gate,
+analyzer fixture or test about the test infrastructure is added. The one exception: a real defect
+that slipped through and that the new check would have caught; the plan names that defect.
+Existing tooling is kept working, not extended.
 
 ### Cut order if time runs short
 
