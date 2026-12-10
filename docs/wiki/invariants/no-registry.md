@@ -1,7 +1,7 @@
 ---
 type: invariant
 description: "The app never reads the registry, detects installs, launches games or uninstalls them, and every action works whether or not the game is installed"
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 status: stable
 applies_to: both
 sources:
@@ -11,7 +11,8 @@ sources:
   - SPEC.md#scope-v1
   - SPEC.md#non-goals-explicitly-out-of-scope
   - docs/DECISIONS.md#scope
-verified_by: []
+verified_by:
+  - BHV-BUILD-001
 ---
 
 # No registry, no install detection
@@ -58,7 +59,8 @@ and [CLAUDE.md](../../../CLAUDE.md) forbids adding them back.
 
 None. The rebuild keeps the scope exactly: no registry, no launch, no uninstall, no install detection.
 
-v2 also enforces it: ARCH-04 (Phase 2) bans `Microsoft.Win32.Registry` and `Microsoft.Win32.RegistryKey` in every
-v2 project through BannedApiAnalyzers, so a registry call fails the build. No black-box behaviour test can
-show the absence of a registry read, which is why `verified_by` stays empty and the lint keeps its
-warning until that ban exists.
+v2 also enforces it at build time: ARCH-04 bans `Microsoft.Win32.Registry` and `Microsoft.Win32.RegistryKey` in every
+v2 project through BannedApiAnalyzers, so a registry call fails the build. No black-box behaviour test can show
+the absence of a registry read, so [BHV-BUILD-001](../behaviors/build-enforcement.md) proves the ban instead:
+a fixture project that calls the registry must fail its own nested build with `error RS0030` at the documented
+line. The assembly-reference tests of Core and App are the second layer for anything the symbol ban misses.

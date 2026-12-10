@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-10] create | build enforcement
+
+New page `behaviors/build-enforcement.md` with BHV-BUILD-001, a registry call in any v2 project fails the build, proven by `ApiBanFixtureTests.A_registry_call_fails_the_build` (the Registry row left the fixture theory and became its own fact carrying the Behavior trait). `invariants/no-registry.md` now lists BHV-BUILD-001 in `verified_by`, which ends the lint warning it carried since phase 1, and its v2 paragraph says how the ban is proven. Pages touched: `behaviors/build-enforcement.md`, `invariants/no-registry.md`, `index.md`, `log.md`.
+
 ## [2026-12-10] update | v1 moved to legacy
 
 The v1 app moved from `src/SavegameBunker` to `legacy/SavegameBunker` with every file an exact rename, and the fixture generator moved from `tests/SavegameBunker.FixtureGen` to `legacy/SavegameBunker.FixtureGen`, because it builds only against v1. `concepts/fixture-corpus.md` and the fixture corpus README now name the new generator path. The v1 unit-test project `tests/SavegameBunker.Tests` was deleted: its inventory is recorded in `behaviors/unmapped-v1-tests.md` and the V1 baseline. The `@v1.0.2` source references on the behaviour pages keep the old paths on purpose, since they name files as the tag holds them. Pages touched: `concepts/fixture-corpus.md`, `log.md`.

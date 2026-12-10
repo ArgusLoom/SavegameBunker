@@ -39,7 +39,7 @@ behaviour; this page is the short version for anyone wondering "why doesn't it j
 
 | Decision | Why |
 |----------|-----|
-| Exactly two NuGet packages: WPF-UI and CommunityToolkit.Mvvm | No DI container, logging, serialization or auto-update framework. The rule protects control-flow readability; a theme dictionary and an MVVM source generator do not threaten it. |
+| Exactly two shipped packages: WPF-UI and CommunityToolkit.Mvvm | No DI container, logging, serialization or auto-update framework. The rule protects control-flow readability; a theme dictionary and an MVVM source generator do not threaten it. Build-only analyzers (`PrivateAssets="all"`, never in the output) were allowed by OD3 in v2.0, because a ban list is enforced at compile time and ships nothing. |
 | Self-contained single-file exe, trimming off | "Another Windows 11 user runs it with no setup" is the success metric. WPF-UI resolves resources reflectively, so a trimmed build would fail silently at runtime. |
 | An xUnit suite, although the spec never asked for one | Filesystem flows with hand-rolled path and archive handling cannot be re-checked by hand on every change. It runs on `windows-latest` for every pull request and before every release, which is only built after it passes; plain pushes to `main` are not tested. |
 | Keyboard shortcuts route through the same commands as the buttons | One implementation for keyboard and mouse, so the two cannot drift apart. |

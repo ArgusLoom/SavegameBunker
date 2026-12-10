@@ -168,9 +168,9 @@ one USB stick, and it works on any PC, whatever drive letter Windows gives it.
 <details>
 <summary>Building from source</summary>
 
-You need the .NET 10 SDK. Two NuGet packages restore with the build: WPF-UI 4.3.0 and
-CommunityToolkit.Mvvm 8.4.2. `dotnet build` works on Windows, Linux and macOS; running the app
-and the test suite needs Windows.
+You need the .NET 10 SDK. Two shipped NuGet packages restore with the build, WPF-UI 4.3.0 and
+CommunityToolkit.Mvvm 8.4.2, plus a build-only analyzer that never reaches the output. `dotnet build`
+works on Windows, Linux and macOS; running the app and the test suite needs Windows.
 
 ```powershell
 dotnet build SavegameBunker.sln

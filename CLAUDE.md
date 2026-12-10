@@ -72,11 +72,14 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
 
 ## Hard constraints
 
-- **Exactly two NuGet dependencies in the shipping app.** `legacy/SavegameBunker/SavegameBunker.csproj` carries
-  exactly two shipping `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no
-  third. No DI container, no logging library, no serialization library, no auto-update framework.
-  Trimming stays off. Test-only packages (xUnit) remain the separate exception. The rule protects
-  control-flow readability, which a theme dictionary and a source generator do not threaten.
+- **Exactly two shipped packages.** `src/SavegameBunker.App` carries exactly two shipped
+  `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no third; `src/SavegameBunker.Core`
+  ships none. No DI container, no logging library, no serialization library, no auto-update framework.
+  Trimming stays off. There are two exceptions. Build-only analyzers referenced with `PrivateAssets="all"`
+  (BannedApiAnalyzers, OD3) never reach the output, because a ban list is enforced at compile time and
+  ships nothing. Test-only packages (xUnit, Microsoft.NET.Test.Sdk, Microsoft.Extensions.TimeProvider.Testing)
+  stay out of the shipped app. The rule protects control-flow readability, which a theme dictionary and a
+  source generator do not threaten.
 - **`SPEC.md` is the public specification.** Scope changes revise it, carrying the reasoning
   inline in the relevant section, and `docs/DECISIONS.md` is updated alongside when a design
   decision changes. During an active milestone a local `.planning/REQUIREMENTS.md` holds that
@@ -139,8 +142,7 @@ it from background threads. Keep both properties so view models stay testable an
 **Threading:** work that touches the filesystem runs off the UI thread. CommunityToolkit.Mvvm's
 `AsyncRelayCommand` is the command type for it — it tracks its own in-flight state (`IsRunning`) and
 raises `CanExecuteChanged` itself, so a busy guard bound to it actually disables the button.
-`ZipFile.CreateFromDirectory` has no async overload, so `Task.Run` is the honest wrapper rather than a
-fake `async` signature. An exception escaping a command's task surfaces on the UI thread, so handlers
+An exception escaping a command's task surfaces on the UI thread, so handlers
 passed to it must not throw — report through `OperationResult` instead.
 
 **Destructive operations:** restore is the only one. Its order is load-bearing and must not be

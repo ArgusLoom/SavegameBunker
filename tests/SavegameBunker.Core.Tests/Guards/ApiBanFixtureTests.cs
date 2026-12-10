@@ -34,7 +34,6 @@ public sealed partial class ApiBanFixtureTests
         { "Constructor", "Constructor.cs", 9, "StreamWriter.StreamWriter" },
         { "AsyncZip", "AsyncZip.cs", 9, "ZipFile.CreateFromDirectoryAsync" },
         { "TimeDelay", "TimeDelay.cs", 9, "Task.Delay" },
-        { "Registry", "Registry.cs", 9, "Registry" },
         { "CoreEnvironment", "CoreEnvironment.cs", 9, "Environment.GetFolderPath" },
         { "MessageBox", "MessageBox.cs", 9, "MessageBox" },
         { "NamespaceBan", "NamespaceBan.cs", 9, "System.Windows.Threading" },
@@ -42,15 +41,17 @@ public sealed partial class ApiBanFixtureTests
 
     [Theory]
     [MemberData(nameof(Violations))]
-    public void Violating_fixture_fails_with_RS0030_at_its_line(string fixture, string file, int line, string symbol)
-    {
-        FixtureBuildResult result = FixtureBuild.Build(fixture);
+    public void Violating_fixture_fails_with_RS0030_at_its_line(string fixture, string file, int line, string symbol) =>
+        AssertFailsWithRs0030(fixture, file, line, symbol);
 
-        Assert.NotEqual(0, result.ExitCode);
-        Assert.Matches(
-            new Regex($@"{Regex.Escape(file)}\({line},\d+\): error RS0030: The symbol '[^']*{Regex.Escape(symbol)}", RegexOptions.CultureInvariant),
-            result.Output);
-    }
+    /// <summary>
+    /// BHV-BUILD-001: the one behaviour that proves docs/wiki/invariants/no-registry.md. No black-box
+    /// test can show a registry read did not happen, so the proof is that writing one does not build.
+    /// </summary>
+    [Fact]
+    [Trait("Behavior", "BHV-BUILD-001")]
+    public void A_registry_call_fails_the_build() =>
+        AssertFailsWithRs0030("Registry", "Registry.cs", 9, "Registry");
 
     [Theory]
     [InlineData("Compliant")]
@@ -77,6 +78,16 @@ public sealed partial class ApiBanFixtureTests
 
         Assert.NotEqual(0, result.ExitCode);
         Assert.Equal(["Sibling.cs:8"], locations);
+    }
+
+    private static void AssertFailsWithRs0030(string fixture, string file, int line, string symbol)
+    {
+        FixtureBuildResult result = FixtureBuild.Build(fixture);
+
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.Matches(
+            new Regex($@"{Regex.Escape(file)}\({line},\d+\): error RS0030: The symbol '[^']*{Regex.Escape(symbol)}", RegexOptions.CultureInvariant),
+            result.Output);
     }
 
     [GeneratedRegex(@"(?<file>[^\s(\\/]+\.cs)\((?<line>\d+),\d+\): error RS0030", RegexOptions.CultureInvariant)]
