@@ -199,7 +199,7 @@ public interface IRestoreEngine
     /// <param name="request">What to restore. Phase 5 extends this request with the restore plan (the journal); it adds no second shape.</param>
     /// <param name="confirm">
     /// The confirmation question. The operation queue's body supplies a delegate that routes through
-    /// <c>OperationContext.AwaitConfirmationAsync</c> (plan 02-12), so the UI sees the queue's
+    /// <see cref="Operations.OperationContext.AwaitConfirmationAsync{T}"/>, so the UI sees the queue's
     /// awaiting-confirmation phase while the prompt is open and the queue stays the one source of UI
     /// state. It returns true to go on and false to decline.
     /// </param>

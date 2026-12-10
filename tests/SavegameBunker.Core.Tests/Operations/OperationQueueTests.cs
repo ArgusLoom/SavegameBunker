@@ -1,5 +1,9 @@
 using Microsoft.Extensions.Time.Testing;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.Core.Tests.Operations;
 
@@ -529,6 +533,180 @@ public sealed class OperationQueueTests
     {
         Assert.Throws<ArgumentNullException>(() => new OperationQueue(null!));
         Assert.Throws<ArgumentNullException>(() => new OperationQueue(_clock).TryStart(null!));
+    }
+
+    private static GameId Game(string id) => GameId.Create(id)!;
+
+    [Fact]
+    public async Task AwaitConfirmationAsync_shows_AwaitingConfirmation_with_the_game_while_pending_and_returns_the_answer()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource asked = NewGate();
+        var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool? received = null;
+        GameId game = Game("hades");
+        queue.TryStart(new OperationRequest(OperationKind.Restore, async (context, ct) =>
+        {
+            received = await context.AwaitConfirmationAsync(
+                game,
+                _ =>
+                {
+                    asked.SetResult();
+                    return new ValueTask<bool>(answer.Task);
+                },
+                ct);
+        }));
+        await asked.Task;
+
+        OperationState waiting = queue.Current;
+        answer.SetResult(true);
+        await queue.Drained;
+
+        Assert.Equal(QueuePhase.AwaitingConfirmation, waiting.Phase);
+        Assert.Equal(game, waiting.CurrentGame);
+        Assert.True(received);
+        Assert.Equal(
+            [QueuePhase.Running, QueuePhase.AwaitingConfirmation, QueuePhase.Running, QueuePhase.Idle],
+            observer.States.Select(state => state.Phase));
+        Assert.Empty(observer.Violations);
+    }
+
+    [Fact]
+    public async Task AwaitConfirmationAsync_returns_to_Running_when_the_callback_throws()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        var failure = new InvalidOperationException("dialog failed");
+
+        queue.TryStart(new OperationRequest(OperationKind.Restore, async (context, ct) =>
+        {
+            await context.AwaitConfirmationAsync<bool>(Game("hades"), _ => throw failure, ct);
+        }));
+        await queue.Drained;
+
+        Assert.Equal(
+            [QueuePhase.Running, QueuePhase.AwaitingConfirmation, QueuePhase.Running, QueuePhase.Idle],
+            observer.States.Select(state => state.Phase));
+        Assert.Same(failure, Assert.Single(observer.Events.OfType<FaultedEvent>()).Exception);
+    }
+
+    [Fact]
+    public async Task EnterFinishing_sets_the_phase_and_a_later_cancel_is_recorded_without_leaving_it()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource finishing = NewGate();
+        TaskCompletionSource release = NewGate();
+        queue.TryStart(new OperationRequest(OperationKind.Restore, async (context, _) =>
+        {
+            context.EnterFinishing();
+            finishing.SetResult();
+            await release.Task;
+        }));
+        await finishing.Task;
+
+        queue.CancelCurrent();
+        OperationState cancelled = queue.Current;
+        release.SetResult();
+        await queue.Drained;
+
+        Assert.Equal(QueuePhase.Finishing, cancelled.Phase);
+        Assert.True(cancelled.CancelRequested);
+        Assert.Equal(
+            [(QueuePhase.Running, false), (QueuePhase.Finishing, false), (QueuePhase.Finishing, true), (QueuePhase.Idle, false)],
+            observer.States.Select(state => (state.Phase, state.CancelRequested)));
+    }
+
+    [Fact]
+    public async Task SetCurrentGame_changes_the_state_once_per_change_and_idle_clears_it()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        GameId first = Game("hades");
+        GameId second = Game("celeste");
+
+        queue.TryStart(new OperationRequest(OperationKind.BulkBackup, (context, _) =>
+        {
+            context.SetCurrentGame(first);
+            context.SetCurrentGame(first);
+            context.SetCurrentGame(second);
+            context.SetCurrentGame(null);
+            return Task.CompletedTask;
+        }));
+        await queue.Drained;
+
+        Assert.Equal([null, first, second, null, null], observer.States.Select(state => state.CurrentGame));
+        Assert.Equal(QueuePhase.Idle, observer.States[^1].Phase);
+    }
+
+    [Fact]
+    public async Task ReportGameCompleted_reaches_the_observer_per_game_in_report_order_with_the_operations_id()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        GameId first = Game("hades");
+        GameId second = Game("celeste");
+        GameOutcome backedUp = EnsureBackupResult.NothingToProtect();
+        GameOutcome declined = RestoreOutcome.Declined();
+
+        StartResult started = queue.TryStart(new OperationRequest(OperationKind.BulkRestore, (context, _) =>
+        {
+            context.ReportGameCompleted(first, backedUp);
+            context.ReportGameCompleted(second, declined);
+            return Task.CompletedTask;
+        }));
+        await queue.Drained;
+
+        GameCompletedEvent[] completed = [.. observer.Events.OfType<GameCompletedEvent>()];
+        Assert.Equal([first, second], completed.Select(item => item.Game));
+        Assert.Same(backedUp, completed[0].Outcome);
+        Assert.Same(declined, completed[1].Outcome);
+        Assert.All(completed, item => Assert.Equal(started.Id, item.Id));
+        Assert.True(observer.Events.ToList().IndexOf(completed[1]) < observer.Events.ToList().IndexOf(observer.States[^1]));
+    }
+
+    [Fact]
+    public async Task A_context_whose_operation_has_ended_changes_nothing()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        OperationContext? stale = null;
+        queue.TryStart(new OperationRequest(OperationKind.Scan, (context, _) =>
+        {
+            stale = context;
+            return Task.CompletedTask;
+        }));
+        await queue.Drained;
+        TaskCompletionSource entered = NewGate();
+        TaskCompletionSource release = NewGate();
+        queue.TryStart(Blocked(OperationKind.Backup, entered, release));
+        await entered.Task;
+        OperationState before = queue.Current;
+
+        stale!.SetCurrentGame(Game("hades"));
+        stale.EnterFinishing();
+        stale.ReportGameCompleted(Game("hades"), RestoreOutcome.Declined());
+        release.SetResult();
+        await queue.Drained;
+
+        Assert.Equal(before, observer.States.Single(state => state.Version == before.Version));
+        Assert.Empty(observer.Events.OfType<GameCompletedEvent>());
+        Assert.DoesNotContain(observer.States, state => state.CurrentGame is not null || state.Phase == QueuePhase.Finishing);
+    }
+
+    [Fact]
+    public async Task The_context_rejects_a_missing_argument()
+    {
+        (OperationQueue queue, _) = NewQueue();
+        OperationContext? captured = null;
+        queue.TryStart(new OperationRequest(OperationKind.Scan, (context, _) =>
+        {
+            captured = context;
+            return Task.CompletedTask;
+        }));
+        await queue.Drained;
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await captured!.AwaitConfirmationAsync(null!, _ => new ValueTask<bool>(true), CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await captured!.AwaitConfirmationAsync<bool>(Game("hades"), null!, CancellationToken.None));
+        Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(null!, RestoreOutcome.Declined()));
+        Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(Game("hades"), null!));
     }
 
     // Spins on a condition that a background thread makes true; the test fails by the xUnit run's own

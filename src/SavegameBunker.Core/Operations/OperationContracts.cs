@@ -135,11 +135,72 @@ public interface IOperationObserver
 /// What an operation body uses to tell the queue how it is doing: the current game, a pending
 /// confirmation, the point of no return and each finished game.
 /// </summary>
-/// <remarks>The queue creates one per started operation; its members are no-ops once that operation has ended.</remarks>
+/// <remarks>The queue creates one per started operation; its members do nothing once that operation has ended.</remarks>
 public sealed class OperationContext
 {
-    internal OperationContext(OperationId id) => Id = id;
+    private readonly OperationQueue _queue;
+
+    internal OperationContext(OperationQueue queue, OperationId id)
+    {
+        _queue = queue;
+        Id = id;
+    }
 
     /// <summary>The id of the operation this context belongs to.</summary>
     public OperationId Id { get; }
+
+    /// <summary>Sets the game a bulk operation works on right now, or null between games.</summary>
+    public void SetCurrentGame(GameId? game) =>
+        _queue.ChangeState(Id, state => state with { CurrentGame = game });
+
+    /// <summary>
+    /// Asks the user through <paramref name="confirm"/> and returns the answer. The queue's phase is
+    /// <see cref="QueuePhase.AwaitingConfirmation"/> with <paramref name="game"/> as the current game while
+    /// the callback is pending and <see cref="QueuePhase.Running"/> after it, so the UI shows the question
+    /// from one source of state (E1) and no worker thread blocks on an answer.
+    /// </summary>
+    /// <param name="game">The game the question is about.</param>
+    /// <param name="confirm">Shows the question and completes with the answer; it receives <paramref name="cancellationToken"/>.</param>
+    /// <param name="cancellationToken">The operation's token.</param>
+    public async ValueTask<T> AwaitConfirmationAsync<T>(
+        GameId game,
+        Func<CancellationToken, ValueTask<T>> confirm,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(confirm);
+        _queue.ChangeState(
+            Id,
+            state => state with
+            {
+                CurrentGame = game,
+                Phase = state.Phase == QueuePhase.Running ? QueuePhase.AwaitingConfirmation : state.Phase,
+            });
+        try
+        {
+            return await confirm(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _queue.ChangeState(
+                Id,
+                state => state.Phase == QueuePhase.AwaitingConfirmation ? state with { Phase = QueuePhase.Running } : state);
+        }
+    }
+
+    /// <summary>
+    /// Marks the point past which the operation can no longer be cancelled (a restore that has begun to
+    /// replace the save folder). The phase becomes <see cref="QueuePhase.Finishing"/> and stays so: a cancel
+    /// request is still recorded, so the UI can say it is finishing safely instead of pretending to stop.
+    /// </summary>
+    public void EnterFinishing() =>
+        _queue.ChangeState(Id, state => state with { Phase = QueuePhase.Finishing });
+
+    /// <summary>Tells the observer that <paramref name="game"/> finished with <paramref name="outcome"/>.</summary>
+    public void ReportGameCompleted(GameId game, GameOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(outcome);
+        _queue.ReportGameCompleted(Id, game, outcome);
+    }
 }

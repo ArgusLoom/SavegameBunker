@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.Core.Operations;
@@ -17,6 +19,11 @@ namespace SavegameBunker.Core.Operations;
 /// without a callback that calls back into the queue being able to deadlock or re-enter itself.
 /// The consequence is that <see cref="TryStart"/> may return before the observer has seen the new
 /// state; a consumer reads <see cref="Current"/> or waits for the next Version.
+///
+/// A user operation that arrives while the background <see cref="OperationKind.StatusSweep"/> runs
+/// pre-empts it: the sweep is cancelled cooperatively, the user operation starts once the sweep body has
+/// returned, and the sweep request is started again when the user operation ends. The queue keeps the
+/// waiting user request and the sweep request in two fields, never in a list: there is no FIFO.
 /// </remarks>
 [SuppressMessage(
     "Naming",
@@ -31,6 +38,8 @@ public sealed class OperationQueue
     private IOperationObserver? _observer;
     private OperationState _current = new(0, null, null, QueuePhase.Idle, null, false, null);
     private Slot? _running;
+    private Slot? _pendingUser;
+    private OperationRequest? _sweepToRerun;
     private long _lastId;
     private bool _everStarted;
     private bool _delivering;
@@ -86,26 +95,56 @@ public sealed class OperationQueue
     }
 
     /// <summary>
-    /// Starts <paramref name="request"/> when the queue is idle and returns Busy otherwise. A busy queue
+    /// Starts <paramref name="request"/> when the queue is idle, and returns Busy otherwise. A busy queue
     /// never remembers the request: commands are disabled while an operation runs, so there is nothing to
-    /// queue (E1).
+    /// queue (E1). The one exception is a user operation that arrives during a status sweep: it is accepted,
+    /// the sweep is cancelled, and the operation starts as soon as the sweep body has returned.
     /// </summary>
-    /// <remarks>The queue never throws for an operation's failure; a body that throws is reported to the observer.</remarks>
+    /// <remarks>
+    /// A status sweep that gets Busy is dropped, not remembered; only a sweep that a user operation pre-empted
+    /// is started again. The queue never throws for an operation's failure; a body that throws is reported to
+    /// the observer.
+    /// </remarks>
     public StartResult TryStart(OperationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
         Slot slot;
+        Slot? preempted = null;
         lock (_gate)
         {
-            if (_running is not null)
+            if (_running is null)
+            {
+                slot = NewSlot(request);
+                Run(slot);
+            }
+            else if (_running.Request.Kind == OperationKind.StatusSweep
+                && request.Kind != OperationKind.StatusSweep
+                && _pendingUser is null)
+            {
+                slot = NewSlot(request);
+                _pendingUser = slot;
+                _sweepToRerun = _running.Request;
+                preempted = _running;
+                if (!_current.CancelRequested)
+                {
+                    Publish(_current with { CancelRequested = true });
+                }
+            }
+            else
             {
                 return StartResult.Busy();
             }
-
-            slot = Begin(request);
         }
 
-        Launch(slot);
+        if (preempted is null)
+        {
+            Launch(slot);
+        }
+        else
+        {
+            preempted.Cancel();
+        }
+
         Deliver();
         return StartResult.Started(slot.Id);
     }
@@ -132,12 +171,16 @@ public sealed class OperationQueue
         Deliver();
     }
 
-    // Under the lock: takes the slot, so only one operation exists at a time.
-    private Slot Begin(OperationRequest request)
+    // Under the lock: numbers an operation; it holds no slot until Run.
+    private Slot NewSlot(OperationRequest request)
     {
         var id = new OperationId(++_lastId);
+        return new Slot(id, request, new OperationContext(this, id));
+    }
 
-        var slot = new Slot(id, request, new OperationContext(id));
+    // Under the lock: makes the slot the running operation, so only one operation exists at a time.
+    private void Run(Slot slot)
+    {
         _running = slot;
         _everStarted = true;
         if (_drained.Task.IsCompleted)
@@ -145,8 +188,7 @@ public sealed class OperationQueue
             _drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         }
 
-        Publish(new OperationState(0, id, request.Kind, QueuePhase.Running, null, false, _clock.GetUtcNow()));
-        return slot;
+        Publish(new OperationState(0, slot.Id, slot.Request.Kind, QueuePhase.Running, null, false, _clock.GetUtcNow()));
     }
 
     private void Launch(Slot slot) => _ = Task.Run(() => RunAsync(slot));
@@ -156,6 +198,10 @@ public sealed class OperationQueue
         "Design",
         "CA1031:Do not catch general exception types",
         Justification = "Any exception from an operation body must reach the observer, not escape a pool thread.")]
+    [SuppressMessage(
+        "Reliability",
+        "CA2000:Dispose objects before losing scope",
+        Justification = "A slot is disposed by Complete when its operation ends; the one it returns is launched and disposed in turn.")]
     private async Task RunAsync(Slot slot)
     {
         Exception? fault = null;
@@ -172,11 +218,18 @@ public sealed class OperationQueue
             fault = exception;
         }
 
-        Complete(slot, fault);
+        Slot? next = Complete(slot, fault);
+        if (next is not null)
+        {
+            Launch(next);
+        }
+
         Deliver();
     }
 
-    private void Complete(Slot slot, Exception? fault)
+    // Ends the operation and returns the one that takes its place without the queue going idle in between:
+    // the user operation a sweep made way for, or the sweep once that user operation is done.
+    private Slot? Complete(Slot slot, Exception? fault)
     {
         lock (_gate)
         {
@@ -187,8 +240,67 @@ public sealed class OperationQueue
 
             _running = null;
             slot.Dispose();
-            Publish(new OperationState(0, null, null, QueuePhase.Idle, null, false, null));
+            Slot? next = null;
+            if (_pendingUser is not null)
+            {
+                next = _pendingUser;
+                _pendingUser = null;
+            }
+            else if (_sweepToRerun is not null)
+            {
+                next = NewSlot(_sweepToRerun);
+                _sweepToRerun = null;
+            }
+
+            if (next is null)
+            {
+                Publish(new OperationState(0, null, null, QueuePhase.Idle, null, false, null));
+            }
+            else
+            {
+                Run(next);
+            }
+
+            return next;
         }
+    }
+
+    // The members OperationContext offers a body. Each acts only while the context's operation is the
+    // running one, so a body that outlives its operation cannot change the state of a later one.
+    internal void ChangeState(OperationId id, Func<OperationState, OperationState> change)
+    {
+        lock (_gate)
+        {
+            if (_current.Id != id)
+            {
+                return;
+            }
+
+            OperationState changed = change(_current);
+            if (changed == _current)
+            {
+                return;
+            }
+
+            Publish(changed);
+        }
+
+        Deliver();
+    }
+
+    internal void ReportGameCompleted(OperationId id, GameId game, GameOutcome outcome)
+    {
+        lock (_gate)
+        {
+            if (_current.Id != id)
+            {
+                return;
+            }
+
+            _outbox.Enqueue(observer => observer.GameCompleted(id, game, outcome));
+        }
+
+        Deliver();
     }
 
     // Under the lock: gives the state its Version and appends it to the outbox.
