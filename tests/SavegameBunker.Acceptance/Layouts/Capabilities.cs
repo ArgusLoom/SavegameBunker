@@ -32,6 +32,22 @@ public static class Capabilities
     public static string? FileLock(string dir) => FileLockProbe.Get(dir);
 
     /// <summary>
+    /// Returns <c>null</c> on Windows and the <c>platform: &lt;capability&gt; &lt;detail&gt;</c> reason elsewhere. For a test
+    /// whose subject exists only on Windows, so a Linux run reports a vocabulary skip instead of a failure
+    /// (R1: Windows semantics are proven on Windows, never by weakening the assertion).
+    /// </summary>
+    public static string? WindowsOnly(string capability, string detail) =>
+        OperatingSystem.IsWindows() ? null : Reason(capability, detail);
+
+    /// <summary>
+    /// Windows path syntax (drive letters, UNC roots, backslash separators) is only meaningful on Windows. A
+    /// Paths test whose template, base directory or expectation spells such a path skips on other hosts; a
+    /// host-neutral Paths test never calls this and stays live everywhere.
+    /// </summary>
+    public static string? WindowsPaths() =>
+        WindowsOnly("windows-paths", "Windows path syntax (drive letters, UNC roots, backslash separators) is only meaningful on Windows");
+
+    /// <summary>
     /// A OneDrive Files On-Demand placeholder. Always returns a reason (UD-2): the layout cannot be
     /// generated, and no Cloud Files API is called to find that out.
     /// </summary>

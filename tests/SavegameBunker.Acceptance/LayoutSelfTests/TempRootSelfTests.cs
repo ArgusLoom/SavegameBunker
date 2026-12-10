@@ -134,6 +134,7 @@ public sealed class TempRootSelfTests
     [Fact]
     public void Dispose_records_a_held_file_as_a_leftover_instead_of_throwing()
     {
+        if (Capabilities.WindowsOnly("file-lock", "Windows share-mode semantics") is { } why) Assert.Skip(why);
         var root = TempRoot.Create();
         var held = root.Combine("held.txt");
         File.WriteAllText(held, "x");

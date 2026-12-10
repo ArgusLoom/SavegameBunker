@@ -1,4 +1,5 @@
 using SavegameBunker.Acceptance.Driver;
+using SavegameBunker.Acceptance.Layouts;
 
 namespace SavegameBunker.Acceptance.Contracts;
 
@@ -15,6 +16,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void Forward_and_back_slashes_resolve_identically()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         var withSlashes = driver.Resolve("%APPDATA%/EldenRing/saves", null);
@@ -30,6 +32,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void Resolves_documents_pseudo_variable()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
         var documents = RequireDocuments(driver);
 
@@ -45,6 +48,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void Resolves_savedgames_pseudo_variable()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
         var savedGames = RequireSavedGames(driver);
 
@@ -60,6 +64,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void Forward_and_back_slashes_resolve_identically_for_savedgames()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         var withSlashes = driver.Resolve("%SAVEDGAMES%/MyGame", null);
@@ -89,6 +94,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void Resolves_standard_environment_variables()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         var result = driver.Resolve(@"%APPDATA%\StardewValley\Saves", null);
@@ -177,6 +183,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void Absolute_template_ignores_the_base_directory()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         var result = driver.Resolve(@"E:/SavegameBunkerBackups", @"C:\somewhere\else");
@@ -282,6 +289,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void ToTemplate_path_outside_every_known_root_returns_an_absolute_path_with_forward_slashes()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         var template = driver.ToTemplate(@"D:\SomeGame\saves");
@@ -294,6 +302,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void ToTemplate_keeps_a_drive_root_a_root()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         // v1 once trimmed E:\ to E:, which Windows reads as the current directory on that drive
         // rather than its root.
         var driver = CreateDriver();
@@ -437,6 +446,7 @@ public abstract class PathsContract : AcceptanceContract
     [Trait("Slice", "Paths")]
     public void Normalize_keeps_a_drive_root_and_trims_any_other_trailing_separator(string path, string expectedTemplate)
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
 
         Assert.Equal(expectedTemplate, driver.ToTemplate(path));
