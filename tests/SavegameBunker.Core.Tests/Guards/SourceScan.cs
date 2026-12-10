@@ -27,7 +27,9 @@ internal static class SourceScan
     /// The numbered lines of a C# file without the lines that are comment and nothing else: a line whose
     /// first characters are <c>//</c> (which includes XML doc comments), and a line wholly inside a block
     /// comment. A line that holds any code is kept whole, comment text included, so code before or after
-    /// a <c>/* ... */</c> span is still scanned; the filter may report too much but never drops code.
+    /// a <c>/* ... */</c> span is still scanned. String and character literals are skipped, so a comment
+    /// opener inside one is text; a line inside a multi-line literal counts as code. The filter may report
+    /// too much but never drops code.
     /// </summary>
     public static IReadOnlyList<(int Line, string Text)> CodeLines(string path) => CodeLines(System.IO.File.ReadAllLines(path));
 
@@ -35,12 +37,14 @@ internal static class SourceScan
     public static IReadOnlyList<(int Line, string Text)> CodeLines(IEnumerable<string> lines)
     {
         List<(int, string)> code = [];
-        bool inBlock = false;
+        Open open = Open.None;
+        int rawQuotes = 0;
         int number = 0;
         foreach (string line in lines)
         {
             number++;
-            (bool hasCode, inBlock) = Scan(line, inBlock);
+            bool hasCode;
+            (hasCode, open, rawQuotes) = Scan(line, open, rawQuotes);
             if (hasCode)
                 code.Add((number, line));
         }
@@ -48,46 +52,137 @@ internal static class SourceScan
         return code;
     }
 
-    // Walks one line: whether any code is on it outside comments, and whether a block comment is still
-    // open at its end. Strings are not parsed; a "/*" inside a literal at worst keeps a line that is code anyway.
-    private static (bool HasCode, bool InBlock) Scan(string line, bool inBlock)
+    // What is still open at the end of a line: nothing, a block comment, or a literal that may span lines.
+    private enum Open
     {
-        bool hasCode = false;
+        None,
+        Block,
+        Verbatim,
+        Raw,
+    }
+
+    // Walks one line: whether any code is on it outside comments, and what is still open at its end.
+    // A regular string or character literal cannot span lines, so it never carries over.
+    private static (bool HasCode, Open Open, int RawQuotes) Scan(string line, Open open, int rawQuotes)
+    {
+        bool hasCode = open is Open.Verbatim or Open.Raw;
         int position = 0;
         while (position < line.Length)
         {
-            if (inBlock)
+            switch (open)
             {
-                int end = line.IndexOf("*/", position, StringComparison.Ordinal);
-                if (end < 0)
-                    return (hasCode, true);
+                case Open.Block:
+                    int end = line.IndexOf("*/", position, StringComparison.Ordinal);
+                    if (end < 0)
+                        return (hasCode, open, rawQuotes);
 
-                inBlock = false;
-                position = end + 2;
-                continue;
+                    open = Open.None;
+                    position = end + 2;
+                    continue;
+
+                case Open.Verbatim:
+                    int quote = line.IndexOf('"', position);
+                    if (quote < 0)
+                        return (hasCode, open, rawQuotes);
+
+                    if (quote + 1 < line.Length && line[quote + 1] == '"')
+                    {
+                        position = quote + 2; // "" is an escaped quote inside a verbatim string
+                        continue;
+                    }
+
+                    open = Open.None;
+                    position = quote + 1;
+                    continue;
+
+                case Open.Raw:
+                    int close = line.IndexOf(new string('"', rawQuotes), position, StringComparison.Ordinal);
+                    if (close < 0)
+                        return (hasCode, open, rawQuotes);
+
+                    open = Open.None;
+                    position = close + rawQuotes;
+                    continue;
             }
 
-            if (char.IsWhiteSpace(line[position]))
+            char current = line[position];
+            if (char.IsWhiteSpace(current))
             {
                 position++;
                 continue;
             }
 
             if (string.CompareOrdinal(line, position, "//", 0, 2) == 0)
-                return (hasCode, false);
+                return (hasCode, Open.None, 0);
 
             if (string.CompareOrdinal(line, position, "/*", 0, 2) == 0)
             {
-                inBlock = true;
+                open = Open.Block;
                 position += 2;
                 continue;
             }
 
             hasCode = true;
+            if (current == '"')
+            {
+                int run = 0;
+                while (position + run < line.Length && line[position + run] == '"')
+                    run++;
+
+                if (run >= 3)
+                {
+                    open = Open.Raw;
+                    rawQuotes = run;
+                    position += run;
+                }
+                else if (IsVerbatimPrefix(line, position))
+                {
+                    open = Open.Verbatim;
+                    position++;
+                }
+                else
+                {
+                    position = SkipLiteral(line, position + 1, '"');
+                }
+
+                continue;
+            }
+
+            if (current == '\'')
+            {
+                position = SkipLiteral(line, position + 1, '\'');
+                continue;
+            }
+
             position++;
         }
 
-        return (hasCode, inBlock);
+        return (hasCode, open, rawQuotes);
+    }
+
+    // @"..." and its interpolated forms $@"..." and @$"...".
+    private static bool IsVerbatimPrefix(string line, int quote) =>
+        quote > 0 && (line[quote - 1] == '@' || (quote > 1 && line[quote - 1] == '$' && line[quote - 2] == '@'));
+
+    // The position after the closing delimiter of a regular string or character literal, honouring
+    // backslash escapes; the end of the line when it is not closed.
+    private static int SkipLiteral(string line, int position, char delimiter)
+    {
+        while (position < line.Length)
+        {
+            if (line[position] == '\\')
+            {
+                position += 2;
+                continue;
+            }
+
+            if (line[position] == delimiter)
+                return position + 1;
+
+            position++;
+        }
+
+        return line.Length;
     }
 
     /// <summary>

@@ -51,4 +51,36 @@ public sealed class SourceScanTests
             "   still comment",
             "   */ File.Move(a, b);"));
     }
+
+    // A comment opener inside a literal is text, not a comment (re-review WR-03).
+    [Theory]
+    [InlineData("var glob = \"**/*.cs\";")]
+    [InlineData("var quoted = \"\\\"/*\";")]
+    [InlineData("var path = @\"C:\\x\\\" + \"/*\";")]
+    [InlineData("var raw = \"\"\" /* \"\"\";")]
+    [InlineData("char quote = '\"'; var glob = \"/*\";")]
+    public void A_comment_opener_inside_a_literal_does_not_hide_the_next_line(string literalLine)
+    {
+        Assert.Equal([1, 2], KeptLines(literalLine, "File.Delete(p);"));
+    }
+
+    [Fact]
+    public void A_multi_line_verbatim_string_keeps_its_lines_and_the_code_after_it()
+    {
+        Assert.Equal([1, 2, 3, 4], KeptLines(
+            "var text = @\"first",
+            "/* not a comment",
+            "\";",
+            "File.Delete(p);"));
+    }
+
+    [Fact]
+    public void A_multi_line_raw_string_keeps_its_lines_and_the_code_after_it()
+    {
+        Assert.Equal([1, 2, 3, 4], KeptLines(
+            "var text = \"\"\"",
+            "    /* not a comment",
+            "    \"\"\";",
+            "File.Delete(p);"));
+    }
 }
