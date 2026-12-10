@@ -92,6 +92,22 @@
     <value>SavegameBunker couldn't save the games list {0}, so nothing was changed.</value>
     <comment>ErrorCode.CatalogWriteFailed; {0} is the catalog path.</comment>
   </data>
+  <data name="Error_CatalogChangedExternally" xml:space="preserve">
+    <value>{0} was changed after SavegameBunker loaded it, so your change wasn't saved. The list has been reloaded with the new contents.</value>
+    <comment>ErrorCode.CatalogChangedExternally; {0} is the catalog path. UI-SPEC §9 body up to "new contents."; the App appends the sentence asking to repeat the refused act.</comment>
+  </data>
+  <data name="Error_CatalogHasDamagedEntries" xml:space="preserve">
+    <value>{0} has damaged entries ({1}). Saving from SavegameBunker would drop them, so nothing was changed. Fix them in the editor, then choose Refresh.</value>
+    <comment>ErrorCode.CatalogHasDamagedEntries; {0} is the catalog path, {1} the damaged lines, each worded with CatalogDamagedLine and joined by ", ". UI-SPEC §9 literal copy.</comment>
+  </data>
+  <data name="Error_CatalogSafetyCopyFailed" xml:space="preserve">
+    <value>SavegameBunker couldn't keep the previous games list as {1} before saving {0}, so nothing was changed.</value>
+    <comment>ErrorCode.CatalogSafetyCopyFailed; {0} is the catalog path, {1} the safety copy's path.</comment>
+  </data>
+  <data name="CatalogDamagedLine" xml:space="preserve">
+    <value>line {0}</value>
+    <comment>One damaged catalog entry in Error_CatalogHasDamagedEntries; {0} is its start line number.</comment>
+  </data>
   <data name="RelativeTime_JustNow" xml:space="preserve">
     <value>just now</value>
     <comment>Relative timestamp under one minute; no arguments.</comment>

@@ -56,3 +56,31 @@ public enum CatalogProblemKind
 /// <param name="Position">The 1-based index of the entry in the games list; 0 for <c>backupRoot</c>.</param>
 /// <param name="Line">The 1-based line the entry starts on, or null when it has no line (<c>backupRoot</c>).</param>
 public sealed record CatalogProblem(CatalogProblemKind Kind, string? Subject, int Position, int? Line);
+
+/// <summary>The user action a save carries out, so a refusal can name it ("Please add Ember Hollow again", UI-SPEC §9).</summary>
+public enum CatalogEditKind
+{
+    /// <summary>One game added through the Add Game dialog.</summary>
+    AddGame,
+
+    /// <summary>Several games added at once from a scan.</summary>
+    AddGames,
+
+    /// <summary>A game's save folder changed.</summary>
+    ChangeSaveFolder,
+
+    /// <summary>A game removed from the list.</summary>
+    RemoveGame,
+
+    /// <summary>The backup folder changed.</summary>
+    ChangeBackupFolder,
+}
+
+/// <summary>
+/// An echo of the act a save performs. It never changes what is written; it only travels back on a
+/// refusal so the App can ask the user to repeat that act after the reload (D-02).
+/// </summary>
+/// <param name="Kind">What the user did.</param>
+/// <param name="GameName">The display name of the game involved, or null when the act names none.</param>
+/// <param name="Count">How many games the act involved; 1 for a single-game act, 0 when none.</param>
+public sealed record CatalogEdit(CatalogEditKind Kind, string? GameName, int Count);

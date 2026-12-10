@@ -61,6 +61,15 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to line {0}.
+        /// </summary>
+        public static string CatalogDamagedLine {
+            get {
+                return ResourceManager.GetString("CatalogDamagedLine", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 1 day.
         /// </summary>
         public static string Elapsed_Day {
@@ -196,6 +205,15 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to {0} was changed after SavegameBunker loaded it, so your change wasn't saved. The list has been reloaded with the new contents..
+        /// </summary>
+        public static string Error_CatalogChangedExternally {
+            get {
+                return ResourceManager.GetString("Error_CatalogChangedExternally", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The folder of the games list {0} is missing or can't be reached. SavegameBunker didn't create a games list there..
         /// </summary>
         public static string Error_CatalogFolderUnavailable {
@@ -205,11 +223,29 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to {0} has damaged entries ({1}). Saving from SavegameBunker would drop them, so nothing was changed. Fix them in the editor, then choose Refresh..
+        /// </summary>
+        public static string Error_CatalogHasDamagedEntries {
+            get {
+                return ResourceManager.GetString("Error_CatalogHasDamagedEntries", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The games list {0} isn't a valid games list, so SavegameBunker left it unchanged. Fix it in the editor, then choose Refresh..
         /// </summary>
         public static string Error_CatalogMalformed {
             get {
                 return ResourceManager.GetString("Error_CatalogMalformed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't keep the previous games list as {1} before saving {0}, so nothing was changed..
+        /// </summary>
+        public static string Error_CatalogSafetyCopyFailed {
+            get {
+                return ResourceManager.GetString("Error_CatalogSafetyCopyFailed", resourceCulture);
             }
         }
 

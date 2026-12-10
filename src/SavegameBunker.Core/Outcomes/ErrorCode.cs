@@ -112,4 +112,27 @@ public enum ErrorCode
     /// <summary>The catalog could not be written (seeded or saved), so nothing changed. The first argument is the catalog path.</summary>
     [ErrorParameters("path")]
     CatalogWriteFailed,
+
+    /// <summary>
+    /// The catalog on disk no longer holds the bytes this session last loaded or wrote, so the save was
+    /// refused and the session reloaded the file; the change is not re-applied (D-01, D-02). The App adds
+    /// the "please repeat" sentence from <c>CatalogSaveResult.Edit</c>. The first argument is the catalog path.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogChangedExternally,
+
+    /// <summary>
+    /// The last load dropped damaged entries, and a rewrite would lose them, so every save is refused
+    /// until a clean reload (D-06). The arguments are the catalog path and the damaged entries' start
+    /// lines as invariant numbers joined by ", "; the App words each number with <c>CatalogDamagedLine</c>.
+    /// </summary>
+    [ErrorParameters("path", "lines")]
+    CatalogHasDamagedEntries,
+
+    /// <summary>
+    /// The safety copy of the catalog could not be written, so the catalog was not touched (D-04). The
+    /// arguments are the catalog path and the safety copy's path.
+    /// </summary>
+    [ErrorParameters("path", "safetyCopy")]
+    CatalogSafetyCopyFailed,
 }

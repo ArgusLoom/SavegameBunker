@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.Core.Catalog;
@@ -26,6 +27,10 @@ public sealed class CatalogSession
     private readonly CatalogService _service;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private byte[]? _baseline;
+
+    // D-03: set by the session's first successful safety copy and never reset, not even by a reload,
+    // because the session is the unit the rule names.
+    private bool _safetyCopyMade;
 
     internal CatalogSession(CatalogService service, string path)
     {
@@ -59,6 +64,174 @@ public sealed class CatalogSession
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Writes <paramref name="data"/> as the catalog, or refuses and says why. The checks run in this
+    /// order: a fatal load refuses (D-07); a file whose bytes differ from what this session last loaded
+    /// or wrote refuses and reloads, without re-applying the change (D-01, D-02); damaged entries refuse
+    /// with their lines (D-06); a read-only file refuses (CAT-05). Then the session's first write keeps
+    /// the previous file as <c>&lt;name&gt;.bak</c> (D-03, D-04), and the catalog is written through a
+    /// temp file and a rename at the resolved path (D-05, CAT-05).
+    /// </summary>
+    /// <remarks>
+    /// The byte comparison runs before the damaged-entry check on purpose: a user who fixed the damaged
+    /// entries in the editor and then changes something in the app without Refresh gets the reload, not a
+    /// stale "damaged entries" refusal.
+    /// </remarks>
+    /// <param name="data">The whole catalog to write; games are ordered by display name at the write.</param>
+    /// <param name="edit">The act this save carries out, echoed back on a refusal; never changes what is written.</param>
+    /// <param name="cancellationToken">Cancels the save before its first write.</param>
+    public async Task<CatalogSaveResult> SaveAsync(CatalogData data, CatalogEdit? edit, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await SaveCoreAsync(data, edit, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task<CatalogSaveResult> SaveCoreAsync(CatalogData data, CatalogEdit? edit, CancellationToken cancellationToken)
+    {
+        // D-07: a session with no usable load has nothing it may write over.
+        if (Current.Fatal is not null || _baseline is null || ResolvedPath is null)
+        {
+            return CatalogSaveResult.Refused(Current.Fatal ?? OperationError.Of(ErrorCode.CatalogUnreadable, Path), edit);
+        }
+
+        var resolved = ResolvedPath;
+        var baseline = _baseline;
+
+        // D-01 and D-02: refuse on any difference, then show the disk contents. Never merge, never re-apply.
+        var (disk, readError) = await CompareWithDiskAsync(resolved, baseline, cancellationToken).ConfigureAwait(false);
+        if (disk == DiskState.ReadFailed)
+        {
+            return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, readError), edit);
+        }
+
+        if (disk == DiskState.Changed)
+        {
+            await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
+            return CatalogSaveResult.Refused(OperationError.Of(ErrorCode.CatalogChangedExternally, Path), edit);
+        }
+
+        // D-06: a rewrite would drop the entries that failed to load, which is a lost hand edit.
+        var damaged = Current.Problems.Where(p => p.Kind != CatalogProblemKind.UnresolvableBackupRoot).ToList();
+        if (damaged.Count > 0)
+        {
+            var lines = damaged.Where(p => p.Line is not null).Select(p => p.Line!.Value).ToList();
+            var joined = string.Join(", ", lines.Select(l => l.ToString(CultureInfo.InvariantCulture)));
+            return CatalogSaveResult.RefusedDamaged(
+                OperationError.Of(ErrorCode.CatalogHasDamagedEntries, Path, joined),
+                edit,
+                lines);
+        }
+
+        // CAT-05: a read-only catalog is refused on every host, not only where the rename would fail.
+        try
+        {
+            if ((File.GetAttributes(resolved) & FileAttributes.ReadOnly) != 0)
+            {
+                return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, "The catalog file is read-only."), edit);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, ex.Message), edit);
+        }
+
+        // D-03 to D-05: no write without its safety copy; once per session, through temp and rename.
+        if (!_safetyCopyMade)
+        {
+            var safetyCopy = resolved + ".bak";
+            var failure = await WriteThroughTempAsync(baseline, safetyCopy, File.Exists(safetyCopy), cancellationToken).ConfigureAwait(false);
+            if (failure is not null)
+            {
+                return CatalogSaveResult.Refused(
+                    OperationError.Of(ErrorCode.CatalogSafetyCopyFailed, Path, safetyCopy).WithDetail(failure),
+                    edit);
+            }
+
+            _safetyCopyMade = true;
+        }
+
+        var bytes = CatalogFile.Serialize(data);
+        var writeFailure = await WriteThroughTempAsync(bytes, resolved, replace: true, cancellationToken).ConfigureAwait(false);
+        if (writeFailure is not null)
+        {
+            return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, writeFailure), edit);
+        }
+
+        SetLoaded(resolved, bytes, CatalogService.CatalogDirectory(Path), seeded: false);
+        return CatalogSaveResult.Saved(edit);
+    }
+
+    /// <summary>
+    /// Compares the file with <paramref name="baseline"/>. A file that is gone counts as changed, so the
+    /// reload seeds it again (CAT-01); a file that cannot be read is a read failure, not a change.
+    /// </summary>
+    private static async Task<(DiskState State, string? Detail)> CompareWithDiskAsync(string resolved, byte[] baseline, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!File.Exists(resolved) || new FileInfo(resolved).Length != baseline.Length)
+            {
+                return (DiskState.Changed, null);
+            }
+
+            var current = await File.ReadAllBytesAsync(resolved, cancellationToken).ConfigureAwait(false);
+            return (current.AsSpan().SequenceEqual(baseline) ? DiskState.Unchanged : DiskState.Changed, null);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return (DiskState.Changed, null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return (DiskState.ReadFailed, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Writes <paramref name="content"/> to a unique temp beside <paramref name="target"/>, then replaces the
+    /// target or publishes a new one. Each step is its own <c>IFileOperations</c> call, so a crash at any of
+    /// them leaves the old or the new complete file, never a torn one (D-05). Returns null on success,
+    /// otherwise the failure detail for the log, after deleting the temp.
+    /// </summary>
+    private async Task<string?> WriteThroughTempAsync(byte[] content, string target, bool replace, CancellationToken cancellationToken)
+    {
+        var files = _service.FileOperations;
+        var temp = CatalogService.TempPathFor(target);
+        try
+        {
+            await files.WriteDurableAsync(temp, content, cancellationToken).ConfigureAwait(false);
+            if (replace)
+            {
+                await files.ReplaceFileAsync(temp, target, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await files.PublishNewAsync(temp, target, cancellationToken).ConfigureAwait(false);
+            }
+
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await DeleteQuietlyAsync(temp).ConfigureAwait(false);
+            return ex.Message;
+        }
+    }
+
+    private OperationError Error(ErrorCode code, string? detail)
+    {
+        var error = OperationError.Of(code, Path);
+        return detail is null ? error : error.WithDetail(detail);
     }
 
     /// <summary>Loads or seeds the catalog and replaces <see cref="Current"/> and the baseline. Caller holds the gate.</summary>
@@ -212,6 +385,13 @@ public sealed class CatalogSession
 
     private static bool IsFolderUnavailable(IOException exception) =>
         exception is DirectoryNotFoundException || NetworkUnavailableCodes.Contains(exception.HResult & 0xFFFF);
+
+    private enum DiskState
+    {
+        Unchanged,
+        Changed,
+        ReadFailed,
+    }
 
     private enum SeedOutcome
     {

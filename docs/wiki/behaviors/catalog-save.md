@@ -1,13 +1,15 @@
 ---
 type: behavior
 description: "How a catalog is written back: game order, the atomic write, the changed-on-disk guard and what a failed save leaves behind"
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 status: stable
 applies_to: both
 sources:
   - src/SavegameBunker/Services/GameCatalog.cs#L134-L238@v1.0.2
   - tests/SavegameBunker.Tests/GameCatalogTests.cs#L251-L563@v1.0.2
   - SPEC.md#data-model-gamesjson
+  - .planning/phases/03-catalog/03-CONTEXT.md
+  - f54aa8d
 ---
 
 # Catalog save
@@ -20,8 +22,12 @@ invariant [Absent is not the same as malformed](../invariants/absent-versus-malf
 
 The driver saves a `CatalogData` with an optional `LoadStamp` taken at load time and reports a
 `CatalogSaveOutcome`: `Created` on success, otherwise `Failed` with `ChangedOnDisk` or `WriteFailed` and the
-engine's own report. The stamp is opaque on purpose: v1 compares the file's last-write time and v2 will compare
-bytes, so a contract never reads it. v1 reports a refusal as prose only, and `V1Driver.Catalog.cs` classifies it
+engine's own report. The stamp is opaque on purpose: v1 compares the file's last-write time and v2 compares
+bytes, so a contract never reads it. On v2 the stamp is the catalog session that did the load, and a save on it
+is refused when the file no longer holds the bytes that session read (D-01). A null stamp is a caller with nothing
+loaded: `V2Driver` opens one session per path at the first null-stamp save and keeps it, and when that save is
+refused because the file changed, it repeats the save once on the reloaded session (D-02), which is what a user
+does by hand. Core itself has no save that skips the byte check. v1 reports a refusal as prose only, and `V1Driver.Catalog.cs` classifies it
 with a rule that cites its `GameCatalog.cs` line and throws on text it does not know. The v1 driver also checks
 that v1 never reorders the list it was handed, so BHV-CATALOG-018 is not satisfied merely because the driver made
 a copy.
@@ -73,17 +79,17 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-022 — A save refuses when the file changed on disk since it was loaded
 - **Test:** `CatalogContract.SaveAsync_with_a_stamp_refuses_when_the_file_changed_on_disk_since_it_was_loaded` (acceptance suite)
 - **Ported from:** `GameCatalogTests.SaveAsync_with_a_stamp_refuses_when_the_file_changed_on_disk_since_it_was_loaded@v1.0.2`
-- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a second copy of the app can change the catalog between this one's load and save, and overwriting it would silently lose that edit. The other writer's bytes must still be on disk afterwards.
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): a second copy of the app can change the catalog between this one's load and save, and overwriting it would silently lose that edit. The other writer's bytes must still be on disk afterwards. On v2 the refusal is `CatalogChangedExternally`, and the session reloads the file without re-applying the change (D-01, D-02).
 
 ### BHV-CATALOG-023 — A save with a stamp succeeds when nothing changed the file
 - **Test:** `CatalogContract.SaveAsync_with_a_stamp_succeeds_when_nothing_changed_the_file_since_it_was_loaded` (acceptance suite)
 - **Ported from:** `GameCatalogTests.SaveAsync_with_a_stamp_succeeds_when_nothing_changed_the_file_since_it_was_loaded@v1.0.2`
-- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the guard must not turn every ordinary save into a refusal.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the guard must not turn every ordinary save into a refusal. On v2 the stamp's session still holds the bytes it read, so the byte comparison passes.
 
 ### BHV-CATALOG-024 — A save without a stamp never checks and always overwrites
 - **Test:** `CatalogContract.SaveAsync_with_a_null_stamp_never_checks_and_always_overwrites` (acceptance suite)
 - **Ported from:** `GameCatalogTests.SaveAsync_with_a_null_stamp_never_checks_and_always_overwrites@v1.0.2`
-- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): a caller with nothing loaded to compare against has opted out of the guard, and the write must not be refused for that.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): a caller with nothing loaded to compare against has opted out of the guard, and the write must not be refused for that. On v2 the driver opens a session at this save, so the session's baseline is the file as the other writer left it and the save goes through; the product rule itself is not weakened.
 
 ### BHV-CATALOG-025 — A save into a missing folder fails and names the path
 - **Test:** `CatalogContract.SaveAsync_to_a_missing_directory_fails_and_names_the_path` (acceptance suite)
@@ -98,7 +104,7 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-027 — A save writes the file even when it was deleted externally
 - **Test:** `CatalogContract.SaveAsync_writes_the_file_even_when_the_destination_was_deleted_externally` (acceptance suite)
 - **Ported from:** `GameCatalogTests.SaveAsync_writes_the_file_even_when_the_destination_was_deleted_externally@v1.0.2`
-- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): a catalog deleted since it was loaded is not a reason to lose the games the user just added.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): a catalog deleted since it was loaded is not a reason to lose the games the user just added. On v2 the null-stamp session opens after the delete, which seeds the file again (CAT-01), and the save then writes over the seeded template.
 
 ### BHV-CATALOG-028 — A failed save leaves the existing catalog byte for byte unchanged
 - **Test:** `CatalogContract.Failed_save_leaves_the_existing_catalog_byte_for_byte_unchanged` (acceptance suite)
@@ -108,4 +114,4 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-029 — Concurrent saves all succeed and leave one readable catalog
 - **Test:** `CatalogContract.Concurrent_saves_all_succeed_and_leave_one_readable_catalog` (acceptance suite)
 - **Ported from:** `GameCatalogTests.Concurrent_saves_all_succeed_and_leave_one_readable_catalog@v1.0.2`
-- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): "Add game" and "Change backup folder" can both reach a save once their dialogs close, and nothing upstream serialises them; the survivor must be one complete catalog, not a blend.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): "Add game" and "Change backup folder" can both reach a save once their dialogs close, and nothing upstream serialises them; the survivor must be one complete catalog, not a blend. On v2 all eight null-stamp saves share one session, whose instance gate serialises them, and each save's byte check matches because the previous write updated the baseline.

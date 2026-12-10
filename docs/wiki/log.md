@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-10] update | catalog save on v2
+
+The Catalog slice now runs on the v2 driver with nothing pending. `behaviors/catalog-save.md` says how v2 reads the opaque stamp: it is the session that did the load, and a save on it is refused with `CatalogChangedExternally` when the file no longer holds the bytes that session read (D-01, D-02). A null stamp opens one session per path at the first such save, and a save refused because the file changed is repeated once on the reloaded session. BHV-CATALOG-022 to 024, 027 and 029 each name the v2 mechanism. Pages touched: `behaviors/catalog-save.md`, `log.md`.
+
 ## [2026-12-10] create | final paths on Windows
 
 New page `pitfalls/final-paths-on-windows.md`. It is written from spike 02, which ran the shipped `WindowsPathCanonicalizer` against junction, `subst`, volume GUID, loopback and dead-share spellings on NTFS. Two findings matter for the overlap rule. Link-based spellings only compare right after resolution, and a dead share blocked one resolve for 21 s, so every check runs behind a time limit. Pages touched: `pitfalls/final-paths-on-windows.md`, `index.md`, `log.md`.
