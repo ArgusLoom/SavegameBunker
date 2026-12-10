@@ -155,7 +155,7 @@ generator that don't threaten control-flow readability. Hand-rolled MVVM otherwi
   action against a *running bulk operation* is blocked; two unrelated per-row actions in parallel
   remain possible by design (different save folders, no data-corruption risk).
 - `IdSlug` has no length cap — an overlong id fails with `PathTooLong` only at write time, not at
-  entry.
+  entry. Phase 2's `GameId` (plan 02-07) copies the character rule and adds no length cap either.
 
 **Deliverable definition (met):** a self-contained `SavegameBunker.exe` runs on a clean Windows 11
 machine with no .NET runtime install, seeds its own `games.json`, backs up and restores saves, and
@@ -170,7 +170,8 @@ specification constraints and may be revised only by revising the SPEC.
 - **Platform**: Windows 11 only — volume semantics and WPF have no cross-platform path
 - **Dependencies**: exactly two shipping NuGet packages (WPF-UI, CommunityToolkit.Mvvm); no DI
   container, no logging library, no serialization library, no auto-update framework; test-only
-  packages (xUnit) are the separate exception
+  packages (xUnit) are the separate exception. v2.0 (OD3, plan 02-04) rewords this to "exactly two
+  *shipped* packages" so build-only analyzers (`PrivateAssets=all`) are allowed
 - **Data**: the catalog file holds `backupRoot` and the games; it comes from a command-line
   argument or `games.json` next to the .exe; absent means seed a template, malformed means report
   and never overwrite
@@ -218,8 +219,12 @@ specification constraints and may be revised only by revising the SPEC.
 | `V1MessageMap` fails closed: unmapped, empty or ambiguous v1 text throws | A mapping that guesses would let a wrong v1 outcome pass as truth; every message site was reviewed against `v1.0.2` | ✓ Good |
 | Decision-changed tests are tagged `[Trait("Decision", "ODn")]` and skipped only on `_V1` classes, tied to that trait by the skip gate | The suite holds the v2 expectation now, and v1 cannot quietly satisfy a decision it never implemented | ✓ Good |
 | Layout generators refuse paths outside a TempRoot and through links inside it; `TransientSharingViolation` kept for UD-3 | Tests run with the developer's rights; a wrong argument must not delete anything outside the test root | ✓ Good |
-| The intermittent v1 test `MainViewModelBusyTests.Two_overlapping_row_backups...` is not fixed | `tests/SavegameBunker.Tests` stays identical to `v1.0.2` until ARCH-01 deletes it; BHV-UI-002 holds the behaviour | — Pending (ends with Phase 2) |
-| ARCH-04 also bans `Microsoft.Win32.Registry`/`RegistryKey` in every v2 project | Gives the no-registry invariant a build-enforced check, which no black-box behaviour test can provide | — Pending (Phase 2) |
+| The intermittent v1 test `MainViewModelBusyTests.Two_overlapping_row_backups...` is not fixed | `tests/SavegameBunker.Tests` stays identical to `v1.0.2` until ARCH-01 deletes it; BHV-UI-002 holds the behaviour | — Pending (ends with plan 02-14, which deletes `tests/SavegameBunker.Tests`) |
+| ARCH-04 also bans `Microsoft.Win32.Registry`/`RegistryKey` in every v2 project | Gives the no-registry invariant a build-enforced check, which no black-box behaviour test can provide | — Pending (plans 02-03 and 02-04; verified by BHV-BUILD-001) |
+| Phase 2 skips `/gsd-discuss-phase`; `MILESTONE-CONTEXT.md` is the locked-decision document | All owner decisions for the phase were already made (OD3, OD4, OD11, OD13, OD15, OD17, OD20-OD22) | — Pending |
+| Phase 2 cross-AI review scoped to the contracts and the mutation inventory, not ban-list syntax (owner, 2026-12-10) | A wrong contract is expensive to change in phases 3-8; ban syntax is already proven by failing fixture builds (plans 02-03, 02-04) | — Pending |
+| `tests/SavegameBunker.FixtureGen` moves into `legacy/` rather than a named ARCH-02 exception | It runs only against v1; ARCH-02 lets only `Acceptance.V1` reference `legacy/` | — Pending (plan 02-14) |
+| Every ARCH-07 leaf is copied in Phase 2, not when first consumed | ARCH-07 lists all of them; copying now keeps phases 4, 7 and 8 free of leaf porting | — Pending (plans 02-07, 02-09, 02-10) |
 
 ## Evolution
 
@@ -239,4 +244,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-09 after Phase 1 (Knowledge capture)*
+*Last updated: 2026-12-10 after Phase 2 planning (Skeleton and contracts, 16 plans)*

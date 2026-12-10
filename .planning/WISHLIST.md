@@ -29,7 +29,8 @@ within a tier, order is rough preference, not a schedule.
 - **Cancelling a running backup or restore** — a long bulk backup on a slow USB drive
   currently owns the app until it finishes. Cooperative cancellation through the existing
   progress plumbing; the restore path must only allow cancellation at its stage boundaries
-  (never mid-swap)
+  (never mid-swap). *In v2.0 scope (D4): Phase 2 plan 02-05 fixes the Cancelled outcome and the
+  cancellation helper; the Cancel button lands in phase 7*
 - **File logging / diagnostics** (DIAG-01..02) — unglamorous, but the first thing that turns
   "it doesn't work" bug reports into actionable ones once real users exist
 - **`settings.json` for machine-level preferences** — window state, a remembered
@@ -62,7 +63,8 @@ within a tier, order is rough preference, not a schedule.
   just before restore
 - **Orphaned `xs` spacing token left in `Styles.xaml`** (2026-11-19 code review, IN-01) by a since-landed
   layout change (`Styles.xaml:57`). Cosmetic, no behavior impact; remove on the next pass through
-  that file
+  that file. Phase 2 plan 02-10 copies `Styles.xaml` byte-identical into `src/SavegameBunker.App/Themes/`,
+  so the token moves with it; remove it when phase 7 or 8 first edits the v2 copy
 - **Keyboard-shortcuts reference still documents "Alt, H -> Help"** in both user-guide languages
   (2026-11-24 code review, WR-04) — stale since Help was replaced by the About button (Alt+B) in an
   earlier commit. Fix is a one-line edit in each of the two keyboard-shortcuts.md files
@@ -70,7 +72,9 @@ within a tier, order is rough preference, not a schedule.
   `AccessKeyManager` is case-insensitive, so `_Back up`'s `B` and `A_bout`'s `b` collide in the same
   unscoped toolbar region; `StringsTests.cs`'s mnemonic-uniqueness check deliberately excludes
   "about" from its letter set, so this is untested. Pre-existing, not a regression from any single
-  change. Fix means picking a different mnemonic for one of the two
+  change. Fix means picking a different mnemonic for one of the two. v2.0 status: `StringsTests.cs`
+  goes with `tests/SavegameBunker.Tests` (plan 02-14), and Alt access keys are deferred beyond v2.0,
+  so this stays a v1-only item until v2 adds access keys
 
 ## Accepted limitations that could one day be lifted
 
@@ -83,7 +87,8 @@ Unordered by design — these are correctness edges, not features.
 - **Archive verification compares entry names and uncompressed lengths, never a checksum** —
   .NET 10 does not validate CRC-32 on read; .NET 11's `ZipArchive` does, so retargeting later
   may make this nearly free. Cheapest of the five: opportunistic, take it when a retarget
-  happens anyway
+  happens anyway. *v2.0 closes it differently: plan 02-08's `CreateArchive` hands per-entry
+  SHA-256 to the manifest callback, and phase 4 writes the manifest (OD12)*
 - **Cross-process catalog guard compares a file timestamp, not content** — FAT32's 2-second
   resolution can miss a collision, and a sync client touching the stamp can cause a false
   refusal. Closing both needs a content hash plus a session-lifetime lock or merge strategy

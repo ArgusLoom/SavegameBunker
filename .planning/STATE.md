@@ -4,16 +4,16 @@ milestone: v2.0
 milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
-status: planning
-stopped_at: Phase 01 complete, Phase 2 ready to discuss and plan
-last_updated: "2026-12-09T11:29:53.876Z"
-last_activity: 2026-12-09
-last_activity_desc: Phase 01 complete, transitioned to Phase 2
+status: planned
+stopped_at: Phase 2 planned (16 plans, 12 waves); cross-AI review next, then execution
+last_updated: "2026-12-10T00:00:00.000Z"
+last_activity: 2026-12-10
+last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
 state_head: bba200428527b7319b79f5f679aedbff6fdf0048
 progress:
   total_phases: 9
   completed_phases: 1
-  total_plans: 24
+  total_plans: 40
   completed_plans: 24
   percent: 11
 ---
@@ -30,9 +30,12 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 0 of 0 (not planned yet)
-Status: Ready to discuss and plan — next: /gsd-discuss-phase 2
-Last activity: 2026-12-09 — Phase 01 complete, transitioned to Phase 2
+Plan: 0 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
+Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
+
+Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
+7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
 Progress: [█░░░░░░░░░] 11%
 
@@ -84,6 +87,18 @@ v2.0 Phase 1 (Knowledge capture) entries; the main ones are also in PROJECT.md K
 - [Phase 01]: Commit 030053d subject claims duplicate zip entry names are tolerated but the diff and v1.0.2 line 689 show otherwise; page records it as inference
 - [Phase 01]: 01-20: a game id absent from the catalog is not tested; the neutral outcomes have no code for it (Phase 2 to decide)
 - [Phase 01]: 01-20: the three OD1 backup failure texts stay unmapped and fail closed; V1Driver message rules are reviewed in concepts/v1-driver-mapping.md
+
+v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open questions A-H, all resolved in the plans):
+- [Phase 02]: Windows-literal Paths tests skip on the Linux leg with `platform: windows-paths`; the Windows leg proves them (A, plan 02-15)
+- [Phase 02]: Registry ban in every v2 project incl. test projects; mutation and time bans in Core and App only; UI bans in App only; `legacy/` gets none (B, plan 02-03)
+- [Phase 02]: `tests/SavegameBunker.FixtureGen` moves to `legacy/SavegameBunker.FixtureGen` instead of a named ARCH-02 exception (C/A11, plan 02-14; open to the cross-AI review)
+- [Phase 02]: `OpenSharedRead` sits on `IFileOperations` as an uncounted `[NonMutating]` member; it never takes a call index (D, plan 02-08)
+- [Phase 02]: `CreateArchive` takes a payload with per-entry openers and a manifest callback fed the packed lengths and SHA-256; phase 4 implements the callback (E, plan 02-08)
+- [Phase 02]: Microsoft.Extensions.TimeProvider.Testing 10.11.1, matching the LTS band (F, plan 02-02)
+- [Phase 02]: Every ARCH-07 leaf is copied in this phase (Core leaves 02-07/02-09, App leaves 02-10), not deferred to its first consumer (G)
+- [Phase 02]: `EngineServices` exposes a public `Paths` member so the Paths slice runs through the one wiring function (A13, plans 02-01/02-12)
+- [Phase 02]: `GameId` and `ArchiveName` return null for invalid input; the caller owns the error code. The reserved-name set adds COM0, LPT0, CONIN$, CONOUT$ and is shared with archive entry names (A6, plan 02-07)
+- [Phase 02]: `Styles.xaml` and the icon dictionaries are copied byte-identical to `legacy/` (plan 02-10); cleanup waits for phases 7-8
 
 ## Pending Todos
 
@@ -137,7 +152,8 @@ OD17).
 is intermittent: it failed 1 of 5 local Release runs of the full solution with "Timed out waiting for
 the expected view model state" (`TestWait.WaitForAsync`, 3 s default). `tests/SavegameBunker.Tests`
 stays byte-identical to `v1.0.2` until Phase 2 deletes it (ARCH-01), so it is not changed; its
-behaviour is held by BHV-UI-002. A red CI run with only this failure is a re-run, not a regression.
+behaviour is held by BHV-UI-002. A red CI run with only this failure is a re-run, not a regression. The concern
+ends when plan 02-14 (wave 2) deletes `tests/SavegameBunker.Tests`.
 
 None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind the modal
 `RestorePickerWindow`) was fixed by `02-16-PLAN.md` (picker-owned `ContentDialogHost` +
@@ -145,14 +161,19 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-09
-**Stopped At:** Phase 01 complete (verified, validated, secured; 24 of 24 review findings fixed); Phase 2 ready to discuss and plan
+**Last Date:** 2026-12-10
+**Stopped At:** Phase 2 planned (16 plans, checker iteration 1 applied); cross-AI review not yet run
 **Resume File:** None
 
 ## Operator Next Steps
 
-- Phase 1 is complete. Run `/gsd-discuss-phase 2` (or `/gsd-plan-phase 2`) for Skeleton and
-  contracts.
+- Phase 2 is planned. Before execution run `/gsd-review` (MILESTONE-CONTEXT §2.2, OD11), scoped
+  by the owner (2026-12-10) to the contracts and the mutation inventory only: `IFileOperations`
+  and the inventory table of plan 02-08, outcomes/cancellation/progress (02-05),
+  `IPathCanonicalizer` (02-06), `GameId`/`ArchiveName`/entry rules (02-07),
+  `EnsureBackup`/`Snapshot`/`Diff`/facades (02-11), `OperationQueue` and `EngineServices.Create`
+  (02-12). Ban-list syntax, wiring and fixtures (02-03, 02-04) are out of the review's scope.
+- Then `/gsd-execute-phase 2`.
 - Phase 6 (Design) can start any time after Phase 1, in parallel with Phases 2–5.
 
 ## Performance Metrics
