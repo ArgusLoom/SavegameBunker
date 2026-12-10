@@ -31,4 +31,44 @@ public enum ErrorCode
     /// <summary>The host rejected the expanded path. The first argument is the template; the exception text is in <see cref="OperationError.Detail"/>.</summary>
     [ErrorParameters("template")]
     PathUnusable,
+
+    /// <summary>An archive entry has no name (null or empty).</summary>
+    [ErrorParameters]
+    ArchiveEntryEmpty,
+
+    /// <summary>
+    /// An archive entry name is rooted or drive-relative (<c>/x</c>, <c>\x</c>, <c>C:x</c>, a UNC
+    /// share), so it would leave the restore folder. The first argument is the entry name.
+    /// </summary>
+    [ErrorParameters("entry")]
+    ArchiveEntryRooted,
+
+    /// <summary>An archive entry name has a <c>.</c> or <c>..</c> segment. The first argument is the entry name.</summary>
+    [ErrorParameters("entry")]
+    ArchiveEntryTraversal,
+
+    /// <summary>An archive entry name has an empty segment (<c>a//b</c>). The first argument is the entry name.</summary>
+    [ErrorParameters("entry")]
+    ArchiveEntryEmptySegment,
+
+    /// <summary>
+    /// An archive entry name has a character Windows does not allow in a file name: one of
+    /// <c>&lt; &gt; : " | ? *</c>, a control character or an unpaired surrogate. The first argument is the entry name.
+    /// </summary>
+    [ErrorParameters("entry")]
+    ArchiveEntryInvalidCharacter,
+
+    /// <summary>
+    /// An archive entry segment is a Windows reserved device name such as <c>CON</c> or
+    /// <c>nul.txt</c>. The arguments are the entry name and the segment.
+    /// </summary>
+    [ErrorParameters("entry", "segment")]
+    ArchiveEntryReservedName,
+
+    /// <summary>
+    /// An archive entry segment ends in a dot or a space, which Windows silently strips. The
+    /// arguments are the entry name and the segment.
+    /// </summary>
+    [ErrorParameters("entry", "segment")]
+    ArchiveEntryTrailingDotOrSpace,
 }

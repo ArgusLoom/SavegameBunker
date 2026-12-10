@@ -52,3 +52,8 @@ dotnet_diagnostic.CA1031.severity = none
 # Derive lowercases with the invariant culture because the id alphabet is lowercase and v1's IdSlug
 # did the same (ARCH-07); CA1308 prefers an uppercase fold, which would not produce a valid id.
 dotnet_diagnostic.CA1308.severity = none
+
+[SavegameBunker.Core/Outcomes/ErrorCode.cs]
+# CA1700 reads "Reserved" in ArchiveEntryReservedName as a placeholder member. It names Windows'
+# reserved device names (CON, NUL, ...), the term the whole contract uses, so the name stays.
+dotnet_diagnostic.CA1700.severity = none

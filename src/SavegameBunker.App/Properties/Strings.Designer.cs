@@ -61,6 +61,69 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The backup contains an entry with no name..
+        /// </summary>
+        public static string Error_ArchiveEntryEmpty {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEntryEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup contains &quot;{0}&quot;, which has an empty folder name..
+        /// </summary>
+        public static string Error_ArchiveEntryEmptySegment {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEntryEmptySegment", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup contains &quot;{0}&quot;, which uses a character Windows does not allow in file names..
+        /// </summary>
+        public static string Error_ArchiveEntryInvalidCharacter {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEntryInvalidCharacter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup contains &quot;{0}&quot;, which uses the Windows reserved name &quot;{1}&quot;..
+        /// </summary>
+        public static string Error_ArchiveEntryReservedName {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEntryReservedName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup contains &quot;{0}&quot;, which points outside the folder it would be restored into..
+        /// </summary>
+        public static string Error_ArchiveEntryRooted {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEntryRooted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup contains &quot;{0}&quot;, whose name &quot;{1}&quot; ends in a dot or a space, which Windows does not allow..
+        /// </summary>
+        public static string Error_ArchiveEntryTrailingDotOrSpace {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEntryTrailingDotOrSpace", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup contains &quot;{0}&quot;, which uses a &quot;.&quot; or &quot;..&quot; folder reference..
+        /// </summary>
+        public static string Error_ArchiveEntryTraversal {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEntryTraversal", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The path is empty..
         /// </summary>
         public static string Error_PathEmpty {

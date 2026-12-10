@@ -39,7 +39,6 @@ public sealed class GameIdTests
         "game\u0663",
         "\U0001F3AE",
         "game-\U0001F3AE",
-        "\uD83C",
     ];
 
     public static TheoryData<string> EntryNameCorpus =>
@@ -108,6 +107,15 @@ public sealed class GameIdTests
     public void Derive_lowercases_and_collapses_everything_outside_a_z_and_0_9(string displayName, string expected)
     {
         Assert.Equal(expected, GameId.Derive(displayName));
+    }
+
+    // Not a theory row: xUnit would round-trip a lone surrogate through its serializer and replace it.
+    [Fact]
+    public void An_unpaired_surrogate_is_rejected_and_derives_to_nothing()
+    {
+        Assert.Null(GameId.Create("\uD83C"));
+        Assert.Null(GameId.Create("a\uDC00"));
+        Assert.Equal("a", GameId.Derive("a\uD83C"));
     }
 
     [Fact]

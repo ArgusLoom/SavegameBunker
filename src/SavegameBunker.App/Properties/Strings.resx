@@ -40,4 +40,32 @@
     <value>"{0}" is not a usable path.</value>
     <comment>ErrorCode.PathUnusable; {0} is the path template.</comment>
   </data>
+  <data name="Error_ArchiveEntryEmpty" xml:space="preserve">
+    <value>The backup contains an entry with no name.</value>
+    <comment>ErrorCode.ArchiveEntryEmpty; no arguments.</comment>
+  </data>
+  <data name="Error_ArchiveEntryRooted" xml:space="preserve">
+    <value>The backup contains "{0}", which points outside the folder it would be restored into.</value>
+    <comment>ErrorCode.ArchiveEntryRooted; {0} is the entry name.</comment>
+  </data>
+  <data name="Error_ArchiveEntryTraversal" xml:space="preserve">
+    <value>The backup contains "{0}", which uses a "." or ".." folder reference.</value>
+    <comment>ErrorCode.ArchiveEntryTraversal; {0} is the entry name.</comment>
+  </data>
+  <data name="Error_ArchiveEntryEmptySegment" xml:space="preserve">
+    <value>The backup contains "{0}", which has an empty folder name.</value>
+    <comment>ErrorCode.ArchiveEntryEmptySegment; {0} is the entry name.</comment>
+  </data>
+  <data name="Error_ArchiveEntryInvalidCharacter" xml:space="preserve">
+    <value>The backup contains "{0}", which uses a character Windows does not allow in file names.</value>
+    <comment>ErrorCode.ArchiveEntryInvalidCharacter; {0} is the entry name.</comment>
+  </data>
+  <data name="Error_ArchiveEntryReservedName" xml:space="preserve">
+    <value>The backup contains "{0}", which uses the Windows reserved name "{1}".</value>
+    <comment>ErrorCode.ArchiveEntryReservedName; {0} is the entry name, {1} the segment that is reserved.</comment>
+  </data>
+  <data name="Error_ArchiveEntryTrailingDotOrSpace" xml:space="preserve">
+    <value>The backup contains "{0}", whose name "{1}" ends in a dot or a space, which Windows does not allow.</value>
+    <comment>ErrorCode.ArchiveEntryTrailingDotOrSpace; {0} is the entry name, {1} the segment that ends in a dot or space.</comment>
+  </data>
 </root>
