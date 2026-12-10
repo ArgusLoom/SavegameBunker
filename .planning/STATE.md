@@ -38,7 +38,7 @@ Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` �
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
 Progress: [███░░░░░░░] 33% of phases
-V2 acceptance: 93 of 357 `_V2` results pass (26 %), the milestone's progress metric (ROADMAP "Progress metric")
+V2 acceptance: 151 of 357 `_V2` results pass (42 %), the milestone's progress metric (ROADMAP "Progress metric")
 
 ## Decisions Made
 

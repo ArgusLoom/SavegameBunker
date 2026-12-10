@@ -93,6 +93,32 @@ The file supports `//` comments and trailing commas, so the seeded template can 
 **Comments do not survive a write from the app** (adding a game re-serialises the file); the
 template says so where the user will read it.
 
+> **v2.0 writer rules (D-01 to D-07, CAT-05).** The app rewrites the catalog only when that cannot lose
+> a hand edit.
+> - **A changed file is never overwritten (D-01, D-02).** A save goes ahead only when the file on disk is
+>   byte-identical to what the session loaded or last wrote. Otherwise nothing is written or merged, the
+>   change is not applied, and the catalog is reloaded so the user sees the other edit and repeats the
+>   action. Refusing and reloading cannot silently merge two states, which re-applying onto the fresh file
+>   could.
+> - **A safety copy comes first (D-03 to D-05).** Before a session's first write to an existing catalog, the
+>   current file is copied byte for byte to `<catalog file name>.bak` beside it, replacing an older one, so
+>   the comments the rewrite drops stay in the `.bak`. Later writes in the session leave it alone, so it
+>   always holds the file as it was before this session changed it. It is written through a temp file and a
+>   rename like the catalog itself, and if it cannot be written the catalog is not written either.
+>   Seeding an absent catalog needs no `.bak`.
+> - **Damaged entries block a save (D-06).** If the last load dropped an entry, every save is refused: a
+>   rewrite would drop the entry for good, which is a lost hand edit. The refusal names the damaged lines.
+>   A reload that comes back clean lifts the block. The changed-file check runs first, so a user who fixed
+>   the file and did not refresh gets the reload instead of a stale refusal. An unresolvable `backupRoot`
+>   alone does not block, because it is written back unchanged.
+> - **A malformed catalog is never written (D-07).** The session has no games and no baseline, so no save
+>   can arise.
+> - **A catalog that is a link is written at its target** and the link stays a link; a read-only or locked
+>   catalog is refused with the file left as it was (CAT-05).
+>
+> Documented limit (F3): an editor that saves between the byte comparison and the replace is not detected;
+> the window is a few milliseconds, and the `.bak` still holds the pre-session file.
+
 ### Why JSON and not XML or INI
 XML removes the backslash problem but costs roughly three times the typing per entry and introduces
 its own escaping (`&`, `<`). INI would be the most hand-editable format for a flat list of two-field
@@ -132,6 +158,25 @@ Three cases, deliberately distinct:
 
 A malformed file is never overwritten by the template. Absent and broken are different situations,
 and silently replacing a broken catalog would destroy the user's own configuration.
+
+> **v2.0: a missing or unreachable folder (CAT-02).** When the catalog's folder does not exist or does not
+> answer, the app reports it and neither creates the folder nor seeds a file somewhere else, because a
+> catalog path on a disconnected drive is the user's catalog, not an empty start. Resolving the path runs
+> behind a time limit (CAT-04), so a dead network share reads as an unreachable folder instead of freezing
+> startup. A catalog file over 4 MiB is reported as malformed before it is read, so a wrong file cannot
+> exhaust memory.
+
+### One copy per user (v2.0)
+> **CAT-06, OD14, OD25, OD22.** Only one copy of the app runs per Windows user. The guard is a named
+> mutex, `Global\SavegameBunker.<user SID>`, so it holds across sessions and two users on one machine do not
+> block each other; a copy that cannot open the mutex because an elevated or other-session copy owns it
+> counts as a second copy. The second copy shows a plain warning box, "SavegameBunker is already running
+> with the games list <path>", and exits with code 0. The path comes from `open-catalog.txt` under
+> `%LOCALAPPDATA%\SavegameBunker`, which the first copy writes at start and removes at exit; a copy that
+> crashed leaves a stale marker until the next start rewrites it, and the notice then names the previous
+> catalog. The box goes through the one file allowed to call `MessageBoxW`, because no window or dispatcher
+> exists yet when it is shown. Two copies would both write the catalog and run operations on one save
+> folder, which the writer rules above cannot make safe.
 
 ## Features
 
@@ -278,6 +323,18 @@ Refusing them would trade the common cases for the rare one.
 
 SavegameBunker states the trade-off here, in this document, and respects the choice at runtime without
 comment: it never warns, never silently redirects and never blocks.
+
+> **v2.0: overlapping folders are refused (OD1, CAT-03, CAT-04).** One layout is refused. The backup root, a
+> game's archive folder `<backupRoot>\<id>` and a save folder must not be equal to, inside or contain one
+> another. The rule compares resolved paths, so a junction, a `subst` drive, an 8.3 name, a link or a loopback
+> share gives the verdict of the plain path, and `Backup` is not inside `Backups`. v1 stepped over the
+> backup folder while packing; that exclusion took nine review passes to get right, and refusing the layout
+> removes the whole class. A save is refused when it would add or change an overlapping game, and a backup
+> or restore is refused before any file is touched. The verdict has three states. Unknown means a path
+> could not be resolved within the time limit (3 seconds); it never blocks a load or a save and never drops
+> a game, but it blocks an action that would move save data, because an action never runs on a layout it
+> could not check. Same-volume layouts stay fine: the rule above is unchanged, and volume type is still
+> never a rule.
 
 `DriveType.Removable` is deliberately not a rule anywhere: external USB SSDs and HDDs report as
 `DriveType.Fixed`, so it would reject the most common backup medium. Volume type is used only to

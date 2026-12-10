@@ -104,6 +104,7 @@ Phases 3-5 hold most of the risk. The skip gate prints the figure as `V2 progres
 | Date | V2 passed | V2 total | Note |
 |------|-----------|----------|------|
 | 2026-12-10 | 93 | 357 | Phase 2 exit: Paths slice plus the Paths part of Robustness |
+| 2026-12-10 | 151 | 357 | Phase 3 exit: Catalog slice plus the Catalog part of Robustness |
 
 ### Tooling freeze (owner, 2026-12-10)
 
