@@ -192,14 +192,14 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   3. CI runs on every push to `dev/refactoring` and `main` and on pull requests, with Core tests and the `V2Driver` suite on `ubuntu-latest` and `windows-latest` and the `V1Driver` suite and App tests on `windows-latest`; at exit the path tests pass on `V2Driver` over leaf code copied from `legacy/` and adapted (Known Folders resolved in App and handed to Core as data), every other test is pending with a reason, none failed, and `V1Driver` still passes everything (ARCH-06, ARCH-07, CONT-12)
   4. Unsafe names and ids cannot get through: `GameId` builds no path that escapes `backupRoot`, `ArchiveName` parses and orders v1 and v2 names by its own comparer, one `ArchiveEntryPath` validator and one `WindowsPathComparer` reject the entry-names corpus (`CON`, `a.`, `a `, `C:x`, `..\x`, `a:b`, NFC/NFD pairs), and services return typed outcomes and error codes with parameters (never text, never `out` parameters) with a coverage test proving every code has a `.resx` string in App (CONT-01, CONT-02, CONT-03, CONT-04)
   5. The seams are fixed and testable: every clock read, timer and delay goes through `TimeProvider` with `FakeTimeProvider` in tests; cancellation flows through every service and maps to a first-class `Cancelled` outcome with cleanup under `CancellationToken.None`; progress reports carry the operation id and are throttled at the producer; `IFileOperations` covers a mutation inventory reviewed against Phases 3-8 plus a shared-read open, and its fault-injecting wrapper fails or crashes at the N-th mutating call then goes dead; `IPathCanonicalizer`, `Snapshot`/`Diff`/`EnsureBackup` (including `Failed(AllUnreadable)` and the restore continuations they allow), the single-slot `OperationQueue` and the one `EngineServices.Create(...)` wiring function exist (CONT-05, CONT-06, CONT-07, CONT-08, CONT-09, CONT-10, CONT-11)
-**Plans**: 3/16 plans executed in 12 waves (execute-phase runs them in sequence on `dev/refactoring`)
+**Plans**: 4/16 plans executed in 12 waves (execute-phase runs them in sequence on `dev/refactoring`)
 **Wave 1**
   - [x] 02-01-PLAN.md — Tracer: Core skeleton, `V2Driver` with pending skips, one Paths test live on Windows and Linux; gate `_V2` rule and `-MinV2Results` with fail-closed fixtures
 **Wave 2** *(blocked on Wave 1 completion)*
   - [x] 02-14-PLAN.md — v1 moved to `legacy/` byte-identical, old Tests project deleted, release workflow and command paths repointed
   - [x] 02-15-PLAN.md — The other seven `_V2` contract classes, one shared completeness guard, Linux leg green on the whole Acceptance project
 **Wave 3** *(blocked on Wave 2 completion)*
-  - [ ] 02-02-PLAN.md — Strict props for src/ and tests/, Core.Tests, strictness, portability, reference, package and convention guards
+  - [x] 02-02-PLAN.md — Strict props for src/ and tests/, Core.Tests, strictness, portability, reference, package and convention guards
 **Wave 4** *(blocked on Wave 3 completion)*
   - [ ] 02-16-PLAN.md — App project and App.Tests: Known Folders handed to Core, OD22 pre-window error box, App registry guard
 **Wave 5** *(blocked on Wave 4 completion)*
@@ -350,7 +350,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Knowledge capture | 24/24 | Complete    | 2026-12-09 |
-| 2. Skeleton and contracts | 3/16 | In Progress | - |
+| 2. Skeleton and contracts | 4/16 | In Progress | - |
 | 3. Catalog | 0/0 | Not started | - |
 | 4. Backup and status | 0/0 | Not started | - |
 | 5. Restore | 0/0 | Not started | - |
