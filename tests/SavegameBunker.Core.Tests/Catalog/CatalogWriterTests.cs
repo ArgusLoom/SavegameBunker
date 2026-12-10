@@ -121,6 +121,32 @@ public sealed class CatalogWriterTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-064")]
+    public async Task A_cancelled_reload_keeps_the_previous_baseline_so_the_next_save_is_not_refused()
+    {
+        await _world.WriteAsync(_world.Standard("alpha"), Ct);
+        using var cts = new CancellationTokenSource();
+        var armed = 0;
+        var canonicalizer = new ScriptedCanonicalizer((path, _) =>
+        {
+            if (Volatile.Read(ref armed) == 1)
+            {
+                cts.Cancel();
+            }
+
+            return path;
+        });
+        var session = await _world.Engine(canonicalizer: canonicalizer).Catalog.OpenAsync(_world.CatalogPath, Ct);
+        Volatile.Write(ref armed, 1);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => session.ReloadAsync(cts.Token));
+        Volatile.Write(ref armed, 0);
+
+        Assert.Null(session.Current.Fatal);
+        Assert.True((await session.SaveAsync(WithGame(session, _world, "ember"), AddOf("ember"), Ct)).IsSaved);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-CATALOG-040")]
     public async Task After_a_refusal_the_session_shows_the_external_content_and_lacks_the_refused_game()
     {

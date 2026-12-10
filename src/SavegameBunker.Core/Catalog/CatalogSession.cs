@@ -85,7 +85,7 @@ public sealed class CatalogSession
     /// </remarks>
     /// <param name="data">The whole catalog to write; games are ordered by display name at the write.</param>
     /// <param name="edit">The act this save carries out, echoed back on a refusal; never changes what is written.</param>
-    /// <param name="cancellationToken">Cancels the save before its first write.</param>
+    /// <param name="cancellationToken">Cancels the save before its first write; once the catalog is replaced it no longer applies.</param>
     public async Task<CatalogSaveResult> SaveAsync(CatalogData data, CatalogEdit? edit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -204,7 +204,9 @@ public sealed class CatalogSession
             return CatalogSaveResult.Refused(Error(ErrorCode.CatalogWriteFailed, writeFailure), edit);
         }
 
-        await SetLoadedAsync(resolved, bytes, CatalogService.CatalogDirectory(Path), seeded: false, cancellationToken).ConfigureAwait(false);
+        // The file is replaced, so the baseline must follow it: the token no longer applies. A cancelled
+        // bookkeeping step would leave the old baseline and report the app's own write as an external edit.
+        await SetLoadedAsync(resolved, bytes, CatalogService.CatalogDirectory(Path), seeded: false, CancellationToken.None).ConfigureAwait(false);
         return CatalogSaveResult.Saved(edit);
     }
 
@@ -273,6 +275,12 @@ public sealed class CatalogSession
             await DeleteQuietlyAsync(temp).ConfigureAwait(false);
             return ex.Message;
         }
+        catch (OperationCanceledException)
+        {
+            // A cancelled save leaves the old file, and the hidden temp must not outlive it.
+            await DeleteQuietlyAsync(temp).ConfigureAwait(false);
+            throw;
+        }
     }
 
     private OperationError Error(ErrorCode code, string? detail)
@@ -281,8 +289,28 @@ public sealed class CatalogSession
         return detail is null ? error : error.WithDetail(detail);
     }
 
-    /// <summary>Loads or seeds the catalog and replaces <see cref="Current"/> and the baseline. Caller holds the gate.</summary>
+    /// <summary>
+    /// Loads or seeds the catalog and replaces <see cref="Current"/> and the baseline. Caller holds the gate.
+    /// A cancelled load puts the previous baseline back, so the session stays as consistent as it was and
+    /// the next save is judged against what it last loaded or wrote instead of being refused for good.
+    /// </summary>
     private async Task<CatalogLoad> LoadCoreAsync(CancellationToken cancellationToken)
+    {
+        var previousBaseline = _baseline;
+        var previousResolved = ResolvedPath;
+        try
+        {
+            return await LoadFreshAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            _baseline = previousBaseline;
+            ResolvedPath = previousResolved;
+            throw;
+        }
+    }
+
+    private async Task<CatalogLoad> LoadFreshAsync(CancellationToken cancellationToken)
     {
         _baseline = null;
         ResolvedPath = null;

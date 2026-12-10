@@ -30,13 +30,13 @@ public sealed class CatalogFaultTests : IDisposable
     }
 
     /// <summary>Opens the catalog and saves one added game through <paramref name="files"/>; the result is null when the process died.</summary>
-    private async Task<CatalogSaveResult> FirstSaveAsync(IFileOperations files)
+    private async Task<CatalogSaveResult> FirstSaveAsync(IFileOperations files, CancellationToken saveToken = default)
     {
         var session = await _world.Engine(files).Catalog.OpenAsync(_world.CatalogPath, Ct);
         var data = new CatalogData(
             session.Current.Data.BackupRootTemplate,
             [.. session.Current.Data.Games, new CatalogGame("ember", "ember", CatalogWorld.Slash(_world.SaveFolder("ember")))]);
-        return await session.SaveAsync(data, new CatalogEdit(CatalogEditKind.AddGame, "ember", 1), Ct);
+        return await session.SaveAsync(data, new CatalogEdit(CatalogEditKind.AddGame, "ember", 1), saveToken == default ? Ct : saveToken);
     }
 
     /// <summary>The counted calls of an unfaulted first save, and the bytes it leaves.</summary>
@@ -135,5 +135,53 @@ public sealed class CatalogFaultTests : IDisposable
             maxCalls: 20);
 
         Assert.Equal(calls.Count, total);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-CATALOG-062")]
+    public async Task A_cancel_after_the_catalog_is_replaced_still_saves_and_the_next_save_is_not_refused()
+    {
+        var (calls, newBytes) = await DryRunAsync();
+        var last = calls[^1];
+        Assert.Equal(nameof(IFileOperations.ReplaceFileAsync), last.Member);
+        Assert.Contains(last.Paths, p => p.EndsWith("games.json", StringComparison.Ordinal));
+        Reset();
+        using var cts = new CancellationTokenSource();
+        var wrapper = new FaultInjectingFileOperations(new PhysicalFileOperations(TimeProvider.System), FaultPlan.CancelAfter(last.Index, cts));
+        var session = await _world.Engine(wrapper).Catalog.OpenAsync(_world.CatalogPath, Ct);
+        var data = new CatalogData(
+            session.Current.Data.BackupRootTemplate,
+            [.. session.Current.Data.Games, new CatalogGame("ember", "ember", CatalogWorld.Slash(_world.SaveFolder("ember")))]);
+
+        var result = await session.SaveAsync(data, new CatalogEdit(CatalogEditKind.AddGame, "ember", 1), cts.Token);
+
+        Assert.True(wrapper.Triggered);
+        Assert.True(result.IsSaved);
+        Assert.Equal(newBytes, await _world.ReadAsync(Ct));
+        var more = new CatalogData(
+            data.BackupRootTemplate,
+            [.. data.Games, new CatalogGame("cinder", "cinder", CatalogWorld.Slash(_world.SaveFolder("cinder")))]);
+        Assert.True((await session.SaveAsync(more, edit: null, Ct)).IsSaved);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-CATALOG-063")]
+    public async Task A_cancel_before_the_catalog_is_replaced_leaves_the_old_catalog_and_no_temp_file()
+    {
+        var (calls, _) = await DryRunAsync();
+        var real = new PhysicalFileOperations(TimeProvider.System);
+
+        for (var n = 1; n < calls.Count; n++)
+        {
+            var original = Reset();
+            using var cts = new CancellationTokenSource();
+            var wrapper = new FaultInjectingFileOperations(real, FaultPlan.CancelAfter(n, cts));
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => FirstSaveAsync(wrapper, cts.Token));
+
+            Assert.True(wrapper.Triggered);
+            Assert.DoesNotContain(_world.CatalogFolderFiles(), name => name.EndsWith(".tmp", StringComparison.Ordinal));
+            Assert.Equal(original, await _world.ReadAsync(Ct));
+        }
     }
 }

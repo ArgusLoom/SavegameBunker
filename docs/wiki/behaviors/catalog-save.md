@@ -187,3 +187,15 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-061 — A game the next load would drop is refused before any write
 - **Test:** `CatalogWriterTests.A_game_the_next_load_would_drop_is_refused_before_anything_is_written` (Core tests)
 - **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-06: `CatalogData` is a public record, so a caller can hand the writer an id that is not a folder name, a duplicate id or a blank field. The next load would drop that entry and D-06 would then refuse every later save until a hand repair, and the save-time overlap check skips an invalid id. The writer applies the loader's rules and refuses with `CatalogInvalidEntry` and the entry's position, with the file, the `.bak` and the session untouched.
+
+### BHV-CATALOG-062 — A cancel after the catalog is replaced still completes the save
+- **Test:** `CatalogFaultTests.A_cancel_after_the_catalog_is_replaced_still_saves_and_the_next_save_is_not_refused` (Core tests)
+- **Why it matters:** The token cancels a save before its first write only. Once the catalog is replaced, the session's baseline has to follow the new bytes, so the bookkeeping that moves it ignores the token. A cancelled step would throw out of a save that already changed the file and make the next save report the app's own write as an external edit (`CatalogChangedExternally`). The test cancels right after the catalog's replace through the fault seam.
+
+### BHV-CATALOG-063 — A cancel before the catalog is replaced leaves the old catalog and no temp
+- **Test:** `CatalogFaultTests.A_cancel_before_the_catalog_is_replaced_leaves_the_old_catalog_and_no_temp_file` (Core tests)
+- **Why it matters:** A cancelled save throws and changes nothing (D-05). The hidden `.<name>.<guid>.tmp` beside the catalog or its safety copy is deleted on the way out, so the folder the user hand-edits is not littered. The test cancels after each counted call before the catalog's replace.
+
+### BHV-CATALOG-064 — A cancelled reload keeps the previous baseline
+- **Test:** `CatalogWriterTests.A_cancelled_reload_keeps_the_previous_baseline_so_the_next_save_is_not_refused` (Core tests)
+- **Why it matters:** A reload clears the baseline before it reads. If the user cancels it, the session returns to the state it had, so the next save is judged against the bytes it last loaded or wrote (D-01) instead of being refused as unreadable until a reload succeeds.
