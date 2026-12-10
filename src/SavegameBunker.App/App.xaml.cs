@@ -19,6 +19,10 @@ public sealed partial class App : Application
     private SingleInstanceGuard? _guard;
     private EngineServices? _engine;
 
+    // The marker write started at startup. OnExit waits for it before clearing the marker, so a fast
+    // close cannot let the write land after the clear and leave a stale path behind.
+    private Task? _recordTask;
+
     /// <inheritdoc />
     /// <remarks>
     /// The try/catch is a last resort for genuinely unexpected failures, not the normal error route:
@@ -53,8 +57,9 @@ public sealed partial class App : Application
             _guard = guard;
             _engine = engine;
 
-            // Not awaited: it never throws, and its failure only drops the path from a later notice.
-            _ = engine.Catalog.RecordOpenCatalogAsync(catalogPath, CancellationToken.None);
+            // Not awaited here, so the window is not delayed; OnExit observes it. It never throws, and its
+            // failure only drops the path from a later notice.
+            _recordTask = engine.Catalog.RecordOpenCatalogAsync(catalogPath, CancellationToken.None);
 
             MainWindow = new MainWindow(engine);
             MainWindow.Show();
@@ -71,18 +76,28 @@ public sealed partial class App : Application
     /// <inheritdoc />
     /// <remarks>
     /// Clears the open-catalog marker first, so a later second copy does not name this run's catalog,
-    /// then closes the guard. The clear runs on the pool so the UI synchronization context cannot
-    /// deadlock it, and is bounded so exit never hangs on a stuck disk. A copy that was turned away holds
-    /// no guard and never touches the marker.
+    /// then closes the guard. The clear waits for the startup write to finish, runs on the pool so the UI
+    /// synchronization context cannot deadlock it, and is bounded so exit never hangs on a stuck disk.
+    /// The guard is closed whatever the clear does. A copy that was turned away holds no guard and never
+    /// touches the marker.
     /// </remarks>
     protected override void OnExit(ExitEventArgs e)
     {
         if (_guard is not null)
         {
             var engine = _engine!;
+            var recorded = _recordTask;
             try
             {
-                Task.Run(() => engine.Catalog.ClearOpenCatalogMarkerAsync(CancellationToken.None))
+                Task.Run(async () =>
+                    {
+                        if (recorded is not null)
+                        {
+                            await recorded.ConfigureAwait(false);
+                        }
+
+                        await engine.Catalog.ClearOpenCatalogMarkerAsync(CancellationToken.None).ConfigureAwait(false);
+                    })
                     .WaitAsync(TimeSpan.FromSeconds(2), TimeProvider.System)
                     .GetAwaiter()
                     .GetResult();
@@ -91,9 +106,15 @@ public sealed partial class App : Application
             {
                 // Exit must not hang on a stuck disk; a stale marker is accepted.
             }
-
-            _guard.Dispose();
-            _guard = null;
+            catch (Exception)
+            {
+                // A marker that could not be cleared only names a stale path in a later notice.
+            }
+            finally
+            {
+                _guard.Dispose();
+                _guard = null;
+            }
         }
 
         base.OnExit(e);
