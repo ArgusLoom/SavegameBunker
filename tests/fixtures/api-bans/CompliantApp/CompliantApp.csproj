@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compliant control for the App profile: the same lists and strictness, only allowed WPF types,
+       so the MessageBox and NamespaceBan failures come from the Ui list and not from the setup. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApiBanProfile>App</ApiBanProfile>
+  </PropertyGroup>
+
+</Project>

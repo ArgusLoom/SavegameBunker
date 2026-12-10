@@ -9,6 +9,16 @@
   -->
   <ItemGroup Condition="'$(ApiBanProfile)' != ''">
     <AdditionalFiles Include="$(BanListFolder)BannedSymbols.Mutations.txt" />
+    <AdditionalFiles Include="$(BanListFolder)BannedSymbols.Time.txt" />
+    <AdditionalFiles Include="$(BanListFolder)BannedSymbols.Registry.txt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ApiBanProfile)' == 'Core'">
+    <AdditionalFiles Include="$(BanListFolder)BannedSymbols.CoreEnvironment.txt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ApiBanProfile)' == 'App'">
+    <AdditionalFiles Include="$(BanListFolder)BannedSymbols.Ui.txt" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Failing fixture: async ZIP overload. Profile Core. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ApiBanProfile>Core</ApiBanProfile>
+  </PropertyGroup>
+
+</Project>

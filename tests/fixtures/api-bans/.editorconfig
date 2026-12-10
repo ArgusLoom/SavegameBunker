@@ -4,3 +4,8 @@ root = true
 
 [*.cs]
 dotnet_diagnostic.RS0030.severity = error
+
+[ExemptControl/PhysicalFileOperations.cs]
+# Mirrors the PhysicalFileOperations section of src/.editorconfig: one file is exempt, and the control
+# proves the exemption stops at that file and does not reach its sibling in the same folder.
+dotnet_diagnostic.RS0030.severity = none

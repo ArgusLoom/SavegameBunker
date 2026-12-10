@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Failing fixture: App UI type. Profile App. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApiBanProfile>App</ApiBanProfile>
+  </PropertyGroup>
+
+</Project>
