@@ -1,0 +1,31 @@
+<Project>
+
+  <!--
+    Props for the failing-fixture projects of the API ban proofs (ARCH-04, ARCH-05). The fixtures
+    sit outside every test project folder and outside SavegameBunker.sln, and they must not inherit
+    tests/Directory.Build.props: that file carries the test projects' own banned-API wiring, which
+    would make a fixture's result depend on test wiring instead of on the lists under test.
+
+    So this file imports the repository root props directly, sets the same strict values as
+    src/, and wires the very same list files from build/ that Core and App use (never copies).
+    Directory.Build.targets next to this file adds the lists that a project's ApiBanProfile
+    (Core or App) selects.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)../../../Directory.Build.props" />
+
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>10.0-all</AnalysisLevel>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Fixture</RootNamespace>
+    <BanListFolder>$(MSBuildThisFileDirectory)../../../build/</BanListFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

@@ -53,7 +53,7 @@ source file uses, so the manifest hash is the same on every machine.
 
 ## How it was made
 
-`tests/SavegameBunker.FixtureGen` is a one-shot console tool. It is not in `SavegameBunker.sln`, the
+`legacy/SavegameBunker.FixtureGen` is a one-shot console tool. It is not in `SavegameBunker.sln`, the
 app grants it no `InternalsVisibleTo`, and it calls only the public `BackupService.Backup`
 overloads, so the v1 archives are exactly what a user's v1 install writes. It takes one output folder
 and refuses to run when that folder is not empty. The crafted archives cannot come from v1: v1

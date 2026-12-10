@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('src/SavegameBunker/SavegameBunker.csproj', 'tests/**/*.csproj', 'Directory.Build.props') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('legacy/SavegameBunker/SavegameBunker.csproj', 'tests/**/*.csproj', 'Directory.Build.props') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Cache pip packages
@@ -77,7 +77,7 @@ jobs:
           esac
           version="${tag#v}"
 
-          csproj_version="$(grep -oP '(?<=<Version>)[^<]+' src/SavegameBunker/SavegameBunker.csproj)"
+          csproj_version="$(grep -oP '(?<=<Version>)[^<]+' legacy/SavegameBunker/SavegameBunker.csproj)"
           if [ "$csproj_version" != "$version" ]; then
             echo "::error::csproj <Version> is $csproj_version but tag is $tag. Bump the csproj first."
             exit 1
@@ -101,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf publish
-          dotnet publish src/SavegameBunker/SavegameBunker.csproj -c Release \
+          dotnet publish legacy/SavegameBunker/SavegameBunker.csproj -c Release \
             -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
             -p:EnableWindowsTargeting=true -p:DebugType=none -p:DebugSymbols=false \
             -p:BuildDate="${{ steps.version.outputs.release_date }}" \

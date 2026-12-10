@@ -134,6 +134,7 @@ public sealed class TempRootSelfTests
     [Fact]
     public void Dispose_records_a_held_file_as_a_leftover_instead_of_throwing()
     {
+        if (Capabilities.WindowsOnly("file-lock", "Windows share-mode semantics") is { } why) Assert.Skip(why);
         var root = TempRoot.Create();
         var held = root.Combine("held.txt");
         File.WriteAllText(held, "x");
@@ -253,7 +254,7 @@ public sealed class TempRootSelfTests
         Assert.Equal("witcher3", games[0].GetProperty("id").GetString());
         Assert.Equal("The Witcher 3", games[0].GetProperty("displayName").GetString());
         Assert.Equal("%DOCUMENTS%/W3/saves", games[0].GetProperty("saveDirTemplate").GetString());
-        Assert.DoesNotContain('\\', File.ReadAllText(path).Replace("\\n", "").Replace("\\r", ""));
+        Assert.DoesNotContain('\\', File.ReadAllText(path).Replace("\\n", "", StringComparison.Ordinal).Replace("\\r", "", StringComparison.Ordinal));
     }
 
     [Fact]

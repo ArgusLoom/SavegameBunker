@@ -1,0 +1,4 @@
+// The app never touches the registry, in any v2 project, tests included (ARCH-04). The assembly
+// reference tests of Core and App are the second layer for anything this symbol ban misses.
+T:Microsoft.Win32.Registry;The app never touches the registry (docs/wiki/invariants/no-registry.md)
+T:Microsoft.Win32.RegistryKey;The app never touches the registry (docs/wiki/invariants/no-registry.md)

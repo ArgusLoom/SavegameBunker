@@ -1,7 +1,7 @@
 ---
 type: index
 description: "Map of every wiki page, one line each, grouped by folder; read first on every query"
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 status: stable
 applies_to: both
 ---
@@ -30,6 +30,7 @@ applies_to: both
 - [Backup listing](behaviors/backup-listing.md): how a game's archives are listed, newest first, and the difference between none yet and cannot look (BHV-BACKUP-024 to 033).
 - [Backup overlap](behaviors/backup-overlap.md): backups where the backup folder and a save folder are equal, nested or containing, refused in v2 (OD1) and honoured by stepping over the backup folder in v1 (BHV-BACKUP-121 to 127).
 - [Backup size and progress](behaviors/backup-size-and-progress.md): the pre-restore archive name, save-data size, byte progress, entry times and free space of the backup volume (BHV-BACKUP-101 to 120).
+- [Build enforcement](behaviors/build-enforcement.md): what the v2 build enforces by itself, starting with a registry call failing the build, proven by a failing fixture project (BHV-BUILD-001).
 - [Bulk runs](behaviors/bulk-runs.md): which verdicts make a bulk run back a game up, which rows it covers and how a bulk backup or restore closes (BHV-STATUS-032 to 041).
 - [Catalog load](behaviors/catalog-load.md): how a catalog file is found, seeded, read and validated, from absent versus malformed to the entries that are dropped and the backup folder it names (BHV-CATALOG-001 to 013 and 030 to 038).
 - [Catalog save](behaviors/catalog-save.md): how a catalog is written back, with game order, the atomic write, the changed-on-disk guard and what a failed save leaves behind (BHV-CATALOG-014 to 029).

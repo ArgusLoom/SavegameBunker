@@ -1,0 +1,35 @@
+<Project>
+
+  <!--
+    Strictness for every v2 project under src/ (ARCH-03, OD21). It lives here and in
+    tests/Directory.Build.props, never in the repository-root Directory.Build.props: legacy/ chains
+    to the root only, so anything set at the root would reach the frozen v1 code (ARCH-01).
+
+    MSBuild takes only the nearest Directory.Build.props, so this file imports the root first and
+    sets the strict values after it, which makes them win over anything the root defines.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Pinning the level to the .NET 10 band means a newer SDK feature band cannot
+         add rules and break a build nobody touched (OD21). -->
+    <AnalysisLevel>10.0-all</AnalysisLevel>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- API rules (ARCH-04, OD3): BannedApiAnalyzers reads the build/BannedSymbols.*.txt lists each
+         project adds as AdditionalFiles. Build-only: PrivateAssets=all keeps it out of the shipped
+         package set, and the shipping-package test ignores it for that reason. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <!-- The registry list applies to every v2 project, src and tests alike: the app never touches it. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)../build/BannedSymbols.Registry.txt" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

@@ -160,6 +160,7 @@ public sealed class LayoutGeneratorSelfTests
     [Fact]
     public void WriterOpenFile_refuses_a_reader_that_shares_only_read_as_v1_does_and_admits_one_that_shares_writes()
     {
+        if (Capabilities.WindowsOnly("file-lock", "Windows share-mode semantics") is { } windowsOnly) Assert.Skip(windowsOnly);
         using var root = TempRoot.Create();
         if (Capabilities.FileLock(root.Path) is { } why) Assert.Skip(why);
         var path = root.Combine("save.dat");
@@ -221,6 +222,7 @@ public sealed class LayoutGeneratorSelfTests
     [Fact]
     public void A_generator_that_changes_a_folder_by_path_refuses_one_outside_a_temp_root()
     {
+        if (Capabilities.WindowsOnly("deny-acl", "deny ACEs are only built on Windows") is { } why) Assert.Skip(why);
         var outside = Path.Combine(Path.GetTempPath(), "notsbk-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(outside);
         try
@@ -335,7 +337,7 @@ public sealed class LayoutGeneratorSelfTests
         var reason = Capabilities.CloudPlaceholder(root.Path);
 
         Assert.NotNull(reason);
-        Assert.StartsWith("platform: cloud-placeholder", reason);
+        Assert.StartsWith("platform: cloud-placeholder", reason, StringComparison.Ordinal);
         var thrown = Assert.Throws<InvalidOperationException>(() => LayoutGenerator.CloudPlaceholder(root, "placeholder.dat"));
         Assert.Equal(reason, thrown.Message);
         Assert.Empty(Directory.EnumerateFileSystemEntries(root.Path));
@@ -377,7 +379,7 @@ public sealed class LayoutGeneratorSelfTests
     private static void AssertNullOrReason(string? reason, string capability)
     {
         if (reason is not null)
-            Assert.StartsWith($"platform: {capability} ", reason);
+            Assert.StartsWith($"platform: {capability} ", reason, StringComparison.Ordinal);
     }
 
     private static bool TryOpenExclusive(string path)

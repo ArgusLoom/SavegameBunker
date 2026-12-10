@@ -1,0 +1,64 @@
+# Analyzer severities for the shipping v2 projects. Not a root file: it layers on top of any parent
+# editorconfig, and legacy/.editorconfig (root = true) keeps v1 out of it.
+# Every severity line below has a comment line directly above it saying why the rule is off.
+# Suppressions live here and never in a csproj NoWarn, so each one is scoped and reviewable.
+root = false
+
+[*.cs]
+# RS0030 is the banned-API rule (ARCH-04). It is an explicit error here instead of relying on
+# TreatWarningsAsErrors, so it still fails the build if someone later turns that property off.
+dotnet_diagnostic.RS0030.severity = error
+
+[SavegameBunker.Core/IO/PhysicalFileOperations.cs]
+# The one IFileOperations implementation is the single place that may call the mutating filesystem
+# and ZIP APIs the ban lists forbid everywhere else (ARCH-04, A2). Scoped to this one file.
+dotnet_diagnostic.RS0030.severity = none
+
+[SavegameBunker.App/{Views,Infrastructure}/**.cs]
+# Views and the dispatcher-marshalling infrastructure legitimately use System.Windows.Data and
+# System.Windows.Threading. RS0030 is one rule id, so this also lifts the mutation, time and registry
+# lists in these two folders; plan 02-04's source scan and the assembly-reference tests cover that gap.
+dotnet_diagnostic.RS0030.severity = none
+
+[SavegameBunker.Core/**.cs]
+# Core returns error codes and never shows text to a user, so exception messages are for
+# developers and CA1303 (use resources for literals) does not apply. Scoped to the Core folder so
+# the App, which does show text, stays under the rule.
+dotnet_diagnostic.CA1303.severity = none
+
+[SavegameBunker.App/**.cs]
+# The App is an executable, not a library: WPF instantiates its types through XAML and xUnit sees
+# its internals through InternalsVisibleTo, so "could be internal" advice cannot be followed.
+dotnet_diagnostic.CA1515.severity = none
+# UI code must resume on the dispatcher thread after an await; ConfigureAwait(false) would move it
+# off the thread that owns the controls.
+dotnet_diagnostic.CA2007.severity = none
+
+[SavegameBunker.App/App.xaml.cs]
+# The WPF application class is conventionally named App and the project's root namespace is
+# SavegameBunker.App (assembly name kept until phase 8 names the exe), so the two names collide by
+# design; renaming the application class would only trade a convention for silence.
+dotnet_diagnostic.CA1724.severity = none
+# OnStartup's last-resort catch must show any unexpected failure to the user before exiting, so it
+# catches every exception type on purpose.
+dotnet_diagnostic.CA1031.severity = none
+
+[SavegameBunker.Core/Outcomes/Cancellable.cs]
+# Cleanup runs after the body in every case and its exception must never replace the body's exception
+# or a Cancelled outcome, so the helper catches every exception type from the cleanup on purpose.
+dotnet_diagnostic.CA1031.severity = none
+
+[SavegameBunker.Core/Domain/GameId.cs]
+# Derive lowercases with the invariant culture because the id alphabet is lowercase and v1's IdSlug
+# did the same (ARCH-07); CA1308 prefers an uppercase fold, which would not produce a valid id.
+dotnet_diagnostic.CA1308.severity = none
+
+[SavegameBunker.Core/Outcomes/ErrorCode.cs]
+# CA1700 reads "Reserved" in ArchiveEntryReservedName as a placeholder member. It names Windows'
+# reserved device names (CON, NUL, ...), the term the whole contract uses, so the name stays.
+dotnet_diagnostic.CA1700.severity = none
+
+[SavegameBunker.Core/KnownGames/WikiUrl.cs]
+# IsAllowed takes the raw string the dialog hands over (null, blank and hostile text included) and
+# answers false; a System.Uri parameter would throw on the very inputs the allowlist must refuse.
+dotnet_diagnostic.CA1054.severity = none

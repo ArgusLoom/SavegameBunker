@@ -651,6 +651,6 @@ public abstract class RobustnessContract : AcceptanceContract
             && y is not null
             && string.Equals(Path.GetFullPath(x), Path.GetFullPath(y), StringComparison.OrdinalIgnoreCase);
 
-        public int GetHashCode(string value) => Path.GetFullPath(value).ToUpperInvariant().GetHashCode();
+        public int GetHashCode(string value) => StringComparer.OrdinalIgnoreCase.GetHashCode(Path.GetFullPath(value));
     }
 }

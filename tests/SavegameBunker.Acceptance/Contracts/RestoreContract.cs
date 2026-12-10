@@ -1153,7 +1153,7 @@ public abstract class RestoreContract : AcceptanceContract
     {
         public bool Equals(string? x, string? y) => SamePath(x, y);
 
-        public int GetHashCode(string value) => Path.GetFullPath(value).ToUpperInvariant().GetHashCode();
+        public int GetHashCode(string value) => StringComparer.OrdinalIgnoreCase.GetHashCode(Path.GetFullPath(value));
     }
 
     /// <summary>Every file below <paramref name="dir"/> with a hash of its bytes, so "unchanged" is one comparison.</summary>

@@ -16,6 +16,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The only engine reference this project gets. It never references the App, because the
+         suite must run on Linux, where the WPF App does not exist. -->
+    <ProjectReference Include="..\..\src\SavegameBunker.Core\SavegameBunker.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

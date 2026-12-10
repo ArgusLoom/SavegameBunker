@@ -1,0 +1,5 @@
+// UI types the App must reach only through its dispatch and dialog seams. App only. The
+// SavegameBunker.App/{Views,Infrastructure} folders are exempt through src/.editorconfig.
+N:System.Windows.Threading;Marshal through the dispatcher helpers in SavegameBunker.App/Infrastructure
+N:System.Windows.Data;Bindings belong to the views in SavegameBunker.App/Views
+T:System.Windows.MessageBox;Use IDialogService (pre-window failures use StartupErrorBox, OD22)

@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SavegameBunker.Core</RootNamespace>
+    <!-- Explicitly off: WindowsPathComparer (plan 02-07) relies on ICU normalisation. With
+         invariant globalization on, NFC normalisation silently becomes a no-op on a machine
+         without ICU, so the choice is written down instead of left to a default. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Same choice as the app project: the XML doc comments are compiled so a dead cref is a
+         build warning, and CS1591 stays off because doc comments explain why, not every member. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The analyzer only reads files named BannedSymbols.txt or BannedSymbols.*.txt. Core gets the
+         mutation, time and environment lists; the registry list comes from src/Directory.Build.props. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Mutations.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Time.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.CoreEnvironment.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The known-games table ships inside the assembly, never as a file beside it (T-02-28). The logical
+         name is fixed so a rename of the folder or namespace cannot silently empty the table. -->
+    <EmbeddedResource Include="KnownGames\known-games.json" LogicalName="SavegameBunker.Core.KnownGames.known-games.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SavegameBunker.Core.Tests" />
+    <!-- AppCompositionTests asserts which implementations the App wires into the engine (plan 02-12). -->
+    <InternalsVisibleTo Include="SavegameBunker.App.Tests" />
+  </ItemGroup>
+
+</Project>

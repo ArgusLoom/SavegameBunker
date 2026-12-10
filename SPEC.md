@@ -46,7 +46,11 @@ number of catalogs.
 
 Fields:
 - `backupRoot`: destination folder for all backups. Absolute (`E:/SavegameBunkerBackups`) or relative to
-  the catalog file. Supports the same variables as `saveDirTemplate`. Optional.
+  the catalog file. Supports the same variables as `saveDirTemplate`. Optional. A path with a root but
+  no drive (`/backups`) or a drive but no root (`E:backups`) is neither: Windows resolves it against the
+  app's current drive or that drive's current folder, so the result depends on how the app was started.
+  This is v1's behaviour and stays so by owner decision (2026-12-10, code review WR-03); write a full
+  path such as `E:/backups`, or a relative one such as `backups`.
 - `games[].id`: stable internal key, used as the backup subfolder name. Restricted to `a-z`, `0-9`
   and `-`, so it can never escape `backupRoot`.
 - `games[].displayName`: name shown in the UI

@@ -25,7 +25,7 @@ public sealed record PathResolution(bool Ok, string? Path, PathFailureKind? Fail
 public interface IPathsDriver
 {
     /// <summary>Expands a catalog path template; a relative template resolves against <paramref name="baseDir"/>.</summary>
-    PathResolution Resolve(string? template, string? baseDir);
+    PathResolution Resolve(string? pathTemplate, string? baseDir);
 
     /// <summary>Turns an absolute path back into the portable template form.</summary>
     string ToTemplate(string absolutePath);

@@ -65,7 +65,7 @@ offending token (`Subject`); v1's prose is mapped to the kind by the rule table 
 ### BHV-PATHS-009 — A literal percent sign is not an unresolved variable
 - **Test:** `PathsContract.A_literal_percent_sign_in_a_path_is_not_mistaken_for_an_unresolved_variable` (acceptance suite)
 - **Ported from:** `PathResolverTests.A_literal_percent_sign_in_a_path_is_not_mistaken_for_an_unresolved_variable@v1.0.2`
-- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): a folder such as `100% saves` is a valid folder name, and only a paired `%...%` is a variable.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): a folder such as `100% saves` is a valid folder name, and only a paired `%...%` is a variable. v2 also requires the pair to sit within one path segment, so `100%/50%` is literal text where v1 reported `%/50%` as unresolved; `PathResolverTests` pins that (code review WR-05).
 
 ### BHV-PATHS-010 — A relative template without a base directory is rejected
 - **Test:** `PathsContract.Relative_template_without_a_base_directory_is_rejected` (acceptance suite)

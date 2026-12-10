@@ -1,0 +1,12 @@
+<Project>
+
+  <!--
+    v1 lives under legacy/ and must never see v2 strictness. Strictness (warnings as errors,
+    analyzers) is defined in the Directory.Build.props files that sit in src/ and tests/, so this
+    file imports only the repository root props (the non-strict EnableWindowsTargeting setting) and
+    nothing else. Without this file MSBuild would stop at the nearest props file above legacy/ and
+    skip the root props altogether, because it takes only the first Directory.Build.props it finds.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+</Project>

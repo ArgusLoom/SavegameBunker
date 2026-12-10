@@ -168,14 +168,14 @@ one USB stick, and it works on any PC, whatever drive letter Windows gives it.
 <details>
 <summary>Building from source</summary>
 
-You need the .NET 10 SDK. Two NuGet packages restore with the build: WPF-UI 4.3.0 and
-CommunityToolkit.Mvvm 8.4.2. `dotnet build` works on Windows, Linux and macOS; running the app
-and the test suite needs Windows.
+You need the .NET 10 SDK. Two shipped NuGet packages restore with the build, WPF-UI 4.3.0 and
+CommunityToolkit.Mvvm 8.4.2, plus a build-only analyzer that never reaches the output. `dotnet build`
+works on Windows, Linux and macOS; running the app and the test suite needs Windows.
 
 ```powershell
 dotnet build SavegameBunker.sln
 dotnet test SavegameBunker.sln
-dotnet run --project src/SavegameBunker
+dotnet run --project legacy/SavegameBunker
 ```
 
 The single-file publish command is in [Releasing](#releasing) — the release zip CI builds is
@@ -188,12 +188,12 @@ Releases are built by CI ([`release.yml`](.github/workflows/release.yml)) when a
 pushed. Before pushing the tag:
 
 - make sure the test suite is green. [`test.yml`](.github/workflows/test.yml) runs it on
-  `windows-latest` for every pull request (and on demand from the Actions tab), and the release
-  workflow runs it again and stops if it fails. Plain pushes to `main` are not tested;
+  Windows and Linux for every push and pull request (and on demand from the Actions tab), and the
+  release workflow runs it again and stops if it fails;
 - confirm the CHANGELOG has a `## [<Version>] - YYYY-MM-DD` section (it becomes the release
   notes) and the csproj `<Version>` matches the tag.
 
-CI first runs the full test suite on `windows-latest` and stops if it fails. It then publishes the
+CI first runs the full test suite on `windows-latest` and `ubuntu-latest` and stops if it fails. It then publishes the
 single-file exe, builds the user guide (en + de) into `help/`, zips it with a
 SHA-256 sidecar, and creates the GitHub release.
 
@@ -201,7 +201,7 @@ To publish the single-file build locally instead, keep the version-matching flag
 uses on Linux:
 
 ```powershell
-dotnet publish src/SavegameBunker/SavegameBunker.csproj -c Release -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:EnableWindowsTargeting=true -p:DebugType=none -p:DebugSymbols=false -o publish
+dotnet publish legacy/SavegameBunker/SavegameBunker.csproj -c Release -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:EnableWindowsTargeting=true -p:DebugType=none -p:DebugSymbols=false -o publish
 ```
 
 </details>

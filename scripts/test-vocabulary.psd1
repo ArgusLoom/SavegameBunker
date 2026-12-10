@@ -5,7 +5,9 @@
 
     # The capabilities a 'platform: <capability> <detail>' skip may name: the probes of
     # tests/SavegameBunker.Acceptance/Layouts/Capabilities.cs, plus the known folders a machine may relocate.
-    PlatformCapabilities = @('symlink', 'junction', 'deny-acl', 'file-lock', 'cloud-placeholder', 'known-folder')
+    # 'windows-paths' marks Windows path syntax (drive letters, UNC shares, reserved names) that only a
+    # Windows host can judge: Linux path semantics are no oracle for it (R1, phase 2 research).
+    PlatformCapabilities = @('symlink', 'junction', 'deny-acl', 'file-lock', 'cloud-placeholder', 'known-folder', 'windows-paths')
 
     # UD-1: the one place the accepted decision IDs live. Scripts read this key with
     # Import-PowerShellDataFile and never repeat the list.

@@ -57,14 +57,17 @@ you loop independently; weak criteria ("make it work") require constant clarific
 ```powershell
 dotnet build SavegameBunker.sln                          # build
 dotnet test SavegameBunker.sln                           # run the xUnit suite
-dotnet run --project src/SavegameBunker                  # run the WPF app
-dotnet run --project src/SavegameBunker -- D:\retro.json  # run it against another catalog
+dotnet run --project legacy/SavegameBunker                  # run the WPF app
+dotnet run --project legacy/SavegameBunker -- D:\retro.json  # run it against another catalog
 ```
 
-The app and its xUnit suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
+The app, the App tests and the V1 suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
 works on Linux/macOS, because `Directory.Build.props` sets `EnableWindowsTargeting` — that checks
-the compile, including XAML, but `dotnet test` and `dotnet run` still need Windows. CI runs the suite
-on `windows-latest` (`.github/workflows/test.yml`) for every pull request to `main` and on demand, and
+the compile, including XAML, but `dotnet run` still needs Windows. The Core tests and the V2 acceptance
+suite are portable and also run on Linux (locally through `pwsh -NoProfile -File scripts/test-linux-leg.ps1`,
+which runs them in the .NET SDK container). CI (`.github/workflows/test.yml`) runs on every push to
+`dev/refactoring` and `main` and on pull requests to `main`, with the Core tests and the V2 acceptance
+suite on `ubuntu-latest` and `windows-latest` and the V1 suite and the App tests on `windows-latest`, and
 `release.yml` calls it first, so a tag never ships while the suite is red. The test host has no
 `SynchronizationContext`, so `Progress<T>` reports land on the thread pool and can arrive late —
 assert settled state with `WaitForAsync`, not a snapshot right after a command finishes. `global.json` pins the
@@ -72,11 +75,14 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
 
 ## Hard constraints
 
-- **Exactly two NuGet dependencies in the shipping app.** `src/SavegameBunker/SavegameBunker.csproj` carries
-  exactly two shipping `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no
-  third. No DI container, no logging library, no serialization library, no auto-update framework.
-  Trimming stays off. Test-only packages (xUnit) remain the separate exception. The rule protects
-  control-flow readability, which a theme dictionary and a source generator do not threaten.
+- **Exactly two shipped packages.** `src/SavegameBunker.App` carries exactly two shipped
+  `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no third; `src/SavegameBunker.Core`
+  ships none. No DI container, no logging library, no serialization library, no auto-update framework.
+  Trimming stays off. There are two exceptions. Build-only analyzers referenced with `PrivateAssets="all"`
+  (BannedApiAnalyzers, OD3) never reach the output, because a ban list is enforced at compile time and
+  ships nothing. Test-only packages (xUnit, Microsoft.NET.Test.Sdk, Microsoft.Extensions.TimeProvider.Testing)
+  stay out of the shipped app. The rule protects control-flow readability, which a theme dictionary and a
+  source generator do not threaten.
 - **`SPEC.md` is the public specification.** Scope changes revise it, carrying the reasoning
   inline in the relevant section, and `docs/DECISIONS.md` is updated alongside when a design
   decision changes. During an active milestone a local `.planning/REQUIREMENTS.md` holds that
@@ -84,7 +90,7 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
 - **The app does not touch the registry.** Launching, uninstalling and installation detection are
   deliberately out of scope; nothing reads `InstallLocation` or `UninstallString`. Do not add them back
   — every action is deliberately independent of whether a game is installed.
-- **One catalog file:** `src/SavegameBunker/games.json`, copied to the build output
+- **One catalog file:** `legacy/SavegameBunker/games.json`, copied to the build output
   (`CopyToOutputDirectory=PreserveNewest`). It is the file the app reads when no path is given on
   the command line.
 - **The catalog file is the entire configuration.** It holds `backupRoot` next to the games, and the
@@ -139,8 +145,7 @@ it from background threads. Keep both properties so view models stay testable an
 **Threading:** work that touches the filesystem runs off the UI thread. CommunityToolkit.Mvvm's
 `AsyncRelayCommand` is the command type for it — it tracks its own in-flight state (`IsRunning`) and
 raises `CanExecuteChanged` itself, so a busy guard bound to it actually disables the button.
-`ZipFile.CreateFromDirectory` has no async overload, so `Task.Run` is the honest wrapper rather than a
-fake `async` signature. An exception escaping a command's task surfaces on the UI thread, so handlers
+An exception escaping a command's task surfaces on the UI thread, so handlers
 passed to it must not throw — report through `OperationResult` instead.
 
 **Destructive operations:** restore is the only one. Its order is load-bearing and must not be

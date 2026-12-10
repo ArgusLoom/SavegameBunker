@@ -1,0 +1,3 @@
+# Marking this file as the root stops the editorconfig lookup here, so analyzer severities set in
+# any parent .editorconfig (v2 strictness) never reach the frozen v1 code under legacy/.
+root = true
