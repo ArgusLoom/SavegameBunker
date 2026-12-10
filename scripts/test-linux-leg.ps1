@@ -11,7 +11,8 @@
     Exits non-zero when docker is missing, any test run fails, or the gate fails.
 
 .PARAMETER ResultsDir
-    Folder for the TRX files. Emptied first, so it must not hold anything worth keeping.
+    Folder for the TRX files. Default TestResults/linux under the repository root, which git ignores. Only the *.trx files in it are
+    deleted first, so a mistyped folder such as the repository root loses no source file.
 
 .PARAMETER Projects
     Test projects to run, relative to the repository root. Default: tests/SavegameBunker.Acceptance, plus
@@ -29,10 +30,10 @@
     The SDK image. Default mcr.microsoft.com/dotnet/sdk:10.0.
 
 .EXAMPLE
-    pwsh -NoProfile -File scripts/test-linux-leg.ps1 -ResultsDir TestResults/linux
+    pwsh -NoProfile -File scripts/test-linux-leg.ps1
 #>
 param(
-    [Parameter(Mandatory)][string]$ResultsDir,
+    [string]$ResultsDir,
     [string[]]$Projects,
     [string]$Filter,
     [int]$MinV2Results = 1,
@@ -55,9 +56,11 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
+if (-not $ResultsDir) { $ResultsDir = Join-Path $repo 'TestResults' 'linux' }
 $results = [IO.Path]::GetFullPath($ResultsDir, (Get-Location).Path)
 if (Test-Path -LiteralPath $results) {
-    Get-ChildItem -LiteralPath $results -Force | Remove-Item -Recurse -Force
+    # Stale TRX files would reach the gate; nothing else is removed (code review WR-08).
+    Get-ChildItem -LiteralPath $results -Filter '*.trx' -File -Recurse -Force | Remove-Item -Force
 } else {
     New-Item -ItemType Directory -Path $results | Out-Null
 }
