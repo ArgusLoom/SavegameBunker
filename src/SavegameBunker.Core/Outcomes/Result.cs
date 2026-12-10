@@ -25,6 +25,9 @@ public sealed class Result<T>
 
     /// <summary>The failure of a failed result; null for a successful one.</summary>
     public OperationError? Error { get; }
+
+    /// <summary>RED stub: no cancelled case yet.</summary>
+    public bool IsCancelled => false;
 }
 
 /// <summary>
@@ -35,6 +38,9 @@ public static class Result
 {
     /// <summary>A successful result carrying <paramref name="value"/>.</summary>
     public static Result<T> Ok<T>(T value) => new(value, null);
+
+    /// <summary>RED stub.</summary>
+    public static Result<T> Cancelled<T>() => new(default, null);
 
     /// <summary>A failed result carrying <paramref name="error"/>.</summary>
     public static Result<T> Fail<T>(OperationError error)
