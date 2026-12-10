@@ -911,6 +911,9 @@ logic, or a hand-copied folder makes every status "changed". Phase 4.
 Recovery stores absolute paths (D2). A USB backup volume can return under another letter; "safety archive not
 readable" must be reported as *volume not found*, not *corrupt*, and must not disable the "put old saves back" action,
 which does not need the archive. Phase 5.
+**Corrected 2026-12-10 (spike 01, `f9d07f6`):** this holds only while the old folder is known to be complete. A failed
+delete of the aside folder leaves it half-deleted under the same name, so "put old saves back" must not draw on `old`
+once cleanup may have started (see `docs/wiki/pitfalls/folder-swap-on-windows.md`).
 
 ### M-08: Game launcher recreates the save folder at start
 Not only mid-swap: after a crash, a game launched before the user answers the recovery prompt recreates the live

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-10] create | folder swap on Windows
+
+New page `pitfalls/folder-swap-on-windows.md`. It is written from the restore swap spike (`f9d07f6`), which ran the swap through the v2 `PhysicalFileOperations` on NTFS and recorded the HResults Windows returns. Two findings matter for Phase 5. A held file makes a folder move fail with `0x80070005` whatever its share mode, so a retry keyed on sharing violations never fires. A tree delete that fails part-way leaves a half-deleted folder. Pages touched: `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.
+
 ## [2026-12-10] create | build enforcement
 
 New page `behaviors/build-enforcement.md` with BHV-BUILD-001, a registry call in any v2 project fails the build, proven by `ApiBanFixtureTests.A_registry_call_fails_the_build` (the Registry row left the fixture theory and became its own fact carrying the Behavior trait). `invariants/no-registry.md` now lists BHV-BUILD-001 in `verified_by`, which ends the lint warning it carried since phase 1, and its v2 paragraph says how the ban is proven. Pages touched: `behaviors/build-enforcement.md`, `invariants/no-registry.md`, `index.md`, `log.md`.
