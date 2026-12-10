@@ -2,6 +2,30 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] update | phase 3 review fixes
+
+`behaviors/catalog-save.md` gains BHV-CATALOG-060: the D-01 byte comparison is repeated after the overlap check, right before the first write, and the safety copy is cut from the bytes that comparison read, so a hand edit saved while a slow layout check runs is refused and survives. SPEC.md's F3 limit now names that second comparison. BHV-CATALOG-061: the writer applies the loader's entry rules (id, duplicate, display name, save folder) and refuses with the new `CatalogInvalidEntry` code before any write. BHV-CATALOG-062 to 064: a cancel after the catalog is replaced no longer aborts the bookkeeping, a cancelled write deletes its temp, and a cancelled reload restores the previous baseline. BHV-CATALOG-065 and 066: the owner amended D-03, so the safety copy is made once per adopted on-disk version instead of once per session; a reload that finds the session's own bytes keeps the `.bak`. SPEC.md and `docs/DECISIONS.md` carry the amendment. BHV-LAYOUT-019 on `behaviors/layout-overlap.md`: a save that adds or changes a game checks the whole set, so a new archive folder that overlaps an unchanged game's save folder is refused. BHV-LAYOUT-020: a `\\?\` path with a `.` or `..` segment is Unknown instead of being judged lexically. `pitfalls/final-paths-on-windows.md` records the accepted limit that a DNS name or LAN address of this machine is not recognised as loopback (review IN-04). BHV-CATALOG-067 on `behaviors/catalog-load.md`: an illegal command-line path loads as unreadable instead of throwing at startup. BHV-CATALOG-059 now proves the size check by making the file unreadable instead of timing the load. Pages touched: `behaviors/catalog-save.md`, `behaviors/catalog-load.md`, `behaviors/layout-overlap.md`, `pitfalls/final-paths-on-windows.md`, `index.md`, `log.md`.
+
+## [2026-12-10] create | layout overlap and single instance
+
+New pages `behaviors/layout-overlap.md` (BHV-LAYOUT-001 to 018: the overlap verdicts on resolved paths, the spellings, the time limit and the per-volume slow mark, and where the rule applies at load and at save) and `behaviors/single-instance.md` (BHV-INSTANCE-001 to 007: the per-user Global mutex, its survival of a garbage collection, access denied as running, and the open-catalog marker). The Windows spellings are proven in App tests on the real canonicalizer; the junction and `subst` cases ran on the dev host, the 8.3 and loopback cases skip there with `platform: windows-paths`. `pitfalls/final-paths-on-windows.md` now lists its proving IDs in `verified_by`, and `pitfalls/overlapping-backup-and-save-folders.md` links the new layout page. Pages touched: `behaviors/layout-overlap.md`, `behaviors/single-instance.md`, `pitfalls/final-paths-on-windows.md`, `pitfalls/overlapping-backup-and-save-folders.md`, `index.md`, `log.md`.
+
+## [2026-12-10] update | catalog writer rules and load limits tested
+
+`behaviors/catalog-save.md` gains BHV-CATALOG-039 to 053 and 058, the Core tests for the writer rules: the changed-on-disk refusal and reload (D-01, D-02), the per-session `.bak` (D-03 to D-05, including the fault and crash sequences), the damaged-entry block and its order after D-01 (D-06), the malformed session (D-07) and the CAT-05 edge cases. `behaviors/catalog-load.md` gains BHV-CATALOG-054 to 057 and 059: the missing folder, the resolve time limit, entry lines under a BOM and comments, and the size check before the read. `invariants/absent-versus-malformed-catalog.md` has a v2 paragraph on them and the new IDs in `verified_by`. Pages touched: `behaviors/catalog-save.md`, `behaviors/catalog-load.md`, `invariants/absent-versus-malformed-catalog.md`, `index.md`, `log.md`.
+
+## [2026-12-10] update | catalog save on v2
+
+The Catalog slice now runs on the v2 driver with nothing pending. `behaviors/catalog-save.md` says how v2 reads the opaque stamp: it is the session that did the load, and a save on it is refused with `CatalogChangedExternally` when the file no longer holds the bytes that session read (D-01, D-02). A null stamp opens one session per path at the first such save, and a save refused because the file changed is repeated once on the reloaded session. BHV-CATALOG-022 to 024, 027 and 029 each name the v2 mechanism. Pages touched: `behaviors/catalog-save.md`, `log.md`.
+
+## [2026-12-10] create | final paths on Windows
+
+New page `pitfalls/final-paths-on-windows.md`. It is written from spike 02, which ran the shipped `WindowsPathCanonicalizer` against junction, `subst`, volume GUID, loopback and dead-share spellings on NTFS. Two findings matter for the overlap rule. Link-based spellings only compare right after resolution, and a dead share blocked one resolve for 21 s, so every check runs behind a time limit. Pages touched: `pitfalls/final-paths-on-windows.md`, `index.md`, `log.md`.
+
+## [2026-12-10] create | folder swap on Windows
+
+New page `pitfalls/folder-swap-on-windows.md`. It is written from the restore swap spike (`f9d07f6`), which ran the swap through the v2 `PhysicalFileOperations` on NTFS and recorded the HResults Windows returns. Two findings matter for Phase 5. A held file makes a folder move fail with `0x80070005` whatever its share mode, so a retry keyed on sharing violations never fires. A tree delete that fails part-way leaves a half-deleted folder. Pages touched: `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.
+
 ## [2026-12-10] create | build enforcement
 
 New page `behaviors/build-enforcement.md` with BHV-BUILD-001, a registry call in any v2 project fails the build, proven by `ApiBanFixtureTests.A_registry_call_fails_the_build` (the Registry row left the fixture theory and became its own fact carrying the Behavior trait). `invariants/no-registry.md` now lists BHV-BUILD-001 in `verified_by`, which ends the lint warning it carried since phase 1, and its v2 paragraph says how the ban is proven. Pages touched: `behaviors/build-enforcement.md`, `invariants/no-registry.md`, `index.md`, `log.md`.

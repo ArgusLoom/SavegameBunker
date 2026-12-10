@@ -104,7 +104,7 @@ if (-not (Test-Path -LiteralPath $AllowanceFile -PathType Leaf)) {
 }
 
 $total = 0; $passed = 0; $skipped = 0
-$countsV1 = 0; $countsV2 = 0; $countsOther = 0
+$countsV1 = 0; $countsV2 = 0; $countsOther = 0; $passedV2 = 0
 $trxFiles = if (Test-Path -LiteralPath $ResultsDir -PathType Container) {
     @(Get-ChildItem -LiteralPath $ResultsDir -Recurse -Filter '*.trx' -File | Sort-Object FullName)
 } else { @() }
@@ -145,7 +145,7 @@ foreach ($file in $trxFiles) {
         if ($isV1) { $countsV1++ } elseif ($isV2) { $countsV2++ } else { $countsOther++ }
 
         switch ($r.GetAttribute('outcome')) {
-            'Passed' { $passed++ }
+            'Passed' { $passed++; if ($isV2) { $passedV2++ } }
             'NotExecuted' {
                 # CR/LF collapsed so a multi-line reason cannot start a second '::command' line in the Actions log.
                 $reason = ([string]$r.SelectSingleNode('t:Output/t:ErrorInfo/t:Message', $ns)?.InnerText).TrimEnd() -replace '[\r\n]+', ' '
@@ -219,9 +219,12 @@ if ($total -gt 0 -and $countsV2 -lt $MinV2Results) {
 
 if ($env:GITHUB_STEP_SUMMARY) {
     @('### Skip gate: results per class suffix', '', '| Suffix | Results |', '|---|---|',
-      "| _V1 | $countsV1 |", "| _V2 | $countsV2 |", "| other | $countsOther |", '') |
+      "| _V1 | $countsV1 |", "| _V2 | $countsV2 |", "| other | $countsOther |", '',
+      "V2 progress: $passedV2 of $countsV2 _V2 result(s) pass.", '') |
         Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
 }
 
 Write-Host "Skip gate: $total result(s), $passed passed, $skipped skipped, $errors failed."
+# The milestone's progress metric (ROADMAP "Progress metric"): how much of the acceptance suite v2 already passes.
+if ($countsV2 -gt 0) { Write-Host "V2 progress: $passedV2 of $countsV2 _V2 result(s) pass." }
 if ($errors -gt 0) { exit 1 }

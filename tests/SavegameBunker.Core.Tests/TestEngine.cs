@@ -17,19 +17,21 @@ internal static class TestEngine
     /// <summary>
     /// Builds an engine over <paramref name="folders"/>. A null <paramref name="fileOperations"/> means
     /// <see cref="PhysicalFileOperations"/> over <paramref name="clock"/>; a null <paramref name="locations"/>
-    /// means folders under the system temp path.
+    /// means folders under the system temp path. A null <paramref name="canonicalizer"/> means
+    /// <see cref="PortablePathCanonicalizer"/>; a test passes its own to hold a resolve open or count calls.
     /// </summary>
     public static EngineServices Create(
         KnownFolderValues folders,
         IFileOperations? fileOperations,
         TimeProvider clock,
-        AppLocations? locations = null) =>
+        AppLocations? locations = null,
+        IPathCanonicalizer? canonicalizer = null) =>
         EngineServices.Create(
             folders,
             locations ?? new AppLocations(
                 Path.Combine(Path.GetTempPath(), "sgb-core-tests-app"),
                 Path.Combine(Path.GetTempPath(), "sgb-core-tests-data")),
             fileOperations ?? new PhysicalFileOperations(clock),
-            new PortablePathCanonicalizer(),
+            canonicalizer ?? new PortablePathCanonicalizer(),
             clock);
 }

@@ -16,10 +16,19 @@ internal static class StartupErrorBox
 {
     private const uint MbOk = 0x00000000;
     private const uint MbIconError = 0x00000010;
+    private const uint MbIconWarning = 0x00000030;
 
     /// <summary>Shows <paramref name="text"/> in a modal error box with no owner window.</summary>
     internal static void Show(string caption, string text) =>
         _ = NativeMethods.MessageBoxW(IntPtr.Zero, text, caption, MbOk | MbIconError);
+
+    /// <summary>
+    /// Shows <paramref name="text"/> in a modal warning box with an OK button and no owner window. The
+    /// second-copy notice uses it (CAT-06): the same imported function as <see cref="Show"/>, so there is
+    /// still one P/Invoke and one exempt file.
+    /// </summary>
+    internal static void ShowWarning(string caption, string text) =>
+        _ = NativeMethods.MessageBoxW(IntPtr.Zero, text, caption, MbOk | MbIconWarning);
 
     private static class NativeMethods
     {

@@ -42,6 +42,8 @@ Letting the backup folder, a game's archive folder and a save folder equal, cont
 keeping backups out of backups with exclusion rules: by location ("skip anything inside the backup folder") or by name
 ("skip files that look like our archives").
 
+The v2 rule that replaced the exclusion is held on [Layout overlap](../behaviors/layout-overlap.md): it compares resolved paths, behind a time limit, and the Windows spellings of one folder are in [Final paths on Windows](final-paths-on-windows.md).
+
 ## Symptom
 
 - Every subfolder of a save folder under the backup folder was pruned and nothing said so

@@ -24,6 +24,18 @@
     <value>SavegameBunker could not start: {0}</value>
     <comment>{0} is the exception message.</comment>
   </data>
+  <data name="SecondInstanceCaption" xml:space="preserve">
+    <value>SavegameBunker</value>
+    <comment>Caption of the notice shown when a second copy is started.</comment>
+  </data>
+  <data name="SecondInstanceText" xml:space="preserve">
+    <value>SavegameBunker is already running with the games list {0}.</value>
+    <comment>{0} is the path of the games list the first copy has open.</comment>
+  </data>
+  <data name="SecondInstanceTextNoCatalog" xml:space="preserve">
+    <value>SavegameBunker is already running.</value>
+    <comment>Second-copy notice when the first copy's games list is not known (no argument).</comment>
+  </data>
   <data name="Error_PathEmpty" xml:space="preserve">
     <value>The path is empty.</value>
     <comment>ErrorCode.PathEmpty; no arguments.</comment>
@@ -75,6 +87,54 @@
   <data name="Error_SaveFilesUnreadable" xml:space="preserve">
     <value>"{0}" could not be read, so the restore stopped before changing anything.</value>
     <comment>ErrorCode.SaveFilesUnreadable; {0} is the path of the file that could not be read.</comment>
+  </data>
+  <data name="Error_CatalogMalformed" xml:space="preserve">
+    <value>The games list {0} isn't a valid games list, so SavegameBunker left it unchanged. Fix it in the editor, then choose Refresh.</value>
+    <comment>ErrorCode.CatalogMalformed; {0} is the catalog path.</comment>
+  </data>
+  <data name="Error_CatalogUnreadable" xml:space="preserve">
+    <value>SavegameBunker couldn't read the games list {0}. It left the file unchanged.</value>
+    <comment>ErrorCode.CatalogUnreadable; {0} is the catalog path.</comment>
+  </data>
+  <data name="Error_CatalogFolderUnavailable" xml:space="preserve">
+    <value>The folder of the games list {0} is missing or can't be reached. SavegameBunker didn't create a games list there.</value>
+    <comment>ErrorCode.CatalogFolderUnavailable; {0} is the catalog path.</comment>
+  </data>
+  <data name="Error_CatalogWriteFailed" xml:space="preserve">
+    <value>SavegameBunker couldn't save the games list {0}, so nothing was changed.</value>
+    <comment>ErrorCode.CatalogWriteFailed; {0} is the catalog path.</comment>
+  </data>
+  <data name="Error_CatalogChangedExternally" xml:space="preserve">
+    <value>{0} was changed after SavegameBunker loaded it, so your change wasn't saved. The list has been reloaded with the new contents.</value>
+    <comment>ErrorCode.CatalogChangedExternally; {0} is the catalog path. UI-SPEC §9 body up to "new contents."; the App appends the sentence asking to repeat the refused act.</comment>
+  </data>
+  <data name="Error_CatalogHasDamagedEntries" xml:space="preserve">
+    <value>{0} has damaged entries ({1}). Saving from SavegameBunker would drop them, so nothing was changed. Fix them in the editor, then choose Refresh.</value>
+    <comment>ErrorCode.CatalogHasDamagedEntries; {0} is the catalog path, {1} the damaged lines, each worded with CatalogDamagedLine and joined by ", ". UI-SPEC §9 literal copy.</comment>
+  </data>
+  <data name="Error_CatalogInvalidEntry" xml:space="preserve">
+    <value>SavegameBunker didn't save the games list {0}, because entry {1} isn't a valid game. Nothing was changed.</value>
+    <comment>ErrorCode.CatalogInvalidEntry; {0} is the catalog path, {1} the 1-based position of the first offending game. A caller bug, not a user error, so the wording is generic.</comment>
+  </data>
+  <data name="Error_CatalogSafetyCopyFailed" xml:space="preserve">
+    <value>SavegameBunker couldn't keep the previous games list as {1} before saving {0}, so nothing was changed.</value>
+    <comment>ErrorCode.CatalogSafetyCopyFailed; {0} is the catalog path, {1} the safety copy's path.</comment>
+  </data>
+  <data name="Error_LayoutSaveFolderContainsBackup" xml:space="preserve">
+    <value>This folder contains your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder.</value>
+    <comment>ErrorCode.LayoutSaveFolderContainsBackup; {0} is the backup folder. UI-SPEC §9 literal copy, shown under the Save folder field.</comment>
+  </data>
+  <data name="Error_LayoutSaveFolderInsideBackup" xml:space="preserve">
+    <value>This folder is inside your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder.</value>
+    <comment>ErrorCode.LayoutSaveFolderInsideBackup; {0} is the backup folder. UI-SPEC §9 literal copy, shown under the Save folder field.</comment>
+  </data>
+  <data name="Error_LayoutUnknown" xml:space="preserve">
+    <value>SavegameBunker couldn't check where {0} really points, so it won't back up or restore there until it can.</value>
+    <comment>ErrorCode.LayoutUnknown; {0} is the folder that could not be resolved.</comment>
+  </data>
+  <data name="CatalogDamagedLine" xml:space="preserve">
+    <value>line {0}</value>
+    <comment>One damaged catalog entry in Error_CatalogHasDamagedEntries; {0} is its start line number.</comment>
   </data>
   <data name="RelativeTime_JustNow" xml:space="preserve">
     <value>just now</value>

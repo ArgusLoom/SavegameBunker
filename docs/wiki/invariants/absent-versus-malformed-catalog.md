@@ -1,7 +1,7 @@
 ---
 type: invariant
 description: "An absent games.json is seeded with a template; a malformed one is reported and left byte-for-byte untouched; startup has no fatal path"
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 status: stable
 applies_to: both
 sources:
@@ -14,6 +14,7 @@ sources:
   - SPEC.md#catalog-bootstrap
   - docs/DECISIONS.md#catalog-and-configuration
   - .planning/MILESTONE-CONTEXT.md
+  - .planning/phases/03-catalog/03-CONTEXT.md
 verified_by:
   - BHV-CATALOG-001
   - BHV-CATALOG-004
@@ -24,6 +25,21 @@ verified_by:
   - BHV-CATALOG-028
   - BHV-CATALOG-034
   - BHV-CATALOG-036
+  - BHV-CATALOG-039
+  - BHV-CATALOG-041
+  - BHV-CATALOG-044
+  - BHV-CATALOG-045
+  - BHV-CATALOG-047
+  - BHV-CATALOG-048
+  - BHV-CATALOG-050
+  - BHV-CATALOG-051
+  - BHV-CATALOG-052
+  - BHV-CATALOG-053
+  - BHV-CATALOG-054
+  - BHV-CATALOG-055
+  - BHV-CATALOG-057
+  - BHV-CATALOG-058
+  - BHV-CATALOG-059
   - BHV-ROBUST-003
   - BHV-ROBUST-004
 ---
@@ -70,6 +86,15 @@ the game list and the backup folder at once.
 
 ## v2 change
 
-None. The milestone keeps the rule as a guardrail ("catalog loading keeps v1's rules: an absent catalog
+The milestone keeps the rule as a guardrail ("catalog loading keeps v1's rules: an absent catalog
 is seeded, a malformed one is reported and left untouched"), and adds only that the loaded catalog is
 never chosen silently.
+
+Phase 3 adds three rules around it. A catalog whose folder is missing or unreachable is reported as
+`CatalogFolderUnavailable`; the folder is never created and no file is seeded anywhere else
+(CAT-02, BHV-CATALOG-054 and 055). A fully malformed catalog gives a session with no baseline, so no
+save can ever write over it (D-07, BHV-CATALOG-047), and a file over the size limit is rejected before it
+is read (BHV-CATALOG-057 and 059). For a catalog that does load, the writer never loses a hand edit
+either: a save is refused when the file changed since the load (D-01, BHV-CATALOG-039), refused while
+entries are damaged (D-06, BHV-CATALOG-045), and keeps the previous file as `<name>.bak` through a temp
+and a rename before the session's first write (D-03 to D-05, BHV-CATALOG-041, 052 and 053).

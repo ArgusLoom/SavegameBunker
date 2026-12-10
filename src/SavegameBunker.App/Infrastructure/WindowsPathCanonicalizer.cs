@@ -43,12 +43,25 @@ internal sealed class WindowsPathCanonicalizer : IPathCanonicalizer
     /// <inheritdoc />
     public string? Canonicalize(string path)
     {
-        if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
+        if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || HasDotSegmentInVerbatimPath(path))
             return null;
 
         try
         {
-            return Resolve(Path.GetFullPath(path));
+            string full = Path.GetFullPath(path);
+            string? resolved = Resolve(LoopbackAdminShareToLocal(full) ?? full);
+            if (resolved is null || !IsLoopbackUnc(resolved))
+                return resolved;
+
+            // A handle opened through a loopback share can report its final path as UNC, which would not
+            // compare equal to the same folder's drive path. Map an admin share back to its drive once;
+            // any other loopback share has no known local target, so it fails closed (CAT-03).
+            string? local = LoopbackAdminShareToLocal(resolved);
+            if (local is null)
+                return null;
+
+            string? again = Resolve(local);
+            return again is null || IsLoopbackUnc(again) ? null : again;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -56,6 +69,66 @@ internal sealed class WindowsPathCanonicalizer : IPathCanonicalizer
             return null;
         }
     }
+
+    /// <summary>
+    /// <c>\\server\X$\rest</c> on a loopback server (localhost, 127.0.0.1, ::1 or this machine's name) as
+    /// <c>X:\rest</c>; null when the path is not on a loopback admin share. Spike 02 could not observe
+    /// which form Windows returns, so the mapping stays as a fail-closed rule that costs nothing when the
+    /// spelling does not occur.
+    /// </summary>
+    internal static string? LoopbackAdminShareToLocal(string path)
+    {
+        if (!TrySplitLoopbackUnc(path, out string share, out string rest))
+            return null;
+
+        if (share.Length != 2 || share[1] != '$' || !char.IsAsciiLetter(share[0]))
+            return null;
+
+        return char.ToUpperInvariant(share[0]) + @":\" + rest;
+    }
+
+    /// <summary>
+    /// True for a <c>\\?\</c> or <c>\\.\</c> path that holds a <c>.</c> or <c>..</c> segment. Such a path
+    /// is passed through <c>Path.GetFullPath</c> unchanged and Windows takes the segment literally, so the
+    /// open would fail as "missing" and the walk would judge the lexical path, not the folder it names
+    /// (code review IN-03). It fails closed like any other path that cannot be resolved.
+    /// </summary>
+    private static bool HasDotSegmentInVerbatimPath(string path)
+    {
+        if (!path.StartsWith(@"\\?\", StringComparison.Ordinal) && !path.StartsWith(@"\\.\", StringComparison.Ordinal))
+            return false;
+
+        return path[4..].Split('\\').Any(segment => segment is "." or "..");
+    }
+
+    private static bool IsLoopbackUnc(string path) => TrySplitLoopbackUnc(path, out _, out _);
+
+    private static bool TrySplitLoopbackUnc(string path, out string share, out string rest)
+    {
+        share = string.Empty;
+        rest = string.Empty;
+        if (!path.StartsWith(@"\\", StringComparison.Ordinal)
+            || path.StartsWith(@"\\?\", StringComparison.Ordinal)
+            || path.StartsWith(@"\\.\", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        string[] parts = path[2..].Split('\\', 3);
+        if (parts.Length < 2 || !IsLoopbackServer(parts[0]) || parts[1].Length == 0)
+            return false;
+
+        share = parts[1];
+        rest = parts.Length == 3 ? parts[2] : string.Empty;
+        return true;
+    }
+
+    private static bool IsLoopbackServer(string server) =>
+        server.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+        || server.Equals("127.0.0.1", StringComparison.Ordinal)
+        || server.Equals("::1", StringComparison.Ordinal)
+        || server.Equals("[::1]", StringComparison.Ordinal)
+        || server.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase);
 
     private static string? Resolve(string fullPath)
     {
@@ -155,8 +228,9 @@ internal sealed class WindowsPathCanonicalizer : IPathCanonicalizer
     }
 
     // The extended-length form lets CreateFileW open a path over MAX_PATH whether or not the machine has
-    // LongPathsEnabled set. It turns off Win32 normalisation, which is safe here: every path that reaches
-    // this point has been through Path.GetFullPath (code review IN-02).
+    // LongPathsEnabled set. It turns off Win32 normalisation, which is safe here: a path that reaches
+    // this point has been through Path.GetFullPath, and a \\?\ or \\.\ input, which GetFullPath leaves
+    // alone, is refused earlier when it holds a dot segment (code review IN-02, IN-03).
     internal static string ToExtendedLength(string fullPath)
     {
         if (fullPath.StartsWith(@"\\?\", StringComparison.Ordinal) || fullPath.StartsWith(@"\\.\", StringComparison.Ordinal))

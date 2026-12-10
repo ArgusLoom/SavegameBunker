@@ -61,6 +61,15 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to line {0}.
+        /// </summary>
+        public static string CatalogDamagedLine {
+            get {
+                return ResourceManager.GetString("CatalogDamagedLine", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 1 day.
         /// </summary>
         public static string Elapsed_Day {
@@ -196,6 +205,105 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to {0} was changed after SavegameBunker loaded it, so your change wasn't saved. The list has been reloaded with the new contents..
+        /// </summary>
+        public static string Error_CatalogChangedExternally {
+            get {
+                return ResourceManager.GetString("Error_CatalogChangedExternally", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the games list {0} is missing or can't be reached. SavegameBunker didn't create a games list there..
+        /// </summary>
+        public static string Error_CatalogFolderUnavailable {
+            get {
+                return ResourceManager.GetString("Error_CatalogFolderUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has damaged entries ({1}). Saving from SavegameBunker would drop them, so nothing was changed. Fix them in the editor, then choose Refresh..
+        /// </summary>
+        public static string Error_CatalogHasDamagedEntries {
+            get {
+                return ResourceManager.GetString("Error_CatalogHasDamagedEntries", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker didn't save the games list {0}, because entry {1} isn't a valid game. Nothing was changed..
+        /// </summary>
+        public static string Error_CatalogInvalidEntry {
+            get {
+                return ResourceManager.GetString("Error_CatalogInvalidEntry", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The games list {0} isn't a valid games list, so SavegameBunker left it unchanged. Fix it in the editor, then choose Refresh..
+        /// </summary>
+        public static string Error_CatalogMalformed {
+            get {
+                return ResourceManager.GetString("Error_CatalogMalformed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't keep the previous games list as {1} before saving {0}, so nothing was changed..
+        /// </summary>
+        public static string Error_CatalogSafetyCopyFailed {
+            get {
+                return ResourceManager.GetString("Error_CatalogSafetyCopyFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't read the games list {0}. It left the file unchanged..
+        /// </summary>
+        public static string Error_CatalogUnreadable {
+            get {
+                return ResourceManager.GetString("Error_CatalogUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't save the games list {0}, so nothing was changed..
+        /// </summary>
+        public static string Error_CatalogWriteFailed {
+            get {
+                return ResourceManager.GetString("Error_CatalogWriteFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This folder contains your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder..
+        /// </summary>
+        public static string Error_LayoutSaveFolderContainsBackup {
+            get {
+                return ResourceManager.GetString("Error_LayoutSaveFolderContainsBackup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This folder is inside your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder..
+        /// </summary>
+        public static string Error_LayoutSaveFolderInsideBackup {
+            get {
+                return ResourceManager.GetString("Error_LayoutSaveFolderInsideBackup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't check where {0} really points, so it won't back up or restore there until it can..
+        /// </summary>
+        public static string Error_LayoutUnknown {
+            get {
+                return ResourceManager.GetString("Error_LayoutUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The path is empty..
         /// </summary>
         public static string Error_PathEmpty {
@@ -309,6 +417,33 @@ namespace SavegameBunker.App.Properties {
         public static string RelativeTime_MinutesAgo {
             get {
                 return ResourceManager.GetString("RelativeTime_MinutesAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker.
+        /// </summary>
+        public static string SecondInstanceCaption {
+            get {
+                return ResourceManager.GetString("SecondInstanceCaption", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is already running with the games list {0}..
+        /// </summary>
+        public static string SecondInstanceText {
+            get {
+                return ResourceManager.GetString("SecondInstanceText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is already running..
+        /// </summary>
+        public static string SecondInstanceTextNoCatalog {
+            get {
+                return ResourceManager.GetString("SecondInstanceTextNoCatalog", resourceCulture);
             }
         }
 

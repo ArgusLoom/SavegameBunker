@@ -86,4 +86,84 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("path")]
     SaveFilesUnreadable,
+
+    /// <summary>
+    /// The catalog file is not a catalog: bad JSON, a null root or games list, an entry that is not an
+    /// object, or larger than the size limit. The file is left byte for byte alone (CAT-01, D-07).
+    /// The first argument is the catalog path as given.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogMalformed,
+
+    /// <summary>
+    /// The catalog file exists but could not be read (held open, access denied, a folder in its place,
+    /// or a path that does not resolve). It is left alone. The first argument is the catalog path.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogUnreadable,
+
+    /// <summary>
+    /// The catalog's folder is missing or cannot be reached. No folder and no template are created, and
+    /// no other catalog is substituted (CAT-02). The first argument is the catalog path.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogFolderUnavailable,
+
+    /// <summary>The catalog could not be written (seeded or saved), so nothing changed. The first argument is the catalog path.</summary>
+    [ErrorParameters("path")]
+    CatalogWriteFailed,
+
+    /// <summary>
+    /// The catalog on disk no longer holds the bytes this session last loaded or wrote, so the save was
+    /// refused and the session reloaded the file; the change is not re-applied (D-01, D-02). The App adds
+    /// the "please repeat" sentence from <c>CatalogSaveResult.Edit</c>. The first argument is the catalog path.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogChangedExternally,
+
+    /// <summary>
+    /// The last load dropped damaged entries, and a rewrite would lose them, so every save is refused
+    /// until a clean reload (D-06). The arguments are the catalog path and the damaged entries' start
+    /// lines as invariant numbers joined by ", "; the App words each number with <c>CatalogDamagedLine</c>.
+    /// </summary>
+    [ErrorParameters("path", "lines")]
+    CatalogHasDamagedEntries,
+
+    /// <summary>
+    /// The data handed to a save holds a game the next load would drop (an id that is not a folder name
+    /// or is used twice, or a blank display name or save folder), so nothing was written. This is a
+    /// caller bug, not a user error; the App words it generically. The arguments are the catalog path and
+    /// the 1-based position of the first offending game as an invariant number.
+    /// </summary>
+    [ErrorParameters("path", "position")]
+    CatalogInvalidEntry,
+
+    /// <summary>
+    /// The safety copy of the catalog could not be written, so the catalog was not touched (D-04). The
+    /// arguments are the catalog path and the safety copy's path.
+    /// </summary>
+    [ErrorParameters("path", "safetyCopy")]
+    CatalogSafetyCopyFailed,
+
+    /// <summary>
+    /// The save folder is the backup root or an archive folder, or contains one, compared on resolved
+    /// paths (CAT-03). The first argument is the backup-side folder as the catalog spells it; the save
+    /// folder is not a parameter because the message sits under the Save folder field.
+    /// </summary>
+    [ErrorParameters("backupFolder")]
+    LayoutSaveFolderContainsBackup,
+
+    /// <summary>
+    /// The save folder lies inside the backup root or an archive folder, compared on resolved paths
+    /// (CAT-03). The first argument is the backup-side folder as the catalog spells it.
+    /// </summary>
+    [ErrorParameters("backupFolder")]
+    LayoutSaveFolderInsideBackup,
+
+    /// <summary>
+    /// A folder of the layout could not be resolved in time or at all, so whether it overlaps is not
+    /// known, and an action refuses rather than guess (CAT-04). The first argument is that folder.
+    /// </summary>
+    [ErrorParameters("path")]
+    LayoutUnknown,
 }

@@ -16,16 +16,17 @@ public sealed partial class V2Driver
         }
 
         var error = result.Error!;
-        var kind = error.Code switch
-        {
-            ErrorCode.PathEmpty => PathFailureKind.Empty,
-            ErrorCode.PathUnresolvedVariable => PathFailureKind.UnresolvedVariable,
-            ErrorCode.PathNotAbsolute => PathFailureKind.NotAbsolute,
-            ErrorCode.PathUnusable => PathFailureKind.Unusable,
-            _ => throw new InvalidOperationException($"Resolve returned an error code outside the path set: {error.Code}."),
-        };
-        return new PathResolution(false, null, kind, error.Arguments.Count > 0 ? error.Arguments[0] : null);
+        return new PathResolution(false, null, ToPathFailureKind(error.Code), error.Arguments.Count > 0 ? error.Arguments[0] : null);
     }
+
+    private static PathFailureKind ToPathFailureKind(ErrorCode code) => code switch
+    {
+        ErrorCode.PathEmpty => PathFailureKind.Empty,
+        ErrorCode.PathUnresolvedVariable => PathFailureKind.UnresolvedVariable,
+        ErrorCode.PathNotAbsolute => PathFailureKind.NotAbsolute,
+        ErrorCode.PathUnusable => PathFailureKind.Unusable,
+        _ => throw new InvalidOperationException($"Resolve returned an error code outside the path set: {code}."),
+    };
 
     public string ToTemplate(string absolutePath) => _engine.Paths.ToTemplate(absolutePath);
 
