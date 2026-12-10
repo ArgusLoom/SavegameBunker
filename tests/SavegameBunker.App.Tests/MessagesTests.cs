@@ -1,6 +1,5 @@
-using SavegameBunker.Core;
+using SavegameBunker.App.Infrastructure;
 using SavegameBunker.Core.Outcomes;
-using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.App.Tests;
 
@@ -10,17 +9,10 @@ namespace SavegameBunker.App.Tests;
 /// </summary>
 public sealed class MessagesTests
 {
-    private static readonly KnownFolderValues Folders = new(
-        Documents: @"C:\Users\test\Documents",
-        SavedGames: @"C:\Users\test\Saved Games",
-        AppData: @"C:\Users\test\AppData\Roaming",
-        LocalAppData: @"C:\Users\test\AppData\Local",
-        UserProfile: @"C:\Users\test");
-
     [Fact]
     public void A_real_core_failure_is_described_with_its_argument()
     {
-        Result<string> resolved = EngineServices.Create(Folders).Paths.Resolve("%NOPE%/x", baseDirectory: null);
+        Result<string> resolved = AppComposition.CreateEngine().Paths.Resolve("%NOPE%/x", baseDirectory: null);
 
         Assert.False(resolved.IsSuccess);
         string text = Messages.Describe(resolved.Error!);

@@ -55,7 +55,7 @@ public sealed class KnownGamesCatalogTests
         // Synthetic folders under the host's temp path so the resolved paths are rooted on
         // Windows and on Linux alike; nothing is read from the machine.
         var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "sgb-known-folders"));
-        var paths = EngineServices.Create(new KnownFolderValues(
+        var paths = TestEngine.Create(new KnownFolderValues(
             Documents: Path.Combine(root, "Documents"),
             SavedGames: Path.Combine(root, "Saved Games"),
             AppData: Path.Combine(root, "AppData", "Roaming"),

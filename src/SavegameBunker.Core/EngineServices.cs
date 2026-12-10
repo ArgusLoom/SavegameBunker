@@ -1,32 +1,83 @@
+using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.Core;
 
 /// <summary>
+/// Where the app lives and keeps its own files, which only the host can know.
+/// </summary>
+/// <param name="ExeDirectory">The folder of the running program; a relative <c>backupRoot</c> and the default catalog resolve here.</param>
+/// <param name="LocalDataRoot">The per-user folder for journals, logs and settings.</param>
+public sealed record AppLocations(string ExeDirectory, string LocalDataRoot);
+
+/// <summary>
 /// The engine's composition point: the one wiring function that App, the acceptance driver and
-/// Core integration tests all build the engine through (CONT-11), so none of them constructs a
-/// service by hand and the wiring cannot drift between them.
+/// Core integration tests all build the engine through (CONT-11, ARCHITECTURE 9), so none of them
+/// constructs a service by hand and the wiring cannot drift between them.
 /// </summary>
 /// <remarks>
-/// Plan 02-12 widens <see cref="Create"/> to the final signature
-/// <c>Create(KnownFolderValues, AppLocations, IFileOperations, IPathCanonicalizer, TimeProvider)</c>.
-/// <see cref="Paths"/> is public so the Paths slice of the acceptance suite reaches Core through
-/// this function; it is not one of the four facades the architecture names (RESEARCH A13).
+/// <see cref="Create"/> is a static factory and not a container: it takes what only the host can
+/// supply and builds everything else the same way every time. <see cref="Paths"/> and <see cref="Queue"/>
+/// are public because the acceptance suite and the UI reach Core through them (RESEARCH A13); the
+/// locations, the file seam, the canonicalizer and the clock stay internal for the facades phases 3 to 5 add.
 /// </remarks>
 public sealed class EngineServices
 {
-    private EngineServices(PathResolver paths)
+    private EngineServices(
+        PathResolver paths,
+        OperationQueue queue,
+        AppLocations locations,
+        IFileOperations fileOperations,
+        IPathCanonicalizer pathCanonicalizer,
+        TimeProvider clock)
     {
         Paths = paths;
+        Queue = queue;
+        Locations = locations;
+        FileOperations = fileOperations;
+        Canonicalizer = pathCanonicalizer;
+        Clock = clock;
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
     public PathResolver Paths { get; }
 
-    /// <summary>Builds the engine over the known folders the caller resolved from its machine (or invented, in a test).</summary>
-    public static EngineServices Create(KnownFolderValues knownFolders)
+    /// <summary>The single-slot operation queue and the one source of UI state during an operation.</summary>
+    public OperationQueue Queue { get; }
+
+    internal AppLocations Locations { get; }
+
+    internal IFileOperations FileOperations { get; }
+
+    internal IPathCanonicalizer Canonicalizer { get; }
+
+    internal TimeProvider Clock { get; }
+
+    /// <summary>Builds the engine from what the host resolved from its machine (or invented, in a test).</summary>
+    /// <param name="knownFolders">The Windows Known Folders the path templates expand against.</param>
+    /// <param name="locations">Where the app lives and keeps its own files.</param>
+    /// <param name="fileOperations">The only way the engine changes the disk.</param>
+    /// <param name="canonicalizer">Resolves a path to the location it really names.</param>
+    /// <param name="timeProvider">The clock; Core never reads the system clock itself.</param>
+    public static EngineServices Create(
+        KnownFolderValues knownFolders,
+        AppLocations locations,
+        IFileOperations fileOperations,
+        IPathCanonicalizer canonicalizer,
+        TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(knownFolders);
-        return new EngineServices(new PathResolver(knownFolders));
+        ArgumentNullException.ThrowIfNull(locations);
+        ArgumentNullException.ThrowIfNull(fileOperations);
+        ArgumentNullException.ThrowIfNull(canonicalizer);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        return new EngineServices(
+            new PathResolver(knownFolders),
+            new OperationQueue(timeProvider),
+            locations,
+            fileOperations,
+            canonicalizer,
+            timeProvider);
     }
 }

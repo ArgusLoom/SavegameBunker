@@ -1,5 +1,6 @@
 using SavegameBunker.Acceptance.Driver;
 using SavegameBunker.Core;
+using SavegameBunker.Core.IO;
 using AcceptanceFolders = SavegameBunker.Acceptance.Driver.KnownFolderValues;
 using CoreFolders = SavegameBunker.Core.Paths.KnownFolderValues;
 
@@ -20,13 +21,21 @@ public sealed partial class V2Driver : IEngineDriver
     {
         Folders = SyntheticFolders();
 
-        // The same wiring function the App uses (CONT-11); the driver only maps the folder record.
-        _engine = EngineServices.Create(new CoreFolders(
-            Folders.Documents,
-            Folders.SavedGames,
-            Folders.AppData,
-            Folders.LocalAppData,
-            Folders.UserProfile));
+        // The same wiring function the App uses (CONT-11); the driver maps the folder record, keeps the
+        // app locations under the temp root and picks the portable canonicalizer, because it runs on Linux too.
+        _engine = EngineServices.Create(
+            new CoreFolders(
+                Folders.Documents,
+                Folders.SavedGames,
+                Folders.AppData,
+                Folders.LocalAppData,
+                Folders.UserProfile),
+            new AppLocations(
+                Path.Combine(Path.GetTempPath(), "SavegameBunker.V2Engine", "App"),
+                Path.Combine(Folders.LocalAppData, "SavegameBunker")),
+            new PhysicalFileOperations(TimeProvider.System),
+            new SavegameBunker.Core.Paths.PortablePathCanonicalizer(),
+            TimeProvider.System);
     }
 
     public DriverKind Kind => DriverKind.V2;
