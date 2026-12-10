@@ -177,7 +177,8 @@ public sealed class OperationQueueTests
         StartResult started = queue.TryStart(user);
 
         Assert.True(started.IsStarted);
-        await WaitUntilAsync(() => queue.Current.CancelRequested);
+        // TryStart publishes the pre-emption under the queue lock before it returns, so no wait is needed.
+        Assert.True(queue.Current.CancelRequested);
         Assert.Equal(OperationKind.StatusSweep, queue.Current.Kind);
         Assert.False(userEntered.Task.IsCompleted, "the user body must wait until the sweep body has returned");
         Assert.False(queue.TryStart(new OperationRequest(OperationKind.Restore, (_, _) => Task.CompletedTask)).IsStarted);
@@ -779,15 +780,5 @@ public sealed class OperationQueueTests
             await captured!.AwaitConfirmationAsync<bool>(Game("hades"), null!, CancellationToken.None));
         Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(null!, RestoreOutcome.Declined()));
         Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(Game("hades"), null!));
-    }
-
-    // Spins on a condition that a background thread makes true; the test fails by the xUnit run's own
-    // timeout if it never does. No clock is involved.
-    private static async Task WaitUntilAsync(Func<bool> condition)
-    {
-        while (!condition())
-        {
-            await Task.Yield();
-        }
     }
 }
