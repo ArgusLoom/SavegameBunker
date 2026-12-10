@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Outcomes;
@@ -126,17 +125,49 @@ public sealed class CatalogLoadTests : IDisposable
             stream.SetLength(OneGibibyte);
         }
 
-        var engine = _world.Engine();
-        var allocatedBefore = GC.GetTotalAllocatedBytes(precise: false);
-        var timer = Stopwatch.StartNew();
-        var session = await engine.Catalog.OpenAsync(_world.CatalogPath, Ct);
-        timer.Stop();
-        var allocated = GC.GetTotalAllocatedBytes(precise: false) - allocatedBefore;
+        // The file cannot be read at all while the block holds: a read would end as CatalogUnreadable.
+        // So CatalogMalformed can only come from the size check, which looks at the length and reads
+        // nothing. No timing and no allocation count is involved.
+        using var exclusive = OperatingSystem.IsWindows()
+            ? new FileStream(_world.CatalogPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)
+            : null;
+        try
+        {
+            if (!OperatingSystem.IsWindows())
+            {
+                File.SetUnixFileMode(_world.CatalogPath, UnixFileMode.None);
+                if (CanRead(_world.CatalogPath))
+                {
+                    Assert.Skip("platform: file-permission this user reads a file with no permission bits (root)");
+                }
+            }
 
-        Assert.Equal(ErrorCode.CatalogMalformed, session.Current.Fatal!.Code);
-        Assert.True(timer.Elapsed < TimeSpan.FromSeconds(1), $"the load took {timer.Elapsed}");
-        Assert.True(allocated < 64L * 1024 * 1024, $"the load allocated {allocated} bytes, so it read the file");
+            var session = await _world.Engine().Catalog.OpenAsync(_world.CatalogPath, Ct);
+
+            Assert.Equal(ErrorCode.CatalogMalformed, session.Current.Fatal!.Code);
+        }
+        finally
+        {
+            if (!OperatingSystem.IsWindows())
+            {
+                File.SetUnixFileMode(_world.CatalogPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            }
+        }
+
         Assert.Equal(OneGibibyte, new FileInfo(_world.CatalogPath).Length);
         Assert.Equal(["games.json"], _world.CatalogFolderFiles());
+    }
+
+    private static bool CanRead(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 }
