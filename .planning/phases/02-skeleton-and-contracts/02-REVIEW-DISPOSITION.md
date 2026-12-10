@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "A cancel request still cancels the body's token in the Finishing phase"
   - id: WR-01
     severity: warning
@@ -88,7 +88,7 @@ recorded: 2026-12-10T14:59:56.241Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| CR-01 | critical | open | - |
+| CR-01 | critical | fixed | orchestrator 2026-12-10: CancelCurrent leaves the token live in Finishing; test A_cancel_after_EnterFinishing_leaves_the_body_token_uncancelled |
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |

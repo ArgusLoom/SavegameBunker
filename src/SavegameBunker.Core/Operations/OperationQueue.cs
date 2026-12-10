@@ -151,11 +151,14 @@ public sealed class OperationQueue
 
     /// <summary>
     /// Asks the running operation to stop: <see cref="OperationState.CancelRequested"/> becomes true in one new
-    /// state and the body's token is cancelled. Asking again, or while idle, changes nothing.
+    /// state and the body's token is cancelled. Asking again, or while idle, changes nothing. In the
+    /// <see cref="QueuePhase.Finishing"/> phase the request is recorded but the token stays live, because the
+    /// body is past the point where stopping is safe (a restore swapping the save folder).
     /// </summary>
     public void CancelCurrent()
     {
         Slot slot;
+        bool cancelToken;
         lock (_gate)
         {
             if (_running is not { } running || _current.CancelRequested)
@@ -164,10 +167,15 @@ public sealed class OperationQueue
             }
 
             slot = running;
+            cancelToken = _current.Phase != QueuePhase.Finishing;
             Publish(_current with { CancelRequested = true });
         }
 
-        slot.Cancel();
+        if (cancelToken)
+        {
+            slot.Cancel();
+        }
+
         Deliver();
     }
 

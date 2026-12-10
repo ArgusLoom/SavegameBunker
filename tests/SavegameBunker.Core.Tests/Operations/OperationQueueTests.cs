@@ -616,6 +616,30 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    public async Task A_cancel_after_EnterFinishing_leaves_the_body_token_uncancelled()
+    {
+        (OperationQueue queue, _) = NewQueue();
+        TaskCompletionSource finishing = NewGate();
+        TaskCompletionSource release = NewGate();
+        CancellationToken bodyToken = default;
+        queue.TryStart(new OperationRequest(OperationKind.Restore, async (context, token) =>
+        {
+            bodyToken = token;
+            context.EnterFinishing();
+            finishing.SetResult();
+            await release.Task;
+        }));
+        await finishing.Task;
+
+        queue.CancelCurrent();
+        bool cancelledWhileFinishing = bodyToken.IsCancellationRequested;
+        release.SetResult();
+        await queue.Drained;
+
+        Assert.False(cancelledWhileFinishing);
+    }
+
+    [Fact]
     public async Task SetCurrentGame_changes_the_state_once_per_change_and_idle_clears_it()
     {
         (OperationQueue queue, RecordingObserver observer) = NewQueue();
