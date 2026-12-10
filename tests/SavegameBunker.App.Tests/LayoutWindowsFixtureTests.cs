@@ -82,8 +82,10 @@ public sealed class LayoutWindowsFixtureTests : IDisposable
         string backups = Make("backups");
         Directory.CreateDirectory(Path.Combine(backups, "x"));
 
+        // Starts one letter below the canonicalizer contract test, which takes Z: the two classes run in
+        // parallel and a shared letter would make one of them skip.
         char? letter = null;
-        for (char candidate = 'Z'; candidate >= 'D'; candidate--)
+        for (char candidate = 'Y'; candidate >= 'D'; candidate--)
         {
             if (!Directory.Exists(candidate + @":\"))
             {
