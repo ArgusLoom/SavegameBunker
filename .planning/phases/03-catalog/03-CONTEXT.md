@@ -28,6 +28,10 @@ the roadmap, OD1, OD14, OD22 and OD25.
   states).
 
 ### Safety copy before the app rewrites the catalog
+- **D-03 (amended 2026-12-11, review WR-03):** the safety copy is now made once per adopted on-disk
+  version, not once per session — a load that adopts bytes the session has not loaded or written
+  resets it, so a hand edit adopted by a D-02 reload gets its own `.bak`. SPEC.md and
+  `docs/DECISIONS.md` carry the amendment. Original wording:
 - **D-03:** Before the **first write of a session** to an existing catalog, the current file is
   copied byte for byte to a `.bak` beside it: `<catalog file name>.bak` (e.g. `games.json.bak`,
   `retro.json.bak`), in the folder of the resolved catalog path (the path CAT-05 resolves once).
