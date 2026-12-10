@@ -601,28 +601,35 @@ Generalise `FindProblems` with a suffix parameter and move it to the `Acceptance
 | A12 | The tracer should use a Paths test that is host-neutral (the first theory is forward-slash only) | Pattern 2 | Tracer fails on Linux for a reason unrelated to the plumbing |
 | A13 | `Core` exposes a public `Paths` member on `EngineServices` (not in ARCHITECTURE.md section 9's four-interface list) so the Paths slice has a route through `EngineServices.Create` | Pattern 8 | Alternative: V2Driver news `PathResolver` directly, which breaks "one wiring function" for the Paths slice |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **A. Windows-literal Paths tests on the Linux leg**
    - What we know: R1 says Linux `Path` is no oracle; measured proof above; 36 Paths tests of which an estimated 15-20 contain backslash/drive/UNC literals (not counted exactly).
    - What's unclear: exact classification, and whether the owner wants any Linux assertion of Windows semantics.
    - Recommendation: `platform: windows-paths` skips on Linux (above). The Windows leg proves all. No further Windows-semantic model in Core.
+   - RESOLVED: recommendation adopted in plan 02-15 (Task 2 classifies the tests exactly).
 
 2. **B. Which projects get which ban files, and "v2 project" scope**
    - What we know: ARCH-04 registry ban applies "in every v2 project without exception"; mutation/time/`MessageBox`/UI bans are meant for Core and App.
    - Recommendation: registry ban in Core, App, Core.Tests, App.Tests, Acceptance, Acceptance.V1; mutation and time bans only in Core and App; UI bans in App only; `legacy/` and its moved FixtureGen get none. The App `Views`/`Infrastructure` exemption plus a source scan "no mutation API in App at all" closes the gap A2.
+   - RESOLVED: recommendation adopted in plan 02-03 (per-project ban wiring).
 
 3. **C. FixtureGen**: move into `legacy/` (recommended, honours ARCH-02's letter) or keep with a named exception. Owner glance (cheap).
+   - RESOLVED: move into `legacy/`, adopted in plan 02-14 (A11); the named-exception alternative stays open to `/gsd-review`.
 
-4. **D. Seam read member**: confirm `OpenSharedRead` on `IFileOperations` as an uncounted `[ReadOnly]` member (CONT-08 says it is on the interface; ARCHITECTURE.md argued reads stay off it). Resolved by CONT-08 text; flagged because it changes the counting rule.
+4. **D. Seam read member**: confirm `OpenSharedRead` on `IFileOperations` as an uncounted `[ReadOnly]` member (CONT-08 says it is on the interface; ARCHITECTURE.md argued reads stay off it). RESOLVED by CONT-08 text and carried into plan 02-08; flagged because it changes the counting rule.
 
 5. **E. `ArchivePayload` and manifest production inside `CreateArchive`**: the exempt file must stay mechanical while BAK-02 requires the manifest to describe the bytes actually packed. Proposed: the payload carries per-entry openers and a callback that builds the manifest bytes from the packed (length, SHA-256) results. Review in `/gsd-review`; phase 4 implements.
+   - RESOLVED: payload-callback design adopted in plan 02-08 (seam contract); phase 4 implements the callback.
 
 6. **F. TimeProvider.Testing version**: 10.11.1 (recommended, matches LTS) versus 11.1.0 (newest). Cosmetic.
+   - RESOLVED: 10.11.1, adopted in plan 02-02.
 
 7. **G. Leaf-copy scope in this phase**: copy `PathResolver`, `PathCompare`, `IdSlug` (-> `GameId`) now (needed by the Paths slice and Phase 2 exit); defer `DirectoryWalk`/`ReparseFile` rules, `known-games.json`, the wiki-URL builder, size/elapsed formatters, icons and styles to the phases that consume them (4, 7, 8) unless a plan wants them as copy-only tasks. ARCH-07 lists all of them; `ROADMAP` Phase 2 success criterion lists only "engine-side leaves". Recommendation: copy only the engine-side leaves that have a consumer in Phase 2 plus those needed by `V2Driver`; record the rest as "copy when first consumed" in the plan.
+   - RESOLVED: plans 02-07, 02-09 and 02-10 copy the leaves ARCH-07 lists for this phase (plan 02-09: known-games table and wiki-URL builder with their leaf-copy tests); their scope is fixed by those plans' `files_modified`.
 
 8. **H. Wiki lint effect**: none expected (tag-based citations); verify with `pwsh scripts/lint-wiki.ps1` at the end of Wave 1.
+   - RESOLVED: the lint run is an automated check in plans 02-04, 02-13, 02-14 and 02-15.
 
 ## Environment Availability
 
