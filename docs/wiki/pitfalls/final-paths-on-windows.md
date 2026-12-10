@@ -14,6 +14,7 @@ verified_by:
   - BHV-LAYOUT-016
   - BHV-LAYOUT-017
   - BHV-LAYOUT-018
+  - BHV-LAYOUT-020
 ---
 
 # Final paths on Windows
@@ -61,6 +62,18 @@ Measured on NTFS with the shipped v2 `WindowsPathCanonicalizer` (spike 02, not e
   per check, not one per path.
 - A path that does not exist yet resolves its nearest existing ancestor and appends the rest, so a backup root that
   is about to be created is still checked.
+
+- A `\\?\` or `\\.\` path is not normalised by `Path.GetFullPath`, so one with a `.` or `..` segment is Unknown
+  instead of being walked lexically.
+
+## Accepted limit
+
+Loopback detection knows `localhost`, the loopback addresses and this machine's NetBIOS name. A share on this
+machine spelled with its DNS name or a LAN address is not recognised as loopback: if Windows reports such a UNC
+final path, it never compares equal to the same folder's drive path and the verdict can be Disjoint for a real
+overlap. Closing it means resolving the host name against the local interfaces, which would add network access
+(DNS) to a save path check that is otherwise local, so the owner accepted the limit (review IN-04, 2026-12-11). The
+same-machine admin-share spelling is mapped, and any other UNC form on a loopback server is Unknown.
 
 ## Rebuild checklist
 
