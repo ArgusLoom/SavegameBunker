@@ -24,6 +24,18 @@
     <value>SavegameBunker could not start: {0}</value>
     <comment>{0} is the exception message.</comment>
   </data>
+  <data name="SecondInstanceCaption" xml:space="preserve">
+    <value>SavegameBunker</value>
+    <comment>Caption of the notice shown when a second copy is started.</comment>
+  </data>
+  <data name="SecondInstanceText" xml:space="preserve">
+    <value>SavegameBunker is already running with the games list {0}.</value>
+    <comment>{0} is the path of the games list the first copy has open.</comment>
+  </data>
+  <data name="SecondInstanceTextNoCatalog" xml:space="preserve">
+    <value>SavegameBunker is already running.</value>
+    <comment>Second-copy notice when the first copy's games list is not known (no argument).</comment>
+  </data>
   <data name="Error_PathEmpty" xml:space="preserve">
     <value>The path is empty.</value>
     <comment>ErrorCode.PathEmpty; no arguments.</comment>

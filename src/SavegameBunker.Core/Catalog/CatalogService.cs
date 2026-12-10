@@ -1,3 +1,4 @@
+using System.Text;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Outcomes;
@@ -32,6 +33,12 @@ public sealed class CatalogService
         Canonicalizer = canonicalizer;
         Layout = layout;
     }
+
+    /// <summary>The marker file name under <see cref="AppLocations.LocalDataRoot"/>.</summary>
+    internal const string OpenCatalogMarkerName = "open-catalog.txt";
+
+    // A path is far shorter; anything bigger is not a marker this app wrote.
+    private const int MaxMarkerBytes = 4 * 1024;
 
     internal PathResolver Paths { get; }
 
@@ -86,6 +93,106 @@ public sealed class CatalogService
         var session = new CatalogSession(this, path);
         await session.ReloadAsync(cancellationToken).ConfigureAwait(false);
         return session;
+    }
+
+    private string OpenCatalogMarkerPath => Path.Combine(Locations.LocalDataRoot, OpenCatalogMarkerName);
+
+    /// <summary>
+    /// Records which catalog this copy has open in <c>open-catalog.txt</c> under the per-user data folder,
+    /// so a second copy can name it in its notice (CAT-06). Written through a temp and a rename, like every
+    /// other file the app writes, so a reader never sees half a path. Never throws; a failure only means a
+    /// later notice cannot name the catalog.
+    /// </summary>
+    /// <param name="catalogPath">The catalog path this copy opened.</param>
+    /// <param name="cancellationToken">Cancels the write.</param>
+    public async Task<Result<string>> RecordOpenCatalogAsync(string catalogPath, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalogPath);
+        var marker = OpenCatalogMarkerPath;
+        var temp = TempPathFor(marker);
+        try
+        {
+            await FileOperations.CreateDirectoryAsync(Locations.LocalDataRoot, cancellationToken).ConfigureAwait(false);
+            await FileOperations.WriteDurableAsync(temp, Encoding.UTF8.GetBytes(catalogPath), cancellationToken).ConfigureAwait(false);
+            if (File.Exists(marker))
+            {
+                await FileOperations.ReplaceFileAsync(temp, marker, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await FileOperations.PublishNewAsync(temp, marker, cancellationToken).ConfigureAwait(false);
+            }
+
+            return Result.Ok(marker);
+        }
+        catch (OperationCanceledException)
+        {
+            await DeleteMarkerFileQuietlyAsync(temp).ConfigureAwait(false);
+            return Result.Cancelled<string>();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await DeleteMarkerFileQuietlyAsync(temp).ConfigureAwait(false);
+            return Result.Fail<string>(OperationError.Of(ErrorCode.CatalogWriteFailed, marker).WithDetail(ex.Message));
+        }
+    }
+
+    /// <summary>
+    /// Reads the catalog path the running copy recorded, or null when there is none: the file is absent,
+    /// unreadable, larger than 4 KiB, empty or more than one line. Synchronous on purpose, so App startup
+    /// can call it before any window exists without blocking on a synchronization context.
+    /// </summary>
+    public string? ReadOpenCatalogMarker()
+    {
+        try
+        {
+            var marker = OpenCatalogMarkerPath;
+            if (new FileInfo(marker).Length > MaxMarkerBytes)
+            {
+                return null;
+            }
+
+            var text = Encoding.UTF8.GetString(File.ReadAllBytes(marker));
+            var line = text.EndsWith("\r\n", StringComparison.Ordinal) ? text[..^2]
+                : text.EndsWith('\n') ? text[..^1]
+                : text;
+            return line.Length == 0 || line.AsSpan().IndexOfAny('\r', '\n') >= 0 ? null : line;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Deletes the marker when the copy that wrote it exits, so a later second copy that starts before the
+    /// next marker is written does not name a previous run's catalog. Best effort: a failure is swallowed
+    /// because nothing the user does depends on it. A marker a crash leaves behind stays stale until the
+    /// next start rewrites it; that case is accepted.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the delete.</param>
+    public async Task ClearOpenCatalogMarkerAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await FileOperations.DeleteFileAsync(OpenCatalogMarkerPath, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            // Best effort by contract.
+        }
+    }
+
+    private async Task DeleteMarkerFileQuietlyAsync(string path)
+    {
+        try
+        {
+            await FileOperations.DeleteFileAsync(path, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A leftover hidden temp is harmless.
+        }
     }
 
     /// <summary>The folder of the catalog path as given, or null when it has none (a bare root).</summary>

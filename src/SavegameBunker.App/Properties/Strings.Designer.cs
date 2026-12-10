@@ -412,6 +412,33 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker.
+        /// </summary>
+        public static string SecondInstanceCaption {
+            get {
+                return ResourceManager.GetString("SecondInstanceCaption", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is already running with the games list {0}..
+        /// </summary>
+        public static string SecondInstanceText {
+            get {
+                return ResourceManager.GetString("SecondInstanceText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is already running..
+        /// </summary>
+        public static string SecondInstanceTextNoCatalog {
+            get {
+                return ResourceManager.GetString("SecondInstanceTextNoCatalog", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to {0} GB.
         /// </summary>
         public static string Size_Gigabytes {
