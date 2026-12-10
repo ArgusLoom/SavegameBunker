@@ -57,8 +57,8 @@ you loop independently; weak criteria ("make it work") require constant clarific
 ```powershell
 dotnet build SavegameBunker.sln                          # build
 dotnet test SavegameBunker.sln                           # run the xUnit suite
-dotnet run --project src/SavegameBunker                  # run the WPF app
-dotnet run --project src/SavegameBunker -- D:\retro.json  # run it against another catalog
+dotnet run --project legacy/SavegameBunker                  # run the WPF app
+dotnet run --project legacy/SavegameBunker -- D:\retro.json  # run it against another catalog
 ```
 
 The app and its xUnit suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
@@ -72,7 +72,7 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
 
 ## Hard constraints
 
-- **Exactly two NuGet dependencies in the shipping app.** `src/SavegameBunker/SavegameBunker.csproj` carries
+- **Exactly two NuGet dependencies in the shipping app.** `legacy/SavegameBunker/SavegameBunker.csproj` carries
   exactly two shipping `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no
   third. No DI container, no logging library, no serialization library, no auto-update framework.
   Trimming stays off. Test-only packages (xUnit) remain the separate exception. The rule protects
@@ -84,7 +84,7 @@ assert settled state with `WaitForAsync`, not a snapshot right after a command f
 - **The app does not touch the registry.** Launching, uninstalling and installation detection are
   deliberately out of scope; nothing reads `InstallLocation` or `UninstallString`. Do not add them back
   — every action is deliberately independent of whether a game is installed.
-- **One catalog file:** `src/SavegameBunker/games.json`, copied to the build output
+- **One catalog file:** `legacy/SavegameBunker/games.json`, copied to the build output
   (`CopyToOutputDirectory=PreserveNewest`). It is the file the app reads when no path is given on
   the command line.
 - **The catalog file is the entire configuration.** It holds `backupRoot` next to the games, and the

@@ -175,7 +175,7 @@ and the test suite needs Windows.
 ```powershell
 dotnet build SavegameBunker.sln
 dotnet test SavegameBunker.sln
-dotnet run --project src/SavegameBunker
+dotnet run --project legacy/SavegameBunker
 ```
 
 The single-file publish command is in [Releasing](#releasing) — the release zip CI builds is
@@ -201,7 +201,7 @@ To publish the single-file build locally instead, keep the version-matching flag
 uses on Linux:
 
 ```powershell
-dotnet publish src/SavegameBunker/SavegameBunker.csproj -c Release -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:EnableWindowsTargeting=true -p:DebugType=none -p:DebugSymbols=false -o publish
+dotnet publish legacy/SavegameBunker/SavegameBunker.csproj -c Release -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:EnableWindowsTargeting=true -p:DebugType=none -p:DebugSymbols=false -o publish
 ```
 
 </details>
