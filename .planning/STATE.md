@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Phase 2 planned (16 plans, 12 waves); cross-AI review next, then execution
-last_updated: "2026-12-10T00:00:00.000Z"
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-12-10T04:56:06.097Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: bba200428527b7319b79f5f679aedbff6fdf0048
+state_head: f26e0dd774d0d0bc2bd8310567017cd00637ce6b
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 24
+  completed_plans: 25
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 0 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 1 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -99,6 +99,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: `EngineServices` exposes a public `Paths` member so the Paths slice runs through the one wiring function (A13, plans 02-01/02-12)
 - [Phase 02]: `GameId` and `ArchiveName` return null for invalid input; the caller owns the error code. The reserved-name set adds COM0, LPT0, CONIN$, CONOUT$ and is shared with archive entry names (A6, plan 02-07)
 - [Phase 02]: `Styles.xaml` and the icon dictionaries are copied byte-identical to `legacy/` (plan 02-10); cleanup waits for phases 7-8
+- [Phase 02]: 02-01: PathResolver keeps v1's Path.IsPathRooted check; Linux is no oracle for Windows path syntax
+- [Phase 02]: 02-01: PathResolver carries private Normalize/IsSameOrInside until plan 02-07 supplies the shared Windows path comparer
+- [Phase 02]: 02-01: pending skips are legal only in _V2 classes for slices in scripts/skip-allowance.json; -MinV2Results guards an undiscovered V2 project
 
 ## Pending Todos
 
@@ -161,8 +164,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10
-**Stopped At:** Phase 2 planned (16 plans, checker iteration 1 applied); cross-AI review not yet run
+**Last Date:** 2026-12-10T04:56:05.646Z
+**Stopped At:** Completed 02-01-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -209,3 +212,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P18 | 40min | 3 tasks | 12 files |
 | Phase 01 P19 | 30min | 2 tasks | 18 files |
 | Phase 01 P20 | not captured | 2 tasks | 7 files |
+| Phase 02 P01 | 70 min | 2 tasks | 28 files |
