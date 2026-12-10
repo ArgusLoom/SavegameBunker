@@ -5,6 +5,9 @@
 root = false
 
 [*.cs]
+# RS0030 is the banned-API rule: in tests only the registry list is wired, and a hit there must fail
+# the build whether or not TreatWarningsAsErrors is set.
+dotnet_diagnostic.RS0030.severity = error
 # Test names use underscores to read as sentences (Relative_template_resolves_against_the_base).
 dotnet_diagnostic.CA1707.severity = none
 # xUnit discovers only public classes, so the "could be internal" advice cannot be followed.

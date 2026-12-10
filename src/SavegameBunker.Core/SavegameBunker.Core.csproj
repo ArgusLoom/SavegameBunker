@@ -16,8 +16,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The analyzer only reads files named BannedSymbols.txt or BannedSymbols.*.txt. -->
+    <!-- The analyzer only reads files named BannedSymbols.txt or BannedSymbols.*.txt. Core gets the
+         mutation, time and environment lists; the registry list comes from src/Directory.Build.props. -->
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Mutations.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Time.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.CoreEnvironment.txt" />
   </ItemGroup>
 
   <ItemGroup>

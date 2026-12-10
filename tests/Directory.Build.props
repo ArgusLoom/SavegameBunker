@@ -20,6 +20,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- API rules (ARCH-04, OD3): the same build-only analyzer as src/. Test projects get only the
+         registry list, because they legitimately mutate files to build layouts and read the clock to
+         measure; the registry ban holds in every v2 project without exception. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)../build/BannedSymbols.Registry.txt" />
+  </ItemGroup>
+
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>

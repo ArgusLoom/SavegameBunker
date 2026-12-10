@@ -1,0 +1,13 @@
+// Machine and process state Core must not read itself (ARCH-07): the App resolves Known Folders and
+// hands them to Core as data. Core only. Generated from reflected IDs.
+M:System.Environment.GetEnvironmentVariable(System.String);Core receives machine values as data from App
+M:System.Environment.GetEnvironmentVariable(System.String,System.EnvironmentVariableTarget);Core receives machine values as data from App
+M:System.Environment.GetEnvironmentVariables(System.EnvironmentVariableTarget);Core receives machine values as data from App
+M:System.Environment.ExpandEnvironmentVariables(System.String);Core receives machine values as data from App
+M:System.Environment.GetFolderPath(System.Environment.SpecialFolder);Core receives machine values as data from App
+M:System.Environment.GetFolderPath(System.Environment.SpecialFolder,System.Environment.SpecialFolderOption);Core receives machine values as data from App
+M:System.Environment.GetEnvironmentVariables;Core receives machine values as data from App
+P:System.Environment.CurrentDirectory;Core receives machine values as data from App
+M:System.IO.Directory.GetCurrentDirectory;Core receives machine values as data from App
+M:System.IO.Path.GetTempPath;Core receives machine values as data from App
+P:System.AppContext.BaseDirectory;Core receives machine values as data from App

@@ -1,0 +1,33 @@
+// Wall-clock reads, timers and delays that do not take a TimeProvider (CONT-05). Core and App get
+// time from an injected TimeProvider so tests can drive it. Generated from reflected IDs like
+// BannedSymbols.Mutations.txt, so every overload carries its own full ID.
+//
+// Not banned on purpose: Task.WaitAsync(CancellationToken) reads no clock, and the overloads that
+// take a TimeProvider (Task.Delay, Task.WaitAsync, CancellationTokenSource) are the replacements.
+P:System.DateTime.Now;Use TimeProvider
+P:System.DateTime.Today;Use TimeProvider
+P:System.DateTime.UtcNow;Use TimeProvider
+P:System.DateTimeOffset.UtcNow;Use TimeProvider
+P:System.DateTimeOffset.Now;Use TimeProvider
+P:System.Environment.TickCount;Use TimeProvider
+P:System.Environment.TickCount64;Use TimeProvider
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan);Use TimeProvider
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);Use TimeProvider
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.Tasks.Task.Delay(System.Int32);Use TimeProvider
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan);Use TimeProvider
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.Thread.Sleep(System.Int32);Use TimeProvider
+M:System.Threading.Thread.Sleep(System.TimeSpan);Use TimeProvider
+M:System.Diagnostics.Stopwatch.#ctor;Use TimeProvider
+M:System.Diagnostics.Stopwatch.StartNew;Use TimeProvider
+M:System.Diagnostics.Stopwatch.GetElapsedTime(System.Int64);Use TimeProvider
+M:System.Diagnostics.Stopwatch.GetTimestamp;Use TimeProvider
+T:System.Threading.Timer;Use TimeProvider
+T:System.Timers.Timer;Use TimeProvider
+M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan);Use TimeProvider
+M:System.Threading.CancellationTokenSource.#ctor(System.Int32);Use TimeProvider
+M:System.Threading.CancellationTokenSource.CancelAfter(System.TimeSpan);Use TimeProvider
+M:System.Threading.CancellationTokenSource.CancelAfter(System.Int32);Use TimeProvider

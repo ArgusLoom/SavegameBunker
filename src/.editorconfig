@@ -9,6 +9,17 @@ root = false
 # TreatWarningsAsErrors, so it still fails the build if someone later turns that property off.
 dotnet_diagnostic.RS0030.severity = error
 
+[SavegameBunker.Core/IO/PhysicalFileOperations.cs]
+# The one IFileOperations implementation is the single place that may call the mutating filesystem
+# and ZIP APIs the ban lists forbid everywhere else (ARCH-04, A2). Scoped to this one file.
+dotnet_diagnostic.RS0030.severity = none
+
+[SavegameBunker.App/{Views,Infrastructure}/**.cs]
+# Views and the dispatcher-marshalling infrastructure legitimately use System.Windows.Data and
+# System.Windows.Threading. RS0030 is one rule id, so this also lifts the mutation, time and registry
+# lists in these two folders; plan 02-04's source scan and the assembly-reference tests cover that gap.
+dotnet_diagnostic.RS0030.severity = none
+
 [SavegameBunker.Core/**.cs]
 # Core returns error codes and never shows text to a user, so exception messages are for
 # developers and CA1303 (use resources for literals) does not apply. Scoped to the Core folder so

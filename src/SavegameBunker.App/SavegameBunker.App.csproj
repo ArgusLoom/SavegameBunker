@@ -24,6 +24,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The analyzer only reads files named BannedSymbols.txt or BannedSymbols.*.txt. App gets the
+         mutation, time and UI lists; the registry list comes from src/Directory.Build.props. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Mutations.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Time.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\build\BannedSymbols.Ui.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="SavegameBunker.App.Tests" />
   </ItemGroup>
 

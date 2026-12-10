@@ -24,6 +24,8 @@
          project adds as AdditionalFiles. Build-only: PrivateAssets=all keeps it out of the shipped
          package set, and the shipping-package test ignores it for that reason. -->
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <!-- The registry list applies to every v2 project, src and tests alike: the app never touches it. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)../build/BannedSymbols.Registry.txt" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
