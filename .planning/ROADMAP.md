@@ -38,7 +38,7 @@ Active milestone. Everything from here to the History section belongs to v2.0.
 
 - [x] **Phase 1: Knowledge capture** - Wiki, fixture corpus and a black-box acceptance suite proven green against v1, so nothing v1 knows is lost (completed 2026-12-09)
 - [x] **Phase 2: Skeleton and contracts** - `legacy/` move, Core and App projects, enforced boundaries and API bans, and every cross-cutting contract fixed once (completed 2026-12-10)
-- [ ] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance
+- [x] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance (completed 2026-12-11)
 - [ ] **Phase 4: Backup and status** - Manifest-bearing, verified, never-partial archives; one comparison for status and skip-if-unchanged; legacy reader, scan and relocator
 - [ ] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; then `legacy/` is deleted
 - [x] **Phase 6: Design** - Screenshot inventory, main-window variants, owner decision and an approved `UI-SPEC.md` (completed 2026-12-10)
@@ -264,7 +264,7 @@ APP-13 and APP-14 to 7; REL to 8). One adjustment and several cross-phase touche
   3. Overlap resolution is tri-state: catalog load never blocks on `Unknown` while an action refuses on it, and resolution runs off the UI thread with a time limit and a per-volume cache so a dead network share cannot freeze startup (CAT-04)
   4. A catalog edit from the UI never overwrites an external edit: the writer re-reads and byte-compares with what the session loaded, writes through a temp file in the same folder and resolves a linked catalog path once; tests cover an edit between load and save, first creation, external deletion and symlinked, read-only and held-open catalogs (CAT-05)
   5. A user who launches a second copy is told "SavegameBunker is already running", with the open catalog named, and the second copy exits; the guard is a `Global\SavegameBunker.<user SID>` mutex, an elevated or cross-session `UnauthorizedAccessException` counts as "already running", and a GC test proves the guard survives collection (CAT-06)
-**Plans**: 2/2 plans executed run in sequence (owner Planning Shape: Step 0 spike, then writer rules with overlap and single instance, then tests; split in two on 2026-12-10 because one plan exceeded the context window)
+**Plans**: 2/2 plans complete run in sequence (owner Planning Shape: Step 0 spike, then writer rules with overlap and single instance, then tests; split in two on 2026-12-10 because one plan exceeded the context window)
 
 Plans:
 **Wave 1**
@@ -387,7 +387,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 |-------|----------------|--------|-----------|
 | 1. Knowledge capture | 24/24 | Complete    | 2026-12-09 |
 | 2. Skeleton and contracts | 16/16 | Complete    | 2026-12-10 |
-| 3. Catalog | 2/2 | In Progress | - |
+| 3. Catalog | 2/2 | Complete    | 2026-12-11 |
 | 4. Backup and status | 0/0 | Not started | - |
 | 5. Restore | 0/0 | Not started | - |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |

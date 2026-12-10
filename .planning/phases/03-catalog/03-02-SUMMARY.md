@@ -174,7 +174,7 @@ Platform skips: on this Windows host `BHV-LAYOUT-017` (`platform: windows-paths 
 **3. [Rule 3 - Blocking] Two helper files not in the plan's file list**
 - **Found during:** Task 6
 - **Issue:** Three test classes share one scratch layout, and two tests need a canonicalizer they can block.
-- **Fix:** `Catalog/CatalogWorld.cs` (temp layout, engine, `AdvanceUntilCompletedAsync`) and `Catalog/ScriptedCanonicalizer.cs`. Both are test helpers, not guards or lints.
+- **Fix:** `tests/SavegameBunker.Core.Tests/Catalog/CatalogWorld.cs` (temp layout, engine, `AdvanceUntilCompletedAsync`) and `tests/SavegameBunker.Core.Tests/Catalog/ScriptedCanonicalizer.cs`. Both are test helpers, not guards or lints.
 - **Commit:** `744616d`
 
 **4. [Rule 1 - Bug] `subst` letter collided with an existing test**
