@@ -34,8 +34,10 @@ public sealed class KnownFoldersTests
     }
 
     [Fact]
-    public void SavedGames_is_null_or_an_existing_absolute_directory_and_never_an_empty_string()
+    public void SavedGames_is_null_or_an_absolute_path_and_never_an_empty_string()
     {
+        // SHGetKnownFolderPath without flags returns the folder's path whether or not the directory
+        // exists, so a fresh profile or a CI image may name a missing folder; existence is not asserted.
         string? savedGames = KnownFolders.Read().SavedGames;
 
         if (savedGames is null)
@@ -43,6 +45,5 @@ public sealed class KnownFoldersTests
 
         Assert.NotEmpty(savedGames);
         Assert.True(Path.IsPathRooted(savedGames), savedGames);
-        Assert.True(Directory.Exists(savedGames), savedGames);
     }
 }
