@@ -54,3 +54,8 @@ dotnet_diagnostic.CA1031.severity = none
 # UnmappedV1MessageException only makes sense with the message and match count that explain the
 # failure; the standard parameterless and message-only constructors would build a meaningless one.
 dotnet_diagnostic.CA1032.severity = none
+
+[SavegameBunker.Core.Tests/KnownGames/WikiUrlTests.cs]
+# The refusal theory feeds raw strings (null, blank, hostile text) to WikiUrl.IsAllowed, which takes a
+# string by design; a Uri parameter would throw on the inputs the test exists to refuse.
+dotnet_diagnostic.CA1054.severity = none

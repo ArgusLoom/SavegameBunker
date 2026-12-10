@@ -57,3 +57,8 @@ dotnet_diagnostic.CA1308.severity = none
 # CA1700 reads "Reserved" in ArchiveEntryReservedName as a placeholder member. It names Windows'
 # reserved device names (CON, NUL, ...), the term the whole contract uses, so the name stays.
 dotnet_diagnostic.CA1700.severity = none
+
+[SavegameBunker.Core/KnownGames/WikiUrl.cs]
+# IsAllowed takes the raw string the dialog hands over (null, blank and hostile text included) and
+# answers false; a System.Uri parameter would throw on the very inputs the allowlist must refuse.
+dotnet_diagnostic.CA1054.severity = none
