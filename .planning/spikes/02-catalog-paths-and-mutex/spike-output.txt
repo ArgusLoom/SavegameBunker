@@ -1,0 +1,98 @@
+root: %USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc  fs: NTFS
+elevated: False  session id: 1  machine: <machine>
+
+== S1 junction (mklink /J) ==
+  junction: input=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\junction
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+  junction + inner: input=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\junction\inner
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+  junction + nonexistent leaf: input=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\junction\nope\x
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\nope\x  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+
+== S2 directory symlink (mklink /D) ==
+  not run: Ihre Berechtigungen reichen nicht aus, um diesen Vorgang auszuf?hren.
+
+== S3 subst ==
+  subst root: input=Z:\
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+  subst inner: input=Z:\inner
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+  subst nonexistent: input=Z:\nope
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\nope  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+
+== S4 8.3 short name ==
+  8.3 names are disabled on this volume: short name equals long name
+
+== S5 SMB loopback through the C$ admin share ==
+  net share exit=0; admin share C$ listed: False
+  Server service: STATE              : 4  RUNNING
+  server=localhost
+  admin share: input=\\localhost\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc
+    canonical=<null>  elapsed=4 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+  admin share + target: input=\\localhost\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner
+    canonical=<null>  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+  server=127.0.0.1
+  admin share: input=\\127.0.0.1\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc
+    canonical=<null>  elapsed=3 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+  admin share + target: input=\\127.0.0.1\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner
+    canonical=<null>  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+  server=<machine>
+  admin share: input=\\<machine>\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc
+    canonical=<null>  elapsed=9 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+  admin share + target: input=\\<machine>\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner
+    canonical=<null>  elapsed=10 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+  server=[::1]
+  admin share: input=\\[::1]\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc
+    canonical=<null>  elapsed=3 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+  admin share + target: input=\\[::1]\C$\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner
+    canonical=<null>  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=False  (canonical == plain canonical: False)
+
+== S6 drive mapped with net use to \\localhost\C$ ==
+  not run or denied: Systemfehler 67 aufgetreten.    Der Netzwerkname wurde nicht gefunden.
+
+== S7 volume GUID path of the system volume ==
+  volume guid: input=\\?\Volume{<guid>}\Users\<user>\AppData\Local\Temp\sbk-spike2-2ef956bc
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+  volume guid, DOS form of the same: input=\\?\%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc  elapsed=0 ms
+    same-or-inside plain target: raw=False  canonical=True  (canonical == plain canonical: True)
+
+== S8 dead SMB share \\192.0.2.1\share\x (TEST-NET-1) ==
+  attempt 1: returned <null> after 21026 ms
+  attempt 2: returned <null> after 0 ms
+  attempt 3: returned <null> after 0 ms
+  min=0 ms  max=21026 ms
+
+== S9 nonexistent subfolder, trailing separator, '..' segments ==
+  nonexistent subfolder: input=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\no\such\dir
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\no\such\dir  elapsed=0 ms
+    same-or-inside plain target: raw=True  canonical=True  (canonical == plain canonical: True)
+  trailing separator: input=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target  elapsed=0 ms
+    same-or-inside plain target: raw=True  canonical=True  (canonical == plain canonical: True)
+  dot-dot segments: input=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner\..\inner
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner  elapsed=0 ms
+    same-or-inside plain target: raw=True  canonical=True  (canonical == plain canonical: True)
+  dot-dot into a missing folder: input=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\missing\..\inner
+    canonical=%USERPROFILE%\AppData\Local\Temp\sbk-spike2-2ef956bc\target\inner  elapsed=0 ms
+    same-or-inside plain target: raw=True  canonical=True  (canonical == plain canonical: True)
+
+== S10 mutex Global\SavegameBunker.<SID> ==
+  parent: createdNew=True  elevated=False  session id=1
+  child: createdNew=False elevated=False session id=1
+  cross-session (RDP, fast user switching): not run, one logon session only; the OD25 rule counts UnauthorizedAccessException as running

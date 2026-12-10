@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Throwaway spike (Phase 3 Step 0). Not in the solution, not in CI. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\SavegameBunker.Core\SavegameBunker.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\SavegameBunker.App\SavegameBunker.App.csproj" />
+  </ItemGroup>
+</Project>

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-10] create | final paths on Windows
+
+New page `pitfalls/final-paths-on-windows.md`. It is written from spike 02, which ran the shipped `WindowsPathCanonicalizer` against junction, `subst`, volume GUID, loopback and dead-share spellings on NTFS. Two findings matter for the overlap rule. Link-based spellings only compare right after resolution, and a dead share blocked one resolve for 21 s, so every check runs behind a time limit. Pages touched: `pitfalls/final-paths-on-windows.md`, `index.md`, `log.md`.
+
 ## [2026-12-10] create | folder swap on Windows
 
 New page `pitfalls/folder-swap-on-windows.md`. It is written from the restore swap spike (`f9d07f6`), which ran the swap through the v2 `PhysicalFileOperations` on NTFS and recorded the HResults Windows returns. Two findings matter for Phase 5. A held file makes a folder move fail with `0x80070005` whatever its share mode, so a retry keyed on sharing violations never fires. A tree delete that fails part-way leaves a half-deleted folder. Pages touched: `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.

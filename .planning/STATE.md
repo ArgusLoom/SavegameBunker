@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 3
+current_phase: 03
 current_phase_name: Catalog
 status: executing
 stopped_at: Phase 6 complete, Phase 3 context captured, ready to plan Phase 3
-last_updated: "2026-12-10T21:32:13.898Z"
+last_updated: "2026-12-10T21:37:15.126Z"
 last_activity: 2026-12-10
-last_activity_desc: Phase 2 complete, transitioned to Phase 3
-state_head: 1bd7352315519ec69ada0ccbcffd2b37d456400d
+last_activity_desc: Phase 03 execution started
+state_head: 5e62c40780c66ba42118cb6152f92e7051b98cad
 progress:
   total_phases: 9
   completed_phases: 3
@@ -25,14 +25,14 @@ progress:
 See: `.planning/PROJECT.md`
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 3 — Catalog (Phases 1, 2 and 6 complete)
+**Current focus:** Phase 03 — Catalog
 
 ## Current Position
 
-Phase: 3 (Catalog) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-10 — Phase 2 complete, transitioned to Phase 3; Phase 6 (Design) completed in parallel: `06-UI-SPEC.md` approved by the owner
+Phase: 03 (Catalog) — EXECUTING
+Plan: 1 of 2
+Status: Executing Phase 03
+Last activity: 2026-12-10 — Phase 03 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -171,8 +171,11 @@ Settled inside the named phase's plan or discussion, not before:
 
 - `.planning/config.json` has `parallelization: 4` and `use_worktrees: true` (2026-12-08), so
   Phase 1 can port tests file by file in parallel worktrees.
-- Phase 3 plan: whether the Windows leg of `Acceptance` references App for the real
-  `IPathCanonicalizer`.
+- Phase 3 plan, decided in 03-01 Task 1 (spike 02, `.planning/spikes/02-catalog-paths-and-mutex/`): the
+  `Acceptance` project does not reference App, so the suite still runs on Linux with
+  `PortablePathCanonicalizer`. Junction, `subst`, 8.3 and SMB-loopback spellings are proven in
+  `App.Tests` through `AppComposition.CreateEngine().Layout`, the same Core `LayoutChecker` with the real
+  `WindowsPathCanonicalizer`. `ResolveTimeLimit` stays 3 s (a dead share blocked one resolve for 21 s).
 - Phase 4 plan: time tolerance for v2 manifests on exFAT/FAT32 (status hint only; skip decisions
   use full content equality).
 - Phase 5 plan: full versus cheap verification of the safety archive at recovery (research
