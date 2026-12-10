@@ -57,29 +57,39 @@ public sealed class PathResolver
             return Result.Fail<string>(OperationError.Of(ErrorCode.PathEmpty));
         }
 
-        // A pseudo-variable is substituted only when its folder is known. A null or empty value
-        // leaves the token in place, so the leftover-% guard below reports "unresolved variable
-        // %SAVEDGAMES%" instead of the misleading "not an absolute path" a rootless substitution
-        // would produce.
-        var withDocuments = Substitute(template, "%DOCUMENTS%", _folders.Documents);
-        var withSavedGames = Substitute(withDocuments, "%SAVEDGAMES%", _folders.SavedGames);
-
-        // Only the five documented variables are expanded, deliberately not the process
-        // environment, which would silently expand %TEMP% or %PATH% when they appear in a template.
-        var expanded = VariableToken.Replace(withSavedGames, match => match.Value.ToUpperInvariant() switch
+        // One pass over the template's own tokens: only the five documented variables are expanded,
+        // deliberately not the process environment, which would silently expand %TEMP% or %PATH%.
+        // Any other token is an unresolved variable; left alone it would become a relative path
+        // segment and resolve against the application directory. Deciding this on the template
+        // rather than on the expanded text keeps a known folder whose own name holds percent signs
+        // ("D:\50% off\100% saves") from being read as a variable (BHV-PATHS-009). A pseudo-variable
+        // whose folder is unknown (null or empty) is reported as unresolved too, not substituted
+        // into a rootless path that would only fail later as "not absolute".
+        string? unresolved = null;
+        var expanded = VariableToken.Replace(template, match =>
         {
-            "%APPDATA%" => _folders.AppData,
-            "%LOCALAPPDATA%" => _folders.LocalAppData,
-            "%USERPROFILE%" => _folders.UserProfile,
-            _ => match.Value,
+            string? value = match.Value.ToUpperInvariant() switch
+            {
+                "%DOCUMENTS%" => _folders.Documents,
+                "%SAVEDGAMES%" => _folders.SavedGames,
+                "%APPDATA%" => _folders.AppData,
+                "%LOCALAPPDATA%" => _folders.LocalAppData,
+                "%USERPROFILE%" => _folders.UserProfile,
+                _ => null,
+            };
+
+            if (string.IsNullOrEmpty(value))
+            {
+                unresolved ??= match.Value;
+                return match.Value;
+            }
+
+            return value;
         });
 
-        // A %...% pair that survived substitution is an unresolved variable: left alone it would
-        // become a relative path segment and resolve against the application directory.
-        var unresolved = VariableToken.Match(expanded);
-        if (unresolved.Success)
+        if (unresolved is not null)
         {
-            return Result.Fail<string>(OperationError.Of(ErrorCode.PathUnresolvedVariable, unresolved.Value));
+            return Result.Fail<string>(OperationError.Of(ErrorCode.PathUnresolvedVariable, unresolved));
         }
 
         expanded = expanded.Replace('/', Path.DirectorySeparatorChar);
@@ -157,14 +167,11 @@ public sealed class PathResolver
             : $"{best.Token}/{remainder.Replace(Path.DirectorySeparatorChar, '/')}";
     }
 
-    private static string Substitute(string template, string token, string? folder) =>
-        template.Contains(token, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(folder)
-            ? template.Replace(token, folder, StringComparison.OrdinalIgnoreCase)
-            : template;
-
     // Full path with any trailing separator trimmed, except a drive root, which keeps its
-    // separator: trimming "E:\" to "E:" would name the current directory on that drive. Plan
-    // 02-07 replaces these two helpers with the shared Windows path comparer.
+    // separator: trimming "E:\" to "E:" would name the current directory on that drive. These two
+    // helpers deliberately stay separate from WindowsPathComparer: it folds names to NFC, and NTFS
+    // keeps NFC and NFD spellings as two folders, so a template built under that folding would
+    // resolve to the other folder and break the round trip (BHV-PATHS-021).
     private static string Normalize(string path)
     {
         var full = Path.GetFullPath(path);
