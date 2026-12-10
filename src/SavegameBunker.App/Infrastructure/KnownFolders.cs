@@ -34,17 +34,14 @@ internal static class KnownFolders
     private static string? ReadSavedGames()
     {
         int hr = NativeMethods.SHGetKnownFolderPath(SavedGamesFolderId, 0, IntPtr.Zero, out IntPtr path);
-        if (hr != 0 || path == IntPtr.Zero)
-            return null;
-
         try
         {
-            return NullIfEmpty(Marshal.PtrToStringUni(path));
+            return hr != 0 || path == IntPtr.Zero ? null : NullIfEmpty(Marshal.PtrToStringUni(path));
         }
         finally
         {
-            // The shell allocates the string on the COM heap and the caller must free it,
-            // whatever the outcome, or every resolution leaks unmanaged memory.
+            // The shell allocates the string on the COM heap and the caller must free it whether
+            // the call succeeds or not, or every resolution leaks unmanaged memory. Freeing zero is a no-op.
             NativeMethods.CoTaskMemFree(path);
         }
     }
