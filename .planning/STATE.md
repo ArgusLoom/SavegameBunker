@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 2
 current_phase_name: Skeleton and contracts
 status: planned
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-12-10T04:56:06.097Z"
+stopped_at: Completed 02-14-PLAN.md
+last_updated: "2026-12-10T05:00:44.257Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 2 planned and checked; STATE, PROJECT and WISHLIST synced to the 16 plans
-state_head: f26e0dd774d0d0bc2bd8310567017cd00637ce6b
+state_head: 34e5158165d663278c1f65c34a02d1e78164d999
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 40
-  completed_plans: 25
+  completed_plans: 26
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 2 — Skeleton and contracts
-Plan: 1 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
+Plan: 2 of 16 (planned in 12 waves, run in sequence on `dev/refactoring`)
 Status: Planned and checker-revised — next: `/gsd-review` (scoped, see Operator Next Steps), then `/gsd-execute-phase 2`
 Last activity: 2026-12-10 — Phase 2 plans 02-01 to 02-16 written; discuss-phase skipped on purpose (MILESTONE-CONTEXT.md is the locked-decision document)
 
@@ -102,6 +102,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 02]: 02-01: PathResolver keeps v1's Path.IsPathRooted check; Linux is no oracle for Windows path syntax
 - [Phase 02]: 02-01: PathResolver carries private Normalize/IsSameOrInside until plan 02-07 supplies the shared Windows path comparer
 - [Phase 02]: 02-01: pending skips are legal only in _V2 classes for slices in scripts/skip-allowance.json; -MinV2Results guards an undiscovered V2 project
+- [Phase 02]: 02-14: v1 lives in legacy/ chained to root props only; rename check baselined at pre-move HEAD 22e708e, not 3bb1003, after owner known-games commits
+- [Phase 02]: 02-14: wiki @v1.0.2 refs and V1Driver provenance strings keep old src/ and tests/ paths (tag-pinned); test.yml cache key left to plan 02-13
 
 ## Pending Todos
 
@@ -164,8 +166,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T04:56:05.646Z
-**Stopped At:** Completed 02-01-PLAN.md
+**Last Date:** 2026-12-10T05:00:43.813Z
+**Stopped At:** Completed 02-14-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -213,3 +215,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 01 P19 | 30min | 2 tasks | 18 files |
 | Phase 01 P20 | not captured | 2 tasks | 7 files |
 | Phase 02 P01 | 70 min | 2 tasks | 28 files |
+| Phase 02 P14 | 15 min | 2 tasks | 140 files |
