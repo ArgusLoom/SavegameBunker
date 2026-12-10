@@ -1,3 +1,4 @@
+using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Paths;
@@ -38,6 +39,7 @@ public sealed class EngineServices
         FileOperations = fileOperations;
         Canonicalizer = pathCanonicalizer;
         Clock = clock;
+        Catalog = new CatalogService(paths, locations, fileOperations, pathCanonicalizer);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -45,6 +47,9 @@ public sealed class EngineServices
 
     /// <summary>The single-slot operation queue and the one source of UI state during an operation.</summary>
     public OperationQueue Queue { get; }
+
+    /// <summary>Chooses, opens and resolves the catalog; the sessions it opens are the one catalog writer (CAT-01, CAT-05).</summary>
+    public CatalogService Catalog { get; }
 
     internal AppLocations Locations { get; }
 

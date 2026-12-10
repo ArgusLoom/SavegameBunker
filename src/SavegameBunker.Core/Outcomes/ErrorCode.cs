@@ -86,4 +86,30 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("path")]
     SaveFilesUnreadable,
+
+    /// <summary>
+    /// The catalog file is not a catalog: bad JSON, a null root or games list, an entry that is not an
+    /// object, or larger than the size limit. The file is left byte for byte alone (CAT-01, D-07).
+    /// The first argument is the catalog path as given.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogMalformed,
+
+    /// <summary>
+    /// The catalog file exists but could not be read (held open, access denied, a folder in its place,
+    /// or a path that does not resolve). It is left alone. The first argument is the catalog path.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogUnreadable,
+
+    /// <summary>
+    /// The catalog's folder is missing or cannot be reached. No folder and no template are created, and
+    /// no other catalog is substituted (CAT-02). The first argument is the catalog path.
+    /// </summary>
+    [ErrorParameters("path")]
+    CatalogFolderUnavailable,
+
+    /// <summary>The catalog could not be written (seeded or saved), so nothing changed. The first argument is the catalog path.</summary>
+    [ErrorParameters("path")]
+    CatalogWriteFailed,
 }

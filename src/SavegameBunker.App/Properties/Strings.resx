@@ -76,6 +76,22 @@
     <value>"{0}" could not be read, so the restore stopped before changing anything.</value>
     <comment>ErrorCode.SaveFilesUnreadable; {0} is the path of the file that could not be read.</comment>
   </data>
+  <data name="Error_CatalogMalformed" xml:space="preserve">
+    <value>The games list {0} isn't a valid games list, so SavegameBunker left it unchanged. Fix it in the editor, then choose Refresh.</value>
+    <comment>ErrorCode.CatalogMalformed; {0} is the catalog path.</comment>
+  </data>
+  <data name="Error_CatalogUnreadable" xml:space="preserve">
+    <value>SavegameBunker couldn't read the games list {0}. It left the file unchanged.</value>
+    <comment>ErrorCode.CatalogUnreadable; {0} is the catalog path.</comment>
+  </data>
+  <data name="Error_CatalogFolderUnavailable" xml:space="preserve">
+    <value>The folder of the games list {0} is missing or can't be reached. SavegameBunker didn't create a games list there.</value>
+    <comment>ErrorCode.CatalogFolderUnavailable; {0} is the catalog path.</comment>
+  </data>
+  <data name="Error_CatalogWriteFailed" xml:space="preserve">
+    <value>SavegameBunker couldn't save the games list {0}, so nothing was changed.</value>
+    <comment>ErrorCode.CatalogWriteFailed; {0} is the catalog path.</comment>
+  </data>
   <data name="RelativeTime_JustNow" xml:space="preserve">
     <value>just now</value>
     <comment>Relative timestamp under one minute; no arguments.</comment>

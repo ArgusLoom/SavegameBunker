@@ -196,6 +196,42 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The folder of the games list {0} is missing or can't be reached. SavegameBunker didn't create a games list there..
+        /// </summary>
+        public static string Error_CatalogFolderUnavailable {
+            get {
+                return ResourceManager.GetString("Error_CatalogFolderUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The games list {0} isn't a valid games list, so SavegameBunker left it unchanged. Fix it in the editor, then choose Refresh..
+        /// </summary>
+        public static string Error_CatalogMalformed {
+            get {
+                return ResourceManager.GetString("Error_CatalogMalformed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't read the games list {0}. It left the file unchanged..
+        /// </summary>
+        public static string Error_CatalogUnreadable {
+            get {
+                return ResourceManager.GetString("Error_CatalogUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't save the games list {0}, so nothing was changed..
+        /// </summary>
+        public static string Error_CatalogWriteFailed {
+            get {
+                return ResourceManager.GetString("Error_CatalogWriteFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The path is empty..
         /// </summary>
         public static string Error_PathEmpty {
