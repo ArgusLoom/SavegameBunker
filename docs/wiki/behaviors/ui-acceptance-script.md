@@ -480,18 +480,14 @@ With this data a clean start reads "Loaded 3 games.", and two games (Alpha and B
 
 ### UIA-037 — Suggestions while typing a game name
 - **Covers:** FI-014
-- **Precondition:** the three-game test data; the name of a game that the known-games table holds, and the name of one
-  whose save folder template another table entry shares.
+- **Precondition:** the three-game test data; the name of a game that the known-games table holds.
 - **Steps:**
   1. In the Add Game dialog type the first letters of the known game and move through the list with Down and Up.
   2. Press Escape, type again and take a suggestion with Enter.
-  3. Take the shared-template game and then edit its name.
 - **Expected:** a list of up to 8 suggestions opens for the field, earliest match first and then by name; a blank field shows
   none. Down and Up stop at the ends, Escape closes the list, Enter takes the highlighted suggestion and fills the
   name and the save folder. A name that equals a table entry exactly fills the folder by itself but never replaces a
-  folder the user typed. The shared title shows "This save folder is also used by 1 other known game — a backup of this
-  entry will contain its saves too." (or "{0} other known games … their saves too.") and Add stays enabled; the note
-  disappears when the name is edited (BHV-UI-038, BHV-UI-042).
+  folder the user typed (BHV-UI-038).
 
 ### UIA-038 — Look up a game on PCGamingWiki
 - **Covers:** FI-015

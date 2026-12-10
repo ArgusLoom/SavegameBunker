@@ -73,7 +73,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the suggestion fills the form
 - **Then:** a note reads "This save folder is also used by 1 other known game — a backup of this entry will contain its saves too." or "This save folder is also used by {0} other known games — a backup of this entry will contain their saves too."; Add stays enabled (the scan, by contrast, skips such titles); the note disappears the moment the Name or the Save Folder is edited, because it describes the chosen table entry only
 - **Evidence:** `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L219-L291@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L248-L249@v1.0.2`
-- **v2 coverage:** view-model test
+- **v2 coverage:** deferred (owner decision 2026-12-10: the known-games table no longer carries shared save folders, so the note and its wording were removed; the scan still skips any shared template a future table edit brings back, and a test asserts the shipped table has none)
 
 ### BHV-UI-043 — Look up a game on PCGamingWiki
 - **Given:** the Name field is not blank

@@ -30,13 +30,15 @@ public sealed class KnownGamesScanner
     private const int MaxDegreeOfParallelism = 4;
 
     /// <summary>
-    /// Every <c>SaveDirTemplate</c> held by more than one entry in <paramref name="table"/>:
-    /// several of the shipped table's entries sit on the same launcher folder (Ubisoft's, for one),
-    /// and offering that folder once per entry would create catalog entries that back up the same
-    /// folder into identical archives. Grouped by the raw template string, so the answer is the
+    /// Every <c>SaveDirTemplate</c> held by more than one entry in <paramref name="table"/>.
+    /// The shipped table carries no shared save folder by policy — titles sharing a launcher
+    /// folder were dropped on import — so against it this returns an empty set. It stays as the
+    /// guard for a future table edit that reintroduces one: offering a shared folder once per entry
+    /// would create catalog entries that back up the same folder into identical archives, and a
+    /// restore of one would overwrite the others' saves. Grouped by the raw template string, so the answer is the
     /// same on every machine and needs no path resolution; any new collision group in the table is
-    /// caught without a code change. <c>public</c> and <c>static</c> because
-    /// <c>AddGameDialogViewModel</c> applies the identical rule and must not keep a drifting copy.
+    /// caught without a code change. <c>public</c> and <c>static</c> so the tests can assert the
+    /// shipped table stays free of shared folders.
     /// </summary>
     public static IReadOnlySet<string> SharedTemplates(IReadOnlyList<KnownGame> table)
     {

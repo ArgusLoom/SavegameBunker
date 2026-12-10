@@ -245,8 +245,6 @@
     <sys:String x:Key="str_addGame_similarName">A game with a very similar name is already in your list. Try a slightly different name.</sys:String>
     <sys:String x:Key="str_addGame_cancelled">Add game cancelled.</sys:String>
     <sys:String x:Key="str_addGame_pcgwLink">Find game on PCGamingWiki</sys:String>
-    <sys:String x:Key="str_addGame_sharedTemplateOne">This save folder is also used by 1 other known game — a backup of this entry will contain its saves too.</sys:String>
-    <sys:String x:Key="str_addGame_sharedTemplateMany">This save folder is also used by {0} other known games — a backup of this entry will contain their saves too.</sys:String>
     <sys:String x:Key="str_openHttps_refused">SavegameBunker can only open PCGamingWiki in the browser.</sys:String>
     <sys:String x:Key="str_openHttps_opened">Opened PCGamingWiki.</sys:String>
     <sys:String x:Key="str_openHttps_failed">Could not open PCGamingWiki: {0}</sys:String>

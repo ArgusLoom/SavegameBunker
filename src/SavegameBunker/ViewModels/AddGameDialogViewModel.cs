@@ -26,17 +26,6 @@ namespace SavegameBunker.ViewModels;
 /// </remarks>
 public sealed partial class AddGameDialogViewModel : CommunityToolkitObservableObject
 {
-    /// <summary>
-    /// Every <c>saveDirTemplate</c> held by more than one entry in <see cref="KnownGamesCatalog.All"/>,
-    /// computed once at type initialisation rather than per pick: <see cref="KnownGamesCatalog.All"/>
-    /// is itself a <c>static readonly</c> list loaded once from an embedded resource and cannot change
-    /// while the process runs, so recomputing it on every suggestion would regroup the whole table
-    /// again for a guaranteed-identical answer. Calls <see cref="KnownGamesScanner.SharedTemplates"/> rather
-    /// than grouping the table here — a second copy of the rule would be free to drift from the one
-    /// the scan enforces, and the dialog and the scan must agree about which folders are shared.
-    /// </summary>
-    private static readonly IReadOnlySet<string> SharedTemplateSet = KnownGamesScanner.SharedTemplates(KnownGamesCatalog.All);
-
     private readonly IReadOnlyCollection<string> _existingIds;
     private readonly IDialogService _dialog;
 
@@ -80,12 +69,6 @@ public sealed partial class AddGameDialogViewModel : CommunityToolkitObservableO
 
     partial void OnDisplayNameChanged(string value)
     {
-        // The shared-template sentence describes a chosen table entry and stops being
-        // true the moment the fields stop matching it. This hook only runs when the value
-        // actually changed — ApplySuggestion assigning the same suggestion's fields a second
-        // time is a no-op set and leaves a still-true message alone, matching a
-        // SetProperty-guarded property.
-        SharedTemplateMessage = "";
         SetDerivedId(IdSlug.Derive(value));
         RefreshSuggestions();
         Revalidate();
@@ -105,10 +88,6 @@ public sealed partial class AddGameDialogViewModel : CommunityToolkitObservableO
 
     partial void OnSaveFolderChanged(string value)
     {
-        // See DisplayName's setter: the same clear-on-no-op-guarded reasoning applies here —
-        // this hook only runs when the value actually changed.
-        SharedTemplateMessage = "";
-
         Revalidate();
         StartResolve(value);
     }
@@ -127,16 +106,6 @@ public sealed partial class AddGameDialogViewModel : CommunityToolkitObservableO
     /// </summary>
     [ObservableProperty]
     public partial string ResolvedStatus { get; private set; } = "";
-
-    /// <summary>
-    /// States, in one sentence, that a picked suggestion's <see cref="SaveFolder"/> is also used
-    /// by other known games — it never blocks <see cref="CanAdd"/>, since the folder does
-    /// hold this game's save too. Always present, even when empty (an empty string, never a
-    /// null/collapsed state), so the row beneath it never moves when the sentence appears — the
-    /// same rule <see cref="ValidationMessage"/> already follows.
-    /// </summary>
-    [ObservableProperty]
-    public partial string SharedTemplateMessage { get; private set; } = "";
 
     [ObservableProperty]
     public partial bool CanAdd { get; private set; }
@@ -250,45 +219,7 @@ public sealed partial class AddGameDialogViewModel : CommunityToolkitObservableO
         // again here. This is the only gate between a malformed or colliding table id and
         // games.json through this door.
         Revalidate();
-
-        // The dialog states the fact in one sentence and does not block — the folder does
-        // hold this game's save too, unlike the scan, which refuses a shared template outright.
-        // DisplayName and SaveFolder are both already set above, each clearing this
-        // message through its own setter, so this assignment is what makes it stick.
-        if (SharedTemplateSet.Contains(game.SaveDirTemplate))
-        {
-            // ReferenceEquals excludes the entry itself so the count means "other entries" — every
-            // real suggestion came out of KnownGamesCatalog.All via KnownGamesCatalog.Find, and a
-            // synthetic entry built by reference in a test is excluded the same way.
-            var otherCount = KnownGamesCatalog.All.Count(g =>
-                !ReferenceEquals(g, game)
-                && string.Equals(g.SaveDirTemplate, game.SaveDirTemplate, StringComparison.OrdinalIgnoreCase));
-            SharedTemplateMessage = SharedTemplateSentence(otherCount);
-        }
-        else
-        {
-            SharedTemplateMessage = "";
-        }
     }
-
-    /// <summary>
-    /// The singular/plural wording for <see cref="SharedTemplateMessage"/>, kept as a separate pure
-    /// function (rather than inline at the assignment site) so both branches can be pinned
-    /// deterministically: the shipped table carries exactly one collision group, and both the
-    /// singular and plural wording need pinning regardless of how many entries that group happens
-    /// to hold at any given time. Wording lives in <c>Strings.en.xaml</c> like every other authored
-    /// sentence. <c>internal</c> is the project's existing test seam
-    /// (<see cref="KnownGamesCatalog.LoadFrom"/> is <c>internal</c> for the same reason) —
-    /// <c>SavegameBunker.csproj</c> already carries <c>InternalsVisibleTo</c> for the test project. A
-    /// non-positive count returns "" rather than throwing, keeping the function total even though
-    /// <see cref="ApplySuggestion"/> never calls it with one.
-    /// </summary>
-    internal static string SharedTemplateSentence(int otherCount) => otherCount switch
-    {
-        <= 0 => "",
-        1 => Strings.Get("str_addGame_sharedTemplateOne"),
-        _ => Strings.Format("str_addGame_sharedTemplateMany", otherCount),
-    };
 
     /// <summary>Closes the popup without changing anything else — the view's Escape command.</summary>
     [RelayCommand(CanExecute = nameof(HasSuggestions))]

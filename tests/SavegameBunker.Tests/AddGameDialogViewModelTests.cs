@@ -101,14 +101,14 @@ public sealed class AddGameDialogViewModelTests : IDisposable
         var dialog = new RecordingDialogService();
         var vm = new AddGameDialogViewModel([], dialog)
         {
-            DisplayName = "Hollow Knight"
+            DisplayName = "No Such Known Game"
         };
 
         Assert.True(vm.OpenWikiSearchCommand.CanExecute(null));
         vm.OpenWikiSearchCommand.Execute(null);
 
         Assert.Equal(
-            "https://www.pcgamingwiki.com/w/index.php?search=Hollow%20Knight",
+            "https://www.pcgamingwiki.com/w/index.php?search=No%20Such%20Known%20Game",
             Assert.Single(dialog.OpenHttpsUrls));
     }
 
@@ -311,105 +311,10 @@ public sealed class AddGameDialogViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Picking_a_suggestion_whose_template_is_shared_sets_a_message_naming_the_other_count()
+    public void The_shipped_table_carries_no_shared_save_folder()
     {
-        var shared = KnownGamesScanner.SharedTemplates(KnownGamesCatalog.All);
-        // The shipped table carries exactly one collision group (Ubisoft launcher folder,
-        // deliberately kept at 2 entries so this stays testable). A table edit
-        // that removes every collision should send someone back to this test rather than let it
-        // fail obscurely.
-        Assert.NotEmpty(shared);
-
-        var entry = KnownGamesCatalog.All.First(g => shared.Contains(g.SaveDirTemplate));
-        var expectedOthers = KnownGamesCatalog.All.Count(g =>
-            !ReferenceEquals(g, entry)
-            && string.Equals(g.SaveDirTemplate, entry.SaveDirTemplate, StringComparison.OrdinalIgnoreCase));
-
-        var vm = CreateViewModel();
-        vm.ApplySuggestion(entry);
-
-        Assert.NotEqual("", vm.SharedTemplateMessage);
-        Assert.Equal(AddGameDialogViewModel.SharedTemplateSentence(expectedOthers), vm.SharedTemplateMessage);
-        Assert.True(vm.CanAdd);
-    }
-
-    [Fact]
-    public void Picking_a_suggestion_whose_template_is_not_shared_leaves_the_message_empty()
-    {
-        var shared = KnownGamesScanner.SharedTemplates(KnownGamesCatalog.All);
-        var entry = KnownGamesCatalog.All.First(g => !shared.Contains(g.SaveDirTemplate));
-
-        var vm = CreateViewModel();
-        vm.ApplySuggestion(entry);
-
-        Assert.Equal("", vm.SharedTemplateMessage);
-    }
-
-    [Fact]
-    public void SharedTemplateSentence_uses_the_singular_for_exactly_one_other_entry()
-    {
-        Assert.Equal(
-            "This save folder is also used by 1 other known game — a backup of this entry will contain its saves too.",
-            AddGameDialogViewModel.SharedTemplateSentence(1));
-    }
-
-    [Fact]
-    public void SharedTemplateSentence_pluralises_for_more_than_one_other_entry()
-    {
-        Assert.Equal(
-            "This save folder is also used by 13 other known games — a backup of this entry will contain their saves too.",
-            AddGameDialogViewModel.SharedTemplateSentence(13));
-    }
-
-    [Fact]
-    public void Editing_display_name_after_a_shared_pick_clears_the_message()
-    {
-        var shared = KnownGamesScanner.SharedTemplates(KnownGamesCatalog.All);
-        var entry = KnownGamesCatalog.All.First(g => shared.Contains(g.SaveDirTemplate));
-
-        var vm = CreateViewModel();
-        vm.ApplySuggestion(entry);
-        Assert.NotEqual("", vm.SharedTemplateMessage);
-
-        vm.DisplayName = "Something else entirely";
-
-        Assert.Equal("", vm.SharedTemplateMessage);
-    }
-
-    [Fact]
-    public void Editing_save_folder_after_a_shared_pick_clears_the_message()
-    {
-        var shared = KnownGamesScanner.SharedTemplates(KnownGamesCatalog.All);
-        var entry = KnownGamesCatalog.All.First(g => shared.Contains(g.SaveDirTemplate));
-
-        var vm = CreateViewModel();
-        vm.ApplySuggestion(entry);
-        Assert.NotEqual("", vm.SharedTemplateMessage);
-
-        vm.SaveFolder = @"C:\somewhere-else";
-
-        Assert.Equal("", vm.SharedTemplateMessage);
-    }
-
-    [Fact]
-    public void Picking_the_same_shared_suggestion_twice_in_a_row_leaves_the_message_set()
-    {
-        var shared = KnownGamesScanner.SharedTemplates(KnownGamesCatalog.All);
-        var entry = KnownGamesCatalog.All.First(g => shared.Contains(g.SaveDirTemplate));
-
-        var vm = CreateViewModel();
-        vm.ApplySuggestion(entry);
-        vm.ApplySuggestion(entry);
-
-        Assert.NotEqual("", vm.SharedTemplateMessage);
-    }
-
-    [Fact]
-    public void Fresh_view_model_has_an_empty_shared_template_message()
-    {
-        var vm = CreateViewModel();
-
-        Assert.Equal("", vm.SharedTemplateMessage);
+        Assert.NotEmpty(KnownGamesCatalog.All);
+        Assert.Empty(KnownGamesScanner.SharedTemplates(KnownGamesCatalog.All));
     }
 
     [Fact]

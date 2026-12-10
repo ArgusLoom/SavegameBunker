@@ -99,19 +99,19 @@ public sealed class KnownGamesCatalogTests
     [Fact]
     public void Earlier_match_position_ranks_first_and_ties_break_alphabetically()
     {
-        var results = KnownGamesCatalog.Find("war", 8).Select(g => g.DisplayName).ToList();
+        var results = KnownGamesCatalog.Find("rome", 8).Select(g => g.DisplayName).ToList();
 
         Assert.Equal(
             new[]
             {
-                "Total War: WARHAMMER II", // alias "Warhammer 2" matches at index 0
-                "Hogwarts Legacy",
-                "Star Wars Jedi: Fallen Order",
-                "Star Wars Jedi: Survivor",
-                "Total War: ROME II",
-                "Total War: WARHAMMER III",
-                "God of War",
-                "Command & Conquer 3: Tiberium Wars",
+                "Total War: ROME II", // alias "Rome 2" matches at index 0
+                "Drome Racers",       // index 1, tie broken alphabetically
+                "Promenade",          // index 1
+                "Syndrome",           // index 4, tie broken alphabetically
+                "Syndrome VR",        // index 4
+                "Neon Chrome",        // index 7
+                "CivCity: Rome",      // index 9
+                "Imperator: Rome",    // index 11
             },
             results);
     }

@@ -144,11 +144,6 @@
                     FontSize="11"
                     Text="{Binding ResolvedStatus}"
                     TextWrapping="Wrap" />
-                <TextBlock
-                    x:Name="SharedTemplateText"
-                    FontSize="11"
-                    Text="{Binding SharedTemplateMessage}"
-                    TextWrapping="Wrap" />
             </StackPanel>
         </DockPanel>
     </Grid>
