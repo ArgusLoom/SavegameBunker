@@ -24,6 +24,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The known-games table ships inside the assembly, never as a file beside it (T-02-28). The logical
+         name is fixed so a rename of the folder or namespace cannot silently empty the table. -->
+    <EmbeddedResource Include="KnownGames\known-games.json" LogicalName="SavegameBunker.Core.KnownGames.known-games.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="SavegameBunker.Core.Tests" />
   </ItemGroup>
 
