@@ -11,3 +11,7 @@ P:System.Environment.CurrentDirectory;Core receives machine values as data from 
 M:System.IO.Directory.GetCurrentDirectory;Core receives machine values as data from App
 M:System.IO.Path.GetTempPath;Core receives machine values as data from App
 P:System.AppContext.BaseDirectory;Core receives machine values as data from App
+
+// Starting a process can run any command, a delete included; Core never needs one. App opens the
+// editor and links through it, so this is Core only (code review IN-03).
+T:System.Diagnostics.Process;Core starts no process; the App opens editors and links

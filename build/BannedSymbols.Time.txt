@@ -31,3 +31,19 @@ M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan);Use TimeProvid
 M:System.Threading.CancellationTokenSource.#ctor(System.Int32);Use TimeProvider
 M:System.Threading.CancellationTokenSource.CancelAfter(System.TimeSpan);Use TimeProvider
 M:System.Threading.CancellationTokenSource.CancelAfter(System.Int32);Use TimeProvider
+
+// Waits with a real-clock timeout (code review IN-03). The PeriodicTimer constructor that takes a
+// TimeProvider stays allowed. Other timeout-taking waits are not enumerated here.
+M:System.Threading.PeriodicTimer.#ctor(System.TimeSpan);Use TimeProvider
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Use TimeProvider
+M:System.Threading.Tasks.Task.Wait(System.Int32);Use TimeProvider
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.SemaphoreSlim.Wait(System.TimeSpan);Use TimeProvider
+M:System.Threading.SemaphoreSlim.Wait(System.Int32);Use TimeProvider
+M:System.Threading.SemaphoreSlim.Wait(System.TimeSpan,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.SemaphoreSlim.Wait(System.Int32,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.SemaphoreSlim.WaitAsync(System.TimeSpan);Use TimeProvider
+M:System.Threading.SemaphoreSlim.WaitAsync(System.Int32);Use TimeProvider
+M:System.Threading.SemaphoreSlim.WaitAsync(System.TimeSpan,System.Threading.CancellationToken);Use TimeProvider
+M:System.Threading.SemaphoreSlim.WaitAsync(System.Int32,System.Threading.CancellationToken);Use TimeProvider

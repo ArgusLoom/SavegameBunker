@@ -280,3 +280,8 @@ M:System.IO.StreamWriter.#ctor(System.String,System.Text.Encoding,System.IO.File
 
 // FileStream as a type
 T:System.IO.FileStream;Use IFileOperations (shared reads go through OpenSharedRead)
+
+// Mapped files and ACLs: neither Core nor App needs them, and both can create, extend or change files
+// by path outside IFileOperations (code review IN-03).
+T:System.IO.MemoryMappedFiles.MemoryMappedFile;Use IFileOperations
+T:System.IO.FileSystemAclExtensions;Use IFileOperations
