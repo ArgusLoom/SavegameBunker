@@ -99,11 +99,26 @@ public sealed class KnownGamesCatalogTests
     [Fact]
     public void Earlier_match_position_ranks_first_and_ties_break_alphabetically()
     {
-        var results = KnownGamesCatalog.Find("rome", 8).Select(g => g.DisplayName).ToList();
+        KnownGame Row(string name, params string[] aliases) =>
+            new() { Id = name, DisplayName = name, Aliases = [.. aliases], SaveDirTemplate = "%APPDATA%/x" };
+
+        // Deliberate mix of match offsets for "rome"; file order is not rank order.
+        KnownGame[] table =
+        [
+            Row("Imperator: Rome"),
+            Row("Neon Chrome"),
+            Row("Syndrome VR"),
+            Row("Total War: ROME II", "Rome 2"),
+            Row("CivCity: Rome"),
+            Row("Syndrome"),
+            Row("Promenade"),
+            Row("Drome Racers"),
+        ];
+
+        var results = KnownGamesCatalog.Rank(table, "rome", 8).Select(g => g.DisplayName).ToList();
 
         Assert.Equal(
-            new[]
-            {
+            [
                 "Total War: ROME II", // alias "Rome 2" matches at index 0
                 "Drome Racers",       // index 1, tie broken alphabetically
                 "Promenade",          // index 1
@@ -112,7 +127,7 @@ public sealed class KnownGamesCatalogTests
                 "Neon Chrome",        // index 7
                 "CivCity: Rome",      // index 9
                 "Imperator: Rome",    // index 11
-            },
+            ],
             results);
     }
 

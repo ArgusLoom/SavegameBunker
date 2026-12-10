@@ -35,13 +35,20 @@ public static class KnownGamesCatalog
     /// alphabetically by display name, capped at <paramref name="max"/> results. A blank query
     /// returns no suggestions — the popup has nothing to show until the user types something.
     /// </summary>
-    public static IReadOnlyList<KnownGame> Find(string query, int max)
+    public static IReadOnlyList<KnownGame> Find(string query, int max) =>
+        Rank(Entries, query, max);
+
+    /// <summary>
+    /// Same ranking as <see cref="Find"/> over an explicit table so the
+    /// position-then-name order can be asserted without pinning the bundled catalog.
+    /// </summary>
+    internal static IReadOnlyList<KnownGame> Rank(IReadOnlyList<KnownGame> table, string query, int max)
     {
         var trimmed = query.Trim();
         if (trimmed.Length == 0)
             return [];
 
-        return Entries
+        return table
             .Select(game => (Game: game, Index: EarliestMatch(game, trimmed)))
             .Where(x => x.Index >= 0)
             .OrderBy(x => x.Index)
