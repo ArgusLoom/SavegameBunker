@@ -1,3 +1,4 @@
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Layout;
@@ -45,6 +46,7 @@ public sealed class EngineServices
         var bounded = new BoundedCanonicalizer(pathCanonicalizer, clock, LayoutChecker.ResolveTimeLimit);
         Layout = new LayoutChecker(bounded);
         Catalog = new CatalogService(paths, locations, fileOperations, bounded, Layout);
+        SaveFolders = new SaveFolders(paths, Catalog);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -58,6 +60,9 @@ public sealed class EngineServices
 
     /// <summary>The overlap rule on resolved paths; Phases 4 and 5 call its pre-action check before every backup and restore swap (CAT-03).</summary>
     public LayoutChecker Layout { get; }
+
+    /// <summary>Resolves a game's folders and reads the save folder: the walk, and its size. Everything here only reads.</summary>
+    public SaveFolders SaveFolders { get; }
 
     internal AppLocations Locations { get; }
 
