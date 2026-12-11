@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
 status: executing
-stopped_at: Completed 04-09-PLAN.md
-last_updated: "2026-12-11T13:17:28.908Z"
+stopped_at: Completed 04-10-PLAN.md
+last_updated: "2026-12-11T13:31:50.823Z"
 last_activity: 2026-12-11
 last_activity_desc: Phase 4 execution started
-state_head: 0d52fd8f5156e5719066484aeeb27eb883b31f9b
+state_head: "0b0927621b45e9e815b515aadfa00019077cc0e2"
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 52
-  completed_plans: 51
+  completed_plans: 52
   percent: 44
 ---
 
@@ -169,6 +169,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 04]: 04-08 D-S1: an archive folder that cannot be listed reads BackupFolderNotAvailable, not NeverBackedUp; elapsed for Changed is measured on the absolute time line from the baseline instant
 - [Phase 04]: 04-09 A7: a folder whose files are all unreadable is not offered by the known-games scan (owner assumption, one condition in KnownGamesScanner.ScanAsync)
 - [Phase 04]: 04-09: the archive relocator compares its roots as absolute paths, not through links; content comparison keeps a linked overlap harmless and Phase 7's resolved-path pre-check can refuse it by name
+- [Phase 4]: 04-10: Phase 4 exit measured at 306 of 357 on Windows (271 on the Linux leg, platform skips); two Windows-only acceptance rows got Linux skip guards (77f31f0)
 
 ## Pending Todos
 
@@ -285,8 +286,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-11T13:17:27.636Z
-**Stopped At:** Completed 04-09-PLAN.md
+**Last Date:** 2026-12-11T13:31:42.541Z
+**Stopped At:** Completed 04-10-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -355,3 +356,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 04 P07 | 14 min | 3 tasks | 14 files |
 | Phase 04 P08 | 31 min | 3 tasks | 13 files |
 | Phase 04 P09 | 45 min | 3 tasks | 14 files |
+| Phase 4 P10 | 40 min | 2 tasks | 11 files |

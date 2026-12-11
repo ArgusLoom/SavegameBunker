@@ -289,7 +289,7 @@ Plans:
   3. Backup on an unchanged game reports "Already backed up - nothing changed since <time>" and writes no new archive, decided only by full SHA-256 equality with the newest complete, verified v2 archive (never a legacy or `-partial` one); "Back up anyway" forces a new archive but never skips verification; online-only OneDrive files are downloaded and hashed with progress and cancel (BAK-06, BAK-07)
   4. A save set with unreadable files yields a `-partial` archive named as such with the unreadable files listed, and "access denied" is never treated as empty (a save folder whose files sit only in unreadable subfolders is not "nothing to protect"); archives open for reading with shared access and a bounded retry on sharing violations only, and an offline cloud provider is reported differently from a locked file (BAK-08, BAK-12)
   5. Status comes from one `Diff` against the newest complete archive's manifest by path, length and mtime without opening or hydrating any file; legacy archives keep v1's mtime verdict until the first v2 backup; unreadable paths show "not fully checked"; a proven-equal result is remembered for the session so row, summary and startup reminder agree; `BackupNeed` counts a newest `-partial` as needing a backup; every v1 archive (renamed `.zip`, `-pre-restore` names) lists and restores through the legacy reader with no migration step; the known-games scan finds and adds several games on the v2 walker; the relocator copies per game, keeps originals, verifies each copy, never overwrites a different archive of the same name and is idempotent; at exit the Backup, Status and Scan slices pass on `V2Driver` with none pending or failed (BAK-09, BAK-10, BAK-11, BAK-13, BAK-14, BAK-15)
-**Plans**: 9/10 plans executed, run in sequence (one per wave; each leads with a tracer task and keeps its driver flips with the Core code they exercise)
+**Plans**: 10/10 plans executed, run in sequence (one per wave; each leads with a tracer task and keeps its driver flips with the Core code they exercise)
 
 Plans:
 **Wave 1**
@@ -320,7 +320,7 @@ Plans:
 - [x] 04-09-PLAN.md — Known-games scan on the v2 walker, archive relocator; Scan slice closed, only Restore pending (BAK-13, BAK-15)
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 04-10-PLAN.md — SPEC and DECISIONS for OD8/OD12/OD15/OD18/OD24, exit verification (V2 progress 306 of 357), STATE and ROADMAP
+- [x] 04-10-PLAN.md — SPEC and DECISIONS for OD8/OD12/OD15/OD18/OD24, exit verification (V2 progress 306 of 357), STATE and ROADMAP
 **Process**:
   - Research flagged: manifest-from-bytes and symmetric name validation, OneDrive hashing cost (decided, OD18), archive naming and time ("newest" is manifest `createdUtc`; legacy uses the name stamp with ambiguous DST resolved to the earlier instant), async ZIP APIs for entry-level cancellation (exist on .NET 10, not yet exercised), ZIP entry-name encoding (explicit UTF-8 without BOM; docs conflict, test it), compression level measured on a real save set. Decide in the plan: time tolerance for v2 manifests on exFAT/FAT32 (status hint only; skip decisions use full content).
   - Build order: `Diff` and `WindowsPathComparer` tables (pure, Linux) → walker and hasher → store with legacy reader → writer and verifier → `EnsureBackup` → `StatusEngine` and `BackupNeed` → scan and relocator.
@@ -420,7 +420,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 1. Knowledge capture | 24/24 | Complete    | 2026-12-09 |
 | 2. Skeleton and contracts | 16/16 | Complete    | 2026-12-10 |
 | 3. Catalog | 2/2 | Complete    | 2026-12-11 |
-| 4. Backup and status | 9/10 | In Progress | - |
+| 4. Backup and status | 10/10 | In Progress | - |
 | 5. Restore | 0/0 | Not started | - |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 0/0 | Not started | - |

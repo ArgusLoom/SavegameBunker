@@ -62,16 +62,16 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Backup and status (BAK)
 
-- [ ] **BAK-01**: Every new archive carries `.savegamebunker/manifest.json` (format and version, game id, save-dir template, per-file path, length, last-write UTC and SHA-256, empty directories, completeness flag and skipped paths, creation time) with the game's files at the archive root (OD12)
+- [x] **BAK-01**: Every new archive carries `.savegamebunker/manifest.json` (format and version, game id, save-dir template, per-file path, length, last-write UTC and SHA-256, empty directories, completeness flag and skipped paths, creation time) with the game's files at the archive root (OD12)
 - [x] **BAK-02**: The manifest is produced from the bytes actually packed, never from the walk; a file that changed while reading is noted
 - [ ] **BAK-03**: Archives are written by staging in the destination folder, disposing the ZIP, flushing to disk and renaming without overwrite, so no partial archive is left and no earlier archive is replaced; stale staging files are cleaned on the next run
-- [ ] **BAK-04**: The verifier reads every entry to the end and checks SHA-256 against the manifest (legacy archives: entry names and lengths); a corrupt stream is a `Corrupt` outcome, not a crash
+- [x] **BAK-04**: The verifier reads every entry to the end and checks SHA-256 against the manifest (legacy archives: entry names and lengths); a corrupt stream is a `Corrupt` outcome, not a crash
 - [x] **BAK-05**: Backup never packs a `.savegamebunker/` folder found at the save-folder root and names it in an informational note
-- [ ] **BAK-06**: User who presses Backup on an unchanged game gets "Already backed up — nothing changed since <time>" and no new archive, decided only by full SHA-256 equality with the newest complete, verified v2 archive (never a legacy or `-partial` one); online-only OneDrive files are downloaded and hashed with progress (OD8, OD18)
+- [x] **BAK-06**: User who presses Backup on an unchanged game gets "Already backed up — nothing changed since <time>" and no new archive, decided only by full SHA-256 equality with the newest complete, verified v2 archive (never a legacy or `-partial` one); online-only OneDrive files are downloaded and hashed with progress (OD8, OD18)
 - [x] **BAK-07**: User can force a new archive with "Back up anyway" in the row menu; it skips only the reuse, never the verification
-- [ ] **BAK-08**: User sees a `-partial` archive named as such, with the unreadable files listed, when some files could not be read; "access denied" is never treated as empty
-- [ ] **BAK-09**: User sees status computed from one `Diff` against the newest complete archive's manifest by path, length and mtime, without opening or hydrating any file; legacy archives keep v1's mtime verdict until the first v2 backup; unreadable paths show "not fully checked"
-- [ ] **BAK-10**: A proven-equal content result is remembered for the session, keyed by (path, length, mtime), so row, summary and startup reminder agree (OD24)
+- [x] **BAK-08**: User sees a `-partial` archive named as such, with the unreadable files listed, when some files could not be read; "access denied" is never treated as empty
+- [x] **BAK-09**: User sees status computed from one `Diff` against the newest complete archive's manifest by path, length and mtime, without opening or hydrating any file; legacy archives keep v1's mtime verdict until the first v2 backup; unreadable paths show "not fully checked"
+- [x] **BAK-10**: A proven-equal content result is remembered for the session, keyed by (path, length, mtime), so row, summary and startup reminder agree (OD24)
 - [x] **BAK-11**: User can restore and list every archive v1 could, including renamed `.zip` files and `-pre-restore` names, through a legacy reader that needs no migration step
 - [x] **BAK-12**: Archive files are opened for reading with shared access and a bounded retry on sharing violations only; an offline cloud provider is reported differently from a locked file
 - [x] **BAK-13**: User can still scan for known games and add several at once; the scan is built on the v2 walker
@@ -192,16 +192,16 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | CAT-04 | Phase 3 | Complete |
 | CAT-05 | Phase 3 | Complete |
 | CAT-06 | Phase 3 | Complete |
-| BAK-01 | Phase 4 | Pending |
+| BAK-01 | Phase 4 | Complete |
 | BAK-02 | Phase 4 | Complete |
 | BAK-03 | Phase 4 | Pending |
-| BAK-04 | Phase 4 | Pending |
+| BAK-04 | Phase 4 | Complete |
 | BAK-05 | Phase 4 | Complete |
-| BAK-06 | Phase 4 | Pending |
+| BAK-06 | Phase 4 | Complete |
 | BAK-07 | Phase 4 | Complete |
-| BAK-08 | Phase 4 | Pending |
-| BAK-09 | Phase 4 | Pending |
-| BAK-10 | Phase 4 | Pending |
+| BAK-08 | Phase 4 | Complete |
+| BAK-09 | Phase 4 | Complete |
+| BAK-10 | Phase 4 | Complete |
 | BAK-11 | Phase 4 | Complete |
 | BAK-12 | Phase 4 | Complete |
 | BAK-13 | Phase 4 | Complete |
