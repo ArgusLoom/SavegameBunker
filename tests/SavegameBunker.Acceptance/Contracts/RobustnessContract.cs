@@ -350,6 +350,8 @@ public abstract class RobustnessContract : AcceptanceContract
     {
         var driver = CreateDriver();
         using var world = TestWorld.Create();
+        if (Capabilities.WindowsOnly("file-lock", "only Windows refuses to delete a file another handle holds open") is { } windowsOnly)
+            Assert.Skip(windowsOnly);
         if (Capabilities.FileLock(world.Root.Path) is { } why)
             Assert.Skip(why);
         var game = WithSaveFile(world);
