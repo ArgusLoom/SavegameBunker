@@ -124,6 +124,7 @@ public sealed class FaultInjectingFileOperations : IFileOperations
     private readonly FaultPlan _plan;
     private readonly object _gate = new();
     private readonly List<CallLogEntry> _log = [];
+    private readonly List<string> _opened = [];
     private int _issued;
     private bool _dead;
     private bool _triggered;
@@ -199,9 +200,26 @@ public sealed class FaultInjectingFileOperations : IFileOperations
     public Task AppendLineAsync(string path, string line, CancellationToken cancellationToken) =>
         InvokeAsync(nameof(AppendLineAsync), [path], () => _inner.AppendLineAsync(path, line, cancellationToken), () => TruncateToHalf(path));
 
+    /// <summary>The paths opened through <see cref="OpenSharedReadAsync"/>, in call order; reads take no fault index.</summary>
+    public IReadOnlyList<string> OpenedForRead
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return [.. _opened];
+            }
+        }
+    }
+
     public async ValueTask<Stream> OpenSharedReadAsync(string path, CancellationToken cancellationToken)
     {
         ThrowIfDead();
+        lock (_gate)
+        {
+            _opened.Add(path);
+        }
+
         return await _inner.OpenSharedReadAsync(path, cancellationToken).ConfigureAwait(false);
     }
 

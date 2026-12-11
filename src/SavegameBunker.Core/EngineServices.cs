@@ -48,7 +48,8 @@ public sealed class EngineServices
         Catalog = new CatalogService(paths, locations, fileOperations, bounded, Layout);
         SaveFolders = new SaveFolders(paths, Catalog);
         Archives = new ArchiveStore(fileOperations, clock);
-        Backup = new BackupEngine(Catalog, paths, Layout, SaveFolders, Archives, fileOperations, clock);
+        ProvenEqual = new ProvenEqualCache();
+        Backup = new BackupEngine(Catalog, paths, Layout, SaveFolders, Archives, fileOperations, clock, ProvenEqual);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -68,6 +69,9 @@ public sealed class EngineServices
 
     /// <summary>Lists, reads and deletes a game's archives; every v1 archive lists with no migration (BAK-11).</summary>
     public ArchiveStore Archives { get; }
+
+    /// <summary>What this session has proven equal to a stored archive by content, so a later check need not read the files again (BAK-10, OD24).</summary>
+    public ProvenEqualCache ProvenEqual { get; }
 
     /// <summary>The backup side of the engine: <c>EnsureBackup</c>, the one function behind the Backup button and the restore safety copy.</summary>
     public IBackupEngine Backup { get; }

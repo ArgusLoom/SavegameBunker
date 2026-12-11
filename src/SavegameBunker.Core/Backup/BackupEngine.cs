@@ -57,6 +57,7 @@ public sealed class BackupEngine : IBackupEngine
     private readonly ArchiveWriter _writer;
     private readonly ArchiveVerifier _verifier;
     private readonly Hasher _hasher;
+    private readonly ProvenEqualCache _provenEqual;
 
     internal BackupEngine(
         CatalogService catalogs,
@@ -65,7 +66,8 @@ public sealed class BackupEngine : IBackupEngine
         SaveFolders saveFolders,
         ArchiveStore store,
         IFileOperations files,
-        TimeProvider clock)
+        TimeProvider clock,
+        ProvenEqualCache provenEqual)
     {
         _catalogs = catalogs;
         _paths = paths;
@@ -77,6 +79,7 @@ public sealed class BackupEngine : IBackupEngine
         _writer = new ArchiveWriter(files, clock);
         _verifier = new ArchiveVerifier(files, clock);
         _hasher = new Hasher(files);
+        _provenEqual = provenEqual;
     }
 
     // The producer-side throttle (CONT-07, decision D-P1): at most one report per 100 ms, plus one per sixteenth of a

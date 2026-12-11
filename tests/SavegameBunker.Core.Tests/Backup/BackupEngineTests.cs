@@ -605,7 +605,7 @@ public sealed class BackupEngineTests : IDisposable
     }
 
     /// <summary>The real file seam, except that the archive it writes is cut in half afterwards, as a failing disk could leave it.</summary>
-    private sealed class CorruptingFileOperations(IFileOperations inner) : IFileOperations
+    internal sealed class CorruptingFileOperations(IFileOperations inner) : IFileOperations
     {
         public Task CreateDirectoryAsync(string path, CancellationToken cancellationToken) => inner.CreateDirectoryAsync(path, cancellationToken);
 
