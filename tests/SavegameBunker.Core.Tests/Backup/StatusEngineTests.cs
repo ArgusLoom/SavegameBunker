@@ -1,0 +1,481 @@
+using System.IO.Compression;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Tests.Architecture;
+using SavegameBunker.Core.Tests.Faults;
+
+namespace SavegameBunker.Core.Tests.Backup;
+
+/// <summary>
+/// The verdict precedence of <see cref="StatusEngine"/> (BAK-09, BAK-10, BAK-14; assumptions A1 and A8): one walk
+/// that opens nothing, the right baseline (the newest complete v2 manifest, else v1's mtime rule), the session
+/// proof, and "not fully checked" for anything that was not read. Worlds hold real backups made through
+/// <see cref="EngineServices.Backup"/>, so every manifest is genuine. A row that needs a platform capability skips
+/// with a <c>platform:</c> reason on the other leg.
+/// </summary>
+public sealed class StatusEngineTests : IDisposable
+{
+    private static readonly GameId Alpha = GameId.Create(BackupWorld.Game)!;
+
+    private readonly BackupWorld _world = new();
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public void Dispose() => _world.Dispose();
+
+    private async Task<(EngineServices Engine, CatalogLoad Load)> StartAsync() =>
+        (_world.Engine(), await _world.LoadAsync());
+
+    private static Task<StatusReport> StatusAsync(EngineServices engine, CatalogLoad load, DateTime? restoredArchiveTakenAt = null) =>
+        engine.Status.CheckAsync(load, Alpha, restoredArchiveTakenAt, Ct);
+
+    private static Task<EnsureBackupResult> ButtonAsync(EngineServices engine, CatalogLoad load) =>
+        BackupWorld.BackupAsync(engine, load, options: EnsureBackupOptions.ForBackupButton, ct: Ct);
+
+    /// <summary>A real backup, then a minute on the fake clock so the next archive name differs.</summary>
+    private async Task<EnsureBackupCreated> BackedUpAsync(EngineServices engine, CatalogLoad load)
+    {
+        EnsureBackupCreated created = Assert.IsType<EnsureBackupCreated>(await ButtonAsync(engine, load));
+        _world.Clock.Advance(TimeSpan.FromMinutes(1));
+        return created;
+    }
+
+    private string PlaceFixture(string fixture, string asName)
+    {
+        string source = Path.Combine(RepoPaths.Tests, "SavegameBunker.Acceptance", "Fixtures", "archives", "v1", fixture);
+        Directory.CreateDirectory(_world.ArchiveFolder());
+        string target = Path.Combine(_world.ArchiveFolder(), asName);
+        File.Copy(source, target, overwrite: true);
+        return target;
+    }
+
+    private static void Stamp(string path, DateTime utc) => File.SetLastWriteTimeUtc(path, utc);
+
+    // ------------------------------------------------------------------ a v2 baseline
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-120")]
+    public async Task After_a_v2_backup_with_nothing_touched_the_game_is_up_to_date_against_that_archive()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        _world.WriteSave("nested/deep.dat", "deep");
+        EnsureBackupCreated created = await BackedUpAsync(engine, load);
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+        Assert.Equal(created.Archive.FullPath, report.Newest!.FullPath);
+        Assert.Equal(report.Newest.TakenAt, report.Verdict.NewestTakenAt);
+        Assert.False(BackupNeed.Of(report.Verdict.Kind));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-121")]
+    public async Task A_touched_file_is_changed_because_the_manifest_time_is_exact_and_nothing_is_remembered_that_was_not_proven()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string touched = _world.WriteSave("a.dat");
+        _world.WriteSave("b.dat");
+        await BackedUpAsync(engine, load);
+        File.SetLastWriteTimeUtc(touched, File.GetLastWriteTimeUtc(touched).AddSeconds(1));
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.Changed, report.Verdict.Kind);
+        Assert.True(BackupNeed.Of(report.Verdict.Kind));
+        Assert.Equal(0, engine.ProvenEqual.Count);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-122")]
+    public async Task A_touched_set_the_backup_press_proved_equal_is_up_to_date_and_a_further_real_edit_is_changed_again()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string touched = _world.WriteSave("a.dat");
+        _world.WriteSave("b.dat");
+        await BackedUpAsync(engine, load);
+        File.SetLastWriteTimeUtc(touched, File.GetLastWriteTimeUtc(touched).AddHours(3));
+        Assert.Equal(StatusVerdictKind.Changed, (await StatusAsync(engine, load)).Verdict.Kind);
+
+        Assert.IsType<EnsureBackupReused>(await ButtonAsync(engine, load));
+        StatusReport afterReuse = await StatusAsync(engine, load);
+        await File.WriteAllTextAsync(touched, "edited for real", Ct);
+        StatusReport afterEdit = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, afterReuse.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.Changed, afterEdit.Verdict.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-123")]
+    public async Task A_same_length_edit_with_the_time_put_back_reads_up_to_date_at_metadata_level_and_the_backup_button_still_writes_a_new_archive()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat", "AAAAA");
+        await BackedUpAsync(engine, load);
+        DateTime time = File.GetLastWriteTimeUtc(file);
+        await File.WriteAllTextAsync(file, "BBBBB", Ct);
+        File.SetLastWriteTimeUtc(file, time);
+
+        StatusReport report = await StatusAsync(engine, load);
+        EnsureBackupResult pressed = await ButtonAsync(engine, load);
+
+        // The documented limit of the Metadata level; only Content proves equality, and the skip decision never uses Metadata.
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+        Assert.IsType<EnsureBackupCreated>(pressed);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-124")]
+    public async Task A_complete_v2_archive_is_the_baseline_even_when_a_legacy_archive_is_newer_and_the_elapsed_time_is_measured_from_it()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        EnsureBackupCreated v2 = await BackedUpAsync(engine, load);
+        PlaceFixture("plain.zip", "2026-12-11_090000.zip");
+        DateTime halfAnHourAfterTheBackup = new(2026, 12, 11, 8, 30, 0, DateTimeKind.Utc);
+        Stamp(file, halfAnHourAfterTheBackup);
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        // The legacy rule would say up to date here (09:00 stamp, 08:30 save); the v2 manifest says changed.
+        Assert.Equal(StatusVerdictKind.Changed, report.Verdict.Kind);
+        Assert.Equal(TimeSpan.FromMinutes(30), report.Verdict.Elapsed);
+        Assert.Equal(new DateTime(2026, 12, 11, 9, 0, 0), report.Verdict.NewestTakenAt);
+        Assert.NotEqual(v2.Archive.FullPath, report.Newest!.FullPath);
+    }
+
+    // ------------------------------------------------------------------ the legacy rule, until the first v2 backup
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-125")]
+    public async Task With_only_legacy_archives_a_stamp_after_the_newest_save_is_up_to_date_and_one_before_it_is_changed()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        PlaceFixture("plain.zip", "2026-12-08_100000.zip");
+
+        Stamp(file, new DateTime(2026, 12, 8, 9, 0, 0, DateTimeKind.Utc));
+        StatusReport upToDate = await StatusAsync(engine, load);
+        Stamp(file, new DateTime(2026, 12, 8, 11, 0, 0, DateTimeKind.Utc));
+        StatusReport changed = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, upToDate.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.Changed, changed.Verdict.Kind);
+        Assert.Equal(TimeSpan.FromHours(1), changed.Verdict.Elapsed);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-126")]
+    public async Task The_restored_archive_hint_decides_the_legacy_verdict_and_is_ignored_once_a_v2_baseline_exists()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        PlaceFixture("plain.zip", "2026-12-08_100000.zip");
+        PlaceFixture("plain.zip", "2026-12-08_120000.zip");
+        Stamp(file, new DateTime(2026, 12, 8, 9, 0, 0, DateTimeKind.Utc));
+        DateTime older = new(2026, 12, 8, 10, 0, 0);
+
+        StatusReport withHint = await StatusAsync(engine, load, older);
+        StatusReport withoutHint = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.Changed, withHint.Verdict.Kind);
+        Assert.Equal(TimeSpan.FromHours(2), withHint.Verdict.Elapsed);
+        Assert.Equal(StatusVerdictKind.UpToDate, withoutHint.Verdict.Kind);
+
+        await BackedUpAsync(engine, load);
+        StatusReport withV2 = await StatusAsync(engine, load, older);
+        Assert.Equal(StatusVerdictKind.UpToDate, withV2.Verdict.Kind);
+    }
+
+    // ------------------------------------------------------------------ partial
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-127")]
+    public async Task A_newest_partial_archive_over_a_differing_live_set_is_last_backup_partial_and_needs_a_backup()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        await BackedUpAsync(engine, load);
+        PlaceFixture("partial.zip", "2026-12-11_090000-partial.zip");
+        File.SetLastWriteTimeUtc(file, File.GetLastWriteTimeUtc(file).AddHours(3));
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.LastBackupPartial, report.Verdict.Kind);
+        Assert.True(BackupNeed.Of(report.Verdict.Kind));
+        Assert.Equal(ArchiveKind.Partial, report.Newest!.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-127")]
+    public async Task A_newest_partial_archive_does_not_change_an_up_to_date_game_that_equals_its_complete_baseline()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        await BackedUpAsync(engine, load);
+        PlaceFixture("partial.zip", "2026-12-11_090000-partial.zip");
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-128")]
+    public async Task With_no_complete_v2_archive_a_partial_one_at_or_after_the_save_is_last_backup_partial_by_the_legacy_rule()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        PlaceFixture("partial.zip", "2026-12-08_100001-partial.zip");
+        Stamp(file, new DateTime(2026, 12, 8, 9, 0, 0, DateTimeKind.Utc));
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.LastBackupPartial, report.Verdict.Kind);
+    }
+
+    // ------------------------------------------------------------------ a bad archive never fails the status
+
+    [Theory]
+    [InlineData("corrupt")]
+    [InlineData("broken manifest")]
+    [Trait("Behavior", "BHV-STATUS-129")]
+    public async Task A_newest_archive_that_cannot_be_read_is_skipped_as_a_baseline_and_the_next_complete_v2_archive_is_used(string kind)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        await BackedUpAsync(engine, load);
+        string newer = Path.Combine(_world.ArchiveFolder(), "2026-12-11_090000.zip");
+        if (kind == "corrupt")
+        {
+            await File.WriteAllBytesAsync(newer, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Ct);
+        }
+        else
+        {
+            await using ZipArchive zip = await ZipFile.OpenAsync(newer, ZipArchiveMode.Create, Ct);
+            await using StreamWriter writer = new(await zip.CreateEntry(".savegamebunker/manifest.json").OpenAsync(Ct));
+            await writer.WriteAsync("this is not a manifest");
+        }
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+        Assert.Equal(newer, report.Newest!.FullPath);
+    }
+
+    // ------------------------------------------------------------------ the save side and the precedence above the baseline
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-130")]
+    public async Task An_unreachable_backup_folder_is_reported_with_the_save_summary_filled_and_wins_over_an_empty_save_folder()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string newest = _world.WriteSave("a.dat", "12345");
+        _world.WriteSave("nested/b.dat", "123");
+        Stamp(newest, new DateTime(2026, 12, 10, 9, 0, 0, DateTimeKind.Utc));
+
+        StatusReport report = await StatusAsync(engine, load);
+        Directory.Delete(_world.SaveFolder(), recursive: true);
+        StatusReport emptyToo = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.BackupFolderNotAvailable, report.Verdict.Kind);
+        Assert.Equal(SaveFolderState.Found, report.Save.State);
+        Assert.Equal(2, report.Save.FileCount);
+        Assert.Equal(8, report.Save.TotalBytes);
+        Assert.False(report.Save.Oversized);
+        Assert.Empty(report.Save.Unreadable);
+        Assert.False(BackupNeed.Of(report.Verdict.Kind));
+        Assert.Equal(StatusVerdictKind.BackupFolderNotAvailable, emptyToo.Verdict.Kind);
+        Assert.False(Directory.Exists(_world.BackupFolder));
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("empty")]
+    [Trait("Behavior", "BHV-STATUS-131")]
+    public async Task A_missing_or_empty_save_folder_is_no_save_data_with_no_saves_and_zero_counts(string state)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        Directory.CreateDirectory(_world.BackupFolder);
+        if (state == "empty")
+        {
+            Directory.CreateDirectory(Path.Combine(_world.SaveFolder(), "empty-subfolder"));
+        }
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.NoSaveData, report.Verdict.Kind);
+        Assert.Equal(SaveFolderState.NoSaves, report.Save.State);
+        Assert.Equal(0, report.Save.FileCount);
+        Assert.Equal(0, report.Save.TotalBytes);
+        Assert.Null(report.Save.LastModifiedLocal);
+        Assert.False(BackupNeed.Of(report.Verdict.Kind));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-132")]
+    public async Task A_save_folder_template_that_does_not_expand_is_a_path_error_with_no_save_data()
+    {
+        CatalogLoad load = await _world.LoadTextAsync(BackupWorld.CatalogText(_world.BackupFolder, "%NOT_A_REAL_VARIABLE%/saves"));
+        Directory.CreateDirectory(_world.BackupFolder);
+
+        StatusReport report = await StatusAsync(_world.Engine(), load);
+
+        Assert.Equal(SaveFolderState.PathError, report.Save.State);
+        Assert.Equal(StatusVerdictKind.NoSaveData, report.Verdict.Kind);
+        Assert.Equal(0, report.Save.FileCount);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-133")]
+    public async Task A_game_with_saves_and_no_archive_is_never_backed_up()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        Directory.CreateDirectory(_world.BackupFolder);
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.NeverBackedUp, report.Verdict.Kind);
+        Assert.Null(report.Newest);
+        Assert.True(BackupNeed.Of(report.Verdict.Kind));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-134")]
+    public async Task An_unreadable_subfolder_is_not_fully_checked_when_archives_exist_and_never_backed_up_when_none_do()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        _world.WriteSave("locked/hidden.dat");
+        Directory.CreateDirectory(_world.BackupFolder);
+
+        StatusReport without;
+        using (SnapshotWalkerTests.DenyRead(Path.Combine(_world.SaveFolder(), "locked")))
+        {
+            without = await StatusAsync(engine, load);
+        }
+
+        await BackedUpAsync(engine, load);
+        StatusReport with;
+        using (SnapshotWalkerTests.DenyRead(Path.Combine(_world.SaveFolder(), "locked")))
+        {
+            with = await StatusAsync(engine, load);
+        }
+
+        Assert.Equal(StatusVerdictKind.NeverBackedUp, without.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.NotFullyChecked, with.Verdict.Kind);
+        Assert.True(BackupNeed.Of(with.Verdict.Kind));
+        Assert.Equal(SaveFolderState.Found, with.Save.State);
+        Assert.Equal(1, with.Save.FileCount);
+        Assert.Equal("locked", Assert.Single(with.Save.Unreadable).RelativePath);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-135")]
+    public async Task An_unreadable_save_folder_root_is_no_saves_with_the_root_as_skipped_path_and_never_up_to_date()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        await BackedUpAsync(engine, load);
+
+        StatusReport report;
+        using (SnapshotWalkerTests.DenyRead(_world.SaveFolder()))
+        {
+            report = await StatusAsync(engine, load);
+        }
+
+        Assert.Equal(SaveFolderState.NoSaves, report.Save.State);
+        Assert.Equal(".", Assert.Single(report.Save.Unreadable).RelativePath);
+        Assert.Equal(StatusVerdictKind.NotFullyChecked, report.Verdict.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-136")]
+    public async Task The_save_summary_counts_the_files_reports_the_newest_write_in_local_time_and_names_the_left_out_folder()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        Directory.CreateDirectory(_world.BackupFolder);
+        Stamp(_world.WriteSave("a.dat", "1234567890"), new DateTime(2026, 5, 1, 10, 0, 0, DateTimeKind.Utc));
+        Stamp(_world.WriteSave("nested/b.dat", "12345"), new DateTime(2026, 5, 2, 11, 30, 0, DateTimeKind.Utc));
+        _world.WriteSave(".savegamebunker/manifest.json", "{}");
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(2, report.Save.FileCount);
+        Assert.Equal(15, report.Save.TotalBytes);
+        Assert.Equal(new DateTime(2026, 5, 2, 11, 30, 0), report.Save.LastModifiedLocal);
+        Assert.Equal(new BackupNote(BackupNoteKind.LeftOutFolder, ".savegamebunker"), Assert.Single(report.Save.Notes));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-138")]
+    public async Task An_archive_folder_that_cannot_be_listed_is_not_never_backed_up_but_an_empty_save_folder_still_reads_no_save_data()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        await BackedUpAsync(engine, load);
+
+        StatusReport unlisted;
+        StatusReport empty;
+        using (SnapshotWalkerTests.DenyRead(_world.ArchiveFolder()))
+        {
+            unlisted = await StatusAsync(engine, load);
+            File.Delete(Path.Combine(_world.SaveFolder(), "slot.dat"));
+            empty = await StatusAsync(engine, load);
+        }
+
+        Assert.Equal(StatusVerdictKind.BackupFolderNotAvailable, unlisted.Verdict.Kind);
+        Assert.Null(unlisted.Newest);
+        Assert.Equal(StatusVerdictKind.NoSaveData, empty.Verdict.Kind);
+    }
+
+    // ------------------------------------------------------------------ status only looks
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-137")]
+    public async Task Status_opens_no_save_file_and_makes_no_mutating_call()
+    {
+        (EngineServices backups, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        _world.WriteSave("nested/deep.dat", "deep");
+        await BackedUpAsync(backups, load);
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(_world.Clock), FaultPlan.None);
+        EngineServices counted = _world.Engine(files);
+        string before = ListEverything(_world.BackupFolder);
+
+        // Up to date (a manifest read), changed (a diff) and never backed up (no archive folder) all stay read-only.
+        StatusReport equal = await StatusAsync(counted, load);
+        File.SetLastWriteTimeUtc(Path.Combine(_world.SaveFolder(), "slot.dat"), new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        StatusReport changed = await StatusAsync(counted, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, equal.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.Changed, changed.Verdict.Kind);
+        Assert.Equal(0, files.OpenedForRead.Count(path => path.StartsWith(_world.SaveFolder(), StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal(0, files.MutatingCalls);
+        Assert.Equal(before, ListEverything(_world.BackupFolder));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-137")]
+    public async Task Status_of_a_game_with_no_archive_folder_creates_no_folder()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        Directory.CreateDirectory(_world.BackupFolder);
+
+        await StatusAsync(engine, load);
+
+        Assert.False(Directory.Exists(_world.ArchiveFolder()));
+        Assert.Empty(Directory.GetFileSystemEntries(_world.BackupFolder));
+    }
+
+    private static string ListEverything(string folder) =>
+        string.Join('\n', Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories)
+            .Order(StringComparer.Ordinal)
+            .Select(path => $"{path}|{(Directory.Exists(path) ? 0 : new FileInfo(path).Length)}"));
+}
