@@ -41,7 +41,10 @@ public sealed partial class V2Driver
             CoreBackup.EnsureBackupOptions.ForBackupAnyway,
             new CoreProgress.OperationId(Interlocked.Increment(ref _operations)));
 
-        var result = await _engine.Backup.EnsureBackupAsync(engineRequest, progress: null, ct);
+        var result = await _engine.Backup.EnsureBackupAsync(
+            engineRequest,
+            progress is null ? null : new PackedBytes(progress),
+            ct);
 
         return result.Match(
             created: created => new BackupOutcome(
@@ -73,6 +76,21 @@ public sealed partial class V2Driver
                 warnings: LeftOut(nothing.Notes)),
             failed: failed => MapFailure(failed, entry.DisplayName),
             cancelled: _ => new BackupOutcome(OutcomeKind.Cancelled, null, null, [], [], null));
+    }
+
+    /// <summary>
+    /// The acceptance sink counts the bytes packed, which is what v1 reported, so only Packing reports go through.
+    /// Synchronous on purpose: <c>Progress&lt;T&gt;</c> posts to the thread pool in a test host and the reports would arrive late.
+    /// </summary>
+    private sealed class PackedBytes(IProgress<long> sink) : IProgress<CoreProgress.OperationProgress>
+    {
+        public void Report(CoreProgress.OperationProgress value)
+        {
+            if (value.Phase == CoreProgress.OperationPhase.Packing)
+            {
+                sink.Report(value.BytesDone);
+            }
+        }
     }
 
     // The subject is what the failure tells the user it is about (BackupOutcome.Subject), as V1Driver reports it.

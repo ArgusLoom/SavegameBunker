@@ -69,8 +69,10 @@ public sealed class BackupEngine : IBackupEngine
         _verifier = new ArchiveVerifier(files, clock);
     }
 
-    // The producer-side throttle interval (CONT-07); progress is also stepped by bytes, see ProgressThrottle.
+    // The producer-side throttle (CONT-07, decision D-P1): at most one report per 100 ms, plus one per sixteenth of a
+    // phase's bytes, so a pack that finishes in a blink still shows a bar that moves and a phase costs about 20 reports.
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
+    private const int ProgressStepsPerPhase = 16;
 
     /// <summary>The staging file a call owns until it is published, so the cleanup knows what to delete.</summary>
     private sealed class Attempt
@@ -86,7 +88,7 @@ public sealed class BackupEngine : IBackupEngine
     {
         ArgumentNullException.ThrowIfNull(request);
         Attempt attempt = new();
-        ProgressThrottle throttle = new(progress, _clock, ProgressInterval);
+        ProgressThrottle throttle = new(progress, _clock, ProgressInterval, ProgressStepsPerPhase);
         return Cancellable.RunAsync<EnsureBackupResult>(
             token => CreateAsync(request, attempt, throttle, token),
             EnsureBackupResult.Cancelled,
@@ -180,12 +182,13 @@ public sealed class BackupEngine : IBackupEngine
             return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.BackupRootUnavailable, root).WithDetail(ex.Message));
         }
 
+        long walkedBytes = snapshot.Files.Sum(file => file.Length);
         StagingResult staged = await _writer.WriteStagingAsync(
             archiveFolder,
             walk,
             request.Game.Value,
             game.Game.SaveDirTemplate,
-            new BytesReporter(throttle, id, OperationPhase.Packing, snapshot.Files.Sum(file => file.Length)),
+            new BytesReporter(throttle, id, OperationPhase.Packing, walkedBytes),
             ct).ConfigureAwait(false);
         switch (staged)
         {
@@ -198,13 +201,16 @@ public sealed class BackupEngine : IBackupEngine
         StagingResult.Written written = (StagingResult.Written)staged;
         attempt.StagingPath = written.StagingPath;
         Manifest manifest = written.Manifest;
+        long payload = manifest.Files.Sum(file => file.Length);
+
+        // The producer states the end of the phase; the throttle never guesses it from the byte counts.
+        throttle.ReportPhaseEnd(new OperationProgress(id, OperationPhase.Packing, payload, walkedBytes, false));
         List<UnreadablePath> unreadable = UnreadableOf(snapshot, manifest);
         if (!request.Options.AllowPartial && unreadable.Count > 0)
         {
             return Unreadable(snapshot.Root, unreadable);
         }
 
-        long payload = manifest.Files.Sum(file => file.Length);
         throttle.Report(new OperationProgress(id, OperationPhase.Verifying, 0, payload, false));
         Result<VerifiedArchive> verified = await _verifier.VerifyAsync(
             written.StagingPath,
@@ -215,6 +221,8 @@ public sealed class BackupEngine : IBackupEngine
             return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.VerificationFailed, Path.GetFileName(written.StagingPath))
                 .WithDetail(verified.Error!.Detail ?? verified.Error.Code.ToString()));
         }
+
+        throttle.ReportPhaseEnd(new OperationProgress(id, OperationPhase.Verifying, payload, payload, false));
 
         // The name is taken now, after the write and the verification, so a long backup never carries a stamp
         // older than the files it holds (BHV-BACKUP-023).
