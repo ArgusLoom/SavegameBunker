@@ -4,6 +4,8 @@ Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is 
 
 ## [2026-12-11] update | phase 4 review fixes, re-review findings
 
+WR-02: `behaviors/backup-listing.md` gains BHV-BACKUP-344. `PhysicalFileOperations.DeleteFileAsync` puts a cleared read-only attribute back when the delete then fails, so a kept file keeps the user's protection. Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.
+
 WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-343. `ArchiveStore.SweepStagingAsync` deletes only the engine's exact staging name (`.` + 32 hex digits + `.zip.tmp`), never another `*.zip.tmp` in the game's folder, read-only or not. The stale-file fixtures of BHV-BACKUP-018, 289 and the fault and relocation rows now use that name. Pages touched: `behaviors/backup-listing.md`, `behaviors/backup-engine.md`, `behaviors/archive-relocation.md`, `index.md`, `log.md`; `SPEC.md` states the exact match.
 
 ## [2026-12-11] update | phase 4 review fixes, info findings

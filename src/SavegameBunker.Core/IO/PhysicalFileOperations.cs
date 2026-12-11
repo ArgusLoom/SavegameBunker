@@ -149,7 +149,8 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// <remarks>
     /// A read-only attribute is cleared first, as <see cref="DeleteDirectoryAsync"/> does for the files of a tree:
     /// <see cref="CopyNewAsync(string, string, CancellationToken)"/> carries the flag of a read-only source to its
-    /// staging file, and a staging file that cannot be deleted would stay for ever.
+    /// staging file, and a staging file that cannot be deleted would stay for ever. A delete that then fails puts the
+    /// flag back, so a kept file keeps the user's read-only protection.
     /// </remarks>
     public Task DeleteFileAsync(string path, CancellationToken cancellationToken) =>
         RetryOnLockAsync(
@@ -158,12 +159,22 @@ public sealed class PhysicalFileOperations : IFileOperations
                 try
                 {
                     FileAttributes attributes = File.GetAttributes(path);
-                    if (attributes.HasFlag(FileAttributes.ReadOnly) && !attributes.HasFlag(FileAttributes.Directory))
+                    bool cleared = attributes.HasFlag(FileAttributes.ReadOnly) && !attributes.HasFlag(FileAttributes.Directory);
+                    if (cleared)
                     {
                         File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
                     }
 
-                    File.Delete(path);
+                    try
+                    {
+                        File.Delete(path);
+                    }
+                    catch (Exception ex) when (cleared && ex is not (FileNotFoundException or DirectoryNotFoundException))
+                    {
+                        // The file is still there: restore the flag before the retry or the caller sees the failure.
+                        File.SetAttributes(path, attributes);
+                        throw;
+                    }
                 }
                 catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
                 {

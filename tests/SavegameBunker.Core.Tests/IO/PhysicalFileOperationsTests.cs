@@ -236,6 +236,33 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-344")]
+    public async Task DeleteFile_that_fails_on_a_read_only_file_puts_the_read_only_flag_back()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string file = _temp.Combine("kept.zip");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+
+        using (FileStream hold = new(file, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Task delete = ops.DeleteFileAsync(file, CancellationToken.None);
+            for (int retry = 1; retry < PhysicalFileOperations.MaxAttempts; retry++)
+            {
+                await WaitForAsync(() => clock.TimersCreated == retry);
+                clock.Advance(PhysicalFileOperations.RetryDelay);
+            }
+
+            await Assert.ThrowsAsync<IOException>(() => delete);
+        }
+
+        Assert.True(File.Exists(file));
+        Assert.True(File.GetAttributes(file).HasFlag(FileAttributes.ReadOnly), "A delete that did not happen must keep the user's read-only flag.");
+    }
+
+    [Fact]
     public async Task CreateDirectory_and_the_deletes_are_idempotent()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);
