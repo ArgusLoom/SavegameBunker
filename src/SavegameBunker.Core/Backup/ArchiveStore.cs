@@ -1,7 +1,10 @@
+using System.IO.Compression;
 using System.IO.Enumeration;
+using System.Text;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.Core.Backup;
 
@@ -26,6 +29,12 @@ public sealed record ArchiveListing(bool Readable, IReadOnlyList<StoredArchive> 
 public sealed class ArchiveStore
 {
     private const string Extension = ".zip";
+    private const string ReservedFolderName = ".savegamebunker";
+    private const string ManifestEntryName = ReservedFolderName + "/manifest.json";
+    private const int CopyBufferSize = 81920;
+
+    // Explicit, because an entry without the UTF-8 flag is otherwise read in the machine's code page (RESEARCH F10).
+    private static readonly Encoding EntryNames = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
     private static readonly EnumerationOptions ListEverything = new()
     {
@@ -128,13 +137,142 @@ public sealed class ArchiveStore
         }
     }
 
-    /// <summary>Reads the manifest of <paramref name="archive"/> (scaffold: always corrupt).</summary>
-    public Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, CancellationToken ct)
+    /// <summary>
+    /// Reads the manifest of <paramref name="archive"/>: null for a legacy archive (no reserved entry), the
+    /// parsed <see cref="Manifest"/> for a v2 archive, and a refusal for anything in between.
+    /// </summary>
+    /// <remarks>
+    /// An archive that carries the reserved folder in any spelling, with a manifest that is missing,
+    /// duplicated, oversized or broken, is <see cref="ErrorCode.ArchiveManifestInvalid"/> and is never read
+    /// as a legacy archive (C1, T-04-10): a damaged v2 archive must not pass as a v1 one that restore
+    /// would trust without a manifest. The entry is read through a bounded copy that stops at
+    /// <see cref="Manifest.MaxBytes"/> plus one byte whatever the header claims (T-04-11). Entry names are
+    /// read as UTF-8 without a byte order mark, never the machine's code page (RESEARCH F10), so the
+    /// result does not depend on the machine's locale. Never throws for a file problem; a cancel is
+    /// reported as cancelled.
+    /// </remarks>
+    /// <param name="archive">The archive from <see cref="List"/>.</param>
+    /// <param name="ct">Cancels the open, the retry delay and the read.</param>
+    public async Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(archive);
-        _ = _files;
-        return Task.FromResult(Result.Fail<Manifest?>(OperationError.Of(ErrorCode.ArchiveCorrupt, archive.FullPath)));
+        string path = archive.FullPath;
+        try
+        {
+            Result<Stream> opened = await ArchiveOpener.OpenAsync(_files, _clock, path, ct).ConfigureAwait(false);
+            if (!opened.IsSuccess)
+            {
+                return Result.Fail<Manifest?>(opened.Error!);
+            }
+
+            Stream stream = opened.Value!;
+            await using (stream.ConfigureAwait(false))
+            {
+                ZipArchive zip = await ZipArchive.CreateAsync(stream, ZipArchiveMode.Read, leaveOpen: false, EntryNames, ct).ConfigureAwait(false);
+                await using (zip.ConfigureAwait(false))
+                {
+                    return await ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return Result.Cancelled<Manifest?>();
+        }
+        catch (InvalidDataException ex)
+        {
+            return Result.Fail<Manifest?>(OperationError.Of(ErrorCode.ArchiveCorrupt, path).WithDetail(ex.Message));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Result.Fail<Manifest?>(ArchiveOpener.ToError(path, ex));
+        }
     }
+
+    private static async Task<Result<Manifest?>> ReadManifestEntryAsync(ZipArchive zip, string path, CancellationToken ct)
+    {
+        bool reserved = false;
+        ZipArchiveEntry? manifestEntry = null;
+        int manifests = 0;
+        foreach (ZipArchiveEntry entry in zip.Entries)
+        {
+            string name = entry.FullName.Replace('\\', '/');
+            if (!IsUnderReservedFolder(name))
+            {
+                continue;
+            }
+
+            reserved = true;
+            if (WindowsPathComparer.Instance.Equals(name, ManifestEntryName))
+            {
+                manifestEntry = entry;
+                manifests++;
+            }
+        }
+
+        if (!reserved)
+        {
+            return Result.Ok<Manifest?>(null);
+        }
+
+        if (manifestEntry is null || manifests != 1)
+        {
+            return Invalid(path, manifests == 0 ? "The reserved folder holds no manifest." : "The reserved folder holds more than one manifest.");
+        }
+
+        if (manifestEntry.Length > Manifest.MaxBytes)
+        {
+            return Invalid(path, "The manifest is larger than the size limit.");
+        }
+
+        byte[]? bytes = await ReadBoundedAsync(manifestEntry, ct).ConfigureAwait(false);
+        if (bytes is null)
+        {
+            return Invalid(path, "The manifest is larger than the size limit.");
+        }
+
+        Result<Manifest> parsed = ManifestJson.Parse(bytes, path);
+        return parsed.IsSuccess ? Result.Ok<Manifest?>(parsed.Value) : Result.Fail<Manifest?>(parsed.Error!);
+    }
+
+    // The first segment of the entry name, with the trailing dots and spaces Windows strips, is the reserved name.
+    private static bool IsUnderReservedFolder(string name)
+    {
+        int cut = name.IndexOf('/', StringComparison.Ordinal);
+        string first = (cut < 0 ? name : name[..cut]).TrimEnd('.', ' ');
+        return WindowsPathComparer.Instance.Equals(first, ReservedFolderName);
+    }
+
+    // The entry's header can claim any length, so the copy itself is bounded; null means the limit was passed.
+    private static async Task<byte[]?> ReadBoundedAsync(ZipArchiveEntry entry, CancellationToken ct)
+    {
+        Stream source = await entry.OpenAsync(ct).ConfigureAwait(false);
+        await using (source.ConfigureAwait(false))
+        {
+            using MemoryStream buffer = new();
+            byte[] chunk = new byte[CopyBufferSize];
+            long total = 0;
+            while (true)
+            {
+                int read = await source.ReadAsync(chunk, ct).ConfigureAwait(false);
+                if (read == 0)
+                {
+                    return buffer.ToArray();
+                }
+
+                total += read;
+                if (total > Manifest.MaxBytes)
+                {
+                    return null;
+                }
+
+                await buffer.WriteAsync(chunk.AsMemory(0, read), ct).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static Result<Manifest?> Invalid(string path, string reason) =>
+        Result.Fail<Manifest?>(OperationError.Of(ErrorCode.ArchiveManifestInvalid, path).WithDetail(reason));
 
     private StoredArchive ToArchive(GameId game, Listed listed)
     {
