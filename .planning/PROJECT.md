@@ -81,6 +81,9 @@ v2.0, validated by phase:
 - ✓ KNOW-01 to KNOW-10, knowledge capture (wiki with lint in CI, fixture corpus, black-box acceptance
   suite green against v1 through `V1Driver`, v1 test inventory, feature inventory, UI acceptance
   script) — Phase 1, verified, Nyquist-validated and threat-verified 2026-12-09
+- ✓ BAK-01 to BAK-15, backup and status (self-describing verified archives, one snapshot comparison for
+  status and skip-if-unchanged, legacy archives readable, scan and relocator on v2) — Phase 4, verified,
+  UAT complete and threat-verified 2026-12-11; real-OneDrive check deferred to before Phase 9
 
 ### Active
 
@@ -225,6 +228,7 @@ specification constraints and may be revised only by revising the SPEC.
 | Phase 2 cross-AI review scoped to the contracts and the mutation inventory, not ban-list syntax (owner, 2026-12-10) | A wrong contract is expensive to change in phases 3-8; ban syntax is already proven by failing fixture builds (plans 02-03, 02-04) | — Pending |
 | `tests/SavegameBunker.FixtureGen` moves into `legacy/` rather than a named ARCH-02 exception | It runs only against v1; ARCH-02 lets only `Acceptance.V1` reference `legacy/` | — Pending (plan 02-14) |
 | Every ARCH-07 leaf is copied in Phase 2, not when first consumed | ARCH-07 lists all of them; copying now keeps phases 4, 7 and 8 free of leaf porting | — Pending (plans 02-07, 02-09, 02-10) |
+| Phase 4 planner defaults A1-A11, D-P1, D-R1, the BAK-07 reading, the relocator root check and the sweep order accepted (decided by Claude on the owner's delegation, 2026-12-11) | Each errs toward safety (a needless backup or verification over a wrong up-to-date) and is reversible in one line; see `.planning/phases/04-backup-and-status/04-UAT.md` | ✓ Good |
 
 ## Evolution
 
@@ -244,4 +248,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-10 after Phase 2 planning (Skeleton and contracts, 16 plans)*
+*Last updated: 2026-12-11 after Phase 4 (Backup and status) completion*

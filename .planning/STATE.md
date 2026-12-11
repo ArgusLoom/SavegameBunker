@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 4
-current_phase_name: Backup and status
-status: executing
-stopped_at: Completed 04-10-PLAN.md
-last_updated: "2026-12-11T13:31:50.823Z"
+current_phase: 5
+current_phase_name: Restore
+status: planning
+stopped_at: Phase 4 complete, ready to plan Phase 5
+last_updated: "2026-12-11T18:40:02.647Z"
 last_activity: 2026-12-11
-last_activity_desc: Phase 4 execution started
-state_head: "0b0927621b45e9e815b515aadfa00019077cc0e2"
+last_activity_desc: Phase 4 complete, transitioned to Phase 5
+state_head: c059bf335a85cd1dbe66f3c8fb8d24ffe1975ea0
 progress:
   total_phases: 9
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 52
   completed_plans: 52
-  percent: 44
+  percent: 56
 ---
 
 # Project State
@@ -25,19 +25,19 @@ progress:
 See: `.planning/PROJECT.md`
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 4 — Backup and status
+**Current focus:** Phase 5 — Restore
 
 ## Current Position
 
-Phase: 4 (Backup and status) — EXECUTED (10 of 10 plans), ready for verification and then Phase 5
-Plan: 10 of 10 complete
-Status: Phase 4 exit measured: Backup, Status and Scan pass on V2, Restore (48) and platform skips (3) remain
-Last activity: 2026-12-11 — Completed 04-10 (exit verification, SPEC and DECISIONS)
+Phase: 5 of 9 (Restore)
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-11 — Phase 4 complete, transitioned to Phase 5
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
-Progress: [████░░░░░░] 44% of phases
+Progress: [██████░░░░] 56% of phases
 V2 acceptance: 306 of 357 `_V2` results pass (86 %), the milestone's progress metric (ROADMAP "Progress metric"); measured on the Windows dev host by the Phase 4 exit gate, the other 51 are 48 pending Restore and 3 platform skips (the Linux leg shows 271 of 357 because symlink, junction, ACL and file-lock rows skip there)
 
 ## Decisions Made
@@ -220,10 +220,11 @@ Settled inside the named phase's plan or discussion, not before:
   deleting it.
 - Phase 6: the status word, "backed up" versus "protected" (research recommends "backed up").
 
-### Owner assumptions to confirm (Phase 4)
+### Owner assumptions (Phase 4), accepted 2026-12-11
 
-All are planner or executor defaults, pending owner confirmation. Each is reversible; the alternative
-is one line.
+All are planner or executor defaults, accepted by Claude on the owner's delegation in the Phase 4 UAT
+(2026-12-11, `04-UAT.md` test 1). Each is reversible; the alternative is one line. A3 stays narrow until
+the deferred real-OneDrive check runs (before Phase 9).
 
 - **A1, exact time:** v2 status compares the manifest's last-write time exactly (tolerance zero).
   Alternative: a tolerance for exFAT/FAT32, which could call a same-length edit up to date.
@@ -287,7 +288,7 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 ## Session
 
 **Last Date:** 2026-12-11T13:31:42.541Z
-**Stopped At:** Completed 04-10-PLAN.md
+**Stopped At:** Phase 4 complete, ready to plan Phase 5
 **Resume File:** None
 
 ## Operator Next Steps
