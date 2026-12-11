@@ -265,6 +265,21 @@ A5 and A9 were absorbed into plans 04-03 and 04-02; A10 is the exit figure itsel
 `RestoreRequest` must accept a `StoredArchive` (or its path), not an `ArchiveName`: a renamed `.zip`
 has no parsed name (RESEARCH F4).
 
+From the Phase 4 deep review (decided 2026-12-11 on the owner's delegation, ledger in
+`04-REVIEW-DISPOSITION.md`):
+
+- **IN-04 belongs in a Phase 5 plan.** `PhysicalFileOperations.DeleteTree` treats every reparse-flagged
+  folder as a link and calls a non-recursive delete, so a populated OneDrive Files On-Demand folder
+  fails with "directory not empty", although `ReparseRules` archives it as content. Fix it with
+  `ReparseRules.IsDirectoryLink` before restore first calls `DeleteDirectoryAsync`. It was not fixed in
+  Phase 4: the method has no caller yet, and no automated test can create a cloud folder. Add a
+  OneDrive-redirected save folder to the Phase 5 UAT, next to the deferred Phase 4 OneDrive check.
+- **Before Phase 7 (root change):** R2-IN-02 (flush the relocator copy before it is verified) and
+  R2-IN-04 (a root that was never created reads as offline, so a first-time root change fails).
+- **WR-01 kept as fixed:** an archive name whose stamp leaves the date range in the local zone is read
+  as UTC, so it is listed and stays restorable. Ignoring such a file was rejected because it would hide
+  an archive from the user.
+
 ## Blockers
 
 **Not pursued in v1 (owner, 2026-12-07):** two suspected defects found while planning v2.0 (an
