@@ -176,6 +176,24 @@ public sealed class ArchiveRelocatorTests : IDisposable
             engine.Archives.List(NewRoot, Id(Alpha)).Archives.Select(archive => archive.FileName));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-332")]
+    public async Task Progress_counts_the_bytes_of_every_archive_handled_and_ends_with_one_final_report()
+    {
+        string[] sources = await SeedAlphaAsync();
+        long total = sources.Sum(path => new FileInfo(path).Length);
+        ReportList reports = new();
+
+        await _world.Engine().Relocator.RelocateAsync(OldRoot, NewRoot, [Id(Alpha), Id(Beta)], reports, new OperationId(7), Ct);
+
+        Assert.Equal(4, reports.Items.Count);
+        Assert.All(reports.Items, report => Assert.Equal(new OperationId(7), report.Id));
+        Assert.All(reports.Items, report => Assert.Equal(total, report.BytesTotal));
+        Assert.Equal(reports.Items.Select(report => report.BytesDone).Order(), reports.Items.Select(report => report.BytesDone));
+        Assert.Equal(total, reports.Items[^1].BytesDone);
+        Assert.Equal([false, false, false, true], reports.Items.Select(report => report.IsFinal));
+    }
+
     // ------------------------------------------------------------------ the roots
 
     [Theory]
@@ -450,6 +468,14 @@ public sealed class ArchiveRelocatorTests : IDisposable
     {
         using FileStream stream = new(path, FileMode.Append, FileAccess.Write, FileShare.None);
         stream.WriteByte(0);
+    }
+
+    // Progress<T> posts to the thread pool; the relocator's reports must be seen in order and at once.
+    private sealed class ReportList : IProgress<OperationProgress>
+    {
+        public List<OperationProgress> Items { get; } = [];
+
+        public void Report(OperationProgress value) => Items.Add(value);
     }
 
     /// <summary>
