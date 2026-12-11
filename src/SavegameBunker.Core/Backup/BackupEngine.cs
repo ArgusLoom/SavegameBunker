@@ -335,6 +335,9 @@ public sealed class BackupEngine : IBackupEngine
         }
 
         throttle.ReportPhaseEnd(new OperationProgress(id, OperationPhase.Verifying, payload, payload, false));
+
+        // Only here, with the content proven equal and the payload read back, is the proof worth remembering (OD24).
+        _provenEqual.Remember(request.Game, candidate, walk.Snapshot);
         return EnsureBackupResult.Reused(new BackupArchiveRef(request.Game, name, candidate.FullPath), walk.Notes);
     }
 

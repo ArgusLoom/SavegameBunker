@@ -39,6 +39,17 @@ public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<s
         return string.Equals(Fold(x), Fold(y), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// A string that is the same for two names exactly when <see cref="Equals(string?, string?)"/> calls them equal:
+    /// the NFC form in upper case, which is what an ordinal comparison that ignores case does. For a key that must
+    /// be built once and compared many times, such as the session's proven-equal memory (OD24).
+    /// </summary>
+    internal static string Canonical(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return Fold(value).ToUpperInvariant();
+    }
+
     /// <summary>A hash code that agrees with <see cref="Equals(string?, string?)"/>.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="obj"/> is null, as for <see cref="StringComparer.OrdinalIgnoreCase"/>.</exception>
     public int GetHashCode(string obj)
