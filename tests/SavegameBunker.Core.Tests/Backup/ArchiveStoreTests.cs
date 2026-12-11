@@ -5,6 +5,7 @@ using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Tests.Architecture;
+using SavegameBunker.Core.Tests.Catalog;
 using SavegameBunker.Core.Tests.IO;
 
 namespace SavegameBunker.Core.Tests.Backup;
@@ -283,6 +284,69 @@ public sealed class ArchiveStoreTests : IDisposable
         Result<Manifest?> result = await _store.ReadManifestAsync(archive, cancelled.Token);
 
         Assert.True(result.IsCancelled);
+    }
+
+    // ------------------------------------------------------------------ delete
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-257")]
+    public async Task Deleting_a_missing_blank_or_folder_path_fails_without_throwing_and_touches_nothing()
+    {
+        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        string folderNamedLikeAnArchive = Path.Combine(GameFolder, "2026-12-08_100001.zip");
+        Directory.CreateDirectory(folderNamedLikeAnArchive);
+        string before = FolderState();
+
+        foreach (string? path in new[] { Path.Combine(GameFolder, "gone.zip"), "", "   ", null, folderNamedLikeAnArchive })
+        {
+            Result<string> result = await _store.DeleteAsync(path, TestContext.Current.CancellationToken);
+
+            Assert.False(result.IsSuccess);
+            Assert.Equal(ErrorCode.ArchiveNotFound, result.Error?.Code);
+        }
+
+        Assert.Equal(before, FolderState());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-258")]
+    public async Task Deleting_an_archive_another_program_holds_open_fails_with_ArchiveLocked_and_keeps_the_file()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: file-lock Linux advisory locks do not block a delete");
+        }
+
+        string path = PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        using FileStream hold = new(path, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Task<Result<string>> task = _store.DeleteAsync(path, TestContext.Current.CancellationToken);
+        await CatalogWorld.AdvanceUntilCompletedAsync(_clock, task, TestContext.Current.CancellationToken);
+        Result<string> result = await task;
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorCode.ArchiveLocked, result.Error?.Code);
+        Assert.Equal([path], result.Error!.Arguments);
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-259")]
+    public async Task Deleting_an_archive_removes_exactly_that_file()
+    {
+        string first = PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        string second = PlaceFixture("v1", "plain.zip", "2026-12-08_100001.zip");
+        string other = Path.Combine(GameFolder, "notes.txt");
+        await File.WriteAllTextAsync(other, "x", TestContext.Current.CancellationToken);
+
+        Result<string> result = await _store.DeleteAsync(first, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(first, result.Value);
+        Assert.False(File.Exists(first));
+        Assert.True(File.Exists(second));
+        Assert.True(File.Exists(other));
+        Assert.Equal(["2026-12-08_100001.zip"], _store.List(Root, Game).Archives.Select(a => a.FileName));
     }
 
     // ------------------------------------------------------------------ helpers

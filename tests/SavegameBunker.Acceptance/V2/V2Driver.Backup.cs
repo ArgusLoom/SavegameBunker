@@ -36,8 +36,8 @@ public sealed partial class V2Driver
             [.. listing.Archives.Select(archive => new ArchiveInfo(archive.FullPath, archive.TakenAt, archive.SizeBytes, NameKindOf(archive)))]);
     }
 
-    public Task<DeleteOutcome> DeleteArchiveAsync(string archivePath) =>
-        Pending.Op<Task<DeleteOutcome>>(Slice.Backup, nameof(DeleteArchiveAsync));
+    public async Task<DeleteOutcome> DeleteArchiveAsync(string archivePath) =>
+        new((await _engine.Archives.DeleteAsync(archivePath, CancellationToken.None)).IsSuccess ? OutcomeKind.Deleted : OutcomeKind.Failed);
 
     /// <summary>The catalog is read synchronously because the interface member is; the test host has no synchronization context to deadlock on.</summary>
     public bool IsBackupRootReachable(string catalogPath)

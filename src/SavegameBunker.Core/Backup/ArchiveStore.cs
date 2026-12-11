@@ -189,6 +189,47 @@ public sealed class ArchiveStore
         }
     }
 
+    /// <summary>
+    /// Deletes exactly the one archive file at <paramref name="archivePath"/> through the file seam, never a
+    /// folder and never recursively (BHV-ROBUST-012). A blank path or a path with no file is
+    /// <see cref="ErrorCode.ArchiveNotFound"/>: a row the user confirmed deleting that has vanished is
+    /// named, not reported as a success. A sharing violation or another I/O error is
+    /// <see cref="ErrorCode.ArchiveLocked"/> and access denied is <see cref="ErrorCode.ArchiveUnreadable"/>;
+    /// the file is kept. Never throws for a file problem.
+    /// </summary>
+    /// <remarks>
+    /// The store adds no retry of its own, so a held archive fails promptly (BHV-ROBUST-013); only the
+    /// seam's own bounded wait applies. The path is one the listing returned, as in v1 (T-04-13).
+    /// </remarks>
+    /// <param name="archivePath">The archive to delete.</param>
+    /// <param name="ct">Cancels the delete.</param>
+    public async Task<Result<string>> DeleteAsync(string? archivePath, CancellationToken ct)
+    {
+        // File.Exists never throws and is false for a folder, so a folder named like an archive is never touched.
+        if (string.IsNullOrWhiteSpace(archivePath) || !File.Exists(archivePath))
+        {
+            return Result.Fail<string>(OperationError.Of(ErrorCode.ArchiveNotFound, archivePath ?? string.Empty));
+        }
+
+        try
+        {
+            await _files.DeleteFileAsync(archivePath, ct).ConfigureAwait(false);
+            return Result.Ok(archivePath);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return Result.Cancelled<string>();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Result.Fail<string>(OperationError.Of(ErrorCode.ArchiveUnreadable, archivePath).WithDetail(ex.Message));
+        }
+        catch (IOException ex)
+        {
+            return Result.Fail<string>(OperationError.Of(ErrorCode.ArchiveLocked, archivePath).WithDetail(ex.Message));
+        }
+    }
+
     private static async Task<Result<Manifest?>> ReadManifestEntryAsync(ZipArchive zip, string path, CancellationToken ct)
     {
         bool reserved = false;
