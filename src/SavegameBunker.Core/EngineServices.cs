@@ -47,6 +47,7 @@ public sealed class EngineServices
         Layout = new LayoutChecker(bounded);
         Catalog = new CatalogService(paths, locations, fileOperations, bounded, Layout);
         SaveFolders = new SaveFolders(paths, Catalog);
+        Archives = new ArchiveStore(fileOperations, clock);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -63,6 +64,9 @@ public sealed class EngineServices
 
     /// <summary>Resolves a game's folders and reads the save folder: the walk, and its size. Everything here only reads.</summary>
     public SaveFolders SaveFolders { get; }
+
+    /// <summary>Lists, reads and deletes a game's archives; every v1 archive lists with no migration (BAK-11).</summary>
+    public ArchiveStore Archives { get; }
 
     internal AppLocations Locations { get; }
 
