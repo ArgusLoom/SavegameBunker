@@ -198,3 +198,80 @@ All gates ran in the main checkout on the final tree (HEAD 127cfdf), no worktree
 
 _Iteration 2 fixed: 2026-12-11_
 _Fixer: Claude (gsd-code-fixer)_
+
+## Iteration 3 (info findings)
+
+**Decided:** 2026-12-11 (the owner delegated every decision and asked to fix everything). **Scope:** IN-01 to IN-08 and the flaky `BHV-BACKUP-022` row. Findings in scope: 8, plus one test. Fixed: 8. Skipped: 0. One atomic commit per finding, wiki entries in the same commit.
+
+### IN-01: one damaged-ZIP filter
+
+**Commit:** e025db6
+**Files modified:** `ArchiveOpener.cs`, `ArchiveStore.cs`, `ArchiveVerifier.cs`, `ArchiveOpenerTests.cs`, wiki
+**Applied fix:** `ArchiveOpener.IsDamagedZip` names `InvalidDataException`, `EndOfStreamException` and `NotSupportedException`; the verifier and `ReadManifestAsync` both catch on it (before any `IOException` filter, since `EndOfStreamException` is one). BHV-BACKUP-337.
+**Note:** I tried to make .NET raise the other two for a manifest entry (unsupported method, shortened compressed size, garbage payload) and only ever got `InvalidDataException` or a silent short read, so the row pins the shared filter, not a crafted archive.
+
+### IN-02: `DeleteAsync` refuses a non-`.zip` path
+
+**Commit:** dc69793
+**Applied fix:** a path whose name does not end in `.zip` (ordinal, ignoring case, the listing's rule) is `ArchiveNotFound` and the file stays. Test first (red, then green). BHV-BACKUP-338.
+
+### IN-03: one staging suffix, one attempt type
+
+**Commit:** c5f629d
+**Applied fix:** `ArchiveStore.StagingSuffix` and `ArchiveStore.NewStagingPath` are the one spelling, used by the writer, the relocator and the sweep. `BackupEngine` and `ArchiveRelocator` share a new internal `StagingAttempt` (own file) instead of two private `Attempt` classes. BHV-BACKUP-339 (the name the writers make is the name the sweep removes).
+
+### IN-04: `Hasher.FillAsync(only)` removed
+
+**Commit:** c862928
+**Applied fix:** the parameter, its `WindowsPathComparer` set and its test are gone; the one caller no longer passes `only: null`. BHV-BACKUP-232 is retired in the wiki (a prose note on `backup-engine.md`, because the lint requires a test line for every `### BHV-` entry); the number is not reused.
+
+### IN-05: verification failure names the folder and keeps the cause
+
+**Commit:** a08215e
+**Applied fix:** `VerificationFailed` of a new backup carries the game's archive folder as its argument, not the staging file's GUID name. `OperationError` gained a structured `Cause` (`ErrorCode?`, set by `WithCause`), holding the verifier's code; `Detail` still holds the reason. The relocator sets the same cause for a verifier failure. No new UI text, and the resx value is unchanged (only its translator comment and the `ErrorCode` doc). BHV-BACKUP-340; BHV-BACKUP-327 asserts the cause too.
+**Side effect to know:** the existing text reads `The new backup "{0}" did not pass its check`, so for a new backup `{0}` is now a folder path. Phase 7 can word it with `Cause` (locked versus damaged).
+
+### IN-06: a bulk run claims all only when every target was covered
+
+**Commit:** 911fa01
+**Applied fix:** `RestoreOutcome` returns `PartialSkipped` (counts restored of targets, declined names, none when the rest were never reached) when fewer targets were restored than the run covered and nothing failed. A run with no target is `Cancelled` for backup and restore. The enum docs say so. BHV-STATUS-142.
+**Status:** fixed: requires human verification (outcome logic). Every input of the V1 contract rows (BHV-STATUS-035 to 041) is unchanged.
+
+### IN-07: read-only staging files are deletable
+
+**Commit:** cf226ce
+**Applied fix:** I chose the delete-path option: `PhysicalFileOperations.DeleteFileAsync` clears a read-only attribute before it deletes (as `DeleteDirectoryAsync` already did). Clearing the flag on the staging copy instead would have dropped the read-only mark on the published relocated archive, which iteration 1 deliberately keeps, and a new seam member would have touched every `IFileOperations` double and the counted-call harness. Docs on `IFileOperations.DeleteFileAsync` and `ArchiveStore.DeleteAsync` say so. Tests: seam row, sweep row (BHV-BACKUP-341) and a relocator row where a read-only source's copy fails verification (BHV-BACKUP-342); all three were red on Windows before the change.
+**Side effect to know:** a user-confirmed delete of an archive that is marked read-only now succeeds instead of reporting access denied. `DeleteAsync` always runs after the UI's confirmation, so I kept it.
+**Status:** fixed: requires human verification (behaviour change of a user-visible delete).
+
+### IN-08: acceptance driver vocabulary
+
+**Commit:** 3b23b18 (`test(04)`)
+**Applied fix:** `ComparisonKind.NotFullyChecked` and `BackupFailureCode.CatalogUnavailable` added. The V2 driver maps the engine verdict `NotFullyChecked` to its own kind (and back, so `NeedsBackup` and bulk rows still say "needs a backup") and a fatal catalog to `CatalogUnavailable` instead of `BackupRootUnavailable`. V1 never returns either: its `LoadGameAsync` throws for a catalog that does not load. The two mappers are `internal static` so `V2DriverVocabularyTests` (in `InfrastructureTests`, not a contract, so it does not move the `_V2` progress count) can hold that every engine verdict maps to its own driver kind and back. No contract row relied on the collapse (the V2 acceptance suite passed unchanged apart from the 8 new rows).
+
+### Flaky row: BHV-BACKUP-022
+
+**Commit:** a7d2eab (`test(04)`)
+**Files modified:** `tests/SavegameBunker.Acceptance/Contracts/BackupContract.cs`, wiki
+**Applied fix:** both drivers read the real clock (`V1Driver` uses `DateTime.Now`, `V2Driver` is built with `TimeProvider.System`), so a fake clock cannot drive the row on both. The row now fills one archive name per second for the next 60 seconds (`CollisionWindowSeconds`) instead of the current and the next second. The "took another name" assertion stays, so a backup that never met a filled name still fails. What it proves is unchanged; it now fails only if one backup takes a full minute.
+
+### Verification (iteration 3)
+
+All gates ran in the main checkout (no worktree) on the final tree (HEAD a7d2eab).
+
+| Gate | Result |
+|------|--------|
+| `dotnet build SavegameBunker.sln -c Release -warnaserror` | 0 errors, 0 warnings |
+| `dotnet test SavegameBunker.sln -c Release --no-build --logger trx --results-directory TestResults/fix3` (output in `TestResults/fix3.log`), run 1 | exit 0: Core 935 passed, 14 skipped (949); Acceptance (V2) 369 passed, 54 skipped (423); Acceptance.V1 348 passed, 25 skipped (373); App 130 passed, 8 skipped (138); 0 failed |
+| same, run 2 (`TestResults/fix3b`, `TestResults/fix3b.log`) | exit 0, identical counts, 0 failed; the `BackupContract` row 022 passed in both runs |
+| `pwsh -NoProfile -File scripts/check-test-skips.ps1 -ResultsDir TestResults/fix3 -AllowanceFile scripts/skip-allowance.json -MinV1Results 1 -MinV2Results 1` | exit 0: 1883 results, 1782 passed, 101 skipped, 0 failed; V2 progress 306 of 357 (unchanged from iteration 2); the same on `fix3b` |
+| `pwsh -NoProfile -File scripts/test-linux-leg.ps1` | exit 0: Core 916 passed, 33 skipped (949); gate 1372 results, 1242 passed, 130 skipped, 0 failed; V2 progress 271 of 357 (unchanged) |
+| `pwsh -NoProfile -File scripts/lint-wiki.ps1` | 0 errors, 0 warnings |
+
+Test growth since iteration 2: Core 937 to 949 (+12), Acceptance 415 to 423 (+8), the others unchanged.
+A hook on this machine blocks shutting the shared .NET compiler servers down, so they were left running; no test host or background job of this run remains.
+
+---
+
+_Iteration 3 fixed: 2026-12-11_
+_Fixer: Claude (gsd-code-fixer)_
