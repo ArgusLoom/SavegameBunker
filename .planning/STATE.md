@@ -4,16 +4,16 @@ milestone: v2.0
 milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
-status: planning
+status: executing
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-10T23:32:17.838Z"
+last_updated: "2026-12-11T03:37:02.963Z"
 last_activity: 2026-12-11
 last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: 440848aa887b7fe1c988f19dccdf0b07be2898ad
+state_head: f3e3ef3cb14444c7bfe85cfa02cf6d927d601f38
 progress:
   total_phases: 9
   completed_phases: 4
-  total_plans: 42
+  total_plans: 52
   completed_plans: 42
   percent: 44
 ---
@@ -29,9 +29,9 @@ See: `.planning/PROJECT.md`
 
 ## Current Position
 
-Phase: 4 — Backup and status
+Phase: 4 (Backup and status) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-12-11 — Phase 03 complete, transitioned to Phase 4
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
@@ -145,6 +145,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 03]: V2Driver maps a null stamp to one cached session per path and repeats a CatalogChangedExternally refusal once after the D-02 reload
 - [Phase 03]: CatalogChangedExternally text ends at 'new contents.'; Phase 7 composes the repeat sentence from CatalogSaveResult.Edit
 - [Phase 03]: 03-02: Windows-only path spellings are proven in App.Tests; the guard factory returns Mutex? (null = held); the open-catalog marker is best effort and a crash-stale marker is accepted
+- [Phase 4]: Plan checker warning (per-plan context estimate 110k-160k > 100k, low confidence) accepted without revision; split 04-05/04-06 only if context degrades in execution. Owner to confirm planner assumptions A1-A11, D-P1, D-R1 (04 plans).
 
 ## Pending Todos
 

@@ -41,21 +41,36 @@ Filled by the planner per task; requirement-level map:
 
 | Requirement | Test Type | Automated Command | File Exists | Status |
 |-------------|-----------|-------------------|-------------|--------|
-| BAK-01 | acceptance + unit | `--filter "FullyQualifiedName~BackupContract_V2"` | ✅ contract / ❌ W0 manifest tests | ⬜ pending |
-| BAK-02 | unit/integration | `--filter "FullyQualifiedName~ArchiveWriterTests"` | ❌ W0 | ⬜ pending |
-| BAK-03 | acceptance + fault harness | `--filter "FullyQualifiedName~BackupCrashTests"` | ✅ contract / ❌ W0 | ⬜ pending |
-| BAK-04 | unit | `--filter "FullyQualifiedName~ArchiveVerifierTests"` | ❌ W0 | ⬜ pending |
-| BAK-05 | unit | `--filter "FullyQualifiedName~SnapshotWalkerTests"` | ❌ W0 | ⬜ pending |
-| BAK-06 | acceptance + unit | `--filter "FullyQualifiedName~EnsureBackupReuseTests"` | ✅ 034 / ❌ W0 | ⬜ pending |
-| BAK-07 | acceptance | `BackupContract_V2` | ✅ | ⬜ pending |
-| BAK-08 | acceptance | `BackupContract_V2`, `StatusContract_V2` | ✅ | ⬜ pending |
-| BAK-09 | acceptance + unit | `StatusContract_V2`; `DiffTests` | ✅ / ❌ W0 | ⬜ pending |
-| BAK-10 | unit | `ProvenEqualCacheTests` | ❌ W0 | ⬜ pending |
-| BAK-11 | acceptance | `BackupContract_V2`, `BackupLayoutContract_V2` | ✅ | ⬜ pending |
-| BAK-12 | unit | `SharedReadRetryTests` | ❌ W0 | ⬜ pending |
-| BAK-13 | acceptance | `ScanContract_V2` | ✅ | ⬜ pending |
-| BAK-14 | acceptance + unit | `StatusContract_V2` | ✅ | ⬜ pending |
-| BAK-15 | integration | `ArchiveRelocatorTests` | ❌ W0 | ⬜ pending |
+| BAK-01 | acceptance + unit | `--filter "FullyQualifiedName~BackupContract_V2"`; `ManifestTests`, `ArchiveWriterTests`, `LargeArchiveTests` | ✅ contract / ❌ W0 (04-02, 04-05) | ⬜ pending |
+| BAK-02 | unit/integration | `--filter "FullyQualifiedName~ArchiveWriterTests"` | ❌ W0 (04-05) | ⬜ pending |
+| BAK-03 | acceptance + fault harness | `--filter "FullyQualifiedName~BackupEngineFaultTests"` | ✅ contract / ❌ W0 (04-06) | ⬜ pending |
+| BAK-04 | unit | `--filter "FullyQualifiedName~ArchiveVerifierTests"` | ❌ W0 (04-05) | ⬜ pending |
+| BAK-05 | unit | `--filter "FullyQualifiedName~SnapshotWalkerTests or FullyQualifiedName~BackupEngineTests"` | ❌ W0 (04-03, 04-06) | ⬜ pending |
+| BAK-06 | acceptance + unit | `--filter "FullyQualifiedName~ReuseTests"` | ✅ 034 / ❌ W0 (04-07) | ⬜ pending |
+| BAK-07 | acceptance + unit | `BackupContract_V2`; `ReuseTests` (AllowReuse false still verifies) | ✅ / ❌ W0 (04-07) | ⬜ pending |
+| BAK-08 | acceptance + unit | `BackupContract_V2`, `StatusContract_V2`; `SnapshotWalkerTests`, `BackupEngineTests` | ✅ / ❌ W0 (04-03, 04-06) | ⬜ pending |
+| BAK-09 | acceptance + unit | `StatusContract_V2`; `DiffTests`, `StatusEngineTests` | ✅ / ❌ W0 (04-01, 04-08) | ⬜ pending |
+| BAK-10 | unit | `ProvenEqualCacheTests`, `StatusEngineTests` | ❌ W0 (04-07, 04-08) | ⬜ pending |
+| BAK-11 | acceptance + unit | `BackupContract_V2`, `BackupLayoutContract_V2`; `ArchiveStoreTests`, `ArchiveInstantTests` | ✅ / ❌ W0 (04-04) | ⬜ pending |
+| BAK-12 | unit | `ArchiveOpenerTests`, `UnreadableClassifierTests` | ❌ W0 (04-03, 04-04) | ⬜ pending |
+| BAK-13 | acceptance + unit | `ScanContract_V2`; `KnownGamesScannerTests` | ✅ / ❌ W0 (04-09) | ⬜ pending |
+| BAK-14 | acceptance + unit | `StatusContract_V2`; `BackupNeedTests` | ✅ / ❌ W0 (04-01) | ⬜ pending |
+| BAK-15 | integration | `ArchiveRelocatorTests` | ❌ W0 (04-09) | ⬜ pending |
+
+Per plan (every task carries an `<automated>` verify with a `<fails_when>`; no task relies on a manual check):
+
+| Plan | Wave | Tracer verify (Task 1) | Core test classes created |
+|------|------|------------------------|---------------------------|
+| 04-01 | 1 | `StatusContract_V2 or RobustnessContract_V2` + skip gate | DiffTests, BackupNeedTests |
+| 04-02 | 2 | `ManifestTests` | ManifestTests |
+| 04-03 | 3 | `BackupLayoutContract_V2` + skip gate | SnapshotWalkerTests, UnreadableClassifierTests, HasherTests |
+| 04-04 | 4 | `BackupContract_V2 or BackupLayoutContract_V2` + skip gate | ArchiveStoreTests, ArchiveOpenerTests, ArchiveInstantTests |
+| 04-05 | 5 | seam tests + `ArchiveWriterTests` | ArchiveWriterTests, ArchiveVerifierTests, LargeArchiveTests |
+| 04-06 | 6 | `BackupContract_V2 or RobustnessContract_V2 or RestoreContract_V2` + skip gate | BackupEngineTests, BackupEngineFaultTests |
+| 04-07 | 7 | `BackupContract_V2 or BackupLayoutContract_V2 or RobustnessContract_V2` + skip gate | ReuseTests, ProvenEqualCacheTests |
+| 04-08 | 8 | `StatusContract_V2 or RobustnessContract_V2` + skip gate | StatusEngineTests |
+| 04-09 | 9 | `ScanContract_V2 or RobustnessContract_V2` + skip gate | KnownGamesScannerTests, ArchiveRelocatorTests |
+| 04-10 | 10 | full exit chain, gate prints `V2 progress: 306 of 357` | none |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
