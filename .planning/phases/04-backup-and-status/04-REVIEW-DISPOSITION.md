@@ -17,7 +17,7 @@ findings:
     title: "The relocator cannot cancel inside a copy; the documented behaviour is false"
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Relocation reports success when the source root is missing or offline"
   - id: WR-05
     severity: warning
@@ -29,7 +29,7 @@ findings:
     title: "`EnsureBackupAsync` and `StatusEngine.CheckAsync` throw for a game missing from the catalog, against the stated contract"
   - id: WR-07
     severity: warning
-    disposition: open
+    disposition: skipped
     title: "The NFC/NFD name rule silently drops a real file from every backup"
   - id: IN-01
     severity: info
@@ -63,9 +63,9 @@ findings:
     severity: info
     disposition: open
     title: "Acceptance driver collapses distinct outcomes"
-open: 15
+open: 13
 total: 15
-recorded: 2026-12-11T13:43:38.006Z
+recorded: 2026-12-11T13:59:06.764Z
 ---
 
 # Phase 04: Code Review Disposition
@@ -75,10 +75,10 @@ recorded: 2026-12-11T13:43:38.006Z
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |
-| WR-04 | warning | open | - |
+| WR-04 | warning | fixed | 04-REVIEW-FIX.md |
 | WR-05 | warning | open | - |
 | WR-06 | warning | open | - |
-| WR-07 | warning | open | - |
+| WR-07 | warning | skipped | 04-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
