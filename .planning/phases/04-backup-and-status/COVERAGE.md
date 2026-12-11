@@ -1,1 +1,1 @@
-No external API integration: Phase 4 builds the local backup, status and scan engine over the file system and ZIP archives; it calls no external service or web API. Cloud-synced save folders (OneDrive) are read through the ordinary file system, never through a provider API.
+No external API integration: Phase 4 builds the local backup, status and scan engine over the file system and ZIP archives; it calls no external service or web API.
