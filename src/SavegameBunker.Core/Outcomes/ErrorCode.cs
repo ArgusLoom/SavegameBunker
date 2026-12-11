@@ -184,7 +184,8 @@ public enum ErrorCode
 
     /// <summary>
     /// The archive that was just written did not verify against what was packed, so it was removed and
-    /// not published. The first argument is the archive path.
+    /// not published. The first argument is the archive path, or the game's archive folder for a new backup, whose
+    /// staging file the user never saw. <see cref="OperationError.Cause"/> holds the verifier's own code.
     /// </summary>
     [ErrorParameters("archive")]
     VerificationFailed,

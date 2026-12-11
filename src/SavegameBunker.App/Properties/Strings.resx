@@ -142,7 +142,7 @@
   </data>
   <data name="Error_VerificationFailed" xml:space="preserve">
     <value>The new backup "{0}" did not pass its check, so it was removed.</value>
-    <comment>ErrorCode.VerificationFailed; {0} is the archive that failed to verify.</comment>
+    <comment>ErrorCode.VerificationFailed; {0} is the archive that failed to verify, or the game's archive folder for a new backup.</comment>
   </data>
   <data name="Error_WriteFailed" xml:space="preserve">
     <value>"{0}" could not be written.</value>

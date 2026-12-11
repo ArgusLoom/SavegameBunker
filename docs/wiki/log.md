@@ -12,6 +12,8 @@ IN-03: `behaviors/backup-listing.md` gains BHV-BACKUP-339. The staging suffix ha
 
 IN-04: `behaviors/backup-engine.md` retires BHV-BACKUP-232. `Hasher.FillAsync` lost its `only` parameter, which no production caller used; the subset test went with it. Pages touched: `behaviors/backup-engine.md`, `index.md`, `log.md`.
 
+IN-05: `behaviors/backup-engine.md` gains BHV-BACKUP-340 and `behaviors/archive-relocation.md` BHV-BACKUP-327 asserts the cause. A failed verification of a new backup names the game's archive folder, not the hidden staging file, and `OperationError.Cause` (new, structured) holds the verifier's `ErrorCode`. No UI text changed. Pages touched: `behaviors/backup-engine.md`, `behaviors/archive-relocation.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes, owner decisions
 
 WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-334 and `behaviors/status-diff.md` gains BHV-STATUS-139. The listing orders newest first by the archive file's last-write time (UTC) and uses the name stamp only as the tie-break, so a zone change or the repeated hour of daylight saving time no longer makes an older archive the "newest" for reuse, status and the legacy rule. Pages touched: `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `index.md`, `log.md`.

@@ -489,6 +489,22 @@ public sealed class BackupEngineTests : IDisposable
         Assert.Empty(Directory.GetFileSystemEntries(_world.ArchiveFolder()));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-340")]
+    public async Task A_failed_verification_names_the_archive_folder_and_keeps_the_verifiers_cause()
+    {
+        (_, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat", new string('x', 4000));
+        EngineServices engine = _world.Engine(new CorruptingFileOperations(new PhysicalFileOperations(_world.Clock)));
+
+        EnsureBackupFailed failed = Assert.IsType<EnsureBackupFailed>(await BackupWorld.BackupAsync(engine, load, ct: Ct));
+
+        Assert.Equal(ErrorCode.VerificationFailed, failed.Error.Code);
+        Assert.Equal([_world.ArchiveFolder()], failed.Error.Arguments);
+        Assert.Equal(ErrorCode.ArchiveCorrupt, failed.Error.Cause);
+        Assert.False(string.IsNullOrWhiteSpace(failed.Error.Detail));
+    }
+
     // ------------------------------------------------------------------ D-P1: progress that reaches the acceptance shape
 
     [Fact]

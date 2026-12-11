@@ -266,7 +266,7 @@ public sealed class ArchiveRelocator
             Result<VerifiedArchive> verified = await _verifier.VerifyAsync(staging, null, ct).ConfigureAwait(false);
             if (!verified.IsSuccess)
             {
-                return await DiscardAsync(attempt, OperationError.Of(ErrorCode.VerificationFailed, target).WithDetail(verified.Error!.Detail ?? verified.Error.Code.ToString())).ConfigureAwait(false);
+                return await DiscardAsync(attempt, OperationError.Of(ErrorCode.VerificationFailed, target).WithCause(verified.Error!.Code).WithDetail(verified.Error.Detail ?? verified.Error.Code.ToString())).ConfigureAwait(false);
             }
 
             Result<string> original = await HashAsync(source.FullPath, ct).ConfigureAwait(false);

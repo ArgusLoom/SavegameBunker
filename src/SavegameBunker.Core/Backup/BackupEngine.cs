@@ -233,8 +233,11 @@ public sealed class BackupEngine : IBackupEngine
             ct).ConfigureAwait(false);
         if (!verified.IsSuccess)
         {
-            return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.VerificationFailed, Path.GetFileName(written.StagingPath))
-                .WithDetail(verified.Error!.Detail ?? verified.Error.Code.ToString()));
+            // The staging file has a name the user never saw, so the failure names the game's archive folder and keeps the
+            // verifier's own code (locked, corrupt, unreadable) for the view to word.
+            return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.VerificationFailed, archiveFolder)
+                .WithCause(verified.Error!.Code)
+                .WithDetail(verified.Error.Detail ?? verified.Error.Code.ToString()));
         }
 
         throttle.ReportPhaseEnd(new OperationProgress(id, OperationPhase.Verifying, payload, payload, false));

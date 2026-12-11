@@ -50,7 +50,7 @@ One limit is accepted and recorded: the two roots are compared as absolute paths
 
 ### BHV-BACKUP-327 — A torn copy fails that archive with VerificationFailed and is never published
 - **Test:** `ArchiveRelocatorTests.A_torn_copy_fails_that_archive_with_VerificationFailed_and_is_never_published` (Core tests)
-- **Why it matters:** T-04-29. A copy cut to half its length does not verify; the staging file is deleted, the name is never published and the other archives still copy.
+- **Why it matters:** T-04-29. A copy cut to half its length does not verify, and the problem keeps the verifier's code as its cause (`ArchiveCorrupt`); the staging file is deleted, the name is never published and the other archives still copy.
 
 ### BHV-BACKUP-328 — A copy that still verifies but differs from its source is never published
 - **Test:** `ArchiveRelocatorTests.A_copy_that_still_verifies_but_differs_from_its_source_is_never_published` (Core tests)

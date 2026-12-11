@@ -292,6 +292,7 @@ public sealed class ArchiveRelocatorTests : IDisposable
         GameRelocation game = Assert.Single(result.Value!.Games);
         OperationError problem = Assert.Single(game.Problems);
         Assert.Equal(ErrorCode.VerificationFailed, problem.Code);
+        Assert.Equal(ErrorCode.ArchiveCorrupt, problem.Cause);
         Assert.Equal(2, game.Copied);
         Assert.False(File.Exists(Path.Combine(TargetFolder, victim)));
         Assert.Empty(StagingFiles(TargetFolder));
