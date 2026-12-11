@@ -27,6 +27,7 @@ applies_to: both
 ## behaviors
 
 - [Backup archive](behaviors/backup-archive.md): what a backup writes, verifies and warns about, from the archive contents to skipped paths, empty and unreadable folders, links and name collisions (BHV-BACKUP-001 to 023 and 034).
+- [Backup engine](behaviors/backup-engine.md): the v2 backup engine, starting with the archive manifest: round trip to a snapshot, fail-closed refusals, size cap, deterministic bytes, UTF-8 without a BOM and no archive kind (BHV-BACKUP-201 to 208).
 - [Backup listing](behaviors/backup-listing.md): how a game's archives are listed, newest first, and the difference between none yet and cannot look (BHV-BACKUP-024 to 033).
 - [Backup overlap](behaviors/backup-overlap.md): backups where the backup folder and a save folder are equal, nested or containing, refused in v2 (OD1) and honoured by stepping over the backup folder in v1 (BHV-BACKUP-121 to 127).
 - [Backup size and progress](behaviors/backup-size-and-progress.md): the pre-restore archive name, save-data size, byte progress, entry times and free space of the backup volume (BHV-BACKUP-101 to 120).
@@ -56,6 +57,7 @@ applies_to: both
 ## concepts
 
 - [Archive layout](concepts/archive-layout.md): what is inside a backup archive, files at the root with forward-slash names and no directory entries, how it is verified, and the manifest folder of OD12.
+- [Archive manifest](concepts/archive-manifest.md): the v2 manifest at `.savegamebunker/manifest.json`: its JSON members, the fail-closed parsing rules, the 64 MiB cap, deterministic bytes and why it has no archive kind.
 - [Archive naming](concepts/archive-naming.md): how v1 names an archive, the timestamp, the `-pre-restore`, `-partial` and `-N` suffixes, the collision ladder and how a name is read back.
 - [Fixture corpus](concepts/fixture-corpus.md): the static archives and catalogs the acceptance suite reads, what each proves for v2, how v1 wrote them, and why they are regenerated only by a deliberate decision.
 - [Known folders](concepts/known-folders.md): why templates use the `%DOCUMENTS%` and `%SAVEDGAMES%` pseudo-variables, how they are resolved and converted back, and why `%USERPROFILE%` is wrong on a relocated machine.

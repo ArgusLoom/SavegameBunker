@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] create | v2 archive manifest
+
+New pages `concepts/archive-manifest.md` (the JSON members of `.savegamebunker/manifest.json`, the fail-closed parsing rules, the 64 MiB cap, why the bytes are deterministic and why there is no archive kind) and `behaviors/backup-engine.md` (BHV-BACKUP-201 to 208, the manifest round trip, the refusal rows, determinism, encoding and OD15). Parsing is stricter than the plan listed in two places, both on the safe side: a path must already be in the canonical forward-slash spelling, and a null entry inside a list is refused. Pages touched: `concepts/archive-manifest.md`, `behaviors/backup-engine.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] create | v2 status rules
 
 New page `behaviors/status-diff.md` (BHV-STATUS-101 to 117): `Diff.Compare` over snapshots with the manifest preset, the pure `BackupNeed` rule, the bulk targets and outcomes and the oversize limit, all Core functions with Linux-portable tests. The page records the owner assumptions A1 (exact time comparison for v2 manifests), A8 (not fully checked needs a backup) and A11 (empty directories are compared). The Compare, NeedsBackup, IsOversized and Bulk members of the Status slice now run on the v2 driver; only GetStatusAsync stays pending. Pages touched: `behaviors/status-diff.md`, `index.md`, `log.md`.
