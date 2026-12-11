@@ -63,7 +63,7 @@ dotnet run --project src/SavegameBunker.App                 # run the v2 shell (
 ```
 
 During the v2.0 milestone two apps live side by side: v1 in `legacy/` (shipped, frozen, the oracle
-behind `V1Driver`) and v2 in `src/` (being built). `legacy/` is deleted at the exit of Phase 5.
+behind `V1Driver`) and v2 in `src/` (being built). `legacy/` is deleted in Phase 9 (cutover), by owner decision 2026-12-12.
 
 The app, the App tests and the V1 suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
 works on Linux/macOS, because `Directory.Build.props` sets `EnableWindowsTargeting` — that checks

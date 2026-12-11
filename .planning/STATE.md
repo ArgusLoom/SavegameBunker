@@ -212,6 +212,7 @@ Settled inside the named phase's plan or discussion, not before:
   confirmation; see "Owner assumptions to confirm (Phase 4)" below.
 - Phase 5 plan: full versus cheap verification of the safety archive at recovery (research
   recommends full).
+- Owner, 2026-12-12: `legacy/`, `V1Driver` and `Acceptance.V1` stay until Phase 9 (cutover) instead of being deleted at Phase 5's exit; ROADMAP and CLAUDE.md updated. Phase 5 planning decisions D-01 to D-12, accepted on the owner's delegation, are in `phases/05-restore/05-DECISION-INPUTS.md`.
 - Phase 5 plan, from spike 01 (`.planning/spikes/01-restore-swap/`, 2026-12-10): the contract held.
   (a) Add 0x80070005 to the `MoveDirectoryAsync` retry set, because a file held open in the folder
   is ACCESS_DENIED whatever the share mode. (b) A failed aside delete leaves a half-deleted

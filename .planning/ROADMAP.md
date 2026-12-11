@@ -14,7 +14,7 @@ clearer messages, more accurate status and the ability to cancel. The journey ru
 before code (Phase 1: wiki, fixtures and a black-box acceptance suite proven against v1), then
 contracts before features (Phase 2), then the engine in vertical slices (Phases 3-5: catalog,
 backup and status, restore), then design and UI (Phases 6-8), then cutover (Phase 9). v1 stays in
-`legacy/` behind `V1Driver` until Phase 5's exit as the tie-breaker for "is v2 or the test wrong?";
+`legacy/` behind `V1Driver` until Phase 9 (owner, 2026-12-12; previously Phase 5's exit) as the tie-breaker for "is v2 or the test wrong?";
 v2 replaces v1 at the end of Phase 9.
 
 The phase structure is fixed by the owner (`.planning/MILESTONE-CONTEXT.md` §4); phases were not
@@ -40,7 +40,7 @@ Active milestone. Everything from here to the History section belongs to v2.0.
 - [x] **Phase 2: Skeleton and contracts** - `legacy/` move, Core and App projects, enforced boundaries and API bans, and every cross-cutting contract fixed once (completed 2026-12-10)
 - [x] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance (completed 2026-12-11)
 - [x] **Phase 4: Backup and status** - Manifest-bearing, verified, never-partial archives; one comparison for status and skip-if-unchanged; legacy reader, scan and relocator (completed 2026-12-11)
-- [ ] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; then `legacy/` is deleted
+- [ ] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; `legacy/` stays until Phase 9
 - [x] **Phase 6: Design** - Screenshot inventory, main-window variants, owner decision and an approved `UI-SPEC.md` (completed 2026-12-10)
 - [ ] **Phase 7: App shell** - Operation queue as state, main window, Cancel, crash-recovery prompt, overlap fix, root change with copy offer, settings and log
 - [ ] **Phase 8: Remaining UI** - Add Game, Scan, restore picker, change save folder, About, theme, shortcuts and 125-150 % scaling
@@ -62,7 +62,8 @@ buckets: passed, pending, failed. A test whose slice is not built yet is pending
 | Phase 2 | Everything passes; tests changed by a decision are skipped with its ID | Paths slice passed; every other slice pending with a reason; none failed |
 | Phase 3 | Same | Catalog slice passed with zero pending; later slices still pending; none failed |
 | Phase 4 | Same | Backup, Status and Scan slices passed with zero pending; Restore still pending; none failed |
-| Phase 5 | Deleted with `legacy/` | Whole suite passed, zero pending, none failed |
+| Phase 5 | Same | Whole suite passed, zero pending, none failed |
+| Phase 9 | Deleted with `legacy/` as the cutover's last code commit | Same |
 
 ### Parallelism and order
 
@@ -336,7 +337,7 @@ Plans:
   2. Extraction uses its own extractor (never `ExtractToDirectory`) into a sibling staging folder, rejects every entry the validator refuses, skips `.savegamebunker/`, verifies against the manifest (version, game identity, unique Windows-style destination paths, exact membership), sets each file's last-write time from the manifest and fails closed on a broken v2 manifest; when the save folder is a junction or directory symlink the swap runs at its resolved target, the link is never moved, and the target is re-resolved immediately before the move-aside (RST-03, RST-04)
   3. A write-once `RestorePlan` journal in `%LOCALAPPDATA%\SavegameBunker\journals\` is flushed before the first mutation and deleted when the restore ends, and cancelling before the swap deletes it with no prompt; recovery is a pure function from the plan and the folders found on disk to the allowed actions, specified as a state table in the plan before code and covered by a totality test, preserving and reporting unknown states, never re-resolving the catalog, and offering "safe" wording only after a fully verified safety archive; a leftover old folder is cleaned silently only in exactly the live + old state with matching ids and a verified safety archive (RST-06, RST-07, RST-09)
   4. Move and delete retry a bounded number of times only on the error codes recorded for transient locks on `windows-latest`; the aside-folder delete clears read-only attributes and never follows reparse points; a failed cleanup after the swap is "succeeded with a leftover", not a failed restore; startup reports v1's leftover `*.savegamebunker-restore-old-*` folders and stray `*-restore-tmp-*` staging folders without touching them (RST-10, RST-12)
-  5. Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state, and a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume; restore can be cancelled at every stage boundary and not during the swap; the whole acceptance suite passes on `V2Driver` with zero pending and none failed, and `legacy/` and `V1Driver` are then deleted as the phase's last commit (RST-11, RST-13)
+  5. Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state, and a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume; restore can be cancelled at every stage boundary and not during the swap; the whole acceptance suite passes on `V2Driver` with zero pending and none failed; `legacy/` and `V1Driver` stay until Phase 9 (owner, 2026-12-12) (RST-11, RST-13)
 **Plans**: TBD
 **Process**:
   - Cross-AI plan review (`/gsd-review`) before execution. The plan contains the recovery state table before any code: inputs are the plan, live, old and new present, safety archive readable and `LiveExistedBefore`; "new is trusted only when old exists without live"; recovery validates that staging and aside names carry the plan's operation id and sit beside the recorded save folder.
@@ -404,7 +405,7 @@ Plans:
   1. SPEC.md, docs/DECISIONS.md, CLAUDE.md, README, the user guide (en, de) and CHANGELOG describe v2, including the known limits listed in MILESTONE-CONTEXT §5 and the portable-run note that settings, journals and logs stay under `%LOCALAPPDATA%` (REL-01)
   2. The release build is deterministic (`Deterministic`, `ContinuousIntegrationBuild` on CI only, `eol=lf` for source files) and README and SPEC word the claim as "rebuild on the same CI image" (REL-02)
   3. A user can still download v1.0.x from the releases page, and the v2.0.0 release notes say how to go back and what a downgrade loses (REL-03)
-  4. The whole acceptance suite passes against `V2Driver` with zero pending, the UI acceptance script passes, wiki lint passes with the exit-gate rules, and v2.0.0 is released and merged to `main` (REL-04)
+  4. The whole acceptance suite passes against `V2Driver` with zero pending, the UI acceptance script passes, wiki lint passes with the exit-gate rules, `legacy/`, `V1Driver` and `Acceptance.V1` are deleted with every dependent (solution, CI V1 job and `-MinV1Results`, release workflow repointed to `src/`, CLAUDE.md catalog and command lines, legacy-only App test facts), and v2.0.0 is released and merged to `main` (REL-04)
 **Plans**: TBD
 **Process**:
   - Standard. Confirm the pending-skip gate is green and wired into CI. SPEC states: ZIP entry times are DOS-time local and untrusted (the manifest is truth); directory-entry durability is not forced and exFAT/FAT32 have no metadata journal; restore into a synced folder causes sync churn; per-directory case-sensitive folders are unsupported; manual restore in Explorer can fail beyond 260 characters; v1 restoring a v2 archive extracts a harmless `.savegamebunker/` folder; a catalog field v2 adds is lost when v1 saves the catalog; ZIP verification relies on hashes because .NET does not check CRC-32 on read.
