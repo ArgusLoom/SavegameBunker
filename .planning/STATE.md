@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
 status: executing
-stopped_at: Completed 04-05-PLAN.md
-last_updated: "2026-12-11T08:39:47.262Z"
+stopped_at: Completed 04-06-PLAN.md
+last_updated: "2026-12-11T09:01:48.572Z"
 last_activity: 2026-12-11
 last_activity_desc: Phase 4 execution started
-state_head: 6c5f56f8ce5abb0d7dda0e92f145628bed3f49f4
+state_head: 028f2d3c9aafec8c4cf78fd1ca86c89afbf2a5fe
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 52
-  completed_plans: 47
+  completed_plans: 48
   percent: 44
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 4 (Backup and status) — EXECUTING
-Plan: 6 of 10
+Plan: 7 of 10
 Status: Ready to execute
 Last activity: 2026-12-11 — Phase 4 execution started
 
@@ -38,7 +38,7 @@ Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` �
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
 Progress: [████░░░░░░] 44% of phases
-V2 acceptance: 151 of 357 `_V2` results pass (42 %), the milestone's progress metric (ROADMAP "Progress metric")
+V2 acceptance: 215 of 357 `_V2` results pass (60 %), the milestone's progress metric (ROADMAP "Progress metric")
 
 ## Decisions Made
 
@@ -161,6 +161,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 4]: 04-05: verifier refusal reasons travel in OperationError.Detail; ArchiveCorrupt keeps its single path parameter
 - [Phase 4]: 04-05: compression stays Optimal (A2): Fastest meets the rule only on incompressible data; measurement is synthetic, owner may re-run on real saves
 - [Phase 4]: 04-05: A4 holds: 65,536 entries write and verify as Zip64 (Windows 51 s test, Linux about 16 s)
+- [Phase 04]: D-P1: ProgressThrottle gains an optional byte step per phase (stepsPerPhase, 0 = off) and ReportPhaseEnd; BackupEngine uses 100 ms and 16 steps. Reversible; rejected an unthrottled side channel (CONT-07).
+- [Phase 04]: EnsureBackup create path honours AllowPartial=false (OD20): SaveFilesUnreadable before any write, and the staging file is deleted when the pack skipped a file.
 
 ## Pending Todos
 
@@ -232,8 +234,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-11T08:39:46.056Z
-**Stopped At:** Completed 04-05-PLAN.md
+**Last Date:** 2026-12-11T09:01:47.322Z
+**Stopped At:** Completed 04-06-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -298,3 +300,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 4 P03 | 45 min | 3 tasks | 14 files |
 | Phase 04 P04 | 55 min | 3 tasks | 13 files |
 | Phase 4 P05 | 55min | 3 tasks | 20 files |
+| Phase 04 P06 | n/a | 3 tasks | 14 files |
