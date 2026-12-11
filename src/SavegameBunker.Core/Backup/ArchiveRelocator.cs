@@ -96,7 +96,8 @@ public sealed class ArchiveRelocator
     /// <param name="ct">Cancels between two archives and inside a copy; the staging file is deleted first.</param>
     /// <returns>
     /// The report, a failed result with <see cref="ErrorCode.RelocationSameRoot"/> when the roots overlap (before
-    /// any write) or <see cref="ErrorCode.BackupRootUnavailable"/> when a root is blank or unusable, or cancelled.
+    /// any write) or <see cref="ErrorCode.BackupRootUnavailable"/> when a root is blank or unusable or the old root does not exist (an
+    /// unplugged drive, an offline share), or cancelled.
     /// A problem with one archive or game is in the report and never stops the others.
     /// </returns>
     public Task<Result<RelocationReport>> RelocateAsync(
@@ -142,6 +143,12 @@ public sealed class ArchiveRelocator
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
             return Result.Fail<RelocationReport>(OperationError.Of(ErrorCode.BackupRootUnavailable, toRoot).WithDetail(ex.Message));
+        }
+
+        // A missing or offline old root lists as "no archives", which would end as an empty success and let the caller abandon every archive on it.
+        if (!_store.IsRootReachable(fromRoot))
+        {
+            return Result.Fail<RelocationReport>(OperationError.Of(ErrorCode.BackupRootUnavailable, fromRoot));
         }
 
         // Every listing is read before the first write, so the progress total is known and a root that cannot be listed is named first.

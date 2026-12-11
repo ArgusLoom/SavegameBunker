@@ -224,6 +224,23 @@ public sealed class ArchiveRelocatorTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-333")]
+    public async Task An_old_root_that_cannot_be_reached_is_refused_instead_of_reporting_nothing_to_copy()
+    {
+        await SeedAlphaAsync();
+        string unplugged = _world.Combine("unplugged-drive", "backups");
+        FaultInjectingFileOperations files = new(_real, FaultPlan.None);
+
+        Result<RelocationReport> result = await RelocateAsync(_world.Engine(files), unplugged, NewRoot, Alpha);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorCode.BackupRootUnavailable, result.Error!.Code);
+        Assert.Equal([unplugged], result.Error.Arguments);
+        Assert.Empty(files.CallLog);
+        Assert.False(Directory.Exists(NewRoot));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-325")]
     public async Task A_new_root_that_only_shares_a_name_prefix_with_the_old_one_is_a_different_folder()
     {

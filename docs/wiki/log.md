@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] update | phase 4 review fixes
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-333: a relocation whose old root does not exist (an unplugged drive, an offline share) is refused with `BackupRootUnavailable` before any write instead of ending as an empty success. The file seam (`PhysicalFileOperations`) now retries a sharing violation on `PublishNewAsync` and on opening the source of `CopyNewAsync`, and `CopyNewAsync` copies in chunks so a cancel stops it inside a large copy; both are seam behaviour covered by `PhysicalFileOperationsTests`. Pages touched: `behaviors/archive-relocation.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 exit
 
 `SPEC.md` (sections 2 and 3 and the known-limits verification bullet) and `docs/DECISIONS.md` now state the v2 backup and status behaviour Phase 4 built: the manifest at a reserved path (OD12), verification by SHA-256 against it, skip-if-unchanged with "Back up anyway" (OD8, OD18), no `-pre-restore` names (OD15), the session proof (OD24), "not fully checked", `-partial` naming and access denied never empty. The stale sentence that said backup and restore compare only names and lengths is corrected for v2 archives; legacy archives keep that check. Cross-links: `concepts/archive-layout.md` points at `concepts/archive-manifest.md`; `invariants/partial-archive-is-named.md` (now `applies_to: both`) and `invariants/no-silent-failure.md` list the v2 behaviour IDs that prove them; `pitfalls/verification-must-be-independent.md` gains the v2 verifier checklist line. Pages touched: `concepts/archive-layout.md`, `invariants/partial-archive-is-named.md`, `invariants/no-silent-failure.md`, `pitfalls/verification-must-be-independent.md`, `log.md`.
