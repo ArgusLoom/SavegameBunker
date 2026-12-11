@@ -4,6 +4,8 @@ Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is 
 
 ## [2026-12-11] update | phase 4 review fixes, deep review findings
 
+IN-02 (owner request: Phase 5 restore builds on the extractor): `behaviors/backup-engine.md` BHV-BACKUP-269 now covers entry spelling. `ArchiveVerifier` requires a payload entry to match its manifest path ordinally (after backslash normalisation), not only under the case-insensitive comparer, so an archive that verifies can be extracted. Pages touched: `behaviors/backup-engine.md`, `log.md`.
+
 WR-02: `behaviors/backup-engine.md` BHV-BACKUP-202 now covers manifest times before 1601. `ManifestJson` refuses a `createdUtc` or `lastWriteUtc` earlier than 1601-01-01 UTC at parse, because `File.SetLastWriteTimeUtc` throws below it and an archive that verified could otherwise make extraction throw an unmapped exception. Pages touched: `behaviors/backup-engine.md`, `log.md`.
 
 WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-345. `ArchiveInstant.FromLocalStamp` reads a stamp whose zone offset would leave the DateTime range (year 1 or 9999) as UTC instead of throwing, so one such archive name no longer turns the game's whole listing into "cannot look". Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.

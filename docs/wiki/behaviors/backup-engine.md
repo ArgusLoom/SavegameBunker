@@ -157,7 +157,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-269 — A payload that is not exactly what the manifest lists is corrupt
 - **Test:** `ArchiveVerifierTests.A_payload_that_is_not_exactly_what_the_manifest_lists_is_corrupt_and_names_its_reason` (Core tests, one row per shape)
-- **Why it matters:** T-04-14. An extra payload entry, a manifest file missing from the payload, an `a.dat` and `A.dat` pair, an unlisted or missing empty folder and a name the archive rules refuse are all `ArchiveCorrupt`, with the reason in the error's detail. Names are compared under `WindowsPathComparer` after decoding as UTF-8.
+- **Why it matters:** T-04-14. An extra payload entry, a manifest file missing from the payload, an `a.dat` and `A.dat` pair, an unlisted or missing empty folder and a name the archive rules refuse are all `ArchiveCorrupt`, with the reason in the error's detail. Names are compared under `WindowsPathComparer` after decoding as UTF-8. Membership uses that comparer, but an entry must also carry the manifest's exact spelling (an `A.dat` entry for a manifest `a.dat` is corrupt), because the extractor looks the planned name up ordinally and would fail on an archive that verified.
 
 ### BHV-BACKUP-270 — A payload that differs from the manifest hash or length is corrupt
 - **Test:** `ArchiveVerifierTests.A_payload_whose_bytes_differ_from_the_manifest_hash_at_the_same_length_is_corrupt` and `A_payload_longer_or_shorter_than_the_manifest_length_is_corrupt` (Core tests)

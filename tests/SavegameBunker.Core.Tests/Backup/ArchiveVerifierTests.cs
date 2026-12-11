@@ -41,6 +41,7 @@ public sealed class ArchiveVerifierTests : IDisposable
         "extra-folder-entry",
         "manifest-folder-missing-from-payload",
         "refused-name",
+        "entry-spelled-in-another-case",
     ];
 
     [Theory]
@@ -57,6 +58,7 @@ public sealed class ArchiveVerifierTests : IDisposable
             "extra-folder-entry" => Craft("m.zip", [("a.dat", data)], Manifest(("a.dat", data)), directories: ["unlisted"]),
             "manifest-folder-missing-from-payload" => Craft("m.zip", [("a.dat", data)], Manifest(["listed"], ("a.dat", data))),
             "refused-name" => Craft("m.zip", [("a.dat", data), ("CON", data)], Manifest(("a.dat", data))),
+            "entry-spelled-in-another-case" => Craft("m.zip", [("A.dat", data)], Manifest(("a.dat", data))),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
         };
 

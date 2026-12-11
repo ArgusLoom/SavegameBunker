@@ -146,7 +146,8 @@ internal sealed class ArchiveVerifier(IFileOperations files, TimeProvider clock)
         return Result.Ok(new VerifiedArchive(manifest, fileEntries.Count, total));
     }
 
-    // Exact membership both ways: what the archive holds is what the manifest lists, no more and no less.
+    // Exact membership both ways: what the archive holds is what the manifest lists, no more and no less,
+    // and spelled the way the manifest spells it.
     private static Result<VerifiedArchive>? CheckMembership(
         string path,
         Manifest manifest,
@@ -154,11 +155,18 @@ internal sealed class ArchiveVerifier(IFileOperations files, TimeProvider clock)
         List<(ZipArchiveEntry Entry, string Key)> fileEntries,
         List<string> directoryKeys)
     {
-        foreach ((_, string key) in fileEntries)
+        foreach ((ZipArchiveEntry entry, string key) in fileEntries)
         {
-            if (!expected.ContainsKey(key))
+            if (!expected.TryGetValue(key, out ManifestFile? listed))
             {
                 return Corrupt(path, $"The archive holds '{key}', which the manifest does not list.");
+            }
+
+            // The extractor finds an entry by the exact manifest spelling, so a name that matches only under the
+            // case-insensitive comparison would verify here and then fail to extract.
+            if (!string.Equals(entry.FullName.Replace('\\', '/'), listed.Path, StringComparison.Ordinal))
+            {
+                return Corrupt(path, $"The entry '{entry.FullName}' is spelled differently from '{listed.Path}' in the manifest.");
             }
         }
 
