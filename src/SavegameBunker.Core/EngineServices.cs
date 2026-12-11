@@ -4,6 +4,7 @@ using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Paths;
+using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.Core;
 
@@ -51,6 +52,7 @@ public sealed class EngineServices
         ProvenEqual = new ProvenEqualCache();
         Backup = new BackupEngine(Catalog, paths, Layout, SaveFolders, Archives, fileOperations, clock, ProvenEqual);
         Status = new StatusEngine(paths, Catalog, SaveFolders, Archives, ProvenEqual, clock);
+        Scanner = new KnownGamesScanner(paths, SaveFolders);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -79,6 +81,9 @@ public sealed class EngineServices
 
     /// <summary>The status check: one metadata-only walk, the right baseline archive and one verdict for the row, the bulk run and the startup reminder (BAK-09, BAK-10, BAK-14).</summary>
     public StatusEngine Status { get; }
+
+    /// <summary>The known-games scan: which entries of the bundled table have saves on this machine (BAK-13).</summary>
+    public KnownGamesScanner Scanner { get; }
 
     internal AppLocations Locations { get; }
 
