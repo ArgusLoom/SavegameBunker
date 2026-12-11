@@ -9,11 +9,11 @@ findings:
     title: "\"Newest archive\" is ordered by local wall-clock stamps, so a zone change or DST fold picks the wrong archive"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`PublishNewAsync` has no sharing-violation retry, so a transient lock fails a finished, verified backup"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The relocator cannot cancel inside a copy; the documented behaviour is false"
   - id: WR-04
     severity: warning
@@ -73,8 +73,8 @@ recorded: 2026-12-11T13:59:06.764Z
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
+| WR-02 | warning | fixed | 04-REVIEW-FIX.md |
+| WR-03 | warning | fixed | 04-REVIEW-FIX.md |
 | WR-04 | warning | fixed | 04-REVIEW-FIX.md |
 | WR-05 | warning | open | - |
 | WR-06 | warning | open | - |
