@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
 status: executing
-stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T03:37:02.963Z"
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-12-11T03:50:20.355Z"
 last_activity: 2026-12-11
-last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: f3e3ef3cb14444c7bfe85cfa02cf6d927d601f38
+last_activity_desc: Phase 4 execution started
+state_head: 76e5d70189af50d9849519ce0e65e0661363a58a
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 52
-  completed_plans: 42
+  completed_plans: 43
   percent: 44
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: `.planning/PROJECT.md`
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 03 — Catalog
+**Current focus:** Phase 4 — Backup and status
 
 ## Current Position
 
-Phase: 4 (Backup and status) — READY TO EXECUTE
-Plan: Not started
+Phase: 4 (Backup and status) — EXECUTING
+Plan: 2 of 10
 Status: Ready to execute
-Last activity: 2026-12-11 — Phase 03 complete, transitioned to Phase 4
+Last activity: 2026-12-11 — Phase 4 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -146,6 +146,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 03]: CatalogChangedExternally text ends at 'new contents.'; Phase 7 composes the repeat sentence from CatalogSaveResult.Edit
 - [Phase 03]: 03-02: Windows-only path spellings are proven in App.Tests; the guard factory returns Mutex? (null = held); the open-catalog marker is best effort and a crash-stale marker is accepted
 - [Phase 4]: Plan checker warning (per-plan context estimate 110k-160k > 100k, low confidence) accepted without revision; split 04-05/04-06 only if context degrades in execution. Owner to confirm planner assumptions A1-A11, D-P1, D-R1 (04 plans).
+- [Phase 4]: A1: v2 manifests compare times exactly (DiffOptions.ManifestMetadata, tolerance zero); owner to confirm — A false alarm costs one Backup press; a tolerance could call a same-length edit up to date
+- [Phase 4]: A8: NotFullyChecked counts as needing a backup in BackupNeed.Of — A bulk run never skips a game whose data was not fully read
+- [Phase 4]: A11: Diff compares empty directories; one on one side only is Added or Removed — A restore of the archive would not reproduce it; status is a hint so the cost is a false changed
 
 ## Pending Todos
 
@@ -217,8 +220,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-10T22:38:39.838Z
-**Stopped At:** Phase 03 complete, ready to plan Phase 4
+**Last Date:** 2026-12-11T03:50:19.188Z
+**Stopped At:** Completed 04-01-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -278,3 +281,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 02 P13 | 8 min | 2 tasks | 5 files |
 | Phase 03 P01 | 19 min | 4 tasks | 28 files |
 | Phase 03 P02 | 20 min | 4 tasks | 29 files |
+| Phase 4 P01 | 45 min | 3 tasks | 13 files |
