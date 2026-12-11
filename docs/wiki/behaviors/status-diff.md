@@ -185,3 +185,7 @@ mutating call and creates no folder ([137](#bhv-status-137--status-only-looks)).
 ### BHV-STATUS-138 — An archive folder that cannot be listed is not never backed up
 - **Test:** `StatusEngineTests.An_archive_folder_that_cannot_be_listed_is_not_never_backed_up_but_an_empty_save_folder_still_reads_no_save_data` (Core tests, Windows deny-ACL)
 - **Why it matters:** "Cannot look" is not "none yet" (BHV-BACKUP-033); the verdict claims nothing it did not see.
+
+### BHV-STATUS-139 — A backup taken after the local clock went back is still the newest and the baseline
+- **Test:** `StatusEngineTests.A_backup_taken_after_the_clock_was_set_back_is_still_the_newest_and_the_baseline` (Core tests)
+- **Why it matters:** WR-01. The second backup's name stamp is an hour earlier than the first's, yet it is listed first, is the baseline, and the game reads up to date (see BHV-BACKUP-334).

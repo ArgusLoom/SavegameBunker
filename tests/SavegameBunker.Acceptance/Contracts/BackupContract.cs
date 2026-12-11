@@ -731,13 +731,21 @@ public abstract class BackupContract : AcceptanceContract
 
     /// <summary>
     /// Puts an archive file by name into the game's archive folder without running a backup, so the
-    /// listing rules (order, exclusion, name parsing) are pinned against file names directly.
+    /// listing rules (order, exclusion, name parsing) are pinned against file names directly. A name that
+    /// starts with a <c>yyyy-MM-dd_HHmmss</c> stamp gets that stamp as its write time, as a real backup would
+    /// have, so a driver that orders by the name (v1) and one that orders by the write time (v2, WR-01) agree.
     /// </summary>
     private static string SeedArchiveFile(Setup game, string fileName, byte[]? bytes = null)
     {
         Directory.CreateDirectory(game.ArchiveDir);
         var path = Path.Combine(game.ArchiveDir, fileName);
         File.WriteAllBytes(path, bytes ?? []);
+        if (fileName.Length >= 17
+            && DateTime.TryParseExact(fileName[..17], "yyyy-MM-dd_HHmmss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out var stamp))
+        {
+            File.SetLastWriteTimeUtc(path, stamp);
+        }
+
         return path;
     }
 

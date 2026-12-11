@@ -402,7 +402,7 @@ pick a sensible starting folder in the picker.
 
 ### 4. Restore
 - Source: `<backupRoot>\<id>\`, the same destination the backups were written to.
-- List the backups present for that game, newest first, by timestamp and size.
+- List the backups present for that game, newest first, by timestamp and size. **v2.0:** "newest" is the archive file's last-write time (UTC), and the name's stamp only breaks a tie, so a zone change or the repeated hour at the end of daylight saving time cannot make an older archive the newest one.
 - User picks one; cancelling the selection restores nothing.
 - **Before anything is written, the current save directory is backed up automatically.** This is an
   ordinary backup written to the backup folder with a `-pre-restore` suffix, so it appears in the

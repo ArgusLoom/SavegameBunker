@@ -63,10 +63,14 @@ public sealed class ArchiveStore
     /// </summary>
     /// <remarks>
     /// Only regular files whose name ends in <c>.zip</c> are listed, so <c>x.zip.tmp</c>, other extensions
-    /// and a folder named like an archive never are (BHV-BACKUP-025). Order is newest first by the time
-    /// shown (the name's stamp, otherwise the last-write time); within one time, two parsed names order
-    /// by <see cref="ArchiveNameComparer"/> (sequence as a number) and the rest by path, descending without
-    /// regard to case, as v1 ordered them (BHV-BACKUP-024).
+    /// and a folder named like an archive never are (BHV-BACKUP-025). Order is newest first by the file's
+    /// last-write time in UTC, the one absolute value a zone change or the repeated hour of daylight saving
+    /// time cannot bend: an archive is published by a move of a file written moments before, and a relocation
+    /// carries the time over (BHV-BACKUP-334; v1 ordered by the name's stamp). Within one write time the time
+    /// shown (the name's stamp, otherwise the local write time) decides, then two parsed names order by
+    /// <see cref="ArchiveNameComparer"/> (sequence as a number) and the rest by path, descending without
+    /// regard to case, as v1 ordered equal stamps (BHV-BACKUP-024). Every "newest archive" reader (reuse,
+    /// status baseline, the legacy rule) takes the first entry of this order.
     /// </remarks>
     /// <param name="backupRoot">The expanded backup root, or null when none is configured.</param>
     /// <param name="game">The game whose folder is listed.</param>
@@ -100,9 +104,10 @@ public sealed class ArchiveStore
                     !entry.IsDirectory && entry.FileName.EndsWith(Extension, StringComparison.OrdinalIgnoreCase),
             };
 
-            List<StoredArchive> archives = [.. listing.Select(listed => ToArchive(game, listed))];
+            List<(StoredArchive Archive, DateTime LastWriteUtc)> archives =
+                [.. listing.Select(listed => (ToArchive(game, listed), listed.LastWriteUtc))];
             archives.Sort(static (a, b) => CompareOldestFirst(b, a));
-            return new ArchiveListing(true, archives);
+            return new ArchiveListing(true, [.. archives.Select(entry => entry.Archive)]);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -393,11 +398,19 @@ public sealed class ArchiveStore
             listed.Length);
     }
 
-    // A total order: the time shown, then two parsed names by the comparer, a parsed name over an unparsed
-    // one, and two unparsed names by path. Mixing the comparer with a path tie-break pairwise would not be
-    // transitive, so the three cases are kept apart.
-    private static int CompareOldestFirst(StoredArchive a, StoredArchive b)
+    // A total order: the last-write time, then the time shown, then two parsed names by the comparer, a parsed
+    // name over an unparsed one, and two unparsed names by path. Mixing the comparer with a path tie-break
+    // pairwise would not be transitive, so the three cases are kept apart.
+    private static int CompareOldestFirst((StoredArchive Archive, DateTime LastWriteUtc) left, (StoredArchive Archive, DateTime LastWriteUtc) right)
     {
+        int byWrite = left.LastWriteUtc.CompareTo(right.LastWriteUtc);
+        if (byWrite != 0)
+        {
+            return byWrite;
+        }
+
+        StoredArchive a = left.Archive;
+        StoredArchive b = right.Archive;
         int byTime = a.TakenAt.CompareTo(b.TakenAt);
         if (byTime != 0)
         {

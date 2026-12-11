@@ -47,7 +47,12 @@ public sealed class StatusEngineTests : IDisposable
         string source = Path.Combine(RepoPaths.Tests, "SavegameBunker.Acceptance", "Fixtures", "archives", "v1", fixture);
         Directory.CreateDirectory(_world.ArchiveFolder());
         string target = Path.Combine(_world.ArchiveFolder(), asName);
+        DateTime newestBefore = Directory.GetFiles(_world.ArchiveFolder(), "*.zip").Select(File.GetLastWriteTimeUtc).DefaultIfEmpty().Max();
         File.Copy(source, target, overwrite: true);
+
+        // The listing orders by write time (BHV-BACKUP-334), so a placed archive is newer than the ones placed
+        // or written before it, which is how these rows were written; the copy would keep the fixture's old time.
+        File.SetLastWriteTimeUtc(target, (newestBefore == default ? new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc) : newestBefore).AddMinutes(1));
         return target;
     }
 
@@ -146,6 +151,29 @@ public sealed class StatusEngineTests : IDisposable
         Assert.Equal(TimeSpan.FromMinutes(30), report.Verdict.Elapsed);
         Assert.Equal(new DateTime(2026, 12, 11, 9, 0, 0), report.Verdict.NewestTakenAt);
         Assert.NotEqual(v2.Archive.FullPath, report.Newest!.FullPath);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-139")]
+    public async Task A_backup_taken_after_the_clock_was_set_back_is_still_the_newest_and_the_baseline()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat", "first");
+        EnsureBackupCreated first = await BackedUpAsync(engine, load);
+        await File.WriteAllTextAsync(file, "second", Ct);
+
+        // The local clock goes back an hour (a zone change west, as at the end of daylight saving time; the fake
+        // provider cannot move its UTC time backwards), so the second name stamp (07:01:00) is earlier than the first (08:00:00).
+        _world.Clock.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("sgb-minus1", TimeSpan.FromHours(-1), "minus1", "minus1"));
+        EnsureBackupCreated second = Assert.IsType<EnsureBackupCreated>(await ButtonAsync(engine, load));
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.True(second.Archive.Name.TakenAt < first.Archive.Name.TakenAt);
+        Assert.Equal(second.Archive.FullPath, report.Newest!.FullPath);
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+        Assert.Equal(
+            [second.Archive.FullPath, first.Archive.FullPath],
+            engine.Archives.List(_world.BackupFolder, Alpha).Archives.Select(archive => archive.FullPath));
     }
 
     // ------------------------------------------------------------------ the legacy rule, until the first v2 backup

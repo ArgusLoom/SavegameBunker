@@ -98,7 +98,7 @@ are on [Archive naming](../concepts/archive-naming.md) and the manifest shape on
 
 ### BHV-BACKUP-244 — Order: newest first, sequence as a number, then path
 - **Test:** `ArchiveStoreTests.Order_is_newest_first_by_time_then_by_sequence_as_a_number_then_by_path_descending` (Core tests)
-- **Why it matters:** Same time, `-10` ranks above `-2` (v1 sorted the path as a string and put `-9` above `-10`, a difference the comparer documents). Two renamed files with one write time fall back to v1's rule, path descending without regard to case.
+- **Why it matters:** Within one file write time (BHV-BACKUP-334), same time shown, `-10` ranks above `-2` (v1 sorted the path as a string and put `-9` above `-10`, a difference the comparer documents). Two renamed files with one write time fall back to v1's rule, path descending without regard to case.
 
 ### BHV-BACKUP-245 — A legacy name stamp becomes an instant through the clock's zone
 - **Test:** `ArchiveInstantTests.An_ambiguous_fall_back_stamp_resolves_to_the_earlier_instant` and `A_spring_forward_gap_stamp_moves_forward_one_hour` (Core tests, custom DST zone, both legs)
@@ -159,3 +159,7 @@ are on [Archive naming](../concepts/archive-naming.md) and the manifest shape on
 ### BHV-BACKUP-259 — Deleting removes exactly one file
 - **Test:** `ArchiveStoreTests.Deleting_an_archive_removes_exactly_that_file` (Core tests)
 - **Why it matters:** The caller's confirmation covered one archive, so nothing else in the folder moves (T-04-13).
+
+### BHV-BACKUP-334 — The file's write time decides which archive is newest, the name stamp only breaks a tie
+- **Test:** `ArchiveStoreTests.The_published_file_time_decides_newest_and_a_name_stamp_that_runs_backwards_does_not` (Core tests); BHV-STATUS-139 holds the same through the status baseline
+- **Why it matters:** Review finding WR-01, owner decision 2026-12-11. A name holds a local stamp and no offset, so a zone change west or the repeated hour at the end of daylight saving time gives the archive taken last an earlier stamp, and every reader of `Archives[0]` (the reuse candidate, the status baseline, the legacy rule) took the older one: status kept saying "changed" and each Backup press wrote another archive. The listing orders by the file's last-write time in UTC (an archive is published by a move of a file written moments before, and the relocator carries the time over) and falls back to the name stamp, then the sequence number and the path, only for equal times. v1 ordered by the stamp alone; the two agree on every archive written in one zone. The stamp stays what the list shows.

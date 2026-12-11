@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] update | phase 4 review fixes, owner decisions
+
+WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-334 and `behaviors/status-diff.md` gains BHV-STATUS-139. The listing orders newest first by the archive file's last-write time (UTC) and uses the name stamp only as the tie-break, so a zone change or the repeated hour of daylight saving time no longer makes an older archive the "newest" for reuse, status and the legacy rule. Pages touched: `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes
 
 `behaviors/archive-relocation.md` gains BHV-BACKUP-333: a relocation whose old root does not exist (an unplugged drive, an offline share) is refused with `BackupRootUnavailable` before any write instead of ending as an empty success. The file seam (`PhysicalFileOperations`) now retries a sharing violation on `PublishNewAsync` and on opening the source of `CopyNewAsync`, and `CopyNewAsync` copies in chunks so a cancel stops it inside a large copy; both are seam behaviour covered by `PhysicalFileOperationsTests`. Pages touched: `behaviors/archive-relocation.md`, `index.md`, `log.md`.

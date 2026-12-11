@@ -153,6 +153,12 @@ public sealed class ArchiveStoreTests : IDisposable
         File.SetLastWriteTimeUtc(a, sameTime);
         File.SetLastWriteTimeUtc(b, sameTime);
 
+        // One write time for every file, so the order below is the tie-break the name stamp and the path give.
+        foreach (string path in Directory.GetFiles(GameFolder))
+        {
+            File.SetLastWriteTimeUtc(path, sameTime);
+        }
+
         ArchiveListing listing = _store.List(Root, Game);
 
         Assert.Equal(
@@ -165,6 +171,21 @@ public sealed class ArchiveStoreTests : IDisposable
                 "a.zip",
             ],
             listing.Archives.Select(archive => archive.FileName));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-334")]
+    public void The_published_file_time_decides_newest_and_a_name_stamp_that_runs_backwards_does_not()
+    {
+        // A zone change west or the repeated hour of daylight saving time: the archive taken last carries the earlier stamp.
+        string takenFirst = PlaceFixture("v1", "plain.zip", "2026-10-25_020000.zip");
+        string takenLast = PlaceFixture("v1", "plain.zip", "2026-10-25_010000.zip");
+        File.SetLastWriteTimeUtc(takenFirst, new DateTime(2026, 10, 25, 0, 0, 0, DateTimeKind.Utc));
+        File.SetLastWriteTimeUtc(takenLast, new DateTime(2026, 10, 25, 1, 0, 0, DateTimeKind.Utc));
+
+        ArchiveListing listing = _store.List(Root, Game);
+
+        Assert.Equal(["2026-10-25_010000.zip", "2026-10-25_020000.zip"], listing.Archives.Select(a => a.FileName));
     }
 
     // ------------------------------------------------------------------ manifest
