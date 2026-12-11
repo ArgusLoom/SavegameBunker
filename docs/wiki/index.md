@@ -27,7 +27,7 @@ applies_to: both
 ## behaviors
 
 - [Backup archive](behaviors/backup-archive.md): what a backup writes, verifies and warns about, from the archive contents to skipped paths, empty and unreadable folders, links and name collisions (BHV-BACKUP-001 to 023 and 034).
-- [Backup engine](behaviors/backup-engine.md): the v2 backup engine: the archive manifest (BHV-BACKUP-201 to 208) and the shared readers, the metadata-only walk, the exception classifier, the SHA-256 hasher and the free-space figure (BHV-BACKUP-220 to 237), and the archive writer and verifier (BHV-BACKUP-260 to 277).
+- [Backup engine](behaviors/backup-engine.md): the v2 backup engine: the archive manifest (BHV-BACKUP-201 to 208) and the shared readers, the metadata-only walk, the exception classifier, the SHA-256 hasher and the free-space figure (BHV-BACKUP-220 to 237), the archive writer and verifier (BHV-BACKUP-260 to 277), and the create path of EnsureBackup with its fault harness and progress (BHV-BACKUP-280 to 299).
 - [Backup listing](behaviors/backup-listing.md): how a game's archives are listed, newest first, and the difference between none yet and cannot look (BHV-BACKUP-024 to 033), plus the v2 store: legacy and renamed archives, the retry on a locked archive, the fail-closed manifest reader, delete and the legacy instant (BHV-BACKUP-240 to 259).
 - [Backup overlap](behaviors/backup-overlap.md): backups where the backup folder and a save folder are equal, nested or containing, refused in v2 (OD1) and honoured by stepping over the backup folder in v1 (BHV-BACKUP-121 to 127).
 - [Backup size and progress](behaviors/backup-size-and-progress.md): the pre-restore archive name, save-data size, byte progress, entry times and free space of the backup volume (BHV-BACKUP-101 to 120).

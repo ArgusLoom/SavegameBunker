@@ -1,6 +1,6 @@
 ---
 type: behavior
-description: "The v2 backup engine's own behaviours: the archive manifest (round trip, fail-closed refusals, size cap, deterministic bytes, no archive kind), the metadata-only walk of a save folder, the exception classifier, the SHA-256 hasher, and the archive writer and verifier (manifest from packed bytes, exact membership, SHA-256 check, UTF-8 names, Zip64)"
+description: "The v2 backup engine's own behaviours: the archive manifest (round trip, fail-closed refusals, size cap, deterministic bytes, no archive kind), the metadata-only walk of a save folder, the exception classifier, the SHA-256 hasher, and the archive writer and verifier (manifest from packed bytes, exact membership, SHA-256 check, UTF-8 names, Zip64), and the create path of EnsureBackup (outcomes, sweep, name ladder, fault harness, progress)"
 last_verified: 2026-12-11
 status: stable
 applies_to: v2
@@ -16,7 +16,7 @@ Entries for the v2 backup engine as it is built in phase 4, in the order the pla
 manifest format (BAK-01); the shape itself is on [Archive manifest](../concepts/archive-manifest.md). BHV-BACKUP-220 to 237 are the
 readers every action shares: the walk, the exception classifier, the hasher and the free-space figure. BHV-BACKUP-260 to 277 are
 the archive writer and verifier: an archive staged from the packed bytes and held to its manifest on the way back. The tests hold
-the behaviour and this page maps each ID to its test. Later plans add BHV-BACKUP-278 to 319 here. The v1 archive behaviours
+the behaviour and this page maps each ID to its test. BHV-BACKUP-280 to 299 are the create path of `EnsureBackup` (plan 04-06): outcomes, the sweep, the name ladder, the fault harness and progress. Later plans add BHV-BACKUP-300 to 319 here. The v1 archive behaviours
 stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-201 — A snapshot survives the manifest round trip
@@ -194,3 +194,83 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-277 — 65,536 files write and verify as Zip64
 - **Test:** `LargeArchiveTests.A_save_set_of_65536_files_is_written_and_verified_as_a_Zip64_archive` (Core tests)
 - **Why it matters:** Assumption A4. `ZipArchive` writes Zip64 on its own above 65,535 entries; the test generates the tree, checks for the Zip64 end-of-central-directory record in the file and verifies every entry. The tree is made at run time and never committed. It ran in about 51 s on Windows and 16 s in the Linux container.
+
+### BHV-BACKUP-280 — A backup of a readable save folder is created, listed, verified and complete
+- **Test:** `BackupEngineTests.A_backup_writes_a_verified_complete_archive_with_a_plain_name_the_store_lists_and_no_note` (Core tests)
+- **Why it matters:** The create path is the backup button's engine: walk, write to a staging file, verify it, name it, publish it. The archive appears in the game's folder under the stamped name and lists as complete.
+
+### BHV-BACKUP-281 — A file held open makes a partial archive that names it
+- **Test:** `BackupEngineTests.A_file_another_process_holds_open_makes_a_partial_archive_that_names_it_and_leaves_no_staging_file` (Core tests, Windows lock)
+- **Why it matters:** A save with one locked file is still worth keeping. The result is `Partial` with the skipped path, the name carries the partial marker and no staging file is left.
+
+### BHV-BACKUP-282 — A missing save folder is nothing to protect
+- **Test:** `BackupEngineTests.A_missing_save_folder_is_nothing_to_protect_and_the_backup_root_stays_untouched` (Core tests)
+- **Why it matters:** Nothing exists to lose, so nothing is written, not even the archive folder.
+
+### BHV-BACKUP-283 — An empty save folder or an empty tree is nothing to protect
+- **Test:** `BackupEngineTests.An_empty_save_folder_and_a_tree_of_empty_folders_are_nothing_to_protect_and_nothing_is_created` (Core tests, one row per shape)
+- **Why it matters:** Only a folder that provably holds nothing is "nothing to protect"; any unreadable entry changes the answer (BHV-BACKUP-286).
+
+### BHV-BACKUP-284 — A folder that holds only the reserved folder says so
+- **Test:** `BackupEngineTests.A_save_folder_holding_only_the_reserved_folder_is_empty_and_names_the_folder_it_left_out` (Core tests)
+- **Why it matters:** `.savegamebunker` at the save root is left out of every walk, so a folder that holds only it reports nothing to protect and carries the `LeftOutFolder` note instead of staying silent.
+
+### BHV-BACKUP-285 — The reserved folder is left out and noted on every backup
+- **Test:** `BackupEngineTests.A_reserved_folder_is_left_out_of_every_backup_and_each_archive_holds_only_its_own_manifest_in_it` (Core tests)
+- **Why it matters:** A game's own `.savegamebunker` folder would collide with the archive's manifest folder. It is left out, the result says so, and a second backup says so again.
+
+### BHV-BACKUP-286 — Unreadable is never nothing to protect
+- **Test:** `BackupEngineTests.A_save_folder_that_cannot_be_listed_is_unreadable_and_never_nothing_to_protect` and `Files_that_sit_only_in_an_unreadable_subfolder_fail_as_all_unreadable_with_that_path` (Core tests, Windows deny ACL)
+- **Why it matters:** BAK-08. A folder the walk cannot list is `SaveFolderUnreadable`; files only in an unreadable subfolder are `AllUnreadable` naming it. Neither is ever reported as an empty folder.
+
+### BHV-BACKUP-287 — Every file held open is all unreadable
+- **Test:** `BackupEngineTests.When_every_file_is_held_open_the_backup_fails_as_all_unreadable_and_the_archive_folder_holds_nothing` (Core tests, Windows lock)
+- **Why it matters:** An archive with no file in it would look like a backup. The result is `Failed(AllUnreadable)` with the skipped paths and the archive folder is as it was.
+
+### BHV-BACKUP-288 — An overlap fails before anything is written, swept or reported
+- **Test:** `BackupEngineTests.A_save_folder_inside_the_backup_root_fails_before_any_write_sweep_or_progress` and `A_save_folder_that_contains_the_backup_root_fails_as_well` (Core tests)
+- **Why it matters:** CAT-03. The overlap check is the first step: a stale staging file is not swept, no folder is created and no progress report is made.
+
+### BHV-BACKUP-289 — The sweep removes this game's stale staging files only
+- **Test:** `BackupEngineTests.A_stale_staging_file_in_the_games_own_folder_is_removed_and_another_games_is_left_alone` (Core tests)
+- **Why it matters:** A killed process leaves `*.zip.tmp`. The next create removes them in the game's own folder, and never touches another game's folder or a real archive.
+
+### BHV-BACKUP-290 — A name collision takes the next sequence, to a limit
+- **Test:** `BackupEngineTests.A_taken_name_moves_on_to_the_next_collision_number_and_never_replaces_the_existing_file` and `When_the_bare_name_and_one_to_one_hundred_are_all_taken_the_backup_fails_and_deletes_its_staging_file` (Core tests)
+- **Why it matters:** `PublishNew` fails on an existing name, so a verified archive never replaces another (BAK-03). The ladder is the bare name, then `-1` to `-100`; after that the result is `RenameLimitReached` and the staging file is deleted.
+
+### BHV-BACKUP-291 — The archive name is taken after verification
+- **Test:** `BackupEngineTests.The_archive_name_is_taken_after_verification_not_before` (Core tests)
+- **Why it matters:** BHV-BACKUP-023. A long pack and verify must not stamp the archive with a time older than the files it holds. The test advances the clock inside a Verifying report and expects the later name.
+
+### BHV-BACKUP-292 — An archive that fails verification is deleted and nothing is published
+- **Test:** `BackupEngineTests.An_archive_that_fails_verification_is_deleted_and_nothing_is_published` (Core tests)
+- **Why it matters:** Only a verified archive gets an archive name. A damaged staging file ends as `Failed(VerificationFailed)` with the verifier's reason in the detail and the archive folder holds no `.zip` and no staging file.
+
+### BHV-BACKUP-293 — A cancel before anything exists returns Cancelled
+- **Test:** `BackupEngineTests.A_token_that_is_cancelled_before_the_call_returns_cancelled_and_touches_nothing` (Core tests)
+- **Why it matters:** A cancel is an outcome, not an exception, and nothing is written.
+
+### BHV-BACKUP-294 — A crash, an I/O error or a cancel at any counted call leaves no unverified archive
+- **Test:** `BackupEngineFaultTests.A_crash_after_any_counted_call_leaves_no_unverified_archive_and_the_next_run_cleans_up`, `An_io_error_at_any_counted_call_fails_or_completes_without_publishing_anything_unverified` and `A_cancel_after_any_counted_call_returns_cancelled_with_nothing_new_or_a_complete_verified_archive` (Core tests)
+- **Why it matters:** CONT-08. The create path makes four counted calls (sweep delete, create directory, create archive, publish new). After a fault at any of them the earlier archive is byte-identical, every `*.zip` present verifies, a cancelled run leaves no staging file, and the next clean run succeeds and leaves no `*.zip.tmp`. A stale file that cannot be swept does not stop the backup.
+
+### BHV-BACKUP-295 — A caller that accepts no partial archive gets none
+- **Test:** `BackupEngineTests.A_caller_that_accepts_no_partial_archive_stops_before_any_write_when_a_folder_is_unreadable` and `A_caller_that_accepts_no_partial_archive_publishes_none_when_a_file_is_skipped_at_pack_time` (Core tests, Windows)
+- **Why it matters:** OD20. The restore safety copy is never partial (`AllowPartial` false): an unreadable file stops the backup before any write, and a file skipped at pack time deletes the staging file, both with `SaveFilesUnreadable` naming the file.
+
+### BHV-BACKUP-296 — An unusable backup root is a result naming it
+- **Test:** `BackupEngineTests.A_file_where_the_archive_folder_belongs_is_a_backup_root_that_cannot_be_used`, `A_catalog_with_no_backup_root_fails_as_unavailable_and_names_the_catalog` and `A_save_template_that_does_not_expand_fails_with_the_path_error_and_writes_nothing` (Core tests)
+- **Why it matters:** Nothing throws across the boundary. A file in the place of the archive folder, no root at all and an unexpandable template each end as a typed failure.
+
+### BHV-BACKUP-297 — The same volume is honoured and a backup is never a pre-restore archive
+- **Test:** `BackupEngineTests.A_backup_root_on_the_save_folders_own_volume_is_accepted_and_no_archive_is_ever_named_pre_restore` (Core tests)
+- **Why it matters:** The destination is whatever the user chose; no rule refuses it by volume. The create path names `Complete` or `Partial` and never `-pre-restore`.
+
+### BHV-BACKUP-298 — Progress is throttled by time and by byte step, and a phase end is stated
+- **Test:** `ProgressTests.With_steps_a_report_is_forwarded_once_the_bytes_advanced_by_a_step_although_the_interval_has_not_passed`, `ProgressTests.A_step_is_measured_per_phase_and_a_phase_change_still_forwards`, `ProgressTests.A_phase_end_is_forwarded_inside_the_interval_and_with_no_byte_advance`, `ProgressTests.A_phase_end_is_forwarded_without_steps_and_as_the_first_report`, `ProgressTests.The_next_step_is_measured_from_a_phase_end`, `ProgressTests.Zero_steps_behave_exactly_as_the_three_argument_constructor` and `ProgressTests.An_unknown_total_with_steps_forwards_only_by_the_existing_rules` (Core tests)
+- **Why it matters:** Decision D-P1. A time-only throttle drops nearly every report of a fast pack. A producer may ask for a byte step (`stepsPerPhase`): a report is also forwarded when the bytes advanced by one step of the total, which bounds a phase to about `stepsPerPhase` reports. The producer states a phase end with `ReportPhaseEnd`; nothing is inferred from the byte counts. Zero steps behave as before, so every earlier throttle row is unchanged. See [Threading and progress](../concepts/threading-and-progress.md).
+
+### BHV-BACKUP-299 — A 5 MB single-file backup reports a moving bar that ends at the total
+- **Test:** `BackupEngineTests.A_five_megabyte_file_reports_at_least_four_monotonic_packing_steps_ending_at_the_total_and_one_final_publishing_report` (Core tests)
+- **Why it matters:** The engine uses a 100 ms interval and 16 steps. One 5 MB file gives between 4 and 24 Packing reports, monotonic, ending at the packed total; the phases arrive in order and exactly one report, the Publishing one, is final.
