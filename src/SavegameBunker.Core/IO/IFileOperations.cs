@@ -61,7 +61,10 @@ public interface IFileOperations
     [Mutating]
     Task ReplaceFileAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 
-    /// <summary>Moves a file and fails when <paramref name="targetPath"/> exists.</summary>
+    /// <summary>
+    /// Moves a file and fails when <paramref name="targetPath"/> exists. Retries a bounded number of times on a sharing
+    /// violation only; an existing target is not one and fails at once.
+    /// </summary>
     [Mutating]
     Task PublishNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 
@@ -98,7 +101,10 @@ public interface IFileOperations
     [Mutating]
     Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken);
 
-    /// <summary>Copies a file and fails when <paramref name="targetPath"/> exists.</summary>
+    /// <summary>
+    /// Copies a file and fails when <paramref name="targetPath"/> exists. Cancelling stops the copy part-way and leaves the
+    /// partly written target for the caller to delete. A sharing violation on opening the source is retried like a move.
+    /// </summary>
     [Mutating]
     Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 

@@ -95,12 +95,43 @@ public sealed class PhysicalFileOperations : IFileOperations
         Task.Run(() => File.Replace(sourcePath, targetPath, destinationBackupFileName: null), cancellationToken);
 
     /// <inheritdoc />
+    /// <remarks>
+    /// A sharing violation (a sync client or a virus scanner holding the just-written file) is retried like a delete;
+    /// an existing target is not a transient lock and fails at once, so the caller's collision ladder still sees it.
+    /// </remarks>
     public Task PublishNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        Task.Run(() => File.Move(sourcePath, targetPath, overwrite: false), cancellationToken);
+        RetryOnLockAsync(() => File.Move(sourcePath, targetPath, overwrite: false), cancellationToken);
 
     /// <inheritdoc />
     public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        Task.Run(() => File.Copy(sourcePath, targetPath, overwrite: false), cancellationToken);
+        CopyNewAsync(sourcePath, targetPath, progress: null, cancellationToken);
+
+    /// <summary>
+    /// Copies in buffer-sized chunks so a cancel takes effect inside a multi-gigabyte copy, not after it (<c>File.Copy</c>
+    /// observes the token only before it starts). The source's last write time and read-only flag carry over, as
+    /// <c>File.Copy</c> did. A failure or cancel leaves the partly written target for the caller to delete.
+    /// </summary>
+    internal async Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken)
+    {
+        // Only the open of the source is retried: once bytes have been written, a repeat would meet its own partial target.
+        FileStream? source = null;
+        await RetryOnLockAsync(() => source = OpenSharedReadStream(sourcePath), cancellationToken).ConfigureAwait(false);
+        await using (source!.ConfigureAwait(false))
+        {
+            FileStream target = new(targetPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, FileOptions.Asynchronous);
+            await using (target.ConfigureAwait(false))
+            {
+                await CopyAsync(source!, target, hash: null, alreadyCopied: 0, progress, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        FileAttributes attributes = File.GetAttributes(sourcePath);
+        File.SetLastWriteTimeUtc(targetPath, File.GetLastWriteTimeUtc(sourcePath));
+        if (attributes.HasFlag(FileAttributes.ReadOnly))
+        {
+            File.SetAttributes(targetPath, File.GetAttributes(targetPath) | FileAttributes.ReadOnly);
+        }
+    }
 
     /// <inheritdoc />
     public async Task AppendLineAsync(string path, string line, CancellationToken cancellationToken)
@@ -269,17 +300,19 @@ public sealed class PhysicalFileOperations : IFileOperations
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        // FileShare.ReadWrite | FileShare.Delete: a game may still hold the file open for writing, and
-        // v1's FileShare.Read refused such a file. The rule lives here, in one file (CONT-08).
-        FileStream stream = new(
+        return new ValueTask<Stream>(OpenSharedReadStream(path));
+    }
+
+    // FileShare.ReadWrite | FileShare.Delete: a game may still hold the file open for writing, and
+    // v1's FileShare.Read refused such a file. The rule lives here, in one file (CONT-08).
+    private static FileStream OpenSharedReadStream(string path) =>
+        new(
             path,
             FileMode.Open,
             FileAccess.Read,
             FileShare.ReadWrite | FileShare.Delete,
             BufferSize,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
-        return new ValueTask<Stream>(stream);
-    }
 
     private static bool IsTransientLock(IOException exception) => TransientLockHResults.Contains(exception.HResult);
 

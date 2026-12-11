@@ -108,6 +108,53 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    public async Task PublishNew_on_a_held_source_waits_one_retry_delay_then_moves_without_replacing()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string staging = _temp.Combine("staging.zip.tmp");
+        string target = _temp.Combine("final.zip");
+        await File.WriteAllBytesAsync(staging, Alpha, TestContext.Current.CancellationToken);
+
+        FileStream hold = new(staging, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task publish = ops.PublishNewAsync(staging, target, CancellationToken.None);
+        await WaitForAsync(() => clock.TimersCreated == 1);
+
+        Assert.False(publish.IsCompleted);
+        await hold.DisposeAsync();
+        clock.Advance(PhysicalFileOperations.RetryDelay);
+        await publish;
+
+        Assert.False(File.Exists(staging));
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
+        Assert.Equal(1, clock.TimersCreated);
+    }
+
+    [Fact]
+    public async Task CopyNew_on_an_exclusively_held_source_waits_one_retry_delay_then_copies()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string source = _temp.Combine("held.zip");
+        string target = _temp.Combine("copy.zip");
+        await File.WriteAllBytesAsync(source, Alpha, TestContext.Current.CancellationToken);
+
+        FileStream hold = new(source, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task copy = ops.CopyNewAsync(source, target, CancellationToken.None);
+        await WaitForAsync(() => clock.TimersCreated == 1);
+
+        Assert.False(copy.IsCompleted);
+        await hold.DisposeAsync();
+        clock.Advance(PhysicalFileOperations.RetryDelay);
+        await copy;
+
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
+        Assert.True(File.Exists(source));
+    }
+
+    [Fact]
     public async Task Cancellation_during_the_retry_delay_stops_the_call()
     {
         RequireWindowsLock();
@@ -142,6 +189,37 @@ public sealed class PhysicalFileOperationsTests : IDisposable
 
         Assert.Equal(Alpha, await File.ReadAllBytesAsync(existing, TestContext.Current.CancellationToken));
         Assert.True(File.Exists(other));
+    }
+
+    [Fact]
+    public async Task CopyNew_keeps_the_source_bytes_and_last_write_time()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string source = _temp.Combine("src.zip");
+        string target = _temp.Combine("dst.zip");
+        await File.WriteAllBytesAsync(source, Beta, TestContext.Current.CancellationToken);
+        DateTime stamp = new(2021, 3, 4, 5, 6, 8, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(source, stamp);
+
+        await ops.CopyNewAsync(source, target, CancellationToken.None);
+
+        Assert.Equal(Beta, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
+        Assert.Equal(stamp, File.GetLastWriteTimeUtc(target));
+    }
+
+    [Fact]
+    public async Task CopyNew_cancels_inside_the_copy_not_only_before_it_starts()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string source = _temp.Combine("big.zip");
+        string target = _temp.Combine("big-copy.zip");
+        await File.WriteAllBytesAsync(source, Beta, TestContext.Current.CancellationToken);
+        using CancellationTokenSource cts = new();
+        CancelingProgress progress = new(cts, afterBytes: 1);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ops.CopyNewAsync(source, target, progress, cts.Token));
+
+        Assert.True(new FileInfo(target).Length < Beta.Length, "The cancel must stop the copy part-way, not after it.");
     }
 
     [Fact]
