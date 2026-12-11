@@ -1,4 +1,5 @@
 using SavegameBunker.Acceptance.Driver;
+using CoreBackup = SavegameBunker.Core.Backup;
 using CoreCatalog = SavegameBunker.Core.Catalog;
 using CoreDomain = SavegameBunker.Core.Domain;
 
@@ -37,8 +38,7 @@ public sealed partial class V2Driver
         return await _engine.SaveFolders.ComputeSaveDataSizeAsync(load, id, CancellationToken.None);
     }
 
-    public long? TryGetAvailableFreeSpace(string path) =>
-        Pending.Op<long?>(Slice.Backup, nameof(TryGetAvailableFreeSpace));
+    public long? TryGetAvailableFreeSpace(string path) => CoreBackup.FreeSpace.TryGet(path);
 
     // Not named LoadAsync: the Catalog partial already has a public LoadAsync with a different result type.
     private async Task<CoreCatalog.CatalogLoad> OpenCatalogAsync(string catalogPath) =>
