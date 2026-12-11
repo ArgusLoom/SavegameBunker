@@ -29,16 +29,16 @@ See: `.planning/PROJECT.md`
 
 ## Current Position
 
-Phase: 4 (Backup and status) — EXECUTING
-Plan: 10 of 10
-Status: Ready to execute
-Last activity: 2026-12-11 — Phase 4 execution started
+Phase: 4 (Backup and status) — EXECUTED (10 of 10 plans), ready for verification and then Phase 5
+Plan: 10 of 10 complete
+Status: Phase 4 exit measured: Backup, Status and Scan pass on V2, Restore (48) and platform skips (3) remain
+Last activity: 2026-12-11 — Completed 04-10 (exit verification, SPEC and DECISIONS)
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
 Progress: [████░░░░░░] 44% of phases
-V2 acceptance: 306 of 357 `_V2` results pass (86 %), the milestone's progress metric (ROADMAP "Progress metric")
+V2 acceptance: 306 of 357 `_V2` results pass (86 %), the milestone's progress metric (ROADMAP "Progress metric"); measured on the Windows dev host by the Phase 4 exit gate, the other 51 are 48 pending Restore and 3 platform skips (the Linux leg shows 271 of 357 because symlink, junction, ACL and file-lock rows skip there)
 
 ## Decisions Made
 
@@ -207,7 +207,8 @@ Settled inside the named phase's plan or discussion, not before:
   `App.Tests` through `AppComposition.CreateEngine().Layout`, the same Core `LayoutChecker` with the real
   `WindowsPathCanonicalizer`. `ResolveTimeLimit` stays 3 s (a dead share blocked one resolve for 21 s).
 - Phase 4 plan: time tolerance for v2 manifests on exFAT/FAT32 (status hint only; skip decisions
-  use full content equality).
+  use full content equality). SETTLED by A1 (exact time compare, tolerance zero), pending owner
+  confirmation; see "Owner assumptions to confirm (Phase 4)" below.
 - Phase 5 plan: full versus cheap verification of the safety archive at recovery (research
   recommends full).
 - Phase 5 plan, from spike 01 (`.planning/spikes/01-restore-swap/`, 2026-12-10): the contract held.
@@ -217,6 +218,50 @@ Settled inside the named phase's plan or discussion, not before:
   contradicts PITFALLS M-07. Recommended: rename the aside folder to `-restore-trash-<id>` before
   deleting it.
 - Phase 6: the status word, "backed up" versus "protected" (research recommends "backed up").
+
+### Owner assumptions to confirm (Phase 4)
+
+All are planner or executor defaults, pending owner confirmation. Each is reversible; the alternative
+is one line.
+
+- **A1, exact time:** v2 status compares the manifest's last-write time exactly (tolerance zero).
+  Alternative: a tolerance for exFAT/FAT32, which could call a same-length edit up to date.
+- **A2, compression:** archives stay at the Optimal level, measured on synthetic data. Alternative:
+  Fastest, which met the speed rule only on incompressible data; re-run on real saves if wanted.
+- **A3, cloud HResult set:** only 0x8007016A is CloudUnavailable; every other unknown failure is
+  Other (still partial, never empty). Alternative: widen the set after a machine with an offline
+  OneDrive shows the other codes (manual check in 04-VALIDATION.md has not run).
+- **A4, Zip64:** 65,536 entries write and verify as Zip64 (Windows 51 s, Linux about 16 s). No
+  alternative needed unless the owner wants a lower entry cap.
+- **A6, local zone for legacy stamps:** v1 name stamps are read in the machine's local zone; an
+  ambiguous stamp takes the earlier instant, a gap stamp moves forward one hour. Alternative: treat
+  them as UTC.
+- **A7, scan and unreadable folders:** the scan does not offer a folder whose files are all
+  unreadable. Alternative: offer it (one condition in `KnownGamesScanner.ScanAsync`).
+- **A8, not fully checked needs a backup:** `NotFullyChecked` counts as needing a backup, so a bulk
+  run never skips a game whose data was not fully read. Alternative: treat it as up to date.
+- **A11, empty folders:** Diff compares empty directories, so one on one side only is Added or
+  Removed. Alternative: ignore them, which would hide a folder a restore does not reproduce.
+- **D-P1, progress:** `ProgressThrottle` gets an optional byte step per phase and a phase-end report
+  (100 ms, 16 steps). Alternative: an unthrottled side channel, rejected for CONT-07.
+- **D-R1, reuse candidate:** reuse is decided only against the newest archive, and only if it is a
+  complete v2 archive. Alternative: search back for the newest complete v2 archive (one condition),
+  at the cost of a status that keeps reading "partial".
+- **BAK-07 reading:** "Back up anyway" skips only the reuse decision and still verifies the new
+  archive. Alternative: skip verification too (not recommended).
+- **Relocator root check:** the relocator compares the two roots as absolute paths, not through
+  links; the content comparison keeps a link harmless. Alternative: resolve links first (Phase 7 can
+  call the layout pre-check on resolved paths).
+- **Sweep on the reuse path:** the stale `*.zip.tmp` sweep runs before the reuse decision, so a
+  "nothing changed" backup can delete a stale staging file of that game. Alternative: sweep only
+  when a new archive is created.
+
+A5 and A9 were absorbed into plans 04-03 and 04-02; A10 is the exit figure itself.
+
+### Phase 5 note (from Phase 4)
+
+`RestoreRequest` must accept a `StoredArchive` (or its path), not an `ArchiveName`: a renamed `.zip`
+has no parsed name (RESEARCH F4).
 
 ## Blockers
 
