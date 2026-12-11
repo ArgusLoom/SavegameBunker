@@ -143,3 +143,58 @@ adding `case-sensitive-fs` and `refused-file-name` to `PlatformCapabilities` in
 (`dotnet test SavegameBunker.sln -c Release --logger trx`, then the gate with `-MinV1Results 1 -MinV2Results 1`)
 reports 1854 results, 1753 passed, 101 skipped, 0 failed, and `V2 progress: 306 of 357`. Owner to confirm the
 two vocabulary entries.
+
+## Iteration 2 (owner decisions)
+
+**Decided:** 2026-12-11 (the owner delegated the choice and accepted these). **Scope:** WR-01, WR-05, WR-06, WR-07, the four findings skipped in iteration 1. Each has a test written first (red), the fix, its BHV wiki entries and one atomic commit. Findings in scope: 4. Fixed: 4. Skipped: 0.
+
+### WR-01: newest archive by file write time
+
+**Commit:** 22c1bb3
+**Files modified:** `src/SavegameBunker.Core/Backup/ArchiveStore.cs`, `tests/SavegameBunker.Core.Tests/Backup/ArchiveStoreTests.cs`, `tests/SavegameBunker.Core.Tests/Backup/StatusEngineTests.cs`, `tests/SavegameBunker.Acceptance/Contracts/BackupContract.cs`, `SPEC.md`, wiki (`backup-listing.md`, `status-diff.md`, `index.md`, `log.md`)
+**Applied fix:** `ArchiveStore.List` sorts by the published file's UTC last-write time, newest first. The time shown (name stamp), then the sequence comparer and the path are the tie-break. No seam change was needed: the listing already enumerates through `FileSystemEnumerable`, whose entry carries `LastWriteTimeUtc` (the ban applies to `FileSystemInfo`, not to the enumerator). Reuse, the status baseline and `LegacyComparer` all take `Archives[0]`, so all follow it. `StoredArchive` is unchanged.
+**Tests:** BHV-BACKUP-334 (`ArchiveStoreTests`, name stamps run backwards against write times) and BHV-STATUS-139 (`StatusEngineTests`: a real backup, then the fake clock's local zone moves one hour west so the second name stamp is an hour earlier; the second archive is newest, is the baseline and the game reads up to date). `FakeTimeProvider.SetUtcNow` cannot go backwards, hence the zone change. Existing rows that relied on name order now set write times explicitly (the order row of BHV-BACKUP-244, the status `PlaceFixture`, and the acceptance `SeedArchiveFile`, which stamps a name's own time so the v1 and v2 drivers agree).
+**Status:** fixed: requires human verification (ordering logic). v1 ordered by the stamp alone; the two agree for every archive written in one zone.
+
+### WR-05: no legacy mtime fallback over an unreadable v2 archive
+
+**Commit:** 23aa75d
+**Files modified:** `src/SavegameBunker.Core/Backup/StatusEngine.cs`, `tests/SavegameBunker.Core.Tests/Backup/StatusEngineTests.cs`, `SPEC.md`, wiki (`status-diff.md`, `wall-clock-comparison.md`, `index.md`, `log.md`)
+**Applied fix:** `FindBaselineAsync` now also reports whether a passed-over, non-partial archive is or may be a v2 archive: its manifest was read and is not complete, or it could not be read at all (locked, corrupt, offline; the kind cannot be told). With no baseline and that flag set, the verdict is `NotFullyChecked` (newest archive's time, no elapsed). `LegacyComparer` runs only when every listed archive read as legacy or is `-partial`-named (a partial archive is not read, so `LastBackupPartial` by the legacy rule is unchanged).
+**Test:** BHV-STATUS-140 (corrupt file and broken manifest as the only archive, the save older than the name stamp so the old code answered `UpToDate`). Existing rows 124 to 129 unchanged.
+**Side effect to know:** a hand-corrupted v1 archive with no v2 archive also reads `NotFullyChecked` now, because an unreadable archive cannot be proven legacy.
+**Status:** fixed: requires human verification (verdict logic).
+
+### WR-06: a game missing from the catalog is a result, not a throw
+
+**Commit:** 0492153
+**Files modified:** `src/SavegameBunker.Core/Backup/GameResolution.cs`, `src/SavegameBunker.Core/Outcomes/ErrorCode.cs`, `src/SavegameBunker.App/Properties/Strings.resx`, `src/SavegameBunker.App/Properties/Strings.Designer.cs`, `IBackupEngine.cs`, `StatusEngine.cs`, `SaveFolders.cs` (docs only), tests, wiki
+**Applied fix:** the smaller change: `GameResolution.Resolve` returns `Result.Fail(GameNotInCatalog)` (one argument, the game id) instead of throwing. `EnsureBackupAsync` already returned `Failed(resolved.Error)`; the status check already maps a failed resolution to `NoSaveData` + `PathError` (`StatusReport` carries no code, so the closest existing shape is kept); `ComputeSaveDataSizeAsync` returns 0. `LayoutChecker` keeps its own throw, untouched. New text: "The game "{0}" is no longer in the catalog. Reload the catalog and try again."; `ResxCoverageTests` pass. The `IBackupEngine` doc still says "never throws" and now names the code.
+**Tests:** BHV-BACKUP-335 (`EnsureBackup` for an unknown id: `GameNotInCatalog`, the id as argument, no backup folder) and BHV-STATUS-141 (status and size for an unknown id). `robustness.md` no longer calls this open.
+
+### WR-07: one name-equality rule, no NFC folding
+
+**Commit:** 127cfdf
+**Files modified:** `src/SavegameBunker.Core/Paths/WindowsPathComparer.cs` (and doc comments in `Diff.cs`, `ProvenEqualCache.cs`, `ArchiveVerifier.cs`, `ArchiveEntryPath.cs`, `PathResolver.cs`, `SavegameBunker.Core.csproj`), tests, `docs/DECISIONS.md`, wiki
+**Applied fix:** `WindowsPathComparer` is now ordinal and case-insensitive with no normalization folding (`Equals`, `GetHashCode`, `Compare`, `Canonical`, `IsSameOrInside`). Every duplicate check already went through it, so one change covers the walker's `seen` set, `ArchiveWriter` and extraction in `PhysicalFileOperations`, `ArchiveVerifier`, `ManifestJson`, `Snapshot`, `Diff`, `Hasher` and `ProvenEqualCache`. Traversal, reserved names, the reserved folder and every other untrusted-archive check are unchanged. A v2.0 row amending ARCH-07 is in `docs/DECISIONS.md` with the reason. `SPEC.md` has no NFC statement, so it needed no edit for this finding.
+**Tests:** BHV-BACKUP-336: walker (both files listed, nothing unreadable), a backup round trip (both packed, `Created` not `-partial`, no notes, the archive verifies, status up to date), verifier (the crafted legacy `nfc-nfd.zip` and a v2 archive with both names verify), manifest (both accepted) and diff (added plus removed). Old rows that asserted the folding were changed to the new rule (`WindowsPathComparerTests`, `DiffTests`, `ProvenEqualCacheTests`, `SnapshotTests`, the manifest refusal row, the verifier "colliding name" row), and the NFC canary test was removed because nothing normalizes any more. The new walker and engine rows skip with the existing `platform: case-sensitive-fs` capability on a file system that folds the forms (no new vocabulary, per the freeze).
+**Status:** fixed: requires human verification (a name-rule change).
+
+### Verification (iteration 2)
+
+All gates ran in the main checkout on the final tree (HEAD 127cfdf), no worktree.
+
+| Gate | Result |
+|------|--------|
+| `dotnet build SavegameBunker.sln -c Release -warnaserror` | 0 errors, 0 warnings |
+| `dotnet test SavegameBunker.sln -c Release --no-build --logger trx --results-directory TestResults/fix2` (output in `TestResults/fix2.log`) | exit 0: Core 923 passed, 14 skipped (937); Acceptance (V2) 361 passed, 54 skipped (415); Acceptance.V1 348 passed, 25 skipped (373); App 130 passed, 8 skipped (138); 0 failed |
+| `pwsh -NoProfile -File scripts/check-test-skips.ps1 -ResultsDir TestResults/fix2 -AllowanceFile scripts/skip-allowance.json -MinV1Results 1 -MinV2Results 1` | exit 0: 1863 results, 1762 passed, 101 skipped, 0 failed; V2 progress 306 of 357 (iteration 1 end: 306 of 357, unchanged) |
+| `pwsh -NoProfile -File scripts/test-linux-leg.ps1` | exit 0: Core 904 passed, 33 skipped (937); Acceptance 318 passed, 97 skipped (415); gate 1352 results, 1222 passed, 130 skipped, 0 failed; V2 progress 271 of 357 |
+| `pwsh -NoProfile -File scripts/lint-wiki.ps1` | 0 errors, 0 warnings |
+
+**One flake seen and cleared:** the first full run failed `BackupContract_V2.Backup_survives_a_final_rename_collision_by_suffixing_the_archive` (BHV-BACKUP-022). That test fills the archive names of the current and the next second and reads the plain name as a fail if the backup lands later than both. The run was slower than two seconds under the parallel load, so the backup took the plain name. It passed three times alone and in the second full run, and no change here touches archive naming. It is a timing sensitivity that already existed in the test.
+
+---
+
+_Iteration 2 fixed: 2026-12-11_
+_Fixer: Claude (gsd-code-fixer)_
