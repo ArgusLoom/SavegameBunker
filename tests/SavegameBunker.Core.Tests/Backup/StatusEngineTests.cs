@@ -295,6 +295,37 @@ public sealed class StatusEngineTests : IDisposable
         Assert.Equal(newer, report.Newest!.FullPath);
     }
 
+    [Theory]
+    [InlineData("corrupt")]
+    [InlineData("broken manifest")]
+    [Trait("Behavior", "BHV-STATUS-140")]
+    public async Task When_the_only_v2_archive_cannot_be_read_the_legacy_rule_does_not_answer_and_the_game_is_not_fully_checked(string kind)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        EnsureBackupCreated created = await BackedUpAsync(engine, load);
+        if (kind == "corrupt")
+        {
+            await File.WriteAllBytesAsync(created.Archive.FullPath, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Ct);
+        }
+        else
+        {
+            File.Delete(created.Archive.FullPath);
+            await using ZipArchive zip = await ZipFile.OpenAsync(created.Archive.FullPath, ZipArchiveMode.Create, Ct);
+            await using StreamWriter writer = new(await zip.CreateEntry(".savegamebunker/manifest.json").OpenAsync(Ct));
+            await writer.WriteAsync("this is not a manifest");
+        }
+
+        // The save is older than the archive's name stamp, which is exactly what makes v1's mtime rule say "up to date".
+        Stamp(file, new DateTime(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc));
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.NotFullyChecked, report.Verdict.Kind);
+        Assert.True(BackupNeed.Of(report.Verdict.Kind));
+        Assert.Equal(created.Archive.FullPath, report.Newest!.FullPath);
+    }
+
     // ------------------------------------------------------------------ the save side and the precedence above the baseline
 
     [Fact]

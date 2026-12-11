@@ -257,7 +257,9 @@ and silently replacing a broken catalog would destroy the user's own configurati
 > compared exactly because the manifest keeps the source file's own time rather than the ZIP's
 > two-second entry time; a false "changed" costs one Backup press, whereas a tolerance could call a
 > same-length edit up to date (planner default A1, owner to confirm). Legacy archives keep the rule
-> above until the first v2 backup, because a v1 archive holds no per-file times to compare. A save folder
+> above until the first v2 backup, because a v1 archive holds no per-file times to compare; a game
+> with a v2 archive whose manifest cannot be read (locked, corrupt, offline) shows **not fully checked**
+> instead of falling back to that rule. A save folder
 > with a path the walk could not read shows **not fully checked** instead of "up to date", and it
 > counts as needing a backup (planner default A8, owner to confirm), because a status that cannot see
 > part of the data must not say nothing changed. A content proof is stronger than this hint: when a

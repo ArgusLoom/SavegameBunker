@@ -26,8 +26,9 @@ namespace SavegameBunker.Core.Backup;
 /// no save data; (2) an unreachable backup folder; (3) a missing or provably empty save folder is "no save data",
 /// while one that could not be listed is "no saves" but goes on; (4) no archive is "never backed up"; (5) any
 /// unreadable live path is "not fully checked"; (6) the baseline is the first archive in listing order that is not
-/// partial and whose manifest is complete, and without one v1's mtime rule runs over every listed archive until the
-/// first v2 backup (<see cref="LegacyComparer"/>); (7) against a baseline the live set is compared at
+/// partial and whose manifest is complete; without one, v1's mtime rule runs over every listed archive until the
+/// first v2 backup (<see cref="LegacyComparer"/>), but only when no listed archive is or may be a v2 archive, and
+/// otherwise the verdict is "not fully checked" because the manifest could not be read; (7) against a baseline the live set is compared at
 /// <see cref="DiffOptions.ManifestMetadata"/> level: equal is up to date, so is a set this session proved equal by
 /// content (<see cref="ProvenEqualCache"/>), otherwise a newest archive that is a <c>-partial</c> reads "last backup
 /// partial" and anything else "changed". An archive whose manifest cannot be read is skipped as a baseline and never
@@ -116,9 +117,16 @@ public sealed class StatusEngine
             return new StatusReport(save, new StatusVerdict(StatusVerdictKind.NotFullyChecked, newest.TakenAt, null), newest);
         }
 
-        (StoredArchive Archive, Manifest Manifest)? baseline = await FindBaselineAsync(listing.Archives, ct).ConfigureAwait(false);
-        if (baseline is null)
+        BaselineSearch search = await FindBaselineAsync(listing.Archives, ct).ConfigureAwait(false);
+        if (search.Baseline is not { } baseline)
         {
+            if (search.V2WithoutBaseline)
+            {
+                // A v2 archive exists but none of them could be read as a complete manifest: v1's mtime rule is
+                // not allowed to answer for it, because after a restore it says "up to date" for content that differs.
+                return new StatusReport(save, new StatusVerdict(StatusVerdictKind.NotFullyChecked, newest.TakenAt, null), newest);
+            }
+
             StatusVerdict legacy = LegacyComparer.Compare(
                 new LegacySave(true, save.LastModifiedLocal),
                 backupRootReachable: true,
@@ -127,7 +135,7 @@ public sealed class StatusEngine
             return new StatusReport(save, legacy, newest);
         }
 
-        return new StatusReport(save, CompareWithBaseline(game, baseline.Value.Archive, baseline.Value.Manifest, newest, live), newest);
+        return new StatusReport(save, CompareWithBaseline(game, baseline.Archive, baseline.Manifest, newest, live), newest);
     }
 
     private StatusVerdict CompareWithBaseline(GameId game, StoredArchive baseline, Manifest manifest, StoredArchive newest, Snapshot live)
@@ -151,11 +159,17 @@ public sealed class StatusEngine
         return new StatusVerdict(StatusVerdictKind.Changed, newest.TakenAt, elapsed > TimeSpan.Zero ? elapsed : null);
     }
 
+    private readonly record struct BaselineSearch((StoredArchive Archive, Manifest Manifest)? Baseline, bool V2WithoutBaseline);
+
     // The first archive in listing order that is not partial-named and whose manifest is complete. A legacy
     // archive (no manifest), a broken or locked one and a manifest that lists skipped paths are passed over, so one
-    // bad archive never fails the check and any complete v2 archive beats a newer legacy one.
-    private async Task<(StoredArchive Archive, Manifest Manifest)?> FindBaselineAsync(IReadOnlyList<StoredArchive> archives, CancellationToken ct)
+    // bad archive never fails the check and any complete v2 archive beats a newer legacy one. Without a baseline,
+    // V2WithoutBaseline says whether a passed-over archive is or may be a v2 archive: one whose manifest was read
+    // but is not complete, or one that could not be read at all (locked, corrupt, offline), so nobody can say it
+    // is a legacy archive.
+    private async Task<BaselineSearch> FindBaselineAsync(IReadOnlyList<StoredArchive> archives, CancellationToken ct)
     {
+        bool v2WithoutBaseline = false;
         foreach (StoredArchive archive in archives)
         {
             if (archive.Kind == ArchiveKind.Partial)
@@ -167,11 +181,13 @@ public sealed class StatusEngine
             ct.ThrowIfCancellationRequested();
             if (read.Value is { IsComplete: true } manifest)
             {
-                return (archive, manifest);
+                return new BaselineSearch((archive, manifest), false);
             }
+
+            v2WithoutBaseline |= !read.IsSuccess || read.Value is not null;
         }
 
-        return null;
+        return new BaselineSearch(null, v2WithoutBaseline);
     }
 
     private SaveSummary Summarize(WalkResult walk)
