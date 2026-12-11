@@ -44,19 +44,31 @@ public static class BulkRunRules
     /// accepts and that is not busy, in input order.
     /// </summary>
     /// <param name="rows">The rows, in the order they are shown.</param>
-    public static IReadOnlyList<BulkCandidate> ChangedTargets(IReadOnlyList<BulkCandidate> rows) =>
-        throw new NotImplementedException("BulkRunRules.ChangedTargets is implemented in the GREEN step");
+    public static IReadOnlyList<BulkCandidate> ChangedTargets(IReadOnlyList<BulkCandidate> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return [.. rows.Where(row => BackupNeed.Of(row.Verdict) && !row.IsBusy)];
+    }
 
     /// <summary>The ticked rows that are not busy, in input order, whatever their verdict.</summary>
     /// <param name="rows">The rows, in the order they are shown.</param>
-    public static IReadOnlyList<BulkCandidate> SelectedTargets(IReadOnlyList<BulkCandidate> rows) =>
-        throw new NotImplementedException("BulkRunRules.SelectedTargets is implemented in the GREEN step");
+    public static IReadOnlyList<BulkCandidate> SelectedTargets(IReadOnlyList<BulkCandidate> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return [.. rows.Where(row => row.IsSelected && !row.IsBusy)];
+    }
 
     /// <summary>How a bulk backup of <paramref name="targets"/> closes, given the games that failed.</summary>
     /// <param name="targets">The games the run covered.</param>
     /// <param name="failed">The games that failed.</param>
-    public static BulkRunOutcome BackupOutcome(IReadOnlyList<string> targets, IReadOnlyList<string> failed) =>
-        throw new NotImplementedException("BulkRunRules.BackupOutcome is implemented in the GREEN step");
+    public static BulkRunOutcome BackupOutcome(IReadOnlyList<string> targets, IReadOnlyList<string> failed)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        ArgumentNullException.ThrowIfNull(failed);
+        return failed.Count > 0
+            ? new BulkRunOutcome(BulkRunOutcomeKind.PartialFailure, targets.Count - failed.Count, targets.Count, failed)
+            : Succeeded(targets);
+    }
 
     /// <summary>
     /// How a bulk restore of <paramref name="targets"/> closes. Cancelled when nothing was restored and
@@ -67,6 +79,29 @@ public static class BulkRunRules
     /// <param name="failed">The games that failed.</param>
     /// <param name="declined">The games the user declined.</param>
     public static BulkRunOutcome RestoreOutcome(
-        IReadOnlyList<string> targets, int restored, IReadOnlyList<string> failed, IReadOnlyList<string> declined) =>
-        throw new NotImplementedException("BulkRunRules.RestoreOutcome is implemented in the GREEN step");
+        IReadOnlyList<string> targets, int restored, IReadOnlyList<string> failed, IReadOnlyList<string> declined)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        ArgumentNullException.ThrowIfNull(failed);
+        ArgumentNullException.ThrowIfNull(declined);
+
+        if (failed.Count == 0 && restored == 0)
+        {
+            return new BulkRunOutcome(BulkRunOutcomeKind.Cancelled, 0, targets.Count, []);
+        }
+
+        if (failed.Count > 0)
+        {
+            return new BulkRunOutcome(BulkRunOutcomeKind.PartialFailure, restored, targets.Count, failed);
+        }
+
+        return declined.Count > 0
+            ? new BulkRunOutcome(BulkRunOutcomeKind.PartialSkipped, restored, targets.Count, declined)
+            : Succeeded(targets);
+    }
+
+    private static BulkRunOutcome Succeeded(IReadOnlyList<string> targets) =>
+        targets.Count == 1
+            ? new BulkRunOutcome(BulkRunOutcomeKind.SingleSucceeded, 1, 1, [targets[0]])
+            : new BulkRunOutcome(BulkRunOutcomeKind.AllSucceeded, targets.Count, targets.Count, []);
 }

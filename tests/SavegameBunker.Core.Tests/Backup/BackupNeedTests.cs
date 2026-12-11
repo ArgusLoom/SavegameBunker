@@ -31,8 +31,8 @@ public sealed class BackupNeedTests
     public void A_newest_partial_archive_needs_a_backup_even_when_an_older_complete_archive_exists()
     {
         DateTime save = new(2026, 12, 10, 12, 0, 0);
-        DateTime older = save.AddHours(1);
-        DateTime partial = save.AddHours(2);
+        DateTime older = save.AddHours(-1);
+        DateTime partial = save.AddHours(1);
 
         StatusVerdict verdict = LegacyComparer.Compare(
             new LegacySave(true, save), true, [new LegacyArchive(partial, true), new LegacyArchive(older, false)]);
@@ -81,26 +81,22 @@ public sealed class BackupNeedTests
     [Trait("Behavior", "BHV-STATUS-115")]
     public void A_bulk_backup_closes_as_single_all_or_partial_failure()
     {
-        Assert.Equal(new BulkRunOutcome(BulkRunOutcomeKind.SingleSucceeded, 1, 1, ["Alpha"]), Normalize(BulkRunRules.BackupOutcome(["Alpha"], [])));
-        Assert.Equal(new BulkRunOutcome(BulkRunOutcomeKind.AllSucceeded, 2, 2, []), Normalize(BulkRunRules.BackupOutcome(["Alpha", "Beta"], [])));
-        Assert.Equal(
-            new BulkRunOutcome(BulkRunOutcomeKind.PartialFailure, 1, 3, ["Beta", "Gamma"]),
-            Normalize(BulkRunRules.BackupOutcome(["Alpha", "Beta", "Gamma"], ["Beta", "Gamma"])));
+        AssertOutcome(BulkRunOutcomeKind.SingleSucceeded, 1, 1, ["Alpha"], BulkRunRules.BackupOutcome(["Alpha"], []));
+        AssertOutcome(BulkRunOutcomeKind.AllSucceeded, 2, 2, [], BulkRunRules.BackupOutcome(["Alpha", "Beta"], []));
+        AssertOutcome(
+            BulkRunOutcomeKind.PartialFailure, 1, 3, ["Beta", "Gamma"], BulkRunRules.BackupOutcome(["Alpha", "Beta", "Gamma"], ["Beta", "Gamma"]));
     }
 
     [Fact]
     [Trait("Behavior", "BHV-STATUS-116")]
     public void A_bulk_restore_is_cancelled_when_nothing_was_restored_and_a_failure_wins_over_a_decline()
     {
-        Assert.Equal(BulkRunOutcomeKind.Cancelled, BulkRunRules.RestoreOutcome(["Alpha", "Beta"], 0, [], ["Alpha", "Beta"]).Kind);
-        Assert.Equal(
-            new BulkRunOutcome(BulkRunOutcomeKind.PartialFailure, 1, 3, ["Gamma"]),
-            Normalize(BulkRunRules.RestoreOutcome(["Alpha", "Beta", "Gamma"], 1, ["Gamma"], ["Beta"])));
-        Assert.Equal(
-            new BulkRunOutcome(BulkRunOutcomeKind.PartialSkipped, 1, 2, ["Beta"]),
-            Normalize(BulkRunRules.RestoreOutcome(["Alpha", "Beta"], 1, [], ["Beta"])));
-        Assert.Equal(new BulkRunOutcome(BulkRunOutcomeKind.SingleSucceeded, 1, 1, ["Alpha"]), Normalize(BulkRunRules.RestoreOutcome(["Alpha"], 1, [], [])));
-        Assert.Equal(new BulkRunOutcome(BulkRunOutcomeKind.AllSucceeded, 2, 2, []), Normalize(BulkRunRules.RestoreOutcome(["Alpha", "Beta"], 2, [], [])));
+        AssertOutcome(BulkRunOutcomeKind.Cancelled, 0, 2, [], BulkRunRules.RestoreOutcome(["Alpha", "Beta"], 0, [], ["Alpha", "Beta"]));
+        AssertOutcome(
+            BulkRunOutcomeKind.PartialFailure, 1, 3, ["Gamma"], BulkRunRules.RestoreOutcome(["Alpha", "Beta", "Gamma"], 1, ["Gamma"], ["Beta"]));
+        AssertOutcome(BulkRunOutcomeKind.PartialSkipped, 1, 2, ["Beta"], BulkRunRules.RestoreOutcome(["Alpha", "Beta"], 1, [], ["Beta"]));
+        AssertOutcome(BulkRunOutcomeKind.SingleSucceeded, 1, 1, ["Alpha"], BulkRunRules.RestoreOutcome(["Alpha"], 1, [], []));
+        AssertOutcome(BulkRunOutcomeKind.AllSucceeded, 2, 2, [], BulkRunRules.RestoreOutcome(["Alpha", "Beta"], 2, [], []));
     }
 
     [Theory]
@@ -114,6 +110,11 @@ public sealed class BackupNeedTests
         Assert.Equal(expected, SaveSetLimits.IsOversized(files, bytes));
     }
 
-    // Records compare their lists by reference, so the names are copied into a plain array first.
-    private static BulkRunOutcome Normalize(BulkRunOutcome outcome) => outcome with { Names = [.. outcome.Names] };
+    private static void AssertOutcome(BulkRunOutcomeKind kind, int succeeded, int attempted, string[] names, BulkRunOutcome actual)
+    {
+        Assert.Equal(kind, actual.Kind);
+        Assert.Equal(succeeded, actual.Succeeded);
+        Assert.Equal(attempted, actual.Attempted);
+        Assert.Equal(names, actual.Names);
+    }
 }

@@ -16,5 +16,5 @@ public static class SaveSetLimits
     /// <param name="fileCount">How many files the save set holds.</param>
     /// <param name="totalBytes">Their combined size.</param>
     public static bool IsOversized(long fileCount, long totalBytes) =>
-        throw new NotImplementedException("SaveSetLimits.IsOversized is implemented in the GREEN step");
+        fileCount > MaxFiles || totalBytes > MaxBytes;
 }
