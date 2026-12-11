@@ -6,6 +6,8 @@ Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is 
 
 IN-01: `behaviors/backup-listing.md` gains BHV-BACKUP-337. The manifest reader and the verifier share one filter for a damaged ZIP (`ArchiveOpener.IsDamagedZip`). Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.
 
+IN-02: `behaviors/backup-listing.md` gains BHV-BACKUP-338. `ArchiveStore.DeleteAsync` returns `ArchiveNotFound` for a path whose name does not end in `.zip` (ordinal, ignoring case). Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes, owner decisions
 
 WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-334 and `behaviors/status-diff.md` gains BHV-STATUS-139. The listing orders newest first by the archive file's last-write time (UTC) and uses the name stamp only as the tie-break, so a zone change or the repeated hour of daylight saving time no longer makes an older archive the "newest" for reuse, status and the legacy rule. Pages touched: `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `index.md`, `log.md`.

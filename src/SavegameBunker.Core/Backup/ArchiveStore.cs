@@ -244,7 +244,8 @@ public sealed class ArchiveStore
 
     /// <summary>
     /// Deletes exactly the one archive file at <paramref name="archivePath"/> through the file seam, never a
-    /// folder and never recursively (BHV-ROBUST-012). A blank path or a path with no file is
+    /// folder and never recursively (BHV-ROBUST-012). A blank path, a path whose name does not end in
+    /// <c>.zip</c> (ignoring case, as the listing does; BHV-BACKUP-338) or a path with no file is
     /// <see cref="ErrorCode.ArchiveNotFound"/>: a row the user confirmed deleting that has vanished is
     /// named, not reported as a success. A sharing violation or another I/O error is
     /// <see cref="ErrorCode.ArchiveLocked"/> and access denied is <see cref="ErrorCode.ArchiveUnreadable"/>;
@@ -259,7 +260,10 @@ public sealed class ArchiveStore
     public async Task<Result<string>> DeleteAsync(string? archivePath, CancellationToken ct)
     {
         // File.Exists never throws and is false for a folder, so a folder named like an archive is never touched.
-        if (string.IsNullOrWhiteSpace(archivePath) || !File.Exists(archivePath))
+        // The extension is the listing's own rule, so a path that is not an archive file is not found as one.
+        if (string.IsNullOrWhiteSpace(archivePath)
+            || !archivePath.EndsWith(Extension, StringComparison.OrdinalIgnoreCase)
+            || !File.Exists(archivePath))
         {
             return Result.Fail<string>(OperationError.Of(ErrorCode.ArchiveNotFound, archivePath ?? string.Empty));
         }

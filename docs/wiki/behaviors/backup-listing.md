@@ -167,3 +167,7 @@ are on [Archive naming](../concepts/archive-naming.md) and the manifest shape on
 ### BHV-BACKUP-337 — One filter says "this ZIP is damaged" for the manifest reader and the verifier
 - **Test:** `ArchiveOpenerTests.A_truncated_or_unreadable_ZIP_structure_is_one_set_of_exceptions_for_the_manifest_reader_and_the_verifier` (Core tests)
 - **Why it matters:** Review finding IN-01. The verifier mapped `InvalidDataException`, `EndOfStreamException` and `NotSupportedException` to `ArchiveCorrupt`, while the manifest reader mapped only the first, so a truncated entry would have read "could not be opened" there. Both now ask `ArchiveOpener.IsDamagedZip`, so one damaged archive has one code on every path. No input that makes .NET raise the other two for the manifest entry was found, so the row pins the shared filter, not a crafted file.
+
+### BHV-BACKUP-338 — Delete refuses a file whose name does not end in `.zip`
+- **Test:** `ArchiveStoreTests.Deleting_a_file_that_is_not_a_zip_is_refused_and_an_upper_case_extension_is_still_an_archive` (Core tests)
+- **Why it matters:** Review finding IN-02. `DeleteAsync` is public on `EngineServices.Archives` and checked only that a file existed, so any existing path would have gone. A path that does not end in `.zip` (ordinal, ignoring case, the listing's own rule) is `ArchiveNotFound` and the file stays, so a staging file or a note beside the archives cannot be removed through it. A path outside the game's folder that does end in `.zip` is still the caller's responsibility (T-04-13: the UI passes a listing path).

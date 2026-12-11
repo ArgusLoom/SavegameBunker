@@ -330,6 +330,31 @@ public sealed class ArchiveStoreTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-338")]
+    public async Task Deleting_a_file_that_is_not_a_zip_is_refused_and_an_upper_case_extension_is_still_an_archive()
+    {
+        string archive = PlaceFixture("v1", "plain.zip", "2026-12-08_100000.ZIP");
+        string notes = Path.Combine(GameFolder, "notes.txt");
+        string staging = Path.Combine(GameFolder, ".0123456789abcdef.zip.tmp");
+        await File.WriteAllTextAsync(notes, "x", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(staging, "x", TestContext.Current.CancellationToken);
+
+        foreach (string path in new[] { notes, staging })
+        {
+            Result<string> refused = await _store.DeleteAsync(path, TestContext.Current.CancellationToken);
+
+            Assert.Equal(ErrorCode.ArchiveNotFound, refused.Error?.Code);
+            Assert.Equal([path], refused.Error!.Arguments);
+            Assert.True(File.Exists(path));
+        }
+
+        Result<string> deleted = await _store.DeleteAsync(archive, TestContext.Current.CancellationToken);
+
+        Assert.True(deleted.IsSuccess);
+        Assert.False(File.Exists(archive));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-258")]
     public async Task Deleting_an_archive_another_program_holds_open_fails_with_ArchiveLocked_and_keeps_the_file()
     {
