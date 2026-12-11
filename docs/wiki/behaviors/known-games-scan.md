@@ -1,13 +1,15 @@
 ---
 type: behavior
-description: "What the Find Games scan offers from the known-games table, and what it leaves out as shared, already known, unsafe or empty"
-last_verified: 2026-12-08
+description: "What the Find Games scan offers from the known-games table, and what it leaves out as shared, already known, unsafe or empty, on v1 and on the v2 walker"
+last_verified: 2026-12-11
 status: stable
 applies_to: both
 sources:
   - src/SavegameBunker/Services/KnownGamesScanner.cs@v1.0.2
   - tests/SavegameBunker.Tests/KnownGamesScannerTests.cs@v1.0.2
   - SPEC.md#1-catalog
+  - .planning/phases/04-backup-and-status/04-RESEARCH.md
+  - 17132a6
 ---
 
 # Known-games scan
@@ -137,3 +139,34 @@ The order of the rules matters: a game that is both shared and already known is 
 - **Test:** `ScanContract.Running_scan_twice_over_unchanged_inputs_returns_an_equal_result` (acceptance suite)
 - **Ported from:** `KnownGamesScannerTests.Running_scan_twice_over_unchanged_inputs_returns_an_equal_result@v1.0.2`
 - **Why it matters:** [SPEC.md](../../../SPEC.md#1-catalog): the scan only reads, so running it again must not change what it offers.
+
+## v2 scanner
+
+`KnownGamesScanner` in `SavegameBunker.Core.Scan` (reached as `EngineServices.Scanner`, BAK-13) is v1's scanner with the v2 walker as the folder reader. It keeps v1's order of rules, so BHV-SCAN-001 to 022 pass unchanged on the V2 driver, and the contract does not need to know which engine it runs on. What differs:
+
+- A hit is decided from `SaveFolders.WalkAsync`, a metadata-only walk that opens no file, and not from `SaveStatusScanner`. The folder is a hit when the walk read at least one file; its file count and total size are the walk's, over the whole tree.
+- The id gate is `GameId.IsValid`, which also refuses `com0` and `lpt0` (the one rule every id in v2 is held to; see [Game ids](game-ids.md)).
+- The probes run through `Parallel.ForEachAsync` with a bound of four, like v1's status sweep, and the hits are sorted by display name afterwards, so the order never depends on which walk finished first.
+- Paths are compared with `WindowsPathComparer` after a trailing separator is trimmed (a drive root keeps its separator), so the already-known rule folds case and Unicode form the way restore does.
+
+**Recorded owner assumption (A7, to be confirmed by the owner).** A folder whose files are all unreadable, or that holds only unreadable subfolders, is not offered by the scan. The user can still add the game by hand, and its first backup then reports what it could not read. The opposite rule (offer it, because something is there) is one condition in `ScanAsync`. A folder with at least one readable file next to an unreadable part is a hit for what was read.
+
+### BHV-SCAN-101 — A folder whose files are all unreadable is not a hit
+- **Test:** `KnownGamesScannerTests.A_folder_whose_files_are_all_unreadable_is_not_a_hit` (Core tests; Windows only, a deny-read ACL, skipped elsewhere with a `platform:` reason)
+- **Why it matters:** A7. The root cannot be listed, so the walk read no file and the scan offers nothing.
+
+### BHV-SCAN-102 — A folder holding only an unreadable subfolder is not a hit
+- **Test:** `KnownGamesScannerTests.A_folder_holding_only_an_unreadable_subfolder_is_not_a_hit` (Core tests; Windows only)
+- **Why it matters:** A7. Nothing readable is in the tree, so there is nothing to offer, even though something is there.
+
+### BHV-SCAN-103 — A readable file next to an unreadable subfolder is still a hit, for what was read
+- **Test:** `KnownGamesScannerTests.A_folder_with_a_readable_file_next_to_an_unreadable_subfolder_is_still_a_hit_for_what_was_read` (Core tests; Windows only)
+- **Why it matters:** A7, the other side. The hit counts only the file the walk read; the backup that follows names the part it could not read.
+
+### BHV-SCAN-104 — A hit counts every file of the whole tree and their bytes
+- **Test:** `KnownGamesScannerTests.A_hit_counts_every_file_of_the_whole_tree_and_their_bytes` (Core tests)
+- **Why it matters:** The acceptance contract uses one file; this row pins that the count and size come from the whole tree, nested folders included.
+
+### BHV-SCAN-105 — The scan opens no file and changes nothing
+- **Test:** `KnownGamesScannerTests.The_scan_opens_no_file_and_changes_nothing` (Core tests)
+- **Why it matters:** T-04-31. A fault-injecting file seam sees no shared read and no counted call, so a scan never touches a file a game holds and never downloads a cloud placeholder.

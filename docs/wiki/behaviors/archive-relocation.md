@@ -1,0 +1,73 @@
+---
+type: behavior
+description: "The v2 archive relocator: copying each game's archives to a new backup folder through staging, verifying every copy, never overwriting, idempotent, with its fault rows; the engine half of 'change backup folder'"
+last_verified: 2026-12-11
+status: stable
+applies_to: v2
+sources:
+  - .planning/MILESTONE-CONTEXT.md
+  - .planning/phases/04-backup-and-status/04-RESEARCH.md
+  - 126ea80
+---
+
+# Archive relocation
+
+Entries for `ArchiveRelocator` (BAK-15, reached as `EngineServices.Relocator`): the engine half of "change backup folder". Phase 7 wires it to the UI; until then only tests call it. The tests hold the behaviour and this page maps each ID to its test. The relocator has no acceptance driver member and no acceptance test: it exists only in v2, so the Core tests are its proof.
+
+The relocator only adds files to the new folder. For each game it lists the source archives; a game with none stops there and creates nothing. Otherwise it creates the game's folder at the new root, sweeps stale `*.zip.tmp` files there, and handles each archive in listing order. When the name is free it copies to a hidden `.<guid>.zip.tmp`, verifies the copy like a fresh backup (the same verifier), compares the copy's whole-file SHA-256 with its original's, and only then publishes without replacing. When the name is taken, the same hash comparison decides between "already present" and a conflict. The originals are never passed to a mutating call, and an existing archive is never replaced. A problem with one archive or game is in the report (`GameRelocation.Problems`) and the rest still run.
+
+A fault run counts 8 mutating file calls for one game with three archives and one stale staging file: create the game folder, delete the stale file, then a copy and a publish per archive. The crash, I/O-error and cancel rows run the relocator with a fault at each of them. The error texts for `RelocationConflict` and `RelocationSameRoot` are placeholders; Phase 7 owns the wording.
+
+One limit is accepted and recorded: the two roots are compared as absolute paths, not through links, so a junction that makes one root reach into the other is not resolved by the relocator. A same-named archive found through such a link is compared by content and never overwritten, so it costs nothing worse than "already present"; Phase 7's pre-check on resolved paths is the place to refuse it by name.
+
+### BHV-BACKUP-320 — Each game's archives are copied with identical bytes, and a game without archives creates no folder
+- **Test:** `ArchiveRelocatorTests.Each_games_archives_are_copied_with_identical_bytes_and_a_game_without_archives_creates_no_folder` (Core tests)
+- **Why it matters:** BAK-15. Two games, three and zero archives: the three appear at the new root byte-identical and pass the verifier, the originals are unchanged and still there, no staging file is left and the second game gets no folder.
+
+### BHV-BACKUP-321 — A same-named archive with identical bytes is already present and is not copied again
+- **Test:** `ArchiveRelocatorTests.A_same_named_archive_with_identical_bytes_counts_as_already_present_and_is_not_copied_again` (Core tests)
+- **Why it matters:** Idempotence for a partly finished relocation. The fault seam sees copies only for the two archives that were missing.
+
+### BHV-BACKUP-322 — A same-named archive with other bytes is a reported conflict and both files stay
+- **Test:** `ArchiveRelocatorTests.A_same_named_archive_with_other_bytes_is_a_reported_conflict_and_both_files_stay_as_they_are` (Core tests)
+- **Why it matters:** T-04-28. `RelocationConflict` carries the archive's path at the new folder; neither file changes, and the other archives of the game are still copied.
+
+### BHV-BACKUP-323 — A second run copies nothing, and the target lists exactly like the source
+- **Test:** `ArchiveRelocatorTests.A_second_run_copies_nothing_and_the_target_lists_exactly_like_the_source` (Core tests)
+- **Why it matters:** Idempotence and ordering. The second run reports every archive as already present and makes no copy or publish call; the new folder's listing names equal the old folder's, in listing order.
+
+### BHV-BACKUP-324 — A new root that is the old root, or inside or around it, is refused before any write
+- **Test:** `ArchiveRelocatorTests.A_new_root_that_is_the_old_root_or_inside_or_around_it_is_refused_before_any_write` (Core tests, four cases: the same root, the same root in other letter case with a trailing separator, a folder inside it, its parent)
+- **Why it matters:** T-04-30. The result is a failure with `RelocationSameRoot` and the fault seam sees no counted call at all.
+
+### BHV-BACKUP-325 — A new root that only shares a name prefix with the old one is a different folder
+- **Test:** `ArchiveRelocatorTests.A_new_root_that_only_shares_a_name_prefix_with_the_old_one_is_a_different_folder` (Core tests)
+- **Why it matters:** The overlap rule compares whole path segments, so `backups` and `backups-new` do not refuse each other.
+
+### BHV-BACKUP-326 — A legacy archive is copied and verified by its names and lengths
+- **Test:** `ArchiveRelocatorTests.A_legacy_archive_with_no_manifest_is_copied_and_verified_by_its_names_and_lengths` (Core tests)
+- **Why it matters:** Every v1 archive moves with no migration (BAK-11); the verifier holds it to v1's rule because it has no manifest.
+
+### BHV-BACKUP-327 — A torn copy fails that archive with VerificationFailed and is never published
+- **Test:** `ArchiveRelocatorTests.A_torn_copy_fails_that_archive_with_VerificationFailed_and_is_never_published` (Core tests)
+- **Why it matters:** T-04-29. A copy cut to half its length does not verify; the staging file is deleted, the name is never published and the other archives still copy.
+
+### BHV-BACKUP-328 — A copy that still verifies but differs from its source is never published
+- **Test:** `ArchiveRelocatorTests.A_copy_that_still_verifies_but_differs_from_its_source_is_never_published` (Core tests)
+- **Why it matters:** T-04-29. The verifier alone is not the proof: a copy with one trailing byte still verifies (the row asserts that first), and only the byte comparison with the original catches it.
+
+### BHV-BACKUP-329 — A crash after any counted call leaves no unverified archive, and the next run completes
+- **Test:** `ArchiveRelocatorTests.A_crash_after_any_counted_call_leaves_no_unverified_archive_and_the_next_run_completes` (Core tests)
+- **Why it matters:** CONT-08. After a crash at each of the 8 counted calls, every archive at the new folder verifies and equals its original, the originals are unchanged, and a clean run then ends with all three archives present and no staging file. The row checks the harness total equals the dry run's 8.
+
+### BHV-BACKUP-330 — An I/O error at any counted call publishes nothing unverified, and the next run completes
+- **Test:** `ArchiveRelocatorTests.An_io_error_at_any_counted_call_publishes_nothing_unverified_and_the_next_run_completes` (Core tests)
+- **Why it matters:** An error is a problem in the report and never a failed relocation; the failed archive leaves no staging file of this run, and the failure of the stale-file sweep alone costs nothing.
+
+### BHV-BACKUP-331 — A cancel after any counted call returns cancelled with no staging file and nothing unverified
+- **Test:** `ArchiveRelocatorTests.A_cancel_after_any_counted_call_returns_cancelled_with_no_staging_file_and_nothing_unverified` (Core tests)
+- **Why it matters:** CONT-06. A cancel deletes the staging file under `CancellationToken.None`; what was published before it is whole and verified, and a cancel after the last call cannot undo a finished relocation.
+
+### BHV-BACKUP-332 — Progress counts the bytes of every archive handled and ends with one final report
+- **Test:** `ArchiveRelocatorTests.Progress_counts_the_bytes_of_every_archive_handled_and_ends_with_one_final_report` (Core tests)
+- **Why it matters:** The total is every listed archive's size across all requested games; each archive adds its size (copied, already present or failed alike), and exactly the last report is final.

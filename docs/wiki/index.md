@@ -1,7 +1,7 @@
 ---
 type: index
 description: "Map of every wiki page, one line each, grouped by folder; read first on every query"
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 status: stable
 applies_to: both
 ---
@@ -26,6 +26,7 @@ applies_to: both
 
 ## behaviors
 
+- [Archive relocation](behaviors/archive-relocation.md): the v2 relocator that copies each game's archives to a new backup folder through a staging file, verifies every copy and compares it with its original, never overwrites, is idempotent and refuses overlapping roots, with its fault rows (BHV-BACKUP-320 to 332); Phase 7 wires it to the UI.
 - [Backup archive](behaviors/backup-archive.md): what a backup writes, verifies and warns about, from the archive contents to skipped paths, empty and unreadable folders, links and name collisions (BHV-BACKUP-001 to 023 and 034).
 - [Backup engine](behaviors/backup-engine.md): the v2 backup engine: the archive manifest (BHV-BACKUP-201 to 208) and the shared readers, the metadata-only walk, the exception classifier, the SHA-256 hasher and the free-space figure (BHV-BACKUP-220 to 237), the archive writer and verifier (BHV-BACKUP-260 to 277), the create path of EnsureBackup with its fault harness and progress (BHV-BACKUP-280 to 299), and its reuse decision with the session cache of proven-equal content (BHV-BACKUP-300 to 315).
 - [Backup listing](behaviors/backup-listing.md): how a game's archives are listed, newest first, and the difference between none yet and cannot look (BHV-BACKUP-024 to 033), plus the v2 store: legacy and renamed archives, the retry on a locked archive, the fail-closed manifest reader, delete and the legacy instant (BHV-BACKUP-240 to 259).
@@ -37,7 +38,7 @@ applies_to: both
 - [Catalog save](behaviors/catalog-save.md): how a catalog is written back, with game order, the atomic write, the changed-on-disk guard and what a failed save leaves behind, with the v2 writer rules D-01 to D-07 (BHV-CATALOG-014 to 029, 039 to 053, 058 and 060 to 066).
 - [Feature inventory](behaviors/feature-inventory.md): every user-visible v1 function with its status and the page that describes it, the parity checklist for the rebuild.
 - [Game ids](behaviors/game-ids.md): how a game id is derived from a display name and which ids are safe to name a backup folder (BHV-IDS-001 to 007).
-- [Known-games scan](behaviors/known-games-scan.md): what the Find Games scan offers from the known-games table and what it leaves out as shared, already known, unsafe or empty (BHV-SCAN-001 to 022).
+- [Known-games scan](behaviors/known-games-scan.md): what the Find Games scan offers from the known-games table and what it leaves out as shared, already known, unsafe or empty (BHV-SCAN-001 to 022), and the v2 scanner on the v2 walker with the recorded assumption A7 (BHV-SCAN-101 to 105).
 - [Layout overlap](behaviors/layout-overlap.md): the v2 rule on resolved paths that a backup root, an archive folder and a save folder may not be equal, inside or containing, under any spelling, behind a time limit with an Unknown verdict that fails closed (BHV-LAYOUT-001 to 020).
 - [Path resolution](behaviors/path-resolution.md): path-template, template round-trip and path containment behaviours held by the acceptance suite (BHV-PATHS-001 to 029).
 - [Restore limits](behaviors/restore-limits.md): what restore refuses before it writes anything: archives over 100,000 files or 32 GB declared, and layouts where replacing the save folder would delete archives, refused for more layouts in v2 (OD1) (BHV-RESTORE-007, 029 to 039).
