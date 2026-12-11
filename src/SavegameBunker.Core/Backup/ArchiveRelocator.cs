@@ -71,6 +71,20 @@ public sealed class ArchiveRelocator
         public string? StagingPath { get; set; }
     }
 
+    /// <summary>The bytes of archives handled so far against the total of every listed archive.</summary>
+    private sealed class Tally(IProgress<OperationProgress>? progress, OperationId operation, long total)
+    {
+        private long _done;
+
+        public void Handled(long bytes)
+        {
+            _done += bytes;
+            progress?.Report(new OperationProgress(operation, OperationPhase.Publishing, _done, total, false));
+        }
+
+        public void ReportFinal() => progress?.Report(new OperationProgress(operation, OperationPhase.Publishing, _done, total, true));
+    }
+
     /// <summary>
     /// Copies the archives of <paramref name="games"/> from <paramref name="fromRoot"/> to <paramref name="toRoot"/>.
     /// </summary>
@@ -132,15 +146,14 @@ public sealed class ArchiveRelocator
 
         // Every listing is read before the first write, so the progress total is known and a root that cannot be listed is named first.
         List<(GameId Game, ArchiveListing Listing)> listed = [.. games.Select(game => (game, _store.List(fromRoot, game)))];
-        long total = listed.Sum(item => item.Listing.Archives.Sum(archive => archive.SizeBytes));
-        long done = 0;
+        Tally tally = new(progress, operation, listed.Sum(item => item.Listing.Archives.Sum(archive => archive.SizeBytes)));
         List<GameRelocation> report = [];
         foreach ((GameId game, ArchiveListing listing) in listed)
         {
-            report.Add(await RelocateGameAsync(fromRoot, toRoot, game, listing, attempt, operation, progress, total, () => done, bytes => done += bytes, ct).ConfigureAwait(false));
+            report.Add(await RelocateGameAsync(fromRoot, toRoot, game, listing, attempt, tally, ct).ConfigureAwait(false));
         }
 
-        progress?.Report(new OperationProgress(operation, OperationPhase.Publishing, done, total, true));
+        tally.ReportFinal();
         return Result.Ok(new RelocationReport(report));
     }
 
@@ -150,11 +163,7 @@ public sealed class ArchiveRelocator
         GameId game,
         ArchiveListing listing,
         Attempt attempt,
-        OperationId operation,
-        IProgress<OperationProgress>? progress,
-        long total,
-        Func<long> done,
-        Action<long> add,
+        Tally tally,
         CancellationToken ct)
     {
         List<OperationError> problems = [];
@@ -201,8 +210,7 @@ public sealed class ArchiveRelocator
                     break;
             }
 
-            add(archive.SizeBytes);
-            progress?.Report(new OperationProgress(operation, OperationPhase.Publishing, done(), total, false));
+            tally.Handled(archive.SizeBytes);
         }
 
         return new GameRelocation(game, copied, present, problems);
