@@ -2,18 +2,118 @@ using SavegameBunker.Acceptance.Driver;
 using CoreBackup = SavegameBunker.Core.Backup;
 using CoreCatalog = SavegameBunker.Core.Catalog;
 using CoreDomain = SavegameBunker.Core.Domain;
+using CoreOutcomes = SavegameBunker.Core.Outcomes;
+using CoreProgress = SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.Acceptance.V2;
 
 public sealed partial class V2Driver
 {
-    public Task<BackupOutcome> BackupAsync(
+    private long _operations;
+
+    /// <summary>
+    /// Backs up through <c>EnsureBackup</c>. A request that allows reuse stays pending: the reuse decision
+    /// is plan 04-07's, and a result of kind Reused cannot be produced before it exists, so 04-07 lifts
+    /// this skip, which names <see cref="Slice.Backup"/>. A request that does not is "Back up anyway".
+    /// </summary>
+    public async Task<BackupOutcome> BackupAsync(
         string catalogPath,
         string gameId,
         BackupRequest request,
         IProgress<long>? progress = null,
-        CancellationToken ct = default) =>
-        Pending.Op<Task<BackupOutcome>>(Slice.Backup, nameof(BackupAsync));
+        CancellationToken ct = default)
+    {
+        if (request.AllowReuse)
+        {
+            return Pending.Op<BackupOutcome>(Slice.Backup, nameof(BackupAsync));
+        }
+
+        var load = await OpenCatalogAsync(catalogPath);
+        if (load.Fatal is not null)
+        {
+            return Failed(BackupFailureCode.BackupRootUnavailable, subject: null);
+        }
+
+        var entry = load.Data.Games.Single(game => game.Id == gameId);
+        var engineRequest = new CoreBackup.EnsureBackupRequest(
+            load,
+            CoreDomain.GameId.Create(gameId)!,
+            CoreBackup.EnsureBackupOptions.ForBackupAnyway,
+            new CoreProgress.OperationId(Interlocked.Increment(ref _operations)));
+
+        var result = await _engine.Backup.EnsureBackupAsync(engineRequest, progress: null, ct);
+
+        return result.Match(
+            created: created => new BackupOutcome(
+                OutcomeKind.Created,
+                created.Archive.FullPath,
+                NameKindOf(created.Archive.Name),
+                [],
+                LeftOut(created.Notes),
+                null),
+            reused: reused => new BackupOutcome(
+                OutcomeKind.Reused,
+                reused.Archive.FullPath,
+                NameKindOf(reused.Archive.Name),
+                [],
+                LeftOut(reused.Notes),
+                null),
+            partialBackup: partial => new BackupOutcome(
+                OutcomeKind.Partial,
+                partial.Archive.FullPath,
+                NameKindOf(partial.Archive.Name),
+                [.. partial.Unreadable.Select(path => path.RelativePath)],
+                [.. partial.Unreadable.Select(path => new BackupWarning(BackupWarningKind.SkippedPath, path.RelativePath)), .. LeftOut(partial.Notes)],
+                null),
+            nothingToProtect: nothing => Failed(
+                nothing.Reason == CoreBackup.NothingToProtectReason.SaveFolderMissing
+                    ? BackupFailureCode.SaveFolderMissing
+                    : BackupFailureCode.SaveFolderEmpty,
+                subject: _engine.Paths.Resolve(entry.SaveDirTemplate, null).Value,
+                warnings: LeftOut(nothing.Notes)),
+            failed: failed => MapFailure(failed, entry.DisplayName),
+            cancelled: _ => new BackupOutcome(OutcomeKind.Cancelled, null, null, [], [], null));
+    }
+
+    // The subject is what the failure tells the user it is about (BackupOutcome.Subject), as V1Driver reports it.
+    private static BackupOutcome MapFailure(CoreBackup.EnsureBackupFailed failed, string displayName)
+    {
+        var error = failed.Error;
+        var first = error.Arguments.Count > 0 ? error.Arguments[0] : null;
+        var skipped = failed.Unreadable.Select(path => path.RelativePath).ToList();
+        return error.Code switch
+        {
+            CoreOutcomes.ErrorCode.PathEmpty
+                or CoreOutcomes.ErrorCode.PathUnresolvedVariable
+                or CoreOutcomes.ErrorCode.PathNotAbsolute
+                or CoreOutcomes.ErrorCode.PathUnusable => Failed(BackupFailureCode.PathUnresolvable, displayName),
+            CoreOutcomes.ErrorCode.BackupRootUnavailable => Failed(BackupFailureCode.BackupRootUnavailable, first),
+            CoreOutcomes.ErrorCode.LayoutSaveFolderContainsBackup
+                or CoreOutcomes.ErrorCode.LayoutSaveFolderInsideBackup
+                or CoreOutcomes.ErrorCode.LayoutUnknown => Failed(BackupFailureCode.LayoutOverlap, first),
+            CoreOutcomes.ErrorCode.SaveFolderUnreadable => Failed(BackupFailureCode.SaveFolderUnreadable, first),
+            CoreOutcomes.ErrorCode.AllUnreadable => Failed(BackupFailureCode.AllFilesUnreadable, first, skipped),
+            CoreOutcomes.ErrorCode.RenameLimitReached => Failed(BackupFailureCode.RenameLimitReached, first),
+            CoreOutcomes.ErrorCode.VerificationFailed => Failed(BackupFailureCode.VerificationFailed, first),
+            CoreOutcomes.ErrorCode.WriteFailed => Failed(BackupFailureCode.WriteFailed, first),
+            _ => throw new InvalidOperationException($"The driver has no mapping for the backup failure {error.Code}."),
+        };
+    }
+
+    private static BackupOutcome Failed(
+        BackupFailureCode code,
+        string? subject,
+        IReadOnlyList<string>? skipped = null,
+        IReadOnlyList<BackupWarning>? warnings = null) =>
+        new(OutcomeKind.Failed, null, null, skipped ?? [], warnings ?? [], code, subject);
+
+    private static List<BackupWarning> LeftOut(IReadOnlyList<CoreBackup.BackupNote> notes) =>
+        [.. notes.Select(note => new BackupWarning(BackupWarningKind.LeftOutFolder, note.RelativePath))];
+
+    private static ArchiveNameKind NameKindOf(CoreDomain.ArchiveName name) =>
+        name.IsLegacySafetyCopy ? ArchiveNameKind.PreRestore
+        : name.Kind == CoreDomain.ArchiveKind.Partial ? ArchiveNameKind.Partial
+        : ArchiveNameKind.Plain;
 
     /// <summary>
     /// Lists through the Core store. A catalog, game or backup root that cannot be used is reported as not

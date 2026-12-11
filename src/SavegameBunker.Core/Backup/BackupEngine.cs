@@ -1,0 +1,286 @@
+using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Layout;
+using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Paths;
+using SavegameBunker.Core.Progress;
+
+namespace SavegameBunker.Core.Backup;
+
+/// <summary>
+/// <see cref="IBackupEngine"/>: makes sure a game's save folder is on the backup volume by writing a new,
+/// verified archive (BAK-03, BAK-05, BAK-08). The one function behind the Backup button and, in Phase 5, the
+/// restore safety copy (C4, OD13).
+/// </summary>
+/// <remarks>
+/// The order of <see cref="EnsureBackupAsync"/> is load-bearing; it is what makes "no partial archive, no
+/// replaced archive" true, so no step may move:
+/// <list type="number">
+/// <item><description>Resolve the game. A path failure is returned as it is.</description></item>
+/// <item><description>Resolve the backup root; none, or one that does not expand, is <c>BackupRootUnavailable</c>.</description></item>
+/// <item><description>The overlap check (CAT-03). Nothing has touched the disk before it, and an Overlap or an Unknown verdict stops the call.</description></item>
+/// <item><description>Sweep stale <c>*.zip.tmp</c> staging files from the game's own archive folder, if it exists.</description></item>
+/// <item><description>Walk the canonical save folder. Missing, empty and unreadable are decided here (BAK-08); only now is anything created.</description></item>
+/// <item><description>Create the archive folder; a root that cannot be written is <c>BackupRootUnavailable</c>.</description></item>
+/// <item><description>Write a staging archive whose manifest is built from the packed bytes (BAK-02).</description></item>
+/// <item><description>Verify the staging archive; a failure deletes it and publishes nothing (BAK-04).</description></item>
+/// <item><description>Only now read the clock for the name (BHV-BACKUP-023), then publish without replacing: a taken name moves on to <c>-1</c> to <c>-100</c> (BHV-BACKUP-022).</description></item>
+/// </list>
+/// A cancellation and any failure after the staging file exists delete it under
+/// <see cref="CancellationToken.None"/>; the next run sweeps whatever a crash left. Concurrent engine work is
+/// serialised by <c>OperationQueue</c> and the single-instance guard (OD14), so no state is shared between calls.
+/// <para>
+/// Reuse of a matching archive (OD8) is not decided here yet: a request that allows it is written like any other.
+/// </para>
+/// </remarks>
+public sealed class BackupEngine : IBackupEngine
+{
+    // The bare name and then -1 to -100, as v1 tried them; the 101st taken name is RenameLimitReached.
+    private const int MaxCollisionSequence = 100;
+
+    private readonly CatalogService _catalogs;
+    private readonly PathResolver _paths;
+    private readonly LayoutChecker _layout;
+    private readonly SaveFolders _saveFolders;
+    private readonly ArchiveStore _store;
+    private readonly IFileOperations _files;
+    private readonly TimeProvider _clock;
+    private readonly ArchiveWriter _writer;
+    private readonly ArchiveVerifier _verifier;
+
+    internal BackupEngine(
+        CatalogService catalogs,
+        PathResolver paths,
+        LayoutChecker layout,
+        SaveFolders saveFolders,
+        ArchiveStore store,
+        IFileOperations files,
+        TimeProvider clock)
+    {
+        _catalogs = catalogs;
+        _paths = paths;
+        _layout = layout;
+        _saveFolders = saveFolders;
+        _store = store;
+        _files = files;
+        _clock = clock;
+        _writer = new ArchiveWriter(files, clock);
+        _verifier = new ArchiveVerifier(files, clock);
+    }
+
+    /// <summary>The staging file a call owns until it is published, so the cleanup knows what to delete.</summary>
+    private sealed class Attempt
+    {
+        public string? StagingPath { get; set; }
+    }
+
+    /// <inheritdoc />
+    public Task<EnsureBackupResult> EnsureBackupAsync(
+        EnsureBackupRequest request,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        Attempt attempt = new();
+        return Cancellable.RunAsync<EnsureBackupResult>(
+            token => CreateAsync(request, attempt, token),
+            EnsureBackupResult.Cancelled,
+            token => DeleteStagingAsync(attempt, token),
+            cancellationToken);
+    }
+
+    private async Task<EnsureBackupResult> CreateAsync(EnsureBackupRequest request, Attempt attempt, CancellationToken ct)
+    {
+        Result<ResolvedGame> resolved = GameResolution.Resolve(request.Catalog, request.Game, _paths, _catalogs);
+        if (!resolved.IsSuccess)
+        {
+            return EnsureBackupResult.Failed(resolved.Error!);
+        }
+
+        ResolvedGame game = resolved.Value!;
+        if (game.BackupRoot is null || game.ArchiveFolder is null)
+        {
+            string template = request.Catalog.Data.BackupRootTemplate ?? string.Empty;
+            return EnsureBackupResult.Failed(OperationError.Of(
+                ErrorCode.BackupRootUnavailable,
+                string.IsNullOrWhiteSpace(template) ? request.Catalog.Path : template));
+        }
+
+        Result<string> disjoint = await _layout.RequireDisjointAsync(game.BackupRoot, game.LayoutGames, request.Game, ct).ConfigureAwait(false);
+        if (!disjoint.IsSuccess)
+        {
+            return EnsureBackupResult.Failed(disjoint.Error!);
+        }
+
+        string saveFolder = disjoint.Value!;
+        try
+        {
+            return await WriteAsync(request, game, saveFolder, attempt, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Anything below this point that reaches here has no case of its own; it is a write that did not finish.
+            return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.WriteFailed, game.ArchiveFolder).WithDetail(ex.Message));
+        }
+    }
+
+    private async Task<EnsureBackupResult> WriteAsync(
+        EnsureBackupRequest request,
+        ResolvedGame game,
+        string saveFolder,
+        Attempt attempt,
+        CancellationToken ct)
+    {
+        string root = game.BackupRoot!;
+        string archiveFolder = game.ArchiveFolder!;
+        await _store.SweepStagingAsync(archiveFolder, ct).ConfigureAwait(false);
+
+        WalkResult walk = await _saveFolders.WalkAsync(saveFolder, ct).ConfigureAwait(false);
+        Snapshot snapshot = walk.Snapshot;
+        if (snapshot.Presence == Presence.Missing)
+        {
+            return EnsureBackupResult.NothingToProtect(NothingToProtectReason.SaveFolderMissing, walk.Notes);
+        }
+
+        if (snapshot.IsProvablyEmpty)
+        {
+            return EnsureBackupResult.NothingToProtect(NothingToProtectReason.SaveFolderEmpty, walk.Notes);
+        }
+
+        if (snapshot.Files.Count == 0)
+        {
+            // Something could not be read and nothing could: never "nothing to protect" (BAK-08).
+            bool rootUnreadable = snapshot.Unreadable.Any(path => path.RelativePath == ".");
+            return EnsureBackupResult.Failed(
+                OperationError.Of(rootUnreadable ? ErrorCode.SaveFolderUnreadable : ErrorCode.AllUnreadable, saveFolder),
+                snapshot.Unreadable);
+        }
+
+        if (!request.Options.AllowPartial && snapshot.Unreadable.Count > 0)
+        {
+            // The caller accepts no incomplete archive (OD20): stop before anything is written, naming the file.
+            return Unreadable(snapshot.Root, snapshot.Unreadable);
+        }
+
+        // Reuse (OD8) is decided here from 04-07 on; until then a request that allows it falls through to a new archive.
+        try
+        {
+            await _files.CreateDirectoryAsync(archiveFolder, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.BackupRootUnavailable, root).WithDetail(ex.Message));
+        }
+
+        StagingResult staged = await _writer.WriteStagingAsync(
+            archiveFolder,
+            walk,
+            request.Game.Value,
+            game.Game.SaveDirTemplate,
+            packedBytes: null,
+            ct).ConfigureAwait(false);
+        switch (staged)
+        {
+            case StagingResult.AllUnreadable all:
+                return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.AllUnreadable, saveFolder), all.Skipped);
+            case StagingResult.Failed failed:
+                return EnsureBackupResult.Failed(failed.Error);
+        }
+
+        StagingResult.Written written = (StagingResult.Written)staged;
+        attempt.StagingPath = written.StagingPath;
+        Manifest manifest = written.Manifest;
+        List<UnreadablePath> unreadable = UnreadableOf(snapshot, manifest);
+        if (!request.Options.AllowPartial && unreadable.Count > 0)
+        {
+            return Unreadable(snapshot.Root, unreadable);
+        }
+
+        Result<VerifiedArchive> verified = await _verifier.VerifyAsync(written.StagingPath, null, ct).ConfigureAwait(false);
+        if (!verified.IsSuccess)
+        {
+            return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.VerificationFailed, Path.GetFileName(written.StagingPath))
+                .WithDetail(verified.Error!.Detail ?? verified.Error.Code.ToString()));
+        }
+
+        // The name is taken now, after the write and the verification, so a long backup never carries a stamp
+        // older than the files it holds (BHV-BACKUP-023).
+        ArchiveName name = ArchiveName.ForBackup(_clock.GetLocalNow(), manifest.IsComplete ? ArchiveKind.Complete : ArchiveKind.Partial);
+        return await PublishAsync(request.Game, archiveFolder, name, written.StagingPath, unreadable, walk.Notes, attempt, ct).ConfigureAwait(false);
+    }
+
+    private async Task<EnsureBackupResult> PublishAsync(
+        GameId game,
+        string archiveFolder,
+        ArchiveName name,
+        string stagingPath,
+        List<UnreadablePath> unreadable,
+        IReadOnlyList<BackupNote> notes,
+        Attempt attempt,
+        CancellationToken ct)
+    {
+        for (int sequence = 0; sequence <= MaxCollisionSequence; sequence++)
+        {
+            ArchiveName candidate = sequence == 0 ? name : name.WithSequence(sequence);
+            string target = Path.Combine(archiveFolder, candidate.FileName);
+            try
+            {
+                // PublishNew fails on an existing name, so a verified archive never replaces another (BAK-03).
+                await _files.PublishNewAsync(stagingPath, target, ct).ConfigureAwait(false);
+            }
+            catch (IOException) when (File.Exists(target))
+            {
+                continue;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.WriteFailed, target).WithDetail(ex.Message));
+            }
+
+            attempt.StagingPath = null;
+            BackupArchiveRef archive = new(game, candidate, target);
+            return unreadable.Count == 0
+                ? EnsureBackupResult.Created(archive, notes)
+                : EnsureBackupResult.Partial(archive, unreadable, notes);
+        }
+
+        return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.RenameLimitReached, archiveFolder));
+    }
+
+    // What the user is told is missing: the raw names the walk could not read, and what the pack skipped on its own.
+    // A manifest path that stands in for an unspellable name is not a file and is not repeated.
+    private static List<UnreadablePath> UnreadableOf(Snapshot snapshot, Manifest manifest)
+    {
+        HashSet<string> known = new(snapshot.Unreadable.Select(path => path.RelativePath), StringComparer.Ordinal);
+        return
+        [
+            .. snapshot.Unreadable,
+            .. manifest.Skipped.Where(path => path.RelativePath != ArchiveWriter.UnrepresentableName && known.Add(path.RelativePath)),
+        ];
+    }
+
+    private static EnsureBackupResult Unreadable(string root, IReadOnlyList<UnreadablePath> unreadable)
+    {
+        string first = unreadable[0].RelativePath;
+        string path = first == "." ? root : Path.Combine(root, first.Replace('/', Path.DirectorySeparatorChar));
+        return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.SaveFilesUnreadable, path), unreadable);
+    }
+
+    private async Task DeleteStagingAsync(Attempt attempt, CancellationToken token)
+    {
+        if (attempt.StagingPath is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            await _files.DeleteFileAsync(path, token).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best effort: a hidden *.zip.tmp is never listed as an archive, and the next run sweeps it.
+        }
+    }
+}

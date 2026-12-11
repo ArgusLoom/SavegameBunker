@@ -29,6 +29,7 @@ public sealed record ArchiveListing(bool Readable, IReadOnlyList<StoredArchive> 
 public sealed class ArchiveStore
 {
     private const string Extension = ".zip";
+    private const string StagingSuffix = ".zip.tmp";
     private const string ReservedFolderName = ".savegamebunker";
     private const string ManifestEntryName = ReservedFolderName + "/manifest.json";
     private const int CopyBufferSize = 81920;
@@ -107,6 +108,52 @@ public sealed class ArchiveStore
         {
             // A read-only query has no channel for an error but the flag: "cannot look" is not "none yet".
             return new ArchiveListing(false, []);
+        }
+    }
+
+    /// <summary>
+    /// Deletes every <c>*.zip.tmp</c> file directly in <paramref name="archiveFolder"/>: the staging files a
+    /// killed backup left behind (BHV-BACKUP-018). Only that folder is looked at and only files whose name
+    /// ends in <c>.zip.tmp</c> go, so another game's folder, a finished archive and a folder are never
+    /// touched. A missing folder is nothing to sweep; a file that vanished or is held by another process is
+    /// skipped, because the next run sweeps it again and a stale file never blocks a backup.
+    /// </summary>
+    /// <param name="archiveFolder">A game's archive folder, <c>&lt;backupRoot&gt;/&lt;id&gt;</c>.</param>
+    /// <param name="ct">Cancels the sweep between two files.</param>
+    internal async Task SweepStagingAsync(string archiveFolder, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(archiveFolder);
+        List<string> stale;
+        try
+        {
+            if (!Directory.Exists(archiveFolder))
+            {
+                return;
+            }
+
+            // The suffix is checked again because a Windows wildcard also matches on the 8.3 short name.
+            stale =
+            [
+                .. Directory.EnumerateFiles(archiveFolder, "*" + StagingSuffix)
+                    .Where(path => path.EndsWith(StagingSuffix, StringComparison.OrdinalIgnoreCase)),
+            ];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+
+        foreach (string path in stale)
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                await _files.DeleteFileAsync(path, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Held open or already gone: leave it, the next backup sweeps again.
+            }
         }
     }
 
