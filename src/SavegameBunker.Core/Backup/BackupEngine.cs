@@ -22,6 +22,7 @@ namespace SavegameBunker.Core.Backup;
 /// <item><description>The overlap check (CAT-03). Nothing has touched the disk before it, and an Overlap or an Unknown verdict stops the call.</description></item>
 /// <item><description>Sweep stale <c>*.zip.tmp</c> staging files from the game's own archive folder, if it exists.</description></item>
 /// <item><description>Walk the canonical save folder. Missing, empty and unreadable are decided here (BAK-08); only now is anything created.</description></item>
+/// <item><description>Reuse (BAK-06, OD8): when the request allows it, return the newest archive if it provably holds these saves; see below.</description></item>
 /// <item><description>Create the archive folder; a root that cannot be written is <c>BackupRootUnavailable</c>.</description></item>
 /// <item><description>Write a staging archive whose manifest is built from the packed bytes (BAK-02).</description></item>
 /// <item><description>Verify the staging archive; a failure deletes it and publishes nothing (BAK-04).</description></item>
@@ -31,7 +32,14 @@ namespace SavegameBunker.Core.Backup;
 /// <see cref="CancellationToken.None"/>; the next run sweeps whatever a crash left. Concurrent engine work is
 /// serialised by <c>OperationQueue</c> and the single-instance guard (OD14), so no state is shared between calls.
 /// <para>
-/// Reuse of a matching archive (OD8) is not decided here yet: a request that allows it is written like any other.
+/// The reuse decision (BAK-06, OD8, OD18) is <see cref="TryReuseAsync"/>. Decision D-R1: the candidate is the
+/// newest archive in the listing, and only if it is a complete v2 archive with a parsed name. An older complete
+/// archive behind a newer <c>-partial</c> one is not reused, because that would leave the newest archive
+/// partial and status would keep saying so; writing a new complete archive ends that state. Every "no" falls
+/// through to the create path, so a doubt always costs one new archive and never a wrong "already backed up".
+/// Live hashing comes before the archive's re-verification because it is the cheaper abort: a changed save is
+/// found by reading the saves, and only a game that is unchanged pays for reading the whole archive. A manifest
+/// that matches the saves over a corrupt payload is therefore never reused and never deleted (acceptance case 1).
 /// </para>
 /// </remarks>
 public sealed class BackupEngine : IBackupEngine
@@ -48,6 +56,7 @@ public sealed class BackupEngine : IBackupEngine
     private readonly TimeProvider _clock;
     private readonly ArchiveWriter _writer;
     private readonly ArchiveVerifier _verifier;
+    private readonly Hasher _hasher;
 
     internal BackupEngine(
         CatalogService catalogs,
@@ -67,6 +76,7 @@ public sealed class BackupEngine : IBackupEngine
         _clock = clock;
         _writer = new ArchiveWriter(files, clock);
         _verifier = new ArchiveVerifier(files, clock);
+        _hasher = new Hasher(files);
     }
 
     // The producer-side throttle (CONT-07, decision D-P1): at most one report per 100 ms, plus one per sixteenth of a
@@ -172,7 +182,15 @@ public sealed class BackupEngine : IBackupEngine
             return Unreadable(snapshot.Root, snapshot.Unreadable);
         }
 
-        // Reuse (OD8) is decided here from 04-07 on; until then a request that allows it falls through to a new archive.
+        if (request.Options.AllowReuse && snapshot.Unreadable.Count == 0)
+        {
+            EnsureBackupResult? reused = await TryReuseAsync(request, root, saveFolder, walk, throttle, ct).ConfigureAwait(false);
+            if (reused is not null)
+            {
+                return reused;
+            }
+        }
+
         try
         {
             await _files.CreateDirectoryAsync(archiveFolder, ct).ConfigureAwait(false);
@@ -235,6 +253,86 @@ public sealed class BackupEngine : IBackupEngine
         }
 
         return published;
+    }
+
+    /// <summary>
+    /// Returns <see cref="EnsureBackupResult.Reused(BackupArchiveRef, IReadOnlyList{BackupNote})"/> when the newest
+    /// archive provably holds the saves as they are now, and null in every other case (BAK-06, OD8, OD18, D-R1).
+    /// </summary>
+    /// <remarks>
+    /// Seven steps, each of which can only answer "no, write a new archive": the newest archive, its manifest, a
+    /// metadata check that can only prove "changed" and reads no live file, SHA-256 of every live file with the
+    /// manifest's hashes as the expected map (the first mismatch stops it), a content comparison, and a full
+    /// re-verification of the archive's payload. Metadata never proves "unchanged"; only content does (OD18). The
+    /// archive is never deleted here, whatever its state (acceptance case 1).
+    /// </remarks>
+    private async Task<EnsureBackupResult?> TryReuseAsync(
+        EnsureBackupRequest request,
+        string root,
+        string saveFolder,
+        WalkResult walk,
+        ProgressThrottle throttle,
+        CancellationToken ct)
+    {
+        ArchiveListing listing = _store.List(root, request.Game);
+        if (!listing.Readable || listing.Archives.Count == 0)
+        {
+            return null;
+        }
+
+        // D-R1: the newest archive only, and only a complete v2 one with a name this app wrote.
+        StoredArchive candidate = listing.Archives[0];
+        if (candidate.Name is not { } name || candidate.Kind != ArchiveKind.Complete || candidate.IsLegacySafetyCopy)
+        {
+            return null;
+        }
+
+        Result<Manifest?> read = await _store.ReadManifestAsync(candidate, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (read.Value is not { IsComplete: true } manifest)
+        {
+            return null;
+        }
+
+        // Added, removed or resized files and empty folders prove "changed" with no live file read.
+        Snapshot baseline = manifest.ToSnapshot(saveFolder);
+        DiffOptions pathsAndLengths = new(DiffLevel.Metadata, TimeSpan.MaxValue);
+        if (!Diff.Compare(baseline, walk.Snapshot, pathsAndLengths).IsEqual)
+        {
+            return null;
+        }
+
+        OperationId id = request.Operation;
+        long liveBytes = walk.Snapshot.Files.Sum(file => file.Length);
+        Dictionary<string, string> expected = manifest.Files.ToDictionary(file => file.Path, file => file.Sha256, WindowsPathComparer.Instance);
+        throttle.Report(new OperationProgress(id, OperationPhase.Hashing, 0, liveBytes, false));
+        HashResult hashed = await _hasher.FillAsync(
+            walk.Snapshot,
+            only: null,
+            expected,
+            new BytesReporter(throttle, id, OperationPhase.Hashing, liveBytes),
+            ct).ConfigureAwait(false);
+        if (hashed.Filled is null || !Diff.Compare(baseline, hashed.Filled, DiffOptions.ContentExact).IsEqual)
+        {
+            return null;
+        }
+
+        throttle.ReportPhaseEnd(new OperationProgress(id, OperationPhase.Hashing, liveBytes, liveBytes, false));
+
+        // The manifest is a claim until the payload is read back: only now is the archive worth its read.
+        long payload = manifest.Files.Sum(file => file.Length);
+        throttle.Report(new OperationProgress(id, OperationPhase.Verifying, 0, payload, false));
+        Result<VerifiedArchive> verified = await _verifier.VerifyAsync(
+            candidate.FullPath,
+            new BytesReporter(throttle, id, OperationPhase.Verifying, payload),
+            ct).ConfigureAwait(false);
+        if (!verified.IsSuccess)
+        {
+            return null;
+        }
+
+        throttle.ReportPhaseEnd(new OperationProgress(id, OperationPhase.Verifying, payload, payload, false));
+        return EnsureBackupResult.Reused(new BackupArchiveRef(request.Game, name, candidate.FullPath), walk.Notes);
     }
 
     private async Task<EnsureBackupResult> PublishAsync(

@@ -12,9 +12,8 @@ public sealed partial class V2Driver
     private long _operations;
 
     /// <summary>
-    /// Backs up through <c>EnsureBackup</c>. A request that allows reuse stays pending: the reuse decision
-    /// is plan 04-07's, and a result of kind Reused cannot be produced before it exists, so 04-07 lifts
-    /// this skip, which names <see cref="Slice.Backup"/>. A request that does not is "Back up anyway".
+    /// Backs up through <c>EnsureBackup</c>. A request that allows reuse is the Backup button; one that does
+    /// not is "Back up anyway" (BAK-07), which skips only the reuse decision.
     /// </summary>
     public async Task<BackupOutcome> BackupAsync(
         string catalogPath,
@@ -23,11 +22,6 @@ public sealed partial class V2Driver
         IProgress<long>? progress = null,
         CancellationToken ct = default)
     {
-        if (request.AllowReuse)
-        {
-            return Pending.Op<BackupOutcome>(Slice.Backup, nameof(BackupAsync));
-        }
-
         var load = await OpenCatalogAsync(catalogPath);
         if (load.Fatal is not null)
         {
@@ -38,7 +32,7 @@ public sealed partial class V2Driver
         var engineRequest = new CoreBackup.EnsureBackupRequest(
             load,
             CoreDomain.GameId.Create(gameId)!,
-            CoreBackup.EnsureBackupOptions.ForBackupAnyway,
+            request.AllowReuse ? CoreBackup.EnsureBackupOptions.ForBackupButton : CoreBackup.EnsureBackupOptions.ForBackupAnyway,
             new CoreProgress.OperationId(Interlocked.Increment(ref _operations)));
 
         var result = await _engine.Backup.EnsureBackupAsync(
