@@ -403,6 +403,24 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The backup &quot;{0}&quot; already exists in the new folder with different contents, so it was left alone and not copied..
+        /// </summary>
+        public static string Error_RelocationConflict {
+            get {
+                return ResourceManager.GetString("Error_RelocationConflict", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The new backup folder &quot;{0}&quot; is the current one, or lies inside it or around it, so nothing was copied..
+        /// </summary>
+        public static string Error_RelocationSameRoot {
+            get {
+                return ResourceManager.GetString("Error_RelocationSameRoot", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to There is no free name left for a new backup in &quot;{0}&quot;..
         /// </summary>
         public static string Error_RenameLimitReached {

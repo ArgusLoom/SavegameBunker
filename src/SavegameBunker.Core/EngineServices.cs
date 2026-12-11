@@ -53,6 +53,7 @@ public sealed class EngineServices
         Backup = new BackupEngine(Catalog, paths, Layout, SaveFolders, Archives, fileOperations, clock, ProvenEqual);
         Status = new StatusEngine(paths, Catalog, SaveFolders, Archives, ProvenEqual, clock);
         Scanner = new KnownGamesScanner(paths, SaveFolders);
+        Relocator = new ArchiveRelocator(fileOperations, clock, Archives, new ArchiveVerifier(fileOperations, clock));
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -84,6 +85,9 @@ public sealed class EngineServices
 
     /// <summary>The known-games scan: which entries of the bundled table have saves on this machine (BAK-13).</summary>
     public KnownGamesScanner Scanner { get; }
+
+    /// <summary>Copies a backup folder's archives to a new one, verifying each copy and never overwriting; Phase 7's "change backup folder" calls it (BAK-15).</summary>
+    public ArchiveRelocator Relocator { get; }
 
     internal AppLocations Locations { get; }
 

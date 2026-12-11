@@ -176,6 +176,14 @@
     <value>There is no free name left for a new backup in "{0}".</value>
     <comment>ErrorCode.RenameLimitReached; {0} is the game's backup folder.</comment>
   </data>
+  <data name="Error_RelocationConflict" xml:space="preserve">
+    <value>The backup "{0}" already exists in the new folder with different contents, so it was left alone and not copied.</value>
+    <comment>ErrorCode.RelocationConflict; {0} is the archive's path in the new backup folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_RelocationSameRoot" xml:space="preserve">
+    <value>The new backup folder "{0}" is the current one, or lies inside it or around it, so nothing was copied.</value>
+    <comment>ErrorCode.RelocationSameRoot; {0} is the new backup folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
   <data name="CatalogDamagedLine" xml:space="preserve">
     <value>line {0}</value>
     <comment>One damaged catalog entry in Error_CatalogHasDamagedEntries; {0} is its start line number.</comment>

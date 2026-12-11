@@ -236,4 +236,19 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("folder")]
     RenameLimitReached,
+
+    /// <summary>
+    /// An archive with the same name already sits in the new backup folder and holds other bytes than the
+    /// original, so it was left alone and the original was not copied over it (BAK-15). The first argument is
+    /// the archive's path in the new folder.
+    /// </summary>
+    [ErrorParameters("path")]
+    RelocationConflict,
+
+    /// <summary>
+    /// The new backup folder is the old one, lies inside it or contains it, compared on resolved paths, so
+    /// nothing was copied (BAK-15). The first argument is the new backup folder.
+    /// </summary>
+    [ErrorParameters("path")]
+    RelocationSameRoot,
 }
