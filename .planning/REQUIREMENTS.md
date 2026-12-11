@@ -68,7 +68,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [ ] **BAK-04**: The verifier reads every entry to the end and checks SHA-256 against the manifest (legacy archives: entry names and lengths); a corrupt stream is a `Corrupt` outcome, not a crash
 - [x] **BAK-05**: Backup never packs a `.savegamebunker/` folder found at the save-folder root and names it in an informational note
 - [ ] **BAK-06**: User who presses Backup on an unchanged game gets "Already backed up — nothing changed since <time>" and no new archive, decided only by full SHA-256 equality with the newest complete, verified v2 archive (never a legacy or `-partial` one); online-only OneDrive files are downloaded and hashed with progress (OD8, OD18)
-- [ ] **BAK-07**: User can force a new archive with "Back up anyway" in the row menu; it skips only the reuse, never the verification
+- [x] **BAK-07**: User can force a new archive with "Back up anyway" in the row menu; it skips only the reuse, never the verification
 - [ ] **BAK-08**: User sees a `-partial` archive named as such, with the unreadable files listed, when some files could not be read; "access denied" is never treated as empty
 - [ ] **BAK-09**: User sees status computed from one `Diff` against the newest complete archive's manifest by path, length and mtime, without opening or hydrating any file; legacy archives keep v1's mtime verdict until the first v2 backup; unreadable paths show "not fully checked"
 - [ ] **BAK-10**: A proven-equal content result is remembered for the session, keyed by (path, length, mtime), so row, summary and startup reminder agree (OD24)
@@ -198,7 +198,7 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | BAK-04 | Phase 4 | Pending |
 | BAK-05 | Phase 4 | Complete |
 | BAK-06 | Phase 4 | Pending |
-| BAK-07 | Phase 4 | Pending |
+| BAK-07 | Phase 4 | Complete |
 | BAK-08 | Phase 4 | Pending |
 | BAK-09 | Phase 4 | Pending |
 | BAK-10 | Phase 4 | Pending |
