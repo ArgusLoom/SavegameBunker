@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] update | phase 4 review fixes, deep review findings
+
+WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-345. `ArchiveInstant.FromLocalStamp` reads a stamp whose zone offset would leave the DateTime range (year 1 or 9999) as UTC instead of throwing, so one such archive name no longer turns the game's whole listing into "cannot look". Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes, re-review findings
 
 WR-02: `behaviors/backup-listing.md` gains BHV-BACKUP-344. `PhysicalFileOperations.DeleteFileAsync` puts a cleared read-only attribute back when the delete then fails, so a kept file keeps the user's protection. Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.

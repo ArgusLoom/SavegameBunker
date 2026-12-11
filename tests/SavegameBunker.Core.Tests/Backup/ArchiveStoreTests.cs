@@ -107,6 +107,22 @@ public sealed class ArchiveStoreTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-345")]
+    public void An_archive_name_at_the_edge_of_the_date_range_does_not_make_the_whole_folder_unreadable()
+    {
+        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        PlaceFixture("v1", "plain.zip", "0001-01-01_000000.zip");
+        PlaceFixture("v1", "plain.zip", "9999-12-31_235959.zip");
+
+        ArchiveListing listing = _store.List(Root, Game);
+
+        Assert.True(listing.Readable);
+        Assert.Equal(3, listing.Archives.Count);
+        Assert.Contains(listing.Archives, a => a.FileName == "0001-01-01_000000.zip");
+        Assert.Contains(listing.Archives, a => a.FileName == "9999-12-31_235959.zip");
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-242")]
     public void A_folder_that_cannot_be_listed_is_reported_unreadable_never_as_no_backups()
     {

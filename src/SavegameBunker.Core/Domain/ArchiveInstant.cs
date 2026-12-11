@@ -11,6 +11,7 @@ namespace SavegameBunker.Core.Domain;
 /// a stamp in the skipped hour never existed on a wall clock, so it moves forward one hour and is read
 /// there. The zone is the clock's own (<see cref="TimeProvider.LocalTimeZone"/>); a machine whose zone
 /// changed since the backup shifts a legacy archive's instant by the difference, as it did in v1 (A6).
+/// A stamp at the very edge of the date range, whose offset would leave it, is read as UTC, so every name that parses has an instant.
 /// </remarks>
 internal static class ArchiveInstant
 {
@@ -29,6 +30,12 @@ internal static class ArchiveInstant
         TimeSpan offset = zone.IsAmbiguousTime(stamp)
             ? zone.GetAmbiguousTimeOffsets(stamp).Max()
             : zone.GetUtcOffset(stamp);
-        return new DateTimeOffset(stamp, offset);
+
+        // A name may carry any real date, and the offset of a stamp in year 1 or year 9999 would push the UTC
+        // time out of range, where the constructor throws. Read such a stamp as UTC rather than fail the listing.
+        long utcTicks = stamp.Ticks - offset.Ticks;
+        return utcTicks is < 0 || utcTicks > DateTime.MaxValue.Ticks
+            ? new DateTimeOffset(stamp, TimeSpan.Zero)
+            : new DateTimeOffset(stamp, offset);
     }
 }

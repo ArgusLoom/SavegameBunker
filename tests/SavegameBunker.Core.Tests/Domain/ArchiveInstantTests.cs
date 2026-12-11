@@ -84,6 +84,22 @@ public sealed class ArchiveInstantTests
         Assert.Equal(TimeSpan.FromHours(2), instant.Offset);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-5)]
+    [Trait("Behavior", "BHV-BACKUP-345")]
+    public void A_stamp_whose_offset_would_leave_the_date_range_is_read_as_utc_instead_of_throwing(int offsetHours)
+    {
+        TimeZoneInfo zone = TimeZoneInfo.CreateCustomTimeZone("sgb-edge", TimeSpan.FromHours(offsetHours), "edge", "edge");
+
+        // UTC+1 pushes the first stamp below year 1, and UTC-5 pushes the last one past year 9999.
+        DateTime stamp = offsetHours > 0 ? DateTime.MinValue : new DateTime(9999, 12, 31, 23, 59, 59);
+        DateTimeOffset instant = ArchiveInstant.FromLocalStamp(stamp, zone);
+
+        Assert.Equal(TimeSpan.Zero, instant.Offset);
+        Assert.Equal(stamp, instant.DateTime);
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-BACKUP-245")]
     public void The_kind_of_the_stamp_is_ignored()
