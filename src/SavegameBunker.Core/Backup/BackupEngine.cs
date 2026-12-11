@@ -69,6 +69,9 @@ public sealed class BackupEngine : IBackupEngine
         _verifier = new ArchiveVerifier(files, clock);
     }
 
+    // The producer-side throttle interval (CONT-07); progress is also stepped by bytes, see ProgressThrottle.
+    private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
+
     /// <summary>The staging file a call owns until it is published, so the cleanup knows what to delete.</summary>
     private sealed class Attempt
     {
@@ -83,14 +86,15 @@ public sealed class BackupEngine : IBackupEngine
     {
         ArgumentNullException.ThrowIfNull(request);
         Attempt attempt = new();
+        ProgressThrottle throttle = new(progress, _clock, ProgressInterval);
         return Cancellable.RunAsync<EnsureBackupResult>(
-            token => CreateAsync(request, attempt, token),
+            token => CreateAsync(request, attempt, throttle, token),
             EnsureBackupResult.Cancelled,
             token => DeleteStagingAsync(attempt, token),
             cancellationToken);
     }
 
-    private async Task<EnsureBackupResult> CreateAsync(EnsureBackupRequest request, Attempt attempt, CancellationToken ct)
+    private async Task<EnsureBackupResult> CreateAsync(EnsureBackupRequest request, Attempt attempt, ProgressThrottle throttle, CancellationToken ct)
     {
         Result<ResolvedGame> resolved = GameResolution.Resolve(request.Catalog, request.Game, _paths, _catalogs);
         if (!resolved.IsSuccess)
@@ -116,7 +120,7 @@ public sealed class BackupEngine : IBackupEngine
         string saveFolder = disjoint.Value!;
         try
         {
-            return await WriteAsync(request, game, saveFolder, attempt, ct).ConfigureAwait(false);
+            return await WriteAsync(request, game, saveFolder, attempt, throttle, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -130,12 +134,15 @@ public sealed class BackupEngine : IBackupEngine
         ResolvedGame game,
         string saveFolder,
         Attempt attempt,
+        ProgressThrottle throttle,
         CancellationToken ct)
     {
+        OperationId id = request.Operation;
         string root = game.BackupRoot!;
         string archiveFolder = game.ArchiveFolder!;
         await _store.SweepStagingAsync(archiveFolder, ct).ConfigureAwait(false);
 
+        throttle.Report(new OperationProgress(id, OperationPhase.Walking, 0, 0, false));
         WalkResult walk = await _saveFolders.WalkAsync(saveFolder, ct).ConfigureAwait(false);
         Snapshot snapshot = walk.Snapshot;
         if (snapshot.Presence == Presence.Missing)
@@ -178,7 +185,7 @@ public sealed class BackupEngine : IBackupEngine
             walk,
             request.Game.Value,
             game.Game.SaveDirTemplate,
-            packedBytes: null,
+            new BytesReporter(throttle, id, OperationPhase.Packing, snapshot.Files.Sum(file => file.Length)),
             ct).ConfigureAwait(false);
         switch (staged)
         {
@@ -197,7 +204,12 @@ public sealed class BackupEngine : IBackupEngine
             return Unreadable(snapshot.Root, unreadable);
         }
 
-        Result<VerifiedArchive> verified = await _verifier.VerifyAsync(written.StagingPath, null, ct).ConfigureAwait(false);
+        long payload = manifest.Files.Sum(file => file.Length);
+        throttle.Report(new OperationProgress(id, OperationPhase.Verifying, 0, payload, false));
+        Result<VerifiedArchive> verified = await _verifier.VerifyAsync(
+            written.StagingPath,
+            new BytesReporter(throttle, id, OperationPhase.Verifying, payload),
+            ct).ConfigureAwait(false);
         if (!verified.IsSuccess)
         {
             return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.VerificationFailed, Path.GetFileName(written.StagingPath))
@@ -207,7 +219,14 @@ public sealed class BackupEngine : IBackupEngine
         // The name is taken now, after the write and the verification, so a long backup never carries a stamp
         // older than the files it holds (BHV-BACKUP-023).
         ArchiveName name = ArchiveName.ForBackup(_clock.GetLocalNow(), manifest.IsComplete ? ArchiveKind.Complete : ArchiveKind.Partial);
-        return await PublishAsync(request.Game, archiveFolder, name, written.StagingPath, unreadable, walk.Notes, attempt, ct).ConfigureAwait(false);
+        EnsureBackupResult published = await PublishAsync(request.Game, archiveFolder, name, written.StagingPath, unreadable, walk.Notes, attempt, ct).ConfigureAwait(false);
+        if (attempt.StagingPath is null)
+        {
+            // The producer says this is the end: the archive is in place (never inferred from byte counts).
+            throttle.Report(new OperationProgress(id, OperationPhase.Publishing, payload, payload, true));
+        }
+
+        return published;
     }
 
     private async Task<EnsureBackupResult> PublishAsync(
@@ -265,6 +284,12 @@ public sealed class BackupEngine : IBackupEngine
         string first = unreadable[0].RelativePath;
         string path = first == "." ? root : Path.Combine(root, first.Replace('/', Path.DirectorySeparatorChar));
         return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.SaveFilesUnreadable, path), unreadable);
+    }
+
+    /// <summary>Turns the byte counts a writer or verifier reports into progress of one phase, synchronously and in order.</summary>
+    private sealed class BytesReporter(ProgressThrottle throttle, OperationId id, OperationPhase phase, long total) : IProgress<long>
+    {
+        public void Report(long value) => throttle.Report(new OperationProgress(id, phase, value, total, false));
     }
 
     private async Task DeleteStagingAsync(Attempt attempt, CancellationToken token)
