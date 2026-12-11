@@ -26,7 +26,7 @@ public sealed class HasherTests : IDisposable
     {
         Snapshot snapshot = Walk(("a.dat", "alpha"), ("sub/b.dat", "beta"));
 
-        HashResult result = await new Hasher(_physical).FillAsync(snapshot, null, null, null, CancellationToken.None);
+        HashResult result = await new Hasher(_physical).FillAsync(snapshot, null, null, CancellationToken.None);
 
         Assert.False(result.Mismatch);
         Assert.Empty(result.Unreadable);
@@ -35,19 +35,6 @@ public sealed class HasherTests : IDisposable
         Assert.Equal(Sha256Of("beta"), filled.Files.Single(f => f.RelativePath == "sub/b.dat").Sha256Hex);
         Assert.All(filled.Files, f => Assert.Matches("^[0-9a-f]{64}$", f.Sha256Hex!));
         Assert.Equal(snapshot.Root, filled.Root);
-    }
-
-    [Fact]
-    [Trait("Behavior", "BHV-BACKUP-232")]
-    public async Task Fill_with_an_only_subset_hashes_just_those_paths_and_leaves_the_rest_null()
-    {
-        Snapshot snapshot = Walk(("a.dat", "alpha"), ("b.dat", "beta"));
-
-        HashResult result = await new Hasher(_physical).FillAsync(snapshot, ["B.DAT"], null, null, CancellationToken.None);
-
-        Snapshot filled = Assert.IsType<Snapshot>(result.Filled);
-        Assert.Null(filled.Files.Single(f => f.RelativePath == "a.dat").Sha256Hex);
-        Assert.Equal(Sha256Of("beta"), filled.Files.Single(f => f.RelativePath == "b.dat").Sha256Hex);
     }
 
     [Fact]
@@ -63,7 +50,7 @@ public sealed class HasherTests : IDisposable
         };
         ReadObserver observer = new(_physical);
 
-        HashResult result = await new Hasher(observer).FillAsync(snapshot, null, expected, null, CancellationToken.None);
+        HashResult result = await new Hasher(observer).FillAsync(snapshot, expected, null, CancellationToken.None);
 
         Assert.True(result.Mismatch);
         Assert.Null(result.Filled);
@@ -81,7 +68,7 @@ public sealed class HasherTests : IDisposable
             ["b.dat"] = Sha256Of("beta"),
         };
 
-        HashResult result = await new Hasher(_physical).FillAsync(snapshot, null, expected, null, CancellationToken.None);
+        HashResult result = await new Hasher(_physical).FillAsync(snapshot, expected, null, CancellationToken.None);
 
         Assert.False(result.Mismatch);
         Assert.NotNull(result.Filled);
@@ -98,7 +85,7 @@ public sealed class HasherTests : IDisposable
             Failure = () => new IOException("held", unchecked((int)0x80070020)),
         };
 
-        HashResult result = await new Hasher(observer).FillAsync(snapshot, null, null, null, CancellationToken.None);
+        HashResult result = await new Hasher(observer).FillAsync(snapshot, null, null, CancellationToken.None);
 
         Assert.Null(result.Filled);
         Assert.False(result.Mismatch);
@@ -116,7 +103,7 @@ public sealed class HasherTests : IDisposable
         Snapshot snapshot = Walk(("a.dat", big), ("b.dat", "small"));
         RecordingProgress<long> progress = new();
 
-        await new Hasher(_physical).FillAsync(snapshot, null, null, progress, CancellationToken.None);
+        await new Hasher(_physical).FillAsync(snapshot, null, progress, CancellationToken.None);
 
         IReadOnlyList<long> reports = progress.Values;
         Assert.True(reports.Count >= 3, "a 200,000 byte file takes more than one read");
@@ -133,7 +120,7 @@ public sealed class HasherTests : IDisposable
         ReadObserver observer = new(_physical) { CancelOnOpen = (2, source) };
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new Hasher(observer).FillAsync(snapshot, null, null, null, source.Token));
+            () => new Hasher(observer).FillAsync(snapshot, null, null, source.Token));
 
         Assert.Equal(0, observer.OpenStreams);
     }

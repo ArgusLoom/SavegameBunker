@@ -31,20 +31,17 @@ internal sealed class Hasher(IFileOperations files)
     /// Hashes the files of <paramref name="snapshot"/> and returns it filled.
     /// </summary>
     /// <param name="snapshot">The walk to fill.</param>
-    /// <param name="only">The relative paths to hash, compared with <see cref="WindowsPathComparer"/>; null hashes every file. The others keep the hash they have.</param>
     /// <param name="expected">Relative path to the hash a file must have; the fill stops at the first file that differs. Null checks nothing.</param>
     /// <param name="bytes">Receives the cumulative number of bytes read across all files.</param>
     /// <param name="ct">Cancels the fill; an open stream is closed first.</param>
     public async Task<HashResult> FillAsync(
         Snapshot snapshot,
-        IReadOnlyCollection<string>? only,
         IReadOnlyDictionary<string, string>? expected,
         IProgress<long>? bytes,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
-        HashSet<string>? wanted = only is null ? null : new(only, WindowsPathComparer.Instance);
         Dictionary<string, string>? expectedHashes = expected is null ? null : new(expected, WindowsPathComparer.Instance);
         List<FileEntry> filled = new(snapshot.Files.Count);
         List<UnreadablePath> unreadable = [];
@@ -53,12 +50,6 @@ internal sealed class Hasher(IFileOperations files)
         foreach (FileEntry file in snapshot.Files)
         {
             ct.ThrowIfCancellationRequested();
-            if (wanted is not null && !wanted.Contains(file.RelativePath))
-            {
-                filled.Add(file);
-                continue;
-            }
-
             string hash;
             try
             {

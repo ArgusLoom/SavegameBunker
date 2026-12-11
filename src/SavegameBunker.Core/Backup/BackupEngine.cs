@@ -305,7 +305,6 @@ public sealed class BackupEngine : IBackupEngine
         throttle.Report(new OperationProgress(id, OperationPhase.Hashing, 0, liveBytes, false));
         HashResult hashed = await _hasher.FillAsync(
             walk.Snapshot,
-            only: null,
             expected,
             new BytesReporter(throttle, id, OperationPhase.Hashing, liveBytes),
             ct).ConfigureAwait(false);

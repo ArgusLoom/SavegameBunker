@@ -14,7 +14,7 @@ sources:
 
 Entries for the v2 backup engine as it is built in phase 4, in the order the plans land them. BHV-BACKUP-201 to 208 are the
 manifest format (BAK-01); the shape itself is on [Archive manifest](../concepts/archive-manifest.md). BHV-BACKUP-220 to 237 are the
-readers every action shares: the walk, the exception classifier, the hasher and the free-space figure. BHV-BACKUP-260 to 277 are
+readers every action shares: the walk, the exception classifier, the hasher and the free-space figure (BHV-BACKUP-232, the hasher subset fill, is retired: no production caller used it, so the parameter and its test were removed in review finding IN-04, and the number is not reused). BHV-BACKUP-260 to 277 are
 the archive writer and verifier: an archive staged from the packed bytes and held to its manifest on the way back. The tests hold
 the behaviour and this page maps each ID to its test. BHV-BACKUP-280 to 299 are the create path of `EnsureBackup` (plan 04-06): outcomes, the sweep, the name ladder, the fault harness and progress. BHV-BACKUP-300 to 315 are the reuse decision of `EnsureBackup` (plan 04-07) and the session memory of what it proved equal; later plans add BHV-BACKUP-316 to 319 here. The v1 archive behaviours
 stay on [Backup archive](backup-archive.md).
@@ -98,10 +98,6 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-231 — The hasher fills lowercase SHA-256
 - **Test:** `HasherTests.Fill_hashes_every_file_as_lowercase_hex_of_its_SHA256` (Core tests)
 - **Why it matters:** Hashes are read through the shared-read seam and equal the SHA-256 of the file bytes in lowercase hex, which is the form the manifest stores.
-
-### BHV-BACKUP-232 — A subset fill leaves the other hashes alone
-- **Test:** `HasherTests.Fill_with_an_only_subset_hashes_just_those_paths_and_leaves_the_rest_null` (Core tests)
-- **Why it matters:** Reuse can verify only the files whose metadata changed; the subset is matched with the Windows path comparer.
 
 ### BHV-BACKUP-233 — The fill stops at the first hash that differs
 - **Test:** `HasherTests.Fill_stops_at_the_first_hash_that_differs_without_reading_the_remaining_files` and `Fill_with_every_expected_hash_matching_returns_the_filled_snapshot` (Core tests)

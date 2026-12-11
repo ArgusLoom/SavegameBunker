@@ -10,6 +10,8 @@ IN-02: `behaviors/backup-listing.md` gains BHV-BACKUP-338. `ArchiveStore.DeleteA
 
 IN-03: `behaviors/backup-listing.md` gains BHV-BACKUP-339. The staging suffix has one spelling (`ArchiveStore.StagingSuffix`, `NewStagingPath`) used by the writer, the relocator and the sweep, and the engine and the relocator share one `StagingAttempt` type. Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.
 
+IN-04: `behaviors/backup-engine.md` retires BHV-BACKUP-232. `Hasher.FillAsync` lost its `only` parameter, which no production caller used; the subset test went with it. Pages touched: `behaviors/backup-engine.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes, owner decisions
 
 WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-334 and `behaviors/status-diff.md` gains BHV-STATUS-139. The listing orders newest first by the archive file's last-write time (UTC) and uses the name stamp only as the tie-break, so a zone change or the repeated hour of daylight saving time no longer makes an older archive the "newest" for reuse, status and the legacy rule. Pages touched: `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `index.md`, `log.md`.
