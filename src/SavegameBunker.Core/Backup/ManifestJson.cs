@@ -88,6 +88,11 @@ public static class ManifestJson
     {
         ArgumentNullException.ThrowIfNull(displayPath);
 
+        if (utf8.Length > Manifest.MaxBytes)
+        {
+            return Refuse(displayPath, "The manifest is larger than the size limit.");
+        }
+
         ManifestDto? dto;
         try
         {
@@ -115,29 +120,84 @@ public static class ManifestJson
 
         if (!TryParseTime(dto.CreatedUtc, out DateTime created))
         {
-            return Refuse(displayPath, "createdUtc is not a time.");
+            return Refuse(displayPath, "createdUtc is not a UTC time.");
         }
 
         List<ManifestFile> files = new(dto.Files.Length);
-        foreach (ManifestFileDto file in dto.Files)
+        foreach (ManifestFileDto? file in dto.Files)
         {
+            // Nullable annotations are not enforced on the elements of an array of objects.
+            if (file is null)
+            {
+                return Refuse(displayPath, "A file entry is null.");
+            }
+
+            if (!IsCanonicalPath(file.Path, directory: false))
+            {
+                return Refuse(displayPath, "A file path is not a valid archive path.");
+            }
+
+            if (file.Length < 0)
+            {
+                return Refuse(displayPath, "A file has a negative length.");
+            }
+
+            if (!IsLowerHex64(file.Sha256))
+            {
+                return Refuse(displayPath, "A file hash is not 64 lowercase hexadecimal characters.");
+            }
+
             if (!TryParseTime(file.LastWriteUtc, out DateTime written))
             {
-                return Refuse(displayPath, "A file time is not a time.");
+                return Refuse(displayPath, "A file time is not a UTC time.");
             }
 
             files.Add(new ManifestFile(file.Path, file.Length, written, file.Sha256));
         }
 
-        List<UnreadablePath> skipped = new(dto.Skipped.Length);
-        foreach (ManifestSkippedDto entry in dto.Skipped)
+        // One spelling per destination: a file and a directory may not collide either, because restore
+        // would create both in the same place.
+        HashSet<string> seen = new(files.Select(f => f.Path), WindowsPathComparer.Instance);
+        if (seen.Count != files.Count)
         {
-            if (!TryParseReason(entry.Reason, out UnreadableReason reason))
+            return Refuse(displayPath, "Two files share a path.");
+        }
+
+        foreach (string directory in dto.EmptyDirectories)
+        {
+            if (!IsCanonicalPath(directory, directory: true))
+            {
+                return Refuse(displayPath, "An empty directory path is not a valid archive path.");
+            }
+
+            if (!seen.Add(directory))
+            {
+                return Refuse(displayPath, "Two entries share a path.");
+            }
+        }
+
+        List<UnreadablePath> skipped = new(dto.Skipped.Length);
+        foreach (ManifestSkippedDto? entry in dto.Skipped)
+        {
+            if (entry is null || !IsCanonicalPath(entry.Path, directory: false) || !TryParseReason(entry.Reason, out UnreadableReason reason))
             {
                 return Refuse(displayPath, "A skipped entry is not valid.");
             }
 
             skipped.Add(new UnreadablePath(entry.Path, reason));
+        }
+
+        if (dto.Complete != (skipped.Count == 0))
+        {
+            return Refuse(displayPath, "The complete flag contradicts the skipped list.");
+        }
+
+        foreach (string changed in dto.ChangedWhileRead)
+        {
+            if (!IsCanonicalPath(changed, directory: false))
+            {
+                return Refuse(displayPath, "A changed-while-read path is not a valid archive path.");
+            }
         }
 
         return Result.Ok(Manifest.Create(dto.GameId, dto.SaveDirTemplate, created, files, dto.EmptyDirectories, skipped, dto.ChangedWhileRead));
@@ -146,10 +206,49 @@ public static class ManifestJson
     private static Result<Manifest> Refuse(string displayPath, string reason) =>
         Result.Fail<Manifest>(OperationError.Of(InvalidCode, displayPath).WithDetail(reason));
 
+    // A directory is validated as a directory, with a trailing separator, but is stored without one.
+    private static bool IsCanonicalPath(string path, bool directory)
+    {
+        Result<ArchiveEntryPath> checkedPath = ArchiveEntryPath.Validate(directory ? path + "/" : path);
+        return checkedPath.IsSuccess
+            && checkedPath.Value!.IsDirectory == directory
+            && (directory ? checkedPath.Value.ZipName[..^1] : checkedPath.Value.ZipName) == path;
+    }
+
+    private static bool IsLowerHex64(string value)
+    {
+        if (value.Length != 64)
+        {
+            return false;
+        }
+
+        foreach (char c in value)
+        {
+            if (c is not ((>= '0' and <= '9') or (>= 'a' and <= 'f')))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static string FormatTime(DateTime utc) => utc.ToString(TimeFormat, CultureInfo.InvariantCulture);
 
-    private static bool TryParseTime(string text, out DateTime utc) =>
-        DateTime.TryParseExact(text, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out utc);
+    private static bool TryParseTime(string text, out DateTime utc)
+    {
+        // "O" keeps the kind: a trailing Z reads as Utc, an offset as Local and no designator as Unspecified.
+        // Only a UTC value that formats back to the same text is accepted, so no second spelling exists.
+        if (DateTime.TryParseExact(text, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out utc)
+            && utc.Kind == DateTimeKind.Utc
+            && FormatTime(utc) == text)
+        {
+            return true;
+        }
+
+        utc = default;
+        return false;
+    }
 
     private static string ReasonName(UnreadableReason reason) => reason switch
     {

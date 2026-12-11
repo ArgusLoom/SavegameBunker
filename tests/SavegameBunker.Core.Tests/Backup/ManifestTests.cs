@@ -139,6 +139,10 @@ public sealed class ManifestTests
             AddSkipped(j, reason: "gremlins");
             j["complete"] = false;
         }),
+        ["null file entry"] = Edit(j => j["files"] = new JsonArray(null, FileRow("x.dat"))),
+        ["null empty directory entry"] = Edit(j => j["emptyDirectories"] = new JsonArray(null, "x")),
+        ["null skipped entry"] = Edit(j => j["skipped"] = new JsonArray(null, null)),
+        ["null changed-while-read entry"] = Edit(j => j["changedWhileRead"] = new JsonArray(null, "x.dat")),
         ["traversal changed-while-read path"] = Edit(j => j["changedWhileRead"] = new JsonArray("../x.dat")),
     };
 
