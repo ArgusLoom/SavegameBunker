@@ -29,7 +29,9 @@ public sealed record ArchiveListing(bool Readable, IReadOnlyList<StoredArchive> 
 public sealed class ArchiveStore
 {
     private const string Extension = ".zip";
-    private const string StagingSuffix = ".zip.tmp";
+    // The one spelling of the staging suffix: the writer and the relocator name their staging files with it and
+    // the sweep matches on it, so the three cannot drift apart and leave files nothing removes.
+    internal const string StagingSuffix = ".zip.tmp";
     private const string ReservedFolderName = ".savegamebunker";
     private const string ManifestEntryName = ReservedFolderName + "/manifest.json";
     private const int CopyBufferSize = 81920;
@@ -54,6 +56,14 @@ public sealed class ArchiveStore
     }
 
     private readonly record struct Listed(string Name, string FullPath, long Length, DateTime LastWriteUtc);
+
+    /// <summary>
+    /// A new hidden staging path in <paramref name="archiveFolder"/>, <c>.&lt;guid&gt;.zip.tmp</c>: never listed
+    /// as an archive and always matched by <see cref="SweepStagingAsync"/>.
+    /// </summary>
+    /// <param name="archiveFolder">The folder the archive is being written into.</param>
+    internal static string NewStagingPath(string archiveFolder) =>
+        Path.Combine(archiveFolder, "." + Guid.NewGuid().ToString("N") + StagingSuffix);
 
     /// <summary>
     /// Lists the <c>*.zip</c> files directly in <c>&lt;backupRoot&gt;/&lt;id&gt;</c>, newest first. A folder

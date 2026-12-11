@@ -171,3 +171,7 @@ are on [Archive naming](../concepts/archive-naming.md) and the manifest shape on
 ### BHV-BACKUP-338 — Delete refuses a file whose name does not end in `.zip`
 - **Test:** `ArchiveStoreTests.Deleting_a_file_that_is_not_a_zip_is_refused_and_an_upper_case_extension_is_still_an_archive` (Core tests)
 - **Why it matters:** Review finding IN-02. `DeleteAsync` is public on `EngineServices.Archives` and checked only that a file existed, so any existing path would have gone. A path that does not end in `.zip` (ordinal, ignoring case, the listing's own rule) is `ArchiveNotFound` and the file stays, so a staging file or a note beside the archives cannot be removed through it. A path outside the game's folder that does end in `.zip` is still the caller's responsibility (T-04-13: the UI passes a listing path).
+
+### BHV-BACKUP-339 — The staging name the writers make is the name the sweep removes
+- **Test:** `ArchiveStoreTests.The_staging_name_the_writers_make_is_the_name_the_sweep_removes` (Core tests)
+- **Why it matters:** Review finding IN-03. The archive writer spelled the staging suffix as a literal while the store and the relocator each kept a private copy for the sweep, so one edit could have made the sweep stop matching and leftovers pile up silently. `ArchiveStore.StagingSuffix` and `ArchiveStore.NewStagingPath` are now the one spelling: the writer and the relocator name through it and the sweep matches on it. The engine and the relocator also share one `StagingAttempt` type for the file a call owns.

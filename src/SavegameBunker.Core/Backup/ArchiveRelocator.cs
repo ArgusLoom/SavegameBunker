@@ -39,7 +39,6 @@ public sealed record RelocationReport(IReadOnlyList<GameRelocation> Games);
 /// </remarks>
 public sealed class ArchiveRelocator
 {
-    private const string StagingSuffix = ".zip.tmp";
     private const int BufferSize = 81920;
 
     private readonly IFileOperations _files;
@@ -64,12 +63,6 @@ public sealed class ArchiveRelocator
     }
 
     private readonly record struct StepResult(Step Step, OperationError? Error = null);
-
-    /// <summary>The staging file a call owns until it is published, so the cleanup knows what to delete.</summary>
-    private sealed class Attempt
-    {
-        public string? StagingPath { get; set; }
-    }
 
     /// <summary>The bytes of archives handled so far against the total of every listed archive.</summary>
     private sealed class Tally(IProgress<OperationProgress>? progress, OperationId operation, long total)
@@ -111,7 +104,7 @@ public sealed class ArchiveRelocator
         ArgumentNullException.ThrowIfNull(fromRoot);
         ArgumentNullException.ThrowIfNull(toRoot);
         ArgumentNullException.ThrowIfNull(games);
-        Attempt attempt = new();
+        StagingAttempt attempt = new();
         return Cancellable.RunAsync(
             token => RunAsync(fromRoot, toRoot, games, progress, operation, attempt, token),
             Result.Cancelled<RelocationReport>,
@@ -125,7 +118,7 @@ public sealed class ArchiveRelocator
         IReadOnlyList<GameId> games,
         IProgress<OperationProgress>? progress,
         OperationId operation,
-        Attempt attempt,
+        StagingAttempt attempt,
         CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(fromRoot) || string.IsNullOrWhiteSpace(toRoot))
@@ -169,7 +162,7 @@ public sealed class ArchiveRelocator
         string toRoot,
         GameId game,
         ArchiveListing listing,
-        Attempt attempt,
+        StagingAttempt attempt,
         Tally tally,
         CancellationToken ct)
     {
@@ -223,7 +216,7 @@ public sealed class ArchiveRelocator
         return new GameRelocation(game, copied, present, problems);
     }
 
-    private async Task<StepResult> RelocateArchiveAsync(StoredArchive source, string targetFolder, Attempt attempt, CancellationToken ct)
+    private async Task<StepResult> RelocateArchiveAsync(StoredArchive source, string targetFolder, StagingAttempt attempt, CancellationToken ct)
     {
         string target = Path.Combine(targetFolder, source.FileName);
 
@@ -261,9 +254,9 @@ public sealed class ArchiveRelocator
             : new StepResult(Step.Problem, OperationError.Of(ErrorCode.RelocationConflict, target));
     }
 
-    private async Task<StepResult> CopyAsync(StoredArchive source, string target, string targetFolder, Attempt attempt, CancellationToken ct)
+    private async Task<StepResult> CopyAsync(StoredArchive source, string target, string targetFolder, StagingAttempt attempt, CancellationToken ct)
     {
-        string staging = Path.Combine(targetFolder, "." + Guid.NewGuid().ToString("N") + StagingSuffix);
+        string staging = ArchiveStore.NewStagingPath(targetFolder);
         attempt.StagingPath = staging;
         try
         {
@@ -308,7 +301,7 @@ public sealed class ArchiveRelocator
         }
     }
 
-    private async Task<StepResult> DiscardAsync(Attempt attempt, OperationError error)
+    private async Task<StepResult> DiscardAsync(StagingAttempt attempt, OperationError error)
     {
         await DeleteStagingAsync(attempt, CancellationToken.None).ConfigureAwait(false);
         return new StepResult(Step.Problem, error);
@@ -345,7 +338,7 @@ public sealed class ArchiveRelocator
         }
     }
 
-    private async Task DeleteStagingAsync(Attempt attempt, CancellationToken token)
+    private async Task DeleteStagingAsync(StagingAttempt attempt, CancellationToken token)
     {
         if (attempt.StagingPath is not { } path)
         {

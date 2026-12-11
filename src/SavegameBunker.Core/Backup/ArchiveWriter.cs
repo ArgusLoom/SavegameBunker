@@ -76,7 +76,7 @@ internal sealed class ArchiveWriter(IFileOperations files, TimeProvider clock)
         ArgumentNullException.ThrowIfNull(saveDirTemplate);
 
         Snapshot snapshot = walk.Snapshot;
-        string staging = Path.Combine(archiveFolder, "." + Guid.NewGuid().ToString("N") + ".zip.tmp");
+        string staging = ArchiveStore.NewStagingPath(archiveFolder);
         Dictionary<string, FileEntry> walked = snapshot.Files.ToDictionary(f => f.RelativePath, StringComparer.Ordinal);
         List<ArchivePayloadEntry> entries = [.. snapshot.Files
             .OrderBy(f => f.RelativePath, StringComparer.Ordinal)

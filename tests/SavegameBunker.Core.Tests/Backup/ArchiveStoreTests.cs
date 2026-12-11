@@ -330,6 +330,22 @@ public sealed class ArchiveStoreTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-339")]
+    public async Task The_staging_name_the_writers_make_is_the_name_the_sweep_removes()
+    {
+        string archive = PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        string staging = ArchiveStore.NewStagingPath(GameFolder);
+        await File.WriteAllTextAsync(staging, "x", TestContext.Current.CancellationToken);
+
+        await _store.SweepStagingAsync(GameFolder, TestContext.Current.CancellationToken);
+
+        Assert.False(File.Exists(staging));
+        Assert.True(File.Exists(archive));
+        Assert.Equal(GameFolder, Path.GetDirectoryName(staging));
+        Assert.StartsWith(".", Path.GetFileName(staging), StringComparison.Ordinal);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-338")]
     public async Task Deleting_a_file_that_is_not_a_zip_is_refused_and_an_upper_case_extension_is_still_an_archive()
     {

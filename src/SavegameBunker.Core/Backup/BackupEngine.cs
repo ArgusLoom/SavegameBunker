@@ -87,12 +87,6 @@ public sealed class BackupEngine : IBackupEngine
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
     private const int ProgressStepsPerPhase = 16;
 
-    /// <summary>The staging file a call owns until it is published, so the cleanup knows what to delete.</summary>
-    private sealed class Attempt
-    {
-        public string? StagingPath { get; set; }
-    }
-
     /// <inheritdoc />
     public Task<EnsureBackupResult> EnsureBackupAsync(
         EnsureBackupRequest request,
@@ -100,7 +94,7 @@ public sealed class BackupEngine : IBackupEngine
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        Attempt attempt = new();
+        StagingAttempt attempt = new();
         ProgressThrottle throttle = new(progress, _clock, ProgressInterval, ProgressStepsPerPhase);
         return Cancellable.RunAsync<EnsureBackupResult>(
             token => CreateAsync(request, attempt, throttle, token),
@@ -109,7 +103,7 @@ public sealed class BackupEngine : IBackupEngine
             cancellationToken);
     }
 
-    private async Task<EnsureBackupResult> CreateAsync(EnsureBackupRequest request, Attempt attempt, ProgressThrottle throttle, CancellationToken ct)
+    private async Task<EnsureBackupResult> CreateAsync(EnsureBackupRequest request, StagingAttempt attempt, ProgressThrottle throttle, CancellationToken ct)
     {
         Result<ResolvedGame> resolved = GameResolution.Resolve(request.Catalog, request.Game, _paths, _catalogs);
         if (!resolved.IsSuccess)
@@ -148,7 +142,7 @@ public sealed class BackupEngine : IBackupEngine
         EnsureBackupRequest request,
         ResolvedGame game,
         string saveFolder,
-        Attempt attempt,
+        StagingAttempt attempt,
         ProgressThrottle throttle,
         CancellationToken ct)
     {
@@ -348,7 +342,7 @@ public sealed class BackupEngine : IBackupEngine
         string stagingPath,
         List<UnreadablePath> unreadable,
         IReadOnlyList<BackupNote> notes,
-        Attempt attempt,
+        StagingAttempt attempt,
         CancellationToken ct)
     {
         for (int sequence = 0; sequence <= MaxCollisionSequence; sequence++)
@@ -404,7 +398,7 @@ public sealed class BackupEngine : IBackupEngine
         public void Report(long value) => throttle.Report(new OperationProgress(id, phase, value, total, false));
     }
 
-    private async Task DeleteStagingAsync(Attempt attempt, CancellationToken token)
+    private async Task DeleteStagingAsync(StagingAttempt attempt, CancellationToken token)
     {
         if (attempt.StagingPath is not { } path)
         {
