@@ -99,6 +99,17 @@ public sealed class BackupNeedTests
         AssertOutcome(BulkRunOutcomeKind.AllSucceeded, 2, 2, [], BulkRunRules.RestoreOutcome(["Alpha", "Beta"], 2, [], []));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-142")]
+    public void A_bulk_run_claims_all_only_when_every_target_was_covered()
+    {
+        // A mid-run cancel: two of three were restored, none failed, none was declined, one was never reached.
+        AssertOutcome(BulkRunOutcomeKind.PartialSkipped, 2, 3, [], BulkRunRules.RestoreOutcome(["Alpha", "Beta", "Gamma"], 2, [], []));
+        AssertOutcome(BulkRunOutcomeKind.Cancelled, 0, 0, [], BulkRunRules.RestoreOutcome([], 0, [], []));
+        AssertOutcome(BulkRunOutcomeKind.Cancelled, 0, 0, [], BulkRunRules.BackupOutcome([], []));
+        AssertOutcome(BulkRunOutcomeKind.PartialFailure, 2, 3, ["Gamma"], BulkRunRules.BackupOutcome(["Alpha", "Beta", "Gamma"], ["Gamma"]));
+    }
+
     [Theory]
     [Trait("Behavior", "BHV-STATUS-117")]
     [InlineData(20_000, 0, false)]

@@ -197,3 +197,7 @@ mutating call and creates no folder ([137](#bhv-status-137--status-only-looks)).
 ### BHV-STATUS-141 — A game that is not in the catalog reads as no save data, not as an exception
 - **Test:** `StatusEngineTests.A_game_that_is_not_in_the_catalog_is_no_save_data_with_a_path_error_and_does_not_throw` (Core tests)
 - **Why it matters:** WR-06. A stale row id gets the same report as a save folder template that does not expand (BHV-STATUS-132): `NoSaveData` with `PathError` and no newest archive. The save-size query returns 0 for it. The failure code is not carried in the report; the backup call is where `GameNotInCatalog` is named (BHV-BACKUP-335).
+
+### BHV-STATUS-142 — A bulk run claims all only when every target was covered
+- **Test:** `BackupNeedTests.A_bulk_run_claims_all_only_when_every_target_was_covered` (Core tests; V1 has no counterpart, its rule returns all-succeeded for these inputs)
+- **Why it matters:** Review finding IN-06, owner decision 2026-12-11. v1 closed a restore with 2 of 3 games restored, none failed and none declined (a cancel before the last game) as "all 3 succeeded", and a backup with no target as "all 0 succeeded", although the type says the run never claims all over games it skipped. The restore is now `PartialSkipped` (counts 2 of 3, no names, because the games never reached are not known) and a run with no target is `Cancelled`. Every case the V1 contract rows cover (BHV-STATUS-035 to 041) is unchanged.

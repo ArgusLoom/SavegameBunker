@@ -19,10 +19,10 @@ public enum BulkRunOutcomeKind
     /// <summary>At least one game failed.</summary>
     PartialFailure,
 
-    /// <summary>Nothing failed but some games were declined, so the run never claims "all".</summary>
+    /// <summary>Nothing failed but some games were declined or never reached, so the run never claims "all".</summary>
     PartialSkipped,
 
-    /// <summary>Nothing was restored and nothing failed.</summary>
+    /// <summary>Nothing was covered and nothing failed: no game was restored (or backed up), or the run had no target.</summary>
     Cancelled,
 }
 
@@ -58,21 +58,32 @@ public static class BulkRunRules
         return [.. rows.Where(row => row.IsSelected && !row.IsBusy)];
     }
 
-    /// <summary>How a bulk backup of <paramref name="targets"/> closes, given the games that failed.</summary>
+    /// <summary>
+    /// How a bulk backup of <paramref name="targets"/> closes, given the games that failed. A run with no target
+    /// covered nothing, so it is <see cref="BulkRunOutcomeKind.Cancelled"/> and never "all succeeded".
+    /// </summary>
     /// <param name="targets">The games the run covered.</param>
     /// <param name="failed">The games that failed.</param>
     public static BulkRunOutcome BackupOutcome(IReadOnlyList<string> targets, IReadOnlyList<string> failed)
     {
         ArgumentNullException.ThrowIfNull(targets);
         ArgumentNullException.ThrowIfNull(failed);
-        return failed.Count > 0
-            ? new BulkRunOutcome(BulkRunOutcomeKind.PartialFailure, targets.Count - failed.Count, targets.Count, failed)
+        if (failed.Count > 0)
+        {
+            return new BulkRunOutcome(BulkRunOutcomeKind.PartialFailure, targets.Count - failed.Count, targets.Count, failed);
+        }
+
+        return targets.Count == 0
+            ? new BulkRunOutcome(BulkRunOutcomeKind.Cancelled, 0, 0, [])
             : Succeeded(targets);
     }
 
     /// <summary>
     /// How a bulk restore of <paramref name="targets"/> closes. Cancelled when nothing was restored and
-    /// nothing failed; a failure wins over a decline.
+    /// nothing failed; a failure wins over a decline. Success is claimed only when every target was restored:
+    /// fewer than <c>targets</c> with no failure (a decline, or a cancel before the last game) is
+    /// <see cref="BulkRunOutcomeKind.PartialSkipped"/>, which names the declined games and none when the rest
+    /// were simply never reached.
     /// </summary>
     /// <param name="targets">The games the run covered.</param>
     /// <param name="restored">How many games were restored.</param>
@@ -85,7 +96,7 @@ public static class BulkRunRules
         ArgumentNullException.ThrowIfNull(failed);
         ArgumentNullException.ThrowIfNull(declined);
 
-        if (failed.Count == 0 && restored == 0)
+        if (failed.Count == 0 && (restored == 0 || targets.Count == 0))
         {
             return new BulkRunOutcome(BulkRunOutcomeKind.Cancelled, 0, targets.Count, []);
         }
@@ -95,7 +106,7 @@ public static class BulkRunRules
             return new BulkRunOutcome(BulkRunOutcomeKind.PartialFailure, restored, targets.Count, failed);
         }
 
-        return declined.Count > 0
+        return declined.Count > 0 || restored < targets.Count
             ? new BulkRunOutcome(BulkRunOutcomeKind.PartialSkipped, restored, targets.Count, declined)
             : Succeeded(targets);
     }
