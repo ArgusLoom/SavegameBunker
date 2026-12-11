@@ -1,7 +1,7 @@
 ---
 type: concept
 description: "How v1 decides whether a save folder is backed up: the save's newest write time against the archive time, both on the local wall clock, with the restored-archive hint and the cases where the clock misleads"
-last_verified: 2026-12-08
+last_verified: 2026-12-11
 status: stable
 applies_to: both
 sources:
@@ -114,3 +114,13 @@ Recorded decisions (`.planning/MILESTONE-CONTEXT.md`, C1 and C2), not code:
 
 The rules above are therefore requirements for the legacy path and history for the rest, which is why the acceptance suite
 holds the comparison as a truth table over `Compare` (BHV-STATUS-001 to 018) and not through a clock.
+
+## v2
+
+The v2 `StatusEngine` ([Status diff and need rules](../behaviors/status-diff.md), BHV-STATUS-120 to 138) takes its verdict from
+the manifest `Diff` of the newest complete v2 archive, with exact times (assumption A1), so the clock rule above no longer
+decides anything for a game that has one. The legacy rule applies only until the first complete v2 archive exists: it runs
+over every listed archive when none has a manifest, and any complete v2 archive wins even over a newer legacy one
+(BHV-STATUS-124 and 125). The restored-archive hint is no longer needed once a v2 baseline exists, because the manifest comparison
+says the same thing exactly; the engine passes it to the legacy rule only and ignores it otherwise (C2, BHV-STATUS-126). A set
+the session proved equal by content reads up to date even when its times moved (BHV-STATUS-122, OD24).

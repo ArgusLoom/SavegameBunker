@@ -1,6 +1,6 @@
 ---
 type: behavior
-description: "The v2 status rules that run on snapshots: Diff.Compare over manifest and live files, the pure BackupNeed rule, bulk targets and outcomes and the oversize limit, with three recorded owner assumptions"
+description: "The v2 status rules: Diff.Compare over manifest and live files, the pure BackupNeed rule, bulk targets and outcomes and the oversize limit, and the StatusEngine verdict precedence with its baseline choice and session cache, with three recorded owner assumptions"
 last_verified: 2026-12-11
 status: stable
 applies_to: v2
@@ -11,8 +11,9 @@ sources:
 
 # Status diff and need rules
 
-Entries for the v2 status rules that are pure functions of in-memory values: `Diff.Compare` (BAK-09), the "needs a
-backup" rule and the bulk-run rules built on it (BAK-14), and the oversize limit. The v1 mtime verdict lives on
+Entries for the v2 status rules: the ones that are pure functions of in-memory values (BHV-STATUS-101 to 117:
+`Diff.Compare` (BAK-09), the "needs a backup" rule and the bulk-run rules built on it (BAK-14), and the oversize limit),
+and the `StatusEngine` that applies them to a real save folder and a real archive folder (BHV-STATUS-120 to 138). The v1 mtime verdict lives on
 [Status comparison](status-comparison.md) and runs unchanged on v2 as `LegacyComparer`, for archives that carry no
 manifest. The tests hold the behaviour; this page maps each ID to its test and does not restate the assertions.
 
@@ -89,3 +90,98 @@ well as files, because a restore of the archive would not reproduce a folder onl
 ### BHV-STATUS-117 — Oversized only strictly above a limit
 - **Test:** `BackupNeedTests.A_save_set_is_oversized_only_strictly_above_either_limit` (Core tests)
 - **Why it matters:** The limits are 20,000 files and 5 GiB as in v1, and a set exactly at either limit is not flagged (BHV-STATUS-026 holds the same rule through the driver).
+
+## StatusEngine
+
+`StatusEngine.CheckAsync` (BAK-09, BAK-10, BAK-14) walks the save folder by metadata only, picks one baseline and returns
+one verdict plus the save summary, so the row, the bulk "back up all changed" button and the startup reminder cannot
+disagree. The first rule that matches wins:
+
+1. The save folder template does not expand: path error, "no save data" ([BHV-STATUS-132](#bhv-status-132--a-template-that-does-not-expand-is-a-path-error)).
+2. The backup folder is unreachable, or its game folder cannot be listed: "backup folder not available", with the save
+   side still reported ([130](#bhv-status-130--an-unreachable-backup-folder-wins-and-the-save-summary-is-filled), [138](#bhv-status-138--an-archive-folder-that-cannot-be-listed-is-not-never-backed-up)).
+3. A missing or provably empty save folder: "no save data" ([131](#bhv-status-131--a-missing-or-empty-save-folder-is-no-save-data)). A root that cannot be listed is "no saves" but goes on ([135](#bhv-status-135--an-unreadable-root-is-never-up-to-date)).
+4. No archive: "never backed up" ([133](#bhv-status-133--saves-and-no-archive-is-never-backed-up)).
+5. Any unreadable live path: "not fully checked" ([134](#bhv-status-134--an-unreadable-subfolder-is-not-fully-checked)).
+6. The baseline is the first archive in listing order that is not partial-named and has a complete manifest; any complete v2
+   archive beats a newer legacy one ([124](#bhv-status-124--a-complete-v2-archive-beats-a-newer-legacy-one)). Without one, v1's rule runs over every listed archive ([125](#bhv-status-125--the-legacy-rule-until-the-first-v2-backup), [126](#bhv-status-126--the-restored-archive-hint-belongs-to-the-legacy-rule), [128](#bhv-status-128--a-partial-newest-is-last-backup-partial-by-the-legacy-rule)).
+7. Against a baseline the live set is compared at `ManifestMetadata` level: equal is up to date ([120](#bhv-status-120--a-v2-backup-with-nothing-touched-is-up-to-date)), so is a set this session proved equal by content ([122](#bhv-status-122--a-content-proven-set-is-up-to-date-for-the-session)), otherwise a newest `-partial` reads "last backup partial" ([127](#bhv-status-127--a-newest-partial-over-a-differing-set-is-last-backup-partial)) and anything else "changed" ([121](#bhv-status-121--a-touched-file-is-changed)).
+
+An archive whose manifest cannot be read is skipped as a baseline and never fails the check ([129](#bhv-status-129--an-unreadable-archive-is-skipped-as-a-baseline)). Status opens no save file, makes no
+mutating call and creates no folder ([137](#bhv-status-137--status-only-looks)). It gates nothing: a restore always takes a safety copy first.
+
+### BHV-STATUS-120 — A v2 backup with nothing touched is up to date
+- **Test:** `StatusEngineTests.After_a_v2_backup_with_nothing_touched_the_game_is_up_to_date_against_that_archive` (Core tests)
+- **Why it matters:** A manifest written by the engine must equal the walk of the same files exactly, or every game would read "changed" right after its backup.
+
+### BHV-STATUS-121 — A touched file is changed
+- **Test:** `StatusEngineTests.A_touched_file_is_changed_because_the_manifest_time_is_exact_and_nothing_is_remembered_that_was_not_proven` (Core tests)
+- **Why it matters:** Assumption A1: a one-second difference is a change, and the session cache holds nothing for a set that was never proven equal by content (BAK-10 empty case).
+
+### BHV-STATUS-122 — A content-proven set is up to date for the session
+- **Test:** `StatusEngineTests.A_touched_set_the_backup_press_proved_equal_is_up_to_date_and_a_further_real_edit_is_changed_again` (Core tests)
+- **Why it matters:** After a Backup press returned "reused" the row, the summary and the reminder agree (OD24); a real edit afterwards is a different key and reads "changed" again.
+
+### BHV-STATUS-123 — The Metadata level cannot see a same-length edit with the time put back
+- **Test:** `StatusEngineTests.A_same_length_edit_with_the_time_put_back_reads_up_to_date_at_metadata_level_and_the_backup_button_still_writes_a_new_archive` (Core tests)
+- **Why it matters:** Documents the limit of a status hint: only the Content level proves equality, and the skip decision of the Backup button never uses Metadata, so this costs nothing.
+
+### BHV-STATUS-124 — A complete v2 archive beats a newer legacy one
+- **Test:** `StatusEngineTests.A_complete_v2_archive_is_the_baseline_even_when_a_legacy_archive_is_newer_and_the_elapsed_time_is_measured_from_it` (Core tests)
+- **Why it matters:** The legacy rule would call this game up to date; the manifest says it changed. The elapsed time is measured from the baseline on the absolute time line.
+
+### BHV-STATUS-125 — The legacy rule until the first v2 backup
+- **Test:** `StatusEngineTests.With_only_legacy_archives_a_stamp_after_the_newest_save_is_up_to_date_and_one_before_it_is_changed` (Core tests)
+- **Why it matters:** A game with only v1 archives keeps v1's verdict (see [Wall-clock comparison](../concepts/wall-clock-comparison.md)).
+
+### BHV-STATUS-126 — The restored-archive hint belongs to the legacy rule
+- **Test:** `StatusEngineTests.The_restored_archive_hint_decides_the_legacy_verdict_and_is_ignored_once_a_v2_baseline_exists` (Core tests)
+- **Why it matters:** A manifest comparison says the same thing the hint did (C2), so the hint is passed through for the legacy path and ignored for a v2 baseline.
+
+### BHV-STATUS-127 — A newest partial over a differing set is last backup partial
+- **Test:** `StatusEngineTests.A_newest_partial_archive_over_a_differing_live_set_is_last_backup_partial_and_needs_a_backup` and `StatusEngineTests.A_newest_partial_archive_does_not_change_an_up_to_date_game_that_equals_its_complete_baseline` (Core tests)
+- **Why it matters:** BAK-14: the newest archive decides whether a game needs a backup, but a set that equals its complete baseline is still protected.
+
+### BHV-STATUS-128 — A partial newest is last backup partial by the legacy rule
+- **Test:** `StatusEngineTests.With_no_complete_v2_archive_a_partial_one_at_or_after_the_save_is_last_backup_partial_by_the_legacy_rule` (Core tests)
+- **Why it matters:** The legacy path keeps v1's partial verdict.
+
+### BHV-STATUS-129 — An unreadable archive is skipped as a baseline
+- **Test:** `StatusEngineTests.A_newest_archive_that_cannot_be_read_is_skipped_as_a_baseline_and_the_next_complete_v2_archive_is_used` (Core tests, a corrupt file and a broken manifest)
+- **Why it matters:** One bad archive must not turn a status sweep into an error (T-04-26).
+
+### BHV-STATUS-130 — An unreachable backup folder wins and the save summary is filled
+- **Test:** `StatusEngineTests.An_unreachable_backup_folder_is_reported_with_the_save_summary_filled_and_wins_over_an_empty_save_folder` (Core tests)
+- **Why it matters:** Nothing can be compared without the backup folder, but the row still shows what the save folder holds.
+
+### BHV-STATUS-131 — A missing or empty save folder is no save data
+- **Test:** `StatusEngineTests.A_missing_or_empty_save_folder_is_no_save_data_with_no_saves_and_zero_counts` (Core tests, BHV-STATUS-021 and 022 through the driver)
+- **Why it matters:** Nothing to protect never needs a backup.
+
+### BHV-STATUS-132 — A template that does not expand is a path error
+- **Test:** `StatusEngineTests.A_save_folder_template_that_does_not_expand_is_a_path_error_with_no_save_data` (Core tests, BHV-STATUS-023 and BHV-ROBUST-014 through the driver)
+- **Why it matters:** A configuration mistake never reads as "no saves yet".
+
+### BHV-STATUS-133 — Saves and no archive is never backed up
+- **Test:** `StatusEngineTests.A_game_with_saves_and_no_archive_is_never_backed_up` (Core tests)
+- **Why it matters:** The first backup is always needed.
+
+### BHV-STATUS-134 — An unreadable subfolder is not fully checked
+- **Test:** `StatusEngineTests.An_unreadable_subfolder_is_not_fully_checked_when_archives_exist_and_never_backed_up_when_none_do` (Core tests, Windows deny-ACL)
+- **Why it matters:** Assumption A8: "up to date" is never claimed over data that was not read, and a bulk run never skips such a game.
+
+### BHV-STATUS-135 — An unreadable root is never up to date
+- **Test:** `StatusEngineTests.An_unreadable_save_folder_root_is_no_saves_with_the_root_as_skipped_path_and_never_up_to_date` (Core tests, Windows deny-ACL)
+- **Why it matters:** Access denied is not empty; the root is reported as the skipped path `.`.
+
+### BHV-STATUS-136 — The save summary
+- **Test:** `StatusEngineTests.The_save_summary_counts_the_files_reports_the_newest_write_in_local_time_and_names_the_left_out_folder` (Core tests)
+- **Why it matters:** The row shows counts and the newest write time in local time, and the archive's own `.savegamebunker` folder is named as left out, not counted.
+
+### BHV-STATUS-137 — Status only looks
+- **Test:** `StatusEngineTests.Status_opens_no_save_file_and_makes_no_mutating_call` and `StatusEngineTests.Status_of_a_game_with_no_archive_folder_creates_no_folder` (Core tests)
+- **Why it matters:** BAK-09: an online-only OneDrive file is never downloaded by a status sweep, and drawing a row never makes a folder (T-04-27).
+
+### BHV-STATUS-138 — An archive folder that cannot be listed is not never backed up
+- **Test:** `StatusEngineTests.An_archive_folder_that_cannot_be_listed_is_not_never_backed_up_but_an_empty_save_folder_still_reads_no_save_data` (Core tests, Windows deny-ACL)
+- **Why it matters:** "Cannot look" is not "none yet" (BHV-BACKUP-033); the verdict claims nothing it did not see.

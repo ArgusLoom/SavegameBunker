@@ -46,7 +46,7 @@ applies_to: both
 - [Robustness](behaviors/robustness.md): hostile input never makes the engine throw or touch anything outside the save and backup folders: bad strings, damaged catalogs, unusable folders, missing and locked archives, and the crafted hostile and duplicate-name archives (BHV-ROBUST-001 to 020).
 - [Save status scan](behaviors/save-status-scan.md): what the status scan reports about a save folder, its counts and write time, skipped paths and the size warning (BHV-STATUS-019 to 031).
 - [Single instance](behaviors/single-instance.md): one copy of the app per Windows user, turned away by a per-user Global mutex, with the marker that names the games list the first copy has open (BHV-INSTANCE-001 to 007).
-- [Status diff and need rules](behaviors/status-diff.md): the v2 status rules over snapshots: `Diff.Compare`, the pure "needs a backup" rule with newest-partial and not-fully-checked, bulk targets and outcomes, and the oversize limit, with the recorded owner assumptions A1, A8 and A11 (BHV-STATUS-101 to 117).
+- [Status diff and need rules](behaviors/status-diff.md): the v2 status rules over snapshots: `Diff.Compare`, the pure "needs a backup" rule with newest-partial and not-fully-checked, bulk targets and outcomes, and the oversize limit, with the recorded owner assumptions A1, A8 and A11 (BHV-STATUS-101 to 117), and the `StatusEngine` verdict precedence with its baseline choice and session cache (BHV-STATUS-120 to 138).
 - [Status comparison](behaviors/status-comparison.md): how a save folder's state is compared with the newest backup to give the status verdict, including partial archives and the hint after a restore (BHV-STATUS-001 to 018).
 - [UI acceptance script](behaviors/ui-acceptance-script.md): the manual script for the v2 UI, one item per active function of the feature inventory, with its precondition, steps by function and the v1 strings as expected text (UIA-001 to 053).
 - [UI behaviour of the dialogs](behaviors/ui-dialogs.md): what the v1 dialogs, startup prompt and message surfaces do that no engine test can hold, from Add Game and Scan to the restore picker, About and error reports (BHV-UI-037 to 057).
@@ -65,7 +65,7 @@ applies_to: both
 - [Reparse points](concepts/reparse-points.md): how junctions, symlinks and OneDrive cloud placeholders differ and how v1 treats each, with the two limits OD17 leaves to v2.
 - [Threading and progress](concepts/threading-and-progress.md): how v1 keeps filesystem work off the UI thread, with Task.Run around synchronous services, progress reporters built on the UI thread and dialogs marshalled by one service.
 - [V1 driver mapping](concepts/v1-driver-mapping.md): how V1Driver turns v1's prose failure messages into neutral codes: derivation order, matching rules, and one reviewed row per message-producing line of the v1 services.
-- [Wall-clock comparison](concepts/wall-clock-comparison.md): how the save-versus-backup verdict compares two local wall-clock times, the restored-archive hint and the cases where the clock misleads.
+- [Wall-clock comparison](concepts/wall-clock-comparison.md): how the save-versus-backup verdict compares two local wall-clock times, the restored-archive hint, the cases where the clock misleads and what v2 keeps of the rule.
 
 ## pitfalls
 
