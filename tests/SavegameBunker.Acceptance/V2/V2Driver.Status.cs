@@ -1,12 +1,34 @@
 using SavegameBunker.Acceptance.Driver;
 using SavegameBunker.Core.Backup;
+using CoreBackup = SavegameBunker.Core.Backup;
+using CoreDomain = SavegameBunker.Core.Domain;
 
 namespace SavegameBunker.Acceptance.V2;
 
 public sealed partial class V2Driver
 {
-    public Task<StatusOutcome> GetStatusAsync(string catalogPath, string gameId, DateTime? restoredArchiveTakenAt = null) =>
-        Pending.Op<Task<StatusOutcome>>(Slice.Status, nameof(GetStatusAsync));
+    public async Task<StatusOutcome> GetStatusAsync(string catalogPath, string gameId, DateTime? restoredArchiveTakenAt = null)
+    {
+        var load = await OpenCatalogAsync(catalogPath);
+        var report = await _engine.Status.CheckAsync(load, CoreDomain.GameId.Create(gameId)!, restoredArchiveTakenAt, CancellationToken.None);
+        var save = report.Save;
+        var kind = save.State switch
+        {
+            CoreBackup.SaveFolderState.Found => SaveKind.Found,
+            CoreBackup.SaveFolderState.NoSaves => SaveKind.NoSaves,
+            CoreBackup.SaveFolderState.PathError => SaveKind.PathError,
+            _ => throw new ArgumentOutOfRangeException(nameof(catalogPath), save.State, "Unknown save folder state."),
+        };
+        return new StatusOutcome(
+            kind,
+            save.FileCount,
+            save.TotalBytes,
+            save.LastModifiedLocal,
+            save.Oversized,
+            [.. save.Unreadable.Select(path => path.RelativePath)],
+            ToComparisonKind(report.Verdict.Kind),
+            report.Newest?.TakenAt);
+    }
 
     public ComparisonResult Compare(
         SaveSnapshot save,

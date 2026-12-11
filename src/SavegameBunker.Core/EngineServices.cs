@@ -50,6 +50,7 @@ public sealed class EngineServices
         Archives = new ArchiveStore(fileOperations, clock);
         ProvenEqual = new ProvenEqualCache();
         Backup = new BackupEngine(Catalog, paths, Layout, SaveFolders, Archives, fileOperations, clock, ProvenEqual);
+        Status = new StatusEngine(paths, Catalog, SaveFolders, Archives, ProvenEqual, clock);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -75,6 +76,9 @@ public sealed class EngineServices
 
     /// <summary>The backup side of the engine: <c>EnsureBackup</c>, the one function behind the Backup button and the restore safety copy.</summary>
     public IBackupEngine Backup { get; }
+
+    /// <summary>The status check: one metadata-only walk, the right baseline archive and one verdict for the row, the bulk run and the startup reminder (BAK-09, BAK-10, BAK-14).</summary>
+    public StatusEngine Status { get; }
 
     internal AppLocations Locations { get; }
 
