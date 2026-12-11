@@ -125,6 +125,9 @@ public sealed class ManifestTests
         ["file time not a time"] = Edit(j => FirstFile(j)["lastWriteUtc"] = "yesterday"),
         ["created time without Z"] = Edit(j => j["createdUtc"] = "2026-12-11T03:51:14.0000000"),
         ["created time with an offset"] = Edit(j => j["createdUtc"] = "2026-12-11T04:51:14.0000000+01:00"),
+        ["file time in year 1"] = Edit(j => FirstFile(j)["lastWriteUtc"] = "0001-01-01T00:00:00.0000000Z"),
+        ["file time just before 1601"] = Edit(j => FirstFile(j)["lastWriteUtc"] = "1600-12-31T23:59:59.9999999Z"),
+        ["created time just before 1601"] = Edit(j => j["createdUtc"] = "1600-12-31T23:59:59.9999999Z"),
         ["complete with a skipped entry"] = Edit(j => AddSkipped(j)),
         ["incomplete without a skipped entry"] = Edit(j => j["complete"] = false),
         ["traversal empty directory"] = Edit(j => j["emptyDirectories"] = new JsonArray("../e")),
@@ -169,6 +172,16 @@ public sealed class ManifestTests
     public void The_valid_base_the_refusal_rows_start_from_is_accepted()
     {
         Assert.True(ManifestJson.Parse(Bytes(Valid()), "game.zip").IsSuccess);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-202")]
+    public void A_file_time_at_the_first_instant_the_file_system_can_hold_is_accepted()
+    {
+        JsonObject floor = Valid();
+        FirstFile(floor)["lastWriteUtc"] = "1601-01-01T00:00:00.0000000Z";
+
+        Assert.True(ManifestJson.Parse(Bytes(floor), "game.zip").IsSuccess);
     }
 
     [Fact]

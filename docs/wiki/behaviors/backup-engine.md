@@ -25,7 +25,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-202 — A malformed, unsupported or hostile manifest is refused
 - **Test:** `ManifestTests.A_manifest_that_is_malformed_unsupported_or_hostile_is_refused_and_never_throws` (Core tests, one row per refusal)
-- **Why it matters:** A manifest inside an archive is untrusted input. Traversal and reserved names, duplicate spellings of one file, bad hashes, lengths and times, an unknown version and a completeness flag that contradicts the skipped list are all refused with `ArchiveManifestInvalid`, and the parser never throws. The duplicate row is a case pair; an NFC/NFD pair is two names and is accepted (BHV-BACKUP-336).
+- **Why it matters:** A manifest inside an archive is untrusted input. Traversal and reserved names, duplicate spellings of one file, bad hashes, lengths and times (a time before 1601, which the file system cannot hold, is refused here so a verified archive never makes extraction throw), an unknown version and a completeness flag that contradicts the skipped list are all refused with `ArchiveManifestInvalid`, and the parser never throws. The duplicate row is a case pair; an NFC/NFD pair is two names and is accepted (BHV-BACKUP-336).
 
 ### BHV-BACKUP-203 — The size cap applies before parsing
 - **Test:** `ManifestTests.A_manifest_over_the_size_limit_is_refused_before_it_is_parsed` (Core tests)

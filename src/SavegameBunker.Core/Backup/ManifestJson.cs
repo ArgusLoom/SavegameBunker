@@ -230,14 +230,19 @@ public static class ManifestJson
         return true;
     }
 
+    // The first instant NTFS can hold (FILETIME zero); File.SetLastWriteTimeUtc throws below it.
+    private static readonly DateTime FileTimeFloor = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
     private static string FormatTime(DateTime utc) => utc.ToString(TimeFormat, CultureInfo.InvariantCulture);
 
     private static bool TryParseTime(string text, out DateTime utc)
     {
         // "O" keeps the kind: a trailing Z reads as Utc, an offset as Local and no designator as Unspecified.
         // Only a UTC value that formats back to the same text is accepted, so no second spelling exists.
+        // A time before 1601 is refused too: the file system cannot hold it, so extraction would throw on it.
         if (DateTime.TryParseExact(text, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out utc)
             && utc.Kind == DateTimeKind.Utc
+            && utc >= FileTimeFloor
             && FormatTime(utc) == text)
         {
             return true;
