@@ -15,6 +15,9 @@ public sealed class BackupEngineFaultTests : IDisposable
 {
     private const string EarlierName = "2026-12-11_080000.zip";
 
+    // The shape the engine names its staging files in ("." + 32 hex + ".zip.tmp"): the sweep removes only that.
+    private const string StaleStagingName = ".00000000000000000000000000000001.zip.tmp";
+
     private readonly BackupWorld _world = new();
     private readonly PhysicalFileOperations _real;
     private byte[] _earlierBytes = [];
@@ -40,7 +43,7 @@ public sealed class BackupEngineFaultTests : IDisposable
 
         Directory.CreateDirectory(_world.ArchiveFolder());
         File.WriteAllBytes(EarlierPath, _earlierBytes);
-        File.WriteAllText(Path.Combine(_world.ArchiveFolder(), ".killed-earlier.zip.tmp"), "leftover from a killed run");
+        File.WriteAllText(Path.Combine(_world.ArchiveFolder(), StaleStagingName), "leftover from a killed run");
     }
 
     /// <summary>Takes the earlier archive with a clean engine, then moves the clock on so the run under test names a later one.</summary>
@@ -156,7 +159,7 @@ public sealed class BackupEngineFaultTests : IDisposable
                         failed.Error.Code);
                     Assert.DoesNotContain(
                         Directory.GetFiles(_world.ArchiveFolder(), "*.zip.tmp"),
-                        path => !Path.GetFileName(path).StartsWith(".killed-", StringComparison.Ordinal));
+                        path => Path.GetFileName(path) != StaleStagingName);
                 }
                 else
                 {

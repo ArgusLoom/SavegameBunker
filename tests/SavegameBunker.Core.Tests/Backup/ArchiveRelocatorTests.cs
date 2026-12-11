@@ -19,6 +19,9 @@ public sealed class ArchiveRelocatorTests : IDisposable
     private const string Alpha = "alpha";
     private const string Beta = "beta";
 
+    // The shape the engine names its staging files in ("." + 32 hex + ".zip.tmp"): the sweep removes only that.
+    private const string StaleStagingName = ".00000000000000000000000000000001.zip.tmp";
+
     private readonly BackupWorld _world = new();
     private readonly PhysicalFileOperations _real;
 
@@ -79,7 +82,7 @@ public sealed class ArchiveRelocatorTests : IDisposable
 
     private static string[] StagingFiles(string folder) =>
         Directory.Exists(folder)
-            ? [.. Directory.GetFiles(folder, "*.tmp").Where(path => !Path.GetFileName(path).StartsWith(".killed-", StringComparison.Ordinal))]
+            ? [.. Directory.GetFiles(folder, "*.tmp").Where(path => Path.GetFileName(path) != StaleStagingName)]
             : [];
 
     // ------------------------------------------------------------------ the copy
@@ -361,7 +364,7 @@ public sealed class ArchiveRelocatorTests : IDisposable
         }
 
         Directory.CreateDirectory(TargetFolder);
-        File.WriteAllText(Path.Combine(TargetFolder, ".killed-earlier.zip.tmp"), "leftover from a killed run");
+        File.WriteAllText(Path.Combine(TargetFolder, StaleStagingName), "leftover from a killed run");
     }
 
     private async Task AssertSafeAsync(int n, string[] sources, Dictionary<string, byte[]> originals)

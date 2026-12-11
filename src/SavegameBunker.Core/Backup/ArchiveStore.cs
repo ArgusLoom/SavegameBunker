@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO.Compression;
 using System.IO.Enumeration;
 using System.Text;
@@ -126,12 +127,23 @@ public sealed class ArchiveStore
         }
     }
 
+    private static readonly SearchValues<char> HexDigits = SearchValues.Create("0123456789abcdefABCDEF");
+
+    // Exactly what NewStagingPath makes: a dot, 32 hex digits (Guid "N"), the staging suffix. Anything else that
+    // ends in ".zip.tmp" belongs to someone else (another archiver, the user), and the backup folder is theirs.
+    private static bool IsEngineStagingName(string fileName) =>
+        fileName.Length == 1 + 32 + StagingSuffix.Length
+        && fileName[0] == '.'
+        && fileName.EndsWith(StagingSuffix, StringComparison.OrdinalIgnoreCase)
+        && fileName.AsSpan(1, 32).IndexOfAnyExcept(HexDigits) < 0;
+
     /// <summary>
-    /// Deletes every <c>*.zip.tmp</c> file directly in <paramref name="archiveFolder"/>: the staging files a
-    /// killed backup left behind (BHV-BACKUP-018). Only that folder is looked at and only files whose name
-    /// ends in <c>.zip.tmp</c> go, so another game's folder, a finished archive and a folder are never
-    /// touched. A missing folder is nothing to sweep; a file that vanished or is held by another process is
-    /// skipped, because the next run sweeps it again and a stale file never blocks a backup.
+    /// Deletes the staging files directly in <paramref name="archiveFolder"/> that a killed backup left behind
+    /// (BHV-BACKUP-018): exactly the names <see cref="NewStagingPath"/> makes, <c>.&lt;32 hex digits&gt;.zip.tmp</c>
+    /// (BHV-BACKUP-343). Only that folder is looked at, so another game's folder, a finished archive, a folder and
+    /// any other <c>*.zip.tmp</c> file (read-only or not) are never touched. A missing folder is nothing to sweep;
+    /// a file that vanished or is held by another process is skipped, because the next run sweeps it again and a
+    /// stale file never blocks a backup.
     /// </summary>
     /// <param name="archiveFolder">A game's archive folder, <c>&lt;backupRoot&gt;/&lt;id&gt;</c>.</param>
     /// <param name="ct">Cancels the sweep between two files.</param>
@@ -146,11 +158,12 @@ public sealed class ArchiveStore
                 return;
             }
 
-            // The suffix is checked again because a Windows wildcard also matches on the 8.3 short name.
+            // The name is checked again because a Windows wildcard also matches on the 8.3 short name, and because
+            // a foreign "*.zip.tmp" in a folder the user chose is not ours to delete.
             stale =
             [
                 .. Directory.EnumerateFiles(archiveFolder, "*" + StagingSuffix)
-                    .Where(path => path.EndsWith(StagingSuffix, StringComparison.OrdinalIgnoreCase)),
+                    .Where(path => IsEngineStagingName(Path.GetFileName(path))),
             ];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

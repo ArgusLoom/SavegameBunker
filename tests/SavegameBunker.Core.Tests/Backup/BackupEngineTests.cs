@@ -393,8 +393,8 @@ public sealed class BackupEngineTests : IDisposable
         _world.WriteSave("slot.dat");
         Directory.CreateDirectory(_world.ArchiveFolder("alpha"));
         Directory.CreateDirectory(_world.ArchiveFolder("beta"));
-        string ownStale = Path.Combine(_world.ArchiveFolder("alpha"), ".killed.zip.tmp");
-        string otherStale = Path.Combine(_world.ArchiveFolder("beta"), ".killed.zip.tmp");
+        string ownStale = Path.Combine(_world.ArchiveFolder("alpha"), ".00000000000000000000000000000001.zip.tmp");
+        string otherStale = Path.Combine(_world.ArchiveFolder("beta"), ".00000000000000000000000000000001.zip.tmp");
         string notStaging = Path.Combine(_world.ArchiveFolder("alpha"), "notes.tmp");
         BackupWorld.Put(ownStale, "leftover");
         BackupWorld.Put(otherStale, "leftover");

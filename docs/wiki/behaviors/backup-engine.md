@@ -229,7 +229,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-289 — The sweep removes this game's stale staging files only
 - **Test:** `BackupEngineTests.A_stale_staging_file_in_the_games_own_folder_is_removed_and_another_games_is_left_alone` (Core tests)
-- **Why it matters:** A killed process leaves `*.zip.tmp`. The next create removes them in the game's own folder, and never touches another game's folder or a real archive.
+- **Why it matters:** A killed process leaves its staging file (`.<32 hex>.zip.tmp`, BHV-BACKUP-343). The next create removes them in the game's own folder, and never touches another game's folder, a real archive or a foreign `*.zip.tmp`.
 
 ### BHV-BACKUP-290 — A name collision takes the next sequence, to a limit
 - **Test:** `BackupEngineTests.A_taken_name_moves_on_to_the_next_collision_number_and_never_replaces_the_existing_file` and `When_the_bare_name_and_one_to_one_hundred_are_all_taken_the_backup_fails_and_deletes_its_staging_file` (Core tests)

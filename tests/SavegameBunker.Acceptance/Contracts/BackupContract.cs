@@ -383,7 +383,8 @@ public abstract class BackupContract : AcceptanceContract
         using var world = TestWorld.Create();
         var game = WithSaveFile(world);
         Directory.CreateDirectory(game.ArchiveDir);
-        File.WriteAllText(Path.Combine(game.ArchiveDir, "2020-01-01_000000.zip.tmp"), "leftover from a killed run");
+        // The shape both engines name a staging file in: a dot, 32 hex digits, ".zip.tmp".
+        File.WriteAllText(Path.Combine(game.ArchiveDir, ".00000000000000000000000000000001.zip.tmp"), "leftover from a killed run");
 
         var outcome = await driver.BackupAsync(game.CatalogPath, GameId, Default, ct: TestContext.Current.CancellationToken);
 

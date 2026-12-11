@@ -302,7 +302,8 @@ and silently replacing a broken catalog would destroy the user's own configurati
 > - **Staging.** The archive is staged in the destination folder under a hidden `.zip.tmp` name,
 >   flushed to disk and renamed into place without overwriting an existing file, so an interrupted run
 >   never leaves a half-written `.zip` and two backups in the same second never replace each other.
->   Stale staging files of a game are deleted at the start of that game's next backup.
+>   Stale staging files of a game (the exact `.<32 hex digits>.zip.tmp` names the app writes, nothing else
+>   ending in `.zip.tmp`) are deleted at the start of that game's next backup.
 > - **Verification by content.** After staging, the archive is reopened, every entry is read to the
 >   end and its SHA-256 is compared with the manifest, and the manifest is checked against the entries.
 >   The check is independent of the writer: it trusts nothing the writer computed in memory. Name and

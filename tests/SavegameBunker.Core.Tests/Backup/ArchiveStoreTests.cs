@@ -360,6 +360,41 @@ public sealed class ArchiveStoreTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-343")]
+    public async Task The_sweep_removes_only_the_exact_staging_name_and_leaves_a_foreign_zip_tmp_alone()
+    {
+        string archive = PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        string stale = ArchiveStore.NewStagingPath(GameFolder);
+        string upperHex = Path.Combine(GameFolder, ".0123456789ABCDEF0123456789ABCDEF.zip.tmp");
+        string[] foreign =
+        [
+            Path.Combine(GameFolder, "notes.zip.tmp"),
+            Path.Combine(GameFolder, ".autosave.zip.tmp"),
+            Path.Combine(GameFolder, "0123456789abcdef0123456789abcdef.zip.tmp"),
+            Path.Combine(GameFolder, ".0123456789abcdef0123456789abcde.zip.tmp"),
+            Path.Combine(GameFolder, ".0123456789abcdef0123456789abcdef0.zip.tmp"),
+            Path.Combine(GameFolder, ".0123456789abcdef0123456789abcdeg.zip.tmp"),
+            Path.Combine(GameFolder, "2026-12-08_100001.zip.tmp"),
+        ];
+        string foreignReadOnly = Path.Combine(GameFolder, "tool-work.zip.tmp");
+        foreach (string path in new[] { stale, upperHex, foreignReadOnly }.Concat(foreign))
+        {
+            await File.WriteAllTextAsync(path, "x", TestContext.Current.CancellationToken);
+        }
+
+        File.SetAttributes(foreignReadOnly, FileAttributes.ReadOnly);
+
+        await _store.SweepStagingAsync(GameFolder, TestContext.Current.CancellationToken);
+
+        Assert.False(File.Exists(stale));
+        Assert.False(File.Exists(upperHex));
+        Assert.All(foreign, path => Assert.True(File.Exists(path), path));
+        Assert.True(File.Exists(foreignReadOnly));
+        Assert.True(File.Exists(archive));
+        Assert.True(File.GetAttributes(foreignReadOnly).HasFlag(FileAttributes.ReadOnly));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-338")]
     public async Task Deleting_a_file_that_is_not_a_zip_is_refused_and_an_upper_case_extension_is_still_an_archive()
     {

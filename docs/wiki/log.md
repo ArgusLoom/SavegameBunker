@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] update | phase 4 review fixes, re-review findings
+
+WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-343. `ArchiveStore.SweepStagingAsync` deletes only the engine's exact staging name (`.` + 32 hex digits + `.zip.tmp`), never another `*.zip.tmp` in the game's folder, read-only or not. The stale-file fixtures of BHV-BACKUP-018, 289 and the fault and relocation rows now use that name. Pages touched: `behaviors/backup-listing.md`, `behaviors/backup-engine.md`, `behaviors/archive-relocation.md`, `index.md`, `log.md`; `SPEC.md` states the exact match.
+
 ## [2026-12-11] update | phase 4 review fixes, info findings
 
 IN-01: `behaviors/backup-listing.md` gains BHV-BACKUP-337. The manifest reader and the verifier share one filter for a damaged ZIP (`ArchiveOpener.IsDamagedZip`). Pages touched: `behaviors/backup-listing.md`, `index.md`, `log.md`.
