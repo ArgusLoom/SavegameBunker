@@ -43,6 +43,16 @@ internal static class ArchiveOpener
     }
 
     /// <summary>
+    /// Whether <paramref name="exception"/> says the file is not a readable ZIP: a structure that is wrong
+    /// (<see cref="InvalidDataException"/>), cut short (<see cref="EndOfStreamException"/>, which is an
+    /// <see cref="IOException"/> and so must be tested before any I/O filter) or a method this build cannot
+    /// read (<see cref="NotSupportedException"/>). The manifest reader and the verifier share it, so one
+    /// damaged archive is <see cref="ErrorCode.ArchiveCorrupt"/> on both paths and never "could not be opened".
+    /// </summary>
+    public static bool IsDamagedZip(Exception exception) =>
+        exception is InvalidDataException or EndOfStreamException or NotSupportedException;
+
+    /// <summary>
     /// The error an archive read failure maps to: missing, locked, offline cloud, or unreadable for any
     /// other reason, so the same exception is never reported two ways.
     /// </summary>

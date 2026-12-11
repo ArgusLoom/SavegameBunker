@@ -66,7 +66,7 @@ internal sealed class ArchiveVerifier(IFileOperations files, TimeProvider clock)
                 }
             }
         }
-        catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException or NotSupportedException)
+        catch (Exception ex) when (ArchiveOpener.IsDamagedZip(ex))
         {
             // Not a ZIP, a truncated one, a broken deflate stream or a method this build cannot read.
             return Corrupt(archivePath, ex.Message);

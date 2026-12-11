@@ -231,8 +231,9 @@ public sealed class ArchiveStore
         {
             return Result.Cancelled<Manifest?>();
         }
-        catch (InvalidDataException ex)
+        catch (Exception ex) when (ArchiveOpener.IsDamagedZip(ex))
         {
+            // The same filter as the verifier, so a truncated archive reads as corrupt here too.
             return Result.Fail<Manifest?>(OperationError.Of(ErrorCode.ArchiveCorrupt, path).WithDetail(ex.Message));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

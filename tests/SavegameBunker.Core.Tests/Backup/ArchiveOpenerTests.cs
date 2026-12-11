@@ -121,6 +121,21 @@ public sealed class ArchiveOpenerTests
         Assert.Equal(1, ops.Attempts);
     }
 
+    [Theory]
+    [InlineData(typeof(InvalidDataException), true)]
+    [InlineData(typeof(EndOfStreamException), true)]
+    [InlineData(typeof(NotSupportedException), true)]
+    [InlineData(typeof(IOException), false)]
+    [InlineData(typeof(UnauthorizedAccessException), false)]
+    [InlineData(typeof(FileNotFoundException), false)]
+    [Trait("Behavior", "BHV-BACKUP-337")]
+    public void A_truncated_or_unreadable_ZIP_structure_is_one_set_of_exceptions_for_the_manifest_reader_and_the_verifier(Type exception, bool damaged)
+    {
+        Exception ex = (Exception)Activator.CreateInstance(exception, "x")!;
+
+        Assert.Equal(damaged, ArchiveOpener.IsDamagedZip(ex));
+    }
+
     private static IOException Locked(uint hresult) => new("held", unchecked((int)hresult));
 
     private static Exception Make(string failure) => failure switch
