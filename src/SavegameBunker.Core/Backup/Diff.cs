@@ -23,6 +23,9 @@ public sealed record DiffOptions(DiffLevel Level, TimeSpan TimeTolerance)
     /// comes from ZIP entry times, which have two-second resolution (STACK finding 5).
     /// </summary>
     public static DiffOptions LegacyMetadata { get; } = new(DiffLevel.Metadata, TimeSpan.FromSeconds(2));
+
+    /// <summary>Compare length and time exactly (assumption A1).</summary>
+    public static DiffOptions ManifestMetadata { get; } = new(DiffLevel.Metadata, TimeSpan.Zero);
 }
 
 /// <summary>A file that exists on both sides with different content or metadata.</summary>

@@ -128,15 +128,7 @@ public sealed class SnapshotTests
         Assert.Equal(TimeSpan.Zero, DiffOptions.ContentExact.TimeTolerance);
         Assert.Equal(DiffLevel.Metadata, DiffOptions.LegacyMetadata.Level);
         Assert.Equal(TimeSpan.FromSeconds(2), DiffOptions.LegacyMetadata.TimeTolerance);
-    }
-
-    [Fact]
-    public void Diff_Compare_is_a_contract_whose_logic_waits_for_BAK_09()
-    {
-        Snapshot empty = Make(Presence.Missing);
-
-        NotImplementedException thrown = Assert.Throws<NotImplementedException>(() => Diff.Compare(empty, empty, DiffOptions.ContentExact));
-
-        Assert.Contains("BAK-09", thrown.Message, StringComparison.Ordinal);
+        Assert.Equal(DiffLevel.Metadata, DiffOptions.ManifestMetadata.Level);
+        Assert.Equal(TimeSpan.Zero, DiffOptions.ManifestMetadata.TimeTolerance);
     }
 }
