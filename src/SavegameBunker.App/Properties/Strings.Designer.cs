@@ -142,6 +142,24 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The backup &quot;{0}&quot; is stored online only and is not on this PC. Check that your sync app is running..
+        /// </summary>
+        public static string Error_ArchiveCloudUnavailable {
+            get {
+                return ResourceManager.GetString("Error_ArchiveCloudUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup &quot;{0}&quot; is damaged and cannot be read..
+        /// </summary>
+        public static string Error_ArchiveCorrupt {
+            get {
+                return ResourceManager.GetString("Error_ArchiveCorrupt", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The backup contains an entry with no name..
         /// </summary>
         public static string Error_ArchiveEntryEmpty {
@@ -201,6 +219,51 @@ namespace SavegameBunker.App.Properties {
         public static string Error_ArchiveEntryTraversal {
             get {
                 return ResourceManager.GetString("Error_ArchiveEntryTraversal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup &quot;{0}&quot; is in use by another program right now..
+        /// </summary>
+        public static string Error_ArchiveLocked {
+            get {
+                return ResourceManager.GetString("Error_ArchiveLocked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup &quot;{0}&quot; has a manifest that is unreadable or not supported, so it cannot be used..
+        /// </summary>
+        public static string Error_ArchiveManifestInvalid {
+            get {
+                return ResourceManager.GetString("Error_ArchiveManifestInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup &quot;{0}&quot; could not be found. It may have been moved or deleted..
+        /// </summary>
+        public static string Error_ArchiveNotFound {
+            get {
+                return ResourceManager.GetString("Error_ArchiveNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup &quot;{0}&quot; could not be opened..
+        /// </summary>
+        public static string Error_ArchiveUnreadable {
+            get {
+                return ResourceManager.GetString("Error_ArchiveUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The backup folder &quot;{0}&quot; is not available right now..
+        /// </summary>
+        public static string Error_BackupRootUnavailable {
+            get {
+                return ResourceManager.GetString("Error_BackupRootUnavailable", resourceCulture);
             }
         }
 
@@ -340,11 +403,47 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to There is no free name left for a new backup in &quot;{0}&quot;..
+        /// </summary>
+        public static string Error_RenameLimitReached {
+            get {
+                return ResourceManager.GetString("Error_RenameLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to &quot;{0}&quot; could not be read, so the restore stopped before changing anything..
         /// </summary>
         public static string Error_SaveFilesUnreadable {
             get {
                 return ResourceManager.GetString("Error_SaveFilesUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder &quot;{0}&quot; could not be read..
+        /// </summary>
+        public static string Error_SaveFolderUnreadable {
+            get {
+                return ResourceManager.GetString("Error_SaveFolderUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The new backup &quot;{0}&quot; did not pass its check, so it was removed..
+        /// </summary>
+        public static string Error_VerificationFailed {
+            get {
+                return ResourceManager.GetString("Error_VerificationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &quot;{0}&quot; could not be written..
+        /// </summary>
+        public static string Error_WriteFailed {
+            get {
+                return ResourceManager.GetString("Error_WriteFailed", resourceCulture);
             }
         }
 

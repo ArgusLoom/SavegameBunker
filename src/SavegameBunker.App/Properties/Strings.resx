@@ -132,6 +132,50 @@
     <value>SavegameBunker couldn't check where {0} really points, so it won't back up or restore there until it can.</value>
     <comment>ErrorCode.LayoutUnknown; {0} is the folder that could not be resolved.</comment>
   </data>
+  <data name="Error_BackupRootUnavailable" xml:space="preserve">
+    <value>The backup folder "{0}" is not available right now.</value>
+    <comment>ErrorCode.BackupRootUnavailable; {0} is the backup folder.</comment>
+  </data>
+  <data name="Error_SaveFolderUnreadable" xml:space="preserve">
+    <value>The save folder "{0}" could not be read.</value>
+    <comment>ErrorCode.SaveFolderUnreadable; {0} is the save folder.</comment>
+  </data>
+  <data name="Error_VerificationFailed" xml:space="preserve">
+    <value>The new backup "{0}" did not pass its check, so it was removed.</value>
+    <comment>ErrorCode.VerificationFailed; {0} is the archive that failed to verify.</comment>
+  </data>
+  <data name="Error_WriteFailed" xml:space="preserve">
+    <value>"{0}" could not be written.</value>
+    <comment>ErrorCode.WriteFailed; {0} is the path that could not be written.</comment>
+  </data>
+  <data name="Error_ArchiveCorrupt" xml:space="preserve">
+    <value>The backup "{0}" is damaged and cannot be read.</value>
+    <comment>ErrorCode.ArchiveCorrupt; {0} is the archive path.</comment>
+  </data>
+  <data name="Error_ArchiveManifestInvalid" xml:space="preserve">
+    <value>The backup "{0}" has a manifest that is unreadable or not supported, so it cannot be used.</value>
+    <comment>ErrorCode.ArchiveManifestInvalid; {0} is the archive path.</comment>
+  </data>
+  <data name="Error_ArchiveNotFound" xml:space="preserve">
+    <value>The backup "{0}" could not be found. It may have been moved or deleted.</value>
+    <comment>ErrorCode.ArchiveNotFound; {0} is the archive path.</comment>
+  </data>
+  <data name="Error_ArchiveLocked" xml:space="preserve">
+    <value>The backup "{0}" is in use by another program right now.</value>
+    <comment>ErrorCode.ArchiveLocked; {0} is the archive path.</comment>
+  </data>
+  <data name="Error_ArchiveCloudUnavailable" xml:space="preserve">
+    <value>The backup "{0}" is stored online only and is not on this PC. Check that your sync app is running.</value>
+    <comment>ErrorCode.ArchiveCloudUnavailable; {0} is the archive path.</comment>
+  </data>
+  <data name="Error_ArchiveUnreadable" xml:space="preserve">
+    <value>The backup "{0}" could not be opened.</value>
+    <comment>ErrorCode.ArchiveUnreadable; {0} is the archive path.</comment>
+  </data>
+  <data name="Error_RenameLimitReached" xml:space="preserve">
+    <value>There is no free name left for a new backup in "{0}".</value>
+    <comment>ErrorCode.RenameLimitReached; {0} is the game's backup folder.</comment>
+  </data>
   <data name="CatalogDamagedLine" xml:space="preserve">
     <value>line {0}</value>
     <comment>One damaged catalog entry in Error_CatalogHasDamagedEntries; {0} is its start line number.</comment>

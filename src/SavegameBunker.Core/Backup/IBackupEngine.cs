@@ -1,4 +1,3 @@
-using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.Core.Backup;
@@ -12,17 +11,19 @@ public interface IBackupEngine
 {
     /// <summary>
     /// The one function behind the Backup button and the restore safety copy (ARCHITECTURE 5.2):
-    /// make sure the current save folder of <paramref name="game"/> is on the backup volume, by
+    /// make sure the current save folder of the requested game is on the backup volume, by
     /// reusing a matching archive or writing a verified new one. Never throws across the boundary;
     /// every failure and a cancellation come back as a case of the result.
     /// </summary>
-    /// <param name="game">The game to protect.</param>
-    /// <param name="options">Whether a matching archive may be reused and a partial one written; use one of the named presets.</param>
+    /// <param name="request">
+    /// The call: the catalog, the game, the options and the operation. It carries the whole catalog and not
+    /// only the game because the backup root resolves next to the catalog file, and every game's archive
+    /// folder enters the overlap check (CAT-03). The options are one of the named presets.
+    /// </param>
     /// <param name="progress">Receives progress reports, or null.</param>
     /// <param name="cancellationToken">Cancels the operation; the result is then <c>Cancelled</c> and no archive is published.</param>
     Task<EnsureBackupResult> EnsureBackupAsync(
-        GameId game,
-        EnsureBackupOptions options,
+        EnsureBackupRequest request,
         IProgress<OperationProgress>? progress,
         CancellationToken cancellationToken);
 }

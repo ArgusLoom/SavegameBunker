@@ -45,7 +45,7 @@ internal sealed partial class ManifestJsonContext : JsonSerializerContext;
 /// <summary>
 /// Serializes and parses the v2 manifest (BAK-01, C1). The parser treats the bytes as untrusted input:
 /// an archive can come from another machine or a hand edit, so every refusal is a failed
-/// <see cref="Result{T}"/> with <c>ArchiveManifestInvalid</c> and the caller never
+/// <see cref="Result{T}"/> with <see cref="ErrorCode.ArchiveManifestInvalid"/> and the caller never
 /// falls back to reading the archive as a legacy one (T-04-05).
 /// </summary>
 /// <remarks>
@@ -56,9 +56,6 @@ internal sealed partial class ManifestJsonContext : JsonSerializerContext;
 public static class ManifestJson
 {
     private const string TimeFormat = "O";
-
-    // Task 2 and 3 of plan 04-02 swap this placeholder for the real code in the same plan.
-    private const ErrorCode InvalidCode = ErrorCode.ArchiveEntryEmpty;
 
     /// <summary>The manifest as UTF-8 JSON bytes without a byte order mark; equal manifests give equal bytes.</summary>
     public static byte[] Serialize(Manifest manifest)
@@ -204,7 +201,7 @@ public static class ManifestJson
     }
 
     private static Result<Manifest> Refuse(string displayPath, string reason) =>
-        Result.Fail<Manifest>(OperationError.Of(InvalidCode, displayPath).WithDetail(reason));
+        Result.Fail<Manifest>(OperationError.Of(ErrorCode.ArchiveManifestInvalid, displayPath).WithDetail(reason));
 
     // A directory is validated as a directory, with a trailing separator, but is stored without one.
     private static bool IsCanonicalPath(string path, bool directory)

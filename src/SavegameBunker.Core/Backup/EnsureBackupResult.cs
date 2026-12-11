@@ -67,7 +67,17 @@ public sealed record BackupNote(BackupNoteKind Kind, string RelativePath);
 /// <param name="Game">The game to protect.</param>
 /// <param name="Options">How the call behaves; one of the named presets.</param>
 /// <param name="Operation">The operation the call belongs to.</param>
-public sealed record EnsureBackupRequest(CatalogLoad Catalog, GameId Game, EnsureBackupOptions Options, OperationId Operation);
+public sealed record EnsureBackupRequest(CatalogLoad Catalog, GameId Game, EnsureBackupOptions Options, OperationId Operation)
+{
+    /// <summary>
+    /// The loaded catalog: the backup root resolves next to the catalog file, and every game's archive
+    /// folder enters the overlap check (CAT-03), so the engine needs the whole catalog, not one game.
+    /// </summary>
+    public CatalogLoad Catalog { get; } = Catalog ?? throw new ArgumentNullException(nameof(Catalog));
+
+    /// <summary>How the call behaves; one of the named presets.</summary>
+    public EnsureBackupOptions Options { get; } = Options ?? throw new ArgumentNullException(nameof(Options));
+}
 
 /// <summary>
 /// The result of <c>EnsureBackup</c>, the one function behind the Backup button and the restore
@@ -82,6 +92,11 @@ public sealed record EnsureBackupRequest(CatalogLoad Catalog, GameId Game, Ensur
 /// "exhaustive switch": the compiler cannot prove a switch over a class hierarchy exhaustive, and a
 /// switch without a discard arm would warn (CS8509) while one with a discard hides a new case.
 /// Restore continuation is decided in one place, <see cref="RestoreGate"/>.
+///
+/// The cases that end well carry what a user may want to know without it being a failure: Created, Reused,
+/// Partial and NothingToProtect expose <c>Notes</c> (BAK-05, a left-out <c>.savegamebunker</c> folder),
+/// NothingToProtect names whether the save folder is missing or empty (C4), and Failed can carry the
+/// unreadable paths of an all-unreadable save folder (BAK-08).
 /// </remarks>
 public abstract class EnsureBackupResult : GameOutcome
 {
@@ -93,14 +108,14 @@ public abstract class EnsureBackupResult : GameOutcome
     public static EnsureBackupResult Created(BackupArchiveRef archive)
     {
         ArgumentNullException.ThrowIfNull(archive);
-        return new EnsureBackupCreated(archive);
+        return new EnsureBackupCreated(archive, []);
     }
 
     /// <summary>An existing complete archive still matches the save folder, so no new one was written.</summary>
     public static EnsureBackupResult Reused(BackupArchiveRef archive)
     {
         ArgumentNullException.ThrowIfNull(archive);
-        return new EnsureBackupReused(archive);
+        return new EnsureBackupReused(archive, []);
     }
 
     /// <summary>
@@ -116,32 +131,72 @@ public abstract class EnsureBackupResult : GameOutcome
             throw new ArgumentException("A partial result names at least one unreadable path.", nameof(unreadable));
         }
 
-        return new EnsureBackupPartial(archive, unreadable);
+        return new EnsureBackupPartial(archive, unreadable, []);
     }
 
-    /// <summary>Created with notes.</summary>
-    public static EnsureBackupResult Created(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes) => Created(archive);
+    /// <summary>A new archive was written and verified, with informational notes (BAK-05).</summary>
+    public static EnsureBackupResult Created(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        ArgumentNullException.ThrowIfNull(notes);
+        return new EnsureBackupCreated(archive, notes);
+    }
 
-    /// <summary>Reused with notes.</summary>
-    public static EnsureBackupResult Reused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes) => Reused(archive);
+    /// <summary>An existing archive was reused, with informational notes (BAK-05).</summary>
+    public static EnsureBackupResult Reused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        ArgumentNullException.ThrowIfNull(notes);
+        return new EnsureBackupReused(archive, notes);
+    }
 
-    /// <summary>Partial with notes.</summary>
-    public static EnsureBackupResult Partial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable, IReadOnlyList<BackupNote> notes) => Partial(archive, unreadable);
+    /// <summary>A partial archive was written, with informational notes (BAK-05, BAK-08).</summary>
+    public static EnsureBackupResult Partial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable, IReadOnlyList<BackupNote> notes)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        ArgumentNullException.ThrowIfNull(unreadable);
+        ArgumentNullException.ThrowIfNull(notes);
+        if (unreadable.Count == 0)
+        {
+            throw new ArgumentException("A partial result names at least one unreadable path.", nameof(unreadable));
+        }
 
-    /// <summary>The save folder is missing or provably empty, so there was nothing to protect and nothing was written.</summary>
-    public static EnsureBackupResult NothingToProtect(NothingToProtectReason reason) => new EnsureBackupNothingToProtect();
+        return new EnsureBackupPartial(archive, unreadable, notes);
+    }
 
-    /// <summary>Nothing to protect, with notes.</summary>
-    public static EnsureBackupResult NothingToProtect(NothingToProtectReason reason, IReadOnlyList<BackupNote> notes) => new EnsureBackupNothingToProtect();
+    /// <summary>
+    /// The save folder is missing or provably empty, so there was nothing to protect and nothing was
+    /// written. <paramref name="reason"/> says which, because the two read differently to a user (C4).
+    /// </summary>
+    public static EnsureBackupResult NothingToProtect(NothingToProtectReason reason) =>
+        new EnsureBackupNothingToProtect(reason, []);
 
-    /// <summary>Failed, naming unreadable paths.</summary>
-    public static EnsureBackupResult Failed(OperationError error, IReadOnlyList<UnreadablePath> unreadable) => Failed(error);
+    /// <summary>
+    /// Nothing to protect, with notes: a save folder that holds only a hand-copied <c>.savegamebunker</c>
+    /// folder is empty for backup purposes and still names the folder it left out (BAK-05).
+    /// </summary>
+    public static EnsureBackupResult NothingToProtect(NothingToProtectReason reason, IReadOnlyList<BackupNote> notes)
+    {
+        ArgumentNullException.ThrowIfNull(notes);
+        return new EnsureBackupNothingToProtect(reason, notes);
+    }
+
+    /// <summary>
+    /// The backup failed and the paths that could not be read are named: an <see cref="ErrorCode.AllUnreadable"/>
+    /// failure carries the skipped paths so the message can list them (BAK-08).
+    /// </summary>
+    public static EnsureBackupResult Failed(OperationError error, IReadOnlyList<UnreadablePath> unreadable)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(unreadable);
+        return new EnsureBackupFailed(error, unreadable);
+    }
 
     /// <summary>The backup failed for the reason <paramref name="error"/> names; nothing usable was written.</summary>
     public static EnsureBackupResult Failed(OperationError error)
     {
         ArgumentNullException.ThrowIfNull(error);
-        return new EnsureBackupFailed(error);
+        return new EnsureBackupFailed(error, []);
     }
 
     /// <summary>The caller cancelled the operation; no archive was published.</summary>
@@ -163,10 +218,14 @@ public abstract class EnsureBackupResult : GameOutcome
 /// <summary>A new, verified, complete archive was written.</summary>
 public sealed class EnsureBackupCreated : EnsureBackupResult
 {
-    /// <summary>Notes.</summary>
-    public IReadOnlyList<BackupNote> Notes { get; } = [];
+    internal EnsureBackupCreated(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    {
+        Archive = archive;
+        Notes = [.. notes];
+    }
 
-    internal EnsureBackupCreated(BackupArchiveRef archive) => Archive = archive;
+    /// <summary>What the backup noticed and left out on purpose; empty when there is nothing to say.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; }
 
     /// <summary>The archive that was written.</summary>
     public BackupArchiveRef Archive { get; }
@@ -188,13 +247,17 @@ public sealed class EnsureBackupCreated : EnsureBackupResult
 /// <summary>An existing complete archive already matched the save folder.</summary>
 public sealed class EnsureBackupReused : EnsureBackupResult
 {
-    /// <summary>Notes.</summary>
-    public IReadOnlyList<BackupNote> Notes { get; } = [];
-
-    internal EnsureBackupReused(BackupArchiveRef archive) => Archive = archive;
+    internal EnsureBackupReused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    {
+        Archive = archive;
+        Notes = [.. notes];
+    }
 
     /// <summary>The archive that was reused.</summary>
     public BackupArchiveRef Archive { get; }
+
+    /// <summary>What the backup noticed and left out on purpose; empty when there is nothing to say.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; }
 
     /// <inheritdoc />
     public override T Match<T>(
@@ -213,13 +276,11 @@ public sealed class EnsureBackupReused : EnsureBackupResult
 /// <summary>An archive was written, but some files could not be read and are not in it.</summary>
 public sealed class EnsureBackupPartial : EnsureBackupResult
 {
-    /// <summary>Notes.</summary>
-    public IReadOnlyList<BackupNote> Notes { get; } = [];
-
-    internal EnsureBackupPartial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable)
+    internal EnsureBackupPartial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable, IReadOnlyList<BackupNote> notes)
     {
         Archive = archive;
-        Unreadable = unreadable;
+        Unreadable = [.. unreadable];
+        Notes = [.. notes];
     }
 
     /// <summary>The partial archive that was written.</summary>
@@ -227,6 +288,9 @@ public sealed class EnsureBackupPartial : EnsureBackupResult
 
     /// <summary>The paths that are missing from the archive, with the reason each could not be read; never empty.</summary>
     public IReadOnlyList<UnreadablePath> Unreadable { get; }
+
+    /// <summary>What the backup noticed and left out on purpose; empty when there is nothing to say.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; }
 
     /// <inheritdoc />
     public override T Match<T>(
@@ -245,15 +309,17 @@ public sealed class EnsureBackupPartial : EnsureBackupResult
 /// <summary>The save folder is missing or provably empty; nothing was written.</summary>
 public sealed class EnsureBackupNothingToProtect : EnsureBackupResult
 {
-    /// <summary>Reason.</summary>
+    internal EnsureBackupNothingToProtect(NothingToProtectReason reason, IReadOnlyList<BackupNote> notes)
+    {
+        Reason = reason;
+        Notes = [.. notes];
+    }
+
+    /// <summary>Whether the save folder is missing or empty.</summary>
     public NothingToProtectReason Reason { get; }
 
-    /// <summary>Notes.</summary>
-    public IReadOnlyList<BackupNote> Notes { get; } = [];
-
-    internal EnsureBackupNothingToProtect()
-    {
-    }
+    /// <summary>What the backup noticed and left out on purpose; empty when there is nothing to say.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; }
 
     /// <inheritdoc />
     public override T Match<T>(
@@ -272,13 +338,17 @@ public sealed class EnsureBackupNothingToProtect : EnsureBackupResult
 /// <summary>The backup failed; nothing usable was written.</summary>
 public sealed class EnsureBackupFailed : EnsureBackupResult
 {
-    /// <summary>Unreadable.</summary>
-    public IReadOnlyList<UnreadablePath> Unreadable { get; } = [];
-
-    internal EnsureBackupFailed(OperationError error) => Error = error;
+    internal EnsureBackupFailed(OperationError error, IReadOnlyList<UnreadablePath> unreadable)
+    {
+        Error = error;
+        Unreadable = [.. unreadable];
+    }
 
     /// <summary>Why it failed, including <see cref="ErrorCode.AllUnreadable"/> and <see cref="ErrorCode.SaveFilesUnreadable"/>.</summary>
     public OperationError Error { get; }
+
+    /// <summary>The paths that could not be read when that is why it failed; empty unless the failure carries them (BAK-08).</summary>
+    public IReadOnlyList<UnreadablePath> Unreadable { get; }
 
     /// <inheritdoc />
     public override T Match<T>(
