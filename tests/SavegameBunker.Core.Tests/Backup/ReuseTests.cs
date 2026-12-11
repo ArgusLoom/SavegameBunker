@@ -417,7 +417,7 @@ public sealed class ReuseTests : IDisposable
     // ------------------------------------------------------------------ BAK-10: what the session remembers
 
     [Fact]
-    [Trait("Behavior", "BHV-BACKUP-312")]
+    [Trait("Behavior", "BHV-BACKUP-311")]
     public async Task Only_a_reuse_by_content_is_remembered_and_no_other_result_enters_the_cache()
     {
         (EngineServices engine, CatalogLoad load) = await StartAsync(BackupWorld.Game, "beta");

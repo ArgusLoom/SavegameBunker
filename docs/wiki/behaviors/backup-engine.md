@@ -1,6 +1,6 @@
 ---
 type: behavior
-description: "The v2 backup engine's own behaviours: the archive manifest (round trip, fail-closed refusals, size cap, deterministic bytes, no archive kind), the metadata-only walk of a save folder, the exception classifier, the SHA-256 hasher, and the archive writer and verifier (manifest from packed bytes, exact membership, SHA-256 check, UTF-8 names, Zip64), and the create path of EnsureBackup (outcomes, sweep, name ladder, fault harness, progress)"
+description: "The v2 backup engine's own behaviours: the archive manifest (round trip, fail-closed refusals, size cap, deterministic bytes, no archive kind), the metadata-only walk of a save folder, the exception classifier, the SHA-256 hasher, and the archive writer and verifier (manifest from packed bytes, exact membership, SHA-256 check, UTF-8 names, Zip64), the create path of EnsureBackup (outcomes, sweep, name ladder, fault harness, progress), and the reuse decision with the session cache of proven-equal content"
 last_verified: 2026-12-11
 status: stable
 applies_to: v2
@@ -16,7 +16,7 @@ Entries for the v2 backup engine as it is built in phase 4, in the order the pla
 manifest format (BAK-01); the shape itself is on [Archive manifest](../concepts/archive-manifest.md). BHV-BACKUP-220 to 237 are the
 readers every action shares: the walk, the exception classifier, the hasher and the free-space figure. BHV-BACKUP-260 to 277 are
 the archive writer and verifier: an archive staged from the packed bytes and held to its manifest on the way back. The tests hold
-the behaviour and this page maps each ID to its test. BHV-BACKUP-280 to 299 are the create path of `EnsureBackup` (plan 04-06): outcomes, the sweep, the name ladder, the fault harness and progress. Later plans add BHV-BACKUP-300 to 319 here. The v1 archive behaviours
+the behaviour and this page maps each ID to its test. BHV-BACKUP-280 to 299 are the create path of `EnsureBackup` (plan 04-06): outcomes, the sweep, the name ladder, the fault harness and progress. BHV-BACKUP-300 to 315 are the reuse decision of `EnsureBackup` (plan 04-07) and the session memory of what it proved equal; later plans add BHV-BACKUP-316 to 319 here. The v1 archive behaviours
 stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-201 — A snapshot survives the manifest round trip
@@ -274,3 +274,67 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-299 — A 5 MB single-file backup reports a moving bar that ends at the total
 - **Test:** `BackupEngineTests.A_five_megabyte_file_reports_at_least_four_monotonic_packing_steps_ending_at_the_total_and_one_final_publishing_report` (Core tests)
 - **Why it matters:** The engine uses a 100 ms interval and 16 steps. One 5 MB file gives between 4 and 24 Packing reports, monotonic, ending at the packed total; the phases arrive in order and exactly one report, the Publishing one, is final.
+
+### BHV-BACKUP-300 — An unchanged game is reused and nothing is written
+- **Test:** `ReuseTests.An_unchanged_game_is_reused_with_the_same_archive_and_nothing_is_written` (Core tests)
+- **Why it matters:** BAK-06, OD8; the acceptance side is BHV-BACKUP-034 in [Backup archive](backup-archive.md). A second backup of unchanged saves returns `Reused` with the existing archive, writes no new file and makes no counted mutation. The decision is full SHA-256 equality of every live file with the newest archive's manifest, and only after that archive's payload was read back and verified.
+
+### BHV-BACKUP-301 — Same length and time with other content is a new archive, and hashing stops at the first mismatch
+- **Test:** `ReuseTests.A_file_with_the_same_length_and_time_but_other_content_is_a_new_archive_and_hashing_stops_at_the_first_mismatch` (Core tests)
+- **Why it matters:** OD18. Length and time never prove "unchanged". A file edited to the same length with its time put back is found by its hash, and the fill stops there: one live open when the first file in path order differs, three when the last one does.
+
+### BHV-BACKUP-302 — A structural change is proven with no live file read
+- **Test:** `ReuseTests.A_structural_change_is_a_new_archive_and_no_live_file_is_read_to_prove_it` (Core tests, five cases)
+- **Why it matters:** An added, removed or resized file, or an added or removed empty folder, shows "changed" from the walk and the manifest alone. The row counts live-file opens through the fault seam and expects exactly 0.
+
+### BHV-BACKUP-303 — A new time with the same content is reused and remembered
+- **Test:** `ReuseTests.A_file_with_a_new_time_and_the_same_content_is_reused_and_the_proof_is_remembered_for_the_session` (Core tests)
+- **Why it matters:** BAK-10, OD24. A touched file is hashed (metadata never proves "unchanged"), found equal and reused. The proof is kept for the session under the new time, and the walk from before the touch is a different key.
+
+### BHV-BACKUP-304 — Only the newest complete v2 archive is a candidate (decision D-R1)
+- **Test:** `ReuseTests.Only_the_newest_complete_v2_archive_is_a_candidate_so_any_other_newest_archive_leads_to_a_new_one` (Core tests, five cases: `-partial`, a legacy archive, a broken manifest, a renamed `.zip`, a `-pre-restore` archive)
+- **Why it matters:** An older complete archive behind a newer `-partial` one is not reused: that would leave the newest archive partial, status would keep saying so and "back up all changed" would loop. Writing a new complete archive ends that state. Every one of these leaves the newer file byte-identical. D-R1 is reversible: searching back for the newest complete v2 archive is a one-condition change in `TryReuseAsync`.
+
+### BHV-BACKUP-305 — A matching manifest over a corrupt payload is never reused and never deleted
+- **Test:** `ReuseTests.A_matching_manifest_over_a_corrupt_payload_is_never_reused_and_the_archive_is_kept` (Core tests)
+- **Why it matters:** MILESTONE-CONTEXT section 5 acceptance case 1, T-04-22. The manifest is a claim until the payload is read back. One flipped payload byte with the manifest untouched makes the live hashes match and the verification fail, so a new archive is written and the damaged one stays on disk, byte-identical, for the user to decide about. Nothing is remembered.
+
+### BHV-BACKUP-306 — A live file that cannot be read is never reused
+- **Test:** `ReuseTests.A_live_file_that_cannot_be_read_is_never_reused_and_the_new_archive_is_partial` (Core tests, Windows lock)
+- **Why it matters:** Equality is never claimed over data that was not read. A file held open without sharing fails the hash step, the create path runs and writes a `-partial` archive naming it.
+
+### BHV-BACKUP-307 — "Back up anyway" skips only the reuse decision
+- **Test:** `ReuseTests.Back_up_anyway_writes_a_new_archive_for_an_unchanged_game` and `Back_up_anyway_still_verifies_the_new_archive_before_publishing_it` (Core tests)
+- **Why it matters:** BAK-07. `EnsureBackupOptions.ForBackupAnyway` (AllowReuse false) writes a new archive for an unchanged game, and a damaged staging file still ends as `Failed(VerificationFailed)` with nothing published. The row-menu entry and its text are Phase 7; the exact meaning of the option is an owner assumption recorded in the plan.
+
+### BHV-BACKUP-308 — A cancel while hashing returns Cancelled and writes nothing
+- **Test:** `ReuseTests.A_cancel_while_hashing_returns_cancelled_and_writes_nothing` (Core tests)
+- **Why it matters:** A large save set can take a while to hash, and an online-only OneDrive file is downloaded by the read (OD18, accepted). The cancel is an outcome: no new archive, no staging file, nothing remembered.
+
+### BHV-BACKUP-309 — Reuse reports hashing and then verifying progress
+- **Test:** `ReuseTests.Reuse_reports_hashing_and_then_verifying_progress_that_ends_at_the_totals_and_no_packing` (Core tests)
+- **Why it matters:** The wait for a "nothing changed" answer is two reads, so both are shown through the operation's throttle: Walking, Hashing and Verifying in that order, each monotonic and ending at its total, with no Packing and no final Publishing report.
+
+### BHV-BACKUP-310 — A reused result carries the notes of the walk
+- **Test:** `ReuseTests.A_reused_result_carries_the_notes_of_the_walk` (Core tests)
+- **Why it matters:** BAK-05. A left-out `.savegamebunker` folder is told on every backup, including one that wrote nothing.
+
+### BHV-BACKUP-311 — Only a reuse by content enters the session memory
+- **Test:** `ReuseTests.Only_a_reuse_by_content_is_remembered_and_no_other_result_enters_the_cache` (Core tests)
+- **Why it matters:** BAK-10. `Created`, `NothingToProtect`, `Failed` and a changed game leave the cache empty, and so does a cancel that arrives after the content was proven equal but before the archive was read back. Only the finished `Reused` remembers, so a hit always means "equal by content".
+
+### BHV-BACKUP-312 — A remembered proof matches the same archive and the same live set
+- **Test:** `ProvenEqualCacheTests.A_remembered_proof_matches_the_same_game_archive_and_live_set` and `Nothing_is_proven_before_a_proof_is_remembered` (Core tests)
+- **Why it matters:** OD24. Status will ask the cache before it reads anything. One proof is kept per game and archive for the session; the next launch checks once again, which is accepted.
+
+### BHV-BACKUP-313 — A changed live set or archive is a miss
+- **Test:** `ProvenEqualCacheTests.A_live_set_that_differs_in_any_file_or_folder_is_not_proven` (seven cases) and `A_different_archive_or_game_is_not_proven` (four cases) (Core tests)
+- **Why it matters:** The key is the game, the archive (path, size and moment) and, for the live set, every file's path, length and last write time plus every empty folder. A miss costs one re-check; a false hit would say "backed up" about files that changed.
+
+### BHV-BACKUP-314 — Paths are keyed the way Windows compares them
+- **Test:** `ProvenEqualCacheTests.A_case_only_respelling_of_the_same_live_set_hits_the_remembered_proof` and `An_nfc_and_nfd_spelling_of_the_same_name_is_one_key` (Core tests)
+- **Why it matters:** `WindowsPathComparer` treats a case-only or NFC/NFD respelling as the same name, so the cache does too (through its internal `Canonical`, which is the NFC form in upper case); otherwise a walk that spells a name differently would never hit.
+
+### BHV-BACKUP-315 — A newer proof for the same archive replaces the older one
+- **Test:** `ProvenEqualCacheTests.A_newer_proof_for_the_same_archive_replaces_the_older_one` (Core tests)
+- **Why it matters:** The cache holds the latest proven live set per game and archive, so it cannot grow with every touched file and an older live set is not vouched for after a newer one was proven.

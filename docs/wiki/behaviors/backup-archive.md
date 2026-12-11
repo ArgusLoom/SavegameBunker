@@ -157,3 +157,4 @@ to the second half of the slice. No acceptance test depends on a writer holding 
 - **Ported from:** none (new test; v1 had no such behaviour)
 - **Replaced v1 behaviour:** v1 wrote a new archive on every backup request, with no check whether the saves had changed (OD8)
 - **Why it matters:** [SPEC.md](../../../SPEC.md#3-backup): a backup of saves that have not changed since the newest archive does not pile up a duplicate.
+- **v2 mechanism:** `EnsureBackup` reuses the newest archive only when it is a complete v2 archive, every live file hashes to the manifest's SHA-256 and the archive's payload reads back clean; see [Backup engine](backup-engine.md) (BHV-BACKUP-300 to 311).

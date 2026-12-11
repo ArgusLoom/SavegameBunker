@@ -34,7 +34,7 @@ public sealed class ProvenEqualCacheTests
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-BACKUP-313")]
+    [Trait("Behavior", "BHV-BACKUP-312")]
     public void A_remembered_proof_matches_the_same_game_archive_and_live_set()
     {
         ProvenEqualCache cache = Remembered(out Snapshot live);
@@ -45,7 +45,7 @@ public sealed class ProvenEqualCacheTests
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-BACKUP-313")]
+    [Trait("Behavior", "BHV-BACKUP-312")]
     public void Nothing_is_proven_before_a_proof_is_remembered()
     {
         ProvenEqualCache cache = new();
@@ -62,7 +62,7 @@ public sealed class ProvenEqualCacheTests
     [InlineData("added folder")]
     [InlineData("removed folder")]
     [InlineData("renamed file")]
-    [Trait("Behavior", "BHV-BACKUP-314")]
+    [Trait("Behavior", "BHV-BACKUP-313")]
     public void A_live_set_that_differs_in_any_file_or_folder_is_not_proven(string change)
     {
         ProvenEqualCache cache = Remembered(out _);
@@ -85,7 +85,7 @@ public sealed class ProvenEqualCacheTests
     [InlineData("size")]
     [InlineData("instant")]
     [InlineData("game")]
-    [Trait("Behavior", "BHV-BACKUP-314")]
+    [Trait("Behavior", "BHV-BACKUP-313")]
     public void A_different_archive_or_game_is_not_proven(string change)
     {
         ProvenEqualCache cache = Remembered(out Snapshot live);
@@ -101,7 +101,7 @@ public sealed class ProvenEqualCacheTests
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-BACKUP-315")]
+    [Trait("Behavior", "BHV-BACKUP-314")]
     public void A_case_only_respelling_of_the_same_live_set_hits_the_remembered_proof()
     {
         ProvenEqualCache cache = Remembered(out _);
@@ -113,7 +113,7 @@ public sealed class ProvenEqualCacheTests
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-BACKUP-315")]
+    [Trait("Behavior", "BHV-BACKUP-314")]
     public void An_nfc_and_nfd_spelling_of_the_same_name_is_one_key()
     {
         const string Composed = "café.dat";
@@ -125,7 +125,7 @@ public sealed class ProvenEqualCacheTests
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-BACKUP-316")]
+    [Trait("Behavior", "BHV-BACKUP-315")]
     public void A_newer_proof_for_the_same_archive_replaces_the_older_one()
     {
         ProvenEqualCache cache = Remembered(out Snapshot first);
