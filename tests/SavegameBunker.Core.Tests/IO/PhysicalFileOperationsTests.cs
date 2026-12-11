@@ -314,7 +314,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
             ],
             [Entry("empty/")],
             lastWriteUtc,
-            packed =>
+            (packed, _) =>
             {
                 built.Add(packed);
                 return Encoding.UTF8.GetBytes("{\"entries\":" + packed.Count + "}");
@@ -377,6 +377,34 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    public async Task CreateArchive_skips_a_source_deleted_between_payload_and_pack_and_creates_no_entry_for_it()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        DateTime stamp = new(2024, 6, 15, 10, 30, 45, DateTimeKind.Utc);
+        (string source, ArchivePayload built, _) = TwoFilePayload(_temp, stamp);
+        List<(IReadOnlyList<PackedEntry> Packed, IReadOnlyList<SkippedEntry> Skipped)> seen = [];
+        ArchivePayload payload = built with
+        {
+            BuildManifest = (packed, skipped) =>
+            {
+                seen.Add((packed, skipped));
+                return Encoding.UTF8.GetBytes("{}");
+            },
+        };
+        File.Delete(Path.Combine(source, "a.txt"));
+        string staging = _temp.Combine("skip.zip.tmp");
+
+        await ops.CreateArchiveAsync(staging, payload, null, CancellationToken.None);
+
+        Assert.Equal(["dir/b.bin", "empty/", ArchivePayload.ManifestEntryName], ReadEntries(staging).Select(e => e.Name));
+        (IReadOnlyList<PackedEntry> packed, IReadOnlyList<SkippedEntry> skipped) = Assert.Single(seen);
+        Assert.Equal(["dir/b.bin"], packed.Select(p => p.EntryPath.Value));
+        SkippedEntry skip = Assert.Single(skipped);
+        Assert.Equal("a.txt", skip.EntryPath.Value);
+        Assert.Equal(SavegameBunker.Core.Backup.UnreadableReason.Other, skip.Reason);
+    }
+
+    [Fact]
     public async Task CreateArchive_clamps_entry_times_to_the_ZIP_range()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);
@@ -391,7 +419,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
             ],
             [],
             new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            _ => Encoding.UTF8.GetBytes("{}"));
+            (_, _) => Encoding.UTF8.GetBytes("{}"));
         string staging = _temp.Combine("clamp.zip");
 
         await ops.CreateArchiveAsync(staging, payload, null, CancellationToken.None);
@@ -405,7 +433,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     public async Task CreateArchive_with_an_empty_payload_holds_only_the_manifest()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);
-        ArchivePayload payload = new([], [], new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), packed => Encoding.UTF8.GetBytes("{\"n\":" + packed.Count + "}"));
+        ArchivePayload payload = new([], [], new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), (packed, _) => Encoding.UTF8.GetBytes("{\"n\":" + packed.Count + "}"));
         string staging = _temp.Combine("empty.zip");
 
         await ops.CreateArchiveAsync(staging, payload, null, CancellationToken.None);
@@ -435,7 +463,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         string file = Path.Combine(src, "a.txt");
         await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
         DateTime stamp = new(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        Func<IReadOnlyList<PackedEntry>, ReadOnlyMemory<byte>> manifest = _ => Encoding.UTF8.GetBytes("{}");
+        Func<IReadOnlyList<PackedEntry>, IReadOnlyList<SkippedEntry>, ReadOnlyMemory<byte>> manifest = (_, _) => Encoding.UTF8.GetBytes("{}");
 
         ArchivePayload inManifestArea = new([new ArchivePayloadEntry(Entry(".savegamebunker/x"), file, stamp)], [], stamp, manifest);
         ArchivePayload duplicates = new(
@@ -561,7 +589,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
             [new ArchivePayloadEntry(Entry("dir\\b.bin"), source, stamp)],
             [Entry("empty\\")],
             stamp,
-            _ => Encoding.UTF8.GetBytes("{}"));
+            (_, _) => Encoding.UTF8.GetBytes("{}"));
         string archive = _temp.Combine("slashes.zip");
 
         await ops.CreateArchiveAsync(archive, payload, null, CancellationToken.None);
@@ -577,7 +605,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         // Snapshot holds empty folders as plain names ("empty"); the archive must still record a folder, not a file.
         PhysicalFileOperations ops = new(TimeProvider.System);
         DateTime stamp = new(2023, 3, 4, 5, 6, 7, DateTimeKind.Utc);
-        ArchivePayload payload = new([], [Entry("empty"), Entry("dir\\sub")], stamp, _ => Encoding.UTF8.GetBytes("{}"));
+        ArchivePayload payload = new([], [Entry("empty"), Entry("dir\\sub")], stamp, (_, _) => Encoding.UTF8.GetBytes("{}"));
         string archive = _temp.Combine("dirs.zip");
 
         await ops.CreateArchiveAsync(archive, payload, null, CancellationToken.None);

@@ -1,3 +1,4 @@
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.Core.IO;
@@ -14,25 +15,34 @@ public sealed record ArchivePayloadEntry(ArchiveEntryPath EntryPath, string Sour
 /// <param name="Sha256Hex">The SHA-256 of those bytes, lowercase hexadecimal.</param>
 public sealed record PackedEntry(ArchiveEntryPath EntryPath, long Length, string Sha256Hex);
 
+/// <summary>A file the seam could not open at pack time: it is not in the archive, and no half entry exists for it.</summary>
+/// <param name="EntryPath">The archive name the file would have had.</param>
+/// <param name="Reason">Why it could not be opened, classified the way a walk classifies a read failure (BAK-12).</param>
+public sealed record SkippedEntry(ArchiveEntryPath EntryPath, UnreadableReason Reason);
+
 /// <summary>
 /// Everything <see cref="IFileOperations.CreateArchiveAsync"/> needs to write one archive.
 /// </summary>
 /// <remarks>
 /// The manifest describes the packed bytes (BAK-02): the seam hashes while it packs and hands the
 /// result to <paramref name="BuildManifest"/>, so the manifest cannot disagree with the archive even
-/// when a source file changes between the walk and the packing. Phase 4 implements the callback.
+/// when a source file changes between the walk and the packing. A source that fails to open (a game holds
+/// it without sharing, it vanished, access is denied) is skipped before its entry is created and handed to
+/// the callback as a <see cref="SkippedEntry"/>, so one locked file never costs the whole backup (BAK-08).
+/// A failure after an entry was created, while reading the source or writing the archive, still fails the
+/// whole call: a half entry must never be published.
 /// ZIP entry times are DOS times: a 2-second floor, the wall-clock digits of the local time and a range
 /// of 1980-01-01 to 2107-12-31, so they are never trusted to carry a time; the manifest is the record.
 /// </remarks>
 /// <param name="Entries">The files, packed in this order.</param>
 /// <param name="EmptyDirectories">Folders without files that still have to exist after a restore.</param>
 /// <param name="ManifestLastWriteUtc">The time recorded for the manifest entry.</param>
-/// <param name="BuildManifest">Builds the manifest bytes from what was packed.</param>
+/// <param name="BuildManifest">Builds the manifest bytes from what was packed and what was skipped.</param>
 public sealed record ArchivePayload(
     IReadOnlyList<ArchivePayloadEntry> Entries,
     IReadOnlyList<ArchiveEntryPath> EmptyDirectories,
     DateTime ManifestLastWriteUtc,
-    Func<IReadOnlyList<PackedEntry>, ReadOnlyMemory<byte>> BuildManifest)
+    Func<IReadOnlyList<PackedEntry>, IReadOnlyList<SkippedEntry>, ReadOnlyMemory<byte>> BuildManifest)
 {
     /// <summary>The archive entry that holds the manifest. Extraction never writes anything below <c>.savegamebunker/</c>.</summary>
     public const string ManifestEntryName = ".savegamebunker/manifest.json";

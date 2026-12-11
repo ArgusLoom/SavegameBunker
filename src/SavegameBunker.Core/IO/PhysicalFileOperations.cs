@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.Core.IO;
@@ -45,6 +46,11 @@ public sealed class PhysicalFileOperations : IFileOperations
     private const string LineBreak = "\r\n";
 
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+
+    // Entry names are written and read as UTF-8 without a byte order mark, never the machine's code page: with a
+    // null encoding an entry that lacks the UTF-8 flag is decoded through the current code page, so one archive would
+    // read differently on two machines (RESEARCH F10).
+    private static readonly UTF8Encoding ZipNameEncoding = new(encoderShouldEmitUTF8Identifier: false);
 
     // The DOS time range of a ZIP entry: 1980-01-01 to 2107-12-31, with a 2-second floor.
     private static readonly DateTime ZipMinimum = new(1980, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
@@ -136,7 +142,8 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// <remarks>
     /// A failure or cancellation leaves the partly written staging file behind: the backup engine
     /// removes it with a counted <see cref="DeleteFileAsync"/>, exactly as it would after a crash.
-    /// Progress reports the source bytes packed so far, across all entries.
+    /// Progress reports the source bytes packed so far, across all entries. A source that cannot be opened
+    /// is skipped before its entry is created and reported to the manifest callback; any later failure fails the call.
     /// </remarks>
     public async Task CreateArchiveAsync(string stagingPath, ArchivePayload payload, IProgress<long>? progress, CancellationToken cancellationToken)
     {
@@ -146,15 +153,22 @@ public sealed class PhysicalFileOperations : IFileOperations
         FileStream file = new(stagingPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, FileOptions.Asynchronous);
         await using (file.ConfigureAwait(false))
         {
-            ZipArchive archive = await ZipArchive.CreateAsync(file, ZipArchiveMode.Create, leaveOpen: true, entryNameEncoding: null, cancellationToken).ConfigureAwait(false);
+            ZipArchive archive = await ZipArchive.CreateAsync(file, ZipArchiveMode.Create, leaveOpen: true, entryNameEncoding: ZipNameEncoding, cancellationToken).ConfigureAwait(false);
             await using (archive.ConfigureAwait(false))
             {
                 List<PackedEntry> packed = new(payload.Entries.Count);
+                List<SkippedEntry> skipped = [];
                 long packedBytes = 0;
                 foreach (ArchivePayloadEntry entry in payload.Entries)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    PackedEntry result = await PackAsync(archive, entry, packedBytes, progress, cancellationToken).ConfigureAwait(false);
+                    (PackedEntry? result, SkippedEntry? skip) = await PackAsync(archive, entry, packedBytes, progress, cancellationToken).ConfigureAwait(false);
+                    if (result is null)
+                    {
+                        skipped.Add(skip!);
+                        continue;
+                    }
+
                     packed.Add(result);
                     packedBytes += result.Length;
                 }
@@ -167,7 +181,7 @@ public sealed class PhysicalFileOperations : IFileOperations
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                ReadOnlyMemory<byte> manifest = payload.BuildManifest(packed);
+                ReadOnlyMemory<byte> manifest = payload.BuildManifest(packed, skipped);
                 ZipArchiveEntry manifestEntry = archive.CreateEntry(ArchivePayload.ManifestEntryName, CompressionLevel.Optimal);
                 manifestEntry.LastWriteTime = ToZipTime(payload.ManifestLastWriteUtc);
                 Stream manifestStream = await manifestEntry.OpenAsync(cancellationToken).ConfigureAwait(false);
@@ -200,7 +214,7 @@ public sealed class PhysicalFileOperations : IFileOperations
         FileStream file = new(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, FileOptions.Asynchronous);
         await using (file.ConfigureAwait(false))
         {
-            ZipArchive archive = await ZipArchive.CreateAsync(file, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken).ConfigureAwait(false);
+            ZipArchive archive = await ZipArchive.CreateAsync(file, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: ZipNameEncoding, cancellationToken).ConfigureAwait(false);
             await using (archive.ConfigureAwait(false))
             {
                 // Names are compared in their ZIP form, so an entry written as "dir\\b.bin" is found by "dir/b.bin".
@@ -452,9 +466,20 @@ public sealed class PhysicalFileOperations : IFileOperations
         return new DateTimeOffset(DateTime.SpecifyKind(clamped, DateTimeKind.Unspecified), TimeSpan.Zero);
     }
 
-    private async Task<PackedEntry> PackAsync(ZipArchive archive, ArchivePayloadEntry entry, long alreadyPacked, IProgress<long>? progress, CancellationToken cancellationToken)
+    // Exactly one of the two results is set. Only the open of the source is guarded: it happens before CreateEntry, so
+    // a refused file leaves no half entry behind, while a failure after the entry exists still fails the call (RESEARCH F2).
+    private async Task<(PackedEntry? Packed, SkippedEntry? Skipped)> PackAsync(ZipArchive archive, ArchivePayloadEntry entry, long alreadyPacked, IProgress<long>? progress, CancellationToken cancellationToken)
     {
-        Stream source = await OpenSharedReadAsync(entry.SourcePath, cancellationToken).ConfigureAwait(false);
+        Stream source;
+        try
+        {
+            source = await OpenSharedReadAsync(entry.SourcePath, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return (null, new SkippedEntry(entry.EntryPath, UnreadableClassifier.Classify(ex)));
+        }
+
         await using (source.ConfigureAwait(false))
         {
             ZipArchiveEntry zipEntry = archive.CreateEntry(entry.EntryPath.ZipName, CompressionLevel.Optimal);
@@ -468,7 +493,7 @@ public sealed class PhysicalFileOperations : IFileOperations
                 length = await CopyAsync(source, target, hash, alreadyPacked, progress, cancellationToken).ConfigureAwait(false);
             }
 
-            return new PackedEntry(entry.EntryPath, length, Convert.ToHexStringLower(hash.GetHashAndReset()));
+            return (new PackedEntry(entry.EntryPath, length, Convert.ToHexStringLower(hash.GetHashAndReset())), null);
         }
     }
 

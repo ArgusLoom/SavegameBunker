@@ -230,7 +230,8 @@ public sealed class ArchiveStore
         }
     }
 
-    private static async Task<Result<Manifest?>> ReadManifestEntryAsync(ZipArchive zip, string path, CancellationToken ct)
+    // Internal so ArchiveVerifier reads the manifest of an archive it has already opened with the same fail-closed rule.
+    internal static async Task<Result<Manifest?>> ReadManifestEntryAsync(ZipArchive zip, string path, CancellationToken ct)
     {
         bool reserved = false;
         ZipArchiveEntry? manifestEntry = null;
