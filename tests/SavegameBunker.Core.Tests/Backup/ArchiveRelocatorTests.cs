@@ -300,6 +300,37 @@ public sealed class ArchiveRelocatorTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-342")]
+    public async Task A_read_only_source_whose_copy_fails_leaves_no_staging_file_behind()
+    {
+        string[] sources = await SeedAlphaAsync();
+        string victim = Path.GetFileName(sources[1]);
+        File.SetAttributes(sources[1], FileAttributes.ReadOnly);
+        try
+        {
+            // The copy carries the read-only flag, so the damage lifts it for the write and puts it back.
+            DamagingCopyFiles files = new(_real, victim, path =>
+            {
+                FileAttributes attributes = File.GetAttributes(path);
+                File.SetAttributes(path, FileAttributes.Normal);
+                TruncateToHalf(path);
+                File.SetAttributes(path, attributes);
+            });
+
+            Result<RelocationReport> result = await RelocateAsync(_world.Engine(files), OldRoot, NewRoot, Alpha);
+
+            GameRelocation game = Assert.Single(result.Value!.Games);
+            Assert.Equal(ErrorCode.VerificationFailed, Assert.Single(game.Problems).Code);
+            Assert.Equal(2, game.Copied);
+            Assert.Empty(StagingFiles(TargetFolder));
+        }
+        finally
+        {
+            File.SetAttributes(sources[1], FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-328")]
     public async Task A_copy_that_still_verifies_but_differs_from_its_source_is_never_published()
     {

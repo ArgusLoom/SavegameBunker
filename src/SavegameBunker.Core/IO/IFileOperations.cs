@@ -75,7 +75,10 @@ public interface IFileOperations
     [Mutating]
     Task MoveDirectoryAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 
-    /// <summary>Deletes a file. Succeeds when it is missing; retries a bounded number of times on a sharing violation only.</summary>
+    /// <summary>
+    /// Deletes a file. Succeeds when it is missing and clears a read-only attribute first (a staging copy of a read-only
+    /// archive carries the flag); retries a bounded number of times on a sharing violation only.
+    /// </summary>
     [Mutating]
     Task DeleteFileAsync(string path, CancellationToken cancellationToken);
 

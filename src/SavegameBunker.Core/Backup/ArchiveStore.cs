@@ -263,7 +263,8 @@ public sealed class ArchiveStore
     /// </summary>
     /// <remarks>
     /// The store adds no retry of its own, so a held archive fails promptly (BHV-ROBUST-013); only the
-    /// seam's own bounded wait applies. The path is one the listing returned, as in v1 (T-04-13).
+    /// seam's own bounded wait applies. The path is one the listing returned, as in v1 (T-04-13). A read-only
+    /// archive is deleted like any other: the file seam clears the flag, and the caller's confirmation covers it.
     /// </remarks>
     /// <param name="archivePath">The archive to delete.</param>
     /// <param name="ct">Cancels the delete.</param>

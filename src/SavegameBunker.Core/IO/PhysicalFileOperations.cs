@@ -146,17 +146,28 @@ public sealed class PhysicalFileOperations : IFileOperations
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// A read-only attribute is cleared first, as <see cref="DeleteDirectoryAsync"/> does for the files of a tree:
+    /// <see cref="CopyNewAsync(string, string, CancellationToken)"/> carries the flag of a read-only source to its
+    /// staging file, and a staging file that cannot be deleted would stay for ever.
+    /// </remarks>
     public Task DeleteFileAsync(string path, CancellationToken cancellationToken) =>
         RetryOnLockAsync(
             () =>
             {
                 try
                 {
+                    FileAttributes attributes = File.GetAttributes(path);
+                    if (attributes.HasFlag(FileAttributes.ReadOnly) && !attributes.HasFlag(FileAttributes.Directory))
+                    {
+                        File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+                    }
+
                     File.Delete(path);
                 }
-                catch (DirectoryNotFoundException)
+                catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
                 {
-                    // File.Delete reports a missing parent folder, but the file is missing too, which is success.
+                    // A missing file, or one whose parent folder is missing too, is already deleted: success.
                 }
             },
             cancellationToken);

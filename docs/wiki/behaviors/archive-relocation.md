@@ -75,3 +75,7 @@ One limit is accepted and recorded: the two roots are compared as absolute paths
 ### BHV-BACKUP-333 — An old root that cannot be reached is refused instead of reporting nothing to copy
 - **Test:** `ArchiveRelocatorTests.An_old_root_that_cannot_be_reached_is_refused_instead_of_reporting_nothing_to_copy` (Core tests)
 - **Why it matters:** BAK-15. A caller that switches the catalog to the new root on success would abandon every archive on a missing old root with no signal. The result is a failure with `BackupRootUnavailable` naming the old root, the fault seam sees no counted call and the new root is not created.
+
+### BHV-BACKUP-342 — A read-only source whose copy fails leaves no staging file behind
+- **Test:** `ArchiveRelocatorTests.A_read_only_source_whose_copy_fails_leaves_no_staging_file_behind` (Core tests)
+- **Why it matters:** Review finding IN-07. The copy keeps the source's read-only flag (so a published copy stays as protected as the original), which made the staging file undeletable after a failed check. The file seam now clears the flag when it deletes (BHV-BACKUP-341), so the discard removes the staging file and the other archives still copy.

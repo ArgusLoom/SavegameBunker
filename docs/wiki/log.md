@@ -16,6 +16,8 @@ IN-05: `behaviors/backup-engine.md` gains BHV-BACKUP-340 and `behaviors/archive-
 
 IN-06: `behaviors/status-diff.md` gains BHV-STATUS-142. `BulkRunRules.RestoreOutcome` returns `PartialSkipped` when fewer targets were restored than the run covered and nothing failed, and a run with no target is `Cancelled` for a backup and a restore, so a mid-run cancel is never "all succeeded". Pages touched: `behaviors/status-diff.md`, `index.md`, `log.md`.
 
+IN-07: `behaviors/backup-listing.md` gains BHV-BACKUP-341 and `behaviors/archive-relocation.md` BHV-BACKUP-342. `PhysicalFileOperations.DeleteFileAsync` clears a read-only attribute before it deletes, so the staging copy of a read-only archive can be removed and swept. A user-confirmed delete of a read-only archive now succeeds. Pages touched: `behaviors/backup-listing.md`, `behaviors/archive-relocation.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes, owner decisions
 
 WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-334 and `behaviors/status-diff.md` gains BHV-STATUS-139. The listing orders newest first by the archive file's last-write time (UTC) and uses the name stamp only as the tie-break, so a zone change or the repeated hour of daylight saving time no longer makes an older archive the "newest" for reuse, status and the legacy rule. Pages touched: `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `index.md`, `log.md`.

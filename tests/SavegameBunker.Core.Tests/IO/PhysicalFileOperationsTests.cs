@@ -223,6 +223,19 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    public async Task DeleteFile_removes_a_read_only_file_like_DeleteDirectory_does()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string file = _temp.Combine("ro.zip.tmp");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+
+        await ops.DeleteFileAsync(file, CancellationToken.None);
+
+        Assert.False(File.Exists(file));
+    }
+
+    [Fact]
     public async Task CreateDirectory_and_the_deletes_are_idempotent()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);

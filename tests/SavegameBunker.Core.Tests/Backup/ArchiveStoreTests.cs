@@ -346,6 +346,20 @@ public sealed class ArchiveStoreTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-341")]
+    public async Task A_read_only_staging_file_is_swept_like_any_other()
+    {
+        string staging = ArchiveStore.NewStagingPath(GameFolder);
+        Directory.CreateDirectory(GameFolder);
+        await File.WriteAllTextAsync(staging, "x", TestContext.Current.CancellationToken);
+        File.SetAttributes(staging, FileAttributes.ReadOnly);
+
+        await _store.SweepStagingAsync(GameFolder, TestContext.Current.CancellationToken);
+
+        Assert.False(File.Exists(staging));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-338")]
     public async Task Deleting_a_file_that_is_not_a_zip_is_refused_and_an_upper_case_extension_is_still_an_archive()
     {
