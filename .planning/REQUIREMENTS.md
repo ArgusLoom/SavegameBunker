@@ -74,9 +74,9 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [ ] **BAK-10**: A proven-equal content result is remembered for the session, keyed by (path, length, mtime), so row, summary and startup reminder agree (OD24)
 - [x] **BAK-11**: User can restore and list every archive v1 could, including renamed `.zip` files and `-pre-restore` names, through a legacy reader that needs no migration step
 - [x] **BAK-12**: Archive files are opened for reading with shared access and a bounded retry on sharing violations only; an offline cloud provider is reported differently from a locked file
-- [ ] **BAK-13**: User can still scan for known games and add several at once; the scan is built on the v2 walker
+- [x] **BAK-13**: User can still scan for known games and add several at once; the scan is built on the v2 walker
 - [x] **BAK-14**: Bulk "back up all changed" uses a pure `BackupNeed` rule that counts a newest `-partial` archive as needing a backup
-- [ ] **BAK-15**: An archive relocator copies archives to a new backup root per game, keeps the originals, verifies each copy like a fresh backup, never overwrites a same-named different archive, and is idempotent
+- [x] **BAK-15**: An archive relocator copies archives to a new backup root per game, keeps the originals, verifies each copy like a fresh backup, never overwrites a same-named different archive, and is idempotent
 
 ### Restore and recovery (RST)
 
@@ -204,9 +204,9 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | BAK-10 | Phase 4 | Pending |
 | BAK-11 | Phase 4 | Complete |
 | BAK-12 | Phase 4 | Complete |
-| BAK-13 | Phase 4 | Pending |
+| BAK-13 | Phase 4 | Complete |
 | BAK-14 | Phase 4 | Complete |
-| BAK-15 | Phase 4 | Pending |
+| BAK-15 | Phase 4 | Complete |
 | RST-01 | Phase 5 | Pending |
 | RST-02 | Phase 5 | Pending |
 | RST-03 | Phase 5 | Pending |

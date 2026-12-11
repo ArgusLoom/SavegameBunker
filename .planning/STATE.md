@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
 status: executing
-stopped_at: Completed 04-08-PLAN.md
-last_updated: "2026-12-11T09:30:33.134Z"
+stopped_at: Completed 04-09-PLAN.md
+last_updated: "2026-12-11T13:17:28.908Z"
 last_activity: 2026-12-11
 last_activity_desc: Phase 4 execution started
-state_head: ddbafa58790ee95fb480e3949f269a1f7b4f4733
+state_head: 0d52fd8f5156e5719066484aeeb27eb883b31f9b
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 52
-  completed_plans: 50
+  completed_plans: 51
   percent: 44
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 4 (Backup and status) — EXECUTING
-Plan: 9 of 10
+Plan: 10 of 10
 Status: Ready to execute
 Last activity: 2026-12-11 — Phase 4 execution started
 
@@ -38,7 +38,7 @@ Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` �
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
 Progress: [████░░░░░░] 44% of phases
-V2 acceptance: 280 of 357 `_V2` results pass (78 %), the milestone's progress metric (ROADMAP "Progress metric")
+V2 acceptance: 306 of 357 `_V2` results pass (86 %), the milestone's progress metric (ROADMAP "Progress metric")
 
 ## Decisions Made
 
@@ -167,6 +167,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 04]: 04-07: BAK-07 'Back up anyway' is EnsureBackupOptions.ForBackupAnyway (AllowReuse false); it skips only the reuse decision and still verifies. Owner to confirm; the row-menu entry is Phase 7
 - [Phase 04]: 04-07: ProvenEqualCache remembers only a finished Reused (content equal and payload read back), one proof per game and archive; WindowsPathComparer.Canonical (NFC, upper case) is the shared key form
 - [Phase 04]: 04-08 D-S1: an archive folder that cannot be listed reads BackupFolderNotAvailable, not NeverBackedUp; elapsed for Changed is measured on the absolute time line from the baseline instant
+- [Phase 04]: 04-09 A7: a folder whose files are all unreadable is not offered by the known-games scan (owner assumption, one condition in KnownGamesScanner.ScanAsync)
+- [Phase 04]: 04-09: the archive relocator compares its roots as absolute paths, not through links; content comparison keeps a linked overlap harmless and Phase 7's resolved-path pre-check can refuse it by name
 
 ## Pending Todos
 
@@ -238,8 +240,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-11T09:30:31.863Z
-**Stopped At:** Completed 04-08-PLAN.md
+**Last Date:** 2026-12-11T13:17:27.636Z
+**Stopped At:** Completed 04-09-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -307,3 +309,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 04 P06 | n/a | 3 tasks | 14 files |
 | Phase 04 P07 | 14 min | 3 tasks | 14 files |
 | Phase 04 P08 | 31 min | 3 tasks | 13 files |
+| Phase 04 P09 | 45 min | 3 tasks | 14 files |
