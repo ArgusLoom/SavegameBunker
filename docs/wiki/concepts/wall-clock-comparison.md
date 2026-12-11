@@ -117,7 +117,7 @@ holds the comparison as a truth table over `Compare` (BHV-STATUS-001 to 018) and
 
 ## v2
 
-The v2 `StatusEngine` ([Status diff and need rules](../behaviors/status-diff.md), BHV-STATUS-120 to 140) takes its verdict from
+The v2 `StatusEngine` ([Status diff and need rules](../behaviors/status-diff.md), BHV-STATUS-120 to 141) takes its verdict from
 the manifest `Diff` of the newest complete v2 archive, with exact times (assumption A1), so the clock rule above no longer
 decides anything for a game that has one. The legacy rule applies only until the first complete v2 archive exists: it runs
 over every listed archive when none has a manifest, and any complete v2 archive wins even over a newer legacy one

@@ -114,7 +114,6 @@ public sealed class ManifestTests
         ["file path with trailing slash"] = Edit(j => FirstFile(j)["path"] = "dir/"),
         ["empty file path"] = Edit(j => FirstFile(j)["path"] = ""),
         ["duplicate differing in case"] = Edit(j => j["files"] = new JsonArray(FileRow("Save.dat"), FileRow("save.dat"))),
-        ["duplicate differing in normalization form"] = Edit(j => j["files"] = new JsonArray(FileRow("\u00e9.dat"), FileRow("e\u0301.dat"))),
         ["file and empty directory share a path"] = Edit(j => j["emptyDirectories"] = new JsonArray("A/B.dat")),
         ["hash of 63 characters"] = Edit(j => FirstFile(j)["sha256"] = HashA[..63]),
         ["hash of 65 characters"] = Edit(j => FirstFile(j)["sha256"] = HashA + "0"),
@@ -170,6 +169,19 @@ public sealed class ManifestTests
     public void The_valid_base_the_refusal_rows_start_from_is_accepted()
     {
         Assert.True(ManifestJson.Parse(Bytes(Valid()), "game.zip").IsSuccess);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-336")]
+    public void Two_names_that_differ_only_in_normalization_form_are_two_files_and_both_are_accepted()
+    {
+        JsonObject pair = Valid();
+        pair["files"] = new JsonArray(FileRow("\u00e9.dat"), FileRow("e\u0301.dat"));
+
+        Result<Manifest> result = ManifestJson.Parse(Bytes(pair), "game.zip");
+
+        Assert.True(result.IsSuccess, result.Error?.Detail);
+        Assert.Equal(["e\u0301.dat", "\u00e9.dat"], result.Value!.Files.Select(f => f.Path).Order(StringComparer.Ordinal));
     }
 
     [Fact]

@@ -254,6 +254,25 @@ public sealed class SnapshotWalkerTests : IDisposable
         Assert.False(snapshot.IsProvablyEmpty);
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-336")]
+    public void Two_names_that_differ_only_in_normalization_form_are_two_files_and_both_are_listed()
+    {
+        string root = _temp.Combine("saves");
+        Directory.CreateDirectory(root);
+        File.WriteAllText(Path.Combine(root, "\u00e9.dat"), "composed");
+        File.WriteAllText(Path.Combine(root, "e\u0301.dat"), "decomposed");
+        if (Directory.GetFiles(root).Length != 2)
+        {
+            Assert.Skip("platform: case-sensitive-fs this file system folds normalization forms, so one name cannot exist next to the other");
+        }
+
+        Snapshot snapshot = SnapshotWalker.Walk(root, CancellationToken.None).Snapshot;
+
+        Assert.Equal(["e\u0301.dat", "\u00e9.dat"], snapshot.Files.Select(file => file.RelativePath).Order(StringComparer.Ordinal));
+        Assert.Empty(snapshot.Unreadable);
+    }
+
     [Theory]
     [Trait("Behavior", "BHV-BACKUP-229")]
     [InlineData("trailing.")]

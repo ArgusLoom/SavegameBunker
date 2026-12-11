@@ -237,6 +237,33 @@ public sealed class BackupEngineTests : IDisposable
         }
     }
 
+    // ------------------------------------------------------------------ names that differ only in normalization form
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-336")]
+    public async Task Two_save_files_whose_names_differ_only_in_normalization_form_are_both_packed_and_the_archive_is_complete_and_verifies()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string composed = _world.WriteSave("\u00e9.dat", "composed");
+        string decomposed = _world.WriteSave("e\u0301.dat", "decomposed");
+        if (Directory.GetFiles(_world.SaveFolder()).Length != 2)
+        {
+            Assert.Skip("platform: case-sensitive-fs this file system folds normalization forms, so one name cannot exist next to the other");
+        }
+
+        Assert.NotEqual(Path.GetFileName(composed), Path.GetFileName(decomposed));
+
+        EnsureBackupCreated created = Assert.IsType<EnsureBackupCreated>(await BackupWorld.BackupAsync(engine, load, ct: Ct));
+
+        Assert.Equal(ArchiveKind.Complete, created.Archive.Name.Kind);
+        Assert.DoesNotContain("-partial", created.Archive.Name.FileName, StringComparison.Ordinal);
+        Assert.Empty(created.Notes);
+        Assert.Equal(["e\u0301.dat", "\u00e9.dat"], Entries(created.Archive.FullPath).Where(name => !name.StartsWith(".savegamebunker", StringComparison.Ordinal)));
+        Assert.True(await VerifiesAsync(created.Archive.FullPath));
+        StatusReport status = await engine.Status.CheckAsync(load, created.Archive.Game, null, Ct);
+        Assert.Equal(StatusVerdictKind.UpToDate, status.Verdict.Kind);
+    }
+
     // ------------------------------------------------------------------ a game that is not in the catalog
 
     [Fact]

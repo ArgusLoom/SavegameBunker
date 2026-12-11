@@ -1,23 +1,19 @@
-using System.Text;
-
 namespace SavegameBunker.Core.Paths;
 
 /// <summary>
-/// The only path and entry-name equality in Core: two names are one name when they are equal after
-/// Unicode normalisation to form C, compared ordinally without regard to case. That is how NTFS
-/// treats a pair such as <c>é</c> (U+00E9) and <c>e</c> plus U+0301 in a Windows-authored archive,
-/// and the answer must be the same on every host, so no host path comparison is used.
+/// The only path and entry-name equality in Core: two names are one name when they are equal compared
+/// ordinally without regard to case. That is how NTFS treats names: it stores UTF-16 and folds case
+/// only, so a pair such as <c>é</c> (U+00E9) and <c>e</c> plus U+0301 is two files and both are kept
+/// (WR-07, owner decision 2026-12-11, amending ARCH-07: folding the pair into one name lost a real file
+/// from every backup). The answer must be the same on every host, so no host path comparison is used.
 /// </summary>
 /// <remarks>
 /// Replaces v1's <c>PathCompare</c> (ARCH-07). Path syntax itself is Windows-only (ARCHITECTURE
 /// 8.3): <see cref="IsSameOrInside"/> reads drive letters and UNC shares with the host's
 /// <see cref="Path"/> rules, so tests with Windows path literals run on Windows only, while the
-/// comparer is host-independent. Normalisation needs ICU; Core and its tests keep
-/// <c>InvariantGlobalization</c> off and a canary test fails if normalisation silently does
-/// nothing.
-///
-/// A string with an unpaired surrogate cannot be normalised (NTFS allows such names); it is
-/// compared as it is instead of throwing.
+/// comparer is host-independent. Equality is ordinal and ignores case, as
+/// <see cref="StringComparer.OrdinalIgnoreCase"/> does, so a string with an unpaired surrogate (NTFS
+/// allows such names) compares as it is and nothing throws.
 /// </remarks>
 public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<string>
 {
@@ -28,7 +24,7 @@ public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<s
     /// <summary>The shared instance.</summary>
     public static WindowsPathComparer Instance { get; } = new();
 
-    /// <summary>Equal when both are null, or both are non-null and equal after NFC and ignoring case.</summary>
+    /// <summary>Equal when both are null, or both are non-null and equal ordinally, ignoring case.</summary>
     public bool Equals(string? x, string? y)
     {
         if (x is null || y is null)
@@ -36,18 +32,18 @@ public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<s
             return x is null && y is null;
         }
 
-        return string.Equals(Fold(x), Fold(y), StringComparison.OrdinalIgnoreCase);
+        return string.Equals(x, y, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
     /// A string that is the same for two names exactly when <see cref="Equals(string?, string?)"/> calls them equal:
-    /// the NFC form in upper case, which is what an ordinal comparison that ignores case does. For a key that must
+    /// the name in upper case, which is what an ordinal comparison that ignores case does. For a key that must
     /// be built once and compared many times, such as the session's proven-equal memory (OD24).
     /// </summary>
     internal static string Canonical(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return Fold(value).ToUpperInvariant();
+        return value.ToUpperInvariant();
     }
 
     /// <summary>A hash code that agrees with <see cref="Equals(string?, string?)"/>.</summary>
@@ -55,10 +51,10 @@ public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<s
     public int GetHashCode(string obj)
     {
         ArgumentNullException.ThrowIfNull(obj);
-        return StringComparer.OrdinalIgnoreCase.GetHashCode(Fold(obj));
+        return StringComparer.OrdinalIgnoreCase.GetHashCode(obj);
     }
 
-    /// <summary>Orders null first, then by the NFC form ignoring case.</summary>
+    /// <summary>Orders null first, then ordinally ignoring case.</summary>
     public int Compare(string? x, string? y)
     {
         if (x is null || y is null)
@@ -66,7 +62,7 @@ public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<s
             return x is null ? (y is null ? 0 : -1) : 1;
         }
 
-        return string.Compare(Fold(x), Fold(y), StringComparison.OrdinalIgnoreCase);
+        return string.Compare(x, y, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -82,8 +78,8 @@ public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<s
     /// </remarks>
     public static bool IsSameOrInside(string candidate, string parent)
     {
-        string child = Fold(NormalizePath(candidate));
-        string root = Fold(NormalizePath(parent));
+        string child = NormalizePath(candidate);
+        string root = NormalizePath(parent);
         string prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
         return string.Equals(child, root, StringComparison.OrdinalIgnoreCase)
             || child.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
@@ -95,18 +91,5 @@ public sealed class WindowsPathComparer : IEqualityComparer<string>, IComparer<s
         return Path.EndsInDirectorySeparator(full) && full.Length == Path.GetPathRoot(full)?.Length
             ? full
             : Path.TrimEndingDirectorySeparator(full);
-    }
-
-    private static string Fold(string value)
-    {
-        try
-        {
-            return value.Normalize(NormalizationForm.FormC);
-        }
-        catch (ArgumentException)
-        {
-            // An unpaired surrogate is not valid Unicode, so there is nothing to normalise.
-            return value;
-        }
     }
 }

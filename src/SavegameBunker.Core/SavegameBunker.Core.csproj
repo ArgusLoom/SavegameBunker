@@ -5,9 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SavegameBunker.Core</RootNamespace>
-    <!-- Explicitly off: WindowsPathComparer (plan 02-07) relies on ICU normalisation. With
-         invariant globalization on, NFC normalisation silently becomes a no-op on a machine
-         without ICU, so the choice is written down instead of left to a default. -->
+    <!-- Explicitly off, as written in plan 02-07, so the choice is not left to a default.
+         WindowsPathComparer no longer normalises names (WR-07): it compares ordinally, ignoring case. -->
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- Same choice as the app project: the XML doc comments are compiled so a dead cref is a
          build warning, and CS1591 stays off because doc comments explain why, not every member. -->

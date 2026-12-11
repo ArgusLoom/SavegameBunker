@@ -22,8 +22,8 @@ internal sealed record VerifiedArchive(Manifest? Manifest, int Entries, long Pay
 /// Every payload entry is read to the end through the async entry API. The ZIP CRC is not relied on: .NET
 /// does not check it while reading, so the hash is what catches a flipped byte (SPEC). The manifest is parsed
 /// fail-closed before any payload entry is read (C1). Every name is checked with <see cref="ArchiveEntryPath"/>
-/// and compared under <see cref="WindowsPathComparer"/>, so an archive cannot carry an extra, duplicate or
-/// colliding entry past verification (T-04-14). The read of each entry is bounded by the length the manifest
+/// and compared under <see cref="WindowsPathComparer"/> (case-insensitive, no normalization folding, as NTFS
+/// names files), so an archive cannot carry an extra, duplicate or case-colliding entry past verification (T-04-14). The read of each entry is bounded by the length the manifest
 /// (or the header of a legacy entry) declares, so a hostile stream cannot stall the verifier (T-04-16).
 /// Entry names are decoded as UTF-8, never through the machine's code page (RESEARCH F10).
 /// <para>

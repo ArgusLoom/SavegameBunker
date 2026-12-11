@@ -43,9 +43,9 @@ well as files, because a restore of the archive would not reproduce a folder onl
 - **Test:** `DiffTests.The_manifest_preset_compares_times_exactly_so_one_tick_is_modified` (Core tests)
 - **Why it matters:** Assumption A1: a false alarm is preferred to a false "up to date".
 
-### BHV-STATUS-106 — A case-only rename or an NFC/NFD pair is the same path
-- **Test:** `DiffTests.A_case_only_rename_or_an_NFC_NFD_pair_is_the_same_path_never_added_and_removed` (Core tests)
-- **Why it matters:** Paths are keyed with the Windows path comparer, so a spelling difference cannot pose as an extra and a missing file. The rows run on the Linux leg too, which proves the comparer and not the file system.
+### BHV-STATUS-106 — A case-only rename is the same path, an NFC/NFD pair is two
+- **Test:** `DiffTests.A_case_only_rename_is_the_same_path_never_added_and_removed` and `An_NFC_and_an_NFD_spelling_are_two_paths_because_NTFS_keeps_both_names` (Core tests)
+- **Why it matters:** Paths are keyed with the Windows path comparer: a case difference cannot pose as an extra and a missing file, while an NFC/NFD respelling is another name on NTFS and reads as one added and one removed file (WR-07, BHV-BACKUP-336). The rows run on the Linux leg too, which proves the comparer and not the file system.
 
 ### BHV-STATUS-107 — An empty directory on one side only is added or removed
 - **Test:** `DiffTests.An_empty_directory_on_one_side_only_counts_as_added_or_removed` (Core tests)

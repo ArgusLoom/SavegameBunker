@@ -98,9 +98,8 @@ public sealed class DiffTests
     [Theory]
     [Trait("Behavior", "BHV-STATUS-106")]
     [InlineData("Save.dat", "save.dat")]
-    [InlineData("caf\u00e9.dat", "cafe\u0301.dat")]
-    [InlineData("Dir/CAFE\u0301.dat", "dir/caf\u00e9.dat")]
-    public void A_case_only_rename_or_an_NFC_NFD_pair_is_the_same_path_never_added_and_removed(string baselinePath, string livePath)
+    [InlineData("Dir/CAF\u00c9.dat", "dir/caf\u00e9.dat")]
+    public void A_case_only_rename_is_the_same_path_never_added_and_removed(string baselinePath, string livePath)
     {
         DiffResult result = Diff.Compare(Make([File(baselinePath)]), Make([File(livePath)]), DiffOptions.ContentExact);
 
@@ -108,6 +107,17 @@ public sealed class DiffTests
         Assert.Empty(result.Removed);
         Assert.Equal(1, result.Unchanged);
         Assert.True(result.IsEqual);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-336")]
+    public void An_NFC_and_an_NFD_spelling_are_two_paths_because_NTFS_keeps_both_names()
+    {
+        DiffResult result = Diff.Compare(Make([File("caf\u00e9.dat")]), Make([File("cafe\u0301.dat")]), DiffOptions.ContentExact);
+
+        Assert.Equal(["cafe\u0301.dat"], result.Added);
+        Assert.Equal(["caf\u00e9.dat"], result.Removed);
+        Assert.False(result.IsEqual);
     }
 
     [Fact]

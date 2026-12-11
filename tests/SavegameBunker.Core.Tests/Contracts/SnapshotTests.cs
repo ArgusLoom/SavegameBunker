@@ -66,14 +66,14 @@ public sealed class SnapshotTests
     }
 
     [Fact]
-    public void Two_files_whose_paths_differ_only_by_case_or_normalisation_are_refused()
+    public void Two_files_whose_paths_differ_only_by_case_are_refused_and_a_normalisation_pair_is_two_files()
     {
         FileEntry upper = File with { RelativePath = "SLOT1/SAVE.DAT" };
         FileEntry composed = File with { RelativePath = "caf\u00e9.dat" };
         FileEntry decomposed = File with { RelativePath = "cafe\u0301.dat" };
 
         Assert.Throws<ArgumentException>(() => Make(Presence.Present, files: [File, upper]));
-        Assert.Throws<ArgumentException>(() => Make(Presence.Present, files: [composed, decomposed]));
+        Assert.Equal(2, Make(Presence.Present, files: [composed, decomposed]).Files.Count);
     }
 
     [Fact]

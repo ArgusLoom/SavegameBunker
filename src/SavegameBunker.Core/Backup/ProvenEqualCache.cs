@@ -17,8 +17,8 @@ namespace SavegameBunker.Core.Backup;
 /// "nothing to protect" never enter it, so a hit always means "equal by content", never "looked equal".
 /// The key is the game, the archive (its path, size and moment, so a replaced file is another key) and the live
 /// set as the walk saw it: for every file its path, length and last write time, and every empty folder. Paths are
-/// normalised the way <see cref="WindowsPathComparer"/> compares them, so a case-only or NFC/NFD respelling of
-/// the same files still hits. Anything that differs in the live set, even by one tick, is a miss, and a miss costs
+/// normalised the way <see cref="WindowsPathComparer"/> compares them, so a case-only respelling of
+/// the same files still hits; an NFC/NFD respelling is another name and a miss. Anything that differs in the live set, even by one tick, is a miss, and a miss costs
 /// one re-check.
 /// <para>
 /// The memory lives for the session only and holds one proof per game and archive; the next launch checks once

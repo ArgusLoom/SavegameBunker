@@ -114,14 +114,14 @@ public sealed class ProvenEqualCacheTests
 
     [Fact]
     [Trait("Behavior", "BHV-BACKUP-314")]
-    public void An_nfc_and_nfd_spelling_of_the_same_name_is_one_key()
+    public void An_nfc_and_nfd_spelling_are_two_keys_because_they_are_two_names()
     {
         const string Composed = "café.dat";
         const string Decomposed = "café.dat";
         ProvenEqualCache cache = new();
         cache.Remember(Game(), Archive(), Live([new FileEntry(Composed, 5, Written, null)], []));
 
-        Assert.True(cache.IsProvenEqual(Game(), Archive(), Live([new FileEntry(Decomposed, 5, Written, null)], [])));
+        Assert.False(cache.IsProvenEqual(Game(), Archive(), Live([new FileEntry(Decomposed, 5, Written, null)], [])));
     }
 
     [Fact]

@@ -25,7 +25,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-202 — A malformed, unsupported or hostile manifest is refused
 - **Test:** `ManifestTests.A_manifest_that_is_malformed_unsupported_or_hostile_is_refused_and_never_throws` (Core tests, one row per refusal)
-- **Why it matters:** A manifest inside an archive is untrusted input. Traversal and reserved names, duplicate spellings of one file, bad hashes, lengths and times, an unknown version and a completeness flag that contradicts the skipped list are all refused with `ArchiveManifestInvalid`, and the parser never throws. The duplicate rows include an NFC/NFD pair, so they hold on Linux too.
+- **Why it matters:** A manifest inside an archive is untrusted input. Traversal and reserved names, duplicate spellings of one file, bad hashes, lengths and times, an unknown version and a completeness flag that contradicts the skipped list are all refused with `ArchiveManifestInvalid`, and the parser never throws. The duplicate row is a case pair; an NFC/NFD pair is two names and is accepted (BHV-BACKUP-336).
 
 ### BHV-BACKUP-203 — The size cap applies before parsing
 - **Test:** `ManifestTests.A_manifest_over_the_size_limit_is_refused_before_it_is_parsed` (Core tests)
@@ -332,8 +332,8 @@ stay on [Backup archive](backup-archive.md).
 - **Why it matters:** The key is the game, the archive (path, size and moment) and, for the live set, every file's path, length and last write time plus every empty folder. A miss costs one re-check; a false hit would say "backed up" about files that changed.
 
 ### BHV-BACKUP-314 — Paths are keyed the way Windows compares them
-- **Test:** `ProvenEqualCacheTests.A_case_only_respelling_of_the_same_live_set_hits_the_remembered_proof` and `An_nfc_and_nfd_spelling_of_the_same_name_is_one_key` (Core tests)
-- **Why it matters:** `WindowsPathComparer` treats a case-only or NFC/NFD respelling as the same name, so the cache does too (through its internal `Canonical`, which is the NFC form in upper case); otherwise a walk that spells a name differently would never hit.
+- **Test:** `ProvenEqualCacheTests.A_case_only_respelling_of_the_same_live_set_hits_the_remembered_proof` and `An_nfc_and_nfd_spelling_are_two_keys_because_they_are_two_names` (Core tests)
+- **Why it matters:** `WindowsPathComparer` treats a case-only respelling as the same name and an NFC/NFD respelling as another one, so the cache does too (through its internal `Canonical`, the name in upper case); otherwise a walk that spells a name in a different case would never hit.
 
 ### BHV-BACKUP-315 — A newer proof for the same archive replaces the older one
 - **Test:** `ProvenEqualCacheTests.A_newer_proof_for_the_same_archive_replaces_the_older_one` (Core tests)
@@ -342,3 +342,7 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-335 — A game that is not in the catalog is a failed result, never a throw
 - **Test:** `BackupEngineTests.A_game_that_is_not_in_the_catalog_fails_with_GameNotInCatalog_instead_of_throwing_and_creates_nothing` (Core tests)
 - **Why it matters:** WR-06, owner decision 2026-12-11. `IBackupEngine` never throws across its boundary, and a row that outlives a catalog reload (or a damaged entry the load dropped) would otherwise surface an `ArgumentException` on the UI thread from inside a command's task. The result is `Failed(GameNotInCatalog)` carrying the game id, and no backup folder is created. `LayoutChecker` keeps its throw for the same case, because its callers resolve the game first.
+
+### BHV-BACKUP-336 — Names that differ only in normalization form are two files, and both are backed up
+- **Test:** `SnapshotWalkerTests.Two_names_that_differ_only_in_normalization_form_are_two_files_and_both_are_listed`, `BackupEngineTests.Two_save_files_whose_names_differ_only_in_normalization_form_are_both_packed_and_the_archive_is_complete_and_verifies`, `ArchiveVerifierTests.A_legacy_archive_holding_the_nfc_and_the_nfd_spelling_verifies_because_they_are_two_files` and `A_v2_archive_holding_the_nfc_and_the_nfd_spelling_verifies_against_its_manifest`, `ManifestTests.Two_names_that_differ_only_in_normalization_form_are_two_files_and_both_are_accepted`, `DiffTests.An_NFC_and_an_NFD_spelling_are_two_paths_because_NTFS_keeps_both_names` (Core tests; the walker and engine rows skip with `platform: case-sensitive-fs` on a file system that folds the forms)
+- **Why it matters:** WR-07, owner decision 2026-12-11 (amends ARCH-07, recorded in `docs/DECISIONS.md`). NTFS stores UTF-16 names and folds case only, so `é` (U+00E9) and `e` plus U+0301 are two files that both extract. `WindowsPathComparer` used to fold them into one name, so the walker reported the second as unreadable `Other`, the game was always `-partial` and a restore of it could never start. The rule is now one for every duplicate check, ordinal and ignoring case, so the pair is packed, the archive is complete and verifies, and its manifest and status comparison keep both names. A case pair still collides (BHV-BACKUP-228) and every other untrusted-archive check is unchanged.

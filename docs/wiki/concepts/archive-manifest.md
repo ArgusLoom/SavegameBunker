@@ -48,8 +48,8 @@ The parser refuses, with `ArchiveManifestInvalid` and the reason in the error's 
 - a `format` that differs, or a `version` other than 1;
 - a path that `ArchiveEntryPath` refuses (traversal, rooted, reserved device name, trailing dot, invalid character)
   or that is not already in its canonical spelling, so a backslash path is refused and never rewritten;
-- two paths equal under `WindowsPathComparer`, files and empty directories counted together, so a case pair or an
-  NFC/NFD pair is a duplicate on every host;
+- two paths equal under `WindowsPathComparer` (ordinal, ignoring case), files and empty directories counted together, so a case pair
+  is a duplicate on every host; an NFC/NFD pair is two names and is accepted (BHV-BACKUP-336);
 - a hash that is not exactly 64 lowercase hex characters, or a negative length;
 - a time that is not UTC text in the one `"O"` spelling (no `Z`, an offset, free text);
 - a `complete` flag that contradicts the `skipped` list.

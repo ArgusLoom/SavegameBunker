@@ -224,7 +224,6 @@ public sealed class ArchiveVerifierTests : IDisposable
 
     [Theory]
     [InlineData("case-pair.zip")]
-    [InlineData("nfc-nfd.zip")]
     [InlineData("hostile-names.zip")]
     [Trait("Behavior", "BHV-BACKUP-275")]
     public async Task A_legacy_archive_with_a_colliding_or_refused_name_is_corrupt(string fixture)
@@ -234,6 +233,35 @@ public sealed class ArchiveVerifierTests : IDisposable
         Result<VerifiedArchive> result = await _verifier.VerifyAsync(path, null, TestContext.Current.CancellationToken);
 
         AssertCorrupt(result, path);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-336")]
+    public async Task A_legacy_archive_holding_the_nfc_and_the_nfd_spelling_verifies_because_they_are_two_files()
+    {
+        string path = Fixture("crafted", "nfc-nfd.zip");
+
+        Result<VerifiedArchive> result = await _verifier.VerifyAsync(path, null, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess, result.Error?.Detail);
+        Assert.Equal(2, result.Value!.Entries);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-336")]
+    public async Task A_v2_archive_holding_the_nfc_and_the_nfd_spelling_verifies_against_its_manifest()
+    {
+        byte[] composed = "composed"u8.ToArray();
+        byte[] decomposed = "decomposed"u8.ToArray();
+        string path = Craft(
+            "nfc-nfd-v2.zip",
+            [("\u00e9.dat", composed), ("e\u0301.dat", decomposed)],
+            Manifest(("\u00e9.dat", composed), ("e\u0301.dat", decomposed)));
+
+        Result<VerifiedArchive> result = await _verifier.VerifyAsync(path, null, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess, result.Error?.Detail);
+        Assert.Equal(2, result.Value!.Entries);
     }
 
     // ------------------------------------------------------------------ cancellation, progress

@@ -170,9 +170,9 @@ public sealed class PathResolver
 
     // Full path with any trailing separator trimmed, except a drive root, which keeps its
     // separator: trimming "E:\" to "E:" would name the current directory on that drive. These two
-    // helpers deliberately stay separate from WindowsPathComparer: it folds names to NFC, and NTFS
-    // keeps NFC and NFD spellings as two folders, so a template built under that folding would
-    // resolve to the other folder and break the round trip (BHV-PATHS-021).
+    // helpers deliberately stay separate from WindowsPathComparer: they build a path string and keep
+    // its spelling exactly, because NTFS keeps NFC and NFD spellings as two folders and a template
+    // that respelled a name would resolve to the other folder and break the round trip (BHV-PATHS-021).
     private static string Normalize(string path)
     {
         var full = Path.GetFullPath(path);

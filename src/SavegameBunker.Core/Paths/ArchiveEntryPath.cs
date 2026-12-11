@@ -21,7 +21,7 @@ namespace SavegameBunker.Core.Paths;
 /// drive-relative name and reports Rooted; a colon anywhere else is an invalid character, which
 /// also blocks NTFS alternate data streams (<c>file:stream</c>).
 ///
-/// Uniqueness of destination names (case and normalisation collisions) is decided with
+/// Uniqueness of destination names (case collisions; NTFS keeps normalization forms apart) is decided with
 /// <see cref="WindowsPathComparer"/>, not here. No segment length limit is applied; NTFS reports an
 /// over-long name during staging extraction, before any swap.
 /// </remarks>

@@ -72,9 +72,9 @@ a source with low to medium confidence on names).
 
 - [ ] One function converts any path into the archive key form, and a test feeds it a nested skipped path and a
   backslash-named entry (BHV-BACKUP-008, BHV-RESTORE-017).
-- [ ] Restore is run against `hostile-names.zip`, `case-pair.zip` and `nfc-nfd.zip` from the
+- [ ] Restore is run against `hostile-names.zip` and `case-pair.zip` from the
   [Fixture corpus](../concepts/fixture-corpus.md) and writes nothing outside its target, overwrites nothing unnoticed
-  and fails with a named detail.
+  and fails with a named detail. `nfc-nfd.zip` is not hostile in v2: both names are files on NTFS and both extract (WR-07).
 - [ ] Duplicate and case-colliding entry names have an explicit rule (reject, or first wins) and a test; no code path
   relies on a dictionary throwing.
 

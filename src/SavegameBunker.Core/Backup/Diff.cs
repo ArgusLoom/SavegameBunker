@@ -72,8 +72,8 @@ public static class Diff
     /// with <paramref name="live"/> (the save folder).
     /// </summary>
     /// <remarks>
-    /// Path keys are compared with <see cref="WindowsPathComparer"/>, so a case-only rename or an
-    /// NFC/NFD pair is the same path; Added and Modified report the live spelling, Removed the
+    /// Path keys are compared with <see cref="WindowsPathComparer"/>, so a case-only rename is the
+    /// same path and an NFC/NFD pair is two paths (NTFS keeps both names, WR-07); Added and Modified report the live spelling, Removed the
     /// baseline spelling. Any <c>Unreadable</c> entry on the live side makes the result Indeterminate, so
     /// equality is never claimed over data that was not read. Skip decisions use
     /// <see cref="DiffLevel.Content"/> only; Metadata is a hint for status. At Content level a file

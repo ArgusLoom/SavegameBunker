@@ -3,8 +3,9 @@ using SavegameBunker.Core.Paths;
 namespace SavegameBunker.Core.Tests.Paths;
 
 /// <summary>
-/// CONT-03: <see cref="WindowsPathComparer"/> treats names as equal after NFC normalisation,
-/// ignoring case, on every host. Tests that need Windows path literals (drive letters, UNC) are
+/// CONT-03: <see cref="WindowsPathComparer"/> treats names as equal when they differ only in case, on
+/// every host, and never folds Unicode normalisation forms: NTFS stores UTF-16 names and folds case only, so
+/// <c>é</c> and <c>e</c> plus U+0301 are two files (review WR-07, owner decision 2026-12-11). Tests that need Windows path literals (drive letters, UNC) are
 /// the acceptance contract's BHV-PATHS-027..029; the containment tests here build their paths from
 /// the host's own temp folder so they hold on Windows and Linux.
 /// </summary>
@@ -15,20 +16,10 @@ public sealed class WindowsPathComparerTests
 
     private static readonly WindowsPathComparer Comparer = WindowsPathComparer.Instance;
 
-    // Canary: with InvariantGlobalization on, or ICU missing, string.Normalize does nothing and
-    // every NFC/NFD test below would pass or fail for the wrong reason.
-    [Fact]
-    public void Normalization_is_not_silently_disabled()
-    {
-        Assert.Equal(Nfc, Nfd.Normalize(System.Text.NormalizationForm.FormC));
-        Assert.NotEqual(Nfc, Nfd);
-    }
-
     [Theory]
     [InlineData("Save.dat", "save.dat")]
     [InlineData("SAVE.DAT", "save.dat")]
-    [InlineData(Nfc, Nfd)]
-    [InlineData("dir/\u00C9", "dir/e\u0301")]
+    [InlineData("dir/\u00C9", "dir/\u00E9")]
     [InlineData("", "")]
     public void Names_that_Windows_treats_as_one_are_equal_with_equal_hash_codes(string a, string b)
     {
@@ -42,6 +33,8 @@ public sealed class WindowsPathComparerTests
     [InlineData("a", "b")]
     [InlineData("save.dat", "save.dat ")]
     [InlineData("e", Nfd)]
+    [InlineData(Nfc, Nfd)]
+    [InlineData("dir/\u00C9", "dir/e\u0301")]
     public void Different_names_are_not_equal(string a, string b)
     {
         Assert.False(Comparer.Equals(a, b));
@@ -87,7 +80,7 @@ public sealed class WindowsPathComparerTests
         var set = new HashSet<string>(Comparer) { "Save.dat" };
 
         Assert.False(set.Add("save.DAT"));
-        Assert.Contains(Nfd, new HashSet<string>(Comparer) { Nfc });
+        Assert.DoesNotContain(Nfd, new HashSet<string>(Comparer) { Nfc });
     }
 
     [Fact]
@@ -126,11 +119,11 @@ public sealed class WindowsPathComparerTests
     }
 
     [Fact]
-    public void Containment_compares_after_NFC_and_ignoring_case()
+    public void Containment_ignores_case_and_does_not_fold_normalisation_forms()
     {
         string parent = Path.Combine(Path.GetTempPath(), "Caf" + Nfc);
-        string child = Path.Combine(Path.GetTempPath(), "CAFE\u0301", "save.dat");
 
-        Assert.True(WindowsPathComparer.IsSameOrInside(child, parent));
+        Assert.True(WindowsPathComparer.IsSameOrInside(Path.Combine(Path.GetTempPath(), "CAF\u00C9", "save.dat"), parent));
+        Assert.False(WindowsPathComparer.IsSameOrInside(Path.Combine(Path.GetTempPath(), "CAFE\u0301", "save.dat"), parent));
     }
 }
