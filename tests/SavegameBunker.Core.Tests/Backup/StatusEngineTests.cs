@@ -326,6 +326,23 @@ public sealed class StatusEngineTests : IDisposable
         Assert.Equal(created.Archive.FullPath, report.Newest!.FullPath);
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-141")]
+    public async Task A_game_that_is_not_in_the_catalog_is_no_save_data_with_a_path_error_and_does_not_throw()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+        GameId gone = GameId.Create("no-longer-here")!;
+
+        StatusReport report = await engine.Status.CheckAsync(load, gone, null, Ct);
+        long size = await engine.SaveFolders.ComputeSaveDataSizeAsync(load, gone, Ct);
+
+        Assert.Equal(SaveFolderState.PathError, report.Save.State);
+        Assert.Equal(StatusVerdictKind.NoSaveData, report.Verdict.Kind);
+        Assert.Null(report.Newest);
+        Assert.Equal(0, size);
+    }
+
     // ------------------------------------------------------------------ the save side and the precedence above the baseline
 
     [Fact]

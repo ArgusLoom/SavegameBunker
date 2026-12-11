@@ -184,6 +184,10 @@
     <value>The new backup folder "{0}" is the current one, or lies inside it or around it, so nothing was copied.</value>
     <comment>ErrorCode.RelocationSameRoot; {0} is the new backup folder. Placeholder wording; Phase 7 owns the final text.</comment>
   </data>
+  <data name="Error_GameNotInCatalog" xml:space="preserve">
+    <value>The game "{0}" is no longer in the catalog. Reload the catalog and try again.</value>
+    <comment>ErrorCode.GameNotInCatalog; {0} is the game id.</comment>
+  </data>
   <data name="CatalogDamagedLine" xml:space="preserve">
     <value>line {0}</value>
     <comment>One damaged catalog entry in Error_CatalogHasDamagedEntries; {0} is its start line number.</comment>

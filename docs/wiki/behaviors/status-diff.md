@@ -13,7 +13,7 @@ sources:
 
 Entries for the v2 status rules: the ones that are pure functions of in-memory values (BHV-STATUS-101 to 117:
 `Diff.Compare` (BAK-09), the "needs a backup" rule and the bulk-run rules built on it (BAK-14), and the oversize limit),
-and the `StatusEngine` that applies them to a real save folder and a real archive folder (BHV-STATUS-120 to 140). The v1 mtime verdict lives on
+and the `StatusEngine` that applies them to a real save folder and a real archive folder (BHV-STATUS-120 to 141). The v1 mtime verdict lives on
 [Status comparison](status-comparison.md) and runs unchanged on v2 as `LegacyComparer`, for archives that carry no
 manifest. The tests hold the behaviour; this page maps each ID to its test and does not restate the assertions.
 
@@ -193,3 +193,7 @@ mutating call and creates no folder ([137](#bhv-status-137--status-only-looks)).
 ### BHV-STATUS-140 — A v2 archive that cannot be read is not answered by the legacy rule
 - **Test:** `StatusEngineTests.When_the_only_v2_archive_cannot_be_read_the_legacy_rule_does_not_answer_and_the_game_is_not_fully_checked` (Core tests, a corrupt file and a broken manifest)
 - **Why it matters:** WR-05, owner decision 2026-12-11. Without a complete v2 baseline v1's mtime rule runs only when no listed archive is or may be a v2 archive. If one was read and is not complete, or could not be read at all (locked, corrupt, offline), the verdict is "not fully checked", which needs a backup (A8), because after a restore the legacy rule says "up to date" for content that differs from the newest archive. A `-partial`-named archive is not read and does not raise this doubt; the legacy rule answers "last backup partial" for it as before.
+
+### BHV-STATUS-141 — A game that is not in the catalog reads as no save data, not as an exception
+- **Test:** `StatusEngineTests.A_game_that_is_not_in_the_catalog_is_no_save_data_with_a_path_error_and_does_not_throw` (Core tests)
+- **Why it matters:** WR-06. A stale row id gets the same report as a save folder template that does not expand (BHV-STATUS-132): `NoSaveData` with `PathError` and no newest archive. The save-size query returns 0 for it. The failure code is not carried in the report; the backup call is where `GameNotInCatalog` is named (BHV-BACKUP-335).

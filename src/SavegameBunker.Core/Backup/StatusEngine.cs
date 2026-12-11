@@ -61,11 +61,11 @@ public sealed class StatusEngine
     }
 
     /// <summary>
-    /// Checks one game. Never throws for a file problem: an unreadable folder or archive is a verdict, not an
-    /// exception. A cancel throws <see cref="OperationCanceledException"/>, as the walk beneath it does.
+    /// Checks one game. Never throws for a file problem or an unknown game: an unreadable folder or archive is a
+    /// verdict, not an exception, and a game that is not in the catalog reads as "no save data" with a path error. A cancel throws <see cref="OperationCanceledException"/>, as the walk beneath it does.
     /// </summary>
     /// <param name="catalog">The loaded catalog.</param>
-    /// <param name="game">The game; it must be in the catalog.</param>
+    /// <param name="game">The game; one that is not in the catalog (a stale row) reads as "no save data" with a path error.</param>
     /// <param name="restoredArchiveTakenAt">
     /// Set right after a restore, naming the archive whose content is now on disk. Only the legacy rule reads it:
     /// once a v2 baseline exists the manifest comparison says the same thing exactly (C2).

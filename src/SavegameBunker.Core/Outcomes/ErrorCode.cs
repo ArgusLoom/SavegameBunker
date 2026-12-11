@@ -251,4 +251,12 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("path")]
     RelocationSameRoot,
+
+    /// <summary>
+    /// The game id the call named is not in the loaded catalog, for example a row that outlived a catalog
+    /// reload or a damaged entry the load dropped. The call did nothing; the caller reloads the catalog. The
+    /// first argument is the game id.
+    /// </summary>
+    [ErrorParameters("game")]
+    GameNotInCatalog,
 }

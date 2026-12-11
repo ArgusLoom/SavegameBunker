@@ -340,6 +340,15 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The game &quot;{0}&quot; is no longer in the catalog. Reload the catalog and try again..
+        /// </summary>
+        public static string Error_GameNotInCatalog {
+            get {
+                return ResourceManager.GetString("Error_GameNotInCatalog", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This folder contains your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder..
         /// </summary>
         public static string Error_LayoutSaveFolderContainsBackup {

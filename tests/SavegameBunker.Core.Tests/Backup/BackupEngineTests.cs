@@ -237,6 +237,23 @@ public sealed class BackupEngineTests : IDisposable
         }
     }
 
+    // ------------------------------------------------------------------ a game that is not in the catalog
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-335")]
+    public async Task A_game_that_is_not_in_the_catalog_fails_with_GameNotInCatalog_instead_of_throwing_and_creates_nothing()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("slot.dat");
+
+        EnsureBackupResult result = await BackupWorld.BackupAsync(engine, load, id: "no-longer-here", ct: Ct);
+
+        EnsureBackupFailed failed = Assert.IsType<EnsureBackupFailed>(result);
+        Assert.Equal(ErrorCode.GameNotInCatalog, failed.Error.Code);
+        Assert.Equal("no-longer-here", Assert.Single(failed.Error.Arguments));
+        Assert.False(Directory.Exists(_world.BackupFolder));
+    }
+
     // ------------------------------------------------------------------ BAK-08: unreadable is never empty
 
     [Fact]

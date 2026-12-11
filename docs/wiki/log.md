@@ -8,6 +8,8 @@ WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-334 and `behaviors/status-
 
 WR-05: `behaviors/status-diff.md` gains BHV-STATUS-140. v1's mtime rule no longer answers when a listed archive is or may be a v2 archive and none gave a complete manifest; the verdict is "not fully checked". Pages touched: `behaviors/status-diff.md`, `concepts/wall-clock-comparison.md`, `index.md`, `log.md`.
 
+WR-06: `behaviors/backup-engine.md` gains BHV-BACKUP-335 and `behaviors/status-diff.md` BHV-STATUS-141. A game id that is not in the catalog is `Failed(GameNotInCatalog)` from `EnsureBackup` (new `ErrorCode` with its `Strings.resx` text) and "no save data" with a path error from the status check, instead of an `ArgumentException`. `behaviors/robustness.md` no longer calls this an open design question. Pages touched: `behaviors/backup-engine.md`, `behaviors/status-diff.md`, `behaviors/robustness.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes
 
 `behaviors/archive-relocation.md` gains BHV-BACKUP-333: a relocation whose old root does not exist (an unplugged drive, an offline share) is refused with `BackupRootUnavailable` before any write instead of ending as an empty success. The file seam (`PhysicalFileOperations`) now retries a sharing violation on `PublishNewAsync` and on opening the source of `CopyNewAsync`, and `CopyNewAsync` copies in chunks so a cancel stops it inside a large copy; both are seam behaviour covered by `PhysicalFileOperationsTests`. Pages touched: `behaviors/archive-relocation.md`, `index.md`, `log.md`.

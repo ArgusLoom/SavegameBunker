@@ -33,7 +33,8 @@ Not held here, with the reason:
 
 - **A game id that is not in the catalog.** v1's services take a game object, never an id, so v1 has no behaviour to port, and
   the neutral outcome types have no code for "not in the catalog". The v1 driver reports it as a mistake in the test set-up and
-  throws. Whether v2 reports it as an outcome is a design question for Phase 2, recorded in the plan summary.
+  throws. v2 reports it as an outcome: `EnsureBackup` fails with `GameNotInCatalog` (BHV-BACKUP-335) and the status check
+  reads "no save data" with a path error (BHV-STATUS-141).
 - **The archive-name suffix of a backup.** v1's `Backup(game, root, "|<>")` case checks a parameter that only the safety backup
   of a restore uses; no driver operation passes it, so no user input reaches it.
 - **The reflected public surface.** `The_public_service_surface_is_exactly_the_cases_plus_the_documented_exemptions` pins the

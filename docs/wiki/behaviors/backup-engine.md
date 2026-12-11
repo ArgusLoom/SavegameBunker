@@ -338,3 +338,7 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-315 — A newer proof for the same archive replaces the older one
 - **Test:** `ProvenEqualCacheTests.A_newer_proof_for_the_same_archive_replaces_the_older_one` (Core tests)
 - **Why it matters:** The cache holds the latest proven live set per game and archive, so it cannot grow with every touched file and an older live set is not vouched for after a newer one was proven.
+
+### BHV-BACKUP-335 — A game that is not in the catalog is a failed result, never a throw
+- **Test:** `BackupEngineTests.A_game_that_is_not_in_the_catalog_fails_with_GameNotInCatalog_instead_of_throwing_and_creates_nothing` (Core tests)
+- **Why it matters:** WR-06, owner decision 2026-12-11. `IBackupEngine` never throws across its boundary, and a row that outlives a catalog reload (or a damaged entry the load dropped) would otherwise surface an `ArgumentException` on the UI thread from inside a command's task. The result is `Failed(GameNotInCatalog)` carrying the game id, and no backup folder is created. `LayoutChecker` keeps its throw for the same case, because its callers resolve the game first.

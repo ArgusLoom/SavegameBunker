@@ -13,7 +13,8 @@ public interface IBackupEngine
     /// The one function behind the Backup button and the restore safety copy (ARCHITECTURE 5.2):
     /// make sure the current save folder of the requested game is on the backup volume, by
     /// reusing a matching archive or writing a verified new one. Never throws across the boundary;
-    /// every failure and a cancellation come back as a case of the result.
+    /// every failure and a cancellation come back as a case of the result, a game that is not in the
+    /// catalog as <see cref="Outcomes.ErrorCode.GameNotInCatalog"/>.
     /// </summary>
     /// <param name="request">
     /// The call: the catalog, the game, the options and the operation. It carries the whole catalog and not

@@ -46,7 +46,7 @@ public sealed class SaveFolders
     /// missing (BHV-BACKUP-107 and 108); a link the archive walk steps over is not counted (BHV-BACKUP-109).
     /// </summary>
     /// <param name="catalog">The loaded catalog.</param>
-    /// <param name="game">The game; it must be in the catalog.</param>
+    /// <param name="game">The game; one that is not in the catalog counts 0.</param>
     /// <param name="ct">Cancels the walk.</param>
     public async Task<long> ComputeSaveDataSizeAsync(CatalogLoad catalog, GameId game, CancellationToken ct)
     {

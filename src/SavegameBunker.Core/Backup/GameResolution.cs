@@ -33,9 +33,11 @@ internal static class GameResolution
     /// <summary>
     /// Resolves <paramref name="game"/> in <paramref name="catalog"/>. A save folder that does not
     /// expand fails with the path error that says why; a backup root that is unset or does not expand
-    /// is not a failure here, because status and the size display need no backup root.
+    /// is not a failure here, because status and the size display need no backup root. A game that is not
+    /// in the catalog (a stale row after a reload) fails with <see cref="ErrorCode.GameNotInCatalog"/>
+    /// instead of throwing, because the engines behind the UI's commands must never throw across their
+    /// boundary; <see cref="LayoutChecker"/> keeps its own throw for the same case.
     /// </summary>
-    /// <exception cref="ArgumentException">The game is not in the catalog; that is a caller bug, as in <see cref="LayoutChecker"/>.</exception>
     public static Result<ResolvedGame> Resolve(CatalogLoad catalog, GameId game, PathResolver paths, CatalogService catalogs)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -63,7 +65,7 @@ internal static class GameResolution
 
         if (entry is null)
         {
-            throw new ArgumentException("The game is not in the catalog.", nameof(game));
+            return Result.Fail<ResolvedGame>(OperationError.Of(ErrorCode.GameNotInCatalog, game.Value));
         }
 
         Result<string> saveFolder = paths.Resolve(entry.SaveDirTemplate, null);
