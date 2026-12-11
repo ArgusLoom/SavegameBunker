@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
 status: executing
-stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-12-11T08:01:38.509Z"
+stopped_at: Completed 04-04-PLAN.md
+last_updated: "2026-12-11T08:16:40.998Z"
 last_activity: 2026-12-11
 last_activity_desc: Phase 4 execution started
-state_head: 556ca725d69ce749ce1bdd83d86e8023a75ab9b9
+state_head: 57f15a1c924216ebe4c6e1b29639ac5dd26ac594
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 52
-  completed_plans: 45
+  completed_plans: 46
   percent: 44
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 4 (Backup and status) — EXECUTING
-Plan: 4 of 10
+Plan: 5 of 10
 Status: Ready to execute
 Last activity: 2026-12-11 — Phase 4 execution started
 
@@ -153,6 +153,10 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 4]: 04-02: BackupNoteKind.LeftOutFolder replaces the planned ReservedFolderSkipped name (CA1700 bans Reserved in identifiers)
 - [Phase 4]: 04-03: a walked name ArchiveEntryPath refuses (or a case duplicate) is recorded in Snapshot.Unreadable under its raw name, never listed; the 04-05 writer must map it to a manifest-valid path before writing skipped (the parser also refuses '.')
 - [Phase 4]: 04-03: the walk uses FileSystemEnumerable because FileSystemInfo.Attributes and LastWriteTimeUtc are banned in Core; assumption A3 stands (only 0x8007016A is CloudUnavailable)
+- [Phase 04]: StoredArchive, not ArchiveName, is the listing type because a renamed .zip has no parsed name; Phase 5's RestoreRequest must accept it
+- [Phase 04]: A reserved folder in any spelling makes an archive v2; a missing, duplicated, oversized or broken manifest is ArchiveManifestInvalid, never legacy
+- [Phase 04]: Archive opens retry only sharing violations, on the injected clock, bounded by MaxAttempts; every other failure is attempted once and maps to one code
+- [Phase 04]: A6: legacy name stamps are read in TimeProvider.LocalTimeZone; ambiguous resolves to the earlier instant, a gap stamp moves forward one hour
 
 ## Pending Todos
 
@@ -224,8 +228,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-11T08:01:37.320Z
-**Stopped At:** Completed 04-03-PLAN.md
+**Last Date:** 2026-12-11T08:16:39.787Z
+**Stopped At:** Completed 04-04-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -288,3 +292,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 4 P01 | 45 min | 3 tasks | 13 files |
 | Phase 4 P02 | 12 min | 3 tasks | 14 files |
 | Phase 4 P03 | 45 min | 3 tasks | 14 files |
+| Phase 04 P04 | 55 min | 3 tasks | 13 files |

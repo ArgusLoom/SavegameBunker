@@ -72,8 +72,8 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [ ] **BAK-08**: User sees a `-partial` archive named as such, with the unreadable files listed, when some files could not be read; "access denied" is never treated as empty
 - [ ] **BAK-09**: User sees status computed from one `Diff` against the newest complete archive's manifest by path, length and mtime, without opening or hydrating any file; legacy archives keep v1's mtime verdict until the first v2 backup; unreadable paths show "not fully checked"
 - [ ] **BAK-10**: A proven-equal content result is remembered for the session, keyed by (path, length, mtime), so row, summary and startup reminder agree (OD24)
-- [ ] **BAK-11**: User can restore and list every archive v1 could, including renamed `.zip` files and `-pre-restore` names, through a legacy reader that needs no migration step
-- [ ] **BAK-12**: Archive files are opened for reading with shared access and a bounded retry on sharing violations only; an offline cloud provider is reported differently from a locked file
+- [x] **BAK-11**: User can restore and list every archive v1 could, including renamed `.zip` files and `-pre-restore` names, through a legacy reader that needs no migration step
+- [x] **BAK-12**: Archive files are opened for reading with shared access and a bounded retry on sharing violations only; an offline cloud provider is reported differently from a locked file
 - [ ] **BAK-13**: User can still scan for known games and add several at once; the scan is built on the v2 walker
 - [ ] **BAK-14**: Bulk "back up all changed" uses a pure `BackupNeed` rule that counts a newest `-partial` archive as needing a backup
 - [ ] **BAK-15**: An archive relocator copies archives to a new backup root per game, keeps the originals, verifies each copy like a fresh backup, never overwrites a same-named different archive, and is idempotent
@@ -202,8 +202,8 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | BAK-08 | Phase 4 | Pending |
 | BAK-09 | Phase 4 | Pending |
 | BAK-10 | Phase 4 | Pending |
-| BAK-11 | Phase 4 | Pending |
-| BAK-12 | Phase 4 | Pending |
+| BAK-11 | Phase 4 | Complete |
+| BAK-12 | Phase 4 | Complete |
 | BAK-13 | Phase 4 | Pending |
 | BAK-14 | Phase 4 | Pending |
 | BAK-15 | Phase 4 | Pending |
