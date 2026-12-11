@@ -7,7 +7,7 @@ status: complete
 
 requires:
   - phase: 04-backup-and-status
-    provides: the whole Phase 4 engine (04-01 to 04-09): manifest, walker, store, writer and verifier, create path, reuse, status, scan, relocator
+    provides: "the whole Phase 4 engine (04-01 to 04-09): manifest, walker, store, writer and verifier, create path, reuse, status, scan, relocator"
 provides:
   - Phase 4 exit measured on Windows and Linux and recorded in STATE.md and the ROADMAP progress-metric table
   - SPEC.md sections 2 and 3 and the known-limits verification bullet describing the v2 behaviour, reasoning inline
