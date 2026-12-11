@@ -1,6 +1,7 @@
 using System.IO.Enumeration;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.Core.Backup;
 
@@ -125,6 +126,14 @@ public sealed class ArchiveStore
         {
             return false;
         }
+    }
+
+    /// <summary>Reads the manifest of <paramref name="archive"/> (scaffold: always corrupt).</summary>
+    public Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        _ = _files;
+        return Task.FromResult(Result.Fail<Manifest?>(OperationError.Of(ErrorCode.ArchiveCorrupt, archive.FullPath)));
     }
 
     private StoredArchive ToArchive(GameId game, Listed listed)

@@ -302,7 +302,7 @@ public sealed class SnapshotWalkerTests : IDisposable
     /// owner on every host the suite runs on (a root user in a container ignores them).
     /// </summary>
     [SuppressMessage("Performance", "CA1859:Use concrete types when possible for improved performance", Justification = "DenyScope is Windows-only; the interface keeps the call sites free of a platform annotation.")]
-    private static IDisposable DenyRead(string path)
+    internal static IDisposable DenyRead(string path)
     {
         if (OperatingSystem.IsWindows())
         {

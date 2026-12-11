@@ -1,0 +1,345 @@
+using System.IO.Compression;
+using Microsoft.Extensions.Time.Testing;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Tests.Architecture;
+using SavegameBunker.Core.Tests.IO;
+
+namespace SavegameBunker.Core.Tests.Backup;
+
+/// <summary>
+/// <see cref="ArchiveStore"/>: lists every archive v1 could list with no migration (BAK-11), reads a
+/// manifest fail-closed so a broken v2 archive is never taken for a legacy one (C1, T-04-10), and keeps
+/// a read of an oversized or corrupt entry from stalling or crashing the reader (T-04-11).
+/// </summary>
+public sealed class ArchiveStoreTests : IDisposable
+{
+    private static readonly GameId Game = GameId.Create("slot-game")!;
+
+    // UTC+2 all year, so a conversion through the clock's zone is visible in every row.
+    private static readonly TimeZoneInfo Zone = TimeZoneInfo.CreateCustomTimeZone("sgb-plus2", TimeSpan.FromHours(2), "plus2", "plus2");
+
+    private readonly TempFolder _temp = new();
+    private readonly FakeTimeProvider _clock = new();
+    private readonly ArchiveStore _store;
+
+    public ArchiveStoreTests()
+    {
+        _clock.SetLocalTimeZone(Zone);
+        _store = new ArchiveStore(new PhysicalFileOperations(_clock), _clock);
+    }
+
+    public void Dispose() => _temp.Dispose();
+
+    private string Root => _temp.Combine("backups");
+
+    private string GameFolder => Path.Combine(Root, Game.Value);
+
+    // ------------------------------------------------------------------ listing
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-240")]
+    public void Every_name_form_v1_listed_is_listed_with_its_kind_instant_and_a_renamed_zip_on_its_write_time()
+    {
+        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        PlaceFixture("v1", "partial.zip", "2026-12-08_100001-partial.zip");
+        PlaceFixture("v1", "pre-restore.zip", "2026-12-08_100002-pre-restore.zip");
+        string renamed = PlaceFixture("v1", "renamed-by-user.zip", "my-slot.zip");
+        DateTime written = new(2026, 1, 2, 3, 4, 6, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(renamed, written);
+
+        ArchiveListing listing = _store.List(Root, Game);
+
+        Assert.True(listing.Readable);
+        Assert.Equal(
+            ["2026-12-08_100002-pre-restore.zip", "2026-12-08_100001-partial.zip", "2026-12-08_100000.zip", "my-slot.zip"],
+            listing.Archives.Select(a => a.FileName));
+
+        StoredArchive safety = listing.Archives[0];
+        Assert.True(safety.IsLegacySafetyCopy);
+        Assert.Equal(new DateTime(2026, 12, 8, 10, 0, 2), safety.TakenAt);
+        Assert.Equal(new DateTimeOffset(2026, 12, 8, 8, 0, 2, TimeSpan.Zero), safety.Instant);
+        Assert.Equal(Game, safety.Game);
+
+        Assert.Equal(ArchiveKind.Partial, listing.Archives[1].Kind);
+        Assert.False(listing.Archives[2].IsLegacySafetyCopy);
+
+        StoredArchive other = listing.Archives[3];
+        Assert.Null(other.Name);
+        Assert.Equal(ArchiveKind.Complete, other.Kind);
+        Assert.Equal(written.AddHours(2), other.TakenAt);
+        Assert.Equal(new DateTimeOffset(written), other.Instant);
+        Assert.Equal(new FileInfo(renamed).Length, other.SizeBytes);
+        Assert.Equal(renamed, other.FullPath);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-241")]
+    public void Only_regular_zip_files_directly_in_the_folder_are_listed_and_a_missing_folder_is_readable_and_empty()
+    {
+        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        File.WriteAllText(Path.Combine(GameFolder, "2026-12-08_100001.zip.tmp"), "x");
+        File.WriteAllText(Path.Combine(GameFolder, "2026-12-08_100002.zip.bak"), "x");
+        File.WriteAllText(Path.Combine(GameFolder, "notes.txt"), "x");
+        Directory.CreateDirectory(Path.Combine(GameFolder, "2026-12-08_100003.zip"));
+        File.Copy(Path.Combine(GameFolder, "2026-12-08_100000.zip"), Path.Combine(GameFolder, "2026-12-08_100003.zip", "2026-12-08_100004.zip"));
+        string before = FolderState();
+
+        ArchiveListing listing = _store.List(Root, Game);
+
+        Assert.True(listing.Readable);
+        Assert.Equal(["2026-12-08_100000.zip"], listing.Archives.Select(a => a.FileName));
+        Assert.Equal(before, FolderState());
+
+        ArchiveListing missing = _store.List(_temp.Combine("never-created"), Game);
+        ArchiveListing none = _store.List(null, Game);
+        ArchiveListing blank = _store.List("  ", Game);
+
+        Assert.All([missing, none, blank], listing =>
+        {
+            Assert.True(listing.Readable);
+            Assert.Empty(listing.Archives);
+        });
+        Assert.False(Directory.Exists(_temp.Combine("never-created")));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-242")]
+    public void A_folder_that_cannot_be_listed_is_reported_unreadable_never_as_no_backups()
+    {
+        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+
+        using (SnapshotWalkerTests.DenyRead(GameFolder))
+        {
+            ArchiveListing listing = _store.List(Root, Game);
+
+            Assert.False(listing.Readable);
+            Assert.Empty(listing.Archives);
+        }
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-243")]
+    public void An_archive_another_program_holds_open_is_still_listed_because_listing_opens_nothing()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: file-lock Linux advisory locks do not block a second open");
+        }
+
+        string path = PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        using FileStream hold = new(path, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        ArchiveListing listing = _store.List(Root, Game);
+
+        StoredArchive archive = Assert.Single(listing.Archives);
+        Assert.Equal(new FileInfo(path).Length, archive.SizeBytes);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-244")]
+    public void Order_is_newest_first_by_time_then_by_sequence_as_a_number_then_by_path_descending()
+    {
+        PlaceFixture("v1", "plain.zip", "2026-07-25_143012.zip");
+        PlaceFixture("v1", "plain.zip", "2026-07-25_143012-2.zip");
+        PlaceFixture("v1", "plain.zip", "2026-07-25_143012-10.zip");
+        PlaceFixture("v1", "plain.zip", "2026-07-26_090000.zip");
+        string a = PlaceFixture("v1", "plain.zip", "a.zip");
+        string b = PlaceFixture("v1", "plain.zip", "b.zip");
+        DateTime sameTime = new(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(a, sameTime);
+        File.SetLastWriteTimeUtc(b, sameTime);
+
+        ArchiveListing listing = _store.List(Root, Game);
+
+        Assert.Equal(
+            [
+                "2026-07-26_090000.zip",
+                "2026-07-25_143012-10.zip",
+                "2026-07-25_143012-2.zip",
+                "2026-07-25_143012.zip",
+                "b.zip",
+                "a.zip",
+            ],
+            listing.Archives.Select(archive => archive.FileName));
+    }
+
+    // ------------------------------------------------------------------ manifest
+
+    [Theory]
+    [InlineData("v1", "plain.zip")]
+    [InlineData("v1", "partial.zip")]
+    [InlineData("v1", "pre-restore.zip")]
+    [InlineData("v1", "renamed-by-user.zip")]
+    [InlineData("v1", "collision-a.zip")]
+    [InlineData("v1", "collision-b.zip")]
+    [InlineData("crafted", "empty.zip")]
+    [InlineData("crafted", "hostile-names.zip")]
+    [InlineData("crafted", "case-pair.zip")]
+    [InlineData("crafted", "nfc-nfd.zip")]
+    [Trait("Behavior", "BHV-BACKUP-251")]
+    public async Task A_v1_or_crafted_archive_without_the_reserved_folder_reads_as_legacy_with_no_manifest(string folder, string fixture)
+    {
+        PlaceFixture(folder, fixture, "2026-12-08_100000.zip");
+        StoredArchive archive = Assert.Single(_store.List(Root, Game).Archives);
+
+        Result<Manifest?> result = await _store.ReadManifestAsync(archive, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess, result.Error?.Code.ToString());
+        Assert.Null(result.Value);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-252")]
+    public async Task A_v2_archive_returns_its_parsed_manifest()
+    {
+        Manifest manifest = SampleManifest();
+        PlaceZip("2026-12-08_100000.zip", ("slot1.sav", "data"u8.ToArray()), (".savegamebunker/manifest.json", ManifestJson.Serialize(manifest)));
+        StoredArchive archive = Assert.Single(_store.List(Root, Game).Archives);
+
+        Result<Manifest?> result = await _store.ReadManifestAsync(archive, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess, result.Error?.Code.ToString());
+        Assert.NotNull(result.Value);
+        Assert.Equal(ManifestJson.Serialize(manifest), ManifestJson.Serialize(result.Value));
+    }
+
+    public static TheoryData<string> BrokenReservedFolders =>
+    [
+        "folder-without-manifest",
+        "broken-json",
+        "wrong-format",
+        "oversized-declared-length",
+        "two-manifest-spellings",
+        "reserved-name-as-a-file",
+    ];
+
+    [Theory]
+    [MemberData(nameof(BrokenReservedFolders))]
+    [Trait("Behavior", "BHV-BACKUP-253")]
+    public async Task An_archive_carrying_the_reserved_folder_with_a_missing_oversized_or_broken_manifest_is_refused_never_read_as_legacy(string shape)
+    {
+        PlaceZip("2026-12-08_100000.zip", EntriesFor(shape));
+        StoredArchive archive = Assert.Single(_store.List(Root, Game).Archives);
+
+        Result<Manifest?> result = await _store.ReadManifestAsync(archive, TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorCode.ArchiveManifestInvalid, result.Error?.Code);
+        Assert.Equal([archive.FullPath], result.Error!.Arguments);
+    }
+
+    [Theory]
+    [InlineData("not a zip at all")]
+    [InlineData("")]
+    [Trait("Behavior", "BHV-BACKUP-254")]
+    public async Task A_file_that_is_not_a_zip_is_ArchiveCorrupt_and_does_not_throw(string content)
+    {
+        Directory.CreateDirectory(GameFolder);
+        await File.WriteAllTextAsync(Path.Combine(GameFolder, "2026-12-08_100000.zip"), content, TestContext.Current.CancellationToken);
+        StoredArchive archive = Assert.Single(_store.List(Root, Game).Archives);
+
+        Result<Manifest?> result = await _store.ReadManifestAsync(archive, TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorCode.ArchiveCorrupt, result.Error?.Code);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-255")]
+    public async Task A_reserved_folder_in_another_spelling_is_still_the_reserved_folder()
+    {
+        Manifest manifest = SampleManifest();
+        PlaceZip("2026-12-08_100000.zip", (".SaveGameBunker/Manifest.json", ManifestJson.Serialize(manifest)));
+        PlaceZip("2026-12-08_100001.zip", (".SAVEGAMEBUNKER/other.txt", "x"u8.ToArray()));
+        StoredArchive valid = _store.List(Root, Game).Archives.Single(a => a.FileName == "2026-12-08_100000.zip");
+        StoredArchive withoutManifest = _store.List(Root, Game).Archives.Single(a => a.FileName == "2026-12-08_100001.zip");
+
+        Result<Manifest?> read = await _store.ReadManifestAsync(valid, TestContext.Current.CancellationToken);
+        Result<Manifest?> refused = await _store.ReadManifestAsync(withoutManifest, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(read.Value);
+        Assert.Equal(ErrorCode.ArchiveManifestInvalid, refused.Error?.Code);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-256")]
+    public async Task A_missing_archive_and_a_cancelled_token_are_outcomes_not_exceptions()
+    {
+        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        StoredArchive archive = Assert.Single(_store.List(Root, Game).Archives);
+        File.Delete(archive.FullPath);
+
+        Result<Manifest?> missing = await _store.ReadManifestAsync(archive, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ErrorCode.ArchiveNotFound, missing.Error?.Code);
+
+        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
+        using CancellationTokenSource cancelled = new();
+        await cancelled.CancelAsync();
+
+        Result<Manifest?> result = await _store.ReadManifestAsync(archive, cancelled.Token);
+
+        Assert.True(result.IsCancelled);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static Manifest SampleManifest() => Manifest.Create(
+        "slot-game",
+        "%DOCUMENTS%/Slot Game",
+        new DateTime(2026, 12, 8, 8, 0, 0, DateTimeKind.Utc),
+        [new ManifestFile("slot1.sav", 4, new DateTime(2026, 12, 8, 7, 0, 0, DateTimeKind.Utc), new string('a', 64))],
+        [],
+        [],
+        []);
+
+    private static (string Name, byte[] Content)[] EntriesFor(string shape) => shape switch
+    {
+        "folder-without-manifest" => [(".savegamebunker/other.txt", "x"u8.ToArray())],
+        "broken-json" => [(".savegamebunker/manifest.json", "{ this is not json"u8.ToArray())],
+        "wrong-format" => [(".savegamebunker/manifest.json", """{"format":"something-else","version":1}"""u8.ToArray())],
+        "oversized-declared-length" => [(".savegamebunker/manifest.json", new byte[Manifest.MaxBytes + 1])],
+        "two-manifest-spellings" =>
+        [
+            (".savegamebunker/manifest.json", ManifestJson.Serialize(SampleManifest())),
+            (".SaveGameBunker/Manifest.JSON", ManifestJson.Serialize(SampleManifest())),
+        ],
+        "reserved-name-as-a-file" => [(".savegamebunker", "x"u8.ToArray())],
+        _ => throw new ArgumentOutOfRangeException(nameof(shape)),
+    };
+
+    private string PlaceFixture(string folder, string fixture, string asName)
+    {
+        string source = Path.Combine(RepoPaths.Tests, "SavegameBunker.Acceptance", "Fixtures", "archives", folder, fixture);
+        Directory.CreateDirectory(GameFolder);
+        string target = Path.Combine(GameFolder, asName);
+        File.Copy(source, target, overwrite: true);
+        return target;
+    }
+
+    private string PlaceZip(string fileName, params (string Name, byte[] Content)[] entries)
+    {
+        Directory.CreateDirectory(GameFolder);
+        string path = Path.Combine(GameFolder, fileName);
+        using FileStream stream = File.Create(path);
+        using ZipArchive zip = new(stream, ZipArchiveMode.Create);
+        foreach ((string name, byte[] content) in entries)
+        {
+            ZipArchiveEntry entry = zip.CreateEntry(name, CompressionLevel.Fastest);
+            using Stream target = entry.Open();
+            target.Write(content);
+        }
+
+        return path;
+    }
+
+    // Names and lengths of everything under the backup root, so a listing that created or changed a thing shows.
+    private string FolderState() => string.Join(
+        "|",
+        Directory.EnumerateFileSystemEntries(Root, "*", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(Root, path) + ":" + (File.Exists(path) ? new FileInfo(path).Length : -1))
+            .Order(StringComparer.Ordinal));
+}
