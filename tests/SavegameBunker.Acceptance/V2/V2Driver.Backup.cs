@@ -25,7 +25,7 @@ public sealed partial class V2Driver
         var load = await OpenCatalogAsync(catalogPath);
         if (load.Fatal is not null)
         {
-            return Failed(BackupFailureCode.BackupRootUnavailable, subject: null);
+            return Failed(BackupFailureCode.CatalogUnavailable, subject: null);
         }
 
         var entry = load.Data.Games.Single(game => game.Id == gameId);

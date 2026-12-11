@@ -19,6 +19,12 @@ public enum BackupFailureCode
     RenameLimitReached,
     VerificationFailed,
     WriteFailed,
+
+    /// <summary>
+    /// The catalog itself could not be loaded, so no game could be looked up. v2 only: in v1 a catalog that does not
+    /// load is a fixture error of the test, so the V1 driver never returns it.
+    /// </summary>
+    CatalogUnavailable,
 }
 
 /// <summary>What a backup warns about even though it produced an archive.</summary>

@@ -17,6 +17,12 @@ public enum ComparisonKind
     LastBackupPartial,
     NoSaveData,
     BackupFolderNotAvailable,
+
+    /// <summary>
+    /// Some of the save folder could not be read, so it is not known to be unchanged. v2 only: v1 compares the newest
+    /// write time with the newest archive and has no such verdict, so the V1 driver never returns it.
+    /// </summary>
+    NotFullyChecked,
 }
 
 /// <summary>

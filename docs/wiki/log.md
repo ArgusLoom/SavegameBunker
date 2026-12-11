@@ -18,6 +18,8 @@ IN-06: `behaviors/status-diff.md` gains BHV-STATUS-142. `BulkRunRules.RestoreOut
 
 IN-07: `behaviors/backup-listing.md` gains BHV-BACKUP-341 and `behaviors/archive-relocation.md` BHV-BACKUP-342. `PhysicalFileOperations.DeleteFileAsync` clears a read-only attribute before it deletes, so the staging copy of a read-only archive can be removed and swept. A user-confirmed delete of a read-only archive now succeeds. Pages touched: `behaviors/backup-listing.md`, `behaviors/archive-relocation.md`, `index.md`, `log.md`.
 
+IN-08: no behaviour page changed. The acceptance driver vocabulary gained `ComparisonKind.NotFullyChecked` (the V2 driver maps the engine verdict to it, V1 never returns it) and `BackupFailureCode.CatalogUnavailable` (a catalog that does not load, which the V2 driver used to report as `BackupRootUnavailable`). `InfrastructureTests/V2DriverVocabularyTests` holds that every engine status verdict maps to its own driver kind and back. No contract row relied on the old collapse. Pages touched: `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes, owner decisions
 
 WR-01: `behaviors/backup-listing.md` gains BHV-BACKUP-334 and `behaviors/status-diff.md` gains BHV-STATUS-139. The listing orders newest first by the archive file's last-write time (UTC) and uses the name stamp only as the tie-break, so a zone change or the repeated hour of daylight saving time no longer makes an older archive the "newest" for reuse, status and the legacy rule. Pages touched: `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `index.md`, `log.md`.

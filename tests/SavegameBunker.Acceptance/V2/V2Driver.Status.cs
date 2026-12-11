@@ -86,13 +86,11 @@ public sealed partial class V2Driver
         return new BulkOutcome(kind, success, kind == BulkOutcomeKind.Cancelled, outcome.Succeeded, outcome.Attempted, outcome.Names);
     }
 
-    private static ComparisonKind ToComparisonKind(StatusVerdictKind kind) => kind switch
+    internal static ComparisonKind ToComparisonKind(StatusVerdictKind kind) => kind switch
     {
         StatusVerdictKind.UpToDate => ComparisonKind.UpToDate,
         StatusVerdictKind.Changed => ComparisonKind.SavesChangedSinceBackup,
-
-        // The driver vocabulary has no "not fully checked" kind; only GetStatusAsync can produce it.
-        StatusVerdictKind.NotFullyChecked => ComparisonKind.SavesChangedSinceBackup,
+        StatusVerdictKind.NotFullyChecked => ComparisonKind.NotFullyChecked,
         StatusVerdictKind.LastBackupPartial => ComparisonKind.LastBackupPartial,
         StatusVerdictKind.NeverBackedUp => ComparisonKind.NeverBackedUp,
         StatusVerdictKind.NoSaveData => ComparisonKind.NoSaveData,
@@ -100,7 +98,7 @@ public sealed partial class V2Driver
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown status verdict kind."),
     };
 
-    private static StatusVerdictKind ToVerdictKind(ComparisonKind kind) => kind switch
+    internal static StatusVerdictKind ToVerdictKind(ComparisonKind kind) => kind switch
     {
         ComparisonKind.UpToDate => StatusVerdictKind.UpToDate,
         ComparisonKind.SavesChangedSinceBackup => StatusVerdictKind.Changed,
@@ -108,6 +106,7 @@ public sealed partial class V2Driver
         ComparisonKind.LastBackupPartial => StatusVerdictKind.LastBackupPartial,
         ComparisonKind.NoSaveData => StatusVerdictKind.NoSaveData,
         ComparisonKind.BackupFolderNotAvailable => StatusVerdictKind.BackupFolderNotAvailable,
+        ComparisonKind.NotFullyChecked => StatusVerdictKind.NotFullyChecked,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown comparison kind."),
     };
 }
