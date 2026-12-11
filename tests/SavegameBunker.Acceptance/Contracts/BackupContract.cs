@@ -20,6 +20,9 @@ public abstract class BackupContract : AcceptanceContract
     private const string GameId = "test-game";
     private const string DisplayName = "Test Game";
 
+    // How many seconds ahead of now the collision row fills archive names (BHV-BACKUP-022).
+    private const int CollisionWindowSeconds = 60;
+
     private static readonly BackupRequest Default = new();
 
     [Fact]
@@ -453,8 +456,9 @@ public abstract class BackupContract : AcceptanceContract
     }
 
     // The verified archive is never overwritten and never lost: when the name it is about to take is
-    // already used, it is stored under another name. The test fills the names of the current second
-    // and the next one, so the backup collides whichever second it lands in.
+    // already used, it is stored under another name. Both drivers read the real clock, so the test fills
+    // the names of the next minute, one per second, and the backup collides whichever second it lands in
+    // unless it takes a full minute, which no loaded test run does (two seconds was too narrow under load).
     [Fact]
     [Trait("Behavior", "BHV-BACKUP-022")]
     [Trait("Slice", "Backup")]
@@ -466,7 +470,8 @@ public abstract class BackupContract : AcceptanceContract
         Directory.CreateDirectory(game.ArchiveDir);
         await driver.NextBackupMomentAsync();
         var now = DateTime.Now;
-        var colliding = new[] { now, now.AddSeconds(1) }
+        var colliding = Enumerable.Range(0, CollisionWindowSeconds + 1)
+            .Select(seconds => now.AddSeconds(seconds))
             .Select(moment => Path.Combine(game.ArchiveDir, moment.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture) + ".zip"))
             .ToList();
         foreach (var path in colliding)
@@ -479,7 +484,7 @@ public abstract class BackupContract : AcceptanceContract
         Assert.Equal(colliding.Count + 1, archives.Count);
         var added = Assert.Single(archives.Except(colliding, StringComparer.OrdinalIgnoreCase));
         AssertSamePath(added, outcome.ArchivePath);
-        // The archive took another name: a backup slow enough to land after both filled seconds would
+        // The archive took another name: a backup slow enough to land after every filled second would
         // take the plain name and never meet a collision, which must not read as a pass.
         Assert.DoesNotMatch(@"^\d{4}-\d{2}-\d{2}_\d{6}\.zip$", Path.GetFileName(added));
         Assert.Empty(Directory.GetFiles(game.ArchiveDir, "*.zip.tmp"));

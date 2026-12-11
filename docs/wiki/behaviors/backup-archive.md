@@ -145,7 +145,7 @@ to the second half of the slice. No acceptance test depends on a writer holding 
 - **Test:** `BackupContract.Backup_survives_a_final_rename_collision_by_suffixing_the_archive` (acceptance suite)
 - **Ported from:** `BackupServiceTests.Backup_survives_a_final_rename_collision_by_suffixing_the_archive@v1.0.2`
 - **Replaced v1 behaviour:** v1 asserted the new archive ends in `-1.zip`; the contract does not pin the collision number (it counts the archives and checks that the existing files are intact), and it requests "Back up anyway" so the second backup is not skipped for unchanged saves (OD8)
-- **Why it matters:** [SPEC.md](../../../SPEC.md#3-backup): a verified archive is never overwritten and never thrown away because its name was taken. The test also requires the new archive to take a name other than the plain timestamp name, so a backup that never met the filled names cannot pass.
+- **Why it matters:** [SPEC.md](../../../SPEC.md#3-backup): a verified archive is never overwritten and never thrown away because its name was taken. The test also requires the new archive to take a name other than the plain timestamp name, so a backup that never met the filled names cannot pass. The filled names cover the next 60 seconds, one per second: both drivers read the real clock, and a two-second window failed once under the parallel load of a full run, when the backup landed after both names and took the plain one.
 
 ### BHV-BACKUP-023 — The archive timestamp is taken after the write
 - **Test:** `BackupContract.Archive_timestamp_is_taken_after_writing_and_verifying_not_before` (acceptance suite)
