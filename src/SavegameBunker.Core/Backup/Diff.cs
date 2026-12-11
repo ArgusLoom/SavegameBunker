@@ -1,3 +1,5 @@
+using SavegameBunker.Core.Paths;
+
 namespace SavegameBunker.Core.Backup;
 
 /// <summary>How closely <see cref="Diff.Compare"/> compares a file on the two sides.</summary>
@@ -24,7 +26,12 @@ public sealed record DiffOptions(DiffLevel Level, TimeSpan TimeTolerance)
     /// </summary>
     public static DiffOptions LegacyMetadata { get; } = new(DiffLevel.Metadata, TimeSpan.FromSeconds(2));
 
-    /// <summary>Compare length and time exactly (assumption A1).</summary>
+    /// <summary>
+    /// Compare length and time exactly, for a v2 manifest whose times were recorded from the same file system
+    /// (assumption A1, owner to confirm). A tolerance could call a same-length edit "up to date"; an exact
+    /// comparison can only raise a false alarm, which one Backup press settles, so a false alarm is preferred
+    /// to a false "up to date".
+    /// </summary>
     public static DiffOptions ManifestMetadata { get; } = new(DiffLevel.Metadata, TimeSpan.Zero);
 }
 
@@ -55,8 +62,8 @@ public sealed record DiffResult(
 }
 
 /// <summary>
-/// The pure comparison of two snapshots. The contract is fixed in phase 2; the logic is BAK-09 in
-/// phase 4.
+/// The pure comparison of two snapshots (BAK-09). It reads no file and no clock, so a status check cannot
+/// race a backup over shared state; the operations that mutate disk are serialized elsewhere (OD14).
 /// </summary>
 public static class Diff
 {
@@ -65,19 +72,98 @@ public static class Diff
     /// with <paramref name="live"/> (the save folder).
     /// </summary>
     /// <remarks>
-    /// Contract: path keys are compared with <c>WindowsPathComparer</c>, so a case-only rename or an
-    /// NFC/NFD pair is the same path. Any <c>Unreadable</c> entry on the live side makes the result
-    /// Indeterminate, so equality is never claimed over data that was not read. Skip decisions use
+    /// Path keys are compared with <see cref="WindowsPathComparer"/>, so a case-only rename or an
+    /// NFC/NFD pair is the same path; Added and Modified report the live spelling, Removed the
+    /// baseline spelling. Any <c>Unreadable</c> entry on the live side makes the result Indeterminate, so
+    /// equality is never claimed over data that was not read. Skip decisions use
     /// <see cref="DiffLevel.Content"/> only; Metadata is a hint for status. At Content level a file
-    /// whose hash is missing on either side is Indeterminate rather than equal or modified. The
-    /// function reads no file and touches no clock.
+    /// of equal length whose hash is missing on either side is Indeterminate rather than equal or modified,
+    /// and a time difference is ignored. At Metadata level a length difference or a time difference beyond
+    /// the tolerance is Modified. Empty directories are compared as well: one present on one side only
+    /// counts as Added or Removed, because a restore of the archive would not reproduce it (assumption A11);
+    /// they do not count towards <see cref="DiffResult.Unchanged"/>, which counts files. The three lists are
+    /// sorted by ordinal path so the output is deterministic.
     /// </remarks>
-    /// <exception cref="NotImplementedException">Always, until BAK-09 in phase 4.</exception>
     public static DiffResult Compare(Snapshot baseline, Snapshot live, DiffOptions options)
     {
         ArgumentNullException.ThrowIfNull(baseline);
         ArgumentNullException.ThrowIfNull(live);
         ArgumentNullException.ThrowIfNull(options);
-        throw new NotImplementedException("Diff.Compare is implemented by BAK-09 in phase 4");
+
+        Dictionary<string, FileEntry> baselineFiles = baseline.Files.ToDictionary(f => f.RelativePath, WindowsPathComparer.Instance);
+        HashSet<string> livePaths = new(WindowsPathComparer.Instance);
+        List<string> added = [];
+        List<string> removed = [];
+        List<ModifiedFile> modified = [];
+        int unchanged = 0;
+        bool indeterminate = live.Unreadable.Count > 0;
+
+        foreach (FileEntry liveFile in live.Files)
+        {
+            livePaths.Add(liveFile.RelativePath);
+            if (!baselineFiles.TryGetValue(liveFile.RelativePath, out FileEntry? baselineFile))
+            {
+                added.Add(liveFile.RelativePath);
+                continue;
+            }
+
+            switch (CompareFile(baselineFile, liveFile, options))
+            {
+                case FileVerdict.Same:
+                    unchanged++;
+                    break;
+                case FileVerdict.Different:
+                    modified.Add(new ModifiedFile(liveFile.RelativePath, baselineFile, liveFile));
+                    break;
+                default:
+                    indeterminate = true;
+                    break;
+            }
+        }
+
+        removed.AddRange(baseline.Files.Where(f => !livePaths.Contains(f.RelativePath)).Select(f => f.RelativePath));
+
+        HashSet<string> baselineDirectories = new(baseline.EmptyDirectories, WindowsPathComparer.Instance);
+        HashSet<string> liveDirectories = new(live.EmptyDirectories, WindowsPathComparer.Instance);
+        added.AddRange(live.EmptyDirectories.Where(d => !baselineDirectories.Contains(d)));
+        removed.AddRange(baseline.EmptyDirectories.Where(d => !liveDirectories.Contains(d)));
+
+        added.Sort(StringComparer.Ordinal);
+        removed.Sort(StringComparer.Ordinal);
+        modified.Sort((a, b) => string.CompareOrdinal(a.RelativePath, b.RelativePath));
+        return new DiffResult(added, removed, modified, unchanged, indeterminate);
+    }
+
+    private static FileVerdict CompareFile(FileEntry baseline, FileEntry live, DiffOptions options)
+    {
+        if (baseline.Length != live.Length)
+        {
+            return FileVerdict.Different;
+        }
+
+        if (options.Level == DiffLevel.Content)
+        {
+            if (baseline.Sha256Hex is null || live.Sha256Hex is null)
+            {
+                return FileVerdict.Unknown;
+            }
+
+            return string.Equals(baseline.Sha256Hex, live.Sha256Hex, StringComparison.OrdinalIgnoreCase) ? FileVerdict.Same : FileVerdict.Different;
+        }
+
+        TimeSpan difference = live.LastWriteUtc - baseline.LastWriteUtc;
+        if (difference < TimeSpan.Zero)
+        {
+            difference = -difference;
+        }
+
+        return difference > options.TimeTolerance ? FileVerdict.Different : FileVerdict.Same;
+    }
+
+    private enum FileVerdict
+    {
+        Same,
+        Different,
+        Unknown,
     }
 }
