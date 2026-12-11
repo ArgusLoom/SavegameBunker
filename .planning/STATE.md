@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
 status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-12-11T03:50:20.355Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-12-11T04:04:27.194Z"
 last_activity: 2026-12-11
 last_activity_desc: Phase 4 execution started
-state_head: 76e5d70189af50d9849519ce0e65e0661363a58a
+state_head: c0b6aca4299ed34cd7998000a755991a947e89f2
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 52
-  completed_plans: 43
+  completed_plans: 44
   percent: 44
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 4 (Backup and status) — EXECUTING
-Plan: 2 of 10
+Plan: 3 of 10
 Status: Ready to execute
 Last activity: 2026-12-11 — Phase 4 execution started
 
@@ -149,6 +149,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 4]: A1: v2 manifests compare times exactly (DiffOptions.ManifestMetadata, tolerance zero); owner to confirm — A false alarm costs one Backup press; a tolerance could call a same-length edit up to date
 - [Phase 4]: A8: NotFullyChecked counts as needing a backup in BackupNeed.Of — A bulk run never skips a game whose data was not fully read
 - [Phase 4]: A11: Diff compares empty directories; one on one side only is Added or Removed — A restore of the archive would not reproduce it; status is a hint so the cost is a false changed
+- [Phase 4]: 04-02: manifest paths must be in canonical forward-slash spelling and every manifest path list goes through ArchiveEntryPath; a null list entry is refused
+- [Phase 4]: 04-02: BackupNoteKind.LeftOutFolder replaces the planned ReservedFolderSkipped name (CA1700 bans Reserved in identifiers)
 
 ## Pending Todos
 
@@ -220,8 +222,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-11T03:50:19.188Z
-**Stopped At:** Completed 04-01-PLAN.md
+**Last Date:** 2026-12-11T04:04:25.879Z
+**Stopped At:** Completed 04-02-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -282,3 +284,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 03 P01 | 19 min | 4 tasks | 28 files |
 | Phase 03 P02 | 20 min | 4 tasks | 29 files |
 | Phase 4 P01 | 45 min | 3 tasks | 13 files |
+| Phase 4 P02 | 12 min | 3 tasks | 14 files |

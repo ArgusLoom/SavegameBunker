@@ -75,7 +75,7 @@ status: complete
 ## Accomplishments
 
 - Tracer: a Snapshot becomes a Manifest, JSON bytes, a parsed Manifest and a Snapshot again, and `Diff.Compare(..., ContentExact)` calls it equal.
-- `ManifestJson.Parse` refuses 49 hostile or malformed shapes (one test row each, never an exception) and the manifest bytes are sorted, indented-free and identical on repeat; no BOM, a path with a BMP character and a surrogate pair survives. The NFC/NFD duplicate is refused on the Linux leg too.
+- `ManifestJson.Parse` refuses 46 hostile or malformed shapes (one test row each, never an exception) and the manifest bytes are sorted, indented-free and identical on repeat; no BOM, a path with a BMP character and a surrogate pair survives. The NFC/NFD duplicate is refused on the Linux leg too.
 - `EnsureBackupRequest` replaces the three loose parameters of `IBackupEngine.EnsureBackupAsync`; the result union carries the reason, notes and unreadable paths the acceptance contracts map from.
 - Eleven new `ErrorCode` members with `[ErrorParameters]`, placeholder `Error_` texts and designer properties; ResxCoverageTests passes.
 
