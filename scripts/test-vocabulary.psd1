@@ -7,7 +7,9 @@
     # tests/SavegameBunker.Acceptance/Layouts/Capabilities.cs, plus the known folders a machine may relocate.
     # 'windows-paths' marks Windows path syntax (drive letters, UNC shares, reserved names) that only a
     # Windows host can judge: Linux path semantics are no oracle for it (R1, phase 2 research).
-    PlatformCapabilities = @('symlink', 'junction', 'deny-acl', 'file-lock', 'cloud-placeholder', 'known-folder', 'windows-paths')
+    # 'case-sensitive-fs' and 'refused-file-name' are the Core walker's own host checks (BHV-BACKUP-228/229):
+    # only a case-sensitive file system that accepts any name can build those layouts, so NTFS skips them.
+    PlatformCapabilities = @('symlink', 'junction', 'deny-acl', 'file-lock', 'cloud-placeholder', 'known-folder', 'windows-paths', 'case-sensitive-fs', 'refused-file-name')
 
     # UD-1: the one place the accepted decision IDs live. Scripts read this key with
     # Import-PowerShellDataFile and never repeat the list.
