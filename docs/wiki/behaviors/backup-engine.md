@@ -1,20 +1,22 @@
 ---
 type: behavior
-description: "The v2 backup engine's own behaviours: the archive manifest (round trip, fail-closed refusals, size cap, deterministic bytes, no archive kind), the metadata-only walk of a save folder, the exception classifier and the SHA-256 hasher"
+description: "The v2 backup engine's own behaviours: the archive manifest (round trip, fail-closed refusals, size cap, deterministic bytes, no archive kind), the metadata-only walk of a save folder, the exception classifier, the SHA-256 hasher, and the archive writer and verifier (manifest from packed bytes, exact membership, SHA-256 check, UTF-8 names, Zip64)"
 last_verified: 2026-12-11
 status: stable
 applies_to: v2
 sources:
   - .planning/MILESTONE-CONTEXT.md
   - .planning/phases/04-backup-and-status/04-RESEARCH.md
+  - .planning/spikes/03-compression-level/README.md
 ---
 
 # Backup engine
 
 Entries for the v2 backup engine as it is built in phase 4, in the order the plans land them. BHV-BACKUP-201 to 208 are the
 manifest format (BAK-01); the shape itself is on [Archive manifest](../concepts/archive-manifest.md). BHV-BACKUP-220 to 237 are the
-readers every action shares: the walk, the exception classifier, the hasher and the free-space figure. The tests hold the
-behaviour and this page maps each ID to its test. Later plans add BHV-BACKUP-238 to 319 here. The v1 archive behaviours
+readers every action shares: the walk, the exception classifier, the hasher and the free-space figure. BHV-BACKUP-260 to 277 are
+the archive writer and verifier: an archive staged from the packed bytes and held to its manifest on the way back. The tests hold
+the behaviour and this page maps each ID to its test. Later plans add BHV-BACKUP-278 to 319 here. The v1 archive behaviours
 stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-201 — A snapshot survives the manifest round trip
@@ -120,3 +122,75 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-237 — Free space answers null quietly and creates nothing
 - **Test:** `FreeSpaceTests.A_fully_qualified_local_path_gives_a_positive_figure_and_a_missing_folder_is_not_created`, `Empty_whitespace_relative_and_UNC_input_gives_no_value` and `An_unmounted_drive_letter_gives_no_value` (Core tests); BHV-BACKUP-115 to 120 hold the same rules through the V2 driver
 - **Why it matters:** It is a display figure: empty, relative, UNC and unmounted input give no value, a folder that does not exist yet is asked about through its volume root, and nothing is ever created.
+
+### BHV-BACKUP-260 — A walked tree is staged with its files at the root and verifies
+- **Test:** `ArchiveWriterTests.A_walked_tree_is_staged_with_its_files_at_the_root_and_a_manifest_of_the_packed_hashes_and_verifies` (Core tests)
+- **Why it matters:** The writer stages a hidden `.<guid>.zip.tmp` in the game's archive folder, never a final name, with the files at the archive root and `.savegamebunker/manifest.json` built inside the seam call. Every manifest length and SHA-256 equals the file's, and the verifier accepts the result, which is the path every backup takes.
+
+### BHV-BACKUP-261 — A file rewritten between the walk and the pack is archived as packed
+- **Test:** `ArchiveWriterTests.A_file_rewritten_between_the_walk_and_the_pack_is_archived_with_the_packed_bytes_and_listed_as_changed_and_the_archive_still_verifies` (Core tests)
+- **Why it matters:** BAK-02. The manifest holds the length and hash of the bytes the pack read, never the walk's view, so the archive always verifies. A file whose length or time differs from the walk, or whose packed length differs from the walk length, is listed in `changedWhileRead`: a valid copy that says it may be inconsistent. The walk's last-write time stays the file's recorded time.
+
+### BHV-BACKUP-262 — A source that cannot be opened is skipped before its entry exists
+- **Test:** `ArchiveWriterTests.A_source_that_cannot_be_opened_is_skipped_with_its_reason_and_the_manifest_is_incomplete_and_the_archive_verifies` (Core tests, Windows lock; skips elsewhere with `platform:`); the seam side is `PhysicalFileOperationsTests.CreateArchive_skips_a_source_deleted_between_payload_and_pack_and_creates_no_entry_for_it`
+- **Why it matters:** One game holding one file must not cost the whole backup. The seam guards only the open of the source, so no half entry exists; the writer names the file in the manifest's `skipped` list with its classified reason, and the manifest is incomplete. A failure after an entry was created still fails the whole call.
+
+### BHV-BACKUP-263 — When every source fails to open nothing is left behind
+- **Test:** `ArchiveWriterTests.When_every_source_fails_to_open_the_result_is_all_unreadable_and_no_staging_file_is_left` (Core tests, Windows lock)
+- **Why it matters:** An archive with no file in it would look like a backup. The writer deletes its staging file and reports `AllUnreadable` with the skipped paths, so the archive folder is exactly as it was.
+
+### BHV-BACKUP-264 — Entry names are UTF-8 with bit 11 set and round trip
+- **Test:** `ArchiveWriterTests.Entry_names_are_UTF_8_with_the_language_encoding_flag_and_round_trip_through_write_and_verify` (Core tests)
+- **Why it matters:** The seam passes an explicit UTF-8 encoding without a BOM on create and extract, never the machine's code page. A name with a BMP character and one with a surrogate pair survive, and the test reads the raw local file headers: general-purpose bit 11 is set on every entry, the ASCII manifest entry included.
+
+### BHV-BACKUP-265 — Empty folders and a zero-byte file archive and verify
+- **Test:** `ArchiveWriterTests.A_save_set_of_only_an_empty_folder_and_a_zero_byte_file_are_archived_and_verify` (Core tests)
+- **Why it matters:** A save set of only an empty folder is a real archive (a directory entry plus `emptyDirectories`), and a zero-byte file hashes to the SHA-256 of the empty input.
+
+### BHV-BACKUP-266 — A name no archive path can spell becomes the unrepresentable marker
+- **Test:** `ArchiveWriterTests.A_name_no_archive_path_can_spell_is_written_as_the_unrepresentable_marker_so_the_manifest_stays_parseable` (Core tests)
+- **Why it matters:** The walk keeps a name the archive rules refuse (a trailing dot, a device name, `.` for an unreadable root) under its raw spelling, and the manifest parser refuses the same names in every path list. The writer therefore writes `.savegamebunker/unrepresentable` once in their place, with reason `other`, so every written manifest parses. The raw names still reach the user through the walk and `AllUnreadable`.
+
+### BHV-BACKUP-267 — A cancel while packing removes the staging file
+- **Test:** `ArchiveWriterTests.Cancelling_while_files_are_packed_removes_the_staging_file_and_rethrows_the_cancellation` (Core tests)
+- **Why it matters:** A cancelled backup must leave nothing in the archive folder. The staging file is removed under `CancellationToken.None` through the shared `Cancellable` helper, then the cancellation is rethrown.
+
+### BHV-BACKUP-268 — A write failure is a result, not an exception
+- **Test:** `ArchiveWriterTests.A_missing_archive_folder_is_a_write_failure_not_an_exception` (Core tests)
+- **Why it matters:** An I/O error while writing is `Failed(WriteFailed)` naming the staging path; the staging file is removed on a best-effort basis and the engine sweeps any leftover.
+
+### BHV-BACKUP-269 — A payload that is not exactly what the manifest lists is corrupt
+- **Test:** `ArchiveVerifierTests.A_payload_that_is_not_exactly_what_the_manifest_lists_is_corrupt_and_names_its_reason` (Core tests, one row per shape)
+- **Why it matters:** T-04-14. An extra payload entry, a manifest file missing from the payload, an `a.dat` and `A.dat` pair, an unlisted or missing empty folder and a name the archive rules refuse are all `ArchiveCorrupt`, with the reason in the error's detail. Names are compared under `WindowsPathComparer` after decoding as UTF-8.
+
+### BHV-BACKUP-270 — A payload that differs from the manifest hash or length is corrupt
+- **Test:** `ArchiveVerifierTests.A_payload_whose_bytes_differ_from_the_manifest_hash_at_the_same_length_is_corrupt` and `A_payload_longer_or_shorter_than_the_manifest_length_is_corrupt` (Core tests)
+- **Why it matters:** T-04-15. .NET 10 does not check an entry's CRC on read, so the manifest SHA-256 is what catches a flipped byte. The read of an entry stops at its declared length plus one, so a hostile stream cannot stall the verifier.
+
+### BHV-BACKUP-271 — A damaged or foreign file is an outcome, never an exception
+- **Test:** `ArchiveVerifierTests.A_damaged_or_foreign_file_is_an_outcome_never_an_exception` (truncated, random bytes, a flipped compressed byte, an empty file), `A_missing_archive_passes_the_opener_code_through` and `A_broken_manifest_is_a_manifest_failure_and_a_reserved_folder_without_one_is_never_read_as_legacy` (Core tests)
+- **Why it matters:** T-04-16. Every read error maps to `ArchiveCorrupt` or the opener's code, a broken manifest is `ArchiveManifestInvalid`, and a damaged v2 archive is never read as a legacy one.
+
+### BHV-BACKUP-272 — Entry order does not matter
+- **Test:** `ArchiveVerifierTests.Verification_does_not_depend_on_entry_order` (Core tests)
+- **Why it matters:** A manifest entry first and one last verify alike, so an archive written or repacked by another tool still checks out.
+
+### BHV-BACKUP-273 — Names without the UTF-8 flag are still decoded as UTF-8
+- **Test:** `ArchiveVerifierTests.Entry_names_without_the_UTF_8_flag_are_decoded_as_UTF_8_and_matched_to_the_manifest` (Core tests)
+- **Why it matters:** The test clears bit 11 in every header of a valid archive. The verifier still matches the names to the manifest, so the result never depends on the machine's code page.
+
+### BHV-BACKUP-274 — An archive with only empty folders verifies
+- **Test:** `ArchiveVerifierTests.A_v2_archive_with_only_empty_folders_verifies` (Core tests)
+- **Why it matters:** Zero files is a valid save set when the folders are the point; the verifier must not read it as an empty or damaged archive.
+
+### BHV-BACKUP-275 — Legacy archives verify by names and lengths
+- **Test:** `ArchiveVerifierTests.A_legacy_archive_without_a_manifest_verifies_by_its_names_and_lengths` (every v1 fixture and `crafted/empty.zip`) and `A_legacy_archive_with_a_colliding_or_refused_name_is_corrupt` (`case-pair.zip`, `nfc-nfd.zip`, `hostile-names.zip`) (Core tests)
+- **Why it matters:** A v1 archive has no hash. It is read to the end, each entry must be as long as its header says (v1's rule), and a name that collides or that the archive rules refuse is corrupt. An empty ZIP verifies as a legacy archive with no entries.
+
+### BHV-BACKUP-276 — Verification reports bytes and stops on a cancel with no handle open
+- **Test:** `ArchiveVerifierTests.Progress_reports_the_cumulative_payload_bytes_read` and `Cancelling_mid_verify_throws_and_leaves_no_handle_open` (Core tests)
+- **Why it matters:** The progress bar counts payload bytes across entries, and a cancelled verify closes the archive before it throws, so the file can be deleted at once.
+
+### BHV-BACKUP-277 — 65,536 files write and verify as Zip64
+- **Test:** `LargeArchiveTests.A_save_set_of_65536_files_is_written_and_verified_as_a_Zip64_archive` (Core tests)
+- **Why it matters:** Assumption A4. `ZipArchive` writes Zip64 on its own above 65,535 entries; the test generates the tree, checks for the Zip64 end-of-central-directory record in the file and verifies every entry. The tree is made at run time and never committed. It ran in about 51 s on Windows and 16 s in the Linux container.

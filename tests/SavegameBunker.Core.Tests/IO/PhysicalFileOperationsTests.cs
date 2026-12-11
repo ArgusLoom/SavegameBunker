@@ -377,6 +377,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-262")]
     public async Task CreateArchive_skips_a_source_deleted_between_payload_and_pack_and_creates_no_entry_for_it()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);

@@ -1,0 +1,13 @@
+Runtime 10.0.16, 8 logical processors, median of 3 runs after one warm-up.
+| Set | Files | Source MB | Level | Archive MB | Ratio | Pack ms | Verify ms |
+|-----|-------|-----------|-------|------------|-------|---------|-----------|
+| set A (many small text files) | 3000 | 11,1 | Optimal | 2,6 | 0,23 | 338 | 42 |
+| set A (many small text files) | 3000 | 11,1 | Fastest | 3,8 | 0,34 | 230 | 29 |
+| set B (structured binary) | 40 | 40,0 | Optimal | 27,2 | 0,68 | 899 | 112 |
+| set B (structured binary) | 40 | 40,0 | Fastest | 32,1 | 0,80 | 344 | 109 |
+| set C (mostly incompressible) | 35 | 45,0 | Optimal | 45,0 | 1,00 | 1146 | 17 |
+| set C (mostly incompressible) | 35 | 45,0 | Fastest | 47,5 | 1,05 | 548 | 130 |
+
+set A (many small text files): Fastest packs 1,47x as fast and makes the archive 45,9 % larger.
+set B (structured binary): Fastest packs 2,61x as fast and makes the archive 18,0 % larger.
+set C (mostly incompressible): Fastest packs 2,09x as fast and makes the archive 5,4 % larger.
