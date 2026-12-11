@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-11] update | save folder walk, classifier and hasher
+
+`behaviors/backup-engine.md` gains BHV-BACKUP-220 to 237: the metadata-only walk of a save folder (missing, empty, unreadable root and subfolder, a held file listed with its true length, the top-level `.savegamebunker` entry left out with a `LeftOutFolder` note, links skipped, case collisions and refused names recorded unreadable), the exception classifier that keeps locked, denied and offline cloud files apart (assumption A3: only 0x8007016A is cloud unavailable until observed on an offline OneDrive machine), the SHA-256 hasher (subset, early exit, no retry of a live file, cumulative progress, clean cancel) and the free-space figure. The size and free-space members of the Backup slice now run on the V2 driver (BHV-BACKUP-106 to 108 and 115 to 120). A file name the archive rules refuse stays in the snapshot's unreadable list under its raw name; the manifest writer in plan 04-05 must map it before it writes the `skipped` list. Pages touched: `behaviors/backup-engine.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] create | v2 archive manifest
 
 New pages `concepts/archive-manifest.md` (the JSON members of `.savegamebunker/manifest.json`, the fail-closed parsing rules, the 64 MiB cap, why the bytes are deterministic and why there is no archive kind) and `behaviors/backup-engine.md` (BHV-BACKUP-201 to 208, the manifest round trip, the refusal rows, determinism, encoding and OD15). Parsing is stricter than the plan listed in two places, both on the safe side: a path must already be in the canonical forward-slash spelling, and a null entry inside a list is refused. Pages touched: `concepts/archive-manifest.md`, `behaviors/backup-engine.md`, `index.md`, `log.md`.
