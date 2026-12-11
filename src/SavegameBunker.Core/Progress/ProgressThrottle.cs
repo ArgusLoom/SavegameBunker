@@ -24,11 +24,25 @@ internal sealed class ProgressThrottle
 
     /// <summary>Creates a throttle in front of <paramref name="sink"/>; a null sink makes <see cref="Report"/> a no-op.</summary>
     public ProgressThrottle(IProgress<OperationProgress>? sink, TimeProvider timeProvider, TimeSpan interval)
+        : this(sink, timeProvider, interval, 0)
+    {
+    }
+
+    /// <summary>Scaffold for the step rule; the rule itself follows.</summary>
+    public ProgressThrottle(IProgress<OperationProgress>? sink, TimeProvider timeProvider, TimeSpan interval, int stepsPerPhase)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentOutOfRangeException.ThrowIfNegative(stepsPerPhase);
         _sink = sink;
         _timeProvider = timeProvider;
         _interval = interval;
+    }
+
+    /// <summary>Scaffold; the producer-stated phase end follows.</summary>
+    public void ReportPhaseEnd(OperationProgress value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _ = _sink;
     }
 
     /// <summary>Forwards <paramref name="value"/> to the sink, or drops it when it is inside the interval and not special.</summary>

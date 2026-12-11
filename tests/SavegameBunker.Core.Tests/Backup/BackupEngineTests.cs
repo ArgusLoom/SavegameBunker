@@ -445,6 +445,40 @@ public sealed class BackupEngineTests : IDisposable
         Assert.Empty(Directory.GetFileSystemEntries(_world.ArchiveFolder()));
     }
 
+    // ------------------------------------------------------------------ D-P1: progress that reaches the acceptance shape
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-299")]
+    public async Task A_five_megabyte_file_reports_at_least_four_monotonic_packing_steps_ending_at_the_total_and_one_final_publishing_report()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        const int Size = 5 * 1024 * 1024;
+        Directory.CreateDirectory(_world.SaveFolder());
+        await File.WriteAllBytesAsync(Path.Combine(_world.SaveFolder(), "save.dat"), new byte[Size], Ct);
+        RecordingProgress<OperationProgress> progress = new();
+
+        Assert.IsType<EnsureBackupCreated>(await BackupWorld.BackupAsync(engine, load, progress: progress, ct: Ct));
+
+        IReadOnlyList<OperationProgress> reports = progress.Values;
+        long[] packing = [.. reports.Where(report => report.Phase == OperationPhase.Packing).Select(report => report.BytesDone)];
+        Assert.InRange(packing.Length, 4, 24);
+        Assert.Equal(packing.Order(), packing);
+        Assert.Equal(Size, packing[^1]);
+        Assert.All(reports.Where(report => report.Phase == OperationPhase.Packing), report => Assert.Equal(Size, report.BytesTotal));
+        OperationProgress last = reports[^1];
+        Assert.Equal(OperationPhase.Publishing, last.Phase);
+        Assert.True(last.IsFinal);
+        Assert.Single(reports, report => report.IsFinal);
+        Assert.Equal(
+            [OperationPhase.Walking, OperationPhase.Packing, OperationPhase.Verifying, OperationPhase.Publishing],
+            reports.Select(report => report.Phase).Distinct());
+        long[] verifying = [.. reports.Where(report => report.Phase == OperationPhase.Verifying).Select(report => report.BytesDone)];
+        Assert.InRange(verifying.Length, 2, 24);
+        Assert.Equal(verifying.Order(), verifying);
+        Assert.Equal(Size, verifying[^1]);
+        Assert.All(reports, report => Assert.Equal(new OperationId(1), report.Id));
+    }
+
     // ------------------------------------------------------------------ cancellation before anything exists
 
     [Fact]
