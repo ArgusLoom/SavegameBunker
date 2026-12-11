@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why an archive check that derives its expectation from the same walk, or compares only names and lengths, proves nothing, and what v1's backup and restore verification compare instead"
-last_verified: 2026-12-08
+last_verified: 2026-12-11
 status: stable
 applies_to: both
 sources:
@@ -22,6 +22,9 @@ verified_by:
   - BHV-RESTORE-013
   - BHV-RESTORE-014
   - BHV-RESTORE-017
+  - BHV-BACKUP-269
+  - BHV-BACKUP-270
+  - BHV-BACKUP-275
 ---
 
 # Verification must be independent
@@ -75,6 +78,11 @@ cannot, because its callers are inside a `try` that already cleans up.
   set, and a test holds a file open during the backup and expects a warning, not a failure (BHV-BACKUP-008).
 - [ ] Verification returns a detail and never throws: a test holds the archive open or feeds a truncated archive and
   expects a named failure with the temp folder removed (BHV-RESTORE-013, BHV-RESTORE-014, BHV-RESTORE-017).
+
+- [ ] v2 verifier (Phase 4): `ArchiveVerifier` reads every entry to the end and compares its SHA-256 and length with
+  the manifest, holds the archive to exact membership, and treats legacy archives by names and lengths only
+  (BHV-BACKUP-269, BHV-BACKUP-270, BHV-BACKUP-275 on [Backup engine](../behaviors/backup-engine.md)). The expected set
+  comes from the manifest, never from the walk that wrote the archive.
 
 ## Distilled from
 

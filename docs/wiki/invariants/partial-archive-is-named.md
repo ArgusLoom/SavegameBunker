@@ -1,9 +1,9 @@
 ---
 type: invariant
 description: "A backup that could not read every file is named -partial and is never presented as a complete copy; a backup with nothing readable writes nothing"
-last_verified: 2026-12-08
+last_verified: 2026-12-11
 status: stable
-applies_to: v1
+applies_to: both
 sources:
   - src/SavegameBunker/Services/BackupService.cs#L118-L123@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L178-L186@v1.0.2
@@ -22,6 +22,12 @@ verified_by:
   - BHV-BACKUP-011
   - BHV-STATUS-003
   - BHV-STATUS-004
+  - BHV-BACKUP-262
+  - BHV-BACKUP-263
+  - BHV-BACKUP-281
+  - BHV-BACKUP-287
+  - BHV-BACKUP-295
+  - BHV-BACKUP-306
 ---
 
 # A partial archive is named
@@ -81,3 +87,13 @@ backup, so the backup fails and writes nothing.
   button.
 - **OD8** skip-if-unchanged is never decided against a `-partial` or legacy archive.
 - **OD15** new archives carry no `-pre-restore` suffix, which also changes the name shapes above.
+
+### How v2 proves it (Phase 4)
+
+The v2 backup engine keeps the promise and adds a reason for each case. A file that cannot be opened is skipped
+before its entry exists and named in the manifest's `skipped` list with its cause (BHV-BACKUP-262); a held file
+makes a `-partial` archive that names it (BHV-BACKUP-281); when every source fails nothing is left behind
+(BHV-BACKUP-263, BHV-BACKUP-287). A caller that accepts no partial archive gets none (BHV-BACKUP-295), and a live
+file that cannot be read is never used to call a game unchanged (BHV-BACKUP-306). Access denied is a named
+partial or a named failure, never an empty archive. The manifest, not only the name, records completeness
+([Archive manifest](../concepts/archive-manifest.md)).

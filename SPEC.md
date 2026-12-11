@@ -250,6 +250,22 @@ and silently replacing a broken catalog would destroy the user's own configurati
   comparison reliably answers is *how much recent play a restore would undo* — which is the question
   the user actually has, and the risk the automatic pre-restore backup covers.
 
+> **v2.0: status reads the manifest, never a file (BAK-09, OD24, A1, A8).** For a game whose newest
+> complete archive is a v2 archive, status compares the save folder's files with that archive's
+> `manifest.json` by path, length and the exact last-write time, and never opens a save file, so a
+> status sweep neither fails on a running game nor downloads an online-only OneDrive file. The time is
+> compared exactly because the manifest keeps the source file's own time rather than the ZIP's
+> two-second entry time; a false "changed" costs one Backup press, whereas a tolerance could call a
+> same-length edit up to date (planner default A1, owner to confirm). Legacy archives keep the rule
+> above until the first v2 backup, because a v1 archive holds no per-file times to compare. A save folder
+> with a path the walk could not read shows **not fully checked** instead of "up to date", and it
+> counts as needing a backup (planner default A8, owner to confirm), because a status that cannot see
+> part of the data must not say nothing changed. A content proof is stronger than this hint: when a
+> Backup press has just proved a game equal to its newest archive by SHA-256, the game reads "up to
+> date" for the rest of the session, remembered by path, length and last-write time and gone at the next
+> launch (OD24), so the row, the summary and the startup reminder agree and the hint does not contradict
+> the proof the user just watched. One re-check per launch is accepted.
+
 - Installation status is not shown. It is irrelevant to backing up save data.
 
 ### 3. Backup
@@ -271,6 +287,46 @@ and silently replacing a broken catalog would destroy the user's own configurati
   or interrupted backup leaves no partial `.zip` behind.
 - After writing, the archive is reopened and its entries checked against the source before success
   is reported. An archive nobody can read is not a backup.
+
+> **v2.0: manifest, content verification, skip-if-unchanged (BAK-01, BAK-04, BAK-06, BAK-08, BAK-10, OD8,
+> OD12, OD15, OD18).**
+>
+> - **Manifest (OD12).** A v2 archive holds the game's files at its root and one reserved entry,
+>   `.savegamebunker/manifest.json`, that lists every packed file with its length, source time and
+>   SHA-256, plus the empty folders, the unreadable paths and the files that changed while they were
+>   read. The reserved path keeps the v1 layout intact, so a v1 reader still sees the same files. A
+>   `.savegamebunker` folder at the save-folder root is never packed (it would collide with the
+>   manifest), and the success message names it in a plain note, as it names a left-out backup folder.
+> - **Staging.** The archive is staged in the destination folder under a hidden `.zip.tmp` name,
+>   flushed to disk and renamed into place without overwriting an existing file, so an interrupted run
+>   never leaves a half-written `.zip` and two backups in the same second never replace each other.
+>   Stale staging files of a game are deleted at the start of that game's next backup.
+> - **Verification by content.** After staging, the archive is reopened, every entry is read to the
+>   end and its SHA-256 is compared with the manifest, and the manifest is checked against the entries.
+>   The check is independent of the writer: it trusts nothing the writer computed in memory. Name and
+>   length checks alone cannot see a flipped bit, and .NET 10 does not check an entry's CRC-32 on read.
+> - **Unchanged means no new archive (OD8).** When the save folder's files equal, by full SHA-256, those
+>   of the newest archive of the game, no archive is written and the result reads "Already backed up —
+>   nothing changed since <time>". The newest archive must be a complete, verified v2 archive; the
+>   decision is never taken against a legacy, `-partial`, renamed or broken-manifest archive, so a
+>   skipped backup is only ever justified by an archive that can be restored. Only a content check may
+>   say "unchanged": time and length are used to prove "changed" without reading a file, never to
+>   prove "same". **Back up anyway** skips only this check; the new archive is still verified (the
+>   reading of BAK-07 recorded as a planner default). An online-only OneDrive file is downloaded to be
+>   hashed (OD18) rather than guessed at, because a placeholder's length proves nothing about content;
+>   a file that cannot be downloaded makes the backup partial like any other unreadable file.
+> - **No new `-pre-restore` names (OD15).** The safety backup before a restore is an ordinary archive
+>   with an ordinary name. Archives named `-pre-restore` by v1 stay listed and restorable. Why: the
+>   file name is the only statement of what an archive is, and a second marker inside the manifest
+>   could only disagree with it.
+> - **Unreadable files and access denied.** A file the backup cannot read is named in the manifest and
+>   in the warning, the archive is named `-partial`, and the cause is kept (access denied, sharing
+>   violation, cloud file unavailable, other). Access denied on a save folder or a subfolder is a
+>   partial backup or a failure that names the path, never an empty archive and never silence.
+> - **Relocating archives.** A relocator copies a game's archives to a new backup folder: each copy is
+>   staged, verified and published without overwriting, a file already present with identical content is
+>   counted as present, and a different file under the same name is reported as a conflict and left
+>   alone. One bad archive never stops the others.
 - A file the backup cannot read (locked by a running game, access denied) is left out with a
   warning naming it, and the archive's name carries `-partial`. A partial archive stays listed and
   restorable by hand, but it never makes a game "up to date" and bulk restore never picks it
@@ -458,11 +514,14 @@ backup destination. The safety backup is what makes "exactly the archive content
   shell-execute a path that looks like a program (`.exe`, `.bat`, shortcuts, …) when you click Open.
   It will restore bytes from a zip you pick. Don't run SavegameBunker against a catalog or backup folder
   you would not open in Explorer.
-- Backup verification (write side) and restore verification (read side) both compare only entry names
-  and uncompressed lengths, never a checksum: .NET 10 does not validate an entry's CRC-32 on read (that
-  arrived in .NET 11). A bit flip inside an otherwise structurally valid archive passes verification
-  on both sides. The threat this guards against — an incomplete or truncated write — is covered;
-  silent bit rot on the storage medium is not.
+- Backup verification of a **v2 archive** reads every entry to the end and checks its SHA-256 against the
+  archive's `manifest.json`: .NET 10 does not validate an entry's CRC-32 on read (that arrived in .NET
+  11), so the manifest is what makes a flipped bit visible at write time. **Legacy archives** (v1, no
+  manifest) are still checked by entry names and uncompressed lengths only, so a bit flip inside an
+  otherwise structurally valid legacy archive passes. Restore-side verification is specified with
+  restore (v2.0, Phase 5); until then it keeps the name-and-length check. What stays uncovered: silent
+  bit rot on the storage medium after the write, and a manifest and archive that were edited together
+  by hand. An incomplete or truncated write is covered on both sides.
 - High Contrast support covers only dark contrast schemes: WPF-UI's `HighContrast` theme applies a
   single dark dictionary, so a user on a light contrast scheme still gets SavegameBunker's dark
   window rather than the OS palette. Adopting the light case properly means replacing the shell

@@ -1,7 +1,7 @@
 ---
 type: invariant
 description: "Every failed action gives visible feedback; services return results instead of throwing and an unexpected exception is reported, never swallowed"
-last_verified: 2026-12-08
+last_verified: 2026-12-11
 status: stable
 applies_to: both
 sources:
@@ -19,6 +19,12 @@ verified_by:
   - BHV-BACKUP-117
   - BHV-BACKUP-119
   - BHV-BACKUP-120
+  - BHV-BACKUP-268
+  - BHV-BACKUP-271
+  - BHV-BACKUP-286
+  - BHV-BACKUP-292
+  - BHV-BACKUP-294
+  - BHV-BACKUP-296
   - BHV-CATALOG-007
   - BHV-CATALOG-008
   - BHV-CATALOG-011
@@ -92,5 +98,9 @@ checked ([SPEC section 3](../../../SPEC.md#3-backup)).
 
 ## v2 change
 
-None decided. The promise is carried into the rebuild as a requirement and the contract test is ported as
-an acceptance test.
+The promise is carried into the rebuild as a requirement and the contract test is ported as an acceptance
+test. Phase 4 shows it in the backup engine: services return typed results with error codes and never sentences
+(a write failure is a result, BHV-BACKUP-268; a damaged archive is an outcome, BHV-BACKUP-271), unreadable is never
+"nothing to protect" (BHV-BACKUP-286), an archive that fails verification is deleted and never published
+(BHV-BACKUP-292), a crash, an I/O error or a cancel at any counted call leaves no unverified archive
+(BHV-BACKUP-294), and an unusable backup root is a result that names it (BHV-BACKUP-296).
