@@ -161,6 +161,7 @@ public sealed class ManifestTests
         Assert.False(result.IsSuccess, row);
         Assert.False(result.IsCancelled);
         Assert.NotNull(result.Error);
+        Assert.Equal(ErrorCode.ArchiveManifestInvalid, result.Error.Code);
         Assert.Equal(["game.zip"], result.Error.Arguments);
     }
 

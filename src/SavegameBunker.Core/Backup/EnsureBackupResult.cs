@@ -1,5 +1,7 @@
+using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.Core.Backup;
 
@@ -37,6 +39,35 @@ public sealed record EnsureBackupOptions(bool AllowReuse, bool AllowPartial)
     /// </summary>
     public static EnsureBackupOptions ForRestoreSafetyCopy { get; } = new(AllowReuse: true, AllowPartial: false);
 }
+
+/// <summary>Why there was nothing to protect.</summary>
+public enum NothingToProtectReason
+{
+    /// <summary>The save folder does not exist.</summary>
+    SaveFolderMissing,
+
+    /// <summary>The save folder exists and was read completely, and holds no file.</summary>
+    SaveFolderEmpty,
+}
+
+/// <summary>What a backup noticed that is worth telling the user even though it went through.</summary>
+public enum BackupNoteKind
+{
+    /// <summary>A folder named <c>.savegamebunker</c> in the save folder was left out, because that name belongs to the archive's own bookkeeping (OD12).</summary>
+    LeftOutFolder,
+}
+
+/// <summary>One informational note attached to a result.</summary>
+/// <param name="Kind">What was noticed.</param>
+/// <param name="RelativePath">The path it concerns, below the save folder, with forward slashes.</param>
+public sealed record BackupNote(BackupNoteKind Kind, string RelativePath);
+
+/// <summary>Everything <see cref="IBackupEngine.EnsureBackupAsync"/> needs for one call.</summary>
+/// <param name="Catalog">The loaded catalog.</param>
+/// <param name="Game">The game to protect.</param>
+/// <param name="Options">How the call behaves; one of the named presets.</param>
+/// <param name="Operation">The operation the call belongs to.</param>
+public sealed record EnsureBackupRequest(CatalogLoad Catalog, GameId Game, EnsureBackupOptions Options, OperationId Operation);
 
 /// <summary>
 /// The result of <c>EnsureBackup</c>, the one function behind the Backup button and the restore
@@ -88,8 +119,23 @@ public abstract class EnsureBackupResult : GameOutcome
         return new EnsureBackupPartial(archive, unreadable);
     }
 
+    /// <summary>Created with notes.</summary>
+    public static EnsureBackupResult Created(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes) => Created(archive);
+
+    /// <summary>Reused with notes.</summary>
+    public static EnsureBackupResult Reused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes) => Reused(archive);
+
+    /// <summary>Partial with notes.</summary>
+    public static EnsureBackupResult Partial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable, IReadOnlyList<BackupNote> notes) => Partial(archive, unreadable);
+
     /// <summary>The save folder is missing or provably empty, so there was nothing to protect and nothing was written.</summary>
-    public static EnsureBackupResult NothingToProtect() => new EnsureBackupNothingToProtect();
+    public static EnsureBackupResult NothingToProtect(NothingToProtectReason reason) => new EnsureBackupNothingToProtect();
+
+    /// <summary>Nothing to protect, with notes.</summary>
+    public static EnsureBackupResult NothingToProtect(NothingToProtectReason reason, IReadOnlyList<BackupNote> notes) => new EnsureBackupNothingToProtect();
+
+    /// <summary>Failed, naming unreadable paths.</summary>
+    public static EnsureBackupResult Failed(OperationError error, IReadOnlyList<UnreadablePath> unreadable) => Failed(error);
 
     /// <summary>The backup failed for the reason <paramref name="error"/> names; nothing usable was written.</summary>
     public static EnsureBackupResult Failed(OperationError error)
@@ -117,6 +163,9 @@ public abstract class EnsureBackupResult : GameOutcome
 /// <summary>A new, verified, complete archive was written.</summary>
 public sealed class EnsureBackupCreated : EnsureBackupResult
 {
+    /// <summary>Notes.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; } = [];
+
     internal EnsureBackupCreated(BackupArchiveRef archive) => Archive = archive;
 
     /// <summary>The archive that was written.</summary>
@@ -139,6 +188,9 @@ public sealed class EnsureBackupCreated : EnsureBackupResult
 /// <summary>An existing complete archive already matched the save folder.</summary>
 public sealed class EnsureBackupReused : EnsureBackupResult
 {
+    /// <summary>Notes.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; } = [];
+
     internal EnsureBackupReused(BackupArchiveRef archive) => Archive = archive;
 
     /// <summary>The archive that was reused.</summary>
@@ -161,6 +213,9 @@ public sealed class EnsureBackupReused : EnsureBackupResult
 /// <summary>An archive was written, but some files could not be read and are not in it.</summary>
 public sealed class EnsureBackupPartial : EnsureBackupResult
 {
+    /// <summary>Notes.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; } = [];
+
     internal EnsureBackupPartial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable)
     {
         Archive = archive;
@@ -190,6 +245,12 @@ public sealed class EnsureBackupPartial : EnsureBackupResult
 /// <summary>The save folder is missing or provably empty; nothing was written.</summary>
 public sealed class EnsureBackupNothingToProtect : EnsureBackupResult
 {
+    /// <summary>Reason.</summary>
+    public NothingToProtectReason Reason { get; }
+
+    /// <summary>Notes.</summary>
+    public IReadOnlyList<BackupNote> Notes { get; } = [];
+
     internal EnsureBackupNothingToProtect()
     {
     }
@@ -211,6 +272,9 @@ public sealed class EnsureBackupNothingToProtect : EnsureBackupResult
 /// <summary>The backup failed; nothing usable was written.</summary>
 public sealed class EnsureBackupFailed : EnsureBackupResult
 {
+    /// <summary>Unreadable.</summary>
+    public IReadOnlyList<UnreadablePath> Unreadable { get; } = [];
+
     internal EnsureBackupFailed(OperationError error) => Error = error;
 
     /// <summary>Why it failed, including <see cref="ErrorCode.AllUnreadable"/> and <see cref="ErrorCode.SaveFilesUnreadable"/>.</summary>

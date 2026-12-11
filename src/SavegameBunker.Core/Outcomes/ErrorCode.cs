@@ -166,4 +166,74 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("path")]
     LayoutUnknown,
+
+    /// <summary>
+    /// The backup root could not be reached or created, so nothing can be written there (offline drive,
+    /// missing share, no right to create). The first argument is the backup root as resolved. Applies to
+    /// the Backup button and to the restore safety copy.
+    /// </summary>
+    [ErrorParameters("path")]
+    BackupRootUnavailable,
+
+    /// <summary>
+    /// The save folder itself could not be read at all (not one file inside it), so there is nothing a
+    /// partial archive could hold. The first argument is the save folder as resolved.
+    /// </summary>
+    [ErrorParameters("path")]
+    SaveFolderUnreadable,
+
+    /// <summary>
+    /// The archive that was just written did not verify against what was packed, so it was removed and
+    /// not published. The first argument is the archive path.
+    /// </summary>
+    [ErrorParameters("archive")]
+    VerificationFailed,
+
+    /// <summary>
+    /// Writing the archive or its folder failed (disk full, access denied, a path that vanished). The
+    /// first argument is the path being written; the exception text is in <see cref="OperationError.Detail"/>.
+    /// </summary>
+    [ErrorParameters("path")]
+    WriteFailed,
+
+    /// <summary>
+    /// An archive is not a readable ZIP, or its entries disagree with its manifest. The first argument is
+    /// the archive path.
+    /// </summary>
+    [ErrorParameters("path")]
+    ArchiveCorrupt,
+
+    /// <summary>
+    /// An archive carries the reserved manifest entry but the manifest is malformed, of an unknown format
+    /// or version, or hostile (C1: a broken v2 manifest is never read as a legacy archive). The first
+    /// argument is the archive path; the reason is in <see cref="OperationError.Detail"/>.
+    /// </summary>
+    [ErrorParameters("path")]
+    ArchiveManifestInvalid,
+
+    /// <summary>An archive that was listed or named is not on disk (moved or deleted since). The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveNotFound,
+
+    /// <summary>Another process holds the archive open without sharing it, so it cannot be read now. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveLocked,
+
+    /// <summary>The archive is a cloud placeholder whose content is not on this PC (the sync client is offline). The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveCloudUnavailable,
+
+    /// <summary>
+    /// An archive could not be opened for a reason that is neither a lock, a missing file nor an offline
+    /// cloud provider (for example access denied). The first argument is the archive path.
+    /// </summary>
+    [ErrorParameters("path")]
+    ArchiveUnreadable,
+
+    /// <summary>
+    /// Every name in the collision ladder for a new archive is taken, so no further archive can be named
+    /// in the game folder. The first argument is the game's archive folder.
+    /// </summary>
+    [ErrorParameters("folder")]
+    RenameLimitReached,
 }
