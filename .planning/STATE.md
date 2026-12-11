@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 4
 current_phase_name: Backup and status
 status: executing
-stopped_at: Completed 04-04-PLAN.md
-last_updated: "2026-12-11T08:16:40.998Z"
+stopped_at: Completed 04-05-PLAN.md
+last_updated: "2026-12-11T08:39:47.262Z"
 last_activity: 2026-12-11
 last_activity_desc: Phase 4 execution started
-state_head: 57f15a1c924216ebe4c6e1b29639ac5dd26ac594
+state_head: 6c5f56f8ce5abb0d7dda0e92f145628bed3f49f4
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 52
-  completed_plans: 46
+  completed_plans: 47
   percent: 44
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 4 (Backup and status) — EXECUTING
-Plan: 5 of 10
+Plan: 6 of 10
 Status: Ready to execute
 Last activity: 2026-12-11 — Phase 4 execution started
 
@@ -157,6 +157,10 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 04]: A reserved folder in any spelling makes an archive v2; a missing, duplicated, oversized or broken manifest is ArchiveManifestInvalid, never legacy
 - [Phase 04]: Archive opens retry only sharing violations, on the injected clock, bounded by MaxAttempts; every other failure is attempted once and maps to one code
 - [Phase 04]: A6: legacy name stamps are read in TimeProvider.LocalTimeZone; ambiguous resolves to the earlier instant, a gap stamp moves forward one hour
+- [Phase 4]: 04-05: raw walk names the archive rules refuse are written to the manifest skipped list as the single marker .savegamebunker/unrepresentable (reason other)
+- [Phase 4]: 04-05: verifier refusal reasons travel in OperationError.Detail; ArchiveCorrupt keeps its single path parameter
+- [Phase 4]: 04-05: compression stays Optimal (A2): Fastest meets the rule only on incompressible data; measurement is synthetic, owner may re-run on real saves
+- [Phase 4]: 04-05: A4 holds: 65,536 entries write and verify as Zip64 (Windows 51 s test, Linux about 16 s)
 
 ## Pending Todos
 
@@ -228,8 +232,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-11T08:16:39.787Z
-**Stopped At:** Completed 04-04-PLAN.md
+**Last Date:** 2026-12-11T08:39:46.056Z
+**Stopped At:** Completed 04-05-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -293,3 +297,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 4 P02 | 12 min | 3 tasks | 14 files |
 | Phase 4 P03 | 45 min | 3 tasks | 14 files |
 | Phase 04 P04 | 55 min | 3 tasks | 13 files |
+| Phase 4 P05 | 55min | 3 tasks | 20 files |

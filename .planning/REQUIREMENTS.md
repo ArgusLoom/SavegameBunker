@@ -63,7 +63,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 ### Backup and status (BAK)
 
 - [ ] **BAK-01**: Every new archive carries `.savegamebunker/manifest.json` (format and version, game id, save-dir template, per-file path, length, last-write UTC and SHA-256, empty directories, completeness flag and skipped paths, creation time) with the game's files at the archive root (OD12)
-- [ ] **BAK-02**: The manifest is produced from the bytes actually packed, never from the walk; a file that changed while reading is noted
+- [x] **BAK-02**: The manifest is produced from the bytes actually packed, never from the walk; a file that changed while reading is noted
 - [ ] **BAK-03**: Archives are written by staging in the destination folder, disposing the ZIP, flushing to disk and renaming without overwrite, so no partial archive is left and no earlier archive is replaced; stale staging files are cleaned on the next run
 - [ ] **BAK-04**: The verifier reads every entry to the end and checks SHA-256 against the manifest (legacy archives: entry names and lengths); a corrupt stream is a `Corrupt` outcome, not a crash
 - [ ] **BAK-05**: Backup never packs a `.savegamebunker/` folder found at the save-folder root and names it in an informational note
@@ -193,7 +193,7 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | CAT-05 | Phase 3 | Complete |
 | CAT-06 | Phase 3 | Complete |
 | BAK-01 | Phase 4 | Pending |
-| BAK-02 | Phase 4 | Pending |
+| BAK-02 | Phase 4 | Complete |
 | BAK-03 | Phase 4 | Pending |
 | BAK-04 | Phase 4 | Pending |
 | BAK-05 | Phase 4 | Pending |
