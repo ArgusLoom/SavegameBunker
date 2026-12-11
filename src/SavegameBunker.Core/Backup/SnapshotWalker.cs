@@ -1,5 +1,7 @@
 using System.IO.Enumeration;
 using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.Core.Backup;
 
@@ -34,9 +36,16 @@ internal static class SnapshotWalker
         RecurseSubdirectories = false,
     };
 
+    // The archive's own folder (OD12); it is left out of a walk and named in a note.
+    private const string ReservedName = ".savegamebunker";
+
     private readonly record struct Listed(string Name, string FullPath, FileAttributes Attributes, long Length, DateTime LastWriteUtc);
 
-    /// <summary>Walks <paramref name="root"/>; a missing folder is <see cref="Presence.Missing"/>.</summary>
+    /// <summary>
+    /// Walks <paramref name="root"/>. A missing folder is <see cref="Presence.Missing"/>. A folder that
+    /// cannot be listed is recorded as unreadable under its relative path (the root as <c>.</c>) and the
+    /// walk goes on with the rest, so one denied subfolder never hides its siblings and never reads as empty.
+    /// </summary>
     /// <exception cref="OperationCanceledException">The token was cancelled; checked once per directory.</exception>
     public static WalkResult Walk(string root, CancellationToken ct)
     {
@@ -45,6 +54,12 @@ internal static class SnapshotWalker
 
         List<FileEntry> files = [];
         List<string> emptyDirectories = [];
+        List<UnreadablePath> unreadable = [];
+        List<BackupNote> notes = [];
+
+        // One set for files and folders: a second name equal to an earlier one under the comparer Windows
+        // restore uses cannot be extracted next to it, so it is reported, never listed (BAK-01).
+        HashSet<string> seen = new(WindowsPathComparer.Instance);
         Stack<(string Full, string Relative)> pending = new();
         pending.Push((root, string.Empty));
 
@@ -52,46 +67,97 @@ internal static class SnapshotWalker
         {
             ct.ThrowIfCancellationRequested();
             (string full, string relative) = pending.Pop();
+            bool isRoot = relative.Length == 0;
             List<Listed> entries;
             try
             {
                 entries = List(full);
             }
-            catch (DirectoryNotFoundException) when (relative.Length == 0)
+            catch (Exception ex) when (isRoot && ex is DirectoryNotFoundException or FileNotFoundException)
             {
                 return new WalkResult(Snapshot.Create(root, Presence.Missing, [], [], []), []);
+            }
+            catch (Exception ex) when (IsFileSystemFault(ex))
+            {
+                unreadable.Add(new UnreadablePath(isRoot ? "." : relative, UnreadableClassifier.Classify(ex)));
+                continue;
             }
 
             int recorded = 0;
             foreach (Listed entry in entries)
             {
-                string entryRelative = relative.Length == 0 ? entry.Name : relative + "/" + entry.Name;
-                FileAttributes attributes = entry.Attributes;
-                if (attributes.HasFlag(FileAttributes.Directory))
+                // Only the top-level entry is the archive's own bookkeeping (OD12); sub/.savegamebunker and
+                // .savegamebunkerx are save data like any other (BAK-01 adjacency).
+                if (isRoot && WindowsPathComparer.Instance.Equals(entry.Name, ReservedName))
                 {
-                    if (ReparseRules.IsDirectoryLink(entry.FullPath, attributes))
+                    if (notes.Count == 0)
+                    {
+                        notes.Add(new BackupNote(BackupNoteKind.LeftOutFolder, ReservedName));
+                    }
+
+                    continue;
+                }
+
+                string entryRelative = isRoot ? entry.Name : relative + "/" + entry.Name;
+                bool isDirectory = entry.Attributes.HasFlag(FileAttributes.Directory);
+                try
+                {
+                    bool isLink = isDirectory
+                        ? ReparseRules.IsDirectoryLink(entry.FullPath, entry.Attributes)
+                        : ReparseRules.IsFileLink(entry.FullPath, entry.Attributes);
+                    if (isLink)
                     {
                         continue;
                     }
-
-                    pending.Push((entry.FullPath, entryRelative));
-                    recorded++;
                 }
-                else if (!ReparseRules.IsFileLink(entry.FullPath, attributes))
+                catch (Exception ex) when (IsFileSystemFault(ex))
+                {
+                    unreadable.Add(new UnreadablePath(entryRelative, UnreadableClassifier.Classify(ex)));
+                    recorded++;
+                    continue;
+                }
+
+                // The raw name is kept in the unreadable list: the user needs to see which file it is. Turning
+                // it into something a manifest accepts is the writer's job (04-05).
+                if (!IsArchivable(entryRelative) || !seen.Add(entryRelative))
+                {
+                    unreadable.Add(new UnreadablePath(entryRelative, UnreadableReason.Other));
+                    recorded++;
+                    continue;
+                }
+
+                recorded++;
+                if (isDirectory)
+                {
+                    pending.Push((entry.FullPath, entryRelative));
+                }
+                else
                 {
                     files.Add(new FileEntry(entryRelative, entry.Length, entry.LastWriteUtc, null));
-                    recorded++;
                 }
             }
 
-            if (recorded == 0 && relative.Length > 0)
+            if (recorded == 0 && !isRoot)
             {
                 emptyDirectories.Add(relative);
             }
         }
 
-        return new WalkResult(Snapshot.Create(root, Presence.Present, files, emptyDirectories, []), []);
+        files.Sort(static (a, b) => string.CompareOrdinal(a.RelativePath, b.RelativePath));
+        emptyDirectories.Sort(StringComparer.Ordinal);
+        unreadable.Sort(static (a, b) => string.CompareOrdinal(a.RelativePath, b.RelativePath));
+        return new WalkResult(Snapshot.Create(root, Presence.Present, files, emptyDirectories, unreadable), notes);
     }
+
+    // The same rule a written entry must meet: valid, and already in the one spelling a ZIP and the
+    // manifest use, so a name with a backslash in it is refused rather than silently rewritten.
+    private static bool IsArchivable(string relativePath)
+    {
+        Result<ArchiveEntryPath> checkedPath = ArchiveEntryPath.Validate(relativePath);
+        return checkedPath.IsSuccess && checkedPath.Value!.ZipName == relativePath;
+    }
+
+    private static bool IsFileSystemFault(Exception exception) => exception is IOException or UnauthorizedAccessException;
 
     private static List<Listed> List(string directory)
     {
