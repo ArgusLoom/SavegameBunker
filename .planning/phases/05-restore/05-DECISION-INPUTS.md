@@ -111,7 +111,8 @@ gives the reason. Each item cites the evidence that was checked in the repositor
 - Phase 5 exit: the whole acceptance suite passes on `V2Driver` with zero pending and none failed; `V1Driver`
   keeps passing what it passed (OD17 and the other decision skips unchanged). Phase 5 plans contain no
   deletion plan. Research recommendation "plan 05-10 retires legacy" is withdrawn.
-- `legacy/` stays frozen: no edit to it in Phase 5.
+- `legacy/` stays frozen: no edit to it in Phase 5. One exception: `legacy/CLAUDE.md`, the v1 architecture notes
+  moved out of the root CLAUDE.md on 2026-12-12; it is guidance only and changes no v1 code or behaviour.
 
 ### D-11 The journal root is injected, so recovery tests run on Linux
 - Evidence: RST-06 fixes `%LOCALAPPDATA%\SavegameBunker\journals\`. The Core tests and the V2 suite are
