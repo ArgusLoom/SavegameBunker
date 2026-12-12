@@ -628,6 +628,24 @@ for it.
 
 ---
 
+## Round 5 Findings (owner-supplied, at 18b69dd)
+
+Three more ways in which bytes the safety archive lacks are deleted.
+
+### Orchestrator dispositions for round 5 (owner-confirmed 2026-12-12)
+
+| Finding | Verdict | Disposition |
+|---|---|---|
+| LOW 05-04/05-01: a write during or after the hash of step 17a is deleted; the text names only the time after the check | Confirmed | Wording: the residual runs from the hash of a file to its delete. No mechanism: the live path already holds the restored folder |
+| MEDIUM 05-01/05-09: R3 with C = NotChecked still offers FinishRestore, which deletes an old folder with an unread file | Confirmed; it was the round-2 middle way | FinishRestore stays offered but keeps the old folder as a named leftover unless C = Covered |
+| MEDIUM 05-01/05-09: R5/R6 without a Verified archive offer FinishRestore, which deletes what may be the last copy | Confirmed; it was the round-2 middle way | FinishRestore removed from R5 and R6: silent cleanup when Covered, else only KeepFolders |
+
+One rule replaces the middle way: an aside folder is deleted only when Covered is proven, also after a click.
+BHV-RESTORE-148. The metadata part of the aside re-check and its listing are dropped, because every delete now
+needs the content proof.
+
+---
+
 ## Codex Review
 
 Review did not run: codex exec failed with "The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account" (probes with gpt-5.4, gpt-5.3-codex and gpt-5.2 failed the same way).
