@@ -1,12 +1,14 @@
 ---
 phase: 5
-reviewers: [claude]
+reviewers: [claude, grok]
 reviewed_at: 2026-12-12T04:11:52Z
 plans_reviewed: [05-01-PLAN.md, 05-02-PLAN.md, 05-03-PLAN.md, 05-04-PLAN.md, 05-05-PLAN.md, 05-06-PLAN.md, 05-07-PLAN.md, 05-08-PLAN.md, 05-09-PLAN.md, 05-10-PLAN.md, 05-11-PLAN.md]
 models:
   claude: "unknown"
+  grok: "unknown (run by the owner, round 2)"
 model_sources:
   claude: "unknown"
+  grok: "owner-reported"
 refused_reviewers:
   qwen:
     estimated_tokens: 86254
@@ -28,7 +30,7 @@ refused_reviewers:
 ## Plan-Revision Conflicts
 <!-- gsd:plan-revision-conflicts:end -->
 
-## Claude Review
+## Claude Review (round 1, 7b71e84; incorporated in 27abfc1 and 25feb33)
 
 # Phase 5 (Restore) plan review
 
@@ -319,6 +321,218 @@ The architecture, ordering and test method are well above average for this kind 
 ### Open questions I could not settle
 - Whether `IsDirectoryLink` returns true for a volume mount point inside a save folder. If it does not, the 05-03 recursion could delete into another volume. Add a test or a documented check.
 - The exact exception types on `windows-latest`. The 05-01 probe will answer this.
+
+---
+
+## Grok Review (round 2, at 25feb33)
+
+Verdict: **ready after fixes**.
+
+Reviewed at `25feb33` (fast-forward of `origin/dev/refactoring`; local was 11 behind `686da7f`). Round-1 dispositions were re-checked against the tree and are not repeated unless the fix is incomplete. One HIGH, two MEDIUM. No locked OD is re-opened.
+
+### 05-01
+
+**Summary.** The table is still the right specification: pure `Decide`, 13608 inputs (4 × 2 × 3^4 × 7 × 3), trash never a source, silent cleanup only for R5/R6 when Verified and Covered. One arm is looser than the rule it was added to enforce.
+
+**Strengths.**
+- Row classification matches the roadmap rule (new trusted only when old is present and live is absent). R7 is touch-nothing.
+- `KeepFolders` on every prompt removes the dead-end block from round 1.
+- Property 12 normalizes `C` so a caller cannot smuggle `Covered` when it does not count.
+
+**Concerns.**
+- **MEDIUM — `NotChecked` may delete an aside folder that `NotCovered` may not.** `05-01-PLAN.md:218` and the R5/R6 behavior at `:323`: Verified + `NotCovered` offers only `KeepFolders`; every other state, including Verified + `NotChecked`, offers `FinishRestore`. `FinishRestore` at R5/R6 deletes the aside folder. `NotChecked` is exactly the case where a file could not be read (`:238`), so the archive has not been shown to hold it. Round-1 finding 6 is incomplete here: the known-bad folder is protected and the unread folder is not. In-process, an unreadable walk puts the folder back (05-04 step 16a); recovery offers to delete it.
+
+**Suggestions.**
+- For R3/R5/R6, treat `NotChecked` like `NotCovered`: no `FinishRestore`, no silent `CleanLeftover`. `KeepFolders` still ends the block. Say so in property 5.
+
+**Risk.** MEDIUM until that arm changes. The rest of the table can be implemented as written.
+
+### 05-02
+
+**Summary.** Journal shape, strict reader, and `CheckTargetAsync` match the code that already exists. No fresh defect.
+
+**Strengths.**
+- `RestoreRequest` / `RestorePrompt` still take `ArchiveName` (`IRestoreEngine.cs:15` and `:20`). The plan's HEAD counts are right, and no other `src` file constructs them.
+- A lone parseable `.json.tmp` counted as Valid matches a publish that is a same-directory rename (content flushed, directory entry not). Refusing `LiveExistedBefore == false` with a non-null safety path keeps NothingToProtect journals coherent.
+- `CheckMembership` is `private static` at `ArchiveVerifier.cs:151`; widening it to `internal` is the right reuse.
+
+**Concerns.** None new.
+
+**Suggestions.** None.
+
+**Risk.** LOW.
+
+### 05-03
+
+**Summary.** The seam changes land on the calls that are actually unbounded, unflushed, or over-broad. The retry split is right.
+
+**Strengths.**
+- `ExtractArchiveAsync` opens with `FileShare.Read` (`PhysicalFileOperations.cs:267`); `OpenSharedReadStream` already uses `ReadWrite | Delete` (`:335`). The grep gate HEAD=1 is real.
+- `ExtractOneAsync` (`:555-565`) neither flushes nor bounds. `CopyAsync` (`:568-579`) reads until EOF. `FlushToDiskAsync` already exists (`:341`). Three `FlushToDiskAsync` hits today; the `>= 4` gate is the right one.
+- `DeleteTree` treats every reparse point as a link (`:383-386`). `ReparseRules.IsDirectoryLink` (`ReparseRules.cs:43-45`) is the existing cloud-vs-link test. The file's own comment (`:9-11`) already says `IO_REPARSE_TAG_MOUNT_POINT` resolves, so the mount-point note matches the code, and the UAT row is the right place for the untestable case.
+- Sharing the `{0x20, 0x21}` set across delete and packing is required. A directory-move `0x05` must not be added to `RetryOnLockAsync`'s only set (`:37-41`, `:359`).
+
+**Concerns.**
+- **LOW.** `CopyAsync` is also the packer (`:548`). A length cap added inside it would bound backups.
+
+**Suggestions.**
+- Stop at `Length + 1` only in `ExtractOneAsync`. Leave `CopyAsync` shared and unbounded.
+
+**Risk.** LOW.
+
+### 05-04
+
+**Summary.** The engine order is load-bearing and the call-log test is the right proof. The empty-folder pin added in `25feb33` matches `Diff`.
+
+**Strengths.**
+- `DiffResult.Added` is both new files (`Diff.cs:106`) and new empty directories (`:128`). Counting an `Added` path only when `Snapshot.Files` holds it is the correct reading of step 16a, including "late delete leaves an empty subfolder".
+- Game-id check, probe-before-`EnsureBackup`, journal after `EnsureBackup`, and no archive delete are the OD13/OD20 order. `OperationQueue` is single-slot (`OperationQueue.cs:9`), so the app path does not run two restores at once.
+
+**Concerns.**
+- **LOW.** The "single-slot queue" sentence is not an engine invariant. `RestoreAsync` publishes the journal only after `EnsureBackup`. Two direct callers (tests, a future host) can both pass `CheckTargetAsync` and both move the same target. The queue is what prevents that, and only when the host uses it.
+
+**Suggestions.**
+- Keep the truth, but name the queue as the lock. Do not add an engine mutex in this phase.
+
+**Risk.** LOW.
+
+### 05-05
+
+**Summary.** Limits-first, fail-closed inspection, and legacy CRC against the central directory are the right shape. `ZipArchiveEntry.Crc32` is the central-directory value; comparing it to the extracted file is independent of the entry stream .NET just inflated.
+
+**Strengths.**
+- Own archives write directory entries only for empty directories (`PhysicalFileOperations.cs:229-232`), so a file `a` beside a file `a/b` is not a normal v2 layout. The behavior row (`05-05-PLAN.md:157`) names two file entries.
+- Backslash names validate as separators (`ArchiveEntryPath.cs:77`). Refusing a raw `FullName` that differs from its ZIP spelling is what stops BHV-RESTORE-017 from succeeding. The extractor already maps `\` to `/` (`PhysicalFileOperations.cs:280`).
+
+**Concerns.**
+- **LOW.** The action text (`05-05-PLAN.md:169`) says "a file path that is a folder prefix of another entry". Implemented over every entry, a directory entry `sub/` plus `sub/file.dat` (7-Zip and similar) is refused before the question. The must-have at `:31` already says "file entry"; the task sentence does not.
+
+**Suggestions.**
+- One Usable row: directory entry `sub/` plus file `sub/file.dat`. Clash stays "two file entries".
+
+**Risk.** LOW.
+
+### 05-06
+
+**Summary.** Mapping swap failures through `Decide`, and one `FolderObserver` based on `GetAttributes`, closes the `Directory.Exists` hole (access denied and a file-at-the-path both look absent). No fresh defect.
+
+**Strengths.**
+- `FaultPlan.OnRead` is specified in 05-03 before these cancel rows, and verification reads are uncounted `OpenSharedReadAsync`. The rows are buildable.
+- Trash-delete failure returns `Restored` with a leftover and drops the journal. That matches RST-12 and does not offer the trash folder as a source.
+- `LiveExistedBefore == false` landing in silent `CleanStaging` (R8 or R2) does not touch a folder the game created at the target.
+
+**Concerns.** None new.
+
+**Suggestions.** None.
+
+**Risk.** LOW.
+
+### 05-07
+
+**Summary.** Link swap at the canonical target, re-resolve before the move, and the V2 driver flip are the phase's acceptance proof. The proof command does not check what it claims to check.
+
+**Concerns.**
+- **MEDIUM — the Restore slice can stay pending and the task still goes green.** Acceptance (`05-07-PLAN.md:194`) requires zero pending. `fails_when` (`:190`) says `check-test-skips` reports any `pending:` skip. The script does not. A `pending:` skip whose slice is listed is counted as a successful skip (`scripts/check-test-skips.ps1:185-191`). `scripts/skip-allowance.json:1` is `{ "pendingAllowedSlices": ["Restore"] }` until 05-11. `dotnet test` treats a pending skip as success. Task 3 can close with Restore rows still `Pending.Op`.
+
+**Strengths.**
+- Step 14 keeping the layout error, and `SaveFolderChanged` only on a different canonical path, matches `LayoutChecker` (a missing backup root is not a moved save folder).
+- The driver mapping is a closed table; an unmapped code throws, which is the existing backup-driver habit.
+
+**Suggestions.**
+- In the 05-07 verify command, pass an allowance whose `pendingAllowedSlices` is `[]` (do not edit the committed file yet if 05-11 owns that), or fail the task when the trx still contains `pending:`.
+
+**Risk.** MEDIUM. Caught again at 05-11 only if that plan is actually reached with the empty allowance.
+
+### 05-08
+
+**Summary.** The older-archive search matches how instants are actually stored. The slack is not decorative.
+
+**Strengths.**
+- A parsed v2 name gets `Instant` from `ArchiveInstant.FromLocalStamp(name.TakenAt, zone)` (`ArchiveStore.cs:403-411`), not from manifest `createdUtc`. The format is whole seconds (`ArchiveName.cs:17`, `TimestampFormat` `yyyy-MM-dd_HHmmss`). An ambiguous autumn hour resolves to the earlier instant (`ArchiveInstant.cs:9-12`, `:30-31`); a skipped spring hour is moved forward (`:25-28`), which only adds extra reads. `Instant + 1h 1s` matches that error. The comment at `ArchiveInstant.cs:4-5` (v2 instant is `createdUtc`) is stale; do not "simplify" the slack because of it.
+- `StatusEngine` today returns `UpToDate` with only `newest.TakenAt` (`StatusEngine.cs:148`). `MatchedArchive` is a real gap, and the search runs only after the baseline misses.
+
+**Concerns.** None new. FAT/exFAT exact-time status miss is already an honest limit: the verifier allows 2s, the status compare does not.
+
+**Suggestions.** None.
+
+**Risk.** LOW.
+
+### 05-09
+
+**Summary.** Recovery that does not take a catalog, re-checks staging before `FinishRestore` at R3, and skips `ActiveRestores` is the right facade. The execute re-read does not protect the aside folder the table just made conditional.
+
+**Strengths.**
+- `FinishRestore` at R3 re-verifies staging against `plan.ArchivePath` before the move. That is the testable half of the power-loss story (flush is 05-03).
+- A safety manifest whose game id differs is `Corrupt`, so `PutOldBack` from the archive is not offered.
+- `KeepFolders` deletes one journal file. Combined with `CheckTargetAsync`, a conflicting or torn journal is not a permanent block.
+- Looking beside the cataloged path as well as the canonical target is what v1 leftovers need (v1 moved the link).
+
+**Concerns.**
+- **HIGH — the re-read misses the bytes `CleanLeftover` / `FinishRestore` are about to delete.** `05-09-PLAN.md:33` and Task 2 re-read the four presences plus the safety archive's length and last-write time. They do not re-walk or re-hash the aside folder. T-05-24 claims that re-read closes the TOCTOU. It does not. Assess can return R5/R6 `Covered`; a file then appears in `-old-` or `-trash-` (the parent may be a synced folder; the prompt is the long window). Presence stays `Present`, the zip stamp is unchanged, `Execute` does not return `StateChanged`, and the delete runs. That file is not in the safety archive. This is round-1 finding 6 again, one step later. Silent cleanup has a short window; the prompted click does not.
+
+**Suggestions.**
+- Before any action that deletes O or T, recompute coverage (or at least a metadata walk). Any added or unreadable file → `StateChanged`, no mutation. R3's staging re-check stays as specified.
+
+**Risk.** HIGH for 05-09 Task 2 and the 05-01 sequences it runs. Do not start those tasks on the current re-read.
+
+### 05-10
+
+**Summary.** Fresh-process drill plus an in-process sweep is the right split, and the plan now says a crash is not a power loss. The sweep list includes the long `PutOldBack` from the safety archive.
+
+**Strengths.**
+- `RepoPaths.V2ProjectFiles` (`RepoPaths.cs:29-35`) picks up every `tests/**/*.csproj` outside `fixtures`. `tests/Directory.Build.props` already sets `TreatWarningsAsErrors` and `AnalysisLevel` `10.0-all`. A drill project under `tests/` satisfies `StrictnessTests` without a new expected-set row, as long as it does not bring its own props. Linking `TestEngine.cs` does not add a second `EngineServices.Create(` source file (`CompositionTests` searches that string).
+- The dry-run role→index mapping is specified. Landing rows for "no live folder" include R1, RT, and RJ, which is what the call order actually produces.
+
+**Concerns.**
+- **LOW.** Four fault modes × every restore index × every recovery action × a copied world per choice is a long Release run. It is still the right test; it may need a longer timeout, not a smaller matrix.
+
+**Suggestions.**
+- If the Linux leg times out, raise the test timeout. Do not drop R8/R9/R10 or `KeepFolders` to make it fit.
+
+**Risk.** LOW.
+
+### 05-11
+
+**Summary.** Empty allowance, docs, and the clause trace are the right exit. The legacy freeze holds on this tip.
+
+**Strengths.**
+- `git diff --stat 686da7f..HEAD -- legacy tests/SavegameBunker.Acceptance.V1 tests/SavegameBunker.Acceptance/Contracts .github` is empty. `7d28788` is not "the last commit before Phase 5 planning" (planning starts at `060cd81`), but nothing between `686da7f` and `7d28788` touches those trees either (only `CLAUDE.md`). The exit diff still sees every later execution commit.
+- RST-08 stays pending. `legacy/` stays until Phase 9. Both match D-10.
+
+**Concerns.**
+- **LOW.** The anchor sentence should name `686da7f` or `060cd81^`, not `7d28788`, so the next reader does not "fix" the range and drop the early Phase 5 docs commits from view. The check itself is sound.
+
+**Suggestions.**
+- Correct the sentence. Do not retarget the diff in a way that ignores execution commits.
+
+**Risk.** LOW.
+
+### Cross-plan
+
+Fix before execution, in this order:
+
+1. **HIGH (05-09, sequences in 05-01).** Re-check aside coverage at `Execute`, not only at `Assess`, before any delete of O or T.
+2. **MEDIUM (05-01).** `NotChecked` must not offer `FinishRestore` or silent `CleanLeftover`.
+3. **MEDIUM (05-07).** The Task 3 command must fail while any Restore `_V2` result is still `pending:`.
+
+Round-1 items checked and left standing: `KeepFolders`; lone parseable tmp as Valid; CRC-32 against the central directory; game id on the restored manifest and on the safety manifest; staging re-check at R3; `FolderObserver` instead of `Directory.Exists`; folder-move retry set separate from the shared `{0x20, 0x21}` set; empty-directory `Added` entries ignored by step 16a; Instant slack of 1h 1s.
+
+Not re-argued: OD13, OD15, OD17, OD19, OD20, trash rename, no undo of a completed swap, `legacy/` until Phase 9, recovery UI in Phase 7.
+
+### Orchestrator dispositions for round 2 (owner-confirmed 2026-12-12)
+
+Verified against the sources before acting:
+
+| Finding | Verdict | Disposition |
+|---|---|---|
+| HIGH 05-09: Execute re-reads presence and the safety stamp only, so a file added to the aside folder after Assess is deleted | Confirmed (`05-09-PLAN.md:33`, T-05-24) | Incorporate: recompute aside coverage immediately before any action that deletes O or T; an added or unreadable file returns StateChanged with no mutation |
+| MEDIUM 05-07: Task 3 verify passes while Restore rows are still `pending:` | Confirmed (`scripts/skip-allowance.json` allows Restore; `check-test-skips.ps1:185-191` counts such skips as allowed) | Incorporate: the 05-07 verify uses a temporary allowance with `pendingAllowedSlices: []`; the committed file stays for 05-11 |
+| MEDIUM 05-01: Verified + NotChecked offers FinishRestore at R5/R6 | Partly accepted (owner decision: middle way) | Only for S = Verified with C = NotChecked, R5/R6 drop FinishRestore (prompt [KeepFolders]), matching the in-process rule of 05-04 step 16a. For every non-Verified S, FinishRestore stays the user's explicit choice without the "safe" sentence. R3 unchanged. Update property 5 and the R5/R6 behavior rows |
+| LOW 05-03: location of the Length + 1 cap | Accepted | Cap only in ExtractOneAsync; CopyAsync stays shared and unbounded (the packer uses it) |
+| LOW 05-05: directory entry `sub/` plus `sub/file.dat` | Accepted | Add a Usable row; the clash rule stays "two file entries" |
+| LOW 05-04: the single-slot queue is the only lock | Accepted | Name OperationQueue as the lock in the truth; no engine mutex |
+| LOW 05-10: long Release run | Accepted | Raise the timeout if needed; never shrink the matrix |
+| LOW 05-11: anchor sentence names 7d28788 | Accepted | Name 686da7f (last commit before Phase 5 planning); keep a range that sees every execution commit |
 
 ---
 
