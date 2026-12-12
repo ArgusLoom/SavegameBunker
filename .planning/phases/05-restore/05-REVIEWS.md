@@ -646,6 +646,20 @@ needs the content proof.
 
 ---
 
+## Round 6 Findings (owner-supplied, at cee52ad)
+
+The deletion rule reads the same in the table, the properties and the behavior rows. Three inconsistencies remain.
+
+### Orchestrator dispositions for round 6
+
+| Finding | Verdict | Disposition |
+|---|---|---|
+| MEDIUM 05-01/05-09: PutOldBack at R10 deletes the trash before the extraction; if the archive is no longer readable then, the last local copy is gone | Confirmed. Round 1 rejected the other order, because it passes through R12 | Extract, verify, move in, then check and delete the trash. Staging beside trash, with live and old absent, is now R10, so a stop on the way can be finished |
+| LOW 05-11: the CLAUDE.md and wiki wording, and its gate, state the delete without the condition | Confirmed | The order names the proof and its absence; a second gated phrase checks it in all three files |
+| LOW ledgers: rows from rounds 1 and 2 ask for the opposite of the valid rows | Confirmed | Marked as superseded in place |
+
+---
+
 ## Codex Review
 
 Review did not run: codex exec failed with "The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account" (probes with gpt-5.4, gpt-5.3-codex and gpt-5.2 failed the same way).
