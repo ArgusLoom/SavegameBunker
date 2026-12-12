@@ -1,14 +1,16 @@
 ---
 phase: 5
-reviewers: [claude, grok]
+reviewers: [claude, grok, round3]
 reviewed_at: 2026-12-12T04:11:52Z
 plans_reviewed: [05-01-PLAN.md, 05-02-PLAN.md, 05-03-PLAN.md, 05-04-PLAN.md, 05-05-PLAN.md, 05-06-PLAN.md, 05-07-PLAN.md, 05-08-PLAN.md, 05-09-PLAN.md, 05-10-PLAN.md, 05-11-PLAN.md]
 models:
   claude: "unknown"
   grok: "unknown (run by the owner, round 2)"
+  round3: "not stated (run by the owner, round 3, targeted at 05-01, 05-07, 05-09)"
 model_sources:
   claude: "unknown"
   grok: "owner-reported"
+  round3: "owner-reported"
 refused_reviewers:
   qwen:
     estimated_tokens: 86254
@@ -533,6 +535,80 @@ Verified against the sources before acting:
 | LOW 05-04: the single-slot queue is the only lock | Accepted | Name OperationQueue as the lock in the truth; no engine mutex |
 | LOW 05-10: long Release run | Accepted | Raise the timeout if needed; never shrink the matrix |
 | LOW 05-11: anchor sentence names 7d28788 | Accepted | Name 686da7f (last commit before Phase 5 planning); keep a range that sees every execution commit |
+
+---
+
+## Round 3 Review (owner-run, at 7df4399)
+
+Verdict: **ready after one test pin**.
+
+The three plans were reviewed from the round-3 prompt. Commit `7df4399` is not on `origin/dev/refactoring` (still `25feb33`), so every code citation is `path:line` at `25feb33`. Round-2 findings are not re-opened. The owner's middle way (R3 unchanged; only Verified+NotChecked drops `FinishRestore` in R5/R6) is consistent and is not argued again.
+
+### 05-01
+
+**Summary.** The table is still total over 13608 inputs. No input was added. Properties 5, 7, 9, 10 and 12 agree with the rows, including the middle way. The re-check is a step, not a new dimension.
+
+**Concerns.**
+- **LOW — "at most two renames" is not true of every sequence that deletes an aside folder.** R3 and R5 do a rename and then `DeleteTree`. R6 is only `DeleteTree`. A file created in a directory the walk has not visited yet is deleted. That is the same residual the engine already accepts after step 16a, and it is short. The sentence overstates how small the window is.
+
+**Suggestions.**
+- Say the residual is the delete walk after the re-check, not two renames. Do not change the rule.
+
+**Risk.** LOW. Properties checked:
+
+- 5: `FinishRestore` in R3 requires C ≠ NotCovered (Verified+NotChecked still offers it). In R5/R6 it additionally requires S ≠ Verified, so Verified+NotChecked and Verified+NotCovered do not offer it. Covered there is silent, not offered.
+- 7: silent `CleanLeftover` still only R5/R6, Verified, Covered.
+- 9: `PreviousSavesAreSafe` still needs Covered when an aside folder exists. NotChecked does not light it.
+- 10: varying S and C still only moves the sentence, R5/R6 silence, `FinishRestore`, and safety-archive `PutOldBack`. `KeepFolders` stays.
+- 12: R5/R6 read C only when S = Verified and exactly one aside folder is present, which is where C counts. Elsewhere C is normalized, so a non-Verified row cannot smuggle Covered.
+
+NotCovered still beats a delete offer wherever the row consults C. Precedence between NotCovered and an unread sibling is an Assess rule; see 05-09.
+
+### 05-09
+
+**Summary.** The round-2 HIGH is closed for the case that was open: a file added, rewritten, or newly unreadable after Assess stops the action with `StateChanged` and no mutation, including the silent R5 path and the same-length same-time rewrite at R10 (part b). There is no Core livelock if the caller assesses again. One load-bearing rule is not in the behavior rows.
+
+**Concerns.**
+- **MEDIUM — NotCovered-over-unread is specified and not tested, and only R3 cares.** R5/R6 with S = Verified offer only `KeepFolders` for both NotCovered and NotChecked, so a wrong precedence there cannot delete. R3 still offers `FinishRestore` when C = NotChecked and withholds it when C = NotCovered. `Diff` does not compute that precedence (`Diff.cs:99` sets `Indeterminate` from `live.Unreadable.Count > 0` and does not return which paths). An Assess implementation that returns NotChecked on the first unread file never looks at a sibling that already differs from the manifest. The re-check then does not save it: part (a) is metadata against the listing, and part (b) runs only when the assessment showed Covered. `FinishRestore` deletes the differing file. None of the Task 2 rows is that pair (one file different, another unreadable).
+- **LOW — `DiffResult.IsEqual` would livelock the case the plan just forbade.** Any unread path on the new walk makes `Indeterminate` (`Diff.cs:99`), including a path already on the listing. Stopping on `IsEqual` makes the R3 "no loop" row return `StateChanged` forever. The written rule (stop only on a new Added file, a Modified file, or an Unreadable path the listing does not hold) does not. The no-loop row guards it only if nobody "simplifies" the compare.
+
+**Suggestions.**
+- One R3 row: S = Verified, file A differs from the manifest, file B held unreadable. Assert C = NotCovered and choices without `FinishRestore`.
+- In the re-check action, one line: do not use `IsEqual` or `Indeterminate` as the stop.
+
+**Risk.** MEDIUM until that row is in the plan. The added-file, content-rewrite, and stable-unread cases in Task 2 do what round 2 asked. A caller that re-runs `Execute` on the same assessment after `StateChanged` spins; `KeepFolders` does not take the re-check, and a fresh Assess on R5 moves to `KeepFolders` only. That is not a Core livelock.
+
+Answer to the attack: a file the verified archive does not hold can still be deleted (1) at R3 when C = NotChecked, including an unread file the listing already had, which is the owner's middle way, (2) at R5/R6 when S is not Verified, by explicit `FinishRestore`, (3) if it appears during the delete walk after a passed re-check. It cannot be deleted merely because it arrived during the prompt, which is what round 2 required.
+
+### 05-07
+
+**Summary.** The pending-skip hole is closed. Both verify commands point `check-test-skips.ps1` at a temporary allowance with `pendingAllowedSlices` empty. With an empty list the script's pending branch is a violation (`check-test-skips.ps1:185-191`). The committed allowance is untouched.
+
+**Concerns.** None.
+
+**Suggestions.** None. The Linux leg's own gate still uses `scripts/skip-allowance.json` (`test-linux-leg.ps1:96-99`), which allows Restore. The command's second `check-test-skips` re-reads that TRX with the empty allowance, so a pending row still fails the task. Platform skips are not pending and still pass.
+
+**Risk.** LOW.
+
+### Cross-plan
+
+Before execution:
+
+1. **MEDIUM (05-09, R3 in 05-01).** Pin NotCovered-over-unread with one R3 behavior row. Without it the only row where that precedence changes a delete is untested.
+2. **LOW (05-09).** Say the re-check must not stop on `DiffResult.IsEqual`.
+3. **LOW (05-01).** Replace "at most two renames" with "the delete walk after the re-check".
+
+Nothing else. Do not reopen the middle way, the empty-allowance gate, or the round-2 HIGH.
+
+### Orchestrator dispositions for round 3
+
+Verified against the sources (`Diff.cs:99` sets Indeterminate from any unreadable path; `05-01-PLAN.md:211` says "at most two renames"; 05-09 Task 2 has no row pairing a differing file with an unreadable one):
+
+| Finding | Verdict | Disposition |
+|---|---|---|
+| MEDIUM 05-09: NotCovered-over-unread precedence is specified, not tested; only R3 is affected | Confirmed | Add one R3 behavior row: S Verified, file A differs from the manifest, file B held unreadable; assert C = NotCovered and choices without FinishRestore |
+| LOW 05-09: stopping the re-check on `DiffResult.IsEqual` / `Indeterminate` would livelock the no-loop row | Confirmed | One line in the Task 2 action: the stop rule is a new Added file, a Modified file, or an Unreadable path the listing does not hold; never IsEqual or Indeterminate |
+| LOW 05-01: "at most two renames" overstates how small the window is | Confirmed | Name the residual as the delete walk after the re-check (a file created in a folder the delete has not reached yet); rule unchanged |
 
 ---
 
