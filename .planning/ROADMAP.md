@@ -342,17 +342,17 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 05-01-PLAN.md — Recovery state table, pure `Decide` with a totality test, HResult probe recorded on windows-latest (RST-07, RST-09, RST-12)
+- [ ] 05-01-PLAN.md — Recovery state table (with aside coverage and a KeepFolders choice in every prompt), pure `Decide` with a totality test, HResult probe recorded on windows-latest (RST-07, RST-09, RST-12)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 05-02-PLAN.md — Restore contracts (StoredArchive, prompt data, typed results), error codes, write-once `RestorePlan` journal under `LocalDataRoot/journals` (RST-01, RST-05, RST-06)
-- [ ] 05-03-PLAN.md — Seam: folder-move retry set from the recording, link-safe tree delete (IN-04), bounded extraction, `FaultPlan.RunAfter` (RST-03, RST-12)
+- [ ] 05-03-PLAN.md — Seam: folder-move retry set from the recording, link-safe tree delete (IN-04), bounded and flushed extraction, `FaultPlan.RunAfter` and `OnRead` (RST-03, RST-12)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 05-04-PLAN.md — Restore engine end to end: ask first, readability probe, safety gate, journal, extract, verify, swap with trash rename (RST-01, RST-02, RST-03, RST-05, RST-06)
+- [ ] 05-04-PLAN.md — Restore engine end to end: ask first, game identity, readability probe, safety gate, journal, extract, verify, swap with trash rename, late writes put back (RST-01, RST-02, RST-03, RST-05, RST-06)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 05-05-PLAN.md — Pre-question archive inspection (limits, names, membership, empty) and legacy archives (RST-03)
+- [ ] 05-05-PLAN.md — Pre-question archive inspection (limits, names, membership, empty, game identity) and legacy archives verified by CRC-32 (RST-03)
 - [ ] 05-08-PLAN.md — Status after a restore reads up to date, naming the restored archive (D-04; RST-03, RST-05)
 
 **Wave 5** *(blocked on Wave 4 completion)*
