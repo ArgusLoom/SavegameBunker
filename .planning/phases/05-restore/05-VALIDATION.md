@@ -49,17 +49,17 @@ Requirement-level map; the planner refines it to task IDs (`5-NN-MM`) in each PL
 |-------------|-----------|-----------|--------------------------|-------------|--------|
 | RST-01 | Ask first; declined writes nothing; no archive deleted | acceptance `_V2` | `RestoreContract_V2` (BHV-RESTORE-005, 006, 025) | tests exist; driver pending | ⬜ pending |
 | RST-02 | Gate on Created/Reused/NothingToProtect; readability probe names the file | acceptance + Core | BHV-RESTORE-002, 008-010, 026, 040; Core `RestoreEngineTests` | acceptance exist; Core ❌ W0 | ⬜ pending |
-| RST-03 | Own extractor, staging, validator, manifest verification, times, fail closed, per-entry bound | acceptance + Core | BHV-RESTORE-001, 011, 013-017, 029-031, 038-039, BHV-ROBUST-019/020; `ArchiveInspectorTests`, `ExtractionVerifierTests`, bounded-extract tests | acceptance exist; Core ❌ W0 | ⬜ pending |
-| RST-04 | Swap at link target; re-resolve; dangling, volume root, ancestor link | acceptance + Core | BHV-RESTORE-041; `RestoreLinkSwapTests` | 041 exists; Core ❌ W0 | ⬜ pending |
+| RST-03 | Own extractor, staging, validator, manifest verification, times, fail closed, per-entry bound | acceptance + Core | BHV-RESTORE-001, 011, 013-017, 029-031, 038-039, BHV-ROBUST-019/020; `RestoreArchiveInspectorTests`, `RestoreLegacyArchiveTests`, bounded-extract rows in `PhysicalFileOperationsTests` | acceptance exist; Core ❌ W0 | ⬜ pending |
+| RST-04 | Swap at link target; re-resolve; dangling, volume root, ancestor link | acceptance + Core | BHV-RESTORE-041; `RestoreLinkTests` | 041 exists; Core ❌ W0 | ⬜ pending |
 | RST-05 | Result names safety archive; no `-pre-restore` | acceptance | BHV-RESTORE-003, 012 | exist | ⬜ pending |
-| RST-06 | Journal flushed before first restore mutation, deleted at end, cancel before swap deletes it | Core | `RestoreJournalTests` (call-log order), `RestorePlanJsonTests` | ❌ W0 | ⬜ pending |
+| RST-06 | Journal flushed before first restore mutation, deleted at end, cancel before swap deletes it | Core | `RestoreJournalOrderTests` (call-log order), `RestorePlanJsonTests`, `JournalStoreTests`, `RestoreCancelTests` | ❌ W0 | ⬜ pending |
 | RST-07 | Recovery table totality, unknown preserved, no catalog; trash dimension (D-01) | Core | `RestoreRecoveryTableTests`, `RestoreRecoveryTests` | ❌ W0 | ⬜ pending |
 | RST-09 | Silent cleanup only for verified live+old and live+trash with matching ids | Core | `RestoreRecoveryTests` rows per `SafetyArchiveState` | ❌ W0 | ⬜ pending |
-| RST-10 | v1 leftovers reported untouched | acceptance + Core | BHV-RESTORE-020..023; `LeftoverReportTests` | acceptance exist | ⬜ pending |
-| RST-11 | Crash at every call index; fresh-process drill | Core | `RestoreSwapFaultTests`, `RestoreRecoveryFaultTests`, `RestoreRecoveryDrillTests` (`tests/SavegameBunker.Drill`); existing backup and catalog fault tests stay in the run | ❌ W0 | ⬜ pending |
-| RST-12 | Retry only on recorded codes, per-operation sets (D-03); delete clears read-only, no link follow; leftover = success | Core (Windows) + Linux | `RestoreSwapHResultProbeTests`, `PhysicalFileOperationsRetryTests`; BHV-RESTORE-019, 023 | ❌ W0 | ⬜ pending |
+| RST-10 | v1 leftovers reported untouched | acceptance + Core | BHV-RESTORE-020..023; `LeftoverScannerTests`, found-leftover rows in `RestoreFailureTests` | acceptance exist | ⬜ pending |
+| RST-11 | Crash at every call index; fresh-process drill | Core | `RestoreCrashSweepTests`, `RecoveryCrashSweepTests`, `RecoveryDrillTests` (`tests/SavegameBunker.Drill`); existing backup and catalog fault tests stay in the run | ❌ W0 | ⬜ pending |
+| RST-12 | Retry only on recorded codes, per-operation sets (D-03); delete clears read-only, no link follow; leftover = success | Core (Windows) + Linux | `RestoreSwapHResultProbeTests`, retry rows in `PhysicalFileOperationsTests`; BHV-RESTORE-019, 023 | ❌ W0 | ⬜ pending |
 | RST-13 | Cancel at boundaries, not during swap | Core | `RestoreCancelTests`; BHV-RESTORE-025 | ❌ W0 | ⬜ pending |
-| D-04 | Status after restore reads up to date, not Changed, also after restart | Core + acceptance | `StatusEngine` tests for a live set matching a non-newest archive | ❌ W0 | ⬜ pending |
+| D-04 | Status after restore reads up to date, not Changed, also after restart | Core + acceptance | `RestoreStatusTests`, `StatusEngineTests` rows for a live set matching a non-newest archive (BHV-STATUS-143 to 146) | ❌ W0 | ⬜ pending |
 | (exit) | `_V2` zero pending, none failed; V1 still green | gate | `dotnet test tests/SavegameBunker.Acceptance -c Release --filter "FullyQualifiedName~_V2" --logger "trx;LogFileName=v2.trx" --results-directory TestResults/05-exit` then the gate with `-MinV2Results 1` | — | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -81,7 +81,8 @@ Requirement-level map; the planner refines it to task IDs (`5-NN-MM`) in each PL
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
 | Restore into a OneDrive-redirected save folder | RST-03, RST-12 | Needs a real OneDrive client | Restore a game whose save folder is under a redirected Documents; confirm the swap succeeds or fails with a named lock reason |
-| Directory-symlink rows if `windows-latest` is not elevated | RST-04 | Symlink privilege | Run `RestoreLinkSwapTests` elevated on the dev host; record results |
+| Directory-symlink rows if `windows-latest` is not elevated | RST-04 | Symlink privilege | Run `RestoreLinkTests` elevated on the dev host; record results |
+| Tree delete of a folder that holds a cloud placeholder subfolder (IN-04) | RST-12 | No test can create an OneDrive placeholder | On a OneDrive-synced folder with an online-only subfolder, restore over it; confirm the aside folder is deleted as content (the placeholder is not removed as a link) and no file outside it changes |
 
 ---
 

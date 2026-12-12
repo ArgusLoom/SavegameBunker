@@ -338,7 +338,35 @@ Plans:
   3. A write-once `RestorePlan` journal in `%LOCALAPPDATA%\SavegameBunker\journals\` is flushed before the first mutation and deleted when the restore ends, and cancelling before the swap deletes it with no prompt; recovery is a pure function from the plan and the folders found on disk to the allowed actions, specified as a state table in the plan before code and covered by a totality test, preserving and reporting unknown states, never re-resolving the catalog, and offering "safe" wording only after a fully verified safety archive; a leftover old folder is cleaned silently only in exactly the live + old state with matching ids and a verified safety archive (RST-06, RST-07, RST-09)
   4. Move and delete retry a bounded number of times only on the error codes recorded for transient locks on `windows-latest`; the aside-folder delete clears read-only attributes and never follows reparse points; a failed cleanup after the swap is "succeeded with a leftover", not a failed restore; startup reports v1's leftover `*.savegamebunker-restore-old-*` folders and stray `*-restore-tmp-*` staging folders without touching them (RST-10, RST-12)
   5. Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state, and a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume; restore can be cancelled at every stage boundary and not during the swap; the whole acceptance suite passes on `V2Driver` with zero pending and none failed; `legacy/` and `V1Driver` stay until Phase 9 (owner, 2026-12-12) (RST-11, RST-13)
-**Plans**: TBD
+**Plans**: 11 plans in 8 waves, run in sequence on `dev/refactoring` (each leads with a tracer task; the recovery state table is in 05-01 and every swap and recovery plan depends on it)
+
+Plans:
+**Wave 1**
+- [ ] 05-01-PLAN.md — Recovery state table, pure `Decide` with a totality test, HResult probe recorded on windows-latest (RST-07, RST-09, RST-12)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 05-02-PLAN.md — Restore contracts (StoredArchive, prompt data, typed results), error codes, write-once `RestorePlan` journal under `LocalDataRoot/journals` (RST-01, RST-05, RST-06)
+- [ ] 05-03-PLAN.md — Seam: folder-move retry set from the recording, link-safe tree delete (IN-04), bounded extraction, `FaultPlan.RunAfter` (RST-03, RST-12)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 05-04-PLAN.md — Restore engine end to end: ask first, readability probe, safety gate, journal, extract, verify, swap with trash rename (RST-01, RST-02, RST-03, RST-05, RST-06)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 05-05-PLAN.md — Pre-question archive inspection (limits, names, membership, empty) and legacy archives (RST-03)
+- [ ] 05-08-PLAN.md — Status after a restore reads up to date, naming the restored archive (D-04; RST-03, RST-05)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 05-06-PLAN.md — Swap failures through the table, leftovers reported, cancel boundaries and the point of no return (RST-06, RST-10, RST-12, RST-13)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 05-07-PLAN.md — Swap at the resolved link target, re-resolve before the swap, V2Driver restore flip; Restore slice passes (RST-04)
+- [ ] 05-09-PLAN.md — Recovery facade over journal and disk, startup leftover report (RST-07, RST-09, RST-10)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 05-10-PLAN.md — Crash sweeps over restore and recovery, fresh-process recovery drill (RST-11)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 05-11-PLAN.md — Exit: no pending slice, full chain with V1 present, SPEC, DECISIONS, CLAUDE.md, wiki, STATE and ROADMAP (all RST)
 **Process**:
   - Cross-AI plan review (`/gsd-review`) before execution. The plan contains the recovery state table before any code: inputs are the plan, live, old and new present, safety archive readable and `LiveExistedBefore`; "new is trusted only when old exists without live"; recovery validates that staging and aside names carry the plan's operation id and sit beside the recorded save folder.
   - Record HResults on `windows-latest` for (a) an open `FileStream` inside the folder, (b) a child process with its cwd inside, (c) an ACL deny on the parent, and key the retry classifier on them before fixing it. Inject "live + old + new" through the fault wrapper (Linux renames over empty directories). Fixtures: dangling link, volume-root target, link in an ancestor.
