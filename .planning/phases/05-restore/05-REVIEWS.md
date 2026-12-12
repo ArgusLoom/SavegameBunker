@@ -612,6 +612,22 @@ Verified against the sources (`Diff.cs:99` sets Indeterminate from any unreadabl
 
 ---
 
+## Round 4 Finding (owner-supplied, at bb23990)
+
+One question: a concrete sequence in which saves are lost. One finding: a writer changes `save.dat` after the
+safety copy and before the move-aside, keeping its length and setting `LastWriteTimeUtc` back. Step 16a
+compares metadata only (`05-04-PLAN.md:119`, `Diff.cs:35`, `Diff.cs:139-160`) and reads the folder as covered;
+steps 18 and 19 then delete the only copy of those bytes. The plans named this as a known gap and tested no row
+for it.
+
+### Orchestrator disposition for round 4 (owner-confirmed 2026-12-12)
+
+| Finding | Verdict | Disposition |
+|---|---|---|
+| MEDIUM 05-04: a late write that keeps length and time is deleted with the trash | Confirmed. The window opens at the step 9 probe, because EnsureBackup may already have read the file. Severity: unrecoverable, but the writer must keep both values | New step 17a: hash the old folder against the safety manifest after the move-in, before the trash rename; anything but Covered keeps the folder as a named leftover of `Restored`. No recovery-table change: a stop there is R5, which already decides by content. 05-01, 05-02, 05-04, 05-06, 05-09, 05-10, 05-11 updated; BHV-RESTORE-147 |
+
+---
+
 ## Codex Review
 
 Review did not run: codex exec failed with "The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account" (probes with gpt-5.4, gpt-5.3-codex and gpt-5.2 failed the same way).
