@@ -75,6 +75,8 @@ within a tier, order is rough preference, not a schedule.
   change. Fix means picking a different mnemonic for one of the two. v2.0 status: `StringsTests.cs`
   goes with `tests/SavegameBunker.Tests` (plan 02-14), and Alt access keys are deferred beyond v2.0,
   so this stays a v1-only item until v2 adds access keys
+- **Undo of a completed restore swap** (2026-12-12, Phase 5 research) — needs its own journaled
+  reverse swap and recovery states; the safety archive stays restorable through the normal restore list
 
 ## Accepted limitations that could one day be lifted
 

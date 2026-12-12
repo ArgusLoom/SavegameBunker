@@ -570,16 +570,23 @@ Progress figure at exit: `V2 progress: <passed> of 357` with 357 results unchang
 | A9 | Leaving `release.yml` pointing at the deleted path until Phase 9 is acceptable | Retirement | A tag pushed from `dev/refactoring` before Phase 9 fails to release |
 | A10 | windows-latest remains elevated so directory symlinks can be created | D4(d) | The symlink probe skips with `platform: symlink` instead of recording |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Plan numbers in the resolutions below are those of the final eleven-plan split, not the draft table in
+"Phase size and plan split".
 
 1. **Owner confirmations bundled for one review:** A1 (trash row = OD19 state), A2 (journal after `EnsureBackup`), A9 (release workflow). All are reversible and none blocks writing the table.
    - Recommendation: record them in STATE.md "Owner assumptions (Phase 5)" like Phase 4's list.
+   - RESOLVED: A1 and A2 are accepted as planner defaults by orchestrator resolutions 1 and 2 (05-01 table rows R6 and RT; journal order in 05-02 and 05-04). Plan 05-11 records both in its owner-assumption list (STATE.md "Owner assumptions (Phase 5)" and one DECISIONS.md row each) for the owner to confirm. A9 is obsolete: D-10 keeps `legacy/` and `release.yml` unchanged until Phase 9.
 2. **Undo of a completed swap.** Not offered (R5/R6). If the owner wants it, it needs a reverse swap with its own states.
    - Recommendation: WISHLIST entry; the safety archive is reachable through the normal restore list and the prompt names it.
+   - RESOLVED: no plan offers undo (05-01 table: R5 and R6 never offer `PutOldBack`, orchestrator resolution 10), and plan 05-11 records "no undo of a completed swap" as a scope statement. The WISHLIST entry was added on 2026-12-12 in `.planning/WISHLIST.md` Tier 3 ("Undo of a completed restore swap").
 3. **Does restore's per-entry bound belong to Phase 5 or a Phase 4 follow-up?** It touches the Phase 2 seam contract.
    - Recommendation: Phase 5, plan 05-02, because RST-03 says "fails closed" and the bound is part of closing it.
+   - RESOLVED: Phase 5, plan 05-03 (Task 2, `ExtractionEntry(EntryPath, LastWriteUtc?, Length)` and the bounded extraction); the final split moved the seam work from the draft's 05-02 to 05-03.
 4. **Recording dependency on CI latency.** The plan chain waits for one `windows-latest` run before D8 is fixed.
    - Recommendation: push the probe in the first plan; plans 05-03 (table) and 05-04 (journal) do not depend on it.
+   - RESOLVED: plan 05-01 Task 3 pushes the HResult probe and reads the `windows-latest` run, in the first plan of the phase. The retry classifier in plan 05-03 is keyed on those values; the recovery table is in 05-01 itself, and the journal (05-02) needs no recorded value.
 
 ## Phase size and plan split
 
