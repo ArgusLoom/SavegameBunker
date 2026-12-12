@@ -213,6 +213,8 @@ Settled inside the named phase's plan or discussion, not before:
 - Phase 5 plan: full versus cheap verification of the safety archive at recovery (research
   recommends full).
 - Owner, 2026-12-12: `legacy/`, `V1Driver` and `Acceptance.V1` stay until Phase 9 (cutover) instead of being deleted at Phase 5's exit; ROADMAP and CLAUDE.md updated. Phase 5 planning decisions D-01 to D-12, accepted on the owner's delegation, are in `phases/05-restore/05-DECISION-INPUTS.md`.
+- Phase 7 plan, owner, 2026-12-12: the copy and placement for the restore and recovery gaps in `06-UI-SPEC.md` are approved in `phases/05-restore/05-DECISION-INPUTS.md` section F. Move them into the UI spec before building; leftovers show as an InfoBar on the game, not as a startup dialog.
+- Phase 7 and 8 plans, owner, 2026-12-12: 17 further mismatches between `06-UI-SPEC.md`, the requirements and Core are settled in the same file, section G (G1 to G17). G5, G14, G15 and G16 need code changes outside the views.
 - Phase 5 plan, from spike 01 (`.planning/spikes/01-restore-swap/`, 2026-12-10): the contract held.
   (a) Add 0x80070005 to the `MoveDirectoryAsync` retry set, because a file held open in the folder
   is ACCESS_DENIED whatever the share mode. (b) A failed aside delete leaves a half-deleted

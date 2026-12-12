@@ -139,3 +139,96 @@ gives the reason. Each item cites the evidence that was checked in the repositor
    failure title, safety copy stopped the restore (D-08).
 4. §14 open item "Open folder": resolved by D-07.
 5. §3 post-restore status: backed by D-04.
+
+## F. Copy and placement for the UI-SPEC follow-ups (owner, 2026-12-12)
+
+The owner approved the texts and rules below. Phase 7 moves them into `06-UI-SPEC.md` before it builds
+the surfaces; Phase 5 edits no Phase 6 file. ‹…› marks a value filled in at run time.
+
+| Case | Text |
+|------|------|
+| Restored with a leftover (RST-12) | InfoBar: "‹game› was restored. A folder from this restore is still at ‹path›. It may hold saves that are in no backup, so check it before you delete it." · Open folder |
+| Leftover found at startup (RST-10) | InfoBar: "A folder from an earlier restore of ‹game› is still at ‹path›. SavegameBunker left it as it is. It may hold saves that are in no backup, so check it before you delete it." · Open folder |
+| Restore failure | Title: "‹game› couldn't be restored" |
+| Restore failure with `RecoveryPending` | "The restore of ‹game› didn't finish. SavegameBunker will ask what to do at the next start." |
+| `RestoreStopped` | Title: "‹game› wasn't restored". Body: "Your current saves couldn't be backed up first, so nothing was changed. ‹reason›" |
+| `KeepFolders` | "Keep the folders and stop asking": "Leaves every folder where it is." |
+| "Finish restore" card when the old folder is kept | "Puts the ‹date› backup in place. Your old saves stay in a separate folder." |
+| `SavesChangedDuringRestore` | "The saves of ‹game› changed during the restore, so your old saves were put back. Close the game, then try again." |
+| `JournalFolderUnavailable` | "SavegameBunker couldn't check ‹path› for interrupted restores, so it didn't start this one. Nothing was changed." |
+| `ArchiveGameMismatch` | "This backup belongs to another game, so it wasn't restored. Nothing was changed." |
+| Links inside the save folder (restore prompt) | "This folder contains links. Restoring removes them, but not the files they point to." |
+
+Rules:
+- Leftovers, from this session or found at startup, show as an InfoBar (Severity=Warning) in the detail
+  pane of the game concerned, never as a startup dialog. §12.5 therefore keeps its three entries. Why:
+  a dialog at every start would keep asking after the player chose "stop asking".
+- §9 recovery: the sentence "Your saves from before the restore are safe …" appears only when the
+  safety archive was fully verified (RST-08, `PreviousSavesAreSafe`).
+- §9 recovery: "Put old saves back" uses the old folder while it is complete, otherwise the verified
+  safety archive (E1, D-01).
+- §9 recovery: `KeepFolders` is a link below the command cards, the least prominent choice.
+- §9 recovery runs as a `Recovery` item in the operation queue: other actions are disabled meanwhile
+  and the progress is in the verdict band.
+- §6: the note "your saves from before the restore" lasts for the session only (D-06).
+
+Open: the links text needs a note from the Core walker, which no Phase 5 plan adds. Phase 7 plans that
+Core change together with the text, or leaves the text out.
+
+## G. Other UI-SPEC mismatches (owner, 2026-12-12)
+
+Found by comparing `06-UI-SPEC.md` with REQUIREMENTS, MILESTONE-CONTEXT and the Core code. The owner
+approved the direction of every item; the literal texts are drafts Phase 7 may polish. **None of this is
+Phase 5 work.** Phase 7 (Phase 8 for Find games) moves it into `06-UI-SPEC.md` before building.
+
+### Contradictions, settled
+- **G1 Startup state (§12.1, §12.5; F2, APP-09).** The reminder has no once-per-day limit: it asks at most
+  once per launch, as v1 did (BHV-UI-024). The last selected game counts as window state. `settings.json`
+  gets no other new entry.
+- **G2 Overlap InfoBar (§6, §9; APP-07).** It names both paths: "‹game›'s save folder ‹path› contains your
+  backup folder ‹path›, so a backup would copy your backups into themselves." (or "is inside").
+  **Change save folder…** is the one guided fix; "Choose another backup folder…" becomes a link.
+- **G3 "Back up anyway" (§8; BAK-07).** Added to the context menu and the ⋯ menu; the snackbar action stays.
+- **G4 Restore without a safety copy (§9).** When there was nothing to protect, the snackbar reads "Restored
+  ‹game› from ‹date›." and the confirm dialog says "There are no current saves to back up first."
+- **G5 Times and sizes (§12.3).** The spec wins. `RelativeTimeFormat` and `SizeFormat` change to it, with
+  their tests and BHV entries in the same commit.
+
+### Missing states and copy
+- **G6 `NotFullyChecked` (§3; BAK-09).** New row: list "Not fully checked" (warn), detail "Not fully checked ·
+  last backup ‹2 days ago›", group "Needs you", not counted as backed up. It also occurs when no v2 archive
+  has a readable manifest, so the text does not blame the save folder.
+- **G7 `SaveFolderState.PathError` (§3).** Shown as Attention, never as "No saves yet". InfoBar: "Can't find
+  this game's save folder. Its path doesn't work on this PC." · Change save folder…. The App tests
+  `Save.State` before the verdict, because the verdict is `NoSaveData` there too.
+- **G8 `LayoutUnknown` (§3, §6).** Group "Can't check right now", Back up and Restore disabled. InfoBar: the
+  `Error_LayoutUnknown` text · Check again. G7 wins when the template itself does not expand.
+- **G9 Partial backup (§4, §6, §9; BAK-08).** Snackbar: "Backed up ‹game›, but ‹3› files couldn't be read."
+  The bulk result gains "· ‹1› incomplete". The detail pane lists at most five paths, then "and ‹n› more".
+- **G10 Games list not loaded at all (§9, §12.5 step 2; CAT-01, CAT-02).** Title "The games list couldn't be
+  loaded"; body from `Error_CatalogMalformed`, `Error_CatalogUnreadable` or `Error_CatalogFolderUnavailable`.
+  Buttons: Open games list (malformed only) · **Close**. The window then shows this message with Refresh in
+  the centre, not the first-run screen, and Add game and Find games stay disabled.
+- **G11 Unparsable `settings.json` (§9; APP-09).** Snackbar: "The settings file couldn't be read, so default
+  settings are used. The file was left as it is." · Open folder
+- **G12 End of a backup-folder copy (§9).** Snackbar: "Copied ‹14› backups to ‹new›. The originals are still
+  in ‹old›." With problems, a dialog "Some backups weren't copied": the counts, each archive with its
+  reason, "The originals are still in ‹old›." Buttons: Use new folder · **Keep current folder**.
+
+### Core does not deliver what the UI shows
+- **G13 Notes (§6, §12.9).** The note the user types is cut from v2.0 (a new catalog field, no requirement);
+  it is in WISHLIST. The computed save-folder notes stay, because FI-027 is active (BHV-UI-016, BHV-UI-058):
+  unusually large, and paths that could not be read. `SaveSummary` already carries both.
+- **G14 Find games (§9, §10).** `ScanHit` gains the newest write time and `ScanAsync` a progress report. The
+  reason "needs administrator rights" is dropped: the scanner has no such rule.
+- **G15 Copying backups (§9).** Relocation reports archives done and total, and `OperationKind` gains a value
+  for it, so "something runs" covers the copy.
+- **G16 "n files couldn't be read" (§3).** Status passes on the number of skipped paths from the newest
+  partial archive's manifest. A v1 partial archive has none: "Last backup was incomplete" without a number.
+
+### Copy offer, settled
+- **G17 When the copy is offered (§9; APP-08, BAK-15).** The app offers the copy whenever the new root lacks
+  at least one archive of the old one, compared by game and file name. So a cancelled or incomplete copy
+  can be resumed by choosing the folder again. A same-named archive with other contents counts as present:
+  it is never overwritten, and it must not bring the offer back every time. Nothing is offered when the
+  old root is gone. This replaces "or the new root already holds archives" in ROADMAP Phase 7.

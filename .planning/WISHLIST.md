@@ -108,3 +108,6 @@ Unordered by design — these are correctness edges, not features.
   header. Until then the "placeholder is real content, not a link" rule (`ReparseFile`) is covered
   only by its `LinkTarget` reasoning, not by a real placeholder. See
   `docs/wiki/concepts/layout-generators.md`
+- **A note the user types per game** (cut from v2.0 by the owner, 2026-12-12) — one optional line
+  about a game's save folder, shown in the detail pane. It needs a new field in the catalog file;
+  the design is in `06-UI-SPEC.md` §12.9
