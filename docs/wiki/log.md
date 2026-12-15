@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-15] update | phase 5 plan 05, the archive inspection
+
+`behaviors/restore-limits.md` gains BHV-RESTORE-080 to 088: the inspection that runs before the question (declared limits first, names, duplicates, membership, empty, game identity), the verdict that separates a definitive refusal from a read failure, the legacy archive restored through the same order, and its verification by the CRC-32 of each extracted file against the central directory (the entry stream cannot be used, because .NET 10 does not check an entry's CRC on read). Pages touched: `behaviors/restore-limits.md`, `index.md`, `log.md`.
+
 ## [2026-12-15] update | phase 5 plan 04, the restore engine
 
 `behaviors/restore-safety-backup.md` gains BHV-RESTORE-071 to 076 and 130 (the question and its data, the decline, the readability probe, the safety gate, an open journal, the three progress steps, the archive that is not the game's own), and `behaviors/restore-swap.md` gains BHV-RESTORE-070, 077 to 079, 131 to 134 and 147: the engine's call order from the real file seam's call log, the put-back of a save written after the safety copy, the content proof before the old folder is deleted, the extraction check with its 2 s time tolerance and the registry of running restores. Pages touched: `behaviors/restore-safety-backup.md`, `behaviors/restore-swap.md`, `index.md`, `log.md`.
