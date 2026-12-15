@@ -126,9 +126,39 @@ public sealed record RecoveryDecision(
 /// may happen next by calling it, so they cannot disagree. The table in <c>05-01-PLAN.md</c> is the source; a needed
 /// change goes through the table first (D-12).
 /// </summary>
+/// <remarks>
+/// <para>
+/// Rows, with the presence of L (live), O (old), N (staging) and T (trash); every row except R1 and R2 keeps the
+/// <see cref="RecoveryChoice.KeepFolders"/> escape. B is <see cref="RecoveryInput.LiveExistedBefore"/>.
+/// </para>
+/// <list type="bullet">
+/// <item>R1 PAAA: silent <see cref="SilentAction.DiscardJournal"/>.</item>
+/// <item>R2 PAPA: silent <see cref="SilentAction.CleanStaging"/>.</item>
+/// <item>R3 APPA: {FinishRestore unless the aside folder is NotCovered, PutOldBack from the old folder, KeepFolders}.</item>
+/// <item>R4 APAA: {PutOldBack from the old folder, KeepFolders}.</item>
+/// <item>R5 PPAA and R6 PAAP: silent <see cref="SilentAction.CleanLeftover"/> when verified and covered, else {KeepFolders}.</item>
+/// <item>R7 PPPA, R11 (old and trash together), R12 PAPP: {KeepFolders}.</item>
+/// <item>R8 AAPA and R9 AAAA: B false is silent (CleanStaging, DiscardJournal); B true with a verified archive offers
+/// PutOldBack from the archive, otherwise {KeepFolders}.</item>
+/// <item>R10 AA?P: with B, a verified archive and a covered trash {PutOldBack from the archive, KeepFolders}, else {KeepFolders}.</item>
+/// <item>RU (a presence is Unknown), RJ (invalid journal), RC (conflicting journals): {KeepFolders}.</item>
+/// <item>RT (journal tmp the reader refuses): silent <see cref="SilentAction.DeleteUnpublishedJournal"/>.</item>
+/// </list>
+/// <para>
+/// The safety state and the coverage change only <see cref="RecoveryDecision.PreviousSavesAreSafe"/>, silent versus
+/// prompted in R5 and R6, whether FinishRestore is offered at R3, and whether the put-back from the archive is offered
+/// at R8, R9 and R10. A coverage counts only for a verified archive with exactly one aside folder.
+/// </para>
+/// </remarks>
 public static class RestoreRecoveryTable
 {
     private static readonly IReadOnlyList<RecoveryChoice> KeepOnly = [RecoveryChoice.KeepFolders];
+
+    private static readonly IReadOnlyList<RecoveryChoice> PutBackOrKeep =
+        [RecoveryChoice.PutOldBack, RecoveryChoice.KeepFolders];
+
+    private static readonly IReadOnlyList<RecoveryChoice> FinishPutBackOrKeep =
+        [RecoveryChoice.FinishRestore, RecoveryChoice.PutOldBack, RecoveryChoice.KeepFolders];
 
     /// <summary>Decides what recovery does for the observed state of one interrupted restore.</summary>
     /// <param name="input">The journal condition, the folder presences, the safety state and the aside coverage.</param>
@@ -137,22 +167,96 @@ public static class RestoreRecoveryTable
         ArgumentNullException.ThrowIfNull(input);
 
         RecoveryRow row = Classify(input);
+        bool verified = input.Safety == SafetyArchiveState.Verified;
+        AsideCoverage coverage = CountedCoverage(input);
+        bool covered = verified && coverage == AsideCoverage.Covered;
+        bool safe = input.Journal == JournalCondition.Valid && !AnyUnknown(input) && verified
+            && ((input.Old == FolderPresence.Absent && input.Trash == FolderPresence.Absent) || coverage == AsideCoverage.Covered);
+
+        // The row decides first; S and C are consulted only in the arms the table names.
         return row switch
         {
-            RecoveryRow.JournalLeft => Silent(row, SilentAction.DiscardJournal),
-            RecoveryRow.JournalNotPublished => Silent(row, SilentAction.DeleteUnpublishedJournal),
-            _ => new RecoveryDecision(row, null, KeepOnly, null, false),
+            RecoveryRow.JournalLeft => Silent(row, SilentAction.DiscardJournal, safe),
+            RecoveryRow.StagingBesideLive => Silent(row, SilentAction.CleanStaging, safe),
+            RecoveryRow.JournalNotPublished => Silent(row, SilentAction.DeleteUnpublishedJournal, safe),
+            RecoveryRow.MidSwap => new RecoveryDecision(
+                row,
+                null,
+                coverage == AsideCoverage.NotCovered ? PutBackOrKeep : FinishPutBackOrKeep,
+                PutOldBackSource.OldFolder,
+                safe),
+            RecoveryRow.OldOnly => new RecoveryDecision(row, null, PutBackOrKeep, PutOldBackSource.OldFolder, safe),
+            RecoveryRow.OldLeftAfterSwap or RecoveryRow.TrashLeftAfterSwap =>
+                covered ? Silent(row, SilentAction.CleanLeftover, safe) : Prompt(row, safe),
+            RecoveryRow.StagingAlone => input.LiveExistedBefore
+                ? FromArchiveWhenVerified(row, verified, safe)
+                : Silent(row, SilentAction.CleanStaging, safe),
+            RecoveryRow.NothingFound => input.LiveExistedBefore
+                ? FromArchiveWhenVerified(row, verified, safe)
+                : Silent(row, SilentAction.DiscardJournal, safe),
+            RecoveryRow.TrashAlone => FromArchiveWhenVerified(row, input.LiveExistedBefore && covered, safe),
+            _ => Prompt(row, safe),
         };
     }
 
-    /// <summary>RED stub.</summary>
-    public static bool NeedsSafetyVerdict(RecoveryInput input) => false;
+    /// <summary>
+    /// True when a full verification of the safety archive can change the decision or its wording: the journal is
+    /// valid, no folder is Unknown, the journal records an archive, and the row is not one of the silent rows that
+    /// never read it (R1, R2, and R8 and R9 with no live folder before). Plan 05-09 calls it so the archive is
+    /// verified only when that matters (research D1).
+    /// </summary>
+    /// <param name="input">The observed state; only the journal, the presences, B and S are read.</param>
+    public static bool NeedsSafetyVerdict(RecoveryInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
 
-    /// <summary>RED stub.</summary>
-    public static bool NeedsCoverage(RecoveryInput input) => false;
+        if (input.Journal != JournalCondition.Valid || AnyUnknown(input) || input.Safety == SafetyArchiveState.NoSafetyArchive)
+        {
+            return false;
+        }
 
-    private static RecoveryDecision Silent(RecoveryRow row, SilentAction action) =>
-        new(row, action, [], null, false);
+        RecoveryRow row = Classify(input);
+        bool silentWithoutArchive = row is RecoveryRow.JournalLeft or RecoveryRow.StagingBesideLive
+            || (row is RecoveryRow.StagingAlone or RecoveryRow.NothingFound && !input.LiveExistedBefore);
+        return !silentWithoutArchive;
+    }
+
+    /// <summary>
+    /// True when the aside folder's coverage can change the decision or its wording: the journal is valid, no folder is
+    /// Unknown, the archive is verified, and exactly one of O and T is present. Plan 05-09 calls it after the safety
+    /// verdict, so the aside folder is hashed only when that matters (review finding 6).
+    /// </summary>
+    /// <param name="input">The observed state; only the journal, the presences and S are read.</param>
+    public static bool NeedsCoverage(RecoveryInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        return input.Journal == JournalCondition.Valid && !AnyUnknown(input)
+            && input.Safety == SafetyArchiveState.Verified && ExactlyOneAside(input);
+    }
+
+    private static RecoveryDecision Silent(RecoveryRow row, SilentAction action, bool safe) =>
+        new(row, action, [], null, safe);
+
+    private static RecoveryDecision Prompt(RecoveryRow row, bool safe) =>
+        new(row, null, KeepOnly, null, safe);
+
+    private static RecoveryDecision FromArchiveWhenVerified(RecoveryRow row, bool archiveUsable, bool safe) =>
+        archiveUsable
+            ? new RecoveryDecision(row, null, PutBackOrKeep, PutOldBackSource.SafetyArchive, safe)
+            : Prompt(row, safe);
+
+    private static bool AnyUnknown(RecoveryInput input) =>
+        input.Live == FolderPresence.Unknown || input.Old == FolderPresence.Unknown
+        || input.New == FolderPresence.Unknown || input.Trash == FolderPresence.Unknown;
+
+    private static bool ExactlyOneAside(RecoveryInput input) =>
+        (input.Old == FolderPresence.Present && input.Trash == FolderPresence.Absent)
+        || (input.Old == FolderPresence.Absent && input.Trash == FolderPresence.Present);
+
+    /// <summary>The coverage that counts: the given one for a verified archive with exactly one aside folder, else NotChecked.</summary>
+    private static AsideCoverage CountedCoverage(RecoveryInput input) =>
+        input.Safety == SafetyArchiveState.Verified && ExactlyOneAside(input) ? input.Coverage : AsideCoverage.NotChecked;
 
     private static RecoveryRow Classify(RecoveryInput input)
     {
@@ -166,8 +270,7 @@ public static class RestoreRecoveryTable
                 return RecoveryRow.JournalConflict;
         }
 
-        if (input.Live == FolderPresence.Unknown || input.Old == FolderPresence.Unknown
-            || input.New == FolderPresence.Unknown || input.Trash == FolderPresence.Unknown)
+        if (AnyUnknown(input))
         {
             return RecoveryRow.CannotObserve;
         }

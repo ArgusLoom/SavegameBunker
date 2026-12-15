@@ -31,7 +31,7 @@ public enum SafetyArchiveState
     /// <summary>The journal records no safety archive: the restore owed none.</summary>
     NoSafetyArchive,
 
-    /// <summary>The archive has not been looked at yet; the caller asks <c>RestoreRecoveryTable.NeedsSafetyVerdict</c> first.</summary>
+    /// <summary>The archive has not been looked at yet; the caller asks <see cref="RestoreRecoveryTable.NeedsSafetyVerdict"/> first.</summary>
     NotChecked,
 
     /// <summary>A full verification passed and the manifest's game id equals the journal's.</summary>

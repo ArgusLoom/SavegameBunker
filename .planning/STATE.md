@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 5
+current_phase: 05
 current_phase_name: Restore
 status: executing
 stopped_at: Phase 4 complete, ready to plan Phase 5
-last_updated: "2026-12-12T00:21:21.879Z"
-last_activity: 2026-12-11
-last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 68dc4c13a0ee4b010457bf6676009f96b000932d
+last_updated: "2026-12-15T17:50:22.909Z"
+last_activity: 2026-12-15
+last_activity_desc: Phase 05 execution started
+state_head: 25e030c5f3732d13cc85772693f55397d51f469d
 progress:
   total_phases: 9
   completed_phases: 5
@@ -25,14 +25,14 @@ progress:
 See: `.planning/PROJECT.md`
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 5 — Restore
+**Current focus:** Phase 05 — Restore
 
 ## Current Position
 
-Phase: 5 (Restore) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-11 — Phase 4 complete, transitioned to Phase 5
+Phase: 05 (Restore) — EXECUTING
+Plan: 1 of 11
+Status: Executing Phase 05
+Last activity: 2026-12-15 — Phase 05 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -222,6 +222,7 @@ Settled inside the named phase's plan or discussion, not before:
   contradicts PITFALLS M-07. Recommended: rename the aside folder to `-restore-trash-<id>` before
   deleting it.
 - Phase 6: the status word, "backed up" versus "protected" (research recommends "backed up").
+- Phase 5 recovery state table exists in `phases/05-restore/05-01-PLAN.md` (D-12): Phase 7 may now cast the recovery cards' visibility rules from it; UI-SPEC follow-ups of 05-DECISION-INPUTS section E stay open for Phase 7, plus the KeepFolders action the cross-AI review added (it extends RST-08's list).
 
 ### Owner assumptions (Phase 4), accepted 2026-12-11
 
