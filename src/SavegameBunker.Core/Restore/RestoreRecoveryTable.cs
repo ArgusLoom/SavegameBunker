@@ -145,6 +145,12 @@ public static class RestoreRecoveryTable
         };
     }
 
+    /// <summary>RED stub.</summary>
+    public static bool NeedsSafetyVerdict(RecoveryInput input) => false;
+
+    /// <summary>RED stub.</summary>
+    public static bool NeedsCoverage(RecoveryInput input) => false;
+
     private static RecoveryDecision Silent(RecoveryRow row, SilentAction action) =>
         new(row, action, [], null, false);
 
