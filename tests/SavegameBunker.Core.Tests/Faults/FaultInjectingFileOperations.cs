@@ -19,6 +19,12 @@ public enum FaultMode
 
     /// <summary>The user cancels right after the call returned; the process stays alive.</summary>
     CancelAfter,
+
+    /// <summary>A side effect runs once right after the call returned; the process stays alive.</summary>
+    RunAfter,
+
+    /// <summary>A side effect runs once right before the first uncounted read whose path starts with a prefix.</summary>
+    OnRead,
 }
 
 /// <summary>
@@ -27,11 +33,13 @@ public enum FaultMode
 /// </summary>
 public sealed class FaultPlan
 {
-    private FaultPlan(FaultMode mode, int callIndex, CancellationTokenSource? source = null)
+    private FaultPlan(FaultMode mode, int callIndex, CancellationTokenSource? source = null, Action? sideEffect = null, string? pathPrefix = null)
     {
         Mode = mode;
         CallIndex = callIndex;
         Source = source;
+        SideEffect = sideEffect;
+        PathPrefix = pathPrefix;
     }
 
     /// <summary>A plan that never fails.</summary>
@@ -45,6 +53,12 @@ public sealed class FaultPlan
 
     /// <summary>The source <see cref="CancelAfter"/> cancels.</summary>
     internal CancellationTokenSource? Source { get; }
+
+    /// <summary>The action <see cref="RunAfter"/> and <see cref="OnRead"/> run once.</summary>
+    internal Action? SideEffect { get; }
+
+    /// <summary>The path prefix <see cref="OnRead"/> waits for.</summary>
+    internal string? PathPrefix { get; }
 
     /// <summary>Call <paramref name="callIndex"/> throws an <see cref="IOException"/> instead of reaching the inner implementation.</summary>
     public static FaultPlan FailBefore(int callIndex) => new(FaultMode.FailBefore, callIndex);
@@ -77,6 +91,38 @@ public sealed class FaultPlan
     {
         ArgumentNullException.ThrowIfNull(source);
         return new(FaultMode.CancelAfter, callIndex, source);
+    }
+
+    /// <summary>
+    /// Call <paramref name="callIndex"/> reaches the inner implementation, then <paramref name="sideEffect"/> runs
+    /// once and the wrapper stays alive: later calls still reach the inner implementation.
+    /// </summary>
+    /// <remarks>
+    /// Used to recreate a live folder with a file inside between the move-aside and the move-in (research D5; the
+    /// folder is non-empty so the move-in fails on Windows and Linux alike), and by the drill (plan 05-10) to end the
+    /// process with <c>Environment.FailFast</c> at a planned index.
+    /// </remarks>
+    public static FaultPlan RunAfter(int callIndex, Action sideEffect)
+    {
+        ArgumentNullException.ThrowIfNull(sideEffect);
+        return new(FaultMode.RunAfter, callIndex, sideEffect: sideEffect);
+    }
+
+    /// <summary>
+    /// <paramref name="sideEffect"/> runs once, right before the first <see cref="IFileOperations.OpenSharedReadAsync"/>
+    /// whose path starts with <paramref name="pathPrefix"/>; that open then proceeds as usual.
+    /// </summary>
+    /// <remarks>
+    /// The read hook for read-only steps that make no counted call, such as the staging verification (the hasher reads
+    /// through <c>OpenSharedReadAsync</c>). Plan 05-06 uses it to cancel during verification and to write a file into the
+    /// live folder at a chosen read. The prefix is compared ordinal, ignoring case, against the path as the engine passed
+    /// it; the paths are the engine's own. A read takes no fault index, so <see cref="CallIndex"/> is 0.
+    /// </remarks>
+    public static FaultPlan OnRead(string pathPrefix, Action sideEffect)
+    {
+        ArgumentNullException.ThrowIfNull(pathPrefix);
+        ArgumentNullException.ThrowIfNull(sideEffect);
+        return new(FaultMode.OnRead, 0, sideEffect: sideEffect, pathPrefix: pathPrefix);
     }
 
     /// <summary>True when the plan kills the process, so every call past <see cref="CallIndex"/> is dead.</summary>
@@ -128,6 +174,7 @@ public sealed class FaultInjectingFileOperations : IFileOperations
     private int _issued;
     private bool _dead;
     private bool _triggered;
+    private int _onReadFired;
 
     public FaultInjectingFileOperations(IFileOperations inner, FaultPlan plan)
     {
@@ -215,6 +262,14 @@ public sealed class FaultInjectingFileOperations : IFileOperations
     public async ValueTask<Stream> OpenSharedReadAsync(string path, CancellationToken cancellationToken)
     {
         ThrowIfDead();
+        if (_plan.Mode == FaultMode.OnRead
+            && path.StartsWith(_plan.PathPrefix!, StringComparison.OrdinalIgnoreCase)
+            && Interlocked.CompareExchange(ref _onReadFired, 1, 0) == 0)
+        {
+            Volatile.Write(ref _triggered, true);
+            _plan.SideEffect!();
+        }
+
         lock (_gate)
         {
             _opened.Add(path);
@@ -254,7 +309,7 @@ public sealed class FaultInjectingFileOperations : IFileOperations
         return index;
     }
 
-    // Applies CrashAfter, Tear and CancelAfter once the inner call has returned.
+    // Applies CrashAfter, Tear, CancelAfter and RunAfter once the inner call has returned.
     private void End(int index, Action? tear)
     {
         if (index != _plan.CallIndex)
@@ -276,6 +331,10 @@ public sealed class FaultInjectingFileOperations : IFileOperations
             case FaultMode.CancelAfter:
                 Volatile.Write(ref _triggered, true);
                 _plan.Source!.Cancel();
+                break;
+            case FaultMode.RunAfter:
+                Volatile.Write(ref _triggered, true);
+                _plan.SideEffect!();
                 break;
             default:
                 break;

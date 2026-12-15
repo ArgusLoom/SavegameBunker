@@ -271,6 +271,41 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         Assert.Equal(transient, PhysicalFileOperations.IsTransientFolderMoveLock(exception));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-063")]
+    public async Task MoveDirectory_onto_an_existing_non_empty_folder_fails_on_every_host_and_the_empty_case_is_recorded()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string emptySource = _temp.Combine("source-a");
+        string fullSource = _temp.Combine("source-b");
+        string emptyTarget = _temp.Combine("target-empty");
+        string fullTarget = _temp.Combine("target-full");
+        foreach (string folder in new[] { emptySource, fullSource, emptyTarget, fullTarget })
+        {
+            Directory.CreateDirectory(folder);
+        }
+
+        await File.WriteAllBytesAsync(Path.Combine(emptySource, "slot.sav"), Alpha, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(Path.Combine(fullSource, "slot.sav"), Alpha, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(Path.Combine(fullTarget, "other.sav"), Beta, TestContext.Current.CancellationToken);
+
+        Exception? onEmpty = await Record.ExceptionAsync(() => ops.MoveDirectoryAsync(emptySource, emptyTarget, CancellationToken.None));
+        Exception? onFull = await Record.ExceptionAsync(() => ops.MoveDirectoryAsync(fullSource, fullTarget, CancellationToken.None));
+
+        string recorded = $"empty target: {Describe(onEmpty)}; non-empty target: {Describe(onFull)}";
+        TestContext.Current.TestOutputHelper!.WriteLine(recorded);
+
+        // The move-in of a restore must fail on a recreated live folder that holds a file, on Windows and Linux alike.
+        Assert.IsAssignableFrom<IOException>(onFull);
+        Assert.True(File.Exists(Path.Combine(fullSource, "slot.sav")));
+        Assert.Equal(Beta, await File.ReadAllBytesAsync(Path.Combine(fullTarget, "other.sav"), TestContext.Current.CancellationToken));
+        // Recorded on both legs (research A5): .NET refuses an existing target before the OS is asked, so the empty
+        // folder fails like the full one on Windows and on Linux, although rename(2) alone would replace an empty folder.
+        Assert.Equal("empty target: System.IO.IOException; non-empty target: System.IO.IOException", recorded);
+
+        static string Describe(Exception? exception) => exception?.GetType().FullName ?? "success";
+    }
+
     // ---- simple members ------------------------------------------------------------------------
 
     [Fact]

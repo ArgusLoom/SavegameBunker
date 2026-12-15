@@ -348,6 +348,74 @@ public sealed class FaultInjectionTests
         Assert.False(File.Exists(staging));
     }
 
+    [Fact]
+    public async Task RunAfter_1_runs_its_side_effect_once_after_call_1_and_call_2_still_reaches_the_inner_implementation()
+    {
+        using TempFolder temp = new();
+        int runs = 0;
+        bool folderExistedWhenItRan = false;
+        string folder = temp.Combine("out");
+        FaultInjectingFileOperations ops = new(Real(), FaultPlan.RunAfter(1, () =>
+        {
+            runs++;
+            folderExistedWhenItRan = Directory.Exists(folder);
+        }));
+
+        await ops.CreateDirectoryAsync(folder, CancellationToken.None);
+
+        Assert.Equal(1, runs);
+        Assert.True(folderExistedWhenItRan);
+        Assert.True(ops.Triggered);
+
+        await ops.WriteNewAsync(Path.Combine(folder, "staging"), Content, CancellationToken.None);
+        await ops.DeleteFileAsync(Path.Combine(folder, "staging"), CancellationToken.None);
+
+        Assert.Equal(1, runs);
+        Assert.Equal(3, ops.MutatingCalls);
+        Assert.False(File.Exists(Path.Combine(folder, "staging")));
+    }
+
+    [Fact]
+    public async Task OnRead_runs_its_side_effect_once_before_the_first_matching_open_and_that_open_still_returns_the_bytes()
+    {
+        using TempFolder temp = new();
+        string watched = temp.Combine("watched");
+        Directory.CreateDirectory(watched);
+        string inside = Path.Combine(watched, "slot.sav");
+        string outside = temp.Combine("other.sav");
+        await File.WriteAllBytesAsync(inside, Content, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(outside, Content, TestContext.Current.CancellationToken);
+        List<string> order = [];
+        FaultInjectingFileOperations ops = new(Real(), FaultPlan.OnRead(watched, () => order.Add("side effect")));
+
+        await using (Stream other = await ops.OpenSharedReadAsync(outside, CancellationToken.None))
+        {
+            order.Add("open other");
+        }
+
+        Assert.DoesNotContain("side effect", order);
+        Assert.False(ops.Triggered);
+
+        byte[] read;
+        await using (Stream first = await ops.OpenSharedReadAsync(inside, CancellationToken.None))
+        {
+            order.Add("open watched");
+            using MemoryStream copy = new();
+            await first.CopyToAsync(copy, TestContext.Current.CancellationToken);
+            read = copy.ToArray();
+        }
+
+        await using (Stream second = await ops.OpenSharedReadAsync(inside, CancellationToken.None))
+        {
+            order.Add("open watched again");
+        }
+
+        Assert.Equal(["open other", "side effect", "open watched", "open watched again"], order);
+        Assert.Equal(Content, read);
+        Assert.True(ops.Triggered);
+        Assert.Equal(0, ops.MutatingCalls);
+    }
+
     private static void MakeZip(string path, params string[] names)
     {
         using ZipArchive zip = ZipFile.Open(path, ZipArchiveMode.Create);
