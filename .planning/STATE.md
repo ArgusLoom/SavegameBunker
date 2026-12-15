@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Completed 05-08-PLAN.md
-last_updated: "2026-12-15T21:01:37.655Z"
+stopped_at: Completed 05-06-PLAN.md
+last_updated: "2026-12-15T22:05:30Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 05 execution started
-state_head: c082be28befdabd84f5811d52818704a52c25359
+last_activity_desc: Completed 05-06 swap failures, leftovers and cancel boundaries
+state_head: fa895e1ebb3437345cb624feafac619aa2e0b9f2
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 58
+  completed_plans: 59
   percent: 56
 ---
 
@@ -30,9 +30,9 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 7 of 11
+Plan: 8 of 11
 Status: Ready to execute
-Last activity: 2026-12-15 — Phase 05 execution started
+Last activity: 2026-12-15 — Completed 05-06-PLAN.md
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -182,6 +182,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 05]: 05-05: the inspector is the one pre-question archive read; a refusal is definitive, a read failure is inconclusive and is inspected again after the safety copy
 - [Phase 05]: 05-05: legacy archives are verified by CRC-32 and length of each extracted file against the central directory, because .NET 10 does not check an entry CRC on read
 - [Phase 05]: 05-08: older-archive match runs after the baseline comparison fails, also when the newest archive is partial; InstantSlack 1 h 1 s, cap 20 manifest reads
+- [Phase 05]: 05-06: a swap failure calls RestoreRecoveryTable.Decide on FolderObserver presence; R3 runs PutOldBack in-process, R7 and every other prompted row touch nothing, and LiveExistedBefore false is silent CleanStaging (R8 or R2)
 
 ## Pending Todos
 
@@ -318,8 +319,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-15T21:01:35.789Z
-**Stopped At:** Completed 05-08-PLAN.md
+**Last Date:** 2026-12-15T22:05:30Z
+**Stopped At:** Completed 05-06-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -395,3 +396,5 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 5 P04 | 75min | 3 tasks | 12 files |
 | Phase 05 P05 | 90min | 3 tasks | 12 files |
 | Phase 05 P08 | 40min | 2 tasks | 6 files |
+| Phase 05 P06 | 22min | 3 tasks | 10 files |
+
