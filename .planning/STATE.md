@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-12-15T18:24:01.375Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-12-15T18:44:28.545Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 05 execution started
-state_head: d3791c0d9d6fedc88bfe0d0a9667123e0b217c15
+state_head: bc9e1e0390f092b11575927ad1fc67a1a99e0191
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 54
+  completed_plans: 55
   percent: 56
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 3 of 11
+Plan: 4 of 11
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 05 execution started
 
@@ -174,6 +174,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 05]: 05-01: a parent ACL denial and a held file both end as IOException 0x80070005 on windows-latest, so the 05-03 classifier cannot tell them apart by HResult
 - [Phase 05]: 05-02: the journal folder reaches Core through AppLocations.LocalDataRoot/journals, so EngineServices.Create keeps its five parameters
 - [Phase 05]: 05-02: a read error on one journal file lists it Invalid, not the whole folder unreadable, so KeepFolders can still end a block
+- [Phase 05]: 05-03: folder-move retry set is {0x0005,0x0020,0x0021} on HResult & 0xFFFF for MoveDirectoryAsync only; a lasting ACL denial is retried like a held file (about 0.8 s)
+- [Phase 05]: 05-03: extraction bound lives in ExtractOneAsync (Length + 1 bytes); shared CopyAsync stays unbounded so backups are not capped
 
 ## Pending Todos
 
@@ -310,8 +312,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-15T18:23:59.621Z
-**Stopped At:** Completed 05-02-PLAN.md
+**Last Date:** 2026-12-15T18:44:26.783Z
+**Stopped At:** Completed 05-03-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -383,3 +385,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 4 P10 | 40 min | 2 tasks | 11 files |
 | Phase 05 P01 | 20min | 3 tasks | 9 files |
 | Phase 05 P02 | 20min | 3 tasks | 15 files |
+| Phase 05 P03 | 25min | 3 tasks | 8 files |
