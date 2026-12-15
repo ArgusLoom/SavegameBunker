@@ -455,8 +455,9 @@ public sealed class RestoreFailureTests : IDisposable
         RestoreRestored restored = Assert.IsType<RestoreRestored>(
             (await RestoreWorld.RestoreAsync(_world.Backup.Engine(), setup.Load, setup.Archive)).Outcome);
 
-        Assert.NotNull(restored);
+        Assert.Contains(restored.FoundLeftovers, folder => Same(folder.Path, sibling) && folder.Kind == LeftoverKind.Old);
         Assert.True(Directory.Exists(sibling));
+        Assert.Equal("first", await File.ReadAllTextAsync(Path.Combine(_world.SaveFolder, "slot.dat"), Ct));
     }
 
     private void AssertFailed(RestoreRun run, ErrorCode code, bool pending)
