@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Completed 05-05-PLAN.md
-last_updated: "2026-12-15T20:30:42.417Z"
+stopped_at: Completed 05-08-PLAN.md
+last_updated: "2026-12-15T21:01:37.655Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 05 execution started
-state_head: 2d10913891a28708e6c175fed212e1e9a1ead7c1
+state_head: c082be28befdabd84f5811d52818704a52c25359
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 57
+  completed_plans: 58
   percent: 56
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 6 of 11
+Plan: 7 of 11
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 05 execution started
 
@@ -181,6 +181,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 5]: 05-04: a manifest entry in the reserved .savegamebunker area is refused before the question (ArchiveManifestInvalid) until the 05-05 inspector takes the check over
 - [Phase 05]: 05-05: the inspector is the one pre-question archive read; a refusal is definitive, a read failure is inconclusive and is inspected again after the safety copy
 - [Phase 05]: 05-05: legacy archives are verified by CRC-32 and length of each extracted file against the central directory, because .NET 10 does not check an entry CRC on read
+- [Phase 05]: 05-08: older-archive match runs after the baseline comparison fails, also when the newest archive is partial; InstantSlack 1 h 1 s, cap 20 manifest reads
 
 ## Pending Todos
 
@@ -317,8 +318,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-15T20:30:40.307Z
-**Stopped At:** Completed 05-05-PLAN.md
+**Last Date:** 2026-12-15T21:01:35.789Z
+**Stopped At:** Completed 05-08-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -393,3 +394,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 05 P03 | 25min | 3 tasks | 8 files |
 | Phase 5 P04 | 75min | 3 tasks | 12 files |
 | Phase 05 P05 | 90min | 3 tasks | 12 files |
+| Phase 05 P08 | 40min | 2 tasks | 6 files |
