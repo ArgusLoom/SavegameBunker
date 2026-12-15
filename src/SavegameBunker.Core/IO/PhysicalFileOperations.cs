@@ -28,17 +28,32 @@ public sealed class PhysicalFileOperations : IFileOperations
     internal static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(200);
 
     /// <summary>
-    /// The HResults that count as a transient lock: ERROR_SHARING_VIOLATION and ERROR_LOCK_VIOLATION.
-    /// Anything else fails at once, so a missing folder or a denied access never waits (T-02-25).
+    /// The HResults that count as a transient lock for every operation except a folder move:
+    /// ERROR_SHARING_VIOLATION and ERROR_LOCK_VIOLATION, compared as whole values. Anything else fails at once,
+    /// so a missing folder or a denied access never waits (T-02-25).
     /// </summary>
     /// <remarks>
-    /// RST-12 (phase 5) records the codes actually observed on windows-latest and adjusts this set.
+    /// A folder move has its own, wider set (<see cref="FolderMoveLockCodes"/>); widening this one would make a
+    /// denied file delete wait for nothing (RST-12, D-03).
     /// </remarks>
     internal static readonly IReadOnlySet<int> TransientLockHResults = new HashSet<int>
     {
         unchecked((int)0x80070020),
         unchecked((int)0x80070021),
     };
+
+    /// <summary>
+    /// The Win32 error codes (the low 16 bits of an HResult) that make a folder move worth another try:
+    /// ERROR_ACCESS_DENIED 0x0005, ERROR_SHARING_VIOLATION 0x0020 and ERROR_LOCK_VIOLATION 0x0021.
+    /// </summary>
+    /// <remarks>
+    /// Spike E3/E4 and the windows-latest probe of plan 05-01 (<c>RestoreSwapHResultProbeTests</c>,
+    /// BHV-RESTORE-048) measured that a file held open inside the folder, a scanner included, fails the move with
+    /// <see cref="IOException"/> 0x80070005 and a process working directory inside it with 0x80070020. A lasting ACL
+    /// denial ends in the same 0x80070005, so it is retried like a held file and costs about 0.8 s before it is
+    /// reported (T-05-09, accepted). An existing target (0x800700B7) is not a lock and fails at once.
+    /// </remarks>
+    internal static readonly IReadOnlySet<int> FolderMoveLockCodes = new HashSet<int> { 0x0005, 0x0020, 0x0021 };
 
     private const int BufferSize = 81920;
 
@@ -100,7 +115,7 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// an existing target is not a transient lock and fails at once, so the caller's collision ladder still sees it.
     /// </remarks>
     public Task PublishNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        RetryOnLockAsync(() => File.Move(sourcePath, targetPath, overwrite: false), cancellationToken);
+        RetryOnLockAsync(() => File.Move(sourcePath, targetPath, overwrite: false), IsTransientLock, cancellationToken);
 
     /// <inheritdoc />
     public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
@@ -115,7 +130,7 @@ public sealed class PhysicalFileOperations : IFileOperations
     {
         // Only the open of the source is retried: once bytes have been written, a repeat would meet its own partial target.
         FileStream? source = null;
-        await RetryOnLockAsync(() => source = OpenSharedReadStream(sourcePath), cancellationToken).ConfigureAwait(false);
+        await RetryOnLockAsync(() => source = OpenSharedReadStream(sourcePath), IsTransientLock, cancellationToken).ConfigureAwait(false);
         await using (source!.ConfigureAwait(false))
         {
             FileStream target = new(targetPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, FileOptions.Asynchronous);
@@ -181,15 +196,20 @@ public sealed class PhysicalFileOperations : IFileOperations
                     // A missing file, or one whose parent folder is missing too, is already deleted: success.
                 }
             },
+            IsTransientLock,
             cancellationToken);
 
     /// <inheritdoc />
+    /// <remarks>
+    /// The only member that retries on <see cref="FolderMoveLockCodes"/>: a held file inside the folder fails the
+    /// move with access denied, not with a sharing violation (RST-12, D-03).
+    /// </remarks>
     public Task MoveDirectoryAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        RetryOnLockAsync(() => Directory.Move(sourcePath, targetPath), cancellationToken);
+        RetryOnLockAsync(() => Directory.Move(sourcePath, targetPath), IsTransientFolderMoveLock, cancellationToken);
 
     /// <inheritdoc />
     public Task DeleteDirectoryAsync(string path, CancellationToken cancellationToken) =>
-        RetryOnLockAsync(() => DeleteTree(path), cancellationToken);
+        RetryOnLockAsync(() => DeleteTree(path), IsTransientLock, cancellationToken);
 
     /// <inheritdoc />
     /// <remarks>
@@ -338,15 +358,19 @@ public sealed class PhysicalFileOperations : IFileOperations
 
     private static bool IsTransientLock(IOException exception) => TransientLockHResults.Contains(exception.HResult);
 
+    // Only the low 16 bits decide, never the facility bits or the message (RST-12 precision).
+    internal static bool IsTransientFolderMoveLock(IOException exception) => FolderMoveLockCodes.Contains(exception.HResult & 0xFFFF);
+
     private static Task FlushToDiskAsync(FileStream stream, CancellationToken cancellationToken) =>
         Task.Run(() => stream.Flush(flushToDisk: true), cancellationToken);
 
     /// <summary>
     /// Runs <paramref name="action"/> on the thread pool and tries again after <see cref="RetryDelay"/>
-    /// on the injected clock when it fails with a transient lock, up to <see cref="MaxAttempts"/> times.
-    /// Every other exception, and the last attempt's, propagates unchanged.
+    /// on the injected clock when it fails with an <see cref="IOException"/> that <paramref name="isTransient"/>
+    /// accepts, up to <see cref="MaxAttempts"/> times. Every other exception (an
+    /// <see cref="UnauthorizedAccessException"/> included), and the last attempt's, propagates unchanged.
     /// </summary>
-    private async Task RetryOnLockAsync(Action action, CancellationToken cancellationToken)
+    private async Task RetryOnLockAsync(Action action, Func<IOException, bool> isTransient, CancellationToken cancellationToken)
     {
         for (int attempt = 1; ; attempt++)
         {
@@ -356,7 +380,7 @@ public sealed class PhysicalFileOperations : IFileOperations
                 await Task.Run(action, cancellationToken).ConfigureAwait(false);
                 return;
             }
-            catch (IOException ex) when (attempt < MaxAttempts && IsTransientLock(ex))
+            catch (IOException ex) when (attempt < MaxAttempts && isTransient(ex))
             {
                 await Task.Delay(RetryDelay, _timeProvider, cancellationToken).ConfigureAwait(false);
             }

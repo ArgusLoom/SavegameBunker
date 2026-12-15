@@ -32,13 +32,22 @@ public sealed class RestoreSwapHResultProbeTests : IDisposable
 
     private static PhysicalFileOperations Operations() => new(TimeProvider.System);
 
-    /// <summary>Records the scenario's outcome in the test output and asserts the pinned (type, HResult) pair.</summary>
-    private static void RecordAndPin(string scenario, Exception actual, string expectedType, uint expectedHResult)
+    /// <summary>
+    /// Records the scenario's outcome in the test output and asserts the pinned (type, HResult) pair. For a move
+    /// scenario, <paramref name="folderMoveRetried"/> also asserts what the folder-move classifier of plan 05-03 says
+    /// about the recorded exception, so the retry set and the recorded values cannot drift apart (RST-12, D-03).
+    /// </summary>
+    private static void RecordAndPin(string scenario, Exception actual, string expectedType, uint expectedHResult, bool? folderMoveRetried = null)
     {
         string observed = $"{actual.GetType().FullName} 0x{unchecked((uint)actual.HResult):X8}";
         TestContext.Current.TestOutputHelper!.WriteLine($"{scenario} | {observed}");
 
         Assert.Equal($"{scenario}: {expectedType} 0x{expectedHResult:X8}", $"{scenario}: {observed}");
+        if (folderMoveRetried is { } expectedRetry)
+        {
+            IOException io = Assert.IsAssignableFrom<IOException>(actual);
+            Assert.Equal(expectedRetry, PhysicalFileOperations.IsTransientFolderMoveLock(io));
+        }
     }
 
     private string MakeFolderWithFile(string name, string fileName = "slot.sav")
@@ -61,7 +70,7 @@ public sealed class RestoreSwapHResultProbeTests : IDisposable
         Exception ex = await Assert.ThrowsAnyAsync<Exception>(
             () => Operations().MoveDirectoryAsync(folder, _temp.Combine("aside"), CancellationToken.None));
 
-        RecordAndPin("a held file, move", ex, IoException, 0x80070005);
+        RecordAndPin("a held file, move", ex, IoException, 0x80070005, folderMoveRetried: true);
     }
 
     [Fact]
@@ -93,7 +102,7 @@ public sealed class RestoreSwapHResultProbeTests : IDisposable
             Exception ex = await Assert.ThrowsAnyAsync<Exception>(
                 () => Operations().MoveDirectoryAsync(folder, _temp.Combine("aside"), CancellationToken.None));
 
-            RecordAndPin("a process cwd inside, move", ex, IoException, 0x80070020);
+            RecordAndPin("a process cwd inside, move", ex, IoException, 0x80070020, folderMoveRetried: true);
         }
         finally
         {
@@ -117,7 +126,7 @@ public sealed class RestoreSwapHResultProbeTests : IDisposable
         Exception ex = await Assert.ThrowsAnyAsync<Exception>(
             () => Operations().MoveDirectoryAsync(live, Path.Combine(parent, "aside"), CancellationToken.None));
 
-        RecordAndPin("parent ACL deny, move", ex, IoException, 0x80070005);
+        RecordAndPin("parent ACL deny, move", ex, IoException, 0x80070005, folderMoveRetried: true);
     }
 
     [Fact]
@@ -143,7 +152,7 @@ public sealed class RestoreSwapHResultProbeTests : IDisposable
         Exception ex2 = await Assert.ThrowsAnyAsync<Exception>(
             () => Operations().MoveDirectoryAsync(target, _temp.Combine("aside"), CancellationToken.None));
 
-        RecordAndPin("a symlink target with a held file, move", ex2, IoException, 0x80070005);
+        RecordAndPin("a symlink target with a held file, move", ex2, IoException, 0x80070005, folderMoveRetried: true);
     }
 
     [Fact]
@@ -157,7 +166,7 @@ public sealed class RestoreSwapHResultProbeTests : IDisposable
         Exception ex = await Assert.ThrowsAnyAsync<Exception>(
             () => Operations().MoveDirectoryAsync(staging, live, CancellationToken.None));
 
-        RecordAndPin("recreated live, move-in", ex, IoException, 0x800700B7);
+        RecordAndPin("recreated live, move-in", ex, IoException, 0x800700B7, folderMoveRetried: false);
     }
 
     [Fact]

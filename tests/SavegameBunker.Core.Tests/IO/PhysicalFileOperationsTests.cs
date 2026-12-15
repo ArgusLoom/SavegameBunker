@@ -172,6 +172,105 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => delete);
     }
 
+    // ---- folder-move retry set (RST-12, D-03) -------------------------------------------------
+
+    // A file held open inside a folder fails Directory.Move with access denied (0x80070005), not a sharing violation:
+    // the probe of plan 05-01 pinned that value, and the folder-move set keys on it.
+    private static FileStream HoldInside(string folder) =>
+        new(Path.Combine(folder, "slot.sav"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-060")]
+    public async Task MoveDirectory_on_a_folder_with_a_held_file_waits_one_retry_delay_then_moves()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string source = _temp.Combine("live");
+        string target = _temp.Combine("aside");
+        Directory.CreateDirectory(source);
+        await File.WriteAllBytesAsync(Path.Combine(source, "slot.sav"), Alpha, TestContext.Current.CancellationToken);
+
+        FileStream hold = HoldInside(source);
+        Task move = ops.MoveDirectoryAsync(source, target, CancellationToken.None);
+        await WaitForAsync(() => clock.TimersCreated == 1);
+
+        Assert.False(move.IsCompleted);
+        await hold.DisposeAsync();
+        clock.Advance(PhysicalFileOperations.RetryDelay);
+        await move;
+
+        Assert.False(Directory.Exists(source));
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(Path.Combine(target, "slot.sav"), TestContext.Current.CancellationToken));
+        Assert.Equal(1, clock.TimersCreated);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-060")]
+    public async Task A_folder_hold_that_is_never_released_propagates_the_original_IOException_and_leaves_the_folder_at_its_source()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string source = _temp.Combine("live");
+        string target = _temp.Combine("aside");
+        Directory.CreateDirectory(source);
+        await File.WriteAllBytesAsync(Path.Combine(source, "slot.sav"), Alpha, TestContext.Current.CancellationToken);
+
+        using FileStream hold = HoldInside(source);
+        Task move = ops.MoveDirectoryAsync(source, target, CancellationToken.None);
+        for (int retry = 1; retry < PhysicalFileOperations.MaxAttempts; retry++)
+        {
+            await WaitForAsync(() => clock.TimersCreated == retry);
+            clock.Advance(PhysicalFileOperations.RetryDelay);
+        }
+
+        IOException error = await Assert.ThrowsAsync<IOException>(() => move);
+
+        Assert.Equal(unchecked((int)0x80070005), error.HResult);
+        Assert.Equal(PhysicalFileOperations.MaxAttempts - 1, clock.TimersCreated);
+        Assert.True(File.Exists(Path.Combine(source, "slot.sav")));
+        Assert.False(Directory.Exists(target));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-060")]
+    public async Task DeleteFile_on_an_access_denied_condition_still_fails_at_once_and_the_shared_set_did_not_grow()
+    {
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string folder = _temp.Combine("not-a-file");
+        Directory.CreateDirectory(folder);
+
+        // File.Delete on a folder is "access denied" (0x80070005 on Windows) and an UnauthorizedAccessException:
+        // the file-delete set is still the two sharing codes, so this never waits (an IOException with 0x5 would not).
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => ops.DeleteFileAsync(folder, CancellationToken.None));
+
+        Assert.Equal(0, clock.TimersCreated);
+        Assert.True(Directory.Exists(folder));
+        Assert.Equal(
+            new[] { unchecked((int)0x80070020), unchecked((int)0x80070021) }.Order(),
+            PhysicalFileOperations.TransientLockHResults.Order());
+    }
+
+    [Theory]
+    [Trait("Behavior", "BHV-RESTORE-060")]
+    [InlineData(0x80070005u, true)]
+    [InlineData(0x80070020u, true)]
+    [InlineData(0x80070021u, true)]
+    [InlineData(0x00000005u, true)]
+    [InlineData(0x80070003u, false)]
+    [InlineData(0x800700B7u, false)]
+    [InlineData(0x80004005u, false)]
+    [InlineData(0x00050000u, false)]
+    public void The_folder_move_classifier_compares_the_low_16_bits_of_the_HResult_and_nothing_else(uint hResult, bool transient)
+    {
+        // The message names a retryable code in every case: only the HResult may decide (RST-12 precision).
+        IOException exception = new("The process cannot access the file because it is being used by another process (0x80070020).", unchecked((int)hResult));
+
+        Assert.Equal(transient, PhysicalFileOperations.IsTransientFolderMoveLock(exception));
+    }
+
     // ---- simple members ------------------------------------------------------------------------
 
     [Fact]
