@@ -135,11 +135,19 @@ public sealed class StatusEngine
             return new StatusReport(save, legacy, newest);
         }
 
-        return new StatusReport(save, CompareWithBaseline(game, baseline.Archive, baseline.Manifest, newest, live), newest);
+        return new StatusReport(save, await CompareWithBaselineAsync(game, baseline.Archive, baseline.Manifest, listing.Archives, live, ct).ConfigureAwait(false), newest);
     }
 
-    private StatusVerdict CompareWithBaseline(GameId game, StoredArchive baseline, Manifest manifest, StoredArchive newest, Snapshot live)
+    private async Task<StatusVerdict> CompareWithBaselineAsync(
+        GameId game,
+        StoredArchive baseline,
+        Manifest manifest,
+        IReadOnlyList<StoredArchive> archives,
+        Snapshot live,
+        CancellationToken ct)
     {
+        StoredArchive newest = archives[0];
+
         // Exact times (A1): a tolerance could call a same-length edit up to date; an exact comparison can only
         // raise a false alarm, which one Backup press settles.
         bool equal = Diff.Compare(manifest.ToSnapshot(live.Root), live, DiffOptions.ManifestMetadata).IsEqual;
@@ -148,15 +156,77 @@ public sealed class StatusEngine
             return new StatusVerdict(StatusVerdictKind.UpToDate, newest.TakenAt, null);
         }
 
+        // On the absolute time line, so a clock change between the backup and the save cannot misjudge the span.
+        DateTimeOffset newestWrite = new(live.Files.Max(file => file.LastWriteUtc), TimeSpan.Zero);
+
+        // A restore of an older archive leaves saves that equal that archive, not the baseline (D-04).
+        StoredArchive? matched = await FindOlderMatchAsync(archives, baseline, live, newestWrite, ct).ConfigureAwait(false);
+        if (matched is not null)
+        {
+            return new StatusVerdict(StatusVerdictKind.UpToDate, newest.TakenAt, null, matched);
+        }
+
         if (newest.Kind == ArchiveKind.Partial)
         {
             return new StatusVerdict(StatusVerdictKind.LastBackupPartial, newest.TakenAt, null);
         }
 
-        // On the absolute time line, so a clock change between the backup and the save cannot misjudge the span.
-        DateTimeOffset newestWrite = new(live.Files.Max(file => file.LastWriteUtc), TimeSpan.Zero);
         TimeSpan elapsed = newestWrite - baseline.Instant;
         return new StatusVerdict(StatusVerdictKind.Changed, newest.TakenAt, elapsed > TimeSpan.Zero ? elapsed : null);
+    }
+
+    /// <summary>
+    /// How far an archive's <see cref="StoredArchive.Instant"/> can lie before the moment the archive was really taken:
+    /// the instant comes from the name stamp, which keeps whole seconds only (up to 1 s early), and an ambiguous hour at
+    /// the end of daylight saving time resolves to the earlier of its two instants (up to 1 h early). The older-archive
+    /// search skips an archive only when even this much slack leaves it earlier than the newest live write.
+    /// </summary>
+    private static readonly TimeSpan InstantSlack = TimeSpan.FromHours(1) + TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    /// The most manifests the older-archive search reads after a baseline mismatch (D-04). It bounds a folder holding
+    /// many archives taken after a backdated save; reaching it costs one Backup press, because the row reads
+    /// "changed" as it did before the search existed.
+    /// </summary>
+    private const int MaxOlderManifestReads = 20;
+
+    // D-04: the restored files carry the manifest's last-write times, each written before that archive was taken, so
+    // the newest live write is at or before the true time of the archive they came from. Complete archives are tried
+    // newest first and an archive that cannot hold those times is skipped without a read, so play after the newest
+    // backup (the ordinary "changed") reads nothing here. A legacy archive has no manifest and never matches.
+    private async Task<StoredArchive?> FindOlderMatchAsync(
+        IReadOnlyList<StoredArchive> archives,
+        StoredArchive baseline,
+        Snapshot live,
+        DateTimeOffset newestWrite,
+        CancellationToken ct)
+    {
+        int reads = 0;
+        foreach (StoredArchive archive in archives)
+        {
+            if (archive.Kind == ArchiveKind.Partial
+                || string.Equals(archive.FullPath, baseline.FullPath, StringComparison.Ordinal)
+                || archive.Instant + InstantSlack < newestWrite)
+            {
+                continue;
+            }
+
+            if (reads == MaxOlderManifestReads)
+            {
+                return null;
+            }
+
+            reads++;
+            Result<Manifest?> read = await _store.ReadManifestAsync(archive, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            if (read.Value is { IsComplete: true } manifest
+                && Diff.Compare(manifest.ToSnapshot(live.Root), live, DiffOptions.ManifestMetadata).IsEqual)
+            {
+                return archive;
+            }
+        }
+
+        return null;
     }
 
     private readonly record struct BaselineSearch((StoredArchive Archive, Manifest Manifest)? Baseline, bool V2WithoutBaseline);

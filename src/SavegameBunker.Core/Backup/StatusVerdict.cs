@@ -38,4 +38,9 @@ public enum StatusVerdictKind
 /// <param name="Kind">The verdict.</param>
 /// <param name="NewestTakenAt">When the newest archive was taken, set whenever one is known.</param>
 /// <param name="Elapsed">How much play the saves hold beyond the newest archive; set only for <see cref="StatusVerdictKind.Changed"/>.</param>
-public sealed record StatusVerdict(StatusVerdictKind Kind, DateTime? NewestTakenAt, TimeSpan? Elapsed);
+/// <param name="MatchedArchive">
+/// Set only when the saves equal a complete archive other than the baseline, which is what a restore of an older
+/// archive leaves behind (D-04). The verdict is then <see cref="StatusVerdictKind.UpToDate"/> and a view can name the
+/// archive; <see cref="NewestTakenAt"/> still names the newest one, so the backup-needed rule is unchanged.
+/// </param>
+public sealed record StatusVerdict(StatusVerdictKind Kind, DateTime? NewestTakenAt, TimeSpan? Elapsed, StoredArchive? MatchedArchive = null);
