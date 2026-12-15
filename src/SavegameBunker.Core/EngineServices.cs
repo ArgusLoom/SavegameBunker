@@ -56,6 +56,8 @@ public sealed class EngineServices
         Scanner = new KnownGamesScanner(paths, SaveFolders);
         Relocator = new ArchiveRelocator(fileOperations, clock, Archives, new ArchiveVerifier(fileOperations, clock));
         Journals = new JournalStore(fileOperations, Path.Combine(locations.LocalDataRoot, "journals"));
+        ActiveRestores = new ActiveRestores();
+        Restore = new RestoreEngine(Catalog, paths, Layout, SaveFolders, Archives, Backup, Journals, ActiveRestores, fileOperations, clock);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -97,6 +99,18 @@ public sealed class EngineServices
     /// parameter (D-11).
     /// </summary>
     internal JournalStore Journals { get; }
+
+    /// <summary>
+    /// The restore side of the engine: asks first, takes a safety copy, journals, extracts, verifies and swaps the save
+    /// folder, and never deletes an archive (RST-01 to RST-06, OD13, OD15). It never throws across the boundary.
+    /// </summary>
+    public IRestoreEngine Restore { get; }
+
+    /// <summary>
+    /// The ids of the restores running in this process, so startup recovery never acts on the journal of a restore that is
+    /// still running here (RST-06, plan 05-09).
+    /// </summary>
+    internal ActiveRestores ActiveRestores { get; }
 
     internal AppLocations Locations { get; }
 
