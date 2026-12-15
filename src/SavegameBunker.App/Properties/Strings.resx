@@ -188,6 +188,54 @@
     <value>The game "{0}" is no longer in the catalog. Reload the catalog and try again.</value>
     <comment>ErrorCode.GameNotInCatalog; {0} is the game id.</comment>
   </data>
+  <data name="Error_ArchiveTooLarge" xml:space="preserve">
+    <value>The archive "{0}" declares more files or more data than a restore accepts, so it was not restored. Your saves were not changed.</value>
+    <comment>ErrorCode.ArchiveTooLarge; {0} is the archive path. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_ArchiveEmpty" xml:space="preserve">
+    <value>The archive "{0}" holds no files and no folders, so restoring it would only empty your save folder. It was not restored and your saves were not changed.</value>
+    <comment>ErrorCode.ArchiveEmpty; {0} is the archive path. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_ArchiveNotInBackupFolder" xml:space="preserve">
+    <value>The archive "{0}" is not in this game's backup folder, so it was not restored. Your saves were not changed.</value>
+    <comment>ErrorCode.ArchiveNotInBackupFolder; {0} is the archive path. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_SaveFolderInUse" xml:space="preserve">
+    <value>The save folder "{0}" is in use by another program, so it could not be moved aside. Close the game and try again. Your saves were not changed.</value>
+    <comment>ErrorCode.SaveFolderInUse; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_SwapFailed" xml:space="preserve">
+    <value>The save folder "{0}" could not be replaced. See the recovery options the next time the app starts.</value>
+    <comment>ErrorCode.SwapFailed; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_RestoreInterrupted" xml:space="preserve">
+    <value>An earlier restore of "{0}" did not finish. Finish or end that recovery first, then restore again.</value>
+    <comment>ErrorCode.RestoreInterrupted; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_SaveFolderNoSibling" xml:space="preserve">
+    <value>The save folder "{0}" is the root of a drive, so there is no place beside it to prepare a restore.</value>
+    <comment>ErrorCode.SaveFolderNoSibling; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_SaveFolderParentMissing" xml:space="preserve">
+    <value>The folder that should contain the save folder "{0}" does not exist, so the saves could not be restored.</value>
+    <comment>ErrorCode.SaveFolderParentMissing; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_SaveFolderChanged" xml:space="preserve">
+    <value>The save folder "{0}" now leads to a different place than a moment ago, so nothing was restored. Your saves were not changed.</value>
+    <comment>ErrorCode.SaveFolderChanged; {0} is the cataloged save folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_SavesChangedDuringRestore" xml:space="preserve">
+    <value>Files in "{0}" changed while the restore was running, so the earlier saves were put back and nothing was restored. Close the game and try again.</value>
+    <comment>ErrorCode.SavesChangedDuringRestore; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_JournalFolderUnavailable" xml:space="preserve">
+    <value>The folder "{0}" that records unfinished restores cannot be read, so a restore cannot start safely. Your saves were not changed.</value>
+    <comment>ErrorCode.JournalFolderUnavailable; {0} is the journals folder. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
+  <data name="Error_ArchiveGameMismatch" xml:space="preserve">
+    <value>The archive "{0}" belongs to a different game, so it was not restored. Your saves were not changed.</value>
+    <comment>ErrorCode.ArchiveGameMismatch; {0} is the archive path. Placeholder wording; Phase 7 owns the final text.</comment>
+  </data>
   <data name="CatalogDamagedLine" xml:space="preserve">
     <value>line {0}</value>
     <comment>One damaged catalog entry in Error_CatalogHasDamagedEntries; {0} is its start line number.</comment>

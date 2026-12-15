@@ -349,6 +349,114 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The archive &quot;{0}&quot; declares more files or more data than a restore accepts, so it was not restored. Your saves were not changed..
+        /// </summary>
+        public static string Error_ArchiveTooLarge {
+            get {
+                return ResourceManager.GetString("Error_ArchiveTooLarge", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The archive &quot;{0}&quot; holds no files and no folders, so restoring it would only empty your save folder. It was not restored and your saves were not changed..
+        /// </summary>
+        public static string Error_ArchiveEmpty {
+            get {
+                return ResourceManager.GetString("Error_ArchiveEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The archive &quot;{0}&quot; is not in this game's backup folder, so it was not restored. Your saves were not changed..
+        /// </summary>
+        public static string Error_ArchiveNotInBackupFolder {
+            get {
+                return ResourceManager.GetString("Error_ArchiveNotInBackupFolder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder &quot;{0}&quot; is in use by another program, so it could not be moved aside. Close the game and try again. Your saves were not changed..
+        /// </summary>
+        public static string Error_SaveFolderInUse {
+            get {
+                return ResourceManager.GetString("Error_SaveFolderInUse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder &quot;{0}&quot; could not be replaced. See the recovery options the next time the app starts..
+        /// </summary>
+        public static string Error_SwapFailed {
+            get {
+                return ResourceManager.GetString("Error_SwapFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An earlier restore of &quot;{0}&quot; did not finish. Finish or end that recovery first, then restore again..
+        /// </summary>
+        public static string Error_RestoreInterrupted {
+            get {
+                return ResourceManager.GetString("Error_RestoreInterrupted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder &quot;{0}&quot; is the root of a drive, so there is no place beside it to prepare a restore..
+        /// </summary>
+        public static string Error_SaveFolderNoSibling {
+            get {
+                return ResourceManager.GetString("Error_SaveFolderNoSibling", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The folder that should contain the save folder &quot;{0}&quot; does not exist, so the saves could not be restored..
+        /// </summary>
+        public static string Error_SaveFolderParentMissing {
+            get {
+                return ResourceManager.GetString("Error_SaveFolderParentMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder &quot;{0}&quot; now leads to a different place than a moment ago, so nothing was restored. Your saves were not changed..
+        /// </summary>
+        public static string Error_SaveFolderChanged {
+            get {
+                return ResourceManager.GetString("Error_SaveFolderChanged", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Files in &quot;{0}&quot; changed while the restore was running, so the earlier saves were put back and nothing was restored. Close the game and try again..
+        /// </summary>
+        public static string Error_SavesChangedDuringRestore {
+            get {
+                return ResourceManager.GetString("Error_SavesChangedDuringRestore", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The folder &quot;{0}&quot; that records unfinished restores cannot be read, so a restore cannot start safely. Your saves were not changed..
+        /// </summary>
+        public static string Error_JournalFolderUnavailable {
+            get {
+                return ResourceManager.GetString("Error_JournalFolderUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The archive &quot;{0}&quot; belongs to a different game, so it was not restored. Your saves were not changed..
+        /// </summary>
+        public static string Error_ArchiveGameMismatch {
+            get {
+                return ResourceManager.GetString("Error_ArchiveGameMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This folder contains your backup folder {0}, so a backup would copy your backups into themselves. Choose the game's own save folder..
         /// </summary>
         public static string Error_LayoutSaveFolderContainsBackup {

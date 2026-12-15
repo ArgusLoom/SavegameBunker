@@ -260,4 +260,52 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("game")]
     GameNotInCatalog,
+
+    /// <summary>The archive declares an entry count or size over the restore limits. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveTooLarge,
+
+    /// <summary>The archive has no file and no folder entry, so it can never replace saves. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveEmpty,
+
+    /// <summary>The archive is not a direct child of the game's archive folder. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveNotInBackupFolder,
+
+    /// <summary>The move-aside of the save folder failed after the retries, and the live folder was left untouched. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderInUse,
+
+    /// <summary>The move-in of the restored folder or the rollback failed. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SwapFailed,
+
+    /// <summary>An unresolved restore journal names this folder (RST-06). The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    RestoreInterrupted,
+
+    /// <summary>A volume root has no sibling folder for staging. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderNoSibling,
+
+    /// <summary>The parent folder of the save folder does not exist. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderParentMissing,
+
+    /// <summary>The cataloged save folder resolved to another target right before the move-aside (RST-04). The first argument is the cataloged save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderChanged,
+
+    /// <summary>A file was added or changed in the save folder after the safety copy, so the engine put the old saves back and the restore did not happen. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SavesChangedDuringRestore,
+
+    /// <summary>The journals folder cannot be listed, so the engine cannot tell whether an interrupted restore owns the target and refuses to start (RST-06). The first argument is the journals folder.</summary>
+    [ErrorParameters("path")]
+    JournalFolderUnavailable,
+
+    /// <summary>The archive's manifest names another game than the one being restored (RST-03). The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveGameMismatch,
 }

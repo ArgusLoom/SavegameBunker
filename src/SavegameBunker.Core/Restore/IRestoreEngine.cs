@@ -1,4 +1,5 @@
 using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
@@ -6,18 +7,30 @@ using SavegameBunker.Core.Progress;
 namespace SavegameBunker.Core.Restore;
 
 /// <summary>What the user asked to restore.</summary>
+/// <param name="Catalog">
+/// The caller's loaded catalog, exactly as <see cref="EnsureBackupRequest"/> carries it: the engine passes this same load to
+/// <see cref="IBackupEngine.EnsureBackupAsync"/> for the safety copy and never opens the catalog itself.
+/// </param>
 /// <param name="Game">The game whose saves are replaced.</param>
-/// <param name="Archive">The archive to restore from.</param>
+/// <param name="Archive">The archive to restore from, as the listing returned it, so a hand-renamed <c>.zip</c> is restorable (BAK-11).</param>
+/// <param name="Operation">The operation the call belongs to.</param>
 /// <remarks>
-/// <c>RestorePlan</c> (the journal: ids, staging and aside names, safety archive) arrives in phase 5
-/// as an extension of this request; phase 5 adds no second request shape.
+/// The journal is a separate record, <see cref="RestorePlan"/>, which the engine writes itself; this request has no second
+/// shape for it. The engine uses only <see cref="StoredArchive.FullPath"/> of <paramref name="Archive"/> and re-derives the
+/// kind, the time and the manifest from the disk, so a caller cannot pass a record that lies about the file.
 /// </remarks>
-public sealed record RestoreRequest(GameId Game, ArchiveName Archive);
+public sealed record RestoreRequest(CatalogLoad Catalog, GameId Game, StoredArchive Archive, OperationId Operation);
 
-/// <summary>What the confirmation question is about; the UI words it.</summary>
+/// <summary>What the confirmation question is about; the UI words it and Core words nothing (CONT-04).</summary>
 /// <param name="Game">The game whose saves would be replaced.</param>
 /// <param name="Archive">The archive that would be restored.</param>
-public sealed record RestorePrompt(GameId Game, ArchiveName Archive);
+/// <param name="SaveFolder">The cataloged save folder, the expansion the user knows.</param>
+/// <param name="Target">The folder the swap acts on; it differs from <paramref name="SaveFolder"/> only for a link.</param>
+/// <param name="LiveNewestWriteUtc">
+/// The newest last-write time of any file in the live save folder, which feeds the "restoring undoes everything you played
+/// since" warning; null when no save file exists.
+/// </param>
+public sealed record RestorePrompt(GameId Game, StoredArchive Archive, string SaveFolder, string Target, DateTime? LiveNewestWriteUtc);
 
 /// <summary>
 /// The result of a restore: a closed union of five cases built only through the static factories,
@@ -33,10 +46,14 @@ public abstract class RestoreOutcome : GameOutcome
     /// The saves were replaced. <paramref name="safetyCopy"/> names the archive that protected the
     /// previous saves, or is null when there was nothing to protect. <paramref name="leftoverPath"/>
     /// is the folder that could not be cleaned up after the swap, or null when cleanup finished
-    /// (RST-12).
+    /// (RST-12). <paramref name="foundLeftovers"/> lists the sibling leftovers of this save folder that still
+    /// exist after the restore (RST-10).
     /// </summary>
-    public static RestoreOutcome Restored(BackupArchiveRef? safetyCopy, string? leftoverPath) =>
-        new RestoreRestored(safetyCopy, leftoverPath);
+    public static RestoreOutcome Restored(BackupArchiveRef? safetyCopy, string? leftoverPath, IReadOnlyList<LeftoverFolder> foundLeftovers)
+    {
+        ArgumentNullException.ThrowIfNull(foundLeftovers);
+        return new RestoreRestored(safetyCopy, leftoverPath, foundLeftovers);
+    }
 
     /// <summary>The user declined the question; nothing was written.</summary>
     public static RestoreOutcome Declined() => new RestoreDeclined();
@@ -51,11 +68,21 @@ public abstract class RestoreOutcome : GameOutcome
         return new RestoreStopped(safetyCopyResult);
     }
 
-    /// <summary>The restore failed for the reason <paramref name="error"/> names.</summary>
+    /// <summary>The restore failed for the reason <paramref name="error"/> names, and no journal is left to recover from.</summary>
     public static RestoreOutcome Failed(OperationError error)
     {
         ArgumentNullException.ThrowIfNull(error);
-        return new RestoreFailed(error);
+        return new RestoreFailed(error, recoveryPending: false);
+    }
+
+    /// <summary>
+    /// The restore failed after it changed a folder, so its journal is still on disk and the startup recovery acts on it
+    /// (RST-06, RST-07). The caller shows <paramref name="error"/> and the next start offers the recovery.
+    /// </summary>
+    public static RestoreOutcome FailedPendingRecovery(OperationError error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        return new RestoreFailed(error, recoveryPending: true);
     }
 
     /// <summary>The caller cancelled the operation.</summary>
@@ -73,17 +100,29 @@ public abstract class RestoreOutcome : GameOutcome
 /// <summary>The saves were replaced by the archive's content.</summary>
 public sealed class RestoreRestored : RestoreOutcome
 {
-    internal RestoreRestored(BackupArchiveRef? safetyCopy, string? leftoverPath)
+    internal RestoreRestored(BackupArchiveRef? safetyCopy, string? leftoverPath, IReadOnlyList<LeftoverFolder> foundLeftovers)
     {
         SafetyCopy = safetyCopy;
         LeftoverPath = leftoverPath;
+        FoundLeftovers = foundLeftovers;
     }
 
     /// <summary>The archive that protected the previous saves; null when there was nothing to protect.</summary>
     public BackupArchiveRef? SafetyCopy { get; }
 
-    /// <summary>The folder left behind when cleanup after the swap failed; null when cleanup finished.</summary>
+    /// <summary>
+    /// The folder left beside the save folder when cleanup after the swap failed, or null when cleanup finished. A name with
+    /// the trash marker is a cleanup that failed after the safety copy was proven to hold the folder; a name with the old
+    /// marker may hold saves the safety copy lacks (05-04 step 17a). No text may call either safe to delete, and the same
+    /// holds for a trash folder the startup report finds, because its safety copy may be gone by then.
+    /// </summary>
     public string? LeftoverPath { get; }
+
+    /// <summary>
+    /// The sibling leftovers of this save folder that still exist after the restore. Report-only: the restore deletes none of
+    /// them (RST-10).
+    /// </summary>
+    public IReadOnlyList<LeftoverFolder> FoundLeftovers { get; }
 
     /// <inheritdoc />
     public override T Match<T>(
@@ -142,10 +181,20 @@ public sealed class RestoreStopped : RestoreOutcome
 /// <summary>The restore failed.</summary>
 public sealed class RestoreFailed : RestoreOutcome
 {
-    internal RestoreFailed(OperationError error) => Error = error;
+    internal RestoreFailed(OperationError error, bool recoveryPending)
+    {
+        Error = error;
+        RecoveryPending = recoveryPending;
+    }
 
     /// <summary>Why it failed.</summary>
     public OperationError Error { get; }
+
+    /// <summary>
+    /// True when the failure left a journal on disk, so the startup recovery has work to do for this save folder; false when
+    /// the restore failed before it changed anything or put everything back itself.
+    /// </summary>
+    public bool RecoveryPending { get; }
 
     /// <inheritdoc />
     public override T Match<T>(
@@ -188,26 +237,32 @@ public interface IRestoreEngine
 {
     /// <summary>
     /// Replaces the saves of <paramref name="request"/>'s game with the archive's content. The order
-    /// is fixed (CLAUDE.md, OD13, OD20): first the question, so a declined restore writes nothing;
+    /// is fixed (CLAUDE.md "Restore order", OD13, OD20): first the question, so a declined restore writes nothing;
     /// then <see cref="IBackupEngine.EnsureBackupAsync"/> with
     /// <see cref="EnsureBackupOptions.ForRestoreSafetyCopy"/>; then <see cref="RestoreGate"/>, which
-    /// stops the restore unless the current saves are protected or absent; then extract to a
-    /// sibling folder, move the old folder aside, move the new one in. Restore never deletes an
-    /// archive. Recovery from an interrupted restore is added in phase 5. Never throws across the
-    /// boundary; every failure and a cancellation come back as a case of the outcome.
+    /// stops the restore unless the current saves are protected or absent; then the journal is written (RST-06),
+    /// the archive is extracted to a sibling folder, the old folder is moved aside, the new one is moved in, and the old
+    /// folder is renamed to a trash name (D-01) and deleted. Restore never deletes an archive. Never throws across
+    /// the boundary; every failure and a cancellation come back as a case of the outcome.
     /// </summary>
-    /// <param name="request">What to restore. Phase 5 extends this request with the restore plan (the journal); it adds no second shape.</param>
+    /// <param name="request">What to restore.</param>
     /// <param name="confirm">
     /// The confirmation question. The operation queue's body supplies a delegate that routes through
     /// <see cref="Operations.OperationContext.AwaitConfirmationAsync{T}"/>, so the UI sees the queue's
     /// awaiting-confirmation phase while the prompt is open and the queue stays the one source of UI
     /// state. It returns true to go on and false to decline.
     /// </param>
+    /// <param name="onSwapBegin">
+    /// Called once, right before the move-aside, so the queue can call
+    /// <see cref="Operations.OperationContext.EnterFinishing"/> (RST-13). From that call on the engine ignores
+    /// <paramref name="cancellationToken"/>: a cancel can no longer stop the swap half way. Null when the caller has nothing to do.
+    /// </param>
     /// <param name="progress">Receives progress reports, or null.</param>
-    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <param name="cancellationToken">Cancels the operation until <paramref name="onSwapBegin"/> has been called.</param>
     Task<RestoreOutcome> RestoreAsync(
         RestoreRequest request,
         Func<RestorePrompt, CancellationToken, ValueTask<bool>> confirm,
+        Action? onSwapBegin,
         IProgress<OperationProgress>? progress,
         CancellationToken cancellationToken);
 }
