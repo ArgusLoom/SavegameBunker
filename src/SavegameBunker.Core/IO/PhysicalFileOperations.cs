@@ -444,6 +444,13 @@ public sealed class PhysicalFileOperations : IFileOperations
             throw new IOException($"'{path}' is a file, not a folder.");
         }
 
+        // Before the children go, not after: on POSIX a folder without its write bit refuses to unlink them. Windows ignores
+        // a folder's read-only attribute for its children, so this order is harmless there.
+        if (attributes.HasFlag(FileAttributes.ReadOnly))
+        {
+            File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+        }
+
         EnumerationOptions everything = new() { AttributesToSkip = 0, IgnoreInaccessible = false };
         foreach (FileSystemInfo entry in new DirectoryInfo(path).EnumerateFileSystemInfos("*", everything).ToList())
         {
@@ -465,11 +472,6 @@ public sealed class PhysicalFileOperations : IFileOperations
 
                 File.Delete(entry.FullName);
             }
-        }
-
-        if (attributes.HasFlag(FileAttributes.ReadOnly))
-        {
-            File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
         }
 
         Directory.Delete(path, recursive: false);

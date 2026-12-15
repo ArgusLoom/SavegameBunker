@@ -162,6 +162,12 @@ Scenario (c) surfaced as `IOException` 0x80070005, the same as a held file. A la
 **6. [Scope note] Fault-hook rows carry no BHV trait**
 - The FaultInjection tests have no behavior entries in the wiki; the two new rows follow that and add no `BHV-RESTORE-065`.
 
+**7. [Rule 1 - Bug] DeleteTree cleared a folder's read-only flag after its children (found by CI)**
+- **Found during:** CI on `b0d0c97`, test-linux job: `DeleteDirectory_removes_a_tree_with_a_read_only_subfolder_and_a_read_only_file_inside_it` threw `UnauthorizedAccessException` on `tree/sub/ro.txt`.
+- **Issue:** on POSIX a folder without its write bit refuses to unlink its children, and `DeleteTree` cleared the flag only after the children were gone. The Task 2 Linux check used filters and ran in the docker leg as root, which ignores permission bits, so it missed the failure; Windows ignores a folder's read-only flag for its children.
+- **Fix:** the folder's read-only flag is cleared before its children are deleted. Verified as a non-root user in the SDK container (`--user 1001`, full Core suite, 0 failed), through the unfiltered `scripts/test-linux-leg.ps1` (0 failed) and the whole solution on Windows with `-warnaserror` (0 failed).
+- **Commit:** see `git log` for the `fix(05-03)` commit.
+
 ## Known Stubs
 
 None.
