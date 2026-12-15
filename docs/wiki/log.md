@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-15] update | phase 5 plan 04, the restore engine
+
+`behaviors/restore-safety-backup.md` gains BHV-RESTORE-071 to 076 and 130 (the question and its data, the decline, the readability probe, the safety gate, an open journal, the three progress steps, the archive that is not the game's own), and `behaviors/restore-swap.md` gains BHV-RESTORE-070, 077 to 079, 131 to 134 and 147: the engine's call order from the real file seam's call log, the put-back of a save written after the safety copy, the content proof before the old folder is deleted, the extraction check with its 2 s time tolerance and the registry of running restores. Pages touched: `behaviors/restore-safety-backup.md`, `behaviors/restore-swap.md`, `index.md`, `log.md`.
+
 ## [2026-12-15] update | phase 5 plan 02, the restore journal
 
 `behaviors/restore-recovery.md` gains BHV-RESTORE-050 to 053: `RestorePlan` is published once as `<restoreId>.json` in `<LocalDataRoot>/journals` (flushed tmp, then a move without overwrite), read back through a strict reader that refuses an oversized, torn, foreign, relative or mis-named file, and listed with a lone `.json.tmp` that parses counted as a valid journal (the publish rename is not flushed). `CheckTargetAsync` is the one question a restore asks before it starts. Pages touched: `behaviors/restore-recovery.md`, `index.md`, `log.md`.
