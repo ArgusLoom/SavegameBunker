@@ -38,4 +38,14 @@ public sealed class AppCompositionTests
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SavegameBunker"),
             engine.Locations.LocalDataRoot);
     }
+
+    [Fact]
+    public void Engine_keeps_the_restore_journals_in_the_local_data_folder_of_the_user()
+    {
+        EngineServices engine = AppComposition.CreateEngine();
+
+        Assert.Equal(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SavegameBunker", "journals"),
+            engine.Journals.Folder);
+    }
 }

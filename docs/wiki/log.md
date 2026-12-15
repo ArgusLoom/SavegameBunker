@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-15] update | phase 5 plan 02, the restore journal
+
+`behaviors/restore-recovery.md` gains BHV-RESTORE-050 to 053: `RestorePlan` is published once as `<restoreId>.json` in `<LocalDataRoot>/journals` (flushed tmp, then a move without overwrite), read back through a strict reader that refuses an oversized, torn, foreign, relative or mis-named file, and listed with a lone `.json.tmp` that parses counted as a valid journal (the publish rename is not flushed). `CheckTargetAsync` is the one question a restore asks before it starts. Pages touched: `behaviors/restore-recovery.md`, `index.md`, `log.md`.
+
 ## [2026-12-15] create | phase 5 plan 01, recovery state table and swap HResult probe
 
 New page `behaviors/restore-recovery.md` with BHV-RESTORE-042 to 047 and 049: `RestoreRecoveryTable.Decide` implements the recovery state table of `05-01-PLAN.md` as a pure function, and a totality test walks all 13608 inputs. `behaviors/restore-swap.md` gains BHV-RESTORE-048: the exception type and HResult of six swap failures, pinned from the windows-latest run (a parent ACL denial ends as `IOException` `0x80070005`, the same pair as a held file). Pages touched: `behaviors/restore-recovery.md`, `behaviors/restore-swap.md`, `index.md`, `log.md`.

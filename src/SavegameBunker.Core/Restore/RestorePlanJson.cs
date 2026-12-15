@@ -135,6 +135,11 @@ internal static class RestorePlanJson
             return Refuse(journalPath, "The journal version is not supported.");
         }
 
+        if (!IsRestoreId(dto.RestoreId))
+        {
+            return Refuse(journalPath, "restoreId is not 32 lower-case hexadecimal digits.");
+        }
+
         if (!TryParseTime(dto.CreatedUtc, DateTimeKind.Utc, out DateTime created))
         {
             return Refuse(journalPath, "createdUtc is not a UTC time.");
@@ -149,6 +154,33 @@ internal static class RestorePlanJson
         if (game is null)
         {
             return Refuse(journalPath, "gameId is not a valid game id.");
+        }
+
+        // Recovery moves and deletes the folders these paths name, so every one must be absolute and the three names must be
+        // exactly the ones the target derives (RestorePlan.Create): a name that merely resembles one is not ours.
+        string?[] paths = [dto.SaveFolder, dto.Target, dto.ArchivePath, dto.SafetyArchivePath, dto.BackupRoot];
+        if (paths.Any(path => path is not null && !Path.IsPathFullyQualified(path)))
+        {
+            return Refuse(journalPath, "A path is not absolute.");
+        }
+
+        // A trailing separator would put the derived names inside the target.
+        if (Path.EndsInDirectorySeparator(dto.Target))
+        {
+            return Refuse(journalPath, "target ends in a separator.");
+        }
+
+        if (dto.Staging != dto.Target + RestorePlan.StagingMarker + dto.RestoreId
+            || dto.Old != dto.Target + RestorePlan.OldMarker + dto.RestoreId
+            || dto.Trash != dto.Target + RestorePlan.TrashMarker + dto.RestoreId)
+        {
+            return Refuse(journalPath, "A folder name is not the target plus its marker and the restore id.");
+        }
+
+        // A safety archive protects a live folder; one for a folder that did not exist is a journal this engine never writes.
+        if (!dto.LiveExistedBefore && dto.SafetyArchivePath is not null)
+        {
+            return Refuse(journalPath, "A safety archive is recorded for a save folder that did not exist.");
         }
 
         return new JournalRead(
@@ -169,6 +201,9 @@ internal static class RestorePlanJson
                 dto.LiveExistedBefore),
             null);
     }
+
+    private static bool IsRestoreId(string value) =>
+        value.Length == 32 && value.All(c => c is (>= '0' and <= '9') or (>= 'a' and <= 'f'));
 
     private static JournalRead Refuse(string journalPath, string reason) => new(null, $"{journalPath}: {reason}");
 
