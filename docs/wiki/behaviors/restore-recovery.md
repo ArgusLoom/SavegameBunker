@@ -52,3 +52,15 @@ report. The order of the entries below follows the table: classification first, 
 ### BHV-RESTORE-049 — No dead end, and no choice deletes an aside folder that is not covered
 - **Test:** `RestoreRecoveryTableTests.A_silent_cleanup_of_an_aside_folder_needs_R5_or_R6_a_verified_archive_and_covered_coverage` and `No_choice_deletes_an_aside_folder_that_is_not_covered_and_every_prompt_can_be_ended` (Core tests)
 - **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): one deletion rule (review round 5): Core deletes an aside folder only when the safety archive is verified and holds every file in it, silently or after a click; a click never replaces the proof. Every prompt offers `KeepFolders`, which deletes only the journal file and leaves every folder under its marker name for the startup leftover report, so no recovery state blocks further restores of a game for good. The step sequences that delete an aside folder (finishing at R3 with the folder covered, the cleanup at R5 and R6, the put-back at R10) compute the coverage again by content as the last read-only step before their first mutation and stop with no change when the result is not covered; the facade that runs them is plan 05-09 (review round 2).
+
+## The journal (RST-06)
+
+The recovery table reads the journal and the disk and never the catalog, so everything it needs is written into one record,
+`RestorePlan`, before the restore changes a folder. `JournalStore` publishes it, lists it and deletes it, all through
+`IFileOperations`. The journals folder is `<LocalDataRoot>/journals`, handed to Core through the `AppLocations` that
+`EngineServices.Create` already takes (App gives `%LOCALAPPDATA%\SavegameBunker`; tests give a temp folder), so there is no
+sixth parameter and everything runs on Linux too.
+
+### BHV-RESTORE-050 — A journal is published whole, listed through the strict reader and deleted only on request
+- **Test:** `JournalStoreTests.A_published_plan_is_one_json_file_under_the_local_data_root_and_reads_back_equal`, `Delete_removes_the_journal_and_deleting_it_again_succeeds` and `A_folder_that_does_not_exist_lists_as_readable_and_empty` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): recovery acts on the journal, so a visible `<restoreId>.json` must always be complete. The store creates the folder, writes `<restoreId>.json.tmp` flushed and moves it to `<restoreId>.json` without overwriting, three counted calls, so a crash leaves either no `.json` or a whole one. A published plan reads back equal, sub-second ticks included. A missing folder lists as readable and empty, and deleting a journal that is already gone succeeds.

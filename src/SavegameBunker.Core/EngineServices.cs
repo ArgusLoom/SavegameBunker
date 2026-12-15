@@ -4,6 +4,7 @@ using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Paths;
+using SavegameBunker.Core.Restore;
 using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.Core;
@@ -54,6 +55,7 @@ public sealed class EngineServices
         Status = new StatusEngine(paths, Catalog, SaveFolders, Archives, ProvenEqual, clock);
         Scanner = new KnownGamesScanner(paths, SaveFolders);
         Relocator = new ArchiveRelocator(fileOperations, clock, Archives, new ArchiveVerifier(fileOperations, clock));
+        Journals = new JournalStore(fileOperations, Path.Combine(locations.LocalDataRoot, "journals"));
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -88,6 +90,13 @@ public sealed class EngineServices
 
     /// <summary>Copies a backup folder's archives to a new one, verifying each copy and never overwriting; Phase 7's "change backup folder" calls it (BAK-15).</summary>
     public ArchiveRelocator Relocator { get; }
+
+    /// <summary>
+    /// Publishes, lists and deletes the restore journals in <c>&lt;LocalDataRoot&gt;/journals</c> (RST-06). The folder
+    /// comes through <see cref="AppLocations"/>, so the host and every test choose it with no sixth <see cref="Create"/>
+    /// parameter (D-11).
+    /// </summary>
+    internal JournalStore Journals { get; }
 
     internal AppLocations Locations { get; }
 
