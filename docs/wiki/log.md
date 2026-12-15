@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-15] create | phase 5 plan 01, recovery state table and swap HResult probe
+
+New page `behaviors/restore-recovery.md` with BHV-RESTORE-042 to 047 and 049: `RestoreRecoveryTable.Decide` implements the recovery state table of `05-01-PLAN.md` as a pure function, and a totality test walks all 13608 inputs. `behaviors/restore-swap.md` gains BHV-RESTORE-048: the exception type and HResult of six swap failures, pinned from the windows-latest run (a parent ACL denial ends as `IOException` `0x80070005`, the same pair as a held file). Pages touched: `behaviors/restore-recovery.md`, `behaviors/restore-swap.md`, `index.md`, `log.md`.
+
 ## [2026-12-11] update | phase 4 review fixes, deep review findings
 
 IN-02 (owner request: Phase 5 restore builds on the extractor): `behaviors/backup-engine.md` BHV-BACKUP-269 now covers entry spelling. `ArchiveVerifier` requires a payload entry to match its manifest path ordinally (after backslash normalisation), not only under the case-insensitive comparer, so an archive that verifies can be extracted. Pages touched: `behaviors/backup-engine.md`, `log.md`.
