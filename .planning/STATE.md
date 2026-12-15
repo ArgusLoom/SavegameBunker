@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Phase 4 complete, ready to plan Phase 5
-last_updated: "2026-12-15T17:50:22.909Z"
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-12-15T18:10:59.318Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 05 execution started
-state_head: 25e030c5f3732d13cc85772693f55397d51f469d
+state_head: 72516c2382cdeacc8d64ef8943048a262cfdbfb6
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 52
+  completed_plans: 53
   percent: 56
 ---
 
@@ -30,8 +30,8 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 1 of 11
-Status: Executing Phase 05
+Plan: 2 of 11
+Status: Ready to execute
 Last activity: 2026-12-15 — Phase 05 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
@@ -170,6 +170,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 04]: 04-09 A7: a folder whose files are all unreadable is not offered by the known-games scan (owner assumption, one condition in KnownGamesScanner.ScanAsync)
 - [Phase 04]: 04-09: the archive relocator compares its roots as absolute paths, not through links; content comparison keeps a linked overlap harmless and Phase 7's resolved-path pre-check can refuse it by name
 - [Phase 4]: 04-10: Phase 4 exit measured at 306 of 357 on Windows (271 on the Linux leg, platform skips); two Windows-only acceptance rows got Linux skip guards (77f31f0)
+- [Phase 05]: 05-01: a coverage value counts only for a verified archive with exactly one aside folder; Decide normalises every other C to NotChecked
+- [Phase 05]: 05-01: a parent ACL denial and a held file both end as IOException 0x80070005 on windows-latest, so the 05-03 classifier cannot tell them apart by HResult
 
 ## Pending Todos
 
@@ -306,8 +308,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-11T13:31:42.541Z
-**Stopped At:** Phase 4 complete, ready to plan Phase 5
+**Last Date:** 2026-12-15T18:10:57.577Z
+**Stopped At:** Completed 05-01-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -377,3 +379,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 04 P08 | 31 min | 3 tasks | 13 files |
 | Phase 04 P09 | 45 min | 3 tasks | 14 files |
 | Phase 4 P10 | 40 min | 2 tasks | 11 files |
+| Phase 05 P01 | 20min | 3 tasks | 9 files |
