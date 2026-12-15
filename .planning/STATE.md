@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-12-15T18:44:28.545Z"
+stopped_at: Completed 05-04-PLAN.md
+last_updated: "2026-12-15T19:43:38.737Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 05 execution started
-state_head: bc9e1e0390f092b11575927ad1fc67a1a99e0191
+state_head: d8591d6b63d06a45d38a26c73d3e506c2b1bbb04
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 55
+  completed_plans: 56
   percent: 56
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 4 of 11
+Plan: 5 of 11
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 05 execution started
 
@@ -176,6 +176,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 05]: 05-02: a read error on one journal file lists it Invalid, not the whole folder unreadable, so KeepFolders can still end a block
 - [Phase 05]: 05-03: folder-move retry set is {0x0005,0x0020,0x0021} on HResult & 0xFFFF for MoveDirectoryAsync only; a lasting ACL denial is retried like a held file (about 0.8 s)
 - [Phase 05]: 05-03: extraction bound lives in ExtractOneAsync (Length + 1 bytes); shared CopyAsync stays unbounded so backups are not capped
+- [Phase 5]: 05-04: a failed move-aside is Failed(SaveFolderInUse) with staging and journal removed; later swap failures keep journal and folders as FailedPendingRecovery(SwapFailed) until 05-06 routes them through the table
+- [Phase 5]: 05-04: step 17a reads the safety manifest via ArchiveStore.List plus ReadManifestAsync; a gone safety archive, an unreadable manifest or any non-Covered answer keeps the old folder as the Restored leftover
+- [Phase 5]: 05-04: a manifest entry in the reserved .savegamebunker area is refused before the question (ArchiveManifestInvalid) until the 05-05 inspector takes the check over
 
 ## Pending Todos
 
@@ -312,8 +315,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-15T18:44:26.783Z
-**Stopped At:** Completed 05-03-PLAN.md
+**Last Date:** 2026-12-15T19:43:36.889Z
+**Stopped At:** Completed 05-04-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -386,3 +389,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 05 P01 | 20min | 3 tasks | 9 files |
 | Phase 05 P02 | 20min | 3 tasks | 15 files |
 | Phase 05 P03 | 25min | 3 tasks | 8 files |
+| Phase 5 P04 | 75min | 3 tasks | 12 files |
