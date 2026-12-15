@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-12-15T18:10:59.318Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-12-15T18:24:01.375Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 05 execution started
-state_head: 72516c2382cdeacc8d64ef8943048a262cfdbfb6
+state_head: d3791c0d9d6fedc88bfe0d0a9667123e0b217c15
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 53
+  completed_plans: 54
   percent: 56
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 2 of 11
+Plan: 3 of 11
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 05 execution started
 
@@ -172,6 +172,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 4]: 04-10: Phase 4 exit measured at 306 of 357 on Windows (271 on the Linux leg, platform skips); two Windows-only acceptance rows got Linux skip guards (77f31f0)
 - [Phase 05]: 05-01: a coverage value counts only for a verified archive with exactly one aside folder; Decide normalises every other C to NotChecked
 - [Phase 05]: 05-01: a parent ACL denial and a held file both end as IOException 0x80070005 on windows-latest, so the 05-03 classifier cannot tell them apart by HResult
+- [Phase 05]: 05-02: the journal folder reaches Core through AppLocations.LocalDataRoot/journals, so EngineServices.Create keeps its five parameters
+- [Phase 05]: 05-02: a read error on one journal file lists it Invalid, not the whole folder unreadable, so KeepFolders can still end a block
 
 ## Pending Todos
 
@@ -308,8 +310,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-15T18:10:57.577Z
-**Stopped At:** Completed 05-01-PLAN.md
+**Last Date:** 2026-12-15T18:23:59.621Z
+**Stopped At:** Completed 05-02-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -380,3 +382,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 04 P09 | 45 min | 3 tasks | 14 files |
 | Phase 4 P10 | 40 min | 2 tasks | 11 files |
 | Phase 05 P01 | 20min | 3 tasks | 9 files |
+| Phase 05 P02 | 20min | 3 tasks | 15 files |
