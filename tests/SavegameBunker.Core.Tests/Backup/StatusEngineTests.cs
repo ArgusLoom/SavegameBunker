@@ -550,6 +550,110 @@ public sealed class StatusEngineTests : IDisposable
         Assert.Empty(Directory.GetFileSystemEntries(_world.BackupFolder));
     }
 
+    // ------------------------------------------------------------------ the older-archive match (D-04)
+
+    private static readonly DateTime SavedAt = new(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc);
+
+    private void SaveAs(string content, DateTime lastWriteUtc)
+    {
+        Stamp(_world.WriteSave("slot.dat", content), lastWriteUtc);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-143")]
+    public async Task Saves_equal_to_the_third_newest_archive_are_up_to_date_and_name_that_archive()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        SaveAs("one", SavedAt);
+        EnsureBackupCreated first = await BackedUpAsync(engine, load);
+        SaveAs("two!", SavedAt.AddMinutes(10));
+        await BackedUpAsync(engine, load);
+        SaveAs("three!!", SavedAt.AddMinutes(20));
+        EnsureBackupCreated third = await BackedUpAsync(engine, load);
+        SaveAs("one", SavedAt);
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+        Assert.Equal(first.Archive.FullPath, report.Verdict.MatchedArchive!.FullPath);
+        Assert.Equal(third.Archive.FullPath, report.Newest!.FullPath);
+        Assert.Null(report.Verdict.Elapsed);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-144")]
+    public async Task Play_more_than_the_slack_after_every_archive_reads_changed_and_no_manifest_beyond_the_baseline()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        SaveAs("one", SavedAt);
+        await BackedUpAsync(engine, load);
+        SaveAs("two!", SavedAt.AddMinutes(10));
+        EnsureBackupCreated newest = await BackedUpAsync(engine, load);
+        StatusReport equal = await StatusAsync(engine, load);
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(_world.Clock), FaultPlan.None);
+
+        // The newest archive is named 08:01; two hours of play later no archive's instant plus 1 h 1 s reaches the save.
+        SaveAs("played", new DateTime(2026, 12, 11, 10, 1, 0, DateTimeKind.Utc));
+        StatusReport changed = await StatusAsync(_world.Engine(files), load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, equal.Verdict.Kind);
+        Assert.Null(equal.Verdict.MatchedArchive);
+        Assert.Equal(StatusVerdictKind.Changed, changed.Verdict.Kind);
+        Assert.Null(changed.Verdict.MatchedArchive);
+        Assert.Equal([newest.Archive.FullPath], files.OpenedForRead);
+    }
+
+    [Theory]
+    [InlineData(21, false)]
+    [InlineData(20, true)]
+    [Trait("Behavior", "BHV-STATUS-145")]
+    public async Task The_search_reads_at_most_20_manifests_beyond_the_baseline_and_a_miss_reads_changed(int others, bool matches)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        SaveAs("match", SavedAt);
+        EnsureBackupCreated wanted = await BackedUpAsync(engine, load);
+        for (int i = 1; i <= others; i++)
+        {
+            SaveAs($"other {i}", SavedAt.AddSeconds(i));
+            await BackedUpAsync(engine, load);
+        }
+
+        SaveAs("match", SavedAt);
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(_world.Clock), FaultPlan.None);
+
+        StatusReport report = await StatusAsync(_world.Engine(files), load);
+
+        // The baseline is one read, the search at most 20 more; with 21 others the 20th other is the last one read and the match is never reached.
+        Assert.Equal(21, files.OpenedForRead.Count);
+        Assert.Equal(matches ? StatusVerdictKind.UpToDate : StatusVerdictKind.Changed, report.Verdict.Kind);
+        Assert.Equal(matches ? wanted.Archive.FullPath : null, report.Verdict.MatchedArchive?.FullPath);
+    }
+
+    [Theory]
+    [InlineData(0.7, true)]
+    [InlineData(3570.0, true)]
+    [InlineData(3601.0, true)]
+    [InlineData(3602.0, false)]
+    [Trait("Behavior", "BHV-STATUS-147")]
+    public async Task An_archive_whose_instant_lies_up_to_an_hour_and_a_second_before_the_true_time_still_matches(double secondsAfterTheStamp, bool matches)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+
+        // The archive is stamped 08:00:00. A save written 0.7 s after the stamp is what a name stamp truncated to whole
+        // seconds looks like; 59 min 30 s is an archive whose ambiguous autumn hour resolved to the earlier instant.
+        DateTime restoredWrite = new DateTime(2026, 12, 11, 8, 0, 0, DateTimeKind.Utc).AddSeconds(secondsAfterTheStamp);
+        SaveAs("first", restoredWrite);
+        EnsureBackupCreated wanted = await BackedUpAsync(engine, load);
+        SaveAs("second, longer", SavedAt);
+        await BackedUpAsync(engine, load);
+        SaveAs("first", restoredWrite);
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(matches ? StatusVerdictKind.UpToDate : StatusVerdictKind.Changed, report.Verdict.Kind);
+        Assert.Equal(matches ? wanted.Archive.FullPath : null, report.Verdict.MatchedArchive?.FullPath);
+    }
+
     private static string ListEverything(string folder) =>
         string.Join('\n', Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories)
             .Order(StringComparer.Ordinal)

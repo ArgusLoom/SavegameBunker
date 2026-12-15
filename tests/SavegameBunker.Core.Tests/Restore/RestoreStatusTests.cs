@@ -55,4 +55,27 @@ public sealed class RestoreStatusTests : IDisposable
         Assert.Equal(report.Newest.TakenAt, report.Verdict.NewestTakenAt);
         Assert.False(BackupNeed.Of(report.Verdict.Kind));
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-146")]
+    public async Task After_restoring_a_legacy_archive_the_status_is_still_changed_because_it_has_no_manifest_to_match()
+    {
+        CatalogLoad load = await _world.Backup.LoadAsync();
+        EngineServices engine = _world.Backup.Engine();
+        _world.Backup.WriteSave("current.dat", "what the game has now");
+        SetTimes(new DateTime(2026, 12, 11, 7, 0, 0, DateTimeKind.Utc));
+        await _world.BackUpAsync(load);
+        Directory.CreateDirectory(_world.ArchiveFolder);
+        string path = Path.Combine(_world.ArchiveFolder, "2026-12-08_100341.zip");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "v1", "plain.zip"), path);
+        StoredArchive legacy = _world.ArchiveAt(engine, path);
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(engine, load, legacy);
+        StatusReport report = await engine.Status.CheckAsync(load, Alpha, null, Ct);
+
+        Assert.IsType<RestoreRestored>(run.Outcome);
+        Assert.Equal(StatusVerdictKind.Changed, report.Verdict.Kind);
+        Assert.Null(report.Verdict.MatchedArchive);
+        Assert.True(BackupNeed.Of(report.Verdict.Kind));
+    }
 }
