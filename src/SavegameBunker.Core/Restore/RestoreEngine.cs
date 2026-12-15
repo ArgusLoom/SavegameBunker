@@ -17,7 +17,7 @@ namespace SavegameBunker.Core.Restore;
 /// <item><description>Resolve the game; a path failure is returned as it is.</description></item>
 /// <item><description>A backup root that is unset or unreachable is <c>BackupRootUnavailable</c>; then the overlap check, which also gives the canonical target, the only path a mutating call may receive for the save folder (RST-04).</description></item>
 /// <item><description>The archive must be a direct child of the game's archive folder (T-05-10).</description></item>
-/// <item><description>Read the manifest. An archive without one is refused (05-05 adds legacy archives), and a manifest that names another game is <c>ArchiveGameMismatch</c> (RST-03, review finding 2).</description></item>
+/// <item><description>Inspect the archive (<see cref="RestoreArchiveInspector"/>): limits, names, membership, game identity. A definitive refusal stops here; a read failure (a lock, access denied, an offline cloud file) lets the question be asked and the inspection runs again after the safety copy (RST-03, research Pitfall 1).</description></item>
 /// <item><description>A journal that names the target, or a journals folder that cannot be listed, refuses the restore (RST-06).</description></item>
 /// <item><description>A metadata walk of the target for the warning about the newest save.</description></item>
 /// <item><description>Ask. Everything up to here only reads, so a declined restore has written nothing (OD13).</description></item>
@@ -48,6 +48,7 @@ internal sealed class RestoreEngine : IRestoreEngine
     private readonly TimeProvider _clock;
     private readonly ExtractionVerifier _verifier;
     private readonly AsideCoverageCheck _asideCheck;
+    private readonly RestoreArchiveInspector _inspector;
 
     internal RestoreEngine(
         CatalogService catalogs,
@@ -72,7 +73,8 @@ internal sealed class RestoreEngine : IRestoreEngine
         _files = files;
         _clock = clock;
         Hasher hasher = new(files);
-        _verifier = new ExtractionVerifier(saveFolders, hasher);
+        _verifier = new ExtractionVerifier(saveFolders, hasher, files, clock);
+        _inspector = new RestoreArchiveInspector(files, clock);
         _asideCheck = new AsideCoverageCheck(saveFolders, hasher);
     }
 
@@ -106,11 +108,6 @@ internal sealed class RestoreEngine : IRestoreEngine
     {
         // Steps 1 to 7: only reads.
         Result<Prepared> prepared = await PrepareAsync(request, ct).ConfigureAwait(false);
-        if (prepared.IsCancelled)
-        {
-            return RestoreOutcome.Cancelled();
-        }
-
         if (!prepared.IsSuccess)
         {
             return prepared.Error!.Code == ErrorCode.RestoreInterrupted
@@ -164,6 +161,17 @@ internal sealed class RestoreEngine : IRestoreEngine
             return RestoreOutcome.Failed(OperationError.Of(ErrorCode.SavesChangedDuringRestore, target));
         }
 
+        // Step 10a: an archive that could not be judged before the question is judged again now, before any restore write.
+        ArchiveInspection inspection = ready.Inspection;
+        if (inspection.Verdict != InspectionVerdict.Usable)
+        {
+            inspection = await _inspector.InspectAsync(ready.Archive.FullPath, request.Game, ct).ConfigureAwait(false);
+            if (inspection.Verdict != InspectionVerdict.Usable)
+            {
+                return RestoreOutcome.Failed(inspection.Error!);
+            }
+        }
+
         // Step 11: register, then publish the journal, the first restore mutation.
         RestorePlan plan = RestorePlan.Create(
             Guid.NewGuid().ToString("N"),
@@ -193,8 +201,8 @@ internal sealed class RestoreEngine : IRestoreEngine
         attempt.Journal = [journalPath];
 
         // Step 12: extract into the staging sibling.
-        Manifest manifest = ready.Manifest;
-        long payload = manifest.Files.Sum(file => file.Length);
+        ExtractionPlan extraction = inspection.Plan!;
+        long payload = extraction.Entries.Sum(entry => entry.Length);
         throttle.Report(new OperationProgress(id, OperationPhase.Extracting, 0, payload, false));
         attempt.Staging = plan.Staging;
         try
@@ -202,7 +210,7 @@ internal sealed class RestoreEngine : IRestoreEngine
             await _files.ExtractArchiveAsync(
                 ready.Archive.FullPath,
                 plan.Staging,
-                ExtractionPlanOf(manifest),
+                extraction,
                 new ExtractionReporter(throttle, id, payload),
                 ct).ConfigureAwait(false);
         }
@@ -216,8 +224,10 @@ internal sealed class RestoreEngine : IRestoreEngine
             return await FailCleanAsync(attempt, OperationError.Of(ErrorCode.WriteFailed, target).WithDetail(ex.Message)).ConfigureAwait(false);
         }
 
-        // Step 13: the staging tree must equal the manifest before anything moves.
-        Result<bool> verified = await _verifier.VerifyAsync(plan.Staging, manifest, ct).ConfigureAwait(false);
+        // Step 13: the staging tree must equal the manifest, or the central directory of a legacy archive, before anything moves.
+        Result<bool> verified = inspection.Manifest is { } manifest
+            ? await _verifier.VerifyAsync(plan.Staging, manifest, ct).ConfigureAwait(false)
+            : await _verifier.VerifyLegacyAsync(plan.Staging, ready.Archive.FullPath, ct).ConfigureAwait(false);
         if (!verified.IsSuccess)
         {
             OperationError failure = OperationError.Of(ErrorCode.VerificationFailed, ready.Archive.FullPath)
@@ -368,32 +378,11 @@ internal sealed class RestoreEngine : IRestoreEngine
             return Result.Fail<Prepared>(OperationError.Of(ErrorCode.ArchiveNotFound, archivePath));
         }
 
-        // Step 5. The record the caller passed is never trusted; the manifest is read from the file.
-        Result<Manifest?> read = await _store.ReadManifestAsync(listed, ct).ConfigureAwait(false);
-        if (read.IsCancelled)
+        // Step 5. The record the caller passed is never trusted; the archive is inspected from the file.
+        ArchiveInspection inspection = await _inspector.InspectAsync(listed.FullPath, request.Game, ct).ConfigureAwait(false);
+        if (inspection.Verdict == InspectionVerdict.Refused)
         {
-            return Result.Cancelled<Prepared>();
-        }
-
-        if (!read.IsSuccess)
-        {
-            return Result.Fail<Prepared>(read.Error!);
-        }
-
-        if (read.Value is not { } manifest)
-        {
-            return Result.Fail<Prepared>(OperationError.Of(ErrorCode.ArchiveManifestInvalid, archivePath).WithDetail("The archive has no manifest."));
-        }
-
-        if (!string.Equals(manifest.GameId, request.Game.Value, StringComparison.Ordinal))
-        {
-            return Result.Fail<Prepared>(OperationError.Of(ErrorCode.ArchiveGameMismatch, archivePath));
-        }
-
-        if (manifest.Files.Select(file => file.Path).Concat(manifest.EmptyDirectories).Any(IsInReservedArea))
-        {
-            // The extractor refuses the reserved area with an exception; the question is not asked for such a manifest.
-            return Result.Fail<Prepared>(OperationError.Of(ErrorCode.ArchiveManifestInvalid, archivePath).WithDetail("An entry lies in the reserved area."));
+            return Result.Fail<Prepared>(inspection.Error!);
         }
 
         // Step 6: an interrupted restore that owns the target, or a journals folder nobody can read, refuses the restore.
@@ -411,7 +400,7 @@ internal sealed class RestoreEngine : IRestoreEngine
         // Step 7: when the newest save was written, for the question.
         WalkResult walk = await _saveFolders.WalkAsync(target, ct).ConfigureAwait(false);
         DateTime? newest = walk.Snapshot.Files.Count == 0 ? null : walk.Snapshot.Files.Max(file => file.LastWriteUtc);
-        return Result.Ok(new Prepared(game, target, listed, manifest, newest));
+        return Result.Ok(new Prepared(game, target, listed, inspection, newest));
     }
 
     // The archive is restorable when it is a file the listing returns; inFolder tells "not in this folder" from "not there".
@@ -439,13 +428,6 @@ internal sealed class RestoreEngine : IRestoreEngine
         inFolder = true;
         return _store.List(game.BackupRoot, gameId).Archives.FirstOrDefault(
             archive => WindowsPathComparer.Instance.Equals(Path.GetFullPath(archive.FullPath), full));
-    }
-
-    private static bool IsInReservedArea(string entryPath)
-    {
-        int cut = entryPath.IndexOfAny(['/', '\\']);
-        string first = (cut < 0 ? entryPath : entryPath[..cut]).TrimEnd('.', ' ');
-        return string.Equals(first, ".savegamebunker", StringComparison.OrdinalIgnoreCase);
     }
 
     // Step 9: walk the target again after the answer and open every file for shared read. The walk is also the snapshot step 16a compares with.
@@ -522,11 +504,6 @@ internal sealed class RestoreEngine : IRestoreEngine
             && await _asideCheck.CheckAsync(plan.Old, safetyManifest, none).ConfigureAwait(false) == AsideCoverage.Covered;
     }
 
-    private static ExtractionPlan ExtractionPlanOf(Manifest manifest) =>
-        new(
-            [.. manifest.Files.Select(file => new ExtractionEntry(ArchiveEntryPath.Validate(file.Path).Value!, file.LastWriteUtc, file.Length))],
-            [.. manifest.EmptyDirectories.Select(directory => ArchiveEntryPath.Validate(directory + "/").Value!)]);
-
     // A failure before the swap: staging and journal go, and the journal stays only when that cleanup itself fails.
     private async Task<RestoreOutcome> FailCleanAsync(Attempt attempt, OperationError error)
     {
@@ -574,7 +551,7 @@ internal sealed class RestoreEngine : IRestoreEngine
         }
     }
 
-    private sealed record Prepared(ResolvedGame Game, string Target, StoredArchive Archive, Manifest Manifest, DateTime? LiveNewestWriteUtc);
+    private sealed record Prepared(ResolvedGame Game, string Target, StoredArchive Archive, ArchiveInspection Inspection, DateTime? LiveNewestWriteUtc);
 
     // What exists on disk that the cleanup of a cancelled or failed attempt must remove.
     private sealed class Attempt

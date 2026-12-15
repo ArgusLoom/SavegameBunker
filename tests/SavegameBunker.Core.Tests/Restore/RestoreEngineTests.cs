@@ -539,7 +539,8 @@ public sealed class RestoreEngineTests : IDisposable
             Directory.CreateDirectory(Path.Combine(staging, directory));
         }
 
-        ExtractionVerifier verifier = new(engine.SaveFolders, new Hasher(new PhysicalFileOperations(_world.Backup.Clock)));
+        PhysicalFileOperations files = new(_world.Backup.Clock);
+        ExtractionVerifier verifier = new(engine.SaveFolders, new Hasher(files), files, _world.Backup.Clock);
         return (verifier, manifest, staging);
     }
 

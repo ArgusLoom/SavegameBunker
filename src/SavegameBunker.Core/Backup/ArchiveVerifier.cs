@@ -148,7 +148,7 @@ internal sealed class ArchiveVerifier(IFileOperations files, TimeProvider clock)
 
     // Exact membership both ways: what the archive holds is what the manifest lists, no more and no less,
     // and spelled the way the manifest spells it.
-    private static Result<VerifiedArchive>? CheckMembership(
+    internal static Result<VerifiedArchive>? CheckMembership(
         string path,
         Manifest manifest,
         Dictionary<string, ManifestFile> expected,

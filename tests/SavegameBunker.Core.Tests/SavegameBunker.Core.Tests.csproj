@@ -28,6 +28,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- A real v1 archive (the fixtures are never regenerated): the legacy restore tests copy it into a game's archive folder. -->
+    <None Include="..\SavegameBunker.Acceptance\Fixtures\archives\v1\plain.zip" Link="Fixtures\v1\plain.zip" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Abstract contracts shared with other test projects (plan 02-06); empty until then. -->
     <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
     <!-- Reused, not rewritten: the synchronous IProgress double the acceptance suite already has. -->
