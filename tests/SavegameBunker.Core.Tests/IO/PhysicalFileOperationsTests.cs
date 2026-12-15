@@ -444,6 +444,54 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-RESTORE-061")]
+    public async Task DeleteDirectory_removes_a_tree_with_a_read_only_subfolder_and_a_read_only_file_inside_it()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string tree = _temp.Combine("tree");
+        string subfolder = Path.Combine(tree, "sub");
+        Directory.CreateDirectory(subfolder);
+        string file = Path.Combine(subfolder, "ro.txt");
+        await File.WriteAllBytesAsync(file, Alpha, TestContext.Current.CancellationToken);
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        File.SetAttributes(subfolder, File.GetAttributes(subfolder) | FileAttributes.ReadOnly);
+
+        await ops.DeleteDirectoryAsync(tree, CancellationToken.None);
+
+        Assert.False(Directory.Exists(tree));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-061")]
+    public async Task DeleteDirectory_on_a_missing_path_succeeds_and_a_second_delete_finishes_a_half_deleted_tree()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        await ops.DeleteDirectoryAsync(_temp.Combine("never-existed"), CancellationToken.None);
+        string tree = _temp.Combine("trash");
+        Directory.CreateDirectory(tree);
+        await File.WriteAllBytesAsync(Path.Combine(tree, "a.sav"), Alpha, TestContext.Current.CancellationToken);
+        string held = Path.Combine(tree, "b.sav");
+        await File.WriteAllBytesAsync(held, Alpha, TestContext.Current.CancellationToken);
+
+        FileStream hold = new(held, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        Task first = ops.DeleteDirectoryAsync(tree, CancellationToken.None);
+        for (int retry = 1; retry < PhysicalFileOperations.MaxAttempts; retry++)
+        {
+            await WaitForAsync(() => clock.TimersCreated == retry);
+            clock.Advance(PhysicalFileOperations.RetryDelay);
+        }
+
+        await Assert.ThrowsAsync<IOException>(() => first);
+        Assert.True(File.Exists(held));
+        await hold.DisposeAsync();
+        await ops.DeleteDirectoryAsync(tree, CancellationToken.None);
+
+        Assert.False(Directory.Exists(tree));
+    }
+
+    [Fact]
     public async Task DeleteDirectory_removes_a_directory_symlink_as_a_link_and_the_outside_file_survives()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);
@@ -731,7 +779,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         string archive = MakeArchive(("a.txt", Alpha), ("dir/b.bin", Beta), (ArchivePayload.ManifestEntryName, Alpha));
         string destination = _temp.Combine("restored");
         DateTime stamp = new(2023, 3, 4, 5, 6, 7, DateTimeKind.Utc);
-        ExtractionPlan plan = new([new ExtractionEntry(Entry("dir/b.bin"), stamp)], []);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("dir/b.bin"), stamp, Beta.Length)], []);
         RecordingProgress<long> progress = new();
 
         await ops.ExtractArchiveAsync(archive, destination, plan, progress, CancellationToken.None);
@@ -749,7 +797,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         PhysicalFileOperations ops = new(TimeProvider.System);
         string archive = MakeArchive(("a.txt", Alpha));
         string destination = _temp.Combine("restored");
-        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc))], [Entry("saves/empty/")]);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc), Alpha.Length)], [Entry("saves/empty/")]);
 
         await ops.ExtractArchiveAsync(archive, destination, plan, null, CancellationToken.None);
 
@@ -768,7 +816,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         await Assert.ThrowsAsync<ArgumentException>(() => ops.ExtractArchiveAsync(
             archive,
             destination,
-            new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp), new ExtractionEntry(Entry(ArchivePayload.ManifestEntryName), stamp)], []),
+            new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length), new ExtractionEntry(Entry(ArchivePayload.ManifestEntryName), stamp, Alpha.Length)], []),
             null,
             CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentException>(() => ops.ExtractArchiveAsync(
@@ -787,7 +835,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         PhysicalFileOperations ops = new(TimeProvider.System);
         string archive = MakeArchive(("a.txt", Alpha), ("A.TXT", Beta));
         DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp), new ExtractionEntry(Entry("A.TXT"), stamp)], []);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length), new ExtractionEntry(Entry("A.TXT"), stamp, Beta.Length)], []);
 
         await Assert.ThrowsAsync<ArgumentException>(
             () => ops.ExtractArchiveAsync(archive, _temp.Combine("restored"), plan, null, CancellationToken.None));
@@ -840,7 +888,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         string backslash = MakeArchive(("dir\\b.bin", Beta));
         string both = MakeArchive(("dir\\b.bin", Beta), ("dir/b.bin", Alpha));
-        ExtractionPlan plan = new([new ExtractionEntry(Entry("dir/b.bin"), stamp)], []);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("dir/b.bin"), stamp, Beta.Length)], []);
 
         await ops.ExtractArchiveAsync(backslash, _temp.Combine("r1"), plan, null, CancellationToken.None);
         await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(
@@ -861,13 +909,13 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(
             archive,
             _temp.Combine("r1"),
-            new ExtractionPlan([new ExtractionEntry(Entry("b.txt"), stamp)], []),
+            new ExtractionPlan([new ExtractionEntry(Entry("b.txt"), stamp, Alpha.Length)], []),
             null,
             CancellationToken.None));
         await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(
             twice,
             _temp.Combine("r2"),
-            new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp)], []),
+            new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length)], []),
             null,
             CancellationToken.None));
 
@@ -898,12 +946,162 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         PhysicalFileOperations ops = new(TimeProvider.System);
         string archive = MakeArchive(("a.txt", Alpha), ("b.bin", Beta));
         DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp), new ExtractionEntry(Entry("b.bin"), stamp)], []);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length), new ExtractionEntry(Entry("b.bin"), stamp, Beta.Length)], []);
         using CancellationTokenSource cts = new();
         CancelingProgress progress = new(cts, afterBytes: Alpha.Length);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => ops.ExtractArchiveAsync(archive, _temp.Combine("restored"), plan, progress, cts.Token));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-062")]
+    public async Task ExtractArchive_fails_when_an_entry_yields_more_bytes_than_planned_and_never_writes_a_complete_copy()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("big.bin", Beta));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("big.bin"), stamp, Length: 100)], []);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(archive, destination, plan, null, CancellationToken.None));
+
+        // At most Length + 1 bytes were written: a deflate bomb with lying sizes cannot fill the disk.
+        long written = new FileInfo(Path.Combine(destination, "big.bin")).Length;
+        Assert.InRange(written, 0, 101);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-062")]
+    public async Task ExtractArchive_stops_a_highly_compressed_entry_at_its_planned_length()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        byte[] zeros = new byte[20_000_000];
+        string archive = MakeArchive(("bomb.bin", zeros));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("bomb.bin"), stamp, Length: 10)], []);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => ops.ExtractArchiveAsync(archive, destination, plan, null, CancellationToken.None));
+
+        Assert.Equal(11, new FileInfo(Path.Combine(destination, "bomb.bin")).Length);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-062")]
+    public async Task ExtractArchive_fails_when_an_entry_yields_fewer_bytes_than_planned()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha));
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length + 1)], []);
+
+        await Assert.ThrowsAsync<InvalidDataException>(
+            () => ops.ExtractArchiveAsync(archive, _temp.Combine("restored"), plan, null, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-062")]
+    public async Task ExtractArchive_refuses_a_negative_planned_length_before_any_write()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha));
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp, -1)], []);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => ops.ExtractArchiveAsync(archive, _temp.Combine("restored"), plan, null, CancellationToken.None));
+
+        Assert.False(Directory.Exists(_temp.Combine("restored")));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-062")]
+    public async Task ExtractArchive_keeps_the_entrys_own_time_when_the_plan_carries_none()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string source = _temp.Combine("b.bin");
+        await File.WriteAllBytesAsync(source, Beta, TestContext.Current.CancellationToken);
+        DateTime packed = new(2023, 3, 4, 5, 6, 7, DateTimeKind.Utc);
+        ArchivePayload payload = new([new ArchivePayloadEntry(Entry("b.bin"), source, packed)], [], packed, (_, _) => Encoding.UTF8.GetBytes("{}"));
+        string archive = _temp.Combine("timed.zip");
+        await ops.CreateArchiveAsync(archive, payload, null, CancellationToken.None);
+        string destination = _temp.Combine("restored");
+
+        await ops.ExtractArchiveAsync(archive, destination, new ExtractionPlan([new ExtractionEntry(Entry("b.bin"), LastWriteUtc: null, Beta.Length)], []), null, CancellationToken.None);
+
+        // A ZIP entry time has a 2-second floor.
+        TimeSpan difference = (File.GetLastWriteTimeUtc(Path.Combine(destination, "b.bin")) - packed).Duration();
+        Assert.True(difference <= TimeSpan.FromSeconds(2), $"The extracted time differs by {difference}.");
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-064")]
+    public async Task ExtractArchive_reads_an_archive_that_another_process_holds_open_for_writing()
+    {
+        RequireWindowsLock();
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        using FileStream syncClient = new(archive, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+        await ops.ExtractArchiveAsync(
+            archive, destination, new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length)], []), null, CancellationToken.None);
+
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(Path.Combine(destination, "a.txt"), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-064")]
+    public async Task ExtractArchive_on_an_exclusively_held_archive_waits_one_retry_delay_then_extracts()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string archive = MakeArchive(("a.txt", Alpha));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length)], []);
+
+        FileStream hold = new(archive, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task extract = ops.ExtractArchiveAsync(archive, destination, plan, null, CancellationToken.None);
+        await WaitForAsync(() => clock.TimersCreated == 1);
+
+        Assert.False(extract.IsCompleted);
+        await hold.DisposeAsync();
+        clock.Advance(PhysicalFileOperations.RetryDelay);
+        await extract;
+
+        Assert.Equal(Alpha, await File.ReadAllBytesAsync(Path.Combine(destination, "a.txt"), TestContext.Current.CancellationToken));
+        Assert.Equal(1, clock.TimersCreated);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-064")]
+    public async Task An_archive_hold_that_is_never_released_propagates_the_original_IOException_and_creates_no_destination()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string archive = MakeArchive(("a.txt", Alpha));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        ExtractionPlan plan = new([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length)], []);
+
+        using FileStream hold = new(archive, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task extract = ops.ExtractArchiveAsync(archive, destination, plan, null, CancellationToken.None);
+        for (int retry = 1; retry < PhysicalFileOperations.MaxAttempts; retry++)
+        {
+            await WaitForAsync(() => clock.TimersCreated == retry);
+            clock.Advance(PhysicalFileOperations.RetryDelay);
+        }
+
+        IOException error = await Assert.ThrowsAsync<IOException>(() => extract);
+
+        Assert.Equal(unchecked((int)0x80070020), error.HResult);
+        Assert.Equal(PhysicalFileOperations.MaxAttempts - 1, clock.TimersCreated);
+        Assert.False(Directory.Exists(destination));
     }
 
     // ---- helpers -------------------------------------------------------------------------------

@@ -273,6 +273,18 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// Entries are looked up by the ordinal ZIP form of their name (segments joined with <c>/</c>) and the plan is checked against the archive and the
     /// destination before the destination is created, so a refused plan writes nothing. Progress
     /// reports the bytes written so far, across all entries.
+    /// <para>
+    /// The archive is opened with the shared-read rule of <see cref="OpenSharedReadAsync"/> and retried on the transient
+    /// lock codes, so a sync client holding it does not fail an extraction that inspection already passed.
+    /// Every entry is written only up to its planned <see cref="ExtractionEntry.Length"/>: a deflate bomb with lying
+    /// sizes fails with <see cref="InvalidDataException"/> after at most one byte too many instead of filling the disk
+    /// (T-05-07, RST-03). The bound lives in the extractor alone; the copy the backup packer shares stays unbounded.
+    /// </para>
+    /// <para>
+    /// Each extracted file is flushed to disk before it is closed, so a staging folder verified before the move-aside still
+    /// holds its data after a power loss (T-05-35). The cost is one flush per file. Folder entries are not flushed:
+    /// .NET has no portable folder flush.
+    /// </para>
     /// </remarks>
     public async Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken)
     {
@@ -284,10 +296,11 @@ public sealed class PhysicalFileOperations : IFileOperations
         }
 
         string root = Path.GetFullPath(destinationDirectory);
-        FileStream file = new(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, FileOptions.Asynchronous);
-        await using (file.ConfigureAwait(false))
+        FileStream? file = null;
+        await RetryOnLockAsync(() => file = OpenSharedReadStream(archivePath), IsTransientLock, cancellationToken).ConfigureAwait(false);
+        await using (file!.ConfigureAwait(false))
         {
-            ZipArchive archive = await ZipArchive.CreateAsync(file, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: ZipNameEncoding, cancellationToken).ConfigureAwait(false);
+            ZipArchive archive = await ZipArchive.CreateAsync(file!, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: ZipNameEncoding, cancellationToken).ConfigureAwait(false);
             await using (archive.ConfigureAwait(false))
             {
                 // Names are compared in their ZIP form, so an entry written as "dir\\b.bin" is found by "dir/b.bin".
@@ -324,8 +337,8 @@ public sealed class PhysicalFileOperations : IFileOperations
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    written += await ExtractOneAsync(source, target, written, progress, cancellationToken).ConfigureAwait(false);
-                    File.SetLastWriteTimeUtc(target, DateTime.SpecifyKind(planned.LastWriteUtc, DateTimeKind.Utc));
+                    written += await ExtractOneAsync(source, target, planned.Length, written, progress, cancellationToken).ConfigureAwait(false);
+                    File.SetLastWriteTimeUtc(target, planned.LastWriteUtc is { } stamp ? DateTime.SpecifyKind(stamp, DateTimeKind.Utc) : EntryTimeUtc(source));
                 }
 
                 foreach (string directory in directories)
@@ -388,10 +401,26 @@ public sealed class PhysicalFileOperations : IFileOperations
     }
 
     /// <summary>
-    /// Deletes a folder tree without ever following a link: a reparse point is removed as the link it
-    /// is, so a junction inside the tree cannot make the delete reach the user's other data (T-02-26).
+    /// Deletes a folder tree without ever following a link: a real link is removed as the link it
+    /// is, so a junction inside the tree cannot make the delete reach the user's other data (T-02-26, T-05-08).
     /// Never <c>Directory.Delete(path, recursive: true)</c>, which would walk through such a link on Windows.
     /// </summary>
+    /// <remarks>
+    /// IN-04: the reparse flag alone does not make an item a link. A OneDrive Files On-Demand placeholder folder
+    /// carries it too but is real save content, so <see cref="ReparseRules.IsDirectoryLink"/> and
+    /// <see cref="ReparseRules.IsFileLink"/> decide; a reparse-flagged folder that is not a link is recursed into
+    /// as content and a reparse-flagged file that is not a link is deleted as a file. No automated test can create a
+    /// cloud placeholder folder, so that case is a manual UAT item (05-VALIDATION.md).
+    /// <para>
+    /// A volume mount point is an <c>IO_REPARSE_TAG_MOUNT_POINT</c> reparse point like a junction, and
+    /// <c>Directory.ResolveLinkTarget</c> returns its target, so <see cref="ReparseRules.IsDirectoryLink"/> is true:
+    /// it is removed with the non-recursive <c>Directory.Delete</c> and the mounted volume is never entered. If Windows
+    /// refuses to remove a mount point that way, the delete throws and the restore ends "Restored" with the trash folder
+    /// as a reported leftover, which keeps data (T-05-36). No automated test mounts a volume (it needs elevation); a
+    /// manual UAT row covers it.
+    /// </para>
+    /// A missing path is already deleted, and a tree half-deleted by an earlier failed call is finished by the next call.
+    /// </remarks>
     private static void DeleteTree(string path)
     {
         FileAttributes attributes;
@@ -404,7 +433,7 @@ public sealed class PhysicalFileOperations : IFileOperations
             return;
         }
 
-        if (attributes.HasFlag(FileAttributes.ReparsePoint))
+        if (IsLink(path, attributes))
         {
             DeleteLink(path, attributes);
             return;
@@ -419,7 +448,7 @@ public sealed class PhysicalFileOperations : IFileOperations
         foreach (FileSystemInfo entry in new DirectoryInfo(path).EnumerateFileSystemInfos("*", everything).ToList())
         {
             FileAttributes entryAttributes = entry.Attributes;
-            if (entryAttributes.HasFlag(FileAttributes.ReparsePoint))
+            if (IsLink(entry.FullName, entryAttributes))
             {
                 DeleteLink(entry.FullName, entryAttributes);
             }
@@ -445,6 +474,12 @@ public sealed class PhysicalFileOperations : IFileOperations
 
         Directory.Delete(path, recursive: false);
     }
+
+    // The reparse flag is necessary, not sufficient: a cloud placeholder carries it without being a link (IN-04).
+    private static bool IsLink(string path, FileAttributes attributes) =>
+        attributes.HasFlag(FileAttributes.Directory)
+            ? ReparseRules.IsDirectoryLink(path, attributes)
+            : ReparseRules.IsFileLink(path, attributes);
 
     // A directory link needs RemoveDirectory on Windows; on Unix every link, to a file or a folder, is unlinked.
     private static void DeleteLink(string path, FileAttributes attributes)
@@ -502,6 +537,14 @@ public sealed class PhysicalFileOperations : IFileOperations
             if (!seen.Add(string.Join('/', entry.Segments)))
             {
                 throw new ArgumentException($"The entry '{entry.Value}' occurs twice under the Windows name comparison.", nameof(plan));
+            }
+        }
+
+        foreach (ExtractionEntry planned in plan.Entries)
+        {
+            if (planned.Length < 0)
+            {
+                throw new ArgumentException($"The planned length of '{planned.EntryPath.Value}' is negative.", nameof(plan));
             }
         }
 
@@ -576,7 +619,15 @@ public sealed class PhysicalFileOperations : IFileOperations
         }
     }
 
-    private static async Task<long> ExtractOneAsync(ZipArchiveEntry source, string target, long alreadyWritten, IProgress<long>? progress, CancellationToken cancellationToken)
+    // The entry's own time, for a plan that carries none (a legacy archive): DOS time, 2-second floor, the wall-clock
+    // digits of the local time that CreateArchive wrote through ToZipTime. Core cannot read it: only this file may.
+    private static DateTime EntryTimeUtc(ZipArchiveEntry source) =>
+        DateTime.SpecifyKind(source.LastWriteTime.DateTime, DateTimeKind.Local).ToUniversalTime();
+
+    // Copies at most expectedLength + 1 bytes and fails unless exactly expectedLength arrived, so an entry whose declared
+    // size lies cannot write to the end of the disk (T-05-07). The bound is local to the extractor: CopyAsync, which the
+    // backup packer and CopyNewAsync share, stays unbounded.
+    private static async Task<long> ExtractOneAsync(ZipArchiveEntry source, string target, long expectedLength, long alreadyWritten, IProgress<long>? progress, CancellationToken cancellationToken)
     {
         Stream input = await source.OpenAsync(cancellationToken).ConfigureAwait(false);
         await using (input.ConfigureAwait(false))
@@ -584,7 +635,24 @@ public sealed class PhysicalFileOperations : IFileOperations
             FileStream output = new(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, FileOptions.Asynchronous);
             await using (output.ConfigureAwait(false))
             {
-                return await CopyAsync(input, output, hash: null, alreadyWritten, progress, cancellationToken).ConfigureAwait(false);
+                byte[] buffer = new byte[BufferSize];
+                long copied = 0;
+                int read;
+                while (copied <= expectedLength
+                    && (read = await input.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, expectedLength + 1 - copied)), cancellationToken).ConfigureAwait(false)) > 0)
+                {
+                    await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    copied += read;
+                    progress?.Report(alreadyWritten + copied);
+                }
+
+                if (copied != expectedLength)
+                {
+                    throw new InvalidDataException($"The entry '{source.FullName}' holds {(copied > expectedLength ? "more" : "fewer")} bytes than the {expectedLength} it is expected to hold.");
+                }
+
+                await FlushToDiskAsync(output, cancellationToken).ConfigureAwait(false);
+                return copied;
             }
         }
     }

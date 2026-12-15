@@ -85,7 +85,8 @@ public interface IFileOperations
 
     /// <summary>
     /// Deletes a folder tree. Succeeds when it is missing. A link inside the tree is deleted as a link
-    /// and never followed; read-only attributes are cleared.
+    /// and never followed; a reparse-flagged folder that is not a link (a cloud placeholder) is content and is
+    /// deleted with what it holds; read-only attributes are cleared.
     /// </summary>
     [Mutating]
     Task DeleteDirectoryAsync(string path, CancellationToken cancellationToken);
@@ -100,7 +101,10 @@ public interface IFileOperations
     /// <summary>
     /// Extracts exactly the entries of <paramref name="plan"/> from the archive into
     /// <paramref name="destinationDirectory"/> (which must not exist) as one call. Progress reports the
-    /// bytes written so far.
+    /// bytes written so far. Each entry is written only up to its expected <see cref="ExtractionEntry.Length"/> and fails
+    /// with <see cref="InvalidDataException"/> when it yields more or fewer bytes; every file is flushed to disk before it
+    /// is closed (one flush per file; folders are not flushed); the archive is opened with the shared-read rule and a
+    /// transient lock is retried like any other lock-tolerant call.
     /// </summary>
     [Mutating]
     Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken);

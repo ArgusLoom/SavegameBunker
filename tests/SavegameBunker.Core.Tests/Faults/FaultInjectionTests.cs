@@ -304,7 +304,7 @@ public sealed class FaultInjectionTests
         string destination = temp.Combine("restored");
         DateTime stamp = new(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         ExtractionPlan plan = new(
-            [.. PlannedNames.Select(name => new ExtractionEntry(ArchiveEntryPath.Validate(name).Value!, stamp))],
+            [.. PlannedNames.Select(name => new ExtractionEntry(ArchiveEntryPath.Validate(name).Value!, stamp, Content.Length))],
             []);
         FaultInjectingFileOperations ops = new(Real(), FaultPlan.Tear(1));
 

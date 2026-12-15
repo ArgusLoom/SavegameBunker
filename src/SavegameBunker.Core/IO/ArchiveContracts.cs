@@ -48,10 +48,11 @@ public sealed record ArchivePayload(
     public const string ManifestEntryName = ".savegamebunker/manifest.json";
 }
 
-/// <summary>One file to extract: its archive name and the time it gets on disk.</summary>
+/// <summary>One file to extract: its archive name, the time it gets on disk and the length it must have.</summary>
 /// <param name="EntryPath">The validated archive name, looked up by ordinal comparison of its ZIP form (segments joined with <c>/</c>), so <c>dir\b.bin</c> and <c>dir/b.bin</c> name the same entry.</param>
-/// <param name="LastWriteUtc">The time set on the extracted file; it comes from the manifest, never from the ZIP entry.</param>
-public sealed record ExtractionEntry(ArchiveEntryPath EntryPath, DateTime LastWriteUtc);
+/// <param name="LastWriteUtc">The time set on the extracted file; it comes from the manifest. <c>null</c> keeps the ZIP entry's own time (a legacy archive has no manifest); only the seam reads that time.</param>
+/// <param name="Length">The expected uncompressed length: the manifest length for a v2 archive, the central-directory length for a legacy one. The extractor writes at most one byte beyond it and fails with <see cref="InvalidDataException"/> unless exactly this many bytes arrive, so an archive with lying sizes cannot fill the disk (RST-03). Never negative.</param>
+public sealed record ExtractionEntry(ArchiveEntryPath EntryPath, DateTime? LastWriteUtc, long Length);
 
 /// <summary>The files and empty folders <see cref="IFileOperations.ExtractArchiveAsync"/> writes, and nothing else.</summary>
 /// <param name="Entries">The files to write.</param>
