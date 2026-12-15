@@ -48,6 +48,24 @@ internal sealed record ArchiveInspection(InspectionVerdict Verdict, Manifest? Ma
 /// </remarks>
 internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvider clock)
 {
+    /// <summary>
+    /// The most file entries an archive may declare outside <c>.savegamebunker/</c> (the app's own manifest does not count):
+    /// SPEC's restore limit, a zip-bomb guard that no known game's saves come near (RST-03, BHV-RESTORE-030).
+    /// </summary>
+    internal const int MaxEntries = 100_000;
+
+    /// <summary>
+    /// The most folder entries an archive may declare. SPEC names no number; the review of plan 05-05 capped folders at the
+    /// file limit, because a flood of folder entries costs a restore the same walk as a flood of files.
+    /// </summary>
+    internal const int MaxFolderEntries = 100_000;
+
+    /// <summary>The most uncompressed bytes the central directory may declare in all: 32 GiB, SPEC's restore limit (BHV-RESTORE-031).</summary>
+    internal const long MaxTotalBytes = 32L * 1024 * 1024 * 1024;
+
+    // The app writes one manifest into its own folder; a handful of entries there is already odd, thousands are a flood.
+    private const int MaxReservedEntries = 16;
+
     // Explicit, because an entry without the UTF-8 flag is otherwise read in the machine's code page (RESEARCH F10).
     private static readonly UTF8Encoding EntryNames = new(encoderShouldEmitUTF8Identifier: false);
 
@@ -107,23 +125,45 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
 
     private static async Task<ArchiveInspection> InspectEntriesAsync(ZipArchive zip, string path, GameId game, CancellationToken ct)
     {
+        // The declared limits come first and read no name, so a flood of entries is refused before it costs a validation each.
+        ArchiveInspection? tooLarge = CheckLimits(zip, path);
+        if (tooLarge is not null)
+        {
+            return tooLarge;
+        }
+
         List<(ZipArchiveEntry Entry, string Key)> fileEntries = [];
         List<ArchiveEntryPath> folderNames = [];
         List<(ZipArchiveEntry Entry, ArchiveEntryPath Name)> legacyFiles = [];
         List<string> directoryKeys = [];
+        Dictionary<string, string> spellings = new(WindowsPathComparer.Instance);
         foreach (ZipArchiveEntry entry in zip.Entries)
         {
-            Result<ArchiveEntryPath> name = ArchiveEntryPath.Validate(entry.FullName);
+            string raw = entry.FullName;
+            if (raw.Contains('\\', StringComparison.Ordinal))
+            {
+                // A ZIP name is written with '/' (APPNOTE 4.4.17); another tool's backslash would be a literal character to a reader that follows the spec.
+                return ArchiveInspection.Refused(
+                    OperationError.Of(ErrorCode.VerificationFailed, path).WithDetail($"{raw.Replace('\\', '/')}: the entry name contains a backslash."));
+            }
+
+            Result<ArchiveEntryPath> name = ArchiveEntryPath.Validate(raw);
             if (!name.IsSuccess)
             {
                 return ArchiveInspection.Refused(name.Error!);
             }
 
             string key = string.Join('/', name.Value!.Segments);
+            if (!spellings.TryAdd(key, raw))
+            {
+                return ArchiveInspection.Refused(
+                    Corrupt(path, $"Two entries share a name under the Windows name comparison: '{spellings[key]}' and '{raw}'."));
+            }
+
             if (name.Value.IsDirectory)
             {
                 directoryKeys.Add(key);
-                if (!IsInReservedArea(entry.FullName))
+                if (!IsInReservedArea(raw))
                 {
                     folderNames.Add(name.Value);
                 }
@@ -131,11 +171,22 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
             else
             {
                 fileEntries.Add((entry, key));
-                if (!IsInReservedArea(entry.FullName))
+                if (!IsInReservedArea(raw))
                 {
                     legacyFiles.Add((entry, name.Value));
                 }
             }
+        }
+
+        ArchiveInspection? clash = CheckFileFolderClash(fileEntries, path);
+        if (clash is not null)
+        {
+            return clash;
+        }
+
+        if (legacyFiles.Count == 0 && folderNames.Count == 0)
+        {
+            return ArchiveInspection.Refused(OperationError.Of(ErrorCode.ArchiveEmpty, path));
         }
 
         Result<Manifest?> read = await ArchiveStore.ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
@@ -176,6 +227,88 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
 
         return PlanOf(manifest, path);
     }
+
+    // From the central directory alone: file and folder entries outside the app's own folder are counted separately and
+    // counting stops at the first entry past a cap; the declared sizes are summed without ever overflowing.
+    private static ArchiveInspection? CheckLimits(ZipArchive zip, string path)
+    {
+        int files = 0;
+        int folders = 0;
+        int reserved = 0;
+        long total = 0;
+        foreach (ZipArchiveEntry entry in zip.Entries)
+        {
+            string name = entry.FullName;
+            if (IsInReservedArea(name))
+            {
+                // Not counted as save files, but not free either: the app writes one manifest, never a flood.
+                if (++reserved > MaxReservedEntries)
+                {
+                    return TooLarge(path, $"more than {MaxReservedEntries} entries in the reserved folder");
+                }
+
+                continue;
+            }
+
+            if (name.EndsWith('/') || name.EndsWith('\\'))
+            {
+                if (++folders > MaxFolderEntries)
+                {
+                    return TooLarge(path, $"more than {MaxFolderEntries:N0} folder entries");
+                }
+
+                continue;
+            }
+
+            if (++files > MaxEntries)
+            {
+                return TooLarge(path, $"more than {MaxEntries:N0} file entries");
+            }
+
+            long length = entry.Length;
+            if (length < 0)
+            {
+                return ArchiveInspection.Refused(Corrupt(path, "An entry declares a negative length."));
+            }
+
+            // length > Max - total is the same test as total + length > Max, without the sum that could wrap.
+            if (length > MaxTotalBytes - total)
+            {
+                return TooLarge(path, "more than 32 GiB declared in all");
+            }
+
+            total += length;
+        }
+
+        return null;
+    }
+
+    // A file entry whose path is also a folder of another file entry cannot be extracted; folder entries take no part, so
+    // 'sub/' beside 'sub/file.dat' (the layout 7-Zip writes) stays usable.
+    private static ArchiveInspection? CheckFileFolderClash(List<(ZipArchiveEntry Entry, string Key)> fileEntries, string path)
+    {
+        Dictionary<string, string> folderOf = new(WindowsPathComparer.Instance);
+        foreach ((_, string key) in fileEntries)
+        {
+            for (int cut = key.IndexOf('/', StringComparison.Ordinal); cut >= 0; cut = key.IndexOf('/', cut + 1))
+            {
+                folderOf.TryAdd(key[..cut], key);
+            }
+        }
+
+        foreach ((_, string key) in fileEntries)
+        {
+            if (folderOf.TryGetValue(key, out string? inside))
+            {
+                return ArchiveInspection.Refused(Corrupt(path, $"The file '{key}' is also a folder: '{inside}' lies below it."));
+            }
+        }
+
+        return null;
+    }
+
+    private static ArchiveInspection TooLarge(string path, string reason) =>
+        ArchiveInspection.Refused(OperationError.Of(ErrorCode.ArchiveTooLarge, path).WithDetail($"The archive declares {reason}."));
 
     // The v2 plan follows the manifest's ordinal order; an entry name the manifest spells in a way the extractor refuses is a bad manifest.
     private static ArchiveInspection PlanOf(Manifest manifest, string path)
