@@ -28,8 +28,8 @@ namespace SavegameBunker.Core.Restore;
 /// <item><description>Step 3 (Swapping): from here the caller's token is ignored (RST-13). Move the live folder aside, check that nothing was written to it since the probe and put it back if something was (review finding 1), move the staging folder in, prove by content that the safety copy holds the old folder (review round 4), rename it to the trash name, delete it, delete the journal (D-01).</description></item>
 /// </list>
 /// Restore never deletes an archive, and no step deletes a folder that may hold saves the safety copy lacks.
-/// A failure of the swap after the journal exists is left to the journal and to startup recovery; plan 05-06 replaces the
-/// minimal mapping here with the recovery table.
+/// A failure inside the swap is mapped by <see cref="FolderObserver"/> and <see cref="RestoreRecoveryTable.Decide"/>, the
+/// same decision startup recovery would take on the same disk (RST-07). The engine never picks a failure row itself.
 /// </summary>
 internal sealed class RestoreEngine : IRestoreEngine
 {
@@ -258,7 +258,8 @@ internal sealed class RestoreEngine : IRestoreEngine
         string target = plan.Target;
         CancellationToken none = CancellationToken.None;
 
-        // Step 16: the live folder moves aside. Nothing has changed if this throws, so the staging folder and the journal go.
+        // Step 16: the live folder moves aside. A failure here is row R2 when the folder is still there: clean the staging
+        // folder and the journal, and leave the live folder untouched (SaveFolderInUse).
         if (liveExisted)
         {
             try
@@ -268,38 +269,28 @@ internal sealed class RestoreEngine : IRestoreEngine
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 OperationError error = OperationError.Of(ErrorCode.SaveFolderInUse, target).WithDetail(ex.Message);
-                return await DiscardAsync(plan.Staging, [journalPath], none).ConfigureAwait(false)
-                    ? RestoreOutcome.Failed(error)
-                    : RestoreOutcome.FailedPendingRecovery(error);
+                return await ApplyDecisionAsync(plan, journalPath, error).ConfigureAwait(false);
             }
 
-            // Step 16a: a save written after the probe is in the aside folder now; put it back rather than delete it.
+            // Step 16a: a save written after the probe is in the aside folder now. The folders are row R3; the in-process
+            // choice there is always PutOldBack, so the new bytes are moved back and never deleted.
             string? changed = await FirstChangeSinceProbeAsync(probe, plan.Old).ConfigureAwait(false);
             if (changed is not null)
             {
-                try
-                {
-                    await _files.MoveDirectoryAsync(plan.Old, target, none).ConfigureAwait(false);
-                    await _files.DeleteDirectoryAsync(plan.Staging, none).ConfigureAwait(false);
-                    await _journals.DeleteAsync(journalPath, none).ConfigureAwait(false);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    return RestoreOutcome.FailedPendingRecovery(OperationError.Of(ErrorCode.SwapFailed, target).WithDetail(ex.Message));
-                }
-
-                return RestoreOutcome.Failed(OperationError.Of(ErrorCode.SavesChangedDuringRestore, target).WithDetail(changed));
+                OperationError error = OperationError.Of(ErrorCode.SavesChangedDuringRestore, target).WithDetail(changed);
+                return await ApplyDecisionAsync(plan, journalPath, error).ConfigureAwait(false);
             }
         }
 
-        // Step 17: the restored folder moves in.
+        // Step 17: the restored folder moves in. A failure is decided from the four folders, not by this method.
         try
         {
             await _files.MoveDirectoryAsync(plan.Staging, target, none).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return RestoreOutcome.FailedPendingRecovery(OperationError.Of(ErrorCode.SwapFailed, target).WithDetail(ex.Message));
+            OperationError error = OperationError.Of(ErrorCode.SwapFailed, target).WithDetail(ex.Message);
+            return await ApplyDecisionAsync(plan, journalPath, error).ConfigureAwait(false);
         }
 
         string? leftover = null;
@@ -502,6 +493,54 @@ internal sealed class RestoreEngine : IRestoreEngine
         return read.IsSuccess
             && read.Value is { } safetyManifest
             && await _asideCheck.CheckAsync(plan.Old, safetyManifest, none).ConfigureAwait(false) == AsideCoverage.Covered;
+    }
+
+    // A swap failure takes the decision recovery would take on these four folders. MidSwap (R3) always puts the old
+    // folder back in-process. A silent CleanStaging deletes the staging folder and the journal and never the target.
+    // Every other prompted row, including LiveRecreatedMidSwap (R7), is left untouched with the journal kept.
+    private async Task<RestoreOutcome> ApplyDecisionAsync(RestorePlan plan, string journalPath, OperationError settled)
+    {
+        RecoveryDecision decision = RestoreRecoveryTable.Decide(new RecoveryInput(
+            JournalCondition.Valid,
+            plan.LiveExistedBefore,
+            FolderObserver.Observe(plan.Target),
+            FolderObserver.Observe(plan.Old),
+            FolderObserver.Observe(plan.Staging),
+            FolderObserver.Observe(plan.Trash),
+            SafetyArchiveState.NotChecked,
+            AsideCoverage.NotChecked));
+
+        if (decision.Row == RecoveryRow.MidSwap)
+        {
+            return await PutOldBackAsync(plan, journalPath, settled).ConfigureAwait(false);
+        }
+
+        if (decision.Silent == SilentAction.CleanStaging)
+        {
+            bool clean = await DiscardAsync(plan.Staging, [journalPath], CancellationToken.None).ConfigureAwait(false);
+            return clean ? RestoreOutcome.Failed(settled) : RestoreOutcome.FailedPendingRecovery(settled);
+        }
+
+        return RestoreOutcome.FailedPendingRecovery(settled);
+    }
+
+    // PutOldBack at R3: move the old folder back, delete the staging folder, delete the journal. A step that fails
+    // keeps the journal; the old saves are never deleted on this path.
+    private async Task<RestoreOutcome> PutOldBackAsync(RestorePlan plan, string journalPath, OperationError settled)
+    {
+        CancellationToken none = CancellationToken.None;
+        try
+        {
+            await _files.MoveDirectoryAsync(plan.Old, plan.Target, none).ConfigureAwait(false);
+            await _files.DeleteDirectoryAsync(plan.Staging, none).ConfigureAwait(false);
+            await _journals.DeleteAsync(journalPath, none).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return RestoreOutcome.FailedPendingRecovery(OperationError.Of(ErrorCode.SwapFailed, plan.Target).WithDetail(ex.Message));
+        }
+
+        return RestoreOutcome.Failed(settled);
     }
 
     // A failure before the swap: staging and journal go, and the journal stays only when that cleanup itself fails.

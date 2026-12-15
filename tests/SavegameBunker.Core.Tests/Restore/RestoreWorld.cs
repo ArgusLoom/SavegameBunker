@@ -82,26 +82,34 @@ internal sealed class RestoreWorld : IDisposable
     /// <param name="answer">The answer to the question.</param>
     /// <param name="whileAsking">Runs when the question is asked, before the answer is returned.</param>
     /// <param name="ct">The caller's token; the test token when omitted.</param>
+    /// <param name="onSwapBegin">Replaces the counting callback when the test has to act at the point of no return.</param>
+    /// <param name="confirm">Replaces the yes/no answer when the test's question has to cancel or throw.</param>
     public static async Task<RestoreRun> RestoreAsync(
         EngineServices engine,
         CatalogLoad load,
         StoredArchive archive,
         bool answer = true,
         Action<RestorePrompt>? whileAsking = null,
-        CancellationToken? ct = null)
+        CancellationToken? ct = null,
+        Action? onSwapBegin = null,
+        Func<RestorePrompt, CancellationToken, ValueTask<bool>>? confirm = null)
     {
         List<RestorePrompt> prompts = [];
         RecordingProgress<OperationProgress> progress = new();
         int swapBegins = 0;
         RestoreOutcome outcome = await engine.Restore.RestoreAsync(
             new RestoreRequest(load, archive.Game, archive, new OperationId(1)),
-            (prompt, _) =>
+            (prompt, token) =>
             {
                 prompts.Add(prompt);
                 whileAsking?.Invoke(prompt);
-                return ValueTask.FromResult(answer);
+                return confirm is null ? ValueTask.FromResult(answer) : confirm(prompt, token);
             },
-            () => swapBegins++,
+            () =>
+            {
+                swapBegins++;
+                onSwapBegin?.Invoke();
+            },
             progress,
             ct ?? Ct);
         return new RestoreRun(outcome, prompts, progress.Values, swapBegins);
