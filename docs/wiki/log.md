@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-15] update | phase 5 plan 06, swap failures and leftovers
+
+`behaviors/restore-swap.md` gains BHV-RESTORE-091 to 094, 098 and 135 to 137: a failed move-aside, a failed move-in and its put-back, a restore that keeps a leftover, leftovers reported and never swept, a move-in with no live folder before, a failed extraction, a failed final journal delete, and a throwing confirm or `onSwapBegin`. Pages touched: `behaviors/restore-swap.md`, `log.md`.
+
 ## [2026-12-15] update | phase 5 plan 06, a recreated folder is row R7
 
 `behaviors/restore-swap.md` gains BHV-RESTORE-090 and 099: a move-in that fails because the game recreated the folder is decided by `RestoreRecoveryTable.Decide` and left untouched (row R7), and folder presence is read with `File.GetAttributes` so access denied and a file at the path are Unknown, never absent. Pages touched: `behaviors/restore-swap.md`, `log.md`.

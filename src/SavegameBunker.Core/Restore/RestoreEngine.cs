@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
@@ -238,7 +239,22 @@ internal sealed class RestoreEngine : IRestoreEngine
         // Step 14 (05-07) goes here. Step 15: the last point a cancellation can take effect.
         ct.ThrowIfCancellationRequested();
         throttle.Report(new OperationProgress(id, OperationPhase.Swapping, 0, 0, false));
-        onSwapBegin?.Invoke();
+        if (onSwapBegin is not null)
+        {
+            try
+            {
+                onSwapBegin();
+            }
+#pragma warning disable CA1031 // The callback is the caller's; every exception is rethrown after the staging folder and the journal are gone.
+            catch (Exception ex)
+            {
+                await DiscardAsync(attempt.Staging, attempt.Journal, CancellationToken.None).ConfigureAwait(false);
+                attempt.Staging = null;
+                attempt.Journal = [];
+                ExceptionDispatchInfo.Capture(ex).Throw();
+            }
+#pragma warning restore CA1031
+        }
 
         // From here on the token is None and the cleanup of an attempt is off: the journal and the folders belong to recovery.
         attempt.Staging = null;
@@ -329,7 +345,7 @@ internal sealed class RestoreEngine : IRestoreEngine
             // Kept on purpose: recovery reads the folders, sees them settled and deletes it.
         }
 
-        return RestoreOutcome.Restored(safetyRef, leftover, []);
+        return RestoreOutcome.Restored(safetyRef, leftover, LeftoverFinder.FindSiblings(plan.Target, plan.RestoreId));
     }
 
     // Steps 1 to 7. A failure that leaves a journal behind is the only one that is not a plain Failed.
