@@ -128,13 +128,18 @@ internal sealed class RestoreEngine : IRestoreEngine
             return RestoreOutcome.Declined();
         }
 
-        // Step 9: step 1 of the progress, then the probe.
+        ct.ThrowIfCancellationRequested();
+
+        // Step 9: step 1 of the progress, then the probe. A cancel from that report stops before the probe.
         throttle.Report(new OperationProgress(id, OperationPhase.Walking, 0, 0, false));
+        ct.ThrowIfCancellationRequested();
         (Snapshot Snapshot, EnsureBackupResult? Refusal) probe = await ProbeAsync(target, ct).ConfigureAwait(false);
         if (probe.Refusal is not null)
         {
             return RestoreOutcome.Stopped(probe.Refusal);
         }
+
+        ct.ThrowIfCancellationRequested();
 
         Snapshot probeSnapshot = probe.Snapshot;
         bool liveExisted = probeSnapshot.Presence == Presence.Present;
@@ -148,6 +153,8 @@ internal sealed class RestoreEngine : IRestoreEngine
         {
             return safety is EnsureBackupCancelled ? RestoreOutcome.Cancelled() : RestoreOutcome.Stopped(safety);
         }
+
+        ct.ThrowIfCancellationRequested();
 
         BackupArchiveRef? safetyRef = safety.Match<BackupArchiveRef?>(
             created: created => created.Archive,
@@ -200,6 +207,7 @@ internal sealed class RestoreEngine : IRestoreEngine
         }
 
         attempt.Journal = [journalPath];
+        ct.ThrowIfCancellationRequested();
 
         // Step 12: extract into the staging sibling.
         ExtractionPlan extraction = inspection.Plan!;
@@ -224,6 +232,8 @@ internal sealed class RestoreEngine : IRestoreEngine
         {
             return await FailCleanAsync(attempt, OperationError.Of(ErrorCode.WriteFailed, target).WithDetail(ex.Message)).ConfigureAwait(false);
         }
+
+        ct.ThrowIfCancellationRequested();
 
         // Step 13: the staging tree must equal the manifest, or the central directory of a legacy archive, before anything moves.
         Result<bool> verified = inspection.Manifest is { } manifest

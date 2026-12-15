@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-15] update | phase 5 plan 06, cancel boundaries
+
+`behaviors/restore-swap.md` gains BHV-RESTORE-095 to 097: a cancel at each stage boundary before the swap returns `Cancelled` and cleans up, a cancel after `onSwapBegin` is ignored, and under `OperationQueue` that point is `QueuePhase.Finishing` with the cancel recorded and the token left live. Pages touched: `behaviors/restore-swap.md`, `index.md`, `log.md`.
+
 ## [2026-12-15] update | phase 5 plan 06, swap failures and leftovers
 
 `behaviors/restore-swap.md` gains BHV-RESTORE-091 to 094, 098 and 135 to 137: a failed move-aside, a failed move-in and its put-back, a restore that keeps a leftover, leftovers reported and never swept, a move-in with no live folder before, a failed extraction, a failed final journal delete, and a throwing confirm or `onSwapBegin`. Pages touched: `behaviors/restore-swap.md`, `log.md`.

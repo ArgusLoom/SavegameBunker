@@ -82,8 +82,9 @@ internal sealed class RestoreWorld : IDisposable
     /// <param name="answer">The answer to the question.</param>
     /// <param name="whileAsking">Runs when the question is asked, before the answer is returned.</param>
     /// <param name="ct">The caller's token; the test token when omitted.</param>
-    /// <param name="onSwapBegin">Replaces the counting callback when the test has to act at the point of no return.</param>
+    /// <param name="onSwapBegin">Called in addition to the counting callback, at the point of no return.</param>
     /// <param name="confirm">Replaces the yes/no answer when the test's question has to cancel or throw.</param>
+    /// <param name="onReport">Runs for each progress report, on the calling thread, after it has been recorded.</param>
     public static async Task<RestoreRun> RestoreAsync(
         EngineServices engine,
         CatalogLoad load,
@@ -92,10 +93,12 @@ internal sealed class RestoreWorld : IDisposable
         Action<RestorePrompt>? whileAsking = null,
         CancellationToken? ct = null,
         Action? onSwapBegin = null,
-        Func<RestorePrompt, CancellationToken, ValueTask<bool>>? confirm = null)
+        Func<RestorePrompt, CancellationToken, ValueTask<bool>>? confirm = null,
+        Action<OperationProgress>? onReport = null)
     {
         List<RestorePrompt> prompts = [];
         RecordingProgress<OperationProgress> progress = new();
+        IProgress<OperationProgress> sink = onReport is null ? progress : new ReportingProgress(progress, onReport);
         int swapBegins = 0;
         RestoreOutcome outcome = await engine.Restore.RestoreAsync(
             new RestoreRequest(load, archive.Game, archive, new OperationId(1)),
@@ -110,7 +113,7 @@ internal sealed class RestoreWorld : IDisposable
                 swapBegins++;
                 onSwapBegin?.Invoke();
             },
-            progress,
+            sink,
             ct ?? Ct);
         return new RestoreRun(outcome, prompts, progress.Values, swapBegins);
     }
@@ -157,4 +160,14 @@ internal sealed class RestoreWorld : IDisposable
         Directory.Exists(ArchiveFolder)
             ? [.. Directory.EnumerateFiles(ArchiveFolder).Select(path => Path.GetFileName(path)).Order(StringComparer.Ordinal)]
             : [];
+
+    /// <summary>Records a report and then runs the test's hook, so a cancel from the hook is visible to the next boundary.</summary>
+    private sealed class ReportingProgress(RecordingProgress<OperationProgress> inner, Action<OperationProgress> then) : IProgress<OperationProgress>
+    {
+        public void Report(OperationProgress value)
+        {
+            inner.Report(value);
+            then(value);
+        }
+    }
 }
