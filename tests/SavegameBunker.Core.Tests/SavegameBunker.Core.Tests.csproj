@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SavegameBunker.Core\SavegameBunker.Core.csproj" />
+    <!-- The recovery drill runs as its own process; this only makes it build with the tests (plan 05-10). -->
+    <ProjectReference Include="..\SavegameBunker.Drill\SavegameBunker.Drill.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
