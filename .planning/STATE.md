@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
-status: executing
-stopped_at: Completed 05-10-PLAN.md
-last_updated: "2026-12-16T16:20:49.034Z"
+status: verifying
+stopped_at: Completed 05-11-PLAN.md
+last_updated: "2026-12-16T16:32:13.042Z"
 last_activity: 2026-12-16
 last_activity_desc: Phase 05 execution started
-state_head: 0e20f9feb13e81bdb044e267fbf9a50e43c155b2
+state_head: 7b90c27a9993c6ce2938e09f196d9b9dd04cd2c9
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 62
+  completed_plans: 63
   percent: 56
 ---
 
@@ -31,8 +31,8 @@ See: `.planning/PROJECT.md`
 
 Phase: 05 (Restore) — EXECUTING
 Plan: 11 of 11
-Status: Executing Phase 05
-Last activity: 2026-12-16 — Phase 05 execution started
+Status: Phase complete — ready for verification
+Last activity: 2026-12-16 — Plan 05-11 (phase exit) completed
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -187,6 +187,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 05]: 05-07: restore swaps at the resolved link target and re-resolves immediately before the swap; V2Driver.RestoreAsync drives EngineServices.Restore. BHV-RESTORE-019 skips on Linux (`platform: file-lock`); Windows still asserts SwapFailed.
 - [Phase 05]: A drill crash is Process.Kill on itself, never Environment.FailFast, which pops a Windows error dialog on the owner's machine
 - [Phase 05]: restore-crash move-in dies with the move-in still to do; recover-crash move-in dies after it
+- [Phase 05]: 05-11: the Phase 5 exit figure is 354 of 357 _V2 results (315 on Linux), none pending; the 355 of 358 recorded at e6a455e was wrong
+- [Phase 05]: 05-11: planner defaults of Phase 5 are recorded for owner confirmation; a second-family review of the restore stays an open owner question
 
 ## Pending Todos
 
@@ -413,13 +415,15 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-16T16:07:03.291Z
-**Stopped At:** Completed 05-10-PLAN.md
+**Last Date:** 2026-12-16T16:32:12.185Z
+**Stopped At:** Completed 05-11-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
 
-- Phase 5 Waves 1-7 are on `dev/refactoring`. Next is Wave 8: `/gsd-execute-phase 5 --wave 8` (05-11 phase exit).
+- Phase 5: all 11 plans are executed on `dev/refactoring` and the exit chain passed locally on Windows and Linux. Next is the phase verification (`/gsd-verify-work 5`); the phase is not marked complete before it.
+- Push `dev/refactoring` so CI runs the empty skip allowance on `ubuntu-latest` and `windows-latest`; the 05-11 commits are local.
+- Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; run the manual rows of `05-VALIDATION.md`; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
 - Phases 1, 2, 3, 4 and 6 are complete. Phase 7 may start against the fake engine; acceptance only on the real engine and the owner's Windows run.
 
 ## Performance Metrics
@@ -491,3 +495,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 05 P08 | 40min | 2 tasks | 6 files |
 | Phase 05 P06 | 22min | 3 tasks | 10 files |
 | Phase 05 P10 | 25min | 3 tasks | 11 files |
+| Phase 05 P11 | 10min | 3 tasks | 12 files |
