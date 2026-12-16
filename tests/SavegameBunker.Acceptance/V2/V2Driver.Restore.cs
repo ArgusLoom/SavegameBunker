@@ -157,6 +157,8 @@ public sealed partial class V2Driver
                 : Failed(RestoreFailureCode.SafetyBackupFailed, displayName, prompts, detail: failed.Error.Detail),
             cancelled: _ => throw new InvalidOperationException("The driver has no mapping for a stopped restore whose safety copy was cancelled."));
 
+    // Deliberately coarse: several engine codes share SwapFailed and RecoveryPending is not mapped, because the contract
+    // is shared with v1. The Core tests assert the exact code and the journal.
     private static RestoreOutcome MapFailed(OperationError error, IReadOnlyList<PromptRecord> prompts, string displayName)
     {
         string? first = error.Arguments.Count > 0 ? error.Arguments[0] : null;

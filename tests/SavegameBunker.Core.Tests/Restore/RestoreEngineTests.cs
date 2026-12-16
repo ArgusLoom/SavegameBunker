@@ -136,6 +136,24 @@ public sealed class RestoreEngineTests : IDisposable
         Assert.Equal(!partial, prompt.ArchiveIsComplete);
     }
 
+    [Theory]
+    [Trait("Behavior", "BHV-RESTORE-071")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_result_says_whether_the_restored_archive_holds_every_file(bool partial)
+    {
+        (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();
+        if (partial)
+        {
+            MarkSkipped(archive.FullPath, "lost.dat");
+        }
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(_world.Backup.Engine(), load, archive);
+
+        RestoreRestored restored = Assert.IsType<RestoreRestored>(run.Outcome);
+        Assert.Equal(!partial, restored.ArchiveIsComplete);
+    }
+
     // Rewrites the manifest so it records one file as skipped, which is a partial archive under a complete archive's name.
     private static void MarkSkipped(string archivePath, string path)
     {

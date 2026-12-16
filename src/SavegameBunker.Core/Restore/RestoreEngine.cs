@@ -289,7 +289,9 @@ internal sealed class RestoreEngine : IRestoreEngine
         // From here on the token is None and the cleanup of an attempt is off: the journal and the folders belong to recovery.
         attempt.Staging = null;
         attempt.Journal = [];
-        return await SwapAsync(plan, journalPath, probeSnapshot, safetyRef, game, request.Game, liveExisted).ConfigureAwait(false);
+        RestoreOutcome swapped = await SwapAsync(plan, journalPath, probeSnapshot, safetyRef, game, request.Game, liveExisted).ConfigureAwait(false);
+        // Judged after the question too, so an archive that could not be read then is still announced as partial.
+        return swapped is RestoreRestored restored ? restored.WithArchiveCompleteness(inspection.Manifest?.IsComplete) : swapped;
     }
 
     private async Task<RestoreOutcome> SwapAsync(
@@ -411,10 +413,15 @@ internal sealed class RestoreEngine : IRestoreEngine
 
         string target = disjoint.Value!;
         string archivePath = request.Archive.FullPath;
-        StoredArchive? listed = FindInArchiveFolder(game, request.Game, archivePath, out bool inFolder);
+        StoredArchive? listed = FindInArchiveFolder(game, request.Game, archivePath, out bool inFolder, out bool readable);
         if (!inFolder)
         {
             return Result.Fail<Prepared>(OperationError.Of(ErrorCode.ArchiveNotInBackupFolder, archivePath));
+        }
+
+        if (!readable)
+        {
+            return Result.Fail<Prepared>(OperationError.Of(ErrorCode.ArchiveUnreadable, archivePath));
         }
 
         if (listed is null)
@@ -473,9 +480,10 @@ internal sealed class RestoreEngine : IRestoreEngine
     private static bool IsVolumeRoot(string path) => string.IsNullOrEmpty(Path.GetDirectoryName(path));
 
     // The archive is restorable when it is a file the listing returns; inFolder tells "not in this folder" from "not there".
-    private StoredArchive? FindInArchiveFolder(ResolvedGame game, GameId gameId, string archivePath, out bool inFolder)
+    private StoredArchive? FindInArchiveFolder(ResolvedGame game, GameId gameId, string archivePath, out bool inFolder, out bool readable)
     {
         inFolder = false;
+        readable = true;
         string full;
         string? parent;
         try
@@ -495,7 +503,9 @@ internal sealed class RestoreEngine : IRestoreEngine
         }
 
         inFolder = true;
-        return _store.List(game.BackupRoot, gameId).Archives.FirstOrDefault(
+        ArchiveListing listing = _store.List(game.BackupRoot, gameId);
+        readable = listing.Readable;
+        return listing.Archives.FirstOrDefault(
             archive => WindowsPathComparer.Instance.Equals(Path.GetFullPath(archive.FullPath), full));
     }
 

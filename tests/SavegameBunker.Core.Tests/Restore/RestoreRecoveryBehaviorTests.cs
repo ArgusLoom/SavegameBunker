@@ -758,6 +758,53 @@ public sealed partial class RestoreRecoveryTests
         Assert.Empty(Journals(mid));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-150")]
+    public async Task A_file_the_safety_copy_lacks_stays_not_covered_beside_an_entry_the_walk_leaves_out()
+    {
+        RecoveryScene scene = await _world.MidSwapAsync();
+        RecoveryWorld.WriteTree(scene.Plan.Old, new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [".savegamebunker/note.dat"] = "left out",
+            ["late.dat"] = "late",
+        });
+
+        RecoveryAssessment assessment = await AssessAsync(scene);
+
+        Assert.Equal(AsideCoverage.NotCovered, assessment.Facts.Coverage);
+        Assert.DoesNotContain(RecoveryChoice.FinishRestore, assessment.Decision.Choices);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-151")]
+    public async Task KeepFolders_keeps_a_journal_that_can_be_read_now()
+    {
+        RequireFileLock();
+        RecoveryScene scene = await _world.MidSwapAsync();
+        RecoveryAssessment assessment;
+        using (FileStream hold = new(scene.Entry.Path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            JournalEntry held = Assert.Single((await scene.Engine.Journals.ListAsync(Ct)).Entries);
+            assessment = await scene.Engine.Recovery.AssessAsync(held, null, Ct);
+        }
+
+        Assert.IsType<RecoveryStateChanged>(
+            await scene.Engine.Recovery.ExecuteAsync(assessment, RecoveryChoice.KeepFolders, null, Ct));
+        Assert.True(File.Exists(scene.Entry.Path));
+    }
+
+    [Theory]
+    [Trait("Behavior", "BHV-RESTORE-152")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_interrupted_restore_blocks_a_target_that_contains_it_or_lies_inside_it(bool outer)
+    {
+        RecoveryScene scene = await _world.MidSwapAsync();
+        string other = outer ? Path.GetDirectoryName(scene.Plan.Target)! : Path.Combine(scene.Plan.Target, "profile");
+
+        Assert.Equal(JournalBlock.OpenJournal, await scene.Engine.Journals.CheckTargetAsync(other, Ct));
+    }
+
     private async Task AssertSilentAsync(SceneLayout layout, bool liveExistedBefore, bool safety, SilentAction action, bool targetRemains)
     {
         RecoveryScene scene = await _world.ArrangeAsync(layout, liveExistedBefore, safety);

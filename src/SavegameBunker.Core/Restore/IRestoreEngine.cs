@@ -138,6 +138,16 @@ public sealed class RestoreRestored : RestoreOutcome
     /// </summary>
     public IReadOnlyList<LeftoverFolder> FoundLeftovers { get; }
 
+    /// <summary>
+    /// False when the restored archive's manifest records skipped files, so the folder lacks them. Null for a legacy
+    /// archive, which has no manifest. It repeats the question's answer and fills it in when the archive could only be
+    /// read afterwards.
+    /// </summary>
+    public bool? ArchiveIsComplete { get; private init; }
+
+    internal RestoreRestored WithArchiveCompleteness(bool? complete) =>
+        new(SafetyCopy, LeftoverPath, FoundLeftovers) { ArchiveIsComplete = complete };
+
     /// <inheritdoc />
     public override T Match<T>(
         Func<RestoreRestored, T> restored,

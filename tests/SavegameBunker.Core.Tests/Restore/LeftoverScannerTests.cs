@@ -61,6 +61,30 @@ public sealed class LeftoverScannerTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-RESTORE-118")]
+    public async Task A_sibling_two_conflicting_journals_name_is_not_reported()
+    {
+        RecoveryScene scene = await _world.ArrangeAsync(new SceneLayout(true, true, false, false), true, true);
+        await RecoveryWorld.PublishConflictAsync(scene);
+
+        Assert.Empty(await scene.Engine.Leftovers.FindAsync(scene.Load, Ct));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-118")]
+    public async Task Nothing_is_reported_while_the_journals_cannot_be_listed()
+    {
+        CatalogLoad load = await _world.Backup.LoadAsync();
+        Directory.CreateDirectory(_world.SaveFolder);
+        Directory.CreateDirectory(Sibling(_world.SaveFolder, RestorePlan.OldMarker));
+        EngineServices engine = _world.Engine();
+        Directory.CreateDirectory(Path.GetDirectoryName(engine.Journals.Folder)!);
+        await File.WriteAllTextAsync(engine.Journals.Folder, "a file where the folder belongs", Ct);
+
+        Assert.Empty(await engine.Leftovers.FindAsync(load, Ct));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-RESTORE-117")]
     public async Task A_game_whose_save_folder_does_not_resolve_is_skipped_and_the_rest_are_reported()
     {
@@ -104,9 +128,11 @@ public sealed class LeftoverScannerTests : IDisposable
         Assert.Equal("once", await File.ReadAllTextAsync(Path.Combine(only.Folder.Path, "slot.dat"), Ct));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Behavior", "BHV-RESTORE-144")]
-    public async Task A_v1_leftover_beside_a_junction_is_reported_together_with_one_beside_the_target()
+    [InlineData("")]
+    [InlineData("/")]
+    public async Task A_v1_leftover_beside_a_junction_is_reported_together_with_one_beside_the_target(string suffix)
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -128,7 +154,7 @@ public sealed class LeftoverScannerTests : IDisposable
         Directory.CreateDirectory(besideTarget);
         await File.WriteAllTextAsync(Path.Combine(besideLink, "slot.dat"), "v1", Ct);
         await File.WriteAllTextAsync(Path.Combine(besideTarget, "slot.dat"), "resolved", Ct);
-        string json = "{ \"games\": [ { \"id\": \"alpha\", \"displayName\": \"alpha\", \"saveDirTemplate\": \"" + Slash(link) + "\" } ] }";
+        string json = "{ \"games\": [ { \"id\": \"alpha\", \"displayName\": \"alpha\", \"saveDirTemplate\": \"" + Slash(link) + suffix + "\" } ] }";
         CatalogLoad load = await _world.Backup.LoadTextAsync(json);
 
         IReadOnlyList<GameLeftover> found = await _world.Engine().Leftovers.FindAsync(load, Ct);

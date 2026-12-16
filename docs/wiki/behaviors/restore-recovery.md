@@ -111,11 +111,11 @@ sixth parameter and everything runs on Linux too.
 
 ### BHV-RESTORE-117 — Leftovers beside cataloged save folders are reported and not touched
 - **Test:** `LeftoverScannerTests.Leftovers_beside_a_cataloged_save_folder_are_reported_and_left_byte_for_byte`, `LeftoverScannerTests.A_game_whose_save_folder_does_not_resolve_is_skipped_and_the_rest_are_reported` (Core tests)
-- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): startup lists every `-tmp-`, `-old-` and `-trash-` sibling of a cataloged save folder and leaves the bytes alone (RST-10). A sibling of a leaf that is not in the catalog is not reported. A game whose path does not resolve is skipped; the others are still reported. A leftover whose catalog entry was removed is not reported, because the walk is cataloged games only.
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): startup lists every `-tmp-`, `-old-` and `-trash-` sibling of a cataloged save folder and leaves the bytes alone (RST-10). A sibling of a leaf that is not in the catalog is not reported. A game whose path does not resolve is skipped; the others are still reported. While the journals folder cannot be listed, nothing is reported (`LeftoverScannerTests.Nothing_is_reported_while_the_journals_cannot_be_listed`), because recovery may own any of the folders. A leftover whose catalog entry was removed is not reported, because the walk is cataloged games only.
 
-### BHV-RESTORE-118 — A folder a valid journal names is recovery's, not a leftover
-- **Test:** `LeftoverScannerTests.A_sibling_a_valid_journal_names_is_not_reported` (Core tests)
-- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the scanner drops any path a valid journal lists as its staging, old or trash folder. Recovery owns those. A stray sibling of the same save folder, with an id no journal names, is still reported.
+### BHV-RESTORE-118 — A folder a valid or conflicting journal names is recovery's, not a leftover
+- **Test:** `LeftoverScannerTests.A_sibling_a_valid_journal_names_is_not_reported` and `LeftoverScannerTests.A_sibling_two_conflicting_journals_name_is_not_reported` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the scanner drops any path a valid or conflicting journal lists as its staging, old or trash folder. Recovery owns those. A stray sibling of the same save folder, with an id no journal names, is still reported.
 
 ### BHV-RESTORE-119 — KeepFolders deletes the journal and nothing else
 - **Test:** `RestoreRecoveryTests.KeepFolders_deletes_only_the_journal_and_any_other_choice_is_a_caller_bug`, `RestoreRecoveryTests.A_parent_that_cannot_be_read_offers_only_KeepFolders` (Core tests; the deny-read row skips with `platform: deny-acl` off Windows)
@@ -143,7 +143,7 @@ sixth parameter and everything runs on Linux too.
 
 ### BHV-RESTORE-144 — Leftovers are looked for beside a link and beside its target
 - **Test:** `LeftoverScannerTests.A_folder_found_beside_both_the_cataloged_path_and_its_resolved_target_is_reported_once`, `LeftoverScannerTests.A_v1_leftover_beside_a_junction_is_reported_together_with_one_beside_the_target` (Core tests; the junction row skips with `platform: junction` off Windows)
-- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): v1 moved a link itself, so its leftovers sit beside the cataloged path, which can differ from the resolved target. The scanner looks beside both and reports a folder found from both sides once. A v1 `-old-` sibling of the link is reported together with one beside the resolved target.
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): v1 moved a link itself, so its leftovers sit beside the cataloged path, which can differ from the resolved target. The scanner looks beside both and reports a folder found from both sides once. A save folder written with a trailing separator is looked beside, not inside. A v1 `-old-` sibling of the link is reported together with one beside the resolved target.
 
 ### BHV-RESTORE-145 — A lone tmp that parses is recovered by its row
 - **Test:** `RestoreRecoveryTests.A_lone_parseable_tmp_journal_is_recovered_by_its_row_and_the_tmp_file_is_deleted` (Core tests)
@@ -207,3 +207,15 @@ call in-process.
 ### BHV-RESTORE-129 — A save written after the safety copy survives every fault
 - **Test:** `RestoreCrashSweepTests.A_file_written_during_the_extraction_stays_in_the_live_folder`, `RestoreCrashSweepTests.A_same_length_rewrite_with_its_old_time_ends_Restored_with_the_new_bytes_in_the_old_folder`, `RestoreCrashSweepTests.A_same_length_rewrite_survives_every_fault_after_the_extraction_and_every_choice` and `RecoveryCrashSweepTests.A_save_the_safety_archive_lacks_survives_every_allowed_action_and_fault` (Core tests)
 - **Why it matters:** [The save folder is never left half-written](../invariants/save-folder-never-half-written.md): the safety copy cannot hold what was written after it. A new file ends the restore with `SavesChangedDuringRestore` and stays in the live folder. A rewrite with the same length and last-write time ends Restored with the new bytes in the old folder. For every later fault and every recovery choice, and for R3 and R5 states whose old folder holds a file the archive lacks, those bytes are afterwards in the live folder or the old folder.
+
+### BHV-RESTORE-150 — A file known to be uncovered wins over an entry the walk leaves out
+- **Test:** `RestoreRecoveryTests.A_file_the_safety_copy_lacks_stays_not_covered_beside_an_entry_the_walk_leaves_out` (Core tests)
+- **Why it matters:** [The save folder is never left half-written](../invariants/save-folder-never-half-written.md): a link or a `.savegamebunker` entry makes coverage NotChecked only when every compared file is in the safety copy. Otherwise the answer is NotCovered, and recovery does not offer FinishRestore at R3.
+
+### BHV-RESTORE-151 — KeepFolders does not delete a journal that can be read now
+- **Test:** `RestoreRecoveryTests.KeepFolders_keeps_a_journal_that_can_be_read_now` (Core tests; skips off Windows)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): a short lock at startup shows a journal as unreadable. The file is read again before it is deleted; if it reads, the answer is StateChanged and the next assessment offers the real choices.
+
+### BHV-RESTORE-152 — An interrupted restore blocks every overlapping save folder
+- **Test:** `RestoreRecoveryTests.An_interrupted_restore_blocks_a_target_that_contains_it_or_lies_inside_it` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): games may have nested save folders. A restore of the outer one would move the inner restore’s staging and old folders.

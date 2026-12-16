@@ -42,14 +42,18 @@ public sealed class LeftoverScanner
     }
 
     /// <summary>
-    /// The leftover siblings of every cataloged save folder that no valid journal names. A game whose save folder does
+    /// The leftover siblings of every cataloged save folder that no valid or conflicting journal names. A game whose save folder does
     /// not resolve is skipped; the rest are still reported.
     /// </summary>
     public async Task<IReadOnlyList<GameLeftover>> FindAsync(CatalogLoad catalog, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        HashSet<string> owned = await OwnedByJournalsAsync(ct).ConfigureAwait(false);
         List<GameLeftover> found = [];
+        if (await OwnedByJournalsAsync(ct).ConfigureAwait(false) is not { } owned)
+        {
+            return found;
+        }
+
         foreach (CatalogGame game in catalog.Data.Games)
         {
             ct.ThrowIfCancellationRequested();
@@ -74,27 +78,31 @@ public sealed class LeftoverScanner
 
             HashSet<string> seen = new(WindowsPathComparer.Instance);
             Add(found, seen, owned, id, game.DisplayName, LeftoverFinder.FindSiblings(target, string.Empty));
-            if (!WindowsPathComparer.Instance.Equals(resolved.Value.SaveFolder, target))
+            // A trailing separator would make the save folder its own parent and hide the siblings beside it.
+            string cataloged = Path.TrimEndingDirectorySeparator(resolved.Value.SaveFolder);
+            if (!WindowsPathComparer.Instance.Equals(cataloged, target))
             {
-                Add(found, seen, owned, id, game.DisplayName, LeftoverFinder.FindSiblings(resolved.Value.SaveFolder, string.Empty));
+                Add(found, seen, owned, id, game.DisplayName, LeftoverFinder.FindSiblings(cataloged, string.Empty));
             }
         }
 
         return found;
     }
 
-    private async Task<HashSet<string>> OwnedByJournalsAsync(CancellationToken ct)
+    // Null when the journals cannot be listed: no folder can then be called a leftover, because recovery may own it.
+    private async Task<HashSet<string>?> OwnedByJournalsAsync(CancellationToken ct)
     {
         JournalListing listing = await _journals.ListAsync(ct).ConfigureAwait(false);
-        HashSet<string> owned = new(WindowsPathComparer.Instance);
         if (!listing.Readable)
         {
-            return owned;
+            return null;
         }
+
+        HashSet<string> owned = new(WindowsPathComparer.Instance);
 
         foreach (JournalEntry entry in listing.Entries)
         {
-            if (entry.Condition == JournalCondition.Valid && entry.Plan is { } plan)
+            if (entry.Condition is JournalCondition.Valid or JournalCondition.Conflicting && entry.Plan is { } plan)
             {
                 owned.Add(plan.Staging);
                 owned.Add(plan.Old);

@@ -156,7 +156,7 @@ internal sealed class JournalStore
 
     /// <summary>
     /// The one question a restore asks before it starts (RST-06): does an interrupted restore own
-    /// <paramref name="target"/>? Only a valid or conflicting journal names a trusted target, so a file the reader refuses
+    /// <paramref name="target"/>, a folder that contains it or a folder inside it? Only a valid or conflicting journal names a trusted target, so a file the reader refuses
     /// never blocks; a folder that cannot be listed and a journal that cannot be read block, because the answer is unknown.
     /// </summary>
     internal async Task<JournalBlock> CheckTargetAsync(string target, CancellationToken ct)
@@ -169,7 +169,8 @@ internal sealed class JournalStore
 
         if (listing.Entries.Any(entry =>
             entry.Condition is JournalCondition.Valid or JournalCondition.Conflicting
-            && WindowsPathComparer.Instance.Equals(entry.Plan!.Target, target)))
+            && (WindowsPathComparer.IsSameOrInside(entry.Plan!.Target, target)
+                || WindowsPathComparer.IsSameOrInside(target, entry.Plan.Target))))
         {
             return JournalBlock.OpenJournal;
         }

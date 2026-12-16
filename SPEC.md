@@ -483,7 +483,8 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   reported and never swept.
 >
 > **Interrupted restore (RST-07, RST-09).** Recovery decides from the journal and the folders on disk
-> only; it never resolves the catalog again. The prompt itself is a later v2.0 phase (RST-08).
+> only; it never resolves the catalog again. The prompt itself is a later v2.0 phase (RST-08). Until it is
+> settled, no restore runs into the same save folder, a folder containing it or a folder inside it.
 >
 > - Cleanup without asking happens only where nothing can be lost: an unused staging folder, a journal
 >   with nothing left to do, or an old or trash folder beside the restored save folder that the verified

@@ -2,6 +2,7 @@ using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.Core.Restore;
 
@@ -195,6 +196,24 @@ public sealed class RestoreRecovery
         if (ChangedSince(shown))
         {
             return RecoveryOutcome.StateChanged();
+        }
+
+        // An unreadable journal shows no folders, so ChangedSince cannot see it change. A lock that has gone since the
+        // question means the file may hold a plan with real choices; deleting it now would throw them away.
+        if (shown.Entry.Unreadable)
+        {
+            try
+            {
+                JournalListing now = await _journals.ListAsync(ct).ConfigureAwait(false);
+                if (!now.Entries.Any(entry => entry.Unreadable && WindowsPathComparer.Instance.Equals(entry.Path, shown.Entry.Path)))
+                {
+                    return RecoveryOutcome.StateChanged();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                return RecoveryOutcome.Cancelled();
+            }
         }
 
         if (choice is null)

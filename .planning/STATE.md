@@ -342,6 +342,8 @@ a row in `docs/DECISIONS.md`. Items marked "owner" were decided on 2026-12-12 an
 - **Restore limits:** 100,000 files, 100,000 folder entries and 32 GiB apply to every archive, so a live
   folder over them gets a safety copy this app would refuse to restore. Alternative: refuse such restores
   before the question.
+- **Partial archive unreadable at the question (2026-12-16):** restored, and the result says it was partial
+  (`RestoreRestored.ArchiveIsComplete`). Alternative: ask a second time before the swap.
 - **Status slack:** the older-archive search skips an archive only when its `Instant` plus 1 h 1 s is
   before the newest live write. Alternative: no time bound, the 20-read cap alone.
 - **Flush:** each extracted file is flushed to disk. Alternative: no flush, which lets a power loss empty

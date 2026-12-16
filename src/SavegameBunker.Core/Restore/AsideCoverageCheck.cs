@@ -39,13 +39,6 @@ internal sealed class AsideCoverageCheck(SaveFolders saveFolders, Hasher hasher)
                 return AsideCoverage.NotChecked;
             }
 
-            // The walk leaves a top-level .savegamebunker entry out (OD12) and steps over links, so the safety copy never
-            // held them either: content that was not compared is not covered, and the folder stays.
-            if (walk.SkippedLinks || walk.Notes.Any(note => note.Kind == BackupNoteKind.LeftOutFolder))
-            {
-                return AsideCoverage.NotChecked;
-            }
-
             Dictionary<string, ManifestFile> held = manifest.Files.ToDictionary(file => file.Path, WindowsPathComparer.Instance);
             foreach (FileEntry file in snapshot.Files)
             {
@@ -62,7 +55,11 @@ internal sealed class AsideCoverageCheck(SaveFolders saveFolders, Hasher hasher)
                 return AsideCoverage.NotCovered;
             }
 
-            return hashed.Filled is null || snapshot.Unreadable.Count > 0 ? AsideCoverage.NotChecked : AsideCoverage.Covered;
+            // The walk leaves a top-level .savegamebunker entry out (OD12) and steps over links, so the safety copy never
+            // held them either: content that was not compared is not covered, and the folder stays. A file known to be
+            // uncovered has already returned above.
+            bool leftOut = walk.SkippedLinks || walk.Notes.Any(note => note.Kind == BackupNoteKind.LeftOutFolder);
+            return leftOut || hashed.Filled is null || snapshot.Unreadable.Count > 0 ? AsideCoverage.NotChecked : AsideCoverage.Covered;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
