@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using SavegameBunker.Core;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
@@ -16,7 +17,7 @@ namespace SavegameBunker.Drill;
 /// <c>setup &lt;world&gt;</c>, <c>restore-crash &lt;world&gt; &lt;role&gt;</c>,
 /// <c>recover-crash &lt;world&gt; &lt;choice&gt; &lt;role&gt;</c>, <c>assess &lt;world&gt;</c> and
 /// <c>execute &lt;world&gt; &lt;choice|silent&gt;</c>. The roles are <c>publish</c>, <c>aside</c>, <c>move-in</c> and
-/// <c>trash</c>. A crash command ends in <see cref="Environment.FailFast(string)"/>.
+/// <c>trash</c>. A crash command ends by killing its own process.
 /// </remarks>
 internal static class Program
 {
@@ -50,6 +51,17 @@ internal static class Program
                 await Console.Error.WriteLineAsync($"drill: unknown command {args[0]}");
                 return Failed;
         }
+    }
+
+    // Not Environment.FailFast: on Windows that raises an error report whose dialog holds the process until somebody
+    // clicks it. Killing our own process is as abrupt (no finally block, no flush, a non-zero exit) and raises none.
+    // The line on stderr is how the test tells the planned death from any other failure.
+    private static void Die()
+    {
+        Console.Error.WriteLine(CrashMessage);
+        using Process self = Process.GetCurrentProcess();
+        self.Kill();
+        Thread.Sleep(Timeout.Infinite);
     }
 
     private static FaultInjectingFileOperations Files(FaultPlan plan) => new(new PhysicalFileOperations(TimeProvider.System), plan);
@@ -109,7 +121,7 @@ internal static class Program
         }
 
         world.WriteState(world.ReadState() with { CrashRole = role });
-        await RestoreAsync(world, Files(FaultPlan.RunAfter(index, () => Environment.FailFast(CrashMessage))));
+        await RestoreAsync(world, Files(FaultPlan.RunAfter(index, Die)));
         await Console.Error.WriteLineAsync("drill: the planned crash did not happen");
         return Failed;
     }
@@ -145,7 +157,7 @@ internal static class Program
             return await NotFoundAsync(role);
         }
 
-        await RecoverAsync(world, Files(FaultPlan.RunAfter(index, () => Environment.FailFast(CrashMessage))), choice);
+        await RecoverAsync(world, Files(FaultPlan.RunAfter(index, Die)), choice);
         await Console.Error.WriteLineAsync("drill: the planned crash did not happen");
         return Failed;
     }

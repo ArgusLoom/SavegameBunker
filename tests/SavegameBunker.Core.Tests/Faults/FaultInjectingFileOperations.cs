@@ -100,7 +100,7 @@ public sealed class FaultPlan
     /// <remarks>
     /// Used to recreate a live folder with a file inside between the move-aside and the move-in (research D5; the
     /// folder is non-empty so the move-in fails on Windows and Linux alike), and by the drill (plan 05-10) to end the
-    /// process with <c>Environment.FailFast</c> at a planned index.
+    /// process at a planned index by killing itself.
     /// </remarks>
     public static FaultPlan RunAfter(int callIndex, Action sideEffect)
     {
