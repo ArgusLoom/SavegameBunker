@@ -205,7 +205,7 @@
     <comment>ErrorCode.SaveFolderInUse; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
   </data>
   <data name="Error_SwapFailed" xml:space="preserve">
-    <value>The save folder "{0}" could not be replaced. See the recovery options the next time the app starts.</value>
+    <value>The save folder "{0}" could not be replaced.</value>
     <comment>ErrorCode.SwapFailed; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
   </data>
   <data name="Error_RestoreInterrupted" xml:space="preserve">
@@ -225,7 +225,7 @@
     <comment>ErrorCode.SaveFolderChanged; {0} is the cataloged save folder. Placeholder wording; Phase 7 owns the final text.</comment>
   </data>
   <data name="Error_SavesChangedDuringRestore" xml:space="preserve">
-    <value>Files in "{0}" changed while the restore was running, so the earlier saves were put back and nothing was restored. Close the game and try again.</value>
+    <value>Files in "{0}" changed while the restore was running, so nothing was restored. Close the game and try again.</value>
     <comment>ErrorCode.SavesChangedDuringRestore; {0} is the resolved save folder. Placeholder wording; Phase 7 owns the final text.</comment>
   </data>
   <data name="Error_JournalFolderUnavailable" xml:space="preserve">

@@ -385,7 +385,7 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to The save folder &quot;{0}&quot; could not be replaced. See the recovery options the next time the app starts..
+        ///   Looks up a localized string similar to The save folder &quot;{0}&quot; could not be replaced..
         /// </summary>
         public static string Error_SwapFailed {
             get {
@@ -430,7 +430,7 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Files in &quot;{0}&quot; changed while the restore was running, so the earlier saves were put back and nothing was restored. Close the game and try again..
+        ///   Looks up a localized string similar to Files in &quot;{0}&quot; changed while the restore was running, so nothing was restored. Close the game and try again..
         /// </summary>
         public static string Error_SavesChangedDuringRestore {
             get {

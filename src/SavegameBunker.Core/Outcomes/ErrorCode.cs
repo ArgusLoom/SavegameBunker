@@ -277,7 +277,11 @@ public enum ErrorCode
     [ErrorParameters("path")]
     SaveFolderInUse,
 
-    /// <summary>The move-in of the restored folder or the rollback failed. The first argument is the resolved save folder.</summary>
+    /// <summary>
+    /// The save folder could not be replaced: the move-in of the restored folder or the rollback failed, or a swap step left
+    /// something for recovery. It says nothing about the state of the saves; <c>RecoveryPending</c> on the outcome does. The
+    /// first argument is the resolved save folder.
+    /// </summary>
     [ErrorParameters("path")]
     SwapFailed,
 
@@ -297,7 +301,7 @@ public enum ErrorCode
     [ErrorParameters("path")]
     SaveFolderChanged,
 
-    /// <summary>A file was added or changed in the save folder after the safety copy, so the engine put the old saves back and the restore did not happen. The first argument is the resolved save folder.</summary>
+    /// <summary>A file was added or changed in the save folder while the restore was running, so nothing was restored; whatever had been moved aside was put back. The first argument is the resolved save folder.</summary>
     [ErrorParameters("path")]
     SavesChangedDuringRestore,
 

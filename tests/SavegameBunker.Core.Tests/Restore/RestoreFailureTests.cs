@@ -480,6 +480,47 @@ public sealed class RestoreFailureTests : IDisposable
         Assert.Empty(_world.JournalFiles());
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-131")]
+    public async Task A_late_write_that_cannot_be_put_back_does_not_claim_the_saves_were_put_back()
+    {
+        Indices indices = await MeasureAsync(live: true);
+        Setup setup = await ArrangeAsync(_world, live: true);
+        FaultInjectingFileOperations lateWrite = Over(FaultPlan.RunAfter(
+            indices.Extract,
+            () => Put(Path.Combine(_world.SaveFolder, "late.dat"), "late")));
+        FaultInjectingFileOperations files = new(lateWrite, FaultPlan.RunAfter(indices.MoveAside, () =>
+        {
+            Directory.CreateDirectory(_world.SaveFolder);
+            Put(Path.Combine(_world.SaveFolder, "recreated.txt"), "recreated");
+        }));
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(_world.Backup.Engine(files), setup.Load, setup.Archive);
+
+        Assert.True(lateWrite.Triggered);
+        Assert.True(files.Triggered);
+        AssertFailed(run, ErrorCode.SwapFailed, pending: true);
+        Assert.Equal("late.dat", Assert.IsType<RestoreFailed>(run.Outcome).Error.Detail);
+        string id = Path.GetFileNameWithoutExtension(Assert.Single(_world.JournalFiles()));
+        Assert.Equal("late", await File.ReadAllTextAsync(Path.Combine(Marked(RestorePlan.OldMarker, id), "late.dat"), Ct));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-091")]
+    public async Task A_save_folder_that_vanished_before_the_move_aside_is_not_reported_as_in_use()
+    {
+        Setup setup = await ArrangeAsync(_world, live: true);
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(
+            _world.Backup.Engine(),
+            setup.Load,
+            setup.Archive,
+            onSwapBegin: () => Directory.Delete(_world.SaveFolder, recursive: true));
+
+        AssertFailed(run, ErrorCode.SwapFailed, pending: true);
+        Assert.Single(_world.JournalFiles());
+    }
+
     private void AssertFailed(RestoreRun run, ErrorCode code, bool pending)
     {
         RestoreFailed failed = Assert.IsType<RestoreFailed>(run.Outcome);

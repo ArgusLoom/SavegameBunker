@@ -593,7 +593,10 @@ internal sealed class RestoreEngine : IRestoreEngine
             return clean ? RestoreOutcome.Failed(settled) : RestoreOutcome.FailedPendingRecovery(settled);
         }
 
-        return RestoreOutcome.FailedPendingRecovery(settled);
+        // Left for recovery. The settled code says the saves were left untouched or were put back, and neither is known
+        // here, so the caller gets the neutral SwapFailed; RecoveryPending tells it that recovery has work to do.
+        OperationError pending = OperationError.Of(ErrorCode.SwapFailed, plan.Target);
+        return RestoreOutcome.FailedPendingRecovery(settled.Detail is null ? pending : pending.WithDetail(settled.Detail));
     }
 
     // PutOldBack at R3: move the old folder back, delete the staging folder, delete the journal. A step that fails
