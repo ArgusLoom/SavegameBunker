@@ -16,18 +16,23 @@ public sealed record JournalListing(bool Readable, IReadOnlyList<JournalEntry> E
 /// <param name="Condition">What the reader made of it.</param>
 /// <param name="Plan">The plan; set for <see cref="JournalCondition.Valid"/> and <see cref="JournalCondition.Conflicting"/>, null otherwise.</param>
 /// <param name="Problem">Why the reader refused the file; set for <see cref="JournalCondition.Invalid"/> and <see cref="JournalCondition.StagingOnly"/>, null otherwise.</param>
-public sealed record JournalEntry(string Path, JournalCondition Condition, RestorePlan? Plan, string? Problem);
+/// <param name="Unreadable">
+/// True when the bytes could not be read at all (a lock, access denied), which says nothing about what the file holds. Such
+/// an entry is <see cref="JournalCondition.Invalid"/>, never <see cref="JournalCondition.StagingOnly"/>: only bytes that were
+/// read and refused may be deleted without asking.
+/// </param>
+public sealed record JournalEntry(string Path, JournalCondition Condition, RestorePlan? Plan, string? Problem, bool Unreadable = false);
 
 /// <summary>What <see cref="JournalStore.CheckTargetAsync"/> says a restore of one target may do.</summary>
 internal enum JournalBlock
 {
-    /// <summary>No trusted journal names the target: the restore may start.</summary>
+    /// <summary>No trusted journal names the target and every journal was read: the restore may start.</summary>
     None,
 
     /// <summary>A valid or conflicting journal names the target: an interrupted restore owns it.</summary>
     OpenJournal,
 
-    /// <summary>The journals folder cannot be listed, so nobody can say whether an interrupted restore owns the target.</summary>
+    /// <summary>The journals folder cannot be listed or a journal in it cannot be read, so nobody can say whether an interrupted restore owns the target.</summary>
     CannotList,
 }
 
@@ -95,7 +100,8 @@ internal sealed class JournalStore
     /// A <c>&lt;id&gt;.json.tmp</c> beside its <c>.json</c> is ignored (the publish finished). A lone tmp is read by the
     /// same strict reader: if it parses it is <see cref="JournalCondition.Valid"/> and its path is the tmp file (a power
     /// loss may have lost only the rename), otherwise <see cref="JournalCondition.StagingOnly"/> (the process stopped
-    /// before the publish). Two valid plans with the same target under <see cref="WindowsPathComparer"/> are both
+    /// before the publish). A file that cannot be read, tmp or not, is <see cref="JournalCondition.Invalid"/> with
+    /// <see cref="JournalEntry.Unreadable"/> set. Two valid plans with the same target under <see cref="WindowsPathComparer"/> are both
     /// <see cref="JournalCondition.Conflicting"/>.
     /// </remarks>
     internal async Task<JournalListing> ListAsync(CancellationToken ct)
@@ -143,8 +149,8 @@ internal sealed class JournalStore
 
     /// <summary>
     /// The one question a restore asks before it starts (RST-06): does an interrupted restore own
-    /// <paramref name="target"/>? Only a valid or conflicting journal names a trusted target, so an invalid file and a
-    /// lone tmp the reader refuses never block; a folder that cannot be listed blocks, because the answer is unknown.
+    /// <paramref name="target"/>? Only a valid or conflicting journal names a trusted target, so a file the reader refuses
+    /// never blocks; a folder that cannot be listed and a journal that cannot be read block, because the answer is unknown.
     /// </summary>
     internal async Task<JournalBlock> CheckTargetAsync(string target, CancellationToken ct)
     {
@@ -154,11 +160,14 @@ internal sealed class JournalStore
             return JournalBlock.CannotList;
         }
 
-        return listing.Entries.Any(entry =>
+        if (listing.Entries.Any(entry =>
             entry.Condition is JournalCondition.Valid or JournalCondition.Conflicting
-            && WindowsPathComparer.Instance.Equals(entry.Plan!.Target, target))
-            ? JournalBlock.OpenJournal
-            : JournalBlock.None;
+            && WindowsPathComparer.Instance.Equals(entry.Plan!.Target, target)))
+        {
+            return JournalBlock.OpenJournal;
+        }
+
+        return listing.Entries.Any(entry => entry.Unreadable) ? JournalBlock.CannotList : JournalBlock.None;
     }
 
     private async Task<JournalEntry> ReadAsync(string path, bool lone, CancellationToken ct)
@@ -185,7 +194,8 @@ internal sealed class JournalStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return Refused(path, lone, $"{path}: The journal could not be read.");
+            // Not read is not refused: a lone tmp held by a scanner may be the only record of a half-done swap.
+            return new JournalEntry(path, JournalCondition.Invalid, null, $"{path}: The journal could not be read.", Unreadable: true);
         }
 
         JournalRead parsed = RestorePlanJson.Parse(buffer.AsSpan(0, length), path);

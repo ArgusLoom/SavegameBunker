@@ -301,7 +301,7 @@ public enum ErrorCode
     [ErrorParameters("path")]
     SavesChangedDuringRestore,
 
-    /// <summary>The journals folder cannot be listed, so the engine cannot tell whether an interrupted restore owns the target and refuses to start (RST-06). The first argument is the journals folder.</summary>
+    /// <summary>The journals folder cannot be listed or a journal in it cannot be read, so the engine cannot tell whether an interrupted restore owns the target and refuses to start (RST-06). The first argument is the journals folder.</summary>
     [ErrorParameters("path")]
     JournalFolderUnavailable,
 

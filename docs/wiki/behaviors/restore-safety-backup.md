@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "The safety copy a restore takes first, the question it asks, and how v2 changes both: ask first (OD13), plain safety archives (OD15), a readability probe (OD20), reuse (OD8), and two v1 defects closed by design (OD17)"
-last_verified: 2026-12-08
+last_verified: 2026-12-16
 status: stable
 applies_to: both
 sources:
@@ -136,7 +136,7 @@ they change assert the v2 expectation and are skipped on v1 with `decision:`:
 
 ### BHV-RESTORE-075 — A journal that names the target, or a journals folder nobody can list, refuses the restore before the question
 - **Test:** `RestoreEngineTests.A_valid_journal_that_names_the_target_refuses_the_restore_before_the_question`, `A_conflicting_pair_of_journals_for_the_target_refuses_the_restore_too`, `A_journals_folder_that_cannot_be_listed_refuses_the_restore_with_its_own_code` and `A_journal_that_names_another_target_does_not_refuse_the_restore` (Core tests, both legs)
-- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): an interrupted restore owns its target until recovery settles it (RST-02, RST-06), and a second restore moving the same folders would destroy what the journal protects. `JournalStore.CheckTargetAsync` answers once: a valid or conflicting journal naming the target gives `FailedPendingRecovery(RestoreInterrupted)` with no question, and a journals folder that cannot be listed gives `Failed(JournalFolderUnavailable)`, because nobody can say whether a journal exists. A journal naming another target does not refuse. The engine holds no lock of its own: two direct callers of `RestoreAsync` can both pass this check before either publishes, and only the single-slot `OperationQueue` keeps two restores apart, for a host that runs them through it (review round 2, T-05-53, accepted).
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): an interrupted restore owns its target until recovery settles it (RST-02, RST-06), and a second restore moving the same folders would destroy what the journal protects. `JournalStore.CheckTargetAsync` answers once: a valid or conflicting journal naming the target gives `FailedPendingRecovery(RestoreInterrupted)` with no question, and a journals folder that cannot be listed, or a journal in it that cannot be read (BHV-RESTORE-053), gives `Failed(JournalFolderUnavailable)`, because nobody can say whether a journal owns the target. A journal naming another target does not refuse. The engine holds no lock of its own: two direct callers of `RestoreAsync` can both pass this check before either publishes, and only the single-slot `OperationQueue` keeps two restores apart, for a host that runs them through it (review round 2, T-05-53, accepted).
 
 ### BHV-RESTORE-076 — Restore reports three steps once each, and the safety copy's own steps are details of step one
 - **Test:** `RestoreEngineTests.A_restore_reports_walking_extracting_and_swapping_once_each_and_nothing_final` and `A_restore_with_nothing_to_protect_reports_exactly_the_three_steps` (Core tests, both legs; mirror the acceptance rows BHV-RESTORE-024 to 028 at engine level)

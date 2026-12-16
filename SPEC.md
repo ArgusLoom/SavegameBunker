@@ -458,7 +458,7 @@ backup destination. The safety backup is what makes "exactly the archive content
 > - **Journal (RST-06).** After the safety copy and before the first restore mutation, a write-once
 >   journal is flushed to `%LOCALAPPDATA%\SavegameBunker\journals\`. It is deleted when the restore
 >   ends. An open journal for the same save folder, or a journals folder that cannot be listed, refuses
->   a new restore.
+>   a new restore, and so does a journal that cannot be read; recovery never deletes such a file without asking.
 > - **Extraction and verification (RST-03).** The app uses its own extractor, never
 >   `ExtractToDirectory`, into a staging folder beside the save folder, and skips `.savegamebunker/`.
 >   Each file gets its last-write time from the manifest. The staging tree is checked against the

@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Time.Testing;
+using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Tests.Faults;
 using SavegameBunker.Core.Paths;
 using SavegameBunker.Core.Restore;
 using SavegameBunker.Core.Tests.IO;
@@ -229,16 +231,57 @@ public sealed class JournalListingTests : IDisposable
 
     private string Journals => _temp.Combine("local", "journals");
 
-    private JournalStore Store() => TestEngine.Create(
+    private JournalStore Store(IFileOperations? files = null) => Engine(files).Journals;
+
+    private EngineServices Engine(IFileOperations? files = null) => TestEngine.Create(
         new KnownFolderValues(
             _temp.Combine("docs"),
             _temp.Combine("savedgames"),
             _temp.Combine("appdata"),
             _temp.Combine("localappdata"),
             _temp.Combine("profile")),
-        fileOperations: null,
+        files,
         new FakeTimeProvider(),
-        new AppLocations(_temp.Combine("app"), _temp.Combine("local"))).Journals;
+        new AppLocations(_temp.Combine("app"), _temp.Combine("local")));
+
+    // The first open of path fails as a scanner's lock would; every later open succeeds.
+    private static FaultInjectingFileOperations LockedOnce(string path) => new(
+        new PhysicalFileOperations(TimeProvider.System),
+        FaultPlan.OnRead(path, () => throw new IOException("locked")));
+
+    [Theory]
+    [Trait("Behavior", "BHV-RESTORE-053")]
+    [InlineData(".json")]
+    [InlineData(".json.tmp")]
+    public async Task A_journal_that_cannot_be_read_is_never_StagingOnly_and_blocks_a_restore(string extension)
+    {
+        RestorePlan plan = PlanFor("saves", "game");
+        string path = Write(plan.RestoreId + extension, RestorePlanJson.Serialize(plan));
+
+        JournalEntry entry = Assert.Single((await Store(LockedOnce(path)).ListAsync(Ct)).Entries);
+
+        Assert.Equal(JournalCondition.Invalid, entry.Condition);
+        Assert.True(entry.Unreadable);
+        Assert.Equal(JournalBlock.CannotList, await Store(LockedOnce(path)).CheckTargetAsync(plan.Target, Ct));
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-053")]
+    public async Task A_lone_tmp_that_cannot_be_read_is_prompted_and_never_deleted_silently()
+    {
+        RestorePlan plan = PlanFor("saves", "game");
+        string path = WriteTmp(plan);
+        EngineServices engine = Engine(LockedOnce(path));
+
+        JournalEntry entry = Assert.Single((await engine.Recovery.ScanAsync(Ct)).Entries);
+        RecoveryAssessment assessment = await engine.Recovery.AssessAsync(entry, null, Ct);
+
+        Assert.False(assessment.Decision.IsSilent);
+        Assert.Equal([RecoveryChoice.KeepFolders], assessment.Decision.Choices);
+        await Assert.ThrowsAsync<ArgumentException>(() => engine.Recovery.ExecuteAsync(assessment, null, null, Ct));
+        Assert.True(File.Exists(path));
+    }
 
     private RestorePlan PlanFor(params string[] target) => JournalSamples.Plan(_temp.Root, _temp.Combine(target));
 
