@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Completed 05-07-PLAN.md
-last_updated: "2026-12-16T15:42:25.804Z"
+stopped_at: Completed 05-10-PLAN.md
+last_updated: "2026-12-16T16:07:04.332Z"
 last_activity: 2026-12-16
 last_activity_desc: Phase 05 execution started
-state_head: bb6520abe20b575f261127eba59bd06e7e87305d
+state_head: 259be994333022504b71dfa1d8333767f90811c6
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 61
+  completed_plans: 62
   percent: 56
 ---
 
@@ -30,8 +30,8 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 10 of 11
-Status: Executing Phase 05
+Plan: 11 of 11
+Status: Ready to execute
 Last activity: 2026-12-16 — Phase 05 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
@@ -185,6 +185,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 05]: 05-06: a swap failure calls RestoreRecoveryTable.Decide on FolderObserver presence; R3 runs PutOldBack in-process, R7 and every other prompted row touch nothing, and LiveExistedBefore false is silent CleanStaging (R8 or R2)
 - [Phase 05]: 05-09: RestoreRecovery reads journal+disk only (no catalog); LeftoverScanner is the catalog leftover report; delete uses FolderObserver not Directory.Exists
 - [Phase 05]: 05-07: restore swaps at the resolved link target and re-resolves immediately before the swap; V2Driver.RestoreAsync drives EngineServices.Restore. BHV-RESTORE-019 skips on Linux (`platform: file-lock`); Windows still asserts SwapFailed.
+- [Phase 05]: A drill crash is Process.Kill on itself, never Environment.FailFast, which pops a Windows error dialog on the owner's machine
+- [Phase 05]: restore-crash move-in dies with the move-in still to do; recover-crash move-in dies after it
 
 ## Pending Todos
 
@@ -321,8 +323,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-16T03:40:00Z
-**Stopped At:** Completed 05-07-PLAN.md
+**Last Date:** 2026-12-16T16:07:03.291Z
+**Stopped At:** Completed 05-10-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -398,3 +400,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 05 P05 | 90min | 3 tasks | 12 files |
 | Phase 05 P08 | 40min | 2 tasks | 6 files |
 | Phase 05 P06 | 22min | 3 tasks | 10 files |
+| Phase 05 P10 | 25min | 3 tasks | 11 files |
