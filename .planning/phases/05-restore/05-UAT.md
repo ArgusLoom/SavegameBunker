@@ -8,17 +8,18 @@ updated: 2026-12-16T17:18:33.761Z
 
 ## Current Test
 
-number: 1
-name: Decide the recovery path for a failed rename of the old folder to trash after the new saves are in (CleanLeftover at R5, FinishRestore at R3 with coverage Covered).
+number: 2
+name: Prohibition RST-01 (05-04): restore never deletes or overwrites an archive, on any path.
 expected: |
-  Either change the code to match the 05-01 table (finish as Completed with the leftover path and delete the journal), or amend the table and SPEC and accept the override given in the report.
+  Owner confirms. Verifier judgment (non-authoritative): held. unverified-prohibition, human review recommended.
 awaiting: user response
 
 ## Tests
 
 ### 1. Decide the recovery path for a failed rename of the old folder to trash after the new saves are in (CleanLeftover at R5, FinishRestore at R3 with coverage Covered).
 expected: Either change the code to match the 05-01 table (finish as Completed with the leftover path and delete the journal), or amend the table and SPEC and accept the override given in the report.
-result: [pending]
+result: passed
+source: owner chose the code change (A); fixed and tested (BHV-RESTORE-149)
 
 ### 2. Prohibition RST-01 (05-04): restore never deletes or overwrites an archive, on any path.
 expected: Owner confirms. Verifier judgment (non-authoritative): held. unverified-prohibition, human review recommended.
@@ -59,9 +60,9 @@ result: [pending]
 ## Summary
 
 total: 10
-passed: 0
+passed: 1
 issues: 0
-pending: 10
+pending: 9
 skipped: 0
 blocked: 0
 
