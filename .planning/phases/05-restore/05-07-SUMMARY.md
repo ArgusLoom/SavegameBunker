@@ -105,7 +105,7 @@ coverage:
 
 duration: 18min
 completed: 2026-12-16
-status: blocked
+status: complete
 ---
 
 # Phase 5 Plan 07: Linked save folder and the V2 restore driver Summary
@@ -212,7 +212,11 @@ BHV-RESTORE-019, described in deviation 5. The rest of the Restore slice on this
 
 Blocked on the owner decision in deviation 5 before the plan's Task 3 verify can be called green on Linux. The link engine and the driver are in place for 05-11. 05-09 was not started. `RestoreWorld.cs` was not edited. Nothing was pushed. STATE.md and ROADMAP.md were not edited.
 
-## Self-Check: FAILED
+## Resolution (2026-12-16)
+
+Deviation 5 is resolved. `b92717c` skips BHV-RESTORE-019 on Linux (`platform: file-lock`), and both CI legs are green at `e6a455e`. The sections above record the state before that commit.
+
+## Self-Check: PASSED (after the resolution above)
 
 - `src/SavegameBunker.Core/Restore/RestoreEngine.cs` contains `SaveFolderChanged` and `UnplaceableTarget`
 - `tests/SavegameBunker.Core.Tests/Restore/RestoreLinkTests.cs` exists
