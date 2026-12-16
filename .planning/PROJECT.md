@@ -84,6 +84,10 @@ v2.0, validated by phase:
 - ✓ BAK-01 to BAK-15, backup and status (self-describing verified archives, one snapshot comparison for
   status and skip-if-unchanged, legacy archives readable, scan and relocator on v2) — Phase 4, verified,
   UAT complete and threat-verified 2026-12-11; real-OneDrive check deferred to before Phase 9
+- ✓ RST-01 to RST-07 and RST-09 to RST-13, restore engine (ask first, verified safety copy, swap at a
+  link's target, write-once journal, recovery state table, crash-point tests) — Phase 5, verified and
+  threat-verified, UAT complete 2026-12-16; the prompts and startup calls follow in Phase 7, and three
+  OneDrive and mounted-volume cases were accepted without a test run and move to the Phase 7 UAT
 
 ### Active
 
@@ -229,6 +233,7 @@ specification constraints and may be revised only by revising the SPEC.
 | `tests/SavegameBunker.FixtureGen` moves into `legacy/` rather than a named ARCH-02 exception | It runs only against v1; ARCH-02 lets only `Acceptance.V1` reference `legacy/` | — Pending (plan 02-14) |
 | Every ARCH-07 leaf is copied in Phase 2, not when first consumed | ARCH-07 lists all of them; copying now keeps phases 4, 7 and 8 free of leaf porting | — Pending (plans 02-07, 02-09, 02-10) |
 | Phase 4 planner defaults A1-A11, D-P1, D-R1, the BAK-07 reading, the relocator root check and the sweep order accepted (decided by Claude on the owner's delegation, 2026-12-11) | Each errs toward safety (a needless backup or verification over a wrong up-to-date) and is reversible in one line; see `.planning/phases/04-backup-and-status/04-UAT.md` | ✓ Good |
+| When the rename of the old folder to trash fails after the new saves are in, recovery ends as completed with the leftover named and the journal deleted (owner, 2026-12-16) | Matches the recovery state table in plan 05-01; the old folder stays on disk and is reported, so nothing is lost | ✓ Good |
 
 ## Evolution
 
@@ -248,4 +253,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-11 after Phase 4 (Backup and status) completion*
+*Last updated: 2026-12-16 after Phase 5 (Restore) completion*

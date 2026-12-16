@@ -22,10 +22,10 @@ progress:
 
 ## Project Reference
 
-See: `.planning/PROJECT.md`
+See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 05 — Restore
+**Current focus:** Phase 7 — App shell
 
 ## Current Position
 
@@ -383,7 +383,7 @@ From the Phase 4 deep review (decided 2026-12-11 on the owner's delegation, ledg
 
 - **IN-04: done by plan 05-03.** The manual UAT row for the cloud placeholder case is "Tree delete of a
   folder that holds a cloud placeholder subfolder (IN-04)" in
-  `phases/05-restore/05-VALIDATION.md`, not yet run. Original note: `PhysicalFileOperations.DeleteTree` treats every reparse-flagged
+  `phases/05-restore/05-VALIDATION.md`, not yet run; it is now in the Phase 7 UAT (ROADMAP, Phase 7 Process). Original note: `PhysicalFileOperations.DeleteTree` treats every reparse-flagged
   folder as a link and calls a non-recursive delete, so a populated OneDrive Files On-Demand folder
   fails with "directory not empty", although `ReparseRules` archives it as content. Fix it with
   `ReparseRules.IsDirectoryLink` before restore first calls `DeleteDirectoryAsync`. It was not fixed in
@@ -423,10 +423,10 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Operator Next Steps
 
-- Phase 5: all 11 plans are executed on `dev/refactoring` and the exit chain passed locally on Windows and Linux. Next is the phase verification (`/gsd-verify-work 5`); the phase is not marked complete before it.
-- Push `dev/refactoring` so CI runs the empty skip allowance on `ubuntu-latest` and `windows-latest`; the 05-11 commits are local.
-- Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; run the manual rows of `05-VALIDATION.md`; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
-- Phases 1, 2, 3, 4 and 6 are complete. Phase 7 may start against the fake engine; acceptance only on the real engine and the owner's Windows run.
+- Phase 5 is complete (2026-12-16): verification passed 12/12, UAT 10 of 10. UAT tests 7, 9 and 10 were accepted without a test run and move to the Phase 7 UAT.
+- Next: `/gsd-discuss-phase 7`.
+- Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
+- Phases 1 to 6 are complete. Phase 7 runs against the real engine; acceptance needs the owner's Windows run.
 
 ## Performance Metrics
 
