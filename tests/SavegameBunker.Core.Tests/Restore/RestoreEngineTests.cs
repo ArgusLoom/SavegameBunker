@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
@@ -115,6 +116,50 @@ public sealed class RestoreEngineTests : IDisposable
     private static string First(OperationError error) => error.Arguments[0];
 
     // ------------------------------------------------------------------ the question (BHV-RESTORE-071, 072)
+
+    [Theory]
+    [Trait("Behavior", "BHV-RESTORE-071")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_question_says_whether_the_manifest_holds_every_file_whatever_the_name_says(bool partial)
+    {
+        (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();
+        if (partial)
+        {
+            MarkSkipped(archive.FullPath, "lost.dat");
+        }
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(_world.Backup.Engine(), load, archive, answer: false);
+
+        RestorePrompt prompt = Assert.Single(run.Prompts);
+        Assert.Equal(ArchiveKind.Complete, prompt.Archive.Kind);
+        Assert.Equal(!partial, prompt.ArchiveIsComplete);
+    }
+
+    // Rewrites the manifest so it records one file as skipped, which is a partial archive under a complete archive's name.
+    private static void MarkSkipped(string archivePath, string path)
+    {
+        using ZipArchive zip = ZipFile.Open(archivePath, ZipArchiveMode.Update);
+        ZipArchiveEntry entry = zip.GetEntry(ArchivePayload.ManifestEntryName)!;
+        using MemoryStream bytes = new();
+        using (Stream source = entry.Open())
+        {
+            source.CopyTo(bytes);
+        }
+
+        Manifest manifest = ManifestJson.Parse(bytes.ToArray(), archivePath).Value!;
+        byte[] rewritten = ManifestJson.Serialize(Manifest.Create(
+            manifest.GameId,
+            manifest.SaveDirTemplate,
+            manifest.CreatedUtc,
+            manifest.Files,
+            manifest.EmptyDirectories,
+            [new UnreadablePath(path, UnreadableReason.Other)],
+            manifest.ChangedWhileRead));
+        entry.Delete();
+        using Stream target = zip.CreateEntry(ArchivePayload.ManifestEntryName).Open();
+        target.Write(rewritten);
+    }
 
     [Fact]
     [Trait("Behavior", "BHV-RESTORE-071")]

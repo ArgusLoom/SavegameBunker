@@ -30,7 +30,18 @@ public sealed record RestoreRequest(CatalogLoad Catalog, GameId Game, StoredArch
 /// The newest last-write time of any file in the live save folder, which feeds the "restoring undoes everything you played
 /// since" warning; null when no save file exists.
 /// </param>
-public sealed record RestorePrompt(GameId Game, StoredArchive Archive, string SaveFolder, string Target, DateTime? LiveNewestWriteUtc);
+/// <param name="ArchiveIsComplete">
+/// What the archive's manifest says, which a renamed file cannot change: false when files were skipped as it was written, so
+/// the restored folder will lack them. Null when no manifest was read: a legacy archive, or one that could not be read at
+/// the question.
+/// </param>
+public sealed record RestorePrompt(
+    GameId Game,
+    StoredArchive Archive,
+    string SaveFolder,
+    string Target,
+    DateTime? LiveNewestWriteUtc,
+    bool? ArchiveIsComplete);
 
 /// <summary>
 /// The result of a restore: a closed union of five cases built only through the static factories,
