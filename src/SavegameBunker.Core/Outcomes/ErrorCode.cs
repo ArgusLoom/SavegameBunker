@@ -166,4 +166,150 @@ public enum ErrorCode
     /// </summary>
     [ErrorParameters("path")]
     LayoutUnknown,
+
+    /// <summary>
+    /// The backup root could not be reached or created, so nothing can be written there (offline drive,
+    /// missing share, no right to create). The first argument is the backup root as resolved. Applies to
+    /// the Backup button and to the restore safety copy.
+    /// </summary>
+    [ErrorParameters("path")]
+    BackupRootUnavailable,
+
+    /// <summary>
+    /// The save folder itself could not be read at all (not one file inside it), so there is nothing a
+    /// partial archive could hold. The first argument is the save folder as resolved.
+    /// </summary>
+    [ErrorParameters("path")]
+    SaveFolderUnreadable,
+
+    /// <summary>
+    /// The archive that was just written did not verify against what was packed, so it was removed and
+    /// not published. The first argument is the archive path, or the game's archive folder for a new backup, whose
+    /// staging file the user never saw. <see cref="OperationError.Cause"/> holds the verifier's own code.
+    /// </summary>
+    [ErrorParameters("archive")]
+    VerificationFailed,
+
+    /// <summary>
+    /// Writing the archive or its folder failed (disk full, access denied, a path that vanished). The
+    /// first argument is the path being written; the exception text is in <see cref="OperationError.Detail"/>.
+    /// </summary>
+    [ErrorParameters("path")]
+    WriteFailed,
+
+    /// <summary>
+    /// An archive is not a readable ZIP, or its entries disagree with its manifest. The first argument is
+    /// the archive path.
+    /// </summary>
+    [ErrorParameters("path")]
+    ArchiveCorrupt,
+
+    /// <summary>
+    /// An archive carries the reserved manifest entry but the manifest is malformed, of an unknown format
+    /// or version, or hostile (C1: a broken v2 manifest is never read as a legacy archive). The first
+    /// argument is the archive path; the reason is in <see cref="OperationError.Detail"/>.
+    /// </summary>
+    [ErrorParameters("path")]
+    ArchiveManifestInvalid,
+
+    /// <summary>An archive that was listed or named is not on disk (moved or deleted since). The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveNotFound,
+
+    /// <summary>Another process holds the archive open without sharing it, so it cannot be read now. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveLocked,
+
+    /// <summary>The archive is a cloud placeholder whose content is not on this PC (the sync client is offline). The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveCloudUnavailable,
+
+    /// <summary>
+    /// An archive could not be opened for a reason that is neither a lock, a missing file nor an offline
+    /// cloud provider (for example access denied). The first argument is the archive path.
+    /// </summary>
+    [ErrorParameters("path")]
+    ArchiveUnreadable,
+
+    /// <summary>
+    /// Every name in the collision ladder for a new archive is taken, so no further archive can be named
+    /// in the game folder. The first argument is the game's archive folder.
+    /// </summary>
+    [ErrorParameters("folder")]
+    RenameLimitReached,
+
+    /// <summary>
+    /// An archive with the same name already sits in the new backup folder and holds other bytes than the
+    /// original, so it was left alone and the original was not copied over it (BAK-15). The first argument is
+    /// the archive's path in the new folder.
+    /// </summary>
+    [ErrorParameters("path")]
+    RelocationConflict,
+
+    /// <summary>
+    /// The new backup folder is the old one, lies inside it or contains it, compared on resolved paths, so
+    /// nothing was copied (BAK-15). The first argument is the new backup folder.
+    /// </summary>
+    [ErrorParameters("path")]
+    RelocationSameRoot,
+
+    /// <summary>
+    /// The game id the call named is not in the loaded catalog, for example a row that outlived a catalog
+    /// reload or a damaged entry the load dropped. The call did nothing; the caller reloads the catalog. The
+    /// first argument is the game id.
+    /// </summary>
+    [ErrorParameters("game")]
+    GameNotInCatalog,
+
+    /// <summary>The archive declares an entry count or size over the restore limits. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveTooLarge,
+
+    /// <summary>The archive has no file and no folder entry, so it can never replace saves. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveEmpty,
+
+    /// <summary>The archive is not a direct child of the game's archive folder. The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveNotInBackupFolder,
+
+    /// <summary>The move-aside of the save folder failed after the retries, and the live folder was left untouched. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderInUse,
+
+    /// <summary>
+    /// The save folder could not be replaced: the move-in of the restored folder or the rollback failed, or a swap step left
+    /// something for recovery. It says nothing about the state of the saves; <c>RecoveryPending</c> on the outcome does. The
+    /// first argument is the resolved save folder.
+    /// </summary>
+    [ErrorParameters("path")]
+    SwapFailed,
+
+    /// <summary>An unresolved restore journal names this folder (RST-06). The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    RestoreInterrupted,
+
+    /// <summary>A volume root has no sibling folder for staging. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderNoSibling,
+
+    /// <summary>The parent folder of the save folder does not exist. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderParentMissing,
+
+    /// <summary>The cataloged save folder resolved to another target right before the move-aside (RST-04). The first argument is the cataloged save folder.</summary>
+    [ErrorParameters("path")]
+    SaveFolderChanged,
+
+    /// <summary>A file was added or changed in the save folder while the restore was running, so nothing was restored; whatever had been moved aside was put back. The first argument is the resolved save folder.</summary>
+    [ErrorParameters("path")]
+    SavesChangedDuringRestore,
+
+    /// <summary>The journals folder cannot be listed or a journal in it cannot be read, so the engine cannot tell whether an interrupted restore owns the target and refuses to start (RST-06). The first argument is the journals folder.</summary>
+    [ErrorParameters("path")]
+    JournalFolderUnavailable,
+
+    /// <summary>The archive's manifest names another game than the one being restored (RST-03). The first argument is the archive path.</summary>
+    [ErrorParameters("path")]
+    ArchiveGameMismatch,
 }

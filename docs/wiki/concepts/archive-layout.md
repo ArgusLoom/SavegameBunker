@@ -1,7 +1,7 @@
 ---
 type: concept
 description: "What is inside a backup archive: files at the archive root with forward-slash names, no directory entries, entry times, what is left out, how it is verified, and the OD12 manifest folder"
-last_verified: 2026-12-08
+last_verified: 2026-12-11
 status: stable
 applies_to: both
 sources:
@@ -79,6 +79,8 @@ Owner decision OD12 (`.planning/MILESTONE-CONTEXT.md` section 6) fixes the v2 la
 - The manifest records, among other things, the empty directories, which closes the gap above: some games need
   their folder structure, and v1 loses an empty folder across a restore.
 - Backup never packs a `.savegamebunker/` folder found at the save-folder root, and restore never extracts it.
+- The format of the manifest (members, fail-closed parsing, size cap) is on [Archive manifest](archive-manifest.md); the
+  v2 writer and verifier that use it are on [Backup engine](../behaviors/backup-engine.md) (BHV-BACKUP-260 to 277).
 - The acceptance suite therefore asserts "the game's files are present at the archive root" and ignores a
   `.savegamebunker/` folder, so one assertion holds for v1 and v2 archives alike (BHV-BACKUP-001 in
   [Backup archive](../behaviors/backup-archive.md)). The static archives the suite reads are described on

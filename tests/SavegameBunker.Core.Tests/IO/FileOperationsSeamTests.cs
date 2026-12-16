@@ -112,7 +112,7 @@ public sealed class FileOperationsSeamTests
 
         if (type == typeof(ArchivePayload))
         {
-            return new ArchivePayload([], [], DateTime.UnixEpoch, _ => ReadOnlyMemory<byte>.Empty);
+            return new ArchivePayload([], [], DateTime.UnixEpoch, (_, _) => ReadOnlyMemory<byte>.Empty);
         }
 
         if (type == typeof(ExtractionPlan))

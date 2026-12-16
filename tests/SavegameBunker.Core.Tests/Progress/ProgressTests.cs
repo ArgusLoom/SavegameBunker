@@ -147,4 +147,111 @@ public sealed class ProgressTests
     {
         Assert.Equal("7", Operation.ToString());
     }
+
+    // ------------------------------------------------------------------ D-P1: byte steps and the producer-stated phase end
+
+    private ProgressThrottle Stepped(int stepsPerPhase) => new(_sink, _clock, Interval, stepsPerPhase);
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-298")]
+    public void With_steps_a_report_is_forwarded_once_the_bytes_advanced_by_a_step_although_the_interval_has_not_passed()
+    {
+        ProgressThrottle throttle = Stepped(4);
+
+        foreach (long done in new long[] { 0, 10, 20, 26, 40, 51 })
+            throttle.Report(Report(done: done));
+
+        Assert.Equal([0L, 26L, 51L], _sink.Values.Select(report => report.BytesDone));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-298")]
+    public void A_step_is_measured_per_phase_and_a_phase_change_still_forwards()
+    {
+        ProgressThrottle throttle = Stepped(4);
+        throttle.Report(Report(OperationPhase.Packing, done: 90));
+
+        throttle.Report(Report(OperationPhase.Verifying, done: 5));
+        throttle.Report(Report(OperationPhase.Verifying, done: 6));
+        throttle.Report(Report(OperationPhase.Verifying, done: 30));
+
+        Assert.Equal([90L, 5L, 30L], _sink.Values.Select(report => report.BytesDone));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-298")]
+    public void A_phase_end_is_forwarded_inside_the_interval_and_with_no_byte_advance()
+    {
+        ProgressThrottle throttle = Stepped(4);
+        throttle.Report(Report(done: 50));
+
+        throttle.ReportPhaseEnd(Report(done: 50));
+
+        Assert.Equal([50L, 50L], _sink.Values.Select(report => report.BytesDone));
+        Assert.All(_sink.Values, report => Assert.False(report.IsFinal));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-298")]
+    public void A_phase_end_is_forwarded_without_steps_and_as_the_first_report()
+    {
+        ProgressThrottle throttle = Throttle();
+
+        throttle.ReportPhaseEnd(Report(done: 100, total: 100));
+        throttle.ReportPhaseEnd(Report(done: 100, total: 100));
+
+        Assert.Equal(2, _sink.Values.Count);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-298")]
+    public void The_next_step_is_measured_from_a_phase_end()
+    {
+        ProgressThrottle throttle = Stepped(4);
+        throttle.Report(Report(done: 0));
+        throttle.ReportPhaseEnd(Report(done: 50));
+
+        throttle.Report(Report(done: 60));
+        throttle.Report(Report(done: 75));
+
+        Assert.Equal([0L, 50L, 75L], _sink.Values.Select(report => report.BytesDone));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-298")]
+    public void Zero_steps_behave_exactly_as_the_three_argument_constructor()
+    {
+        RecordingProgress<OperationProgress> plainSink = new();
+        ProgressThrottle plain = new(plainSink, _clock, Interval);
+        ProgressThrottle zero = Stepped(0);
+
+        foreach (long done in new long[] { 0, 10, 26, 51 })
+        {
+            plain.Report(Report(done: done));
+            zero.Report(Report(done: done));
+        }
+
+        Assert.Equal(plainSink.Values.Select(report => report.BytesDone), _sink.Values.Select(report => report.BytesDone));
+        Assert.Single(_sink.Values);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-298")]
+    public void An_unknown_total_with_steps_forwards_only_by_the_existing_rules()
+    {
+        ProgressThrottle throttle = Stepped(4);
+
+        throttle.Report(Report(done: 0, total: 0));
+        throttle.Report(Report(done: 1000, total: 0));
+        _clock.Advance(Interval);
+        throttle.Report(Report(done: 1001, total: 0));
+
+        Assert.Equal([0L, 1001L], _sink.Values.Select(report => report.BytesDone));
+    }
+
+    [Fact]
+    public void A_negative_step_count_is_refused()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Stepped(-1));
+    }
 }

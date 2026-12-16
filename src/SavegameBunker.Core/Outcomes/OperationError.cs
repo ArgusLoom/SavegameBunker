@@ -28,9 +28,19 @@ public sealed record OperationError
     /// <summary>Exception text for diagnostics only; never shown as the message.</summary>
     public string? Detail { get; private init; }
 
+    /// <summary>
+    /// The code of the failure underneath this one, when a step reports its own reason (a verification that failed
+    /// because the archive was locked, corrupt or unreadable); null otherwise. Structured, so a view can word the
+    /// two apart; it carries no text of its own and is never part of <see cref="Arguments"/>.
+    /// </summary>
+    public ErrorCode? Cause { get; private init; }
+
     /// <summary>Builds an error for <paramref name="code"/> with the arguments its message needs.</summary>
     public static OperationError Of(ErrorCode code, params string[] arguments) => new(code, arguments);
 
     /// <summary>Returns a copy that carries <paramref name="detail"/> for diagnostics.</summary>
     public OperationError WithDetail(string detail) => this with { Detail = detail };
+
+    /// <summary>Returns a copy that records <paramref name="cause"/>, the code of the failure underneath.</summary>
+    public OperationError WithCause(ErrorCode cause) => this with { Cause = cause };
 }

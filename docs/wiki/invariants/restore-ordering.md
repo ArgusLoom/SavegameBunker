@@ -1,7 +1,7 @@
 ---
 type: invariant
 description: "Restore protects the current save set first, then extracts to a temp sibling, moves the old folder aside and renames the new one in, in that order"
-last_verified: 2026-12-08
+last_verified: 2026-12-16
 status: stable
 applies_to: both
 sources:
@@ -28,6 +28,10 @@ verified_by:
   - BHV-RESTORE-027
   - BHV-RESTORE-028
   - BHV-RESTORE-040
+  - BHV-RESTORE-070
+  - BHV-RESTORE-090
+  - BHV-RESTORE-131
+  - BHV-RESTORE-147
 ---
 
 # Restore ordering
@@ -93,3 +97,20 @@ Owner decisions of 2026-12-07 change the front of the sequence and keep the rest
 
 What stays: a verified copy of the current set exists before anything is replaced, the old folder is
 moved aside by rename rather than deleted, and the new folder is renamed in only after verification.
+
+### The v2 order as built
+
+The steps are: ask first, then `EnsureBackup`, then extract to a staging sibling, move the live folder
+aside, move the new one in, prove by content that the safety copy holds the aside folder,
+rename the aside folder to trash, and delete it;
+without that proof the aside folder stays and is named in the result.
+
+- The readability probe (OD20) runs after the yes and before `EnsureBackup`.
+- A write-once journal is flushed after `EnsureBackup` and before the first restore mutation.
+- The swap runs at the resolved target of a linked save folder, which is resolved again right before it.
+- A save written between the safety copy and the move-aside puts the old folder back.
+- The trash rename comes before the delete, so a folder still named as the old saves is complete.
+
+`RestoreEngine` in `src/SavegameBunker.Core` carries the order, and its call-log tests pin it
+(BHV-RESTORE-131 and 147). A failed step takes the decision startup recovery would take on the same
+disk ([Restore recovery](../behaviors/restore-recovery.md)).

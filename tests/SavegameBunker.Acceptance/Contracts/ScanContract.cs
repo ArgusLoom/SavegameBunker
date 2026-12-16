@@ -1,4 +1,5 @@
 using SavegameBunker.Acceptance.Driver;
+using SavegameBunker.Acceptance.Layouts;
 using SavegameBunker.Acceptance.World;
 
 namespace SavegameBunker.Acceptance.Contracts;
@@ -278,6 +279,7 @@ public abstract class ScanContract : AcceptanceContract
     [Trait("Slice", "Scan")]
     public void A_table_entry_whose_resolved_path_matches_a_catalog_entrys_resolved_path_is_already_known()
     {
+        if (Capabilities.WindowsPaths() is { } why) Assert.Skip(why);
         var driver = CreateDriver();
         using var world = TestWorld.Create();
         world.WriteFile(Path.Combine("already-known-path", "save.dat"), "x");

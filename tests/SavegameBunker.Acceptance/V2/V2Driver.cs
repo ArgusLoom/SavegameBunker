@@ -46,7 +46,21 @@ public sealed partial class V2Driver : IEngineDriver
     /// </summary>
     public AcceptanceFolders Folders { get; }
 
-    public Task NextBackupMomentAsync() => Pending.Op<Task>(Slice.Backup, nameof(NextBackupMomentAsync));
+    /// <summary>
+    /// Waits until the clock has moved to the next whole second, so two backups cannot share a name stamp.
+    /// The test project may use <see cref="Task.Delay(int)"/>; the ban lists cover Core and App only.
+    /// </summary>
+    public async Task NextBackupMomentAsync()
+    {
+        var start = TruncateToSecond(DateTime.Now);
+        while (TruncateToSecond(DateTime.Now) == start)
+        {
+            await Task.Delay(10);
+        }
+    }
+
+    private static DateTime TruncateToSecond(DateTime moment) =>
+        new(moment.Ticks - (moment.Ticks % TimeSpan.TicksPerSecond), moment.Kind);
 
     private static AcceptanceFolders SyntheticFolders()
     {

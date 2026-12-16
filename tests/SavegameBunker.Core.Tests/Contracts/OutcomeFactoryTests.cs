@@ -100,6 +100,26 @@ public sealed class OutcomeFactoryTests
     }
 
     [Fact]
+    public void Recovery_is_a_four_case_union_and_Match_names_each_case()
+    {
+        Assert.Contains(typeof(RecoveryOutcome), Unions(typeof(GameOutcome), Core));
+        List<Type> cases = ConcreteCases(typeof(RecoveryOutcome), Core);
+        Assert.Equal(4, cases.Count);
+        Assert.Empty(FindMatchProblems(typeof(RecoveryOutcome), cases));
+
+        RecoveryOutcome completed = RecoveryOutcome.Completed("left");
+        RecoveryOutcome changed = RecoveryOutcome.StateChanged();
+        RecoveryOutcome failed = RecoveryOutcome.Failed(OperationError.Of(ErrorCode.VerificationFailed, "archive.zip"));
+        RecoveryOutcome cancelled = RecoveryOutcome.Cancelled();
+
+        Assert.Equal(1, completed.Match(_ => 1, _ => 2, _ => 3, _ => 4));
+        Assert.Equal("left", Assert.IsType<RecoveryCompleted>(completed).LeftoverPath);
+        Assert.Equal(2, changed.Match(_ => 1, _ => 2, _ => 3, _ => 4));
+        Assert.Equal(ErrorCode.VerificationFailed, Assert.IsType<RecoveryFailed>(failed).Error.Code);
+        Assert.Equal(4, cancelled.Match(_ => 1, _ => 2, _ => 3, _ => 4));
+    }
+
+    [Fact]
     public void Each_Match_has_one_function_per_concrete_case_of_its_union()
     {
         List<string> problems = [];

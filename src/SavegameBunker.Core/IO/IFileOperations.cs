@@ -61,7 +61,10 @@ public interface IFileOperations
     [Mutating]
     Task ReplaceFileAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 
-    /// <summary>Moves a file and fails when <paramref name="targetPath"/> exists.</summary>
+    /// <summary>
+    /// Moves a file and fails when <paramref name="targetPath"/> exists. Retries a bounded number of times on a sharing
+    /// violation only; an existing target is not one and fails at once.
+    /// </summary>
     [Mutating]
     Task PublishNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 
@@ -72,13 +75,18 @@ public interface IFileOperations
     [Mutating]
     Task MoveDirectoryAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 
-    /// <summary>Deletes a file. Succeeds when it is missing; retries a bounded number of times on a sharing violation only.</summary>
+    /// <summary>
+    /// Deletes a file. Succeeds when it is missing and clears a read-only attribute first (a staging copy of a read-only
+    /// archive carries the flag) and puts it back when the delete then fails; retries a bounded number of times on a
+    /// sharing violation only.
+    /// </summary>
     [Mutating]
     Task DeleteFileAsync(string path, CancellationToken cancellationToken);
 
     /// <summary>
     /// Deletes a folder tree. Succeeds when it is missing. A link inside the tree is deleted as a link
-    /// and never followed; read-only attributes are cleared.
+    /// and never followed; a reparse-flagged folder that is not a link (a cloud placeholder) is content and is
+    /// deleted with what it holds; read-only attributes are cleared.
     /// </summary>
     [Mutating]
     Task DeleteDirectoryAsync(string path, CancellationToken cancellationToken);
@@ -93,12 +101,18 @@ public interface IFileOperations
     /// <summary>
     /// Extracts exactly the entries of <paramref name="plan"/> from the archive into
     /// <paramref name="destinationDirectory"/> (which must not exist) as one call. Progress reports the
-    /// bytes written so far.
+    /// bytes written so far. Each entry is written only up to its expected <see cref="ExtractionEntry.Length"/> and fails
+    /// with <see cref="InvalidDataException"/> when it yields more or fewer bytes; every file is flushed to disk before it
+    /// is closed (one flush per file; folders are not flushed); the archive is opened with the shared-read rule and a
+    /// transient lock is retried like any other lock-tolerant call.
     /// </summary>
     [Mutating]
     Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken);
 
-    /// <summary>Copies a file and fails when <paramref name="targetPath"/> exists.</summary>
+    /// <summary>
+    /// Copies a file and fails when <paramref name="targetPath"/> exists. Cancelling stops the copy part-way and leaves the
+    /// partly written target for the caller to delete. A sharing violation on opening the source is retried like a move.
+    /// </summary>
     [Mutating]
     Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
 

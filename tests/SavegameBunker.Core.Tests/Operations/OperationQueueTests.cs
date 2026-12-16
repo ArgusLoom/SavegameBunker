@@ -749,7 +749,7 @@ public sealed class OperationQueueTests
         (OperationQueue queue, RecordingObserver observer) = NewQueue();
         GameId first = Game("hades");
         GameId second = Game("celeste");
-        GameOutcome backedUp = EnsureBackupResult.NothingToProtect();
+        GameOutcome backedUp = EnsureBackupResult.NothingToProtect(NothingToProtectReason.SaveFolderMissing);
         GameOutcome declined = RestoreOutcome.Declined();
 
         StartResult started = queue.TryStart(new OperationRequest(OperationKind.BulkRestore, (context, _) =>

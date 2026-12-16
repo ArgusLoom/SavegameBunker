@@ -21,10 +21,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SavegameBunker.Core\SavegameBunker.Core.csproj" />
+    <!-- The recovery drill runs as its own process; this only makes it build with the tests (plan 05-10). -->
+    <ProjectReference Include="..\SavegameBunker.Drill\SavegameBunker.Drill.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A real v1 archive (the fixtures are never regenerated): the legacy restore tests copy it into a game's archive folder. -->
+    <None Include="..\SavegameBunker.Acceptance\Fixtures\archives\v1\plain.zip" Link="Fixtures\v1\plain.zip" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

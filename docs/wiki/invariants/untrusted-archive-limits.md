@@ -72,6 +72,6 @@ them there, not from this page.
 The limits and the extraction containment stay. **OD12** adds a manifest at the reserved path
 `.savegamebunker/manifest.json`, so restore never extracts that folder and validates the manifest before
 the swap: supported version, game identity, unique destination paths compared the way Windows compares them
-(case-insensitive, after Unicode NFC normalisation), and exact membership between payload entries and
+(ordinal and case-insensitive, with no normalization folding because NTFS keeps NFC and NFD spellings apart, WR-07), and exact membership between payload entries and
 manifest entries. An archive that carries the reserved path with a malformed or unsupported manifest fails
 closed and is never treated as a legacy archive.

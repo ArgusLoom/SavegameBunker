@@ -2,7 +2,7 @@ namespace SavegameBunker.Core.Outcomes;
 
 /// <summary>
 /// The per-game result an operation reports to the operation queue's observer (plan 02-12): the
-/// common base of <c>EnsureBackupResult</c> and <c>RestoreOutcome</c>.
+/// common base of <c>EnsureBackupResult</c>, <c>RestoreOutcome</c> and <c>RecoveryOutcome</c>.
 /// </summary>
 /// <remarks>
 /// The constructor is <c>private protected</c>, so only types inside Core can derive from it. App,

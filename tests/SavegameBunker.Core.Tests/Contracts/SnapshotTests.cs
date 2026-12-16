@@ -66,14 +66,14 @@ public sealed class SnapshotTests
     }
 
     [Fact]
-    public void Two_files_whose_paths_differ_only_by_case_or_normalisation_are_refused()
+    public void Two_files_whose_paths_differ_only_by_case_are_refused_and_a_normalisation_pair_is_two_files()
     {
         FileEntry upper = File with { RelativePath = "SLOT1/SAVE.DAT" };
         FileEntry composed = File with { RelativePath = "caf\u00e9.dat" };
         FileEntry decomposed = File with { RelativePath = "cafe\u0301.dat" };
 
         Assert.Throws<ArgumentException>(() => Make(Presence.Present, files: [File, upper]));
-        Assert.Throws<ArgumentException>(() => Make(Presence.Present, files: [composed, decomposed]));
+        Assert.Equal(2, Make(Presence.Present, files: [composed, decomposed]).Files.Count);
     }
 
     [Fact]
@@ -128,15 +128,7 @@ public sealed class SnapshotTests
         Assert.Equal(TimeSpan.Zero, DiffOptions.ContentExact.TimeTolerance);
         Assert.Equal(DiffLevel.Metadata, DiffOptions.LegacyMetadata.Level);
         Assert.Equal(TimeSpan.FromSeconds(2), DiffOptions.LegacyMetadata.TimeTolerance);
-    }
-
-    [Fact]
-    public void Diff_Compare_is_a_contract_whose_logic_waits_for_BAK_09()
-    {
-        Snapshot empty = Make(Presence.Missing);
-
-        NotImplementedException thrown = Assert.Throws<NotImplementedException>(() => Diff.Compare(empty, empty, DiffOptions.ContentExact));
-
-        Assert.Contains("BAK-09", thrown.Message, StringComparison.Ordinal);
+        Assert.Equal(DiffLevel.Metadata, DiffOptions.ManifestMetadata.Level);
+        Assert.Equal(TimeSpan.Zero, DiffOptions.ManifestMetadata.TimeTolerance);
     }
 }

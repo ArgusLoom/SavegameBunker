@@ -1,9 +1,11 @@
 ---
 type: source
 description: "Microsoft Learn pages on ZIP handling in .NET: the best-practices guidance, the ZipArchive constructor and the entry last-write-time limits"
-last_verified: 2026-12-08
+last_verified: 2026-12-11
 status: stable
 applies_to: both
+sources:
+  - .planning/spikes/03-compression-level/README.md
 ---
 
 # .NET ZIP and file APIs
@@ -38,10 +40,23 @@ throws.
 - **Why v1 hashes instead of trusting the ZIP.** With no CRC validation on read, a structurally valid archive can still
   hold a flipped bit, so v1 hashes every entry against the file on both backup and restore. The reasoning is in v1's own
   comments; the documentation is the reason it holds for .NET 10.
+- **Observed in v2 (plan 04-05): entry-name encoding.** The seam passes an explicit UTF-8 encoding without a byte order
+  mark when it creates an archive and when it extracts one, and the verifier and the archive store read with the same
+  encoding. Reading the raw local file headers of a written archive, general-purpose bit 11 (the UTF-8 flag) is set on
+  every entry, the ASCII manifest entry included, with an explicit UTF-8 encoding. A name with a BMP character beyond ASCII and
+  one with a surrogate pair round trip. A verifier test clears the flag and still matches the names, so the result does
+  not depend on the machine's code page ([Backup engine](../behaviors/backup-engine.md), BHV-BACKUP-264 and 273).
+- **Observed in v2 (plan 04-05): Zip64.** `ZipArchive` wrote a Zip64 end-of-central-directory record on its own for a
+  tree of 65,536 files, and the archive verified (BHV-BACKUP-277).
+- **Observed in v2 (plan 04-05): compression level.** The measurement is in `.planning/spikes/03-compression-level/README.md`,
+  on three generated sets shaped like saves. `Fastest` packed 1.5x, 2.6x and 2.1x as fast as `Optimal`, with archives 46 %,
+  18 % and 5 % larger. It meets the owner's rule (at least about twice as fast for under about 15 % larger) only on
+  the set that does not compress, so `Optimal` stays. The figures are synthetic; the spike takes real folders on the
+  command line for the owner to repeat.
 - **For the rebuild, not yet on another page.** The extraction name rewriting and the best-effort containment are
   reasons a v2 membership check against the manifest must compare the names as they land on disk and not only as they
-  are written in the archive, and an explicit UTF-8 encoding for names is advised. Both are open points in the research,
-  not settled behaviour.
+  are written in the archive. That is an open point in the research, not settled behaviour; the explicit UTF-8 encoding
+  it advised is now in place (above).
 
 ## Pages that rely on it
 

@@ -512,6 +512,8 @@ public abstract class RestoreContract : AcceptanceContract
     {
         var driver = CreateDriver();
         using var world = TestWorld.Create();
+        if (Capabilities.WindowsOnly("file-lock", "a held FileShare.ReadWrite|Delete handle does not block Directory.Move") is { } why)
+            Assert.Skip(why);
         var game = WithNestedSaves(world);
         var archive = await BackUpAsync(driver, game);
         var snapshot = Snapshot(game.SaveDir);
@@ -680,10 +682,15 @@ public abstract class RestoreContract : AcceptanceContract
             Assert.Skip(why);
         var game = WithSaveFile(world);
         var archive = await BackUpAsync(driver, game);
+        // v2 reuses an unchanged archive as the safety copy (OD8). Deny-read on the archive folder then
+        // fails the post-copy re-inspect as ArchiveUnreadable. A write here forces EnsureBackup to create
+        // a new file, so the deny hits the safety copy the way this row names.
+        world.WriteFile(Path.Combine("saves", GameId, "save.dat"), "changed");
         var snapshot = Snapshot(game.SaveDir);
 
-        // Denying the destination makes the safety backup fail.
-        LayoutGenerator.DenyRead(game.ArchiveDir);
+        // Deny create, not read: the inspector must still open the existing archive, but EnsureBackup
+        // must not be able to write a new safety copy (DenyRead made v2 fail re-inspect as ArchiveUnreadable).
+        LayoutGenerator.DenyCreate(game.ArchiveDir);
         var steps = new RecordingProgress<int>();
 
         var outcome = await RestoreAsync(driver, game, archive, progress: steps);

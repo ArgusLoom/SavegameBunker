@@ -1,9 +1,9 @@
 ---
 type: concept
 description: "How v1 keeps filesystem work off the UI thread: Task.Run around synchronous services, AsyncRelayCommand, Progress<T> built on the UI thread, dialogs marshalled by DialogService, and what a test host without a SynchronizationContext changes"
-last_verified: 2026-12-08
+last_verified: 2026-12-11
 status: stable
-applies_to: v1
+applies_to: both
 sources:
   - CLAUDE.md#L66-L70@v1.0.2
   - CLAUDE.md#L127-L144@v1.0.2
@@ -102,6 +102,18 @@ The running app has a WPF dispatcher context. The xUnit test host has none, so:
 
 The acceptance suite is outside this problem. It drives the engine through `IEngineDriver` slices, which return
 results, and sees none of the view-model machinery above.
+
+## Progress in v2: the throttle and its byte step
+
+Decision D-P1 (plan 04-06, reversible; the owner may change the numbers). v2 reports `OperationProgress` through
+`ProgressThrottle`, one per operation. A throttle that forwards at most once per interval drops nearly every report of
+a fast pack, so a bar would jump from empty to done. A producer may therefore pass `stepsPerPhase`: a report is also
+forwarded when `BytesDone` advanced by one step of `BytesTotal` since the last forwarded report, which bounds a phase to
+about that many reports whatever the file count. The end of a phase is stated by the producer with `ReportPhaseEnd`
+and is never inferred from `BytesDone == BytesTotal`, which can hold mid-phase. `BackupEngine` uses 100 ms and 16 steps.
+Zero steps is the old behaviour, so the earlier throttle rows are unchanged (BHV-BACKUP-298, BHV-BACKUP-299 on
+[Backup engine](../behaviors/backup-engine.md)). The alternative, an unthrottled side channel for byte counts, was
+rejected because it would bypass the producer-side throttle (CONT-07).
 
 ## What v2 does differently
 
