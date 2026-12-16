@@ -460,6 +460,26 @@ public sealed class RestoreFailureTests : IDisposable
         Assert.Equal("first", await File.ReadAllTextAsync(Path.Combine(_world.SaveFolder, "slot.dat"), Ct));
     }
 
+    [Theory]
+    [Trait("Behavior", "BHV-RESTORE-147")]
+    [InlineData(".savegamebunker")]
+    [InlineData(".SaveGameBunker")]
+    public async Task A_folder_the_walk_leaves_out_is_not_covered_so_the_old_folder_is_kept(string reserved)
+    {
+        Setup setup = await ArrangeAsync(_world, live: true);
+        string leftOut = Path.Combine(_world.SaveFolder, reserved);
+        Directory.CreateDirectory(leftOut);
+        Put(Path.Combine(leftOut, "x.dat"), "only copy");
+
+        RestoreRestored restored = Assert.IsType<RestoreRestored>(
+            (await RestoreWorld.RestoreAsync(_world.Backup.Engine(), setup.Load, setup.Archive)).Outcome);
+
+        Assert.Contains(RestorePlan.OldMarker, restored.LeftoverPath, StringComparison.Ordinal);
+        Assert.Equal("only copy", await File.ReadAllTextAsync(Path.Combine(restored.LeftoverPath!, reserved, "x.dat"), Ct));
+        Assert.Equal("first", await File.ReadAllTextAsync(Path.Combine(_world.SaveFolder, "slot.dat"), Ct));
+        Assert.Empty(_world.JournalFiles());
+    }
+
     private void AssertFailed(RestoreRun run, ErrorCode code, bool pending)
     {
         RestoreFailed failed = Assert.IsType<RestoreFailed>(run.Outcome);

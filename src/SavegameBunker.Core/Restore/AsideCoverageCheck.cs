@@ -12,7 +12,8 @@ namespace SavegameBunker.Core.Restore;
 /// or holds with another length is known to be uncovered without reading anything, and a hash that differs is known
 /// too, so both win over a file that could not be read; only when nothing uncovered was found does an unread file
 /// make the answer <see cref="AsideCoverage.NotChecked"/>. A manifest file the folder lacks and an empty folder do not
-/// count: deleting the folder cannot lose either. <c>Hasher.FillAsync</c> ignores a file that is missing from its
+/// count: deleting the folder cannot lose either. An entry the walk leaves out on purpose makes the answer
+/// <see cref="AsideCoverage.NotChecked"/>, because it was never compared. <c>Hasher.FillAsync</c> ignores a file that is missing from its
 /// expected map, which is why the path and length test comes first and is not left to the hash step.
 /// </remarks>
 internal sealed class AsideCoverageCheck(SaveFolders saveFolders, Hasher hasher)
@@ -34,6 +35,13 @@ internal sealed class AsideCoverageCheck(SaveFolders saveFolders, Hasher hasher)
             WalkResult walk = await _saveFolders.WalkAsync(folder, ct).ConfigureAwait(false);
             Snapshot snapshot = walk.Snapshot;
             if (snapshot.Presence == Presence.Missing)
+            {
+                return AsideCoverage.NotChecked;
+            }
+
+            // The walk leaves a top-level .savegamebunker entry out (OD12), so the safety copy never held it either:
+            // content that was not compared is not covered, and the folder stays.
+            if (walk.Notes.Any(note => note.Kind == BackupNoteKind.LeftOutFolder))
             {
                 return AsideCoverage.NotChecked;
             }
