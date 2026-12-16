@@ -43,8 +43,8 @@ public sealed class EngineServices
         FileOperations = fileOperations;
         Canonicalizer = pathCanonicalizer;
         Clock = clock;
-        // One bounded canonicalizer for the catalog path and every overlap check, so a volume marked slow
-        // by one is short-circuited for the other (CAT-04).
+        // One bounded canonicalizer for the catalog path, every overlap check and the leftover scan, so a volume marked
+        // slow by one is short-circuited for the others (CAT-04).
         var bounded = new BoundedCanonicalizer(pathCanonicalizer, clock, LayoutChecker.ResolveTimeLimit);
         Layout = new LayoutChecker(bounded);
         Catalog = new CatalogService(paths, locations, fileOperations, bounded, Layout);
@@ -58,6 +58,8 @@ public sealed class EngineServices
         Journals = new JournalStore(fileOperations, Path.Combine(locations.LocalDataRoot, "journals"));
         ActiveRestores = new ActiveRestores();
         Restore = new RestoreEngine(Catalog, paths, Layout, SaveFolders, Archives, Backup, Journals, ActiveRestores, fileOperations, clock);
+        Recovery = new RestoreRecovery(Journals, fileOperations, Archives, clock, ActiveRestores, SaveFolders);
+        Leftovers = new LeftoverScanner(Catalog, paths, bounded, Journals);
     }
 
     /// <summary>Expands and reverses catalog path templates.</summary>
@@ -111,6 +113,17 @@ public sealed class EngineServices
     /// still running here (RST-06, plan 05-09).
     /// </summary>
     internal ActiveRestores ActiveRestores { get; }
+
+    /// <summary>
+    /// Startup recovery: lists interrupted restores, decides through the recovery table and runs the chosen action
+    /// (RST-07, RST-09). It reads the journal and the disk and never the catalog.
+    /// </summary>
+    public RestoreRecovery Recovery { get; }
+
+    /// <summary>
+    /// The startup report of leftover folders beside cataloged save folders (RST-10). It only reads.
+    /// </summary>
+    public LeftoverScanner Leftovers { get; }
 
     internal AppLocations Locations { get; }
 
