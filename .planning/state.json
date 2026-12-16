@@ -26,7 +26,7 @@
     {
       "number": "5",
       "name": "Restore",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "6",
@@ -54,5 +54,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 5 of 9 · 56% · executing"
   },
-  "updated_at": "2026-12-12T00:21:21.973Z"
+  "updated_at": "2026-12-16T15:42:25.861Z"
 }

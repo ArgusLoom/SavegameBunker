@@ -6,10 +6,10 @@ current_phase: 05
 current_phase_name: Restore
 status: executing
 stopped_at: Completed 05-07-PLAN.md
-last_updated: "2026-12-16T03:40:00Z"
+last_updated: "2026-12-16T15:42:25.804Z"
 last_activity: 2026-12-16
-last_activity_desc: Merged 05-07 (V2Driver restore) with BHV-RESTORE-019 Linux skip
-state_head: 83f5786
+last_activity_desc: Phase 05 execution started
+state_head: bb6520abe20b575f261127eba59bd06e7e87305d
 progress:
   total_phases: 9
   completed_phases: 5
@@ -31,8 +31,8 @@ See: `.planning/PROJECT.md`
 
 Phase: 05 (Restore) — EXECUTING
 Plan: 10 of 11
-Status: Ready to execute
-Last activity: 2026-12-16 — Completed 05-07-PLAN.md (BHV-RESTORE-019 skips on Linux)
+Status: Executing Phase 05
+Last activity: 2026-12-16 — Phase 05 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -398,4 +398,3 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 05 P05 | 90min | 3 tasks | 12 files |
 | Phase 05 P08 | 40min | 2 tasks | 6 files |
 | Phase 05 P06 | 22min | 3 tasks | 10 files |
-
