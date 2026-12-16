@@ -8,7 +8,14 @@ namespace SavegameBunker.Core.Backup;
 /// <summary>What a walk produced: the snapshot, and what was left out on purpose (OD12).</summary>
 /// <param name="Snapshot">The files, empty directories and unreadable paths the walk saw.</param>
 /// <param name="Notes">Informational notes, such as the left-out <c>.savegamebunker</c> folder.</param>
-public sealed record WalkResult(Snapshot Snapshot, IReadOnlyList<BackupNote> Notes);
+public sealed record WalkResult(Snapshot Snapshot, IReadOnlyList<BackupNote> Notes)
+{
+    /// <summary>
+    /// True when the walk stepped over a link. A link is in no snapshot and no archive, so a folder that holds one has
+    /// content no safety copy holds.
+    /// </summary>
+    public bool SkippedLinks { get; init; }
+}
 
 /// <summary>
 /// Reads a save folder's metadata and nothing else (ARCHITECTURE 5.1): path, length and last write
@@ -56,6 +63,7 @@ internal static class SnapshotWalker
         List<string> emptyDirectories = [];
         List<UnreadablePath> unreadable = [];
         List<BackupNote> notes = [];
+        bool skippedLinks = false;
 
         // One set for files and folders: a second name equal to an earlier one under the comparer Windows
         // restore uses cannot be extracted next to it, so it is reported, never listed (BAK-01).
@@ -107,6 +115,7 @@ internal static class SnapshotWalker
                         : ReparseRules.IsFileLink(entry.FullPath, entry.Attributes);
                     if (isLink)
                     {
+                        skippedLinks = true;
                         continue;
                     }
                 }
@@ -146,7 +155,10 @@ internal static class SnapshotWalker
         files.Sort(static (a, b) => string.CompareOrdinal(a.RelativePath, b.RelativePath));
         emptyDirectories.Sort(StringComparer.Ordinal);
         unreadable.Sort(static (a, b) => string.CompareOrdinal(a.RelativePath, b.RelativePath));
-        return new WalkResult(Snapshot.Create(root, Presence.Present, files, emptyDirectories, unreadable), notes);
+        return new WalkResult(Snapshot.Create(root, Presence.Present, files, emptyDirectories, unreadable), notes)
+        {
+            SkippedLinks = skippedLinks,
+        };
     }
 
     // The same rule a written entry must meet: valid, and already in the one spelling a ZIP and the

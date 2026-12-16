@@ -470,7 +470,9 @@ backup destination. The safety backup is what makes "exactly the archive content
 > - **Late writes.** A save written after the safety copy and before the old folder is moved aside puts
 >   the old folder back, and the restore fails.
 > - **Before the old folder is deleted** its content is checked against the safety copy. A folder that
->   is not fully in it stays beside the save folder and is named in the result.
+>   is not fully in it stays beside the save folder and is named in the result. Links inside the save
+>   folder and a top-level `.savegamebunker` entry are never in the safety copy, so a folder that holds
+>   one stays too; the restored folder does not get them back.
 > - **The trash rename.** The old folder is renamed to `<name>.savegamebunker-restore-trash-<id>` before
 >   the delete. A folder still under its "old saves" name is therefore always complete, and a
 >   half-deleted folder is never put back.

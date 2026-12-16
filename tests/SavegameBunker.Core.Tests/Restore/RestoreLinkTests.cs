@@ -206,6 +206,52 @@ public sealed class RestoreLinkTests : IDisposable
         Assert.Empty(_world.JournalFiles());
     }
 
+    [Theory]
+    [Trait("Behavior", "BHV-RESTORE-147")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_link_inside_the_save_folder_keeps_the_old_folder_so_no_link_is_lost(bool otherSaves)
+    {
+        CatalogLoad load = await _world.Backup.LoadAsync();
+        _world.Backup.WriteSave("slot.dat", "archived");
+        StoredArchive archive = await _world.BackUpAsync(load);
+        if (!otherSaves)
+        {
+            // Only a link is left, so there is nothing to protect and no safety copy.
+            File.Delete(Path.Combine(_world.SaveFolder, "slot.dat"));
+        }
+
+        string outside = _world.Backup.Combine("profiles-elsewhere");
+        Directory.CreateDirectory(outside);
+        Put(Path.Combine(outside, "profile.dat"), "profile");
+        CreateInnerLink(Path.Combine(_world.SaveFolder, "profiles"), outside);
+
+        RestoreRestored restored = Assert.IsType<RestoreRestored>(
+            (await RestoreWorld.RestoreAsync(_world.Backup.Engine(), load, archive)).Outcome);
+
+        Assert.Contains(RestorePlan.OldMarker, restored.LeftoverPath, StringComparison.Ordinal);
+        string kept = Path.Combine(restored.LeftoverPath!, "profiles");
+        Assert.True(new DirectoryInfo(kept).Attributes.HasFlag(FileAttributes.ReparsePoint), "The link was not kept.");
+        Assert.Equal("profile", Text(Path.Combine(kept, "profile.dat")));
+        Assert.Equal("archived", Text(Path.Combine(_world.SaveFolder, "slot.dat")));
+        Assert.Empty(_world.JournalFiles());
+    }
+
+    private static void CreateInnerLink(string link, string target)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            if (!TryCreateJunction(link, target))
+            {
+                Assert.Skip("platform: junction could not be created (mklink failed)");
+            }
+        }
+        else
+        {
+            CreateSymlinkOrSkip(() => Directory.CreateSymbolicLink(link, target));
+        }
+    }
+
     private async Task RestoreTwiceAndAssertLinkAsync(LinkSetup setup)
     {
         EngineServices engine = _world.Backup.Engine();
