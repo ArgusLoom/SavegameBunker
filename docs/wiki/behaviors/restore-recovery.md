@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "The recovery state table of an interrupted restore as one pure function (which row the journal and the four folders fall into, what is silent, what is asked, why no prompt is a dead end) and the write-once journal it reads (RST-06, RST-07, RST-09)"
-last_verified: 2026-12-15
+last_verified: 2026-12-16
 status: stable
 applies_to: v2
 sources:
@@ -76,3 +76,84 @@ sixth parameter and everything runs on Linux too.
 ### BHV-RESTORE-053 — A lone tmp that parses is a journal, and one question decides whether a target is taken
 - **Test:** `JournalListingTests.A_lone_tmp_holding_a_complete_plan_is_a_valid_journal_whose_path_is_the_tmp_file`, `A_lone_tmp_holding_half_a_plan_is_staging_only_and_stays_on_disk`, `A_valid_or_conflicting_journal_naming_the_target_blocks_it`, `A_journal_naming_another_target_an_invalid_journal_and_a_torn_lone_tmp_block_nothing` and `A_missing_journals_folder_blocks_nothing_and_a_file_in_its_place_cannot_be_listed` (Core tests)
 - **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the journal content is flushed before it is published, but the publish rename is not, and .NET has no portable way to flush a folder. A power loss can therefore leave a complete `<id>.json.tmp` beside restore steps that did reach the disk. A lone tmp that the strict reader accepts is listed `Valid` with the tmp file as its path, so recovery acts on it by its row; only a lone tmp the reader refuses is `StagingOnly`, which means the process stopped before the publish and no restore step had run. `CheckTargetAsync` is the one question a restore asks before it starts: `OpenJournal` when a valid or conflicting journal names the target (compared ignoring case), `CannotList` when the journals folder cannot be listed, `None` otherwise; an invalid file names no trusted target and never blocks, and KeepFolders is always the user's way out of a block.
+
+## The recovery facade (RST-07, RST-09, RST-10)
+
+`EngineServices.Recovery` is the startup side of the table. It lists journals, observes the four folders with the same `FolderObserver.Observe` the running restore uses, verifies the safety archive only when `NeedsSafetyVerdict` says the verdict can change the decision, and hashes the aside folder only when `NeedsCoverage` says so. It holds no catalog and never resolves a save template. `EngineServices.Leftovers` is separate on purpose: the leftover report must walk the catalog, and recovery must not.
+
+### BHV-RESTORE-110 — An interrupted mid-swap can be finished from Core
+- **Test:** `RestoreRecoveryTests.A_mid_swap_journal_is_scanned_assessed_and_finished_through_EngineServices_Recovery` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): a crash after the move-aside leaves row R3. Scan finds the journal, Assess returns MidSwap with FinishRestore, PutOldBack and KeepFolders, coverage Covered and PreviousSavesAreSafe when the verified safety archive holds the old folder. Execute(FinishRestore) moves the staging folder in, removes the old folder and deletes the journal, and the save folder holds the staging files.
+
+### BHV-RESTORE-111 — Silent rows run without a prompt and delete the journal
+- **Test:** `RestoreRecoveryTests.Silent_rows_leave_the_disk_as_the_tables_last_step_and_delete_the_journal` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): DiscardJournal (R1, and R9 when the save folder never existed), CleanStaging (R2, and R8 when there was nothing to protect), DeleteUnpublishedJournal (a lone tmp the reader refuses) and CleanLeftover (R5 and R6 only when the safety archive is verified and covers the aside folder, including a half-deleted trash whose remaining files are all in the archive) run with a null choice. Afterwards the journal is gone and no restore sibling remains.
+
+### BHV-RESTORE-112 — A safety archive that is not verified never makes a delete silent
+- **Test:** `RestoreRecoveryTests.A_safety_archive_that_is_not_verified_only_changes_the_sentence_and_never_deletes`, `RestoreRecoveryTests.A_locked_safety_archive_is_Unavailable_and_deletes_nothing` (Core tests; the locked-archive row skips with `platform: file-lock` off Windows)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): an unreachable backup root is VolumeNotFound, a reachable root without the file is Missing, a lock or an offline file is Unavailable, and a failed verification is Corrupt. Each of those on R5 offers only KeepFolders, PreviousSavesAreSafe is false, coverage is not computed and Assess deletes nothing. R4 with VolumeNotFound still offers PutOldBack from the old folder, and executing it returns that folder to the save folder.
+
+### BHV-RESTORE-113 — Rows the swap never produces offer only KeepFolders
+- **Test:** `RestoreRecoveryTests.Rows_the_swap_never_produces_end_in_KeepFolders_and_nothing_else` (Core tests)
+- **Why it matters:** [The save folder is never left half-written](../invariants/save-folder-never-half-written.md): R7 (the game recreated the folder), R11 (old and trash together) and R12 (live, staging and trash) have no silent action. The only choice keeps every folder and deletes the journal, so the startup report can name the folders and a later restore is not blocked forever.
+
+### BHV-RESTORE-114 — Recovery will not act on a disk the user did not see
+- **Test:** `RestoreRecoveryTests.A_disk_that_changed_since_the_assessment_is_not_acted_on` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): Execute re-reads the four folders and the safety archive's length and last-write time before the first step. The old folder disappearing, or the safety archive being touched, returns StateChanged with no mutation and the journal kept, so the next assessment decides from the new disk.
+
+### BHV-RESTORE-115 — Recovery does not depend on the catalog
+- **Test:** `RestoreRecoveryTests.RestoreRecovery_constructor_and_fields_include_no_catalog_type` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the journal already records every path. RestoreRecovery's constructor parameters and instance fields include no CatalogService, CatalogLoad, PathResolver or IPathCanonicalizer, so a hand-edited catalog cannot point a recovery action at a different folder (RST-07).
+
+### BHV-RESTORE-116 — Open folder is derived once, in Core
+- **Test:** `RestoreRecoveryTests.Open_folder_is_the_target_when_it_exists_its_parent_otherwise_and_the_journals_folder_for_an_unreadable_journal` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the UI must not invent the folder (D-07). It is the save folder when that folder exists, otherwise the parent where the siblings sit, and for an unreadable journal it is the journals folder.
+
+### BHV-RESTORE-117 — Leftovers beside cataloged save folders are reported and not touched
+- **Test:** `LeftoverScannerTests.Leftovers_beside_a_cataloged_save_folder_are_reported_and_left_byte_for_byte`, `LeftoverScannerTests.A_game_whose_save_folder_does_not_resolve_is_skipped_and_the_rest_are_reported` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): startup lists every `-tmp-`, `-old-` and `-trash-` sibling of a cataloged save folder and leaves the bytes alone (RST-10). A sibling of a leaf that is not in the catalog is not reported. A game whose path does not resolve is skipped; the others are still reported. A leftover whose catalog entry was removed is not reported, because the walk is cataloged games only.
+
+### BHV-RESTORE-118 — A folder a valid journal names is recovery's, not a leftover
+- **Test:** `LeftoverScannerTests.A_sibling_a_valid_journal_names_is_not_reported` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the scanner drops any path a valid journal lists as its staging, old or trash folder. Recovery owns those. A stray sibling of the same save folder, with an id no journal names, is still reported.
+
+### BHV-RESTORE-119 — KeepFolders deletes the journal and nothing else
+- **Test:** `RestoreRecoveryTests.KeepFolders_deletes_only_the_journal_and_any_other_choice_is_a_caller_bug`, `RestoreRecoveryTests.A_parent_that_cannot_be_read_offers_only_KeepFolders` (Core tests; the deny-read row skips with `platform: deny-acl` off Windows)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): every prompted row offers KeepFolders, including R7, an unreadable journal, two journals for one target, a folder that cannot be observed, and R6 when the safety archive is missing. Executing it deletes only that journal file. Every folder, and every other journal file, stays byte for byte, so the leftover report can name the folders and a new restore of the game is no longer blocked. Any other choice on those rows throws, because the caller offered something the table does not.
+
+### BHV-RESTORE-139 — Aside coverage is the safety manifest's content, and an uncovered file wins
+- **Test:** `RestoreRecoveryTests.Coverage_is_by_content_against_the_verified_safety_manifest`, `RestoreRecoveryTests.An_uncovered_file_wins_over_a_file_that_cannot_be_read` (Core tests; the unreadable-file row skips with `platform: file-lock` off Windows)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): when the archive is verified and exactly one aside folder is present, recovery hashes every file against the manifest. A file the manifest lacks, or whose length or SHA-256 differs, is NotCovered, and that wins over another file that could not be read. An unreadable file with nothing known to be uncovered is NotChecked. R5 with a late write is NotCovered and offers only KeepFolders. A half-deleted trash whose remaining files are all in the archive is Covered and cleans up silently. Missing plus a late write stays KeepFolders, and the late file is still there after KeepFolders.
+
+### BHV-RESTORE-140 — A safety archive of another game is corrupt
+- **Test:** `RestoreRecoveryTests.A_safety_archive_of_another_game_is_Corrupt` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): a manifest whose game id is not the journal's game is Corrupt, the same as a failed verification. PutOldBack from that archive is not offered, so one game's backup cannot be written over another's saves.
+
+### BHV-RESTORE-141 — FinishRestore re-checks staging before it moves anything
+- **Test:** `RestoreRecoveryTests.FinishRestore_at_R3_refuses_staging_whose_bytes_no_longer_match_the_archive` (Core tests)
+- **Why it matters:** [The save folder is never left half-written](../invariants/save-folder-never-half-written.md): at R3, FinishRestore first reads the staging folder against the archive that was being restored. A flipped byte, or an archive that cannot be read, returns Failed with VerificationFailed, no folder moved and the journal kept. A second assessment still offers FinishRestore, PutOldBack and KeepFolders.
+
+### BHV-RESTORE-142 — Recovery does not act on a restore this process is still running
+- **Test:** `RestoreRecoveryTests.Recovery_skips_a_restore_that_is_still_running_in_this_process` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): Scan omits a journal whose restore id is registered in the shared ActiveRestores, and Execute on an assessment of that journal returns StateChanged with no mutation. After the restore ends, nothing of it is listed.
+
+### BHV-RESTORE-143 — Long actions report bytes and can be cancelled until the first move
+- **Test:** `RestoreRecoveryTests.A_cancel_before_the_first_move_stops_and_a_cancel_after_it_does_not`, `RestoreRecoveryTests.Cancelling_during_extraction_of_PutOldBack_leaves_row_R8_and_a_second_run_finishes`, `RestoreRecoveryTests.PutOldBack_from_the_safety_archive_reports_the_extracted_bytes`, `RestoreRecoveryTests.A_failed_move_in_of_PutOldBack_from_the_archive_leaves_row_R8_and_a_second_run_finishes` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the token is checked before each step until the first folder move, and the extraction receives it. Cancelled before Execute writes nothing. Cancelled during the extraction of PutOldBack at R9 returns Cancelled, the disk is row R8 and a second Execute finishes. Cancelled after the first move, the action completes. PutOldBack from the safety archive reports extracted bytes and ends at the archive's total. A move-in that fails leaves row R8 with the journal kept, and a second Execute finishes it.
+
+### BHV-RESTORE-144 — Leftovers are looked for beside a link and beside its target
+- **Test:** `LeftoverScannerTests.A_folder_found_beside_both_the_cataloged_path_and_its_resolved_target_is_reported_once`, `LeftoverScannerTests.A_v1_leftover_beside_a_junction_is_reported_together_with_one_beside_the_target` (Core tests; the junction row skips with `platform: junction` off Windows)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): v1 moved a link itself, so its leftovers sit beside the cataloged path, which can differ from the resolved target. The scanner looks beside both and reports a folder found from both sides once. A v1 `-old-` sibling of the link is reported together with one beside the resolved target.
+
+### BHV-RESTORE-145 — A lone tmp that parses is recovered by its row
+- **Test:** `RestoreRecoveryTests.A_lone_parseable_tmp_journal_is_recovered_by_its_row_and_the_tmp_file_is_deleted` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the publish rename is not flushed. A lone `.json.tmp` that the strict reader accepts is a valid journal whose path is the tmp file. Assess gives its row, and the action deletes that tmp file when it finishes.
+
+### BHV-RESTORE-146 — An aside folder is checked again immediately before it would be deleted
+- **Test:** `RestoreRecoveryTests.A_file_written_into_the_aside_folder_after_the_assessment_stops_the_delete`, `RestoreRecoveryTests.A_file_written_into_the_old_folder_during_the_staging_check_stops_FinishRestore_before_any_move`, `RestoreRecoveryTests.A_trash_file_rewritten_with_the_same_length_and_its_old_time_is_kept`, `RestoreRecoveryTests.An_aside_file_that_cannot_be_read_at_execution_stops_a_silent_cleanup`, `RestoreRecoveryTests.An_unreadable_old_folder_is_not_deleted_when_FinishRestore_keeps_it` (Core tests; the two held-file rows skip with `platform: file-lock` off Windows)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): FinishRestore at R3 with coverage Covered, and CleanLeftover at R5 and R6, compute coverage again by content as the last read-only step before the first mutation. Anything but Covered returns StateChanged, the journal stays, and no folder is moved. A file written into the old folder during the staging check is the same stop, and no MoveDirectoryAsync is logged. A file that cannot be read makes the second assessment NotChecked, whose choices delete nothing, so the stop cannot loop. The window left starts for each file when the re-check has hashed it and ends when that file is deleted. At R10 the same check runs after the move-in: a trash file rewritten with the same length and its old last-write time comes back Completed with LeftoverPath naming the trash, the save folder holding the archive, and the rewritten bytes still in the trash.
+
+### BHV-RESTORE-148 — Nothing deletes an aside folder that is not covered, and R10 deletes the trash last
+- **Test:** `RestoreRecoveryTests.FinishRestore_without_proof_keeps_the_old_folder_and_names_it`, `RestoreRecoveryTests.PutOldBack_at_R3_puts_the_old_folder_back_and_deletes_staging`, `RestoreRecoveryTests.PutOldBack_from_a_verified_archive_leaves_exactly_that_content`, `RestoreRecoveryTests.An_uncovered_trash_and_an_unverified_archive_offer_only_KeepFolders_at_R10`, `RestoreRecoveryTests.PutOldBack_at_R10_deletes_the_trash_only_after_the_move_in`, `RestoreRecoveryTests.A_failed_trash_delete_names_the_leftover_and_a_failed_move_keeps_the_journal` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): one deletion rule. FinishRestore at R3 with the safety archive missing, or the backup root gone, still offers finishing, moves the staging folder in, keeps the old folder byte for byte, names it as LeftoverPath and does not move or delete it. R5 and R6 without a verified archive offer no FinishRestore. PutOldBack at R3 puts the old folder back and deletes staging. PutOldBack from a verified archive at R8, R9 and a covered R10 leaves the save folder holding the archive's content with the manifest's times. An uncovered trash, or a missing or corrupt archive, offers only KeepFolders at R10. PutOldBack at R10 deletes the trash last: a failed extraction leaves the trash byte-identical and the journal kept, and deleting the archive afterwards leaves only KeepFolders; a failed move-in leaves staging and trash, a second assessment is TrashAlone, and a second Execute finishes. The call log shows the move-in before the trash delete. A failed trash delete returns Completed with that folder as LeftoverPath and the journal gone. A failed move returns Failed and keeps the journal.
+
