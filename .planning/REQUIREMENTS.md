@@ -80,19 +80,19 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Restore and recovery (RST)
 
-- [ ] **RST-01**: User is asked to confirm before anything is written; a declined restore leaves no archive behind, and restore never deletes an archive (OD13)
-- [ ] **RST-02**: After confirmation restore runs `EnsureBackup` and continues only on `Created`, `Reused` or `NothingToProtect`; a readability probe stops it before any write when a file is unreadable, naming the file (OD20)
-- [ ] **RST-03**: Restore extracts with its own extractor (never `ExtractToDirectory`) into a sibling staging folder, rejects any entry the validator refuses, skips `.savegamebunker/`, verifies against the manifest (supported version, game identity, unique Windows-style destination paths, exact membership) and sets each file's last-write time from the manifest; a broken v2 manifest fails closed
-- [ ] **RST-04**: The swap is move-aside then move-in at the resolved target of a save folder that is a junction or directory symlink; the link itself is never moved, and the target is re-resolved immediately before the move-aside
-- [ ] **RST-05**: User sees the restore result name the archive that served as the safety copy; new archives carry no `-pre-restore` suffix (OD15)
-- [ ] **RST-06**: A write-once `RestorePlan` journal in `%LOCALAPPDATA%\SavegameBunker\journals\` is flushed to disk before the first mutation and deleted when the restore ends; cancellation before the swap deletes it and causes no prompt
-- [ ] **RST-07**: Recovery is a pure function from the `RestorePlan` and the folders found on disk (live, old, new, safety archive readable) to the allowed actions, specified as a state table in phase 5's plan before code, covered by a totality test; unknown states are preserved and reported, and recovery never re-resolves the catalog
+- [x] **RST-01**: User is asked to confirm before anything is written; a declined restore leaves no archive behind, and restore never deletes an archive (OD13)
+- [x] **RST-02**: After confirmation restore runs `EnsureBackup` and continues only on `Created`, `Reused` or `NothingToProtect`; a readability probe stops it before any write when a file is unreadable, naming the file (OD20)
+- [x] **RST-03**: Restore extracts with its own extractor (never `ExtractToDirectory`) into a sibling staging folder, rejects any entry the validator refuses, skips `.savegamebunker/`, verifies against the manifest (supported version, game identity, unique Windows-style destination paths, exact membership) and sets each file's last-write time from the manifest; a broken v2 manifest fails closed
+- [x] **RST-04**: The swap is move-aside then move-in at the resolved target of a save folder that is a junction or directory symlink; the link itself is never moved, and the target is re-resolved immediately before the move-aside
+- [x] **RST-05**: User sees the restore result name the archive that served as the safety copy; new archives carry no `-pre-restore` suffix (OD15)
+- [x] **RST-06**: A write-once `RestorePlan` journal in `%LOCALAPPDATA%\SavegameBunker\journals\` is flushed to disk before the first mutation and deleted when the restore ends; cancellation before the swap deletes it and causes no prompt
+- [x] **RST-07**: Recovery is a pure function from the `RestorePlan` and the folders found on disk (live, old, new, safety archive readable) to the allowed actions, specified as a state table in phase 5's plan before code, covered by a totality test; unknown states are preserved and reported, and recovery never re-resolves the catalog
 - [ ] **RST-08**: User whose restore was interrupted sees a plain-language prompt offering only the actions the state allows ("Finish restore", "Put old saves back", "Not now", "Open folder"); the "previous saves are safe" sentence appears only when the safety archive was fully verified, and the disk state is re-read before acting
-- [ ] **RST-09**: A leftover old folder after a completed swap is cleaned silently only when the safety archive is verified and the state is exactly live + old with matching ids; otherwise the user is prompted (OD19)
-- [ ] **RST-10**: Startup reports v1's leftover `*.savegamebunker-restore-old-*` folders and stray `*-restore-tmp-*` staging folders without touching them
-- [ ] **RST-11**: Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state; a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume
-- [ ] **RST-12**: Move and delete retry a bounded number of times only on the error codes recorded for transient locks on `windows-latest`; the aside-folder delete clears read-only attributes and never follows reparse points; a failed cleanup after the swap is "succeeded with a leftover", not a failed restore
-- [ ] **RST-13**: User can cancel a restore at stage boundaries; Cancel is disabled with a reason during the swap
+- [x] **RST-09**: A leftover old folder after a completed swap is cleaned silently only when the safety archive is verified and the state is exactly live + old with matching ids; otherwise the user is prompted (OD19)
+- [x] **RST-10**: Startup reports v1's leftover `*.savegamebunker-restore-old-*` folders and stray `*-restore-tmp-*` staging folders without touching them
+- [x] **RST-11**: Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state; a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume
+- [x] **RST-12**: Move and delete retry a bounded number of times only on the error codes recorded for transient locks on `windows-latest`; the aside-folder delete clears read-only attributes and never follows reparse points; a failed cleanup after the swap is "succeeded with a leftover", not a failed restore
+- [x] **RST-13**: User can cancel a restore at stage boundaries; Cancel is disabled with a reason during the swap
 
 ### Design (DSGN)
 
@@ -207,19 +207,19 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | BAK-13 | Phase 4 | Complete |
 | BAK-14 | Phase 4 | Complete |
 | BAK-15 | Phase 4 | Complete |
-| RST-01 | Phase 5 | Pending |
-| RST-02 | Phase 5 | Pending |
-| RST-03 | Phase 5 | Pending |
-| RST-04 | Phase 5 | Pending |
-| RST-05 | Phase 5 | Pending |
-| RST-06 | Phase 5 | Pending |
-| RST-07 | Phase 5 | Pending |
+| RST-01 | Phase 5 | Complete |
+| RST-02 | Phase 5 | Complete |
+| RST-03 | Phase 5 | Complete |
+| RST-04 | Phase 5 | Complete |
+| RST-05 | Phase 5 | Complete |
+| RST-06 | Phase 5 | Complete |
+| RST-07 | Phase 5 | Complete |
 | RST-08 | Phase 7 | Pending |
-| RST-09 | Phase 5 | Pending |
-| RST-10 | Phase 5 | Pending |
-| RST-11 | Phase 5 | Pending |
-| RST-12 | Phase 5 | Pending |
-| RST-13 | Phase 5 | Pending |
+| RST-09 | Phase 5 | Complete |
+| RST-10 | Phase 5 | Complete |
+| RST-11 | Phase 5 | Complete |
+| RST-12 | Phase 5 | Complete |
+| RST-13 | Phase 5 | Complete |
 | DSGN-01 | Phase 6 | Complete |
 | DSGN-02 | Phase 6 | Complete |
 | DSGN-03 | Phase 6 | Complete |

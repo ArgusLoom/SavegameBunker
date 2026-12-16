@@ -228,7 +228,7 @@ Settled inside the named phase's plan or discussion, not before:
   use full content equality). SETTLED by A1 (exact time compare, tolerance zero), pending owner
   confirmation; see "Owner assumptions to confirm (Phase 4)" below.
 - Phase 5 plan: full versus cheap verification of the safety archive at recovery (research
-  recommends full).
+  recommends full). SETTLED: full (`ArchiveVerifier`, plan 05-09).
 - Owner, 2026-12-12: `legacy/`, `V1Driver` and `Acceptance.V1` stay until Phase 9 (cutover) instead of being deleted at Phase 5's exit; ROADMAP and CLAUDE.md updated. Phase 5 planning decisions D-01 to D-12, accepted on the owner's delegation, are in `phases/05-restore/05-DECISION-INPUTS.md`.
 - Phase 7 plan, owner, 2026-12-12: the copy and placement for the restore and recovery gaps in `06-UI-SPEC.md` are approved in `phases/05-restore/05-DECISION-INPUTS.md` section F. Move them into the UI spec before building; leftovers show as an InfoBar on the game, not as a startup dialog.
 - Phase 7 and 8 plans, owner, 2026-12-12: 17 further mismatches between `06-UI-SPEC.md`, the requirements and Core are settled in the same file, section G (G1 to G17). G5, G14, G15 and G16 need code changes outside the views.
@@ -240,6 +240,15 @@ Settled inside the named phase's plan or discussion, not before:
   deleting it.
 - Phase 6: the status word, "backed up" versus "protected" (research recommends "backed up").
 - Phase 5 recovery state table exists in `phases/05-restore/05-01-PLAN.md` (D-12): Phase 7 may now cast the recovery cards' visibility rules from it; UI-SPEC follow-ups of 05-DECISION-INPUTS section E stay open for Phase 7, plus the KeepFolders action the cross-AI review added (it extends RST-08's list).
+- **E1** `06-UI-SPEC.md` §9 recovery card "Put old saves back": it uses the old folder while that is complete, else the verified safety archive, as the decision's `PutOldBackFrom` says; visibility comes from the state table.
+- **E2** §6 backup-row note: session-only (D-06).
+- **E3** Missing copy (restored with a leftover, startup leftover report and its slot in §12.5, restore failure title, safety copy stopped the restore): approved texts and placement are in `05-DECISION-INPUTS.md` section F.
+- **E4** §14 open item "Open folder": resolved by D-07 (the assessment exposes the path).
+- **E5** §3 post-restore status: backed by D-04 (`StatusVerdict.MatchedArchive`).
+- **E6** KeepFolders on every recovery card: see section F.
+- **E7** Copy for `SavesChangedDuringRestore`, `JournalFolderUnavailable` and `ArchiveGameMismatch` (the resx strings are provisional, D-08): see section F.
+- **E8** Prompt note about links inside a save folder (the walker skips them; BHV-RESTORE-004): see section F, including its open Core change.
+- **E9** The view model runs recovery scan and execute as a queued `Recovery` operation: see section F.
 
 ### Owner assumptions (Phase 4), accepted 2026-12-11
 
@@ -281,6 +290,85 @@ the deferred real-OneDrive check runs (before Phase 9).
 
 A5 and A9 were absorbed into plans 04-03 and 04-02; A10 is the exit figure itself.
 
+### Owner assumptions (Phase 5), planner defaults
+
+Written 2026-12-16 at the phase exit. Each is a planner default, reversible, with its alternative, and has
+a row in `docs/DECISIONS.md`. Items marked "owner" were decided on 2026-12-12 and need no confirmation.
+
+- **A1, live plus trash:** cleaned silently under the same condition as live plus old (verified safety
+  archive). Alternative: always prompt.
+- **A2, journal position:** written after `EnsureBackup`, before the first restore mutation. Alternative:
+  before `EnsureBackup`, which makes every safety-copy failure a recovery state.
+- **D-11 (departure), journal folder:** `<AppLocations.LocalDataRoot>/journals` through the existing
+  `Create` parameter. Alternative: a new parameter and a `CompositionTests` change.
+- **D-02 (extension), restore request:** carries the caller's `CatalogLoad` and `OperationId` besides the
+  `StoredArchive`. Alternative: the engine opens the catalog itself.
+- **Restore id:** a GUID in the journal and folder names, not the operation id D-01 names. Alternative:
+  the operation id, which restarts at 1 per process.
+- **Inconclusive archives:** access denied, a lock and an offline cloud file do not refuse before the
+  question; the inspection runs again after the safety copy. Alternative: refuse at once (breaks
+  BHV-RESTORE-026).
+- **Readability probe result:** the shape of `EnsureBackup`'s unreadable refusal (`Stopped` with
+  `SaveFilesUnreadable`). Alternative: a separate `RestoreFailed` code.
+- **Leftovers:** reported, never swept, v1's `-tmp-` folders included (research D13). Alternative: sweep
+  `-tmp-` siblings as v1 did.
+- **D-04, status:** older-archive match bounded by the newest live write and 20 manifest reads; a restored
+  legacy archive and a FAT or exFAT save folder still read Changed. Alternative: persist the restored
+  archive per game.
+- **Folder-move retry set:** the low 16 bits {0x05, 0x20, 0x21} from the 05-01 recording. Alternative:
+  whole-value matching.
+- **Put back from the safety archive (D-01):** only in rows R8 and R9 with `LiveExistedBefore` and R10,
+  only when Verified, at R10 only when the trash is Covered, and the trash is deleted only after the
+  move-in. Alternative: also offer it in R3/R4 when old is present.
+- **KeepFolders:** every recovery prompt offers "keep the folders, forget the journal", a fifth action
+  beside RST-08's four. Alternative: no such action, which leaves R7, R11, R12, RU, RJ, RC and the
+  unverified R8 to R10 as dead ends that block the game.
+- **Aside coverage (owner):** every delete of an aside folder needs it provably in the safety copy: by
+  metadata right after the move-aside (put back), by content after the move-in, and by content at
+  recovery. Residual: from the hash of a file to its delete. Cost: one more read of the save set, which
+  cannot be cancelled. Phase 7 copy must not call an `-old-` or `-trash-` leftover safe to delete.
+- **Late writes:** a save written during the restore puts the old folder back and the restore fails with
+  `SavesChangedDuringRestore`. Alternative: keep the changed folder as a named leftover and finish.
+- **Staging verification:** tolerates 2 s on last-write times; content decides. Alternative: exact times,
+  which refuses every NTFS-made archive on a FAT save volume.
+- **FinishRestore at R3:** re-checks staging read-only against the restored archive first and needs that
+  archive readable. Alternative: trust the check made before the move-aside.
+- **Lone `.json.tmp`:** one that parses is a journal; the publish rename is not flushed. Alternative: a
+  Windows-only folder flush through P/Invoke, outside the portable Core.
+- **Another game's archive:** refused, also after a hand move or an id change. Alternative: accept it with
+  a warning in the prompt.
+- **Restore limits:** 100,000 files, 100,000 folder entries and 32 GiB apply to every archive, so a live
+  folder over them gets a safety copy this app would refuse to restore. Alternative: refuse such restores
+  before the question.
+- **Status slack:** the older-archive search skips an archive only when its `Instant` plus 1 h 1 s is
+  before the newest live write. Alternative: no time bound, the 20-read cap alone.
+- **Flush:** each extracted file is flushed to disk. Alternative: no flush, which lets a power loss empty
+  verified staging.
+- **Failed final journal delete:** still `Restored`; the journal lands in R1 and blocks that target until
+  startup discards it. Alternative: `FailedPendingRecovery`.
+- **`ActiveRestores`:** an in-process registry keeps startup recovery away from a running restore.
+  Alternative: only the Phase 7 queue rule.
+- **Parent ACL denial:** IOException 0x80070005 like a held file, so it is retried and reported as
+  `SaveFolderInUse`. Alternative: a distinct error code.
+- **Throwing callbacks:** a throwing confirm propagates with nothing written; a throwing `onSwapBegin` is
+  rethrown after staging and journal are deleted. Alternative: map both to `Failed`.
+- **Aside re-check at recovery:** every action that deletes an aside folder computes coverage again by
+  content right before its first mutation; anything but Covered stops it. Alternative: a metadata walk,
+  which misses a write that keeps length and time.
+- **Coverage precedence:** a missing or different file makes the folder NotCovered even when another file
+  cannot be read. Alternative: NotChecked, which keeps FinishRestore at R3 over a known-uncovered file.
+- **One deletion rule (owner):** an aside folder is deleted only when the Verified safety archive provably
+  holds it, also after a click; FinishRestore at R3 without that proof keeps the old folder as a named
+  leftover, and R5 and R6 then offer only KeepFolders. Phase 7's "Finish restore" card must say so.
+- **No engine lock (owner):** the single-slot `OperationQueue` is the only lock between two restores of
+  one target.
+- **CI timeout (owner):** raise `timeout-minutes` in `test.yml` rather than shrink the sweep matrix. Not
+  needed: no `.github` file changed in Phase 5.
+
+Scope: no bulk restore API (D-09); the backup-row note "your saves from before the restore" is
+session-only, with no manifest field (D-06); a completed swap has no undo; the recovery prompt UI is
+Phase 7 (RST-08); `legacy/` stays until Phase 9 (D-10).
+
 ### Phase 5 note (from Phase 4)
 
 `RestoreRequest` must accept a `StoredArchive` (or its path), not an `ArchiveName`: a renamed `.zip`
@@ -289,7 +377,9 @@ has no parsed name (RESEARCH F4).
 From the Phase 4 deep review (decided 2026-12-11 on the owner's delegation, ledger in
 `04-REVIEW-DISPOSITION.md`):
 
-- **IN-04 belongs in a Phase 5 plan.** `PhysicalFileOperations.DeleteTree` treats every reparse-flagged
+- **IN-04: done by plan 05-03.** The manual UAT row for the cloud placeholder case is "Tree delete of a
+  folder that holds a cloud placeholder subfolder (IN-04)" in
+  `phases/05-restore/05-VALIDATION.md`, not yet run. Original note: `PhysicalFileOperations.DeleteTree` treats every reparse-flagged
   folder as a link and calls a non-recursive delete, so a populated OneDrive Files On-Demand folder
   fails with "directory not empty", although `ReparseRules` archives it as content. Fix it with
   `ReparseRules.IsDirectoryLink` before restore first calls `DeleteDirectoryAsync`. It was not fixed in
