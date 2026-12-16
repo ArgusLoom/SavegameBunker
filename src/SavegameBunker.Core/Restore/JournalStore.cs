@@ -109,14 +109,21 @@ internal sealed class JournalStore
         List<string> files;
         try
         {
-            if (File.Exists(Folder))
+            // GetAttributes, never Directory.Exists, which answers false for a folder that cannot be looked at (see
+            // FolderObserver). Only not-found is empty; on the first run the parent is missing too.
+            FileAttributes attributes;
+            try
             {
-                return new JournalListing(false, []);
+                attributes = File.GetAttributes(Folder);
             }
-
-            if (!Directory.Exists(Folder))
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
             {
                 return new JournalListing(true, []);
+            }
+
+            if ((attributes & FileAttributes.Directory) == 0)
+            {
+                return new JournalListing(false, []);
             }
 
             files = [.. Directory.EnumerateFiles(Folder, "*", ListEverything)];

@@ -5,6 +5,7 @@ using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Tests.Faults;
 using SavegameBunker.Core.Paths;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Tests.Backup;
 using SavegameBunker.Core.Tests.IO;
 
 namespace SavegameBunker.Core.Tests.Restore;
@@ -320,6 +321,19 @@ public sealed class JournalListingTests : IDisposable
         Assert.Null(entry.Plan);
         Assert.NotNull(entry.Problem);
         Assert.Equal(torn, await File.ReadAllBytesAsync(path, Ct));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-052")]
+    public async Task A_journals_folder_that_cannot_be_observed_is_not_readable_rather_than_empty()
+    {
+        WriteJson(PlanFor("saves", "game"));
+        using IDisposable _ = SnapshotWalkerTests.DenyRead(_temp.Combine("local"));
+
+        JournalListing listing = await Store().ListAsync(Ct);
+
+        Assert.False(listing.Readable);
+        Assert.Empty(listing.Entries);
     }
 
     [Fact]
