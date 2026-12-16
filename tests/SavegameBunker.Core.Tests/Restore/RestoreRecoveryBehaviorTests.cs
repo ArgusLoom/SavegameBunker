@@ -93,6 +93,22 @@ public sealed partial class RestoreRecoveryTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-RESTORE-112")]
+    public async Task A_safety_archive_path_that_cannot_be_opened_is_Unavailable_not_Missing()
+    {
+        RecoveryScene scene = await _world.ArrangeAsync(new SceneLayout(true, true, false, false), true, true);
+        // A directory at the path: something is there, but it cannot be opened as a file.
+        File.Delete(scene.SafetyArchive!);
+        Directory.CreateDirectory(scene.SafetyArchive!);
+
+        RecoveryAssessment assessment = await AssessAsync(scene);
+
+        Assert.Equal(SafetyArchiveState.Unavailable, assessment.Facts.Safety);
+        Assert.Equal([RecoveryChoice.KeepFolders], assessment.Decision.Choices);
+        Assert.True(Directory.Exists(scene.Plan.Old));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-RESTORE-140")]
     public async Task A_safety_archive_of_another_game_is_Corrupt()
     {

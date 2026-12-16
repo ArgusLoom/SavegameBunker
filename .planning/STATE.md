@@ -9,7 +9,7 @@ stopped_at: Completed 05-07-PLAN.md
 last_updated: "2026-12-16T03:40:00Z"
 last_activity: 2026-12-16
 last_activity_desc: Merged 05-07 (V2Driver restore) with BHV-RESTORE-019 Linux skip
-state_head: b92717c
+state_head: 83f5786
 progress:
   total_phases: 9
   completed_phases: 5
@@ -38,7 +38,7 @@ Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` �
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
 Progress: [██████░░░░] 56% of phases
-V2 acceptance: 306 of 357 `_V2` results pass (86 %), the milestone's progress metric (ROADMAP "Progress metric"); measured on the Windows dev host by the Phase 4 exit gate, the other 51 are 48 pending Restore and 3 platform skips (the Linux leg shows 271 of 357 because symlink, junction, ACL and file-lock rows skip there)
+V2 acceptance: 355 of 358 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); measured on the Windows dev host on 2026-12-16 at 83f5786, the other 3 are platform skips, none pending (the Linux leg was not re-counted)
 
 ## Decisions Made
 

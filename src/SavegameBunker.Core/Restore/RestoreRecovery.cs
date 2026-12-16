@@ -202,9 +202,6 @@ public sealed class RestoreRecovery
             return RecoveryOutcome.StateChanged();
         }
 
-        // The table is pure, so the same facts decide the same way. The call is the second look the action takes.
-        _ = RestoreRecoveryTable.Decide(shown.Facts);
-
         if (choice is null)
         {
             return shown.Decision.Silent switch
@@ -519,11 +516,6 @@ public sealed class RestoreRecovery
         if (!_store.IsRootReachable(plan.BackupRoot))
         {
             return (SafetyArchiveState.VolumeNotFound, null);
-        }
-
-        if (!File.Exists(path))
-        {
-            return (SafetyArchiveState.Missing, null);
         }
 
         Result<VerifiedArchive> verified = await _verifier.VerifyAsync(path, bytes, ct).ConfigureAwait(false);
