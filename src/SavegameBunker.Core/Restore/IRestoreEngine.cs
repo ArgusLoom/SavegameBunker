@@ -23,7 +23,7 @@ public sealed record RestoreRequest(CatalogLoad Catalog, GameId Game, StoredArch
 
 /// <summary>What the confirmation question is about; the UI words it and Core words nothing (CONT-04).</summary>
 /// <param name="Game">The game whose saves would be replaced.</param>
-/// <param name="Archive">The archive that would be restored.</param>
+/// <param name="Archive">The archive that would be restored, as the listing reads it from disk, never the caller's record.</param>
 /// <param name="SaveFolder">The cataloged save folder, the expansion the user knows.</param>
 /// <param name="Target">The folder the swap acts on; it differs from <paramref name="SaveFolder"/> only for a link.</param>
 /// <param name="LiveNewestWriteUtc">

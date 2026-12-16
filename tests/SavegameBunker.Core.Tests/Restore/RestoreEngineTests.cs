@@ -118,6 +118,18 @@ public sealed class RestoreEngineTests : IDisposable
 
     [Fact]
     [Trait("Behavior", "BHV-RESTORE-071")]
+    public async Task The_question_names_the_archive_as_it_is_on_disk_not_as_the_caller_passed_it()
+    {
+        (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();
+        StoredArchive stale = archive with { TakenAt = archive.TakenAt.AddDays(-30), Kind = ArchiveKind.Partial };
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(_world.Backup.Engine(), load, stale, answer: false);
+
+        Assert.Equal(archive, Assert.Single(run.Prompts).Archive);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-071")]
     public async Task The_question_carries_the_cataloged_folder_the_target_the_archive_and_the_newest_save_write()
     {
         (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();

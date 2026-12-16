@@ -122,7 +122,7 @@ internal sealed class RestoreEngine : IRestoreEngine
         OperationId id = request.Operation;
 
         // Step 8: ask. A declined restore returns here with nothing written and nothing reported.
-        RestorePrompt prompt = new(request.Game, request.Archive, game.SaveFolder, target, ready.LiveNewestWriteUtc);
+        RestorePrompt prompt = new(request.Game, ready.Archive, game.SaveFolder, target, ready.LiveNewestWriteUtc);
         if (!await confirm(prompt, ct).ConfigureAwait(false))
         {
             return RestoreOutcome.Declined();
