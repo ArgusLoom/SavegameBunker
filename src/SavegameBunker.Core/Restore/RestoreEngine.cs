@@ -16,7 +16,7 @@ namespace SavegameBunker.Core.Restore;
 /// pinned by the call-log tests, and no step may move:
 /// <list type="number">
 /// <item><description>Resolve the game; a path failure is returned as it is.</description></item>
-/// <item><description>A backup root that is unset or unreachable is <c>BackupRootUnavailable</c>; then the overlap check, which also gives the canonical target, the only path a mutating call may receive for the save folder (RST-04).</description></item>
+/// <item><description>A backup root that is unset or unreachable is <c>BackupRootUnavailable</c>. A cataloged volume root is <c>SaveFolderNoSibling</c> before the overlap check, because that root contains every backup on its volume and the overlap check would hide the refusal. Then the overlap check, which gives the canonical target, the only path a mutating call may receive for the save folder; a target that is itself a volume root or whose parent is not a directory is refused before the question (RST-04).</description></item>
 /// <item><description>The archive must be a direct child of the game's archive folder (T-05-10).</description></item>
 /// <item><description>Inspect the archive (<see cref="RestoreArchiveInspector"/>): limits, names, membership, game identity. A definitive refusal stops here; a read failure (a lock, access denied, an offline cloud file) lets the question be asked and the inspection runs again after the safety copy (RST-03, research Pitfall 1).</description></item>
 /// <item><description>A journal that names the target, or a journals folder that cannot be listed, refuses the restore (RST-06).</description></item>
@@ -26,7 +26,7 @@ namespace SavegameBunker.Core.Restore;
 /// <item><description>The safety copy: <c>EnsureBackup</c> with <see cref="EnsureBackupOptions.ForRestoreSafetyCopy"/>, and <see cref="RestoreGate"/> decides whether to go on (OD13, OD15).</description></item>
 /// <item><description>Register the restore id in <see cref="ActiveRestores"/> and publish the journal: the first restore mutation (RST-06).</description></item>
 /// <item><description>Step 2 (Extracting): extract into the staging sibling, then verify the staging tree against the manifest (RST-03).</description></item>
-/// <item><description>Step 3 (Swapping): from here the caller's token is ignored (RST-13). Move the live folder aside, check that nothing was written to it since the probe and put it back if something was (review finding 1), move the staging folder in, prove by content that the safety copy holds the old folder (review round 4), rename it to the trash name, delete it, delete the journal (D-01).</description></item>
+/// <item><description>Step 3 (Swapping): the save folder is resolved again first, and a different target or a layout failure deletes the staging folder and the journal without touching the live folder (RST-04). From the swap on the caller's token is ignored (RST-13). Move the live folder aside, check that nothing was written to it since the probe and put it back if something was (review finding 1), move the staging folder in, prove by content that the safety copy holds the old folder (review round 4), rename it to the trash name, delete it, delete the journal (D-01).</description></item>
 /// </list>
 /// Restore never deletes an archive, and no step deletes a folder that may hold saves the safety copy lacks.
 /// A failure inside the swap is mapped by <see cref="FolderObserver"/> and <see cref="RestoreRecoveryTable.Decide"/>, the
@@ -246,7 +246,21 @@ internal sealed class RestoreEngine : IRestoreEngine
             return await FailCleanAsync(attempt, failure).ConfigureAwait(false);
         }
 
-        // Step 14 (05-07) goes here. Step 15: the last point a cancellation can take effect.
+        // Step 14. The link may have been retargeted since the question. A layout failure keeps the error the check
+        // returned (an unplugged backup drive is not a moved save folder); only a different canonical target is
+        // SaveFolderChanged. Staging and the journal go either way, and the live folder is not touched.
+        Result<string> again = await _layout.RequireDisjointAsync(game.BackupRoot!, game.LayoutGames, request.Game, ct).ConfigureAwait(false);
+        if (!again.IsSuccess)
+        {
+            return await FailCleanAsync(attempt, again.Error!).ConfigureAwait(false);
+        }
+
+        if (!WindowsPathComparer.Instance.Equals(again.Value, plan.Target))
+        {
+            return await FailCleanAsync(attempt, OperationError.Of(ErrorCode.SaveFolderChanged, game.SaveFolder)).ConfigureAwait(false);
+        }
+
+        // Step 15: the last point a cancellation can take effect.
         ct.ThrowIfCancellationRequested();
         throttle.Report(new OperationProgress(id, OperationPhase.Swapping, 0, 0, false));
         if (onSwapBegin is not null)
@@ -376,6 +390,13 @@ internal sealed class RestoreEngine : IRestoreEngine
                 game.BackupRoot ?? (string.IsNullOrWhiteSpace(template) ? request.Catalog.Path : template)));
         }
 
+        // A volume root contains every backup that lives on it, so the overlap check below would report a layout
+        // error and SaveFolderNoSibling would be unreachable. Refuse it here, before any question and before any write.
+        if (IsVolumeRoot(game.SaveFolder))
+        {
+            return Result.Fail<Prepared>(OperationError.Of(ErrorCode.SaveFolderNoSibling, game.SaveFolder));
+        }
+
         Result<string> disjoint = await _layout.RequireDisjointAsync(game.BackupRoot, game.LayoutGames, request.Game, ct).ConfigureAwait(false);
         if (!disjoint.IsSuccess)
         {
@@ -393,6 +414,14 @@ internal sealed class RestoreEngine : IRestoreEngine
         if (listed is null)
         {
             return Result.Fail<Prepared>(OperationError.Of(ErrorCode.ArchiveNotFound, archivePath));
+        }
+
+        // Step 4. The canonical target is the only path the swap may use. A volume root has no sibling to stage in,
+        // and a parent that is not a directory cannot hold one. Both stop before the question, with nothing created.
+        OperationError? placement = UnplaceableTarget(target);
+        if (placement is not null)
+        {
+            return Result.Fail<Prepared>(placement);
         }
 
         // Step 5. The record the caller passed is never trusted; the archive is inspected from the file.
@@ -419,6 +448,23 @@ internal sealed class RestoreEngine : IRestoreEngine
         DateTime? newest = walk.Snapshot.Files.Count == 0 ? null : walk.Snapshot.Files.Max(file => file.LastWriteUtc);
         return Result.Ok(new Prepared(game, target, listed, inspection, newest));
     }
+
+    // Step 4. Null or empty from GetDirectoryName is a volume root (no parent, so no sibling). Anything else whose parent
+    // FolderObserver does not report Present cannot hold a staging sibling, and that is not a layout error.
+    private static OperationError? UnplaceableTarget(string target)
+    {
+        if (IsVolumeRoot(target))
+        {
+            return OperationError.Of(ErrorCode.SaveFolderNoSibling, target);
+        }
+
+        string parent = Path.GetDirectoryName(target)!;
+        return FolderObserver.Observe(parent) == FolderPresence.Present
+            ? null
+            : OperationError.Of(ErrorCode.SaveFolderParentMissing, target);
+    }
+
+    private static bool IsVolumeRoot(string path) => string.IsNullOrEmpty(Path.GetDirectoryName(path));
 
     // The archive is restorable when it is a file the listing returns; inFolder tells "not in this folder" from "not there".
     private StoredArchive? FindInArchiveFolder(ResolvedGame game, GameId gameId, string archivePath, out bool inFolder)
