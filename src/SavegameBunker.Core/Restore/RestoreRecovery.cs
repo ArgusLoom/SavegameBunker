@@ -53,10 +53,6 @@ public sealed class RestoreRecovery
     private readonly ExtractionVerifier _extraction;
     private readonly AsideCoverageCheck _aside;
 
-    // One execute at a time, the same rule as the operation queue. Reset at the start of each call.
-    private bool _committed;
-    private string? _leftover;
-
     /// <summary>
     /// Builds the facade. <paramref name="saveFolders"/> is the engine's folder walker: coverage and the staging
     /// check read bytes through it and never ask it to resolve a template, which is why this type holds no catalog.
@@ -185,8 +181,7 @@ public sealed class RestoreRecovery
             throw new ArgumentException("The choice is not one this decision offers.", nameof(choice));
         }
 
-        _committed = false;
-        _leftover = null;
+        Call call = new();
         if (ct.IsCancellationRequested)
         {
             return RecoveryOutcome.Cancelled();
@@ -206,73 +201,73 @@ public sealed class RestoreRecovery
         {
             return shown.Decision.Silent switch
             {
-                SilentAction.DiscardJournal or SilentAction.DeleteUnpublishedJournal => await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false),
-                SilentAction.CleanStaging => await CleanStagingAsync(shown, ct).ConfigureAwait(false),
-                SilentAction.CleanLeftover => await CleanLeftoverAsync(shown, ct).ConfigureAwait(false),
+                SilentAction.DiscardJournal or SilentAction.DeleteUnpublishedJournal => await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false),
+                SilentAction.CleanStaging => await CleanStagingAsync(call, shown, ct).ConfigureAwait(false),
+                SilentAction.CleanLeftover => await CleanLeftoverAsync(call, shown, ct).ConfigureAwait(false),
                 _ => throw new ArgumentException("The decision has no silent action to run.", nameof(choice)),
             };
         }
 
         return choice.Value switch
         {
-            RecoveryChoice.KeepFolders => await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false),
-            RecoveryChoice.FinishRestore => await FinishRestoreAsync(shown, ct).ConfigureAwait(false),
-            RecoveryChoice.PutOldBack => await PutOldBackAsync(shown, bytes, ct).ConfigureAwait(false),
+            RecoveryChoice.KeepFolders => await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false),
+            RecoveryChoice.FinishRestore => await FinishRestoreAsync(call, shown, ct).ConfigureAwait(false),
+            RecoveryChoice.PutOldBack => await PutOldBackAsync(call, shown, bytes, ct).ConfigureAwait(false),
             _ => throw new ArgumentOutOfRangeException(nameof(choice), choice, "The choice is not one this decision offers."),
         };
     }
 
-    private async Task<RecoveryOutcome> CleanStagingAsync(RecoveryAssessment shown, CancellationToken ct)
+    private async Task<RecoveryOutcome> CleanStagingAsync(Call call, RecoveryAssessment shown, CancellationToken ct)
     {
         RestorePlan plan = RequirePlan(shown.Entry);
-        if (await TryDeleteDirectoryAsync(plan.Staging, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } failed)
+        if (await TryDeleteDirectoryAsync(call, plan.Staging, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } failed)
         {
             return failed;
         }
 
-        return await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false);
+        return await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false);
     }
 
-    private async Task<RecoveryOutcome> CleanLeftoverAsync(RecoveryAssessment shown, CancellationToken ct)
+    private async Task<RecoveryOutcome> CleanLeftoverAsync(Call call, RecoveryAssessment shown, CancellationToken ct)
     {
         RestorePlan plan = RequirePlan(shown.Entry);
         if (shown.Decision.Row == RecoveryRow.TrashLeftAfterSwap)
         {
-            if (await RecheckStopsAsync(plan.Trash, plan, shown.Entry, ct).ConfigureAwait(false) is { } stopped)
+            if (await RecheckStopsAsync(call, plan.Trash, plan, shown.Entry, ct).ConfigureAwait(false) is { } stopped)
             {
                 return stopped;
             }
 
-            if (await TryDeleteDirectoryAsync(plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } failed)
+            if (await TryDeleteDirectoryAsync(call, plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } failed)
             {
                 return failed;
             }
 
-            return await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false);
+            return await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false);
         }
 
-        if (await RecheckStopsAsync(plan.Old, plan, shown.Entry, ct).ConfigureAwait(false) is { } stop)
+        if (await RecheckStopsAsync(call, plan.Old, plan, shown.Entry, ct).ConfigureAwait(false) is { } stop)
         {
             return stop;
         }
 
-        if (await TryMoveAsync(plan.Old, plan.Trash, shown.Entry, ct).ConfigureAwait(false) is { } moved)
+        if (await TryMoveAsync(call, plan.Old, plan.Trash, shown.Entry, ct).ConfigureAwait(false) is { } moved)
         {
             return moved;
         }
 
-        if (await TryDeleteDirectoryAsync(plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
+        if (await TryDeleteDirectoryAsync(call, plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
         {
             return deleted;
         }
 
-        return await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false);
+        return await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false);
     }
 
-    private async Task<RecoveryOutcome> FinishRestoreAsync(RecoveryAssessment shown, CancellationToken ct)
+    private async Task<RecoveryOutcome> FinishRestoreAsync(Call call, RecoveryAssessment shown, CancellationToken ct)
     {
         RestorePlan plan = RequirePlan(shown.Entry);
-        if (await CheckStagingAsync(plan, shown.Entry, ct).ConfigureAwait(false) is { } staging)
+        if (await CheckStagingAsync(call, plan, shown.Entry, ct).ConfigureAwait(false) is { } staging)
         {
             return staging;
         }
@@ -280,61 +275,62 @@ public sealed class RestoreRecovery
         // Covered deletes the old folder; every other coverage moves the new saves in and keeps the old folder (round 5).
         if (shown.Facts.Coverage == AsideCoverage.Covered)
         {
-            if (await RecheckStopsAsync(plan.Old, plan, shown.Entry, ct).ConfigureAwait(false) is { } stopped)
+            if (await RecheckStopsAsync(call, plan.Old, plan, shown.Entry, ct).ConfigureAwait(false) is { } stopped)
             {
                 return stopped;
             }
 
-            if (await TryMoveAsync(plan.Staging, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moveIn)
+            if (await TryMoveAsync(call, plan.Staging, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moveIn)
             {
                 return moveIn;
             }
 
-            if (await TryMoveAsync(plan.Old, plan.Trash, shown.Entry, ct).ConfigureAwait(false) is { } aside)
+            if (await TryMoveAsync(call, plan.Old, plan.Trash, shown.Entry, ct).ConfigureAwait(false) is { } aside)
             {
                 return aside;
             }
 
-            if (await TryDeleteDirectoryAsync(plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
+            if (await TryDeleteDirectoryAsync(call, plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
             {
                 return deleted;
             }
 
-            return await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false);
+            return await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false);
         }
 
-        if (await TryMoveAsync(plan.Staging, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moved)
+        if (await TryMoveAsync(call, plan.Staging, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moved)
         {
             return moved;
         }
 
-        _leftover = plan.Old;
-        return await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false);
+        call.Leftover = plan.Old;
+        return await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false);
     }
 
-    private async Task<RecoveryOutcome> PutOldBackAsync(RecoveryAssessment shown, IProgress<long>? bytes, CancellationToken ct)
+    private async Task<RecoveryOutcome> PutOldBackAsync(Call call, RecoveryAssessment shown, IProgress<long>? bytes, CancellationToken ct)
     {
         RestorePlan plan = RequirePlan(shown.Entry);
         if (shown.Decision.PutOldBackFrom == PutOldBackSource.SafetyArchive)
         {
-            return await PutOldBackFromArchiveAsync(shown, plan, bytes, ct).ConfigureAwait(false);
+            return await PutOldBackFromArchiveAsync(call, shown, plan, bytes, ct).ConfigureAwait(false);
         }
 
-        if (await TryMoveAsync(plan.Old, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moved)
+        if (await TryMoveAsync(call, plan.Old, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moved)
         {
             return moved;
         }
 
         if (shown.Decision.Row == RecoveryRow.MidSwap
-            && await TryDeleteDirectoryAsync(plan.Staging, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
+            && await TryDeleteDirectoryAsync(call, plan.Staging, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
         {
             return deleted;
         }
 
-        return await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false);
+        return await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false);
     }
 
     private async Task<RecoveryOutcome> PutOldBackFromArchiveAsync(
+        Call call,
         RecoveryAssessment shown,
         RestorePlan plan,
         IProgress<long>? bytes,
@@ -346,7 +342,7 @@ public sealed class RestoreRecovery
         }
 
         // A partial staging folder from an earlier attempt is never trusted. Deleting it is not yet a folder move.
-        if (await TryDeleteDirectoryAsync(plan.Staging, shown.Entry, failureIsFatal: true, ct).ConfigureAwait(false) is { } cleared)
+        if (await TryDeleteDirectoryAsync(call, plan.Staging, shown.Entry, failureIsFatal: true, ct).ConfigureAwait(false) is { } cleared)
         {
             return cleared;
         }
@@ -354,9 +350,9 @@ public sealed class RestoreRecovery
         ArchiveInspection inspection;
         try
         {
-            inspection = await _inspector.InspectAsync(plan.SafetyArchivePath, plan.Game, StepToken(ct)).ConfigureAwait(false);
+            inspection = await _inspector.InspectAsync(plan.SafetyArchivePath, plan.Game, StepToken(call, ct)).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (!_committed)
+        catch (OperationCanceledException) when (!call.Committed)
         {
             return RecoveryOutcome.Cancelled();
         }
@@ -366,18 +362,18 @@ public sealed class RestoreRecovery
             return RecoveryOutcome.Failed(inspection.Error ?? OperationError.Of(ErrorCode.VerificationFailed, plan.SafetyArchivePath));
         }
 
-        if (await TryExtractAsync(plan.SafetyArchivePath, plan.Staging, inspection.Plan, bytes, shown.Entry, ct).ConfigureAwait(false) is { } extracted)
+        if (await TryExtractAsync(call, plan.SafetyArchivePath, plan.Staging, inspection.Plan, bytes, shown.Entry, ct).ConfigureAwait(false) is { } extracted)
         {
             return extracted;
         }
 
-        RecoveryOutcome? verified = await VerifyStagingAsync(plan.Staging, plan.SafetyArchivePath, inspection, ct).ConfigureAwait(false);
+        RecoveryOutcome? verified = await VerifyStagingAsync(call, plan.Staging, plan.SafetyArchivePath, inspection, ct).ConfigureAwait(false);
         if (verified is not null)
         {
             return verified;
         }
 
-        if (await TryMoveAsync(plan.Staging, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moved)
+        if (await TryMoveAsync(call, plan.Staging, plan.Target, shown.Entry, ct).ConfigureAwait(false) is { } moved)
         {
             return moved;
         }
@@ -388,20 +384,20 @@ public sealed class RestoreRecovery
             AsideCoverage again = await RecheckAfterMoveAsync(plan.Trash, plan).ConfigureAwait(false);
             if (again != AsideCoverage.Covered)
             {
-                _leftover = plan.Trash;
+                call.Leftover = plan.Trash;
             }
-            else if (await TryDeleteDirectoryAsync(plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
+            else if (await TryDeleteDirectoryAsync(call, plan.Trash, shown.Entry, failureIsFatal: false, ct).ConfigureAwait(false) is { } deleted)
             {
                 return deleted;
             }
         }
 
-        return await DeleteJournalAsync(shown.Entry, ct).ConfigureAwait(false);
+        return await DeleteJournalAsync(call, shown.Entry, ct).ConfigureAwait(false);
     }
 
-    private async Task<RecoveryOutcome?> CheckStagingAsync(RestorePlan plan, JournalEntry entry, CancellationToken ct)
+    private async Task<RecoveryOutcome?> CheckStagingAsync(Call call, RestorePlan plan, JournalEntry entry, CancellationToken ct)
     {
-        if (Guard(entry, ct) is { } guard)
+        if (Guard(call, entry, ct) is { } guard)
         {
             return guard;
         }
@@ -409,9 +405,9 @@ public sealed class RestoreRecovery
         ArchiveInspection inspection;
         try
         {
-            inspection = await _inspector.InspectAsync(plan.ArchivePath, plan.Game, StepToken(ct)).ConfigureAwait(false);
+            inspection = await _inspector.InspectAsync(plan.ArchivePath, plan.Game, StepToken(call, ct)).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (!_committed)
+        catch (OperationCanceledException) when (!call.Committed)
         {
             return RecoveryOutcome.Cancelled();
         }
@@ -425,16 +421,16 @@ public sealed class RestoreRecovery
             return RecoveryOutcome.Failed(inspection.Error ?? OperationError.Of(ErrorCode.VerificationFailed, plan.Staging));
         }
 
-        return await VerifyStagingAsync(plan.Staging, plan.ArchivePath, inspection, ct).ConfigureAwait(false);
+        return await VerifyStagingAsync(call, plan.Staging, plan.ArchivePath, inspection, ct).ConfigureAwait(false);
     }
 
-    private async Task<RecoveryOutcome?> VerifyStagingAsync(string staging, string archivePath, ArchiveInspection inspection, CancellationToken ct)
+    private async Task<RecoveryOutcome?> VerifyStagingAsync(Call call, string staging, string archivePath, ArchiveInspection inspection, CancellationToken ct)
     {
         try
         {
             Result<bool> verified = inspection.Manifest is not null
-                ? await _extraction.VerifyAsync(staging, inspection.Manifest, StepToken(ct)).ConfigureAwait(false)
-                : await _extraction.VerifyLegacyAsync(staging, archivePath, StepToken(ct)).ConfigureAwait(false);
+                ? await _extraction.VerifyAsync(staging, inspection.Manifest, StepToken(call, ct)).ConfigureAwait(false)
+                : await _extraction.VerifyLegacyAsync(staging, archivePath, StepToken(call, ct)).ConfigureAwait(false);
             if (verified.IsCancelled)
             {
                 return RecoveryOutcome.Cancelled();
@@ -442,7 +438,7 @@ public sealed class RestoreRecovery
 
             return verified.IsSuccess ? null : RecoveryOutcome.Failed(verified.Error!);
         }
-        catch (OperationCanceledException) when (!_committed)
+        catch (OperationCanceledException) when (!call.Committed)
         {
             return RecoveryOutcome.Cancelled();
         }
@@ -455,19 +451,19 @@ public sealed class RestoreRecovery
     /// <summary>
     /// The aside re-check before the first mutation. Anything but Covered stops with no write; a cancel stops the same way.
     /// </summary>
-    private async Task<RecoveryOutcome?> RecheckStopsAsync(string folder, RestorePlan plan, JournalEntry entry, CancellationToken ct)
+    private async Task<RecoveryOutcome?> RecheckStopsAsync(Call call, string folder, RestorePlan plan, JournalEntry entry, CancellationToken ct)
     {
-        if (Guard(entry, ct) is { } guard)
+        if (Guard(call, entry, ct) is { } guard)
         {
             return guard;
         }
 
         try
         {
-            AsideCoverage again = await RecheckAsync(folder, plan.SafetyArchivePath, plan.Game, StepToken(ct)).ConfigureAwait(false);
+            AsideCoverage again = await RecheckAsync(folder, plan.SafetyArchivePath, plan.Game, StepToken(call, ct)).ConfigureAwait(false);
             return again == AsideCoverage.Covered ? null : RecoveryOutcome.StateChanged();
         }
-        catch (OperationCanceledException) when (!_committed)
+        catch (OperationCanceledException) when (!call.Committed)
         {
             return RecoveryOutcome.Cancelled();
         }
@@ -562,9 +558,9 @@ public sealed class RestoreRecovery
         return length != shown.SafetyArchiveLength || written != shown.SafetyArchiveLastWriteUtc;
     }
 
-    private async Task<RecoveryOutcome?> TryMoveAsync(string source, string target, JournalEntry entry, CancellationToken ct)
+    private async Task<RecoveryOutcome?> TryMoveAsync(Call call, string source, string target, JournalEntry entry, CancellationToken ct)
     {
-        if (Guard(entry, ct) is { } guard)
+        if (Guard(call, entry, ct) is { } guard)
         {
             return guard;
         }
@@ -573,7 +569,7 @@ public sealed class RestoreRecovery
         {
             // The move itself is not cancelled: from this call on the action finishes (RST-13's rule, applied to recovery).
             await _files.MoveDirectoryAsync(source, target, CancellationToken.None).ConfigureAwait(false);
-            _committed = true;
+            call.Committed = true;
             return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -582,9 +578,9 @@ public sealed class RestoreRecovery
         }
     }
 
-    private async Task<RecoveryOutcome?> TryDeleteDirectoryAsync(string path, JournalEntry entry, bool failureIsFatal, CancellationToken ct)
+    private async Task<RecoveryOutcome?> TryDeleteDirectoryAsync(Call call, string path, JournalEntry entry, bool failureIsFatal, CancellationToken ct)
     {
-        if (Guard(entry, ct) is { } guard)
+        if (Guard(call, entry, ct) is { } guard)
         {
             return guard;
         }
@@ -604,16 +600,16 @@ public sealed class RestoreRecovery
                 return RecoveryOutcome.Failed(OperationError.Of(ErrorCode.WriteFailed, path));
             }
 
-            _leftover = path;
+            call.Leftover = path;
             return null;
         }
 
         try
         {
-            await _files.DeleteDirectoryAsync(path, StepToken(ct)).ConfigureAwait(false);
+            await _files.DeleteDirectoryAsync(path, StepToken(call, ct)).ConfigureAwait(false);
             return null;
         }
-        catch (OperationCanceledException) when (!_committed)
+        catch (OperationCanceledException) when (!call.Committed)
         {
             return RecoveryOutcome.Cancelled();
         }
@@ -624,12 +620,13 @@ public sealed class RestoreRecovery
                 return IoFailed(path, ex);
             }
 
-            _leftover = path;
+            call.Leftover = path;
             return null;
         }
     }
 
     private async Task<RecoveryOutcome?> TryExtractAsync(
+        Call call,
         string archive,
         string destination,
         ExtractionPlan plan,
@@ -637,17 +634,17 @@ public sealed class RestoreRecovery
         JournalEntry entry,
         CancellationToken ct)
     {
-        if (Guard(entry, ct) is { } guard)
+        if (Guard(call, entry, ct) is { } guard)
         {
             return guard;
         }
 
         try
         {
-            await _files.ExtractArchiveAsync(archive, destination, plan, bytes, StepToken(ct)).ConfigureAwait(false);
+            await _files.ExtractArchiveAsync(archive, destination, plan, bytes, StepToken(call, ct)).ConfigureAwait(false);
             return null;
         }
-        catch (OperationCanceledException) when (!_committed)
+        catch (OperationCanceledException) when (!call.Committed)
         {
             return RecoveryOutcome.Cancelled();
         }
@@ -657,19 +654,19 @@ public sealed class RestoreRecovery
         }
     }
 
-    private async Task<RecoveryOutcome> DeleteJournalAsync(JournalEntry entry, CancellationToken ct)
+    private async Task<RecoveryOutcome> DeleteJournalAsync(Call call, JournalEntry entry, CancellationToken ct)
     {
-        if (Guard(entry, ct) is { } guard)
+        if (Guard(call, entry, ct) is { } guard)
         {
             return guard;
         }
 
         try
         {
-            await _journals.DeleteAsync(entry.Path, StepToken(ct)).ConfigureAwait(false);
-            return RecoveryOutcome.Completed(_leftover);
+            await _journals.DeleteAsync(entry.Path, StepToken(call, ct)).ConfigureAwait(false);
+            return RecoveryOutcome.Completed(call.Leftover);
         }
-        catch (OperationCanceledException) when (!_committed)
+        catch (OperationCanceledException) when (!call.Committed)
         {
             return RecoveryOutcome.Cancelled();
         }
@@ -679,9 +676,9 @@ public sealed class RestoreRecovery
         }
     }
 
-    private RecoveryOutcome? Guard(JournalEntry entry, CancellationToken ct)
+    private RecoveryOutcome? Guard(Call call, JournalEntry entry, CancellationToken ct)
     {
-        if (_committed)
+        if (call.Committed)
         {
             return null;
         }
@@ -694,7 +691,7 @@ public sealed class RestoreRecovery
         return ct.IsCancellationRequested ? RecoveryOutcome.Cancelled() : null;
     }
 
-    private CancellationToken StepToken(CancellationToken ct) => _committed ? CancellationToken.None : ct;
+    private static CancellationToken StepToken(Call call, CancellationToken ct) => call.Committed ? CancellationToken.None : ct;
 
     private bool IsRunning(JournalEntry entry)
     {
@@ -721,6 +718,14 @@ public sealed class RestoreRecovery
         }
 
         return name.Length == 0 ? null : name;
+    }
+
+    // What one execute has done so far. Per call, because the facade is one shared instance.
+    private sealed class Call
+    {
+        public bool Committed { get; set; }
+
+        public string? Leftover { get; set; }
     }
 
     private static (FolderPresence Live, FolderPresence Old, FolderPresence Staging, FolderPresence Trash) Observe(RestorePlan plan) =>

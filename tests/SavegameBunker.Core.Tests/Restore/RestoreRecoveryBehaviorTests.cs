@@ -369,6 +369,34 @@ public sealed partial class RestoreRecoveryTests
 
     [Fact]
     [Trait("Behavior", "BHV-RESTORE-143")]
+    public async Task A_second_call_does_not_make_a_committed_one_cancellable_again()
+    {
+        RecoveryScene scene = await _world.ArrangeAsync(new SceneLayout(false, true, true, false), true, true);
+        using CancellationTokenSource during = new();
+        using CancellationTokenSource cancelled = new();
+        await cancelled.CancelAsync();
+        EngineServices engine = null!;
+        RecoveryAssessment assessed = null!;
+        Task<RecoveryOutcome>? second = null;
+        // Call 1 moves the old folder back and commits; call 2 deletes the staging folder.
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(_world.Backup.Clock), FaultPlan.RunAfter(2, () =>
+        {
+            // Another call starts on the same facade while the committed one is running, then its token fires.
+            second = engine.Recovery.ExecuteAsync(assessed, RecoveryChoice.PutOldBack, null, cancelled.Token);
+            during.Cancel();
+        }));
+        engine = _world.Engine(files);
+        assessed = await engine.Recovery.AssessAsync(scene.Entry, null, Ct);
+
+        RecoveryOutcome first = await engine.Recovery.ExecuteAsync(assessed, RecoveryChoice.PutOldBack, null, during.Token);
+
+        Assert.IsType<RecoveryCancelled>(await second!);
+        Assert.IsType<RecoveryCompleted>(first);
+        Assert.Empty(Journals(scene));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-143")]
     public async Task Cancelling_during_extraction_of_PutOldBack_leaves_row_R8_and_a_second_run_finishes()
     {
         Dictionary<string, string> big = new(StringComparer.Ordinal) { ["big.dat"] = new string('x', 100_000) };
