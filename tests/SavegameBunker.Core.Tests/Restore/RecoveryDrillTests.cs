@@ -20,7 +20,7 @@ public sealed record DrillAnswer(
 
 /// <summary>
 /// The recovery drill (RST-11): every step runs in a process of its own over a real directory, started with
-/// <c>dotnet exec</c> on <c>SavegameBunker.Drill</c>, and a crash is a real <see cref="Environment.FailFast(string)"/>.
+/// <c>dotnet exec</c> on <c>SavegameBunker.Drill</c>, and a crash is a real process death: the drill kills itself.
 /// A process death is not a power loss; nothing here proves that unflushed data survives.
 /// </summary>
 public sealed class RecoveryDrillTests : IDisposable
@@ -97,7 +97,7 @@ public sealed class RecoveryDrillTests : IDisposable
         Assert.True(exitCode == 0, $"{string.Join(' ', arguments)} exited {exitCode}: {error}");
     }
 
-    // A crash is the planned FailFast and nothing else: a drill that fell over for another reason says something else.
+    // A crash is the planned kill and nothing else: a drill that fell over for another reason says something else.
     private static async Task CrashAsync(params string[] arguments)
     {
         (int exitCode, string error) = await RunAsync(arguments);
@@ -168,5 +168,180 @@ public sealed class RecoveryDrillTests : IDisposable
         DrillAnswer executed = await ExecuteAsync("FinishRestore");
         Assert.Equal("RecoveryCompleted", executed.Outcome);
         AssertSettled(ArchiveContent());
+    }
+
+    private string BackupRoot => _temp.Combine("world", "backups");
+
+    private string Journal() => Assert.Single(Directory.GetFiles(JournalsFolder));
+
+    private static void Halve(string path)
+    {
+        byte[] bytes = File.ReadAllBytes(path);
+        File.WriteAllBytes(path, bytes[..(bytes.Length / 2)]);
+    }
+
+    private string Sibling(string marker) =>
+        Assert.Single(Directory.GetDirectories(Path.GetDirectoryName(SaveFolder)!, Path.GetFileName(SaveFolder) + marker + "*"));
+
+    private SortedDictionary<string, SortedDictionary<string, string?>> SiblingTrees() =>
+        new(
+            Siblings().ToDictionary(name => name, name => RestoreWorld.TreeOf(Path.Combine(Path.GetDirectoryName(SaveFolder)!, name))),
+            StringComparer.Ordinal);
+
+    // The roles the mid-swap scenarios do not use: a death right after the publish, and right after the trash rename.
+    [Theory]
+    [InlineData("publish", "JournalLeft", "DiscardJournal", false)]
+    [InlineData("trash", "TrashLeftAfterSwap", "CleanLeftover", true)]
+    [Trait("Behavior", "BHV-RESTORE-120")]
+    public async Task A_restore_killed_outside_the_swap_is_settled_silently(string role, string row, string silent, bool restored)
+    {
+        await CrashedRestoreAsync(role);
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal(row, assessed.Row);
+        Assert.Equal(silent, assessed.Silent);
+
+        Assert.Equal("RecoveryCompleted", (await ExecuteAsync("silent")).Outcome);
+        AssertSettled(restored ? ArchiveContent() : PreRestore());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-124")]
+    public async Task A_restore_killed_after_the_move_aside_is_put_back_by_a_fresh_process()
+    {
+        await CrashedRestoreAsync("aside");
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("MidSwap", assessed.Row);
+        Assert.Equal("OldFolder", assessed.PutOldBackFrom);
+
+        Assert.Equal("RecoveryCompleted", (await ExecuteAsync("PutOldBack")).Outcome);
+        AssertSettled(PreRestore());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-125")]
+    public async Task A_recovery_killed_after_the_move_in_is_cleaned_up_silently_by_the_next_process()
+    {
+        await CrashedRestoreAsync("move-in");
+        await CrashAsync("recover-crash", World, "FinishRestore", "move-in");
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("OldLeftAfterSwap", assessed.Row);
+        Assert.Equal("Verified", assessed.Safety);
+        Assert.Equal("CleanLeftover", assessed.Silent);
+
+        Assert.Equal("RecoveryCompleted", (await ExecuteAsync("silent")).Outcome);
+        AssertSettled(ArchiveContent());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-126")]
+    public async Task A_torn_journal_is_reported_kept_and_deleted_alone_by_KeepFolders()
+    {
+        await CrashedRestoreAsync("move-in");
+        string journal = Journal();
+        Halve(journal);
+        byte[] torn = await File.ReadAllBytesAsync(journal, Ct);
+        SortedDictionary<string, SortedDictionary<string, string?>> folders = SiblingTrees();
+        Assert.Equal(2, folders.Count);
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("JournalUnreadable", assessed.Row);
+        Assert.Equal(["KeepFolders"], assessed.Choices);
+        Assert.Equal(JournalsFolder, assessed.OpenFolderPath);
+        Assert.Equal(torn, await File.ReadAllBytesAsync(journal, Ct));
+
+        Assert.Equal("RecoveryCompleted", (await ExecuteAsync("KeepFolders")).Outcome);
+        Assert.Empty(Directory.GetFiles(JournalsFolder));
+        Assert.Equal(folders, SiblingTrees());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-126")]
+    public async Task A_torn_unpublished_journal_is_deleted_silently()
+    {
+        await CrashedRestoreAsync("move-in");
+        string tmp = Journal() + ".tmp";
+        File.Move(Journal(), tmp);
+        Halve(tmp);
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("JournalNotPublished", assessed.Row);
+        Assert.Equal("DeleteUnpublishedJournal", assessed.Silent);
+
+        Assert.Equal("RecoveryCompleted", (await ExecuteAsync("silent")).Outcome);
+        Assert.Empty(Directory.GetFiles(JournalsFolder));
+        Assert.Equal(2, Siblings().Length);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-126")]
+    public async Task A_publish_rename_lost_to_a_power_loss_still_assesses_MidSwap()
+    {
+        await CrashedRestoreAsync("move-in");
+        string journal = Journal();
+        File.Move(journal, journal + ".tmp");
+
+        Assert.Equal("MidSwap", (await AssessAsync()).Row);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-127")]
+    public async Task A_missing_old_folder_is_put_back_from_the_safety_archive()
+    {
+        await CrashedRestoreAsync("move-in");
+        Directory.Delete(Sibling(RestorePlan.OldMarker), recursive: true);
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("StagingAlone", assessed.Row);
+        Assert.Equal("Verified", assessed.Safety);
+        Assert.Equal("SafetyArchive", assessed.PutOldBackFrom);
+
+        Assert.Equal("RecoveryCompleted", (await ExecuteAsync("PutOldBack")).Outcome);
+        AssertSettled(PreRestore());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-127")]
+    public async Task A_missing_old_folder_without_the_backup_volume_can_only_be_kept()
+    {
+        await CrashedRestoreAsync("move-in");
+        Directory.Delete(Sibling(RestorePlan.OldMarker), recursive: true);
+        Directory.Move(BackupRoot, BackupRoot + "-unplugged");
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("StagingAlone", assessed.Row);
+        Assert.Equal("VolumeNotFound", assessed.Safety);
+        Assert.Equal(["KeepFolders"], assessed.Choices);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-127")]
+    public async Task A_missing_staging_folder_leaves_the_old_folder_to_put_back()
+    {
+        await CrashedRestoreAsync("move-in");
+        Directory.Delete(Sibling(RestorePlan.StagingMarker), recursive: true);
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("OldOnly", assessed.Row);
+        Assert.Equal("OldFolder", assessed.PutOldBackFrom);
+
+        Assert.Equal("RecoveryCompleted", (await ExecuteAsync("PutOldBack")).Outcome);
+        AssertSettled(PreRestore());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-128")]
+    public async Task An_unplugged_backup_volume_still_offers_the_old_folder_and_claims_no_safety()
+    {
+        await CrashedRestoreAsync("move-in");
+        Directory.Move(BackupRoot, BackupRoot + "-unplugged");
+
+        DrillAnswer assessed = await AssessAsync();
+        Assert.Equal("MidSwap", assessed.Row);
+        Assert.Equal("VolumeNotFound", assessed.Safety);
+        Assert.Contains("PutOldBack", assessed.Choices);
+        Assert.False(assessed.PreviousSavesAreSafe);
     }
 }

@@ -161,12 +161,12 @@ sixth parameter and everything runs on Linux too.
 
 RST-11: the table is only a safety argument if every state a crash can leave is one of its rows. The drill runs each step in
 a process of its own over a real directory (`tests/SavegameBunker.Drill`, started with `dotnet exec`), and a crash is a real
-`Environment.FailFast`, so nothing recovery needs can have lived in memory. The sweeps inject a fault after every mutating
+process death (the drill kills itself), so nothing recovery needs can have lived in memory. The sweeps inject a fault after every mutating
 call in-process.
 
 ### BHV-RESTORE-120 — A process that dies mid-swap is finished by a fresh process
-- **Test:** `RecoveryDrillTests.A_restore_killed_mid_swap_is_finished_by_a_fresh_process` (Core tests)
-- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): a restore killed between the move-aside and the move-in leaves row R3 (MidSwap). A second process assesses it from the journal and the disk alone, offers FinishRestore, PutOldBack and KeepFolders, and a third finishes it: the save folder holds the archive's content, no sibling and no journal remain. A process death is not a power loss: the drill proves that nothing lives in memory, not that unflushed data survives. The power-loss measures are elsewhere: the extractor flushes every file (plan 05-03), a lone parseable `.json.tmp` counts as a journal because the publish rename is not flushed (plan 05-02), and FinishRestore checks the staging folder again before it moves it in (plan 05-09).
+- **Test:** `RecoveryDrillTests.A_restore_killed_mid_swap_is_finished_by_a_fresh_process` and `RecoveryDrillTests.A_restore_killed_outside_the_swap_is_settled_silently` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): a restore killed between the move-aside and the move-in leaves row R3 (MidSwap). A second process assesses it from the journal and the disk alone, offers FinishRestore, PutOldBack and KeepFolders, and a third finishes it: the save folder holds the archive's content, no sibling and no journal remain. A restore killed right after the journal publish (R1) or right after the trash rename (R6) is settled silently. A process death is not a power loss: the drill proves that nothing lives in memory, not that unflushed data survives. The power-loss measures are elsewhere: the extractor flushes every file (plan 05-03), a lone parseable `.json.tmp` counts as a journal because the publish rename is not flushed (plan 05-02), and FinishRestore checks the staging folder again before it moves it in (plan 05-09).
 
 ### BHV-RESTORE-121 — Every fault of a restore lands in a named row and loses no save
 - **Test:** `RestoreCrashSweepTests.Every_fault_of_a_restore_over_a_live_folder_recovers_without_losing_a_save` and `RestoreCrashSweepTests.Every_fault_of_a_restore_with_no_live_folder_is_settled_silently_except_a_torn_publish` (Core tests)
@@ -179,6 +179,26 @@ call in-process.
 ### BHV-RESTORE-123 — The restore's mutating calls are pinned, so a new one cannot go unswept
 - **Test:** `RestoreCrashSweepTests.The_restore_makes_exactly_these_nine_mutating_calls_after_the_safety_copy` (Core tests)
 - **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): after `EnsureBackup` a restore over a live folder makes exactly CreateDirectory (journals), WriteDurable (journal tmp), PublishNew, ExtractArchive, MoveDirectory three times (target to old, staging to target, old to trash), DeleteDirectory (trash) and DeleteFile (journal). The sweep also requires the number of swept indices to equal the dry run's count.
+
+### BHV-RESTORE-124 — A fresh process puts the previous saves back
+- **Test:** `RecoveryDrillTests.A_restore_killed_after_the_move_aside_is_put_back_by_a_fresh_process` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): row R3 (MidSwap). PutOldBack in a new process moves the old folder back, removes the staging folder and the journal, and leaves the saves exactly as they were before the restore.
+
+### BHV-RESTORE-125 — A process that dies during recovery is settled by the next one
+- **Test:** `RecoveryDrillTests.A_recovery_killed_after_the_move_in_is_cleaned_up_silently_by_the_next_process` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): FinishRestore killed after its move-in leaves row R5 (OldLeftAfterSwap). The next process verifies the safety archive and cleans the old folder silently; the save folder holds the archive's content.
+
+### BHV-RESTORE-126 — A torn journal is never trusted and never blocks
+- **Test:** `RecoveryDrillTests.A_torn_journal_is_reported_kept_and_deleted_alone_by_KeepFolders`, `RecoveryDrillTests.A_torn_unpublished_journal_is_deleted_silently` and `RecoveryDrillTests.A_publish_rename_lost_to_a_power_loss_still_assesses_MidSwap` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): a truncated `.json` is row RJ: the file is kept byte for byte, "Open folder" is the journals folder, and KeepFolders deletes that file only, leaving both sibling folders. A truncated lone `.json.tmp` is row RT and is deleted silently. A complete journal renamed back to `.json.tmp`, as a lost publish rename would leave it, still assesses MidSwap.
+
+### BHV-RESTORE-127 — A missing folder leaves the other source of the previous saves
+- **Test:** `RecoveryDrillTests.A_missing_old_folder_is_put_back_from_the_safety_archive`, `RecoveryDrillTests.A_missing_old_folder_without_the_backup_volume_can_only_be_kept` and `RecoveryDrillTests.A_missing_staging_folder_leaves_the_old_folder_to_put_back` (Core tests)
+- **Why it matters:** [The save folder is never left half-written](../invariants/save-folder-never-half-written.md): with the old folder gone the disk is row R8 (StagingAlone) and PutOldBack restores the previous saves from the verified safety archive; with the backup volume gone too, only KeepFolders is offered. With the staging folder gone instead, the disk is row R4 (OldOnly) and PutOldBack uses the old folder.
+
+### BHV-RESTORE-128 — An unplugged backup volume does not take the old folder away
+- **Test:** `RecoveryDrillTests.An_unplugged_backup_volume_still_offers_the_old_folder_and_claims_no_safety` (Core tests)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): row R3 with the safety archive in state VolumeNotFound still offers PutOldBack, and `PreviousSavesAreSafe` is false, so no prompt claims a backup that cannot be read.
 
 ### BHV-RESTORE-129 — A save written after the safety copy survives every fault
 - **Test:** `RestoreCrashSweepTests.A_file_written_during_the_extraction_stays_in_the_live_folder`, `RestoreCrashSweepTests.A_same_length_rewrite_with_its_old_time_ends_Restored_with_the_new_bytes_in_the_old_folder`, `RestoreCrashSweepTests.A_same_length_rewrite_survives_every_fault_after_the_extraction_and_every_choice` and `RecoveryCrashSweepTests.A_save_the_safety_archive_lacks_survives_every_allowed_action_and_fault` (Core tests)
