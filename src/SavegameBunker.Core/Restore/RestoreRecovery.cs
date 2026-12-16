@@ -597,8 +597,22 @@ public sealed class RestoreRecovery
             return guard;
         }
 
-        if (!Directory.Exists(path))
+        // FolderObserver, never Directory.Exists: access denied and a file at the path are Unknown, not
+        // absent. Claiming "already gone" would let the caller delete the journal while the folder stays.
+        FolderPresence presence = FolderObserver.Observe(path);
+        if (presence == FolderPresence.Absent)
         {
+            return null;
+        }
+
+        if (presence == FolderPresence.Unknown)
+        {
+            if (failureIsFatal)
+            {
+                return RecoveryOutcome.Failed(OperationError.Of(ErrorCode.WriteFailed, path));
+            }
+
+            _leftover = path;
             return null;
         }
 
