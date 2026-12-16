@@ -400,7 +400,50 @@ Plans:
   3. The user can cancel a running bulk operation and a single-row backup while it hashes or writes (finished games stay finished), sees phase, bytes and an MB/s figure so hashing is never mistaken for a hang, is asked what to do when closing during an operation, and gets one count per outcome kind at the end of a bulk run (APP-04, APP-05, APP-06)
   4. A user whose restore was interrupted sees a plain-language prompt offering only the actions the state allows; startup runs recovery before the leftover-folder report, so the silent actions the state table allows run without a prompt and every other interrupted restore reaches the prompt, including a journal that cannot be read; a user with an overlapping layout sees the affected rows explain why, naming both paths, with one guided fix; a user who picks a new backup root while the old one holds archives is offered a copy per game, and declining says where the old archives remain and how to switch back; the upgrade drill passes against the real engine (a v1 backup folder with two games and a renamed archive is listed and restored, including after a change of backup root) (RST-08, APP-07, APP-08)
   5. Window state and the last catalog (as a "Reopen" offer only) persist in `%LOCALAPPDATA%\SavegameBunker\settings.json` (every entry optional, invalid values fall back and are logged, an unparsable file is reported and left untouched, unknown entries survive a save, no comments), and a rotated file log in `%LOCALAPPDATA%\SavegameBunker\logs` writes at the `logLevel` from settings and opens from About (APP-09, APP-10)
-**Plans**: TBD
+**Plans**: 14 plans in 14 waves, run in sequence on `dev/refactoring` (07-01 leads with the tracer task; the plans share the wiki log and the string resources, so no two can run side by side; 07-14 needs the owner)
+
+Plans:
+**Wave 1**
+- [ ] 07-01-PLAN.md — Tracer: one game backed up from the window through queue and real engine; `CommandGate` and `QueueBridge` under every queue state; the approved amendments moved into `06-UI-SPEC.md` (APP-01, APP-02, APP-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 07-02-PLAN.md — Core status for the window: sweep results reach the observer, number of unreadable files, missing folder told apart from a missing drive (APP-03, APP-11)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 07-03-PLAN.md — Core relocation: flushed copy with bytes, archives done and total, a queue kind for the copy, comparison of old and new backup folder (APP-08, APP-05)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 07-04-PLAN.md — `SettingsStore` and `FileLog` in Core (APP-09, APP-10)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 07-05-PLAN.md — Time and size formats of the spec, color tokens with the Windows theme, one state per game with its words (APP-03)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 07-06-PLAN.md — View models of the window: list, search, selection, background sweep, detail pane, verdict band, progress, status bar (APP-01, APP-02, APP-03, APP-05, APP-12)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 07-07-PLAN.md — Main window XAML with a binding check, menus and shortcuts with their target, one dialog host, one snackbar (APP-03, APP-12)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 07-08-PLAN.md — Backup flows: one game, Back up anyway, first backup folder, refused list changes, bulk run with cancel and one count per kind (APP-01, APP-03, APP-04, APP-05, APP-06, APP-12)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 07-09-PLAN.md — Restore of one and of several games, and closing the window while something runs (APP-01, APP-03, APP-04, APP-06, APP-12)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 07-10-PLAN.md — Startup order: recovery prompt, leftovers, games-list report, health check, reminder (RST-08, APP-03, APP-11)
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 07-11-PLAN.md — Overlap notice with a working Change save folder, backup-folder change with a resumable copy (APP-07, APP-08, APP-05)
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [ ] 07-12-PLAN.md — Window state, Reopen offer, log, About, unexpected errors (APP-09, APP-10, APP-03)
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [ ] 07-13-PLAN.md — Upgrade drill on the real engine, usable-window test with 100 games, UI pitfall checklist, SPEC, decisions and wiki (APP-08, APP-11, APP-12)
+
+**Wave 14** *(blocked on Wave 13 completion)*
+- [ ] 07-14-PLAN.md — Owner steps: restore cases 9, 10 and 7 with test data, window acceptance, start time on the reference machine, assumptions (APP-03, APP-08, APP-11, RST-08)
 **Process**:
   - May start once Phases 2 and 6 are done, against a fake engine behind the Phase 2 contracts, in parallel with Phases 3-5; accepted only after running against the real engine (Phases 3-5 complete) through `EngineServices.Create(...)`. UI acceptance script (main-window part) and `/gsd-ui-review` against `UI-SPEC.md` close the phase.
   - XAML is copied from `legacy/` only after the view model it binds to exists and only with a working binding check. `CommandGate` is the only command factory; the VM-boundary test is green before any XAML.
