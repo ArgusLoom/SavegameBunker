@@ -251,7 +251,7 @@ public sealed class RestoreRecovery
             return stop;
         }
 
-        if (await TryMoveAsync(call, plan.Old, plan.Trash, shown.Entry, ct).ConfigureAwait(false) is { } moved)
+        if (await RenameToTrashAsync(call, plan, shown.Entry, ct).ConfigureAwait(false) is { } moved)
         {
             return moved;
         }
@@ -285,7 +285,7 @@ public sealed class RestoreRecovery
                 return moveIn;
             }
 
-            if (await TryMoveAsync(call, plan.Old, plan.Trash, shown.Entry, ct).ConfigureAwait(false) is { } aside)
+            if (await RenameToTrashAsync(call, plan, shown.Entry, ct).ConfigureAwait(false) is { } aside)
             {
                 return aside;
             }
@@ -546,6 +546,28 @@ public sealed class RestoreRecovery
 
         (long? length, DateTime? written) = Stamp(shown.SafetyArchivePath);
         return length != shown.SafetyArchiveLength || written != shown.SafetyArchiveLastWriteUtc;
+    }
+
+    /// <summary>
+    /// Renames the old folder to the trash name once the restored saves are in place. A failed rename is not a failed
+    /// action (05-01, RST-12): the journal goes and the old folder is the leftover, so no lock on it can keep refusing
+    /// restores of the game. A non-null result ends the action.
+    /// </summary>
+    private async Task<RecoveryOutcome?> RenameToTrashAsync(Call call, RestorePlan plan, JournalEntry entry, CancellationToken ct)
+    {
+        if (await TryMoveAsync(call, plan.Old, plan.Trash, entry, ct).ConfigureAwait(false) is not { } stopped)
+        {
+            return null;
+        }
+
+        // Only the failed move itself; a cancel or a running restore stops with the journal kept.
+        if (stopped is not RecoveryFailed)
+        {
+            return stopped;
+        }
+
+        call.Leftover = plan.Old;
+        return await DeleteJournalAsync(call, entry, ct).ConfigureAwait(false);
     }
 
     private async Task<RecoveryOutcome?> TryMoveAsync(Call call, string source, string target, JournalEntry entry, CancellationToken ct)

@@ -730,6 +730,34 @@ public sealed partial class RestoreRecoveryTests
         Assert.Single(Journals(oldOnly));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-149")]
+    public async Task A_failed_rename_to_trash_after_the_restore_is_complete_names_the_leftover_and_ends_the_journal()
+    {
+        FaultInjectingFileOperations silent = new(new PhysicalFileOperations(_world.Backup.Clock), FaultPlan.FailBefore(1));
+        EngineServices silentEngine = _world.Engine(silent);
+        RecoveryScene swapped = await _world.ArrangeAsync(new SceneLayout(true, true, false, false), true, true);
+        RecoveryAssessment cleanup = await silentEngine.Recovery.AssessAsync(swapped.Entry, null, Ct);
+        Assert.Equal(SilentAction.CleanLeftover, cleanup.Decision.Silent);
+        RecoveryCompleted cleaned = Assert.IsType<RecoveryCompleted>(await silentEngine.Recovery.ExecuteAsync(cleanup, null, null, Ct));
+        Assert.Equal(swapped.Plan.Old, cleaned.LeftoverPath);
+        Assert.True(Directory.Exists(swapped.Plan.Old));
+        Assert.Empty(Journals(swapped));
+
+        FaultInjectingFileOperations finish = new(new PhysicalFileOperations(_world.Backup.Clock), FaultPlan.FailBefore(2));
+        EngineServices finishEngine = _world.Engine(finish);
+        RecoveryScene mid = await _world.ArrangeAsync(
+            new SceneLayout(false, true, true, false), true, true, extractStaging: true);
+        RecoveryAssessment shown = await finishEngine.Recovery.AssessAsync(mid.Entry, null, Ct);
+        Assert.Equal(AsideCoverage.Covered, shown.Facts.Coverage);
+        RecoveryCompleted finished = Assert.IsType<RecoveryCompleted>(
+            await finishEngine.Recovery.ExecuteAsync(shown, RecoveryChoice.FinishRestore, null, Ct));
+        Assert.Equal(mid.Plan.Old, finished.LeftoverPath);
+        Assert.True(Directory.Exists(mid.Plan.Target));
+        Assert.True(Directory.Exists(mid.Plan.Old));
+        Assert.Empty(Journals(mid));
+    }
+
     private async Task AssertSilentAsync(SceneLayout layout, bool liveExistedBefore, bool safety, SilentAction action, bool targetRemains)
     {
         RecoveryScene scene = await _world.ArrangeAsync(layout, liveExistedBefore, safety);
