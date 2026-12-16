@@ -359,7 +359,7 @@ Plans:
 - [x] 05-06-PLAN.md — Swap failures through the table, leftovers reported, cancel boundaries and the point of no return (RST-06, RST-10, RST-12, RST-13)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 05-07-PLAN.md — Swap at the resolved link target, re-resolve before the swap, V2Driver restore flip; Restore slice passes (RST-04)
+- [x] 05-07-PLAN.md — Swap at the resolved link target, re-resolve before the swap, V2Driver restore flip; Restore slice passes (RST-04)
 - [x] 05-09-PLAN.md — Recovery facade over journal and disk, startup leftover report (RST-07, RST-09, RST-10)
 
 **Wave 7** *(blocked on Wave 6 completion)*
@@ -450,7 +450,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 2. Skeleton and contracts | 16/16 | Complete    | 2026-12-10 |
 | 3. Catalog | 2/2 | Complete    | 2026-12-11 |
 | 4. Backup and status | 10/10 | Complete    | 2026-12-11 |
-| 5. Restore | 8/11 | In Progress | - |
+| 5. Restore | 9/11 | In Progress | - |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 0/0 | Not started | - |
 | 8. Remaining UI | 0/0 | Not started | - |

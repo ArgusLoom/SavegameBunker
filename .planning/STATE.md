@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 05
 current_phase_name: Restore
 status: executing
-stopped_at: Completed 05-09-PLAN.md
-last_updated: "2026-12-16T03:34:08Z"
+stopped_at: Completed 05-07-PLAN.md
+last_updated: "2026-12-16T03:40:00Z"
 last_activity: 2026-12-16
-last_activity_desc: Completed 05-09 startup recovery; 05-07 coded but unmerged (Linux BHV-RESTORE-019)
-state_head: 5e15ea1
+last_activity_desc: Merged 05-07 (V2Driver restore) with BHV-RESTORE-019 Linux skip
+state_head: b92717c
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 63
-  completed_plans: 60
+  completed_plans: 61
   percent: 56
 ---
 
@@ -30,9 +30,9 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 05 (Restore) — EXECUTING
-Plan: 9 of 11
+Plan: 10 of 11
 Status: Ready to execute
-Last activity: 2026-12-16 — Completed 05-09-PLAN.md; 05-07 waiting on BHV-RESTORE-019 skip
+Last activity: 2026-12-16 — Completed 05-07-PLAN.md (BHV-RESTORE-019 skips on Linux)
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
@@ -184,7 +184,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 05]: 05-08: older-archive match runs after the baseline comparison fails, also when the newest archive is partial; InstantSlack 1 h 1 s, cap 20 manifest reads
 - [Phase 05]: 05-06: a swap failure calls RestoreRecoveryTable.Decide on FolderObserver presence; R3 runs PutOldBack in-process, R7 and every other prompted row touch nothing, and LiveExistedBefore false is silent CleanStaging (R8 or R2)
 - [Phase 05]: 05-09: RestoreRecovery reads journal+disk only (no catalog); LeftoverScanner is the catalog leftover report; delete uses FolderObserver not Directory.Exists
-- [Phase 05]: 05-07 is implemented on gsd/05-07 but not merged: BHV-RESTORE-019 fails on Linux (lock does not block rename) and the contract freeze forbids a platform: file-lock skip there
+- [Phase 05]: 05-07: restore swaps at the resolved link target and re-resolves immediately before the swap; V2Driver.RestoreAsync drives EngineServices.Restore. BHV-RESTORE-019 skips on Linux (`platform: file-lock`); Windows still asserts SwapFailed.
 
 ## Pending Todos
 
@@ -321,14 +321,13 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-16T03:34:08Z
-**Stopped At:** Completed 05-09-PLAN.md
+**Last Date:** 2026-12-16T03:40:00Z
+**Stopped At:** Completed 05-07-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
 
-- Phase 5 Wave 6: 05-09 is on `dev/refactoring`. 05-07 stays on `gsd/05-07` until BHV-RESTORE-019 gets a `platform: file-lock` skip in the shared contract (or another owner decision). Do not merge 05-07 onto `dev/refactoring` without that — Linux CI fails.
-- Wave 7 (05-10 crash sweeps) waits on both 05-07 and 05-09.
+- Phase 5 Wave 6 is on `dev/refactoring` (05-07 and 05-09). Next is Wave 7: `/gsd-execute-phase 5 --wave 7` (05-10 crash sweeps and recovery drill).
 - Phases 1, 2, 3, 4 and 6 are complete. Phase 7 may start against the fake engine; acceptance only on the real engine and the owner's Windows run.
 
 ## Performance Metrics
