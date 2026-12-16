@@ -521,6 +521,23 @@ public sealed class RestoreFailureTests : IDisposable
         Assert.Single(_world.JournalFiles());
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-095")]
+    public async Task A_cancel_whose_cleanup_fails_says_that_recovery_is_pending()
+    {
+        Indices indices = await MeasureAsync(live: true);
+        Setup setup = await ArrangeAsync(_world, live: true);
+        using CancellationTokenSource source = new();
+        BlockingFiles blocking = new(new PhysicalFileOperations(_world.Backup.Clock), null, BlockStagingDelete);
+        FaultInjectingFileOperations files = new(blocking, FaultPlan.CancelAfter(indices.Extract, source));
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(_world.Backup.Engine(files), setup.Load, setup.Archive, ct: source.Token);
+
+        Assert.True(files.Triggered);
+        Assert.True(Assert.IsType<RestoreCancelled>(run.Outcome).RecoveryPending);
+        Assert.Single(_world.JournalFiles());
+    }
+
     private void AssertFailed(RestoreRun run, ErrorCode code, bool pending)
     {
         RestoreFailed failed = Assert.IsType<RestoreFailed>(run.Outcome);

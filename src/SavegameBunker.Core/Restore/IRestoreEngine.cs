@@ -85,8 +85,11 @@ public abstract class RestoreOutcome : GameOutcome
         return new RestoreFailed(error, recoveryPending: true);
     }
 
-    /// <summary>The caller cancelled the operation.</summary>
-    public static RestoreOutcome Cancelled() => new RestoreCancelled();
+    /// <summary>
+    /// The caller cancelled the operation. <paramref name="recoveryPending"/> is true when the cleanup of the cancelled
+    /// attempt failed, so its journal is still on disk and refuses the next restore of this folder until recovery ran.
+    /// </summary>
+    public static RestoreOutcome Cancelled(bool recoveryPending = false) => new RestoreCancelled(recoveryPending);
 
     /// <summary>Calls the function that belongs to this outcome's case and returns its value.</summary>
     public abstract T Match<T>(
@@ -212,9 +215,13 @@ public sealed class RestoreFailed : RestoreOutcome
 /// <summary>The caller cancelled the restore.</summary>
 public sealed class RestoreCancelled : RestoreOutcome
 {
-    internal RestoreCancelled()
-    {
-    }
+    internal RestoreCancelled(bool recoveryPending) => RecoveryPending = recoveryPending;
+
+    /// <summary>
+    /// True when a folder of the cancelled attempt could not be removed, so the journal stayed for the startup recovery.
+    /// The live save folder was not touched.
+    /// </summary>
+    public bool RecoveryPending { get; }
 
     /// <inheritdoc />
     public override T Match<T>(

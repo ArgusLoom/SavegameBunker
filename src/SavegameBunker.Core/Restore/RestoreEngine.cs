@@ -93,7 +93,7 @@ internal sealed class RestoreEngine : IRestoreEngine
         ProgressThrottle throttle = new(progress, _clock, ProgressInterval, ProgressStepsPerPhase);
         return Cancellable.RunAsync<RestoreOutcome>(
             token => RunAsync(request, confirm, onSwapBegin, progress, throttle, attempt, token),
-            RestoreOutcome.Cancelled,
+            () => RestoreOutcome.Cancelled(attempt.CleanupFailed),
             token => CleanUpAsync(attempt, token),
             cancellationToken);
     }
@@ -631,7 +631,8 @@ internal sealed class RestoreEngine : IRestoreEngine
     {
         try
         {
-            await DiscardAsync(attempt.Staging, attempt.Journal, token).ConfigureAwait(false);
+            // Read by the Cancelled outcome, which Cancellable builds after this cleanup.
+            attempt.CleanupFailed = !await DiscardAsync(attempt.Staging, attempt.Journal, token).ConfigureAwait(false);
         }
         finally
         {
@@ -675,6 +676,8 @@ internal sealed class RestoreEngine : IRestoreEngine
         public string? Staging { get; set; }
 
         public IReadOnlyList<string> Journal { get; set; } = [];
+
+        public bool CleanupFailed { get; set; }
     }
 
     // EnsureBackup's own step markers would repeat the restore's, and its final report would end the whole restore early.

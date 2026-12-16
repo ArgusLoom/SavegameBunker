@@ -180,7 +180,7 @@ public sealed class RestoreCancelTests : IDisposable
             setup.Archive,
             ct: cts.Token);
 
-        Assert.IsType<RestoreCancelled>(run.Outcome);
+        Assert.False(Assert.IsType<RestoreCancelled>(run.Outcome).RecoveryPending);
         AssertUntouched(before, archives, safetyCopyAllowed: true);
     }
 
