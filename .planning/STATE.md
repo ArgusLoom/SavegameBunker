@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 05
-current_phase_name: Restore
-status: verifying
-stopped_at: Completed 05-11-PLAN.md
-last_updated: "2026-12-16T16:32:13.042Z"
+current_phase: 7
+current_phase_name: App shell
+status: planning
+stopped_at: Phase 5 complete, ready to plan Phase 7
+last_updated: "2026-12-16T20:45:01.911Z"
 last_activity: 2026-12-16
-last_activity_desc: Phase 05 execution started
-state_head: 7b90c27a9993c6ce2938e09f196d9b9dd04cd2c9
+last_activity_desc: Phase 5 complete, transitioned to Phase 7
+state_head: 5debf2cf2584e7e3823437108d8d891e2e942989
 progress:
   total_phases: 9
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 63
   completed_plans: 63
-  percent: 56
+  percent: 67
 ---
 
 # Project State
@@ -29,15 +29,15 @@ See: `.planning/PROJECT.md`
 
 ## Current Position
 
-Phase: 05 (Restore) — EXECUTING
-Plan: 11 of 11
-Status: Phase complete — ready for verification
-Last activity: 2026-12-16 — Plan 05-11 (phase exit) completed
+Phase: 7 — App shell
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-16 — Phase 5 complete, transitioned to Phase 7
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
 7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
 
-Progress: [██████░░░░] 56% of phases
+Progress: [███████░░░] 67% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 
 ## Decisions Made
@@ -418,7 +418,7 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 ## Session
 
 **Last Date:** 2026-12-16T16:32:12.185Z
-**Stopped At:** Completed 05-11-PLAN.md
+**Stopped At:** Phase 5 complete, ready to plan Phase 7
 **Resume File:** None
 
 ## Operator Next Steps

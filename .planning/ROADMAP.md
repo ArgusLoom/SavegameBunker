@@ -40,7 +40,7 @@ Active milestone. Everything from here to the History section belongs to v2.0.
 - [x] **Phase 2: Skeleton and contracts** - `legacy/` move, Core and App projects, enforced boundaries and API bans, and every cross-cutting contract fixed once (completed 2026-12-10)
 - [x] **Phase 3: Catalog** - Load, seed and save without losing a hand edit; overlap rule on resolved paths; single instance (completed 2026-12-11)
 - [x] **Phase 4: Backup and status** - Manifest-bearing, verified, never-partial archives; one comparison for status and skip-if-unchanged; legacy reader, scan and relocator (completed 2026-12-11)
-- [ ] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; `legacy/` stays until Phase 9
+- [x] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; `legacy/` stays until Phase 9 (completed 2026-12-16)
 - [x] **Phase 6: Design** - Screenshot inventory, main-window variants, owner decision and an approved `UI-SPEC.md` (completed 2026-12-10)
 - [ ] **Phase 7: App shell** - Operation queue as state, main window, Cancel, crash-recovery prompt, overlap fix, root change with copy offer, settings and log
 - [ ] **Phase 8: Remaining UI** - Add Game, Scan, restore picker, change save folder, About, theme, shortcuts and 125-150 % scaling
@@ -339,7 +339,7 @@ Plans:
   3. A write-once `RestorePlan` journal in `%LOCALAPPDATA%\SavegameBunker\journals\` is flushed before the first mutation and deleted when the restore ends, and cancelling before the swap deletes it with no prompt; recovery is a pure function from the plan and the folders found on disk to the allowed actions, specified as a state table in the plan before code and covered by a totality test, preserving and reporting unknown states, never re-resolving the catalog, and offering "safe" wording only after a fully verified safety archive; a leftover old folder is cleaned silently only in exactly the live + old state with matching ids and a verified safety archive (RST-06, RST-07, RST-09)
   4. Move and delete retry a bounded number of times only on the error codes recorded for transient locks on `windows-latest`; the aside-folder delete clears read-only attributes and never follows reparse points; a failed cleanup after the swap is "succeeded with a leftover", not a failed restore; startup reports v1's leftover `*.savegamebunker-restore-old-*` folders and stray `*-restore-tmp-*` staging folders without touching them (RST-10, RST-12)
   5. Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state, and a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume; restore can be cancelled at every stage boundary and not during the swap; the whole acceptance suite passes on `V2Driver` with zero pending and none failed; `legacy/` and `V1Driver` stay until Phase 9 (owner, 2026-12-12) (RST-11, RST-13)
-**Plans**: 11/11 plans executed in 8 waves, run in sequence on `dev/refactoring` (each leads with a tracer task; the recovery state table is in 05-01 and every swap and recovery plan depends on it)
+**Plans**: 11/11 plans complete in 8 waves, run in sequence on `dev/refactoring` (each leads with a tracer task; the recovery state table is in 05-01 and every swap and recovery plan depends on it)
 
 Plans:
 **Wave 1**
@@ -451,7 +451,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 2. Skeleton and contracts | 16/16 | Complete    | 2026-12-10 |
 | 3. Catalog | 2/2 | Complete    | 2026-12-11 |
 | 4. Backup and status | 10/10 | Complete    | 2026-12-11 |
-| 5. Restore | 11/11 | In Progress | - |
+| 5. Restore | 11/11 | Complete    | 2026-12-16 |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 0/0 | Not started | - |
 | 8. Remaining UI | 0/0 | Not started | - |
