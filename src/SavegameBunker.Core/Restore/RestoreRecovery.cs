@@ -431,11 +431,6 @@ public sealed class RestoreRecovery
             Result<bool> verified = inspection.Manifest is not null
                 ? await _extraction.VerifyAsync(staging, inspection.Manifest, StepToken(call, ct)).ConfigureAwait(false)
                 : await _extraction.VerifyLegacyAsync(staging, archivePath, StepToken(call, ct)).ConfigureAwait(false);
-            if (verified.IsCancelled)
-            {
-                return RecoveryOutcome.Cancelled();
-            }
-
             return verified.IsSuccess ? null : RecoveryOutcome.Failed(verified.Error!);
         }
         catch (OperationCanceledException) when (!call.Committed)
@@ -515,11 +510,6 @@ public sealed class RestoreRecovery
         }
 
         Result<VerifiedArchive> verified = await _verifier.VerifyAsync(path, bytes, ct).ConfigureAwait(false);
-        if (verified.IsCancelled)
-        {
-            throw new OperationCanceledException(ct);
-        }
-
         if (!verified.IsSuccess)
         {
             return (MapSafetyFailure(verified.Error!), null);
