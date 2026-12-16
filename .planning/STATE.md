@@ -329,7 +329,7 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Operator Next Steps
 
-- Phase 5 Wave 6 is on `dev/refactoring` (05-07 and 05-09). Next is Wave 7: `/gsd-execute-phase 5 --wave 7` (05-10 crash sweeps and recovery drill).
+- Phase 5 Waves 1-7 are on `dev/refactoring`. Next is Wave 8: `/gsd-execute-phase 5 --wave 8` (05-11 phase exit).
 - Phases 1, 2, 3, 4 and 6 are complete. Phase 7 may start against the fake engine; acceptance only on the real engine and the owner's Windows run.
 
 ## Performance Metrics

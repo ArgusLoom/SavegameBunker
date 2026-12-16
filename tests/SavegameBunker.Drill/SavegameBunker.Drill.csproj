@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The fresh-process recovery drill (RST-11, plan 05-10): a real process that dies with Environment.FailFast, and a
+    The fresh-process recovery drill (RST-11, plan 05-10): a real process that kills itself mid-restore, and a
     second one that recovers. A console project of its own, because Core.Tests' entry point belongs to xUnit.
   -->
 
