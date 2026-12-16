@@ -688,8 +688,9 @@ public abstract class RestoreContract : AcceptanceContract
         world.WriteFile(Path.Combine("saves", GameId, "save.dat"), "changed");
         var snapshot = Snapshot(game.SaveDir);
 
-        // Denying the destination makes the safety backup fail.
-        LayoutGenerator.DenyRead(game.ArchiveDir);
+        // Deny create, not read: the inspector must still open the existing archive, but EnsureBackup
+        // must not be able to write a new safety copy (DenyRead made v2 fail re-inspect as ArchiveUnreadable).
+        LayoutGenerator.DenyCreate(game.ArchiveDir);
         var steps = new RecordingProgress<int>();
 
         var outcome = await RestoreAsync(driver, game, archive, progress: steps);

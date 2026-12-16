@@ -261,6 +261,49 @@ public static class LayoutGenerator
     }
 
     /// <summary>
+    /// Denies creating files or subfolders in <paramref name=\"dir\"/> for the current user, without
+    /// denying read of files already there. Used when a restore must still inspect an archive but the
+    /// safety copy must fail to write.
+    /// </summary>
+    public static void DenyCreate(string dir)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Deny ACEs are only built on Windows.");
+
+        EnsureInsideTestRoot(dir);
+        ApplyDenyCreate(dir);
+
+        var probe = Path.Combine(dir, "sbk-deny-create.tmp");
+        try
+        {
+            File.WriteAllText(probe, "x");
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"The deny ACE on '{dir}' did not block creating a file.");
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void ApplyDenyCreate(string dir)
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        var sid = identity.User ?? throw new InvalidOperationException("The current user has no SID.");
+
+        var info = new DirectoryInfo(dir);
+        var security = info.GetAccessControl();
+        security.AddAccessRule(new FileSystemAccessRule(
+            sid,
+            FileSystemRights.CreateFiles | FileSystemRights.CreateDirectories | FileSystemRights.WriteData | FileSystemRights.AppendData,
+            InheritanceFlags.None,
+            PropagationFlags.None,
+            AccessControlType.Deny));
+        info.SetAccessControl(security);
+    }
+
+    /// <summary>
     /// <c>mklink /J</c> through an argument list, so no path is ever spliced into a shell line.
     /// Junctions need no privilege on NTFS. A path holding a cmd metacharacter is refused because
     /// cmd re-parses its command line even when the arguments are quoted.
