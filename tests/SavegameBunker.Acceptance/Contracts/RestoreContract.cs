@@ -682,6 +682,10 @@ public abstract class RestoreContract : AcceptanceContract
             Assert.Skip(why);
         var game = WithSaveFile(world);
         var archive = await BackUpAsync(driver, game);
+        // v2 reuses an unchanged archive as the safety copy (OD8). Deny-read on the archive folder then
+        // fails the post-copy re-inspect as ArchiveUnreadable. A write here forces EnsureBackup to create
+        // a new file, so the deny hits the safety copy the way this row names.
+        world.WriteFile(Path.Combine("saves", GameId, "save.dat"), "changed");
         var snapshot = Snapshot(game.SaveDir);
 
         // Denying the destination makes the safety backup fail.
