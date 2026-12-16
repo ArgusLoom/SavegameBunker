@@ -2,9 +2,9 @@
 phase: "5"
 slug: "restore"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-12"
 ---
 
@@ -68,11 +68,11 @@ Requirement-level map; the planner refines it to task IDs (`5-NN-MM`) in each PL
 
 ## Wave 0 Requirements
 
-- [ ] `tests/SavegameBunker.Core.Tests/Restore/` (new folder): plan JSON, table totality, engine, swap/recovery fault, cancel, link swap, leftovers, probe
-- [ ] `FaultPlan.RunAfter` in `tests/SavegameBunker.Core.Tests/Faults/FaultInjectingFileOperations.cs` with its row in `FaultInjectionTests`
-- [ ] `tests/SavegameBunker.Drill` project (check the architecture guards on first add)
-- [ ] The HResult probe test pushed first and its `windows-latest` output recorded before the retry classifier is fixed
-- [ ] New `ErrorCode` members with `[ErrorParameters]` and App `Strings.resx` entries
+- [x] `tests/SavegameBunker.Core.Tests/Restore/` (new folder): plan JSON, table totality, engine, swap/recovery fault, cancel, link swap, leftovers, probe
+- [x] `FaultPlan.RunAfter` in `tests/SavegameBunker.Core.Tests/Faults/FaultInjectingFileOperations.cs` with its row in `FaultInjectionTests`
+- [x] `tests/SavegameBunker.Drill` project (check the architecture guards on first add)
+- [x] The HResult probe test pushed first and its `windows-latest` output recorded before the retry classifier is fixed
+- [x] New `ErrorCode` members with `[ErrorParameters]` and App `Strings.resx` entries
 
 ---
 
@@ -89,11 +89,19 @@ Requirement-level map; the planner refines it to task IDs (`5-NN-MM`) in each PL
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
 - [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
+
+## Validation Audit 2026-12-16
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
