@@ -139,9 +139,11 @@ implementations of small Core interfaces (`WindowsPathCanonicalizer`, `KnownFold
   Text comes only from App's `Strings.resx`.
 - **State:** `OperationQueue` is a single-slot runner; its current item is the UI state.
 - **Restore order (v2.0, OD13, Phase 5):** ask first, then `EnsureBackup`, then extract to a
-  staging sibling, move the live folder aside, move the new one in, and delete the aside folder.
+  staging sibling, move the live folder aside, move the new one in, prove by content that the safety
+  copy holds the aside folder, rename the aside folder to trash, and delete it;
+  without that proof the aside folder stays and is named in the result.
   The swap runs at the resolved target of a linked save folder. A write-once journal is flushed
-  before the first mutation. The order stays load-bearing.
+  after `EnsureBackup` and before the first restore mutation. The order stays load-bearing.
 
 Slices are built in phases 3–5; `V2Driver` reports a slice "not implemented" (a `pending:` skip)
 until it lands.

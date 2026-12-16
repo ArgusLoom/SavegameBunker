@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-16] update | phase 5 exit, the v2 restore order and the swap HResults
+
+`invariants/restore-ordering.md` states the v2 order as built: the old folder is deleted only after a content proof and a trash rename. `pitfalls/folder-swap-on-windows.md` gains the `windows-latest` HResults and the folder-move retry set. The index lines of the restore pages name the new behaviour ranges. Pages touched: `invariants/restore-ordering.md`, `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.
+
 ## [2026-12-15] update | phase 5 plan 06, cancel boundaries
 
 `behaviors/restore-swap.md` gains BHV-RESTORE-095 to 097: a cancel at each stage boundary before the swap returns `Cancelled` and cleans up, a cancel after `onSwapBegin` is ignored, and under `OperationQueue` that point is `QueuePhase.Finishing` with the cancel recorded and the token left live. Pages touched: `behaviors/restore-swap.md`, `index.md`, `log.md`.

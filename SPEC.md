@@ -433,6 +433,77 @@ pick a sensible starting folder in the picker.
 Deleting the current save set is only acceptable because the step before it put that set on the
 backup destination. The safety backup is what makes "exactly the archive contents" a safe promise.
 
+> **v2.0: restore (RST-01 to RST-07, RST-09 to RST-13).** The list above describes the shipped v1 app
+> (`legacy/`). v2 (`src/`) restores as follows, and where the two differ this block holds for v2.
+>
+> **Order.** The steps are: ask first, then `EnsureBackup`, then extract to a staging sibling, move the
+> live folder aside, move the new one in, prove by content that the safety copy holds the aside folder,
+> rename the aside folder to trash, and delete it;
+> without that proof the aside folder stays and is named in the result.
+>
+> - **Ask first (OD13).** The question comes before anything is written. A declined restore writes
+>   nothing, and restore never deletes an archive.
+> - **Refused before the question.** A save folder that is a volume root or whose parent folder is
+>   missing. An archive that declares more than 100,000 files outside `.savegamebunker/`, more than
+>   100,000 folder entries or more than 32 GiB. A refused entry name, duplicate destination paths, a
+>   file and a folder under one name, an empty archive, entries that do not match the manifest, an
+>   unsupported or broken manifest, or an archive whose manifest names another game. An archive that
+>   only cannot be read right now (a lock, access denied, an offline cloud file) does not stop the
+>   question; it is inspected again after the safety copy.
+> - **Readability probe (OD20).** After yes, every save file is opened once. A file that cannot be
+>   opened stops the restore before any write and is named.
+> - **Safety copy (OD15).** It is an ordinary backup through `EnsureBackup`, often a reused one, never
+>   named `-pre-restore`. The result names the archive that served. If it cannot cover the current
+>   saves, nothing is restored.
+> - **Journal (RST-06).** After the safety copy and before the first restore mutation, a write-once
+>   journal is flushed to `%LOCALAPPDATA%\SavegameBunker\journals\`. It is deleted when the restore
+>   ends. An open journal for the same save folder, or a journals folder that cannot be listed, refuses
+>   a new restore.
+> - **Extraction and verification (RST-03).** The app uses its own extractor, never
+>   `ExtractToDirectory`, into a staging folder beside the save folder, and skips `.savegamebunker/`.
+>   Each file gets its last-write time from the manifest. The staging tree is checked against the
+>   manifest by SHA-256, with times within 2 s for FAT and exFAT volumes. A legacy archive has no
+>   manifest, so each extracted file is checked by length and CRC-32 against the ZIP central directory.
+> - **Linked save folder (OD17, RST-04).** The swap runs at the resolved target of a junction or
+>   directory symlink, and the link itself is never moved. The folder is resolved again right before the
+>   swap; a different target ends the restore with the saves untouched.
+> - **Late writes.** A save written after the safety copy and before the old folder is moved aside puts
+>   the old folder back, and the restore fails.
+> - **Before the old folder is deleted** its content is checked against the safety copy. A folder that
+>   is not fully in it stays beside the save folder and is named in the result.
+> - **The trash rename.** The old folder is renamed to `<name>.savegamebunker-restore-trash-<id>` before
+>   the delete. A folder still under its "old saves" name is therefore always complete, and a
+>   half-deleted folder is never put back.
+> - **Cancel (RST-13).** Cancel works up to the swap. Once the swap has begun it is ignored.
+> - **A failed cleanup** after the swap is a successful restore with a named leftover, not a failed
+>   restore (RST-12).
+> - **Leftovers (RST-10).** Staging, old and trash folders of earlier restores, v1's included, are
+>   reported and never swept.
+>
+> **Interrupted restore (RST-07, RST-09).** Recovery decides from the journal and the folders on disk
+> only; it never resolves the catalog again. The prompt itself is a later v2.0 phase (RST-08).
+>
+> - Cleanup without asking happens only where nothing can be lost: an unused staging folder, a journal
+>   with nothing left to do, or an old or trash folder beside the restored save folder that the verified
+>   safety archive provably holds.
+> - Otherwise the choices are those the state allows: finish the restore, put the old saves back, or
+>   keep every folder and forget the journal. The last is offered at every prompt, so no state blocks a
+>   game for good.
+> - "Put old saves back" uses the old folder while it exists. Without it, it uses the safety archive, and
+>   only when that archive is verified and a live folder existed before; with only a trash folder left,
+>   the archive must also hold the trash. A trash folder is never a source.
+> - An aside folder is deleted, without asking or after a choice, only when the verified safety archive
+>   provably holds it. Otherwise it stays and is named, so finishing a restore can leave the old saves in
+>   their folder. Recovery checks the folder again right before it deletes it.
+> - An unreadable journal, two journals for one folder, a folder that cannot be observed and a
+>   combination the swap never produces are preserved and reported.
+>
+> **Status after a restore.** Restored saves read "up to date" and name the restored archive, even though
+> the safety copy is newer. The search covers complete v2 archives no more than 1 h 1 s older than the
+> newest save, and reads at most 20 manifests. Three limits are known and each costs one Backup press: a
+> restored legacy archive, a save file dated in the future, and a save folder on FAT32 or exFAT (which
+> rounds times) still read "changed".
+
 ## UI (v1, minimal)
 - One list of all games from `games.json`
 - Per row: name, a merged Status cell (plain-language comparison plus relative time of the newest
@@ -521,10 +592,15 @@ backup destination. The safety backup is what makes "exactly the archive content
   archive's `manifest.json`: .NET 10 does not validate an entry's CRC-32 on read (that arrived in .NET
   11), so the manifest is what makes a flipped bit visible at write time. **Legacy archives** (v1, no
   manifest) are still checked by entry names and uncompressed lengths only, so a bit flip inside an
-  otherwise structurally valid legacy archive passes. Restore-side verification is specified with
-  restore (v2.0, Phase 5); until then it keeps the name-and-length check. What stays uncovered: silent
-  bit rot on the storage medium after the write, and a manifest and archive that were edited together
-  by hand. An incomplete or truncated write is covered on both sides.
+  otherwise structurally valid legacy archive passes. **v2.0:** a restore of a legacy archive checks
+  each extracted file by CRC-32 and length (§4 *Restore*); v1 keeps the name-and-length check. What stays
+  uncovered at write time: silent bit rot on the storage medium afterwards (a v2 restore detects it
+  before it swaps anything), and a manifest and archive that were edited together by hand. An
+  incomplete or truncated write is covered on both sides.
+- **v2.0:** a completed swap has no undo, and the engine has no bulk restore. The archive limits of §4
+  also apply to the safety copy of a very large save folder: it stays a standard ZIP, but this app would
+  refuse to restore it. Restore and recovery prove by content what they delete; a write between the hash
+  of a file and its delete is not seen.
 - High Contrast support covers only dark contrast schemes: WPF-UI's `HighContrast` theme applies a
   single dark dictionary, so a user on a light contrast scheme still gets SavegameBunker's dark
   window rather than the OS palette. Adopting the light case properly means replacing the shell

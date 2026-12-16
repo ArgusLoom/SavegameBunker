@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Which error Windows returns when a save folder cannot be moved aside or deleted, and why a failed delete is not all-or-nothing"
-last_verified: 2026-12-10
+last_verified: 2026-12-16
 status: stable
 applies_to: both
 sources:
@@ -11,6 +11,8 @@ sources:
 verified_by:
   - BHV-RESTORE-019
   - BHV-RESTORE-023
+  - BHV-RESTORE-048
+  - BHV-RESTORE-060
 ---
 
 # Folder swap on Windows
@@ -39,6 +41,22 @@ Both were measured on NTFS with the v2 `PhysicalFileOperations`, not elevated (s
 
 When the aside folder is deleted and a file *later in the walk* is held open, the delete fails with `0x80070020`
 after files earlier in the walk are already gone. What is left is a half-deleted folder under its old name.
+
+The values were measured again on `windows-latest` (CI run `49610465768`, commit `f5cce9d`, BHV-RESTORE-048),
+and every one matched the local run:
+
+| Scenario | Exception type and HResult | Retried by a folder move |
+|----------|----------------------------|--------------------------|
+| A file held open inside the folder, move | `IOException` `0x80070005` | yes |
+| A child process with its working directory inside, move | `IOException` `0x80070020` | yes |
+| The parent folder denies the user, move | `IOException` `0x80070005` | yes |
+| A held file behind a directory symlink, move of the resolved target | `IOException` `0x80070005` | yes |
+| Move-in onto a recreated live folder | `IOException` `0x800700B7` | no |
+| Delete of a tree with a held second file, the first already gone | `IOException` `0x80070020` | (delete keeps its own set) |
+
+`PhysicalFileOperations` retries `MoveDirectoryAsync` when `HResult & 0xFFFF` is `0x05`, `0x20` or `0x21`
+(BHV-RESTORE-060). Every other operation, the tree delete included, keeps the two sharing codes. A lasting ACL
+denial shares `0x80070005` with a held file, so it is retried too and reported after about 0.8 s.
 
 ## Why it happens
 
