@@ -512,6 +512,8 @@ public abstract class RestoreContract : AcceptanceContract
     {
         var driver = CreateDriver();
         using var world = TestWorld.Create();
+        if (Capabilities.WindowsOnly("file-lock", "a held FileShare.ReadWrite|Delete handle does not block Directory.Move") is { } why)
+            Assert.Skip(why);
         var game = WithNestedSaves(world);
         var archive = await BackUpAsync(driver, game);
         var snapshot = Snapshot(game.SaveDir);
