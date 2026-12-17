@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 02, four answers about a backup root
+
+`behaviors/backup-listing.md` gains BHV-BACKUP-346 and 347: `ArchiveStore.ProbeRoot` tells a root that is not configured, available, a missing folder on a connected volume and an offline volume apart, creates nothing and throws for no path text; `IsRootReachable` is now `ProbeRoot == Available`. Pages touched: `behaviors/backup-listing.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 02, the number of files a partial backup missed
 
 `behaviors/status-diff.md` gains BHV-STATUS-150 and 151: `StatusVerdict.SkippedCount` is the length of the newest v2 partial archive's skipped list, on the baseline path and the legacy-rule path, and is null for a v1 archive, an unreadable manifest and every other verdict. Pages touched: `behaviors/status-diff.md`, `log.md`.

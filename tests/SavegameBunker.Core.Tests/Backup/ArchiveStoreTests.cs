@@ -38,6 +38,121 @@ public sealed class ArchiveStoreTests : IDisposable
 
     private string GameFolder => Path.Combine(Root, Game.Value);
 
+    // ------------------------------------------------------------------ what the backup root is (R2-IN-04, PA-14)
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [Trait("Behavior", "BHV-BACKUP-346")]
+    public void A_backup_root_that_is_null_empty_or_blank_is_not_configured(string? root)
+    {
+        Assert.Equal(BackupRootPresence.NotConfigured, _store.ProbeRoot(root));
+        Assert.False(_store.IsRootReachable(root));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-346")]
+    public void An_existing_folder_is_available()
+    {
+        Directory.CreateDirectory(Root);
+
+        Assert.Equal(BackupRootPresence.Available, _store.ProbeRoot(Root));
+        Assert.True(_store.IsRootReachable(Root));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-346")]
+    public void A_folder_that_does_not_exist_on_a_connected_volume_is_missing_with_or_without_its_parents_and_nothing_is_created()
+    {
+        string withParent = _temp.Combine("exists");
+        Directory.CreateDirectory(withParent);
+        string noParent = _temp.Combine("never", "deeper", "backups");
+        string[] before = [.. Directory.EnumerateFileSystemEntries(_temp.Root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)];
+
+        Assert.Equal(BackupRootPresence.FolderMissing, _store.ProbeRoot(Path.Combine(withParent, "backups")));
+        Assert.Equal(BackupRootPresence.FolderMissing, _store.ProbeRoot(noParent));
+
+        Assert.False(_store.IsRootReachable(noParent));
+        Assert.Equal(before, Directory.EnumerateFileSystemEntries(_temp.Root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal));
+        Assert.False(Directory.Exists(_temp.Combine("never")));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-346")]
+    public void A_path_on_a_drive_letter_that_is_not_mounted_is_volume_offline()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: windows-paths drive letters exist only on Windows");
+        }
+
+        char? free = null;
+        for (char letter = 'Z'; letter >= 'D'; letter--)
+        {
+            if (!Directory.Exists(letter + @":\"))
+            {
+                free = letter;
+                break;
+            }
+        }
+
+        if (free is not { } unused)
+        {
+            Assert.Skip("platform: windows-paths every drive letter from D to Z is in use");
+            return;
+        }
+
+        string path = unused + @":\SavegameBunker\backups";
+
+        Assert.Equal(BackupRootPresence.VolumeOffline, _store.ProbeRoot(path));
+        Assert.False(_store.IsRootReachable(path));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-346")]
+    public void A_path_without_a_root_and_a_share_that_does_not_answer_are_volume_offline()
+    {
+        Assert.Equal(BackupRootPresence.VolumeOffline, _store.ProbeRoot(Path.Combine("no-such-relative-root", "backups")));
+
+        if (OperatingSystem.IsWindows())
+        {
+            // The loopback address answers at once with "no such share", so the row never waits for a network timeout.
+            Assert.Equal(BackupRootPresence.VolumeOffline, _store.ProbeRoot(@"\\127.0.0.1\sgb-no-such-share-" + Guid.NewGuid().ToString("N")[..8] + @"\backups"));
+        }
+    }
+
+    [Theory]
+    [InlineData("\0")]
+    [InlineData("|||")]
+    [InlineData("C:")]
+    [InlineData(@"\\")]
+    [InlineData(@"\\?\")]
+    [InlineData("::")]
+    [Trait("Behavior", "BHV-BACKUP-347")]
+    public void No_path_text_makes_the_probe_throw_or_create_anything(string text)
+    {
+        string[] before = [.. Directory.EnumerateFileSystemEntries(_temp.Root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)];
+
+        BackupRootPresence plain = _store.ProbeRoot(text);
+        BackupRootPresence huge = _store.ProbeRoot(new string('x', 5000));
+        BackupRootPresence below = _store.ProbeRoot(Path.Combine(_temp.Root, text, "backups"));
+
+        Assert.True(Enum.IsDefined(plain));
+        Assert.True(Enum.IsDefined(huge));
+        Assert.True(Enum.IsDefined(below));
+        Assert.Equal(before, Directory.EnumerateFileSystemEntries(_temp.Root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-347")]
+    public void A_path_with_invalid_characters_below_an_existing_volume_root_is_missing_like_any_other_absent_folder()
+    {
+        string invalid = Path.Combine(_temp.Root, "bad\0name", "backups");
+
+        Assert.Equal(BackupRootPresence.FolderMissing, _store.ProbeRoot(invalid));
+    }
+
     // ------------------------------------------------------------------ listing
 
     [Fact]
