@@ -1,4 +1,5 @@
 using System.IO;
+using SavegameBunker.App.ViewModels;
 
 namespace SavegameBunker.App.Platform;
 
@@ -51,6 +52,12 @@ internal static class DriveHints
     /// </summary>
     internal static bool ShouldProbeReadiness(DriveType type) =>
         type == DriveType.Fixed || type == DriveType.Removable;
+
+    /// <summary>The word kind of a drive type, for the status line of the first-backup dialog; display only, nothing decides on it.</summary>
+    internal static DriveKind KindOf(DriveType type) => DriveKind.Unknown;
+
+    /// <summary>The drive <paramref name="folder"/> is on, for display; null when it cannot be told. Never throws.</summary>
+    internal static DriveFacts? Inspect(string folder) => null;
 
     /// <summary>
     /// Enumerates the machine's drives and hands them to <see cref="ChooseStartFolder"/>. Never

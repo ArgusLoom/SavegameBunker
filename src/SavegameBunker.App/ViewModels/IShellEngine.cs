@@ -1,11 +1,22 @@
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.App.ViewModels;
+
+/// <summary>A game whose save folder a candidate backup folder overlaps (CAT-03).</summary>
+/// <param name="GameName">The display name of the game.</param>
+/// <param name="Relation">Which folder holds which.</param>
+internal sealed record FolderOverlap(string GameName, OverlapRelation Relation);
+
+/// <summary>What looking at a typed or picked backup folder found.</summary>
+/// <param name="Resolved">The folder as the engine expands it, or null when the text is not a folder path it can use.</param>
+/// <param name="Overlap">The first overlap with a save folder, or null. Only an overlap refuses a folder; an unknown layout does not.</param>
+internal sealed record FolderProbe(string? Resolved, FolderOverlap? Overlap);
 
 /// <summary>
 /// The one seam between the view models and Core. A view model depends on this interface and never on
@@ -41,4 +52,19 @@ internal interface IShellEngine
 
     /// <summary>Expands a save folder template as the engine does, or null when it does not expand on this PC.</summary>
     string? ResolveSaveFolder(string template);
+
+    /// <summary>What the catalog session holds now: what its last load or save produced. Throws when no catalog was opened.</summary>
+    CatalogLoad CurrentCatalog { get; }
+
+    /// <summary>
+    /// Writes <paramref name="data"/> through the one catalog writer and returns what it did; a refusal is in the result, nothing is
+    /// thrown for it. Call it only inside a queue operation of kind <see cref="OperationKind.CatalogWrite"/>.
+    /// </summary>
+    Task<CatalogSaveResult> SaveCatalogAsync(CatalogData data, CatalogEdit edit, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Expands <paramref name="folderText"/> as a backup folder of <paramref name="catalog"/> and checks it against every save folder,
+    /// as the writer does before it accepts a change of the backup folder. It reads and writes nothing on disk.
+    /// </summary>
+    Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken);
 }

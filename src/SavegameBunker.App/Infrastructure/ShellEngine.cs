@@ -60,6 +60,17 @@ internal sealed class ShellEngine : IShellEngine
     }
 
     /// <inheritdoc />
+    public CatalogLoad CurrentCatalog => (_session ?? throw new InvalidOperationException("No catalog was opened.")).Current;
+
+    /// <inheritdoc />
+    public Task<CatalogSaveResult> SaveCatalogAsync(CatalogData data, CatalogEdit edit, CancellationToken cancellationToken) =>
+        (_session ?? throw new InvalidOperationException("No catalog was opened.")).SaveAsync(data, edit, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken) =>
+        Task.FromResult(new FolderProbe(null, null));
+
+    /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load)
     {
         ArgumentNullException.ThrowIfNull(load);

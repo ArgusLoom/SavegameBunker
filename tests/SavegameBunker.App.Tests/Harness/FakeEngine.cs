@@ -169,6 +169,35 @@ internal sealed class FakeEngine : IShellEngine
     /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load) => Result.Ok("C:/fake/backups");
 
+    /// <inheritdoc />
+    public CatalogLoad CurrentCatalog => Catalog;
+
+    /// <summary>What a save of the catalog does; by default it takes the data and answers Saved.</summary>
+    public Func<CatalogData, CatalogEdit, CatalogSaveResult>? SaveResult { get; set; }
+
+    /// <summary>The edits the shell asked to save, in order.</summary>
+    public List<CatalogEdit> Saves { get; } = [];
+
+    /// <inheritdoc />
+    public Task<CatalogSaveResult> SaveCatalogAsync(CatalogData data, CatalogEdit edit, CancellationToken cancellationToken)
+    {
+        Saves.Add(edit);
+        if (SaveResult is { } scripted)
+        {
+            return Task.FromResult(scripted(data, edit));
+        }
+
+        _data = data;
+        return Task.FromResult(CatalogSaveResult.Saved(edit));
+    }
+
+    /// <summary>What a folder probe answers; by default the text is usable and overlaps nothing.</summary>
+    public Func<string, FolderProbe>? Probe { get; set; }
+
+    /// <inheritdoc />
+    public Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken) =>
+        Task.FromResult(Probe?.Invoke(folderText) ?? new FolderProbe(folderText, null));
+
     /// <summary>A point a held backup waits at.</summary>
     internal sealed class Gate
     {

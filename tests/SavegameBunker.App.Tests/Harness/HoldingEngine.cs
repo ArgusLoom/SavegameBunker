@@ -64,6 +64,17 @@ internal sealed class HoldingEngine : IShellEngine
     /// <inheritdoc />
     public string? ResolveSaveFolder(string template) => _inner.ResolveSaveFolder(template);
 
+    /// <inheritdoc />
+    public CatalogLoad CurrentCatalog => _inner.CurrentCatalog;
+
+    /// <inheritdoc />
+    public Task<CatalogSaveResult> SaveCatalogAsync(CatalogData data, CatalogEdit edit, CancellationToken cancellationToken) =>
+        _inner.SaveCatalogAsync(data, edit, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken) =>
+        _inner.ProbeFolderAsync(catalog, folderText, cancellationToken);
+
     private sealed class Hold(HoldingEngine owner, IProgress<OperationProgress>? next) : IProgress<OperationProgress>
     {
         public void Report(OperationProgress value)

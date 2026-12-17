@@ -1,5 +1,6 @@
 using System.IO;
 using SavegameBunker.App.Platform;
+using SavegameBunker.App.ViewModels;
 
 namespace SavegameBunker.App.Tests;
 
@@ -126,5 +127,46 @@ public sealed class DriveHintsTests
                 result,
                 StringComparer.OrdinalIgnoreCase);
         }
+    }
+
+    /// <summary>
+    /// The first-backup dialog names the kind of drive in its status line. The word is display only: nothing refuses, redirects or
+    /// ranks a folder by it (SPEC, Backup destination), so a type without a word is simply left out.
+    /// </summary>
+    [Theory]
+    [InlineData(DriveType.Fixed, "Fixed")]
+    [InlineData(DriveType.Removable, "Removable")]
+    [InlineData(DriveType.Network, "Network")]
+    [InlineData(DriveType.CDRom, "Unknown")]
+    [InlineData(DriveType.Ram, "Unknown")]
+    [InlineData(DriveType.NoRootDirectory, "Unknown")]
+    [InlineData(DriveType.Unknown, "Unknown")]
+    public void A_drive_type_becomes_the_word_kind_the_status_line_shows(DriveType type, string expected)
+    {
+        Assert.Equal(Enum.Parse<DriveKind>(expected), DriveHints.KindOf(type));
+    }
+
+    [Theory]
+    [InlineData(@"\\nas\backups\games", @"\\nas\backups")]
+    [InlineData("//nas/backups/games", @"\\nas\backups")]
+    public void A_share_is_a_network_drive_whose_root_is_the_share_and_nothing_connects_to_it(string folder, string root)
+    {
+        DriveFacts? facts = DriveHints.Inspect(folder);
+
+        Assert.Equal(new DriveFacts(root, DriveKind.Network), facts);
+    }
+
+    [Fact]
+    public void A_local_folder_has_its_drive_letter_as_the_root_without_a_trailing_separator_and_text_that_is_no_path_has_none()
+    {
+        string temp = Path.GetTempPath();
+        DriveFacts? facts = DriveHints.Inspect(Path.Combine(temp, "not there yet"));
+
+        Assert.NotNull(facts);
+        Assert.Equal(Path.GetPathRoot(temp)!.TrimEnd('\\', '/'), facts.Root, StringComparer.OrdinalIgnoreCase);
+        Assert.NotEqual(DriveKind.Network, facts.Kind);
+        Assert.Null(DriveHints.Inspect("relative/folder"));
+        Assert.Null(DriveHints.Inspect("   "));
+        Assert.Null(DriveHints.Inspect("\0:<>"));
     }
 }

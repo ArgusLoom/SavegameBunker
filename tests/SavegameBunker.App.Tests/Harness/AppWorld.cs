@@ -38,7 +38,14 @@ internal sealed class AppWorld : IDisposable
     /// Creates the world with one game per entry of <paramref name="games"/> (id, display name), each with a save
     /// folder that holds one file, and a catalog that names the backup folder.
     /// </summary>
-    public static AppWorld Create(params (string Id, string Name)[] games)
+    public static AppWorld Create(params (string Id, string Name)[] games) => Build(withBackupFolder: true, games);
+
+    /// <summary>
+    /// Creates the world like <see cref="Create"/>, but the catalog names no backup folder yet, so the first backup has to ask for one.
+    /// </summary>
+    public static AppWorld CreateWithoutBackupFolder(params (string Id, string Name)[] games) => Build(withBackupFolder: false, games);
+
+    private static AppWorld Build(bool withBackupFolder, (string Id, string Name)[] games)
     {
         string root = Path.Combine(Path.GetTempPath(), "SavegameBunker.AppTests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -62,9 +69,8 @@ internal sealed class AppWorld : IDisposable
                 $$"""{ "id": "{{id}}", "displayName": "{{name}}", "saveDirTemplate": "{{Forward(save)}}" }""");
         }
 
-        File.WriteAllText(
-            world.CatalogPath,
-            $$"""{ "backupRoot": "{{Forward(world.BackupRoot)}}", "games": [ {{string.Join(", ", entries)}} ] }""");
+        string rootEntry = withBackupFolder ? "\"backupRoot\": \"" + Forward(world.BackupRoot) + "\", " : string.Empty;
+        File.WriteAllText(world.CatalogPath, $$"""{ {{rootEntry}}"games": [ {{string.Join(", ", entries)}} ] }""");
         return world;
     }
 

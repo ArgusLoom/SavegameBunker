@@ -36,6 +36,7 @@ internal enum DialogButtonRole
 /// <param name="Closes">False for a button that does its work and leaves the dialog open, such as opening a folder.</param>
 /// <param name="IsDismiss">True for the button Esc and a cancelled token stand for; without one, the last closing button does.</param>
 /// <param name="Run">What a press does before the dialog closes, or instead of closing when <paramref name="Closes"/> is false.</param>
+/// <param name="State">Whether the button may be pressed, for a dialog whose content decides it; null means always.</param>
 internal sealed record DialogButton(
     string Id,
     string Text,
@@ -43,7 +44,8 @@ internal sealed record DialogButton(
     bool IsDefault = false,
     bool Closes = true,
     bool IsDismiss = false,
-    Action? Run = null);
+    Action? Run = null,
+    DialogButtonState? State = null);
 
 /// <summary>
 /// What one dialog shows. Every dialog of the window is one of these, rendered by the one template, so a title, a body, a list and

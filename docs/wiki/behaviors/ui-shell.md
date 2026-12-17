@@ -247,3 +247,19 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-153 — The row of a backed-up game gets its new status from the backup itself
 - **Test:** `BackupActionsTests.After_a_backup_the_row_says_just_now_from_the_backup_s_own_check_with_no_sweep` (App tests)
 - **Why it matters:** APP-03, R-04. The same operation reports the game's check as a second completion, with the id it gave `SetCurrentGame`, so the row says just now without a sweep.
+
+### BHV-UI-154 — The first backup asks where backups should go, stores the answer with forward slashes and then backs up
+- **Test:** `BackupFolderChooserTests.The_first_backup_asks_for_a_folder_stores_it_with_forward_slashes_and_then_backs_up_and_checks_the_other_rows_again` (App tests; the dialog texts, the drive line, Browse, Cancel, the failure fix that opens the same dialog and the refused save while another operation runs sit beside it)
+- **Why it matters:** APP-05, UI-SPEC section 9 and artboard 42. With no backup folder in the games list, Back up opens "Where should backups go?" with the folder, its drive kind and free space. Use this folder writes the folder through the one catalog writer (an operation of kind CatalogWrite), then the backup runs, then the other rows are checked again against the new folder. Cancel changes no file and says "Backup cancelled — no backup folder chosen." A folder on the same drive as the saves is accepted without a remark: only a drive line is shown, and nothing compares volumes (SPEC, Backup destination).
+
+### BHV-UI-155 — A backup folder that overlaps a save folder cannot be used, and the text names both
+- **Test:** `BackupFolderChooserTests.On_the_real_engine_a_folder_holding_a_save_folder_or_lying_in_one_is_an_overlap_and_a_sibling_is_not` (App tests; the status line over the live check, the stale answer that is dropped, the check off the typing thread, the writer's own refusal in `CatalogChangesTests` sit beside it)
+- **Why it matters:** CAT-03, T-07-26. The live check compares the typed folder with every save folder on resolved paths while the player types, off the UI thread, and an answer for older text is dropped. An overlap shows in the error colour, names the folder and the game, and turns Use this folder off; an unknown layout does not refuse, because the writer does not (CAT-04).
+
+### BHV-UI-156 — A games list changed outside is never overwritten, and the dialog names the refused act
+- **Test:** `CatalogChangesTests.A_file_changed_outside_is_not_overwritten_names_the_refused_act_and_shows_the_reloaded_list` (App tests; the table of the "Please ... again" sentences over every kind of change and the flow through the first-backup dialog sit beside it)
+- **Why it matters:** APP-05, T-07-24, UI-SPEC section 9. The bytes of the file after the refusal are the bytes the other editor left; the dialog says what was refused ("Please add Ember Hollow again."), the window shows the reloaded list, and no backup runs.
+
+### BHV-UI-157 — Damaged entries and a failed write refuse the change and leave the file untouched
+- **Test:** `CatalogChangesTests.Damaged_entries_refuse_the_change_list_their_lines_and_leave_the_file_alone` (App tests; a read-only file and the first-backup flow with damaged entries sit beside it)
+- **Why it matters:** APP-05, T-07-24, D-06. The dialog lists the damaged lines as "line 14, line 22", offers Open games list first, and the file is byte for byte as before, without a safety copy. A read-only file or a failed write gets the failure text with the path.

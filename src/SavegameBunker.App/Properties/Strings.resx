@@ -936,4 +936,112 @@
     <value>Close</value>
     <comment>The button that only dismisses a failure dialog (UI-SPEC section 9).</comment>
   </data>
+  <data name="FolderChoice_Title" xml:space="preserve">
+    <value>Where should backups go?</value>
+    <comment>Title of the first-backup dialog (UI-SPEC section 9, artboard 42).</comment>
+  </data>
+  <data name="FolderChoice_Body" xml:space="preserve">
+    <value>SavegameBunker keeps a copy of every game's saves in this folder. You can change it later in Settings.</value>
+    <comment>Body of the first-backup dialog (artboard 42). Draft wording taken from the artboard; 07-13 confirms it.</comment>
+  </data>
+  <data name="FolderChoice_Note" xml:space="preserve">
+    <value>A second drive is the better place: an external or USB drive keeps your backups if this PC's drive fails.</value>
+    <comment>Information note of the first-backup dialog (artboard 42). Never a rule: the folder the player picks is used as it is.</comment>
+  </data>
+  <data name="FolderChoice_Label" xml:space="preserve">
+    <value>Backup folder</value>
+    <comment>Label of the folder field in the first-backup dialog.</comment>
+  </data>
+  <data name="FolderChoice_Browse" xml:space="preserve">
+    <value>Browse…</value>
+    <comment>Button next to the folder field of the first-backup dialog.</comment>
+  </data>
+  <data name="FolderChoice_Use" xml:space="preserve">
+    <value>Use this folder</value>
+    <comment>Primary button of the first-backup dialog; disabled while the folder is empty or refused.</comment>
+  </data>
+  <data name="FolderChoice_PickTitle" xml:space="preserve">
+    <value>Choose the backup folder</value>
+    <comment>Title of the folder picker opened from the first-backup dialog.</comment>
+  </data>
+  <data name="FolderChoice_Invalid" xml:space="preserve">
+    <value>This isn't a folder path SavegameBunker can use.</value>
+    <comment>Status line when the typed text does not expand to a folder path. Draft wording for 07-13.</comment>
+  </data>
+  <data name="FolderChoice_CannotCheck" xml:space="preserve">
+    <value>SavegameBunker couldn't check this folder.</value>
+    <comment>Status line when the live check of the typed folder failed. Draft wording for 07-13.</comment>
+  </data>
+  <data name="FolderChoice_OverlapInside" xml:space="preserve">
+    <value>{0} is the save folder of {1} or lies inside it, so a backup would copy your backups into themselves. Choose another folder.</value>
+    <comment>Status line, error colour; {0} is the chosen folder, {1} the game whose save folder holds it. Draft wording for 07-13, in the style of the overlap explanation of UI-SPEC section 9.</comment>
+  </data>
+  <data name="FolderChoice_OverlapContains" xml:space="preserve">
+    <value>{0} contains the save folder of {1}, so a backup would copy your backups into themselves. Choose another folder.</value>
+    <comment>Status line, error colour; {0} is the chosen folder, {1} the game whose save folder lies inside it. Draft wording for 07-13.</comment>
+  </data>
+  <data name="FolderChoice_Free" xml:space="preserve">
+    <value>{0} free</value>
+    <comment>Free space of the chosen folder's volume in the status line of the first-backup dialog; {0} is a size such as 1.1 TB.</comment>
+  </data>
+  <data name="Drive_Removable" xml:space="preserve">
+    <value>USB drive</value>
+    <comment>Kind of a removable drive in the status line of the first-backup dialog. Display only: nothing decides on it.</comment>
+  </data>
+  <data name="Drive_Fixed" xml:space="preserve">
+    <value>Local disk</value>
+    <comment>Kind of a fixed drive in the status line of the first-backup dialog. Display only: nothing decides on it.</comment>
+  </data>
+  <data name="Drive_Network" xml:space="preserve">
+    <value>Network share</value>
+    <comment>Kind of a network drive or share in the status line of the first-backup dialog. Display only: nothing decides on it.</comment>
+  </data>
+  <data name="Backup_NoFolderCancelled" xml:space="preserve">
+    <value>Backup cancelled — no backup folder chosen.</value>
+    <comment>Snackbar after the first-backup dialog was cancelled (the text of v1).</comment>
+  </data>
+  <data name="Dialog_OpenGamesList" xml:space="preserve">
+    <value>Open games list</value>
+    <comment>Button of the save-refusal dialogs; opens the games list in the editor and leaves the dialog open.</comment>
+  </data>
+  <data name="Dialog_ChangedOutside_Title" xml:space="preserve">
+    <value>The games list was changed outside SavegameBunker</value>
+    <comment>Title of the refusal when the file changed after it was loaded (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Dialog_DamagedEntries_Title" xml:space="preserve">
+    <value>The games list can't be changed right now</value>
+    <comment>Title of the refusal when the games list has damaged entries (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Dialog_CatalogNotSaved_Title" xml:space="preserve">
+    <value>The games list wasn't changed</value>
+    <comment>Title of the refusal for any other reason a save failed (read-only file, write failure). Draft wording for 07-13.</comment>
+  </data>
+  <data name="Dialog_BackupFolderOverlap" xml:space="preserve">
+    <value>The folder {0} overlaps the save folder of a game, so a backup would copy your backups into themselves. The backup folder wasn't changed. Choose another folder.</value>
+    <comment>Body of the refusal when the writer finds an overlap after the live check passed; {0} is the folder. Draft wording for 07-13.</comment>
+  </data>
+  <data name="Edit_Again_AddGame" xml:space="preserve">
+    <value>Please add {0} again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the game.</comment>
+  </data>
+  <data name="Edit_Again_AddGames" xml:space="preserve">
+    <value>Please add the {0} games again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the number of games.</comment>
+  </data>
+  <data name="Edit_Again_ChangeSaveFolder" xml:space="preserve">
+    <value>Please change the save folder of {0} again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the game.</comment>
+  </data>
+  <data name="Edit_Again_RemoveGame" xml:space="preserve">
+    <value>Please remove {0} from the list again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the game.</comment>
+  </data>
+  <data name="Edit_Again_ChangeBackupFolder" xml:space="preserve">
+    <value>Please choose the backup folder again.</value>
+    <comment>Appended to the changed-outside refusal; no argument.</comment>
+  </data>
+  <data name="CatalogDamagedLine_Unknown" xml:space="preserve">
+    <value>line unknown</value>
+    <comment>A damaged games-list entry whose line number is not known; stands in the list of Error_CatalogHasDamagedEntries.</comment>
+  </data>
 </root>

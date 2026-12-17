@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 08, the first backup folder and refused changes
+
+`behaviors/ui-shell.md` gains BHV-UI-154 to 157: the first backup asks where backups should go and stores the answer through the catalog writer, a backup folder that overlaps a save folder cannot be used, a games list changed outside is never overwritten, and damaged entries or a failed write refuse a change and leave the file untouched. BHV-UI-003 points to them.
+
 ## [2026-12-17] update | phase 7 plan 08, one game
 
 `behaviors/ui-shell.md` gains BHV-UI-150 to 153: the text of every result of a backup, Back up anyway, a cancel inside each engine phase that leaves no new file and the row as it was, and the row status that comes from the backup itself.

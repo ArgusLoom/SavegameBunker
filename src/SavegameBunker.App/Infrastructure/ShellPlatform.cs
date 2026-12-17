@@ -115,6 +115,13 @@ internal sealed class ShellPlatform : IShellPlatform
         return Task.FromResult(dialog.ShowDialog() == true ? dialog.FolderName : null);
     }
 
+    /// <inheritdoc />
+    public DriveFacts? InspectDrive(string folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        return DriveHints.Inspect(folder);
+    }
+
     // The path is one argument: Explorer gets "/select," and the path, not a string assembled from them and run by a shell.
     private static OpenResult ShowInExplorer(string path)
     {

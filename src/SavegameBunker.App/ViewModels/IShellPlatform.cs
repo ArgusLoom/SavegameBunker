@@ -21,6 +21,27 @@ internal enum OpenOutcome
 /// <param name="Detail">The system's reason for a failure, or null.</param>
 internal sealed record OpenResult(OpenOutcome Outcome, string? Detail = null);
 
+/// <summary>The kind of drive a folder is on, for a status line only; nothing decides on it.</summary>
+internal enum DriveKind
+{
+    /// <summary>Not known, or not a kind that has a word.</summary>
+    Unknown,
+
+    /// <summary>A fixed disk.</summary>
+    Fixed,
+
+    /// <summary>A removable drive such as a USB drive.</summary>
+    Removable,
+
+    /// <summary>A network drive or share.</summary>
+    Network,
+}
+
+/// <summary>The drive a folder is on, as the status line of the first-backup dialog shows it.</summary>
+/// <param name="Root">The root without a trailing separator, such as <c>E:</c> or a share.</param>
+/// <param name="Kind">The kind of drive.</param>
+internal sealed record DriveFacts(string Root, DriveKind Kind);
+
 /// <summary>
 /// The platform calls the window needs: open a folder, open the games list, ask for a folder. View models call this interface
 /// and never start a process or a window themselves, so a test records the calls instead (APP-02).
@@ -42,4 +63,7 @@ internal interface IShellPlatform
 
     /// <summary>Asks for a folder, starting at <paramref name="startFolder"/>; null when the user cancels.</summary>
     Task<string?> PickFolderAsync(string title, string? startFolder);
+
+    /// <summary>The drive <paramref name="folder"/> is on, for display; null when it cannot be told. Never read for a decision.</summary>
+    DriveFacts? InspectDrive(string folder);
 }

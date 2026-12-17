@@ -138,6 +138,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The presentation of the last result in flight (a dialog that is open), for a test to wait for; completed when none is.</summary>
     internal Task ResultTask { get; private set; } = Task.CompletedTask;
 
+    /// <summary>The folder flow in flight: the first-backup dialog, its write and the backup that follows; completed when none runs. For a test to wait for.</summary>
+    internal Task FlowTask { get; private set; } = Task.CompletedTask;
+
     /// <summary>The last platform call in flight, for a test to wait for; completed when none runs.</summary>
     internal Task OpenTask { get; private set; } = Task.CompletedTask;
 

@@ -17,6 +17,9 @@ internal sealed class FakePlatform : IShellPlatform
     /// <summary>What <see cref="PickFolderAsync"/> answers; null is a cancelled picker.</summary>
     public string? PickedFolder { get; set; }
 
+    /// <summary>What <see cref="InspectDrive"/> answers; null by default, which the dialog shows as no drive information.</summary>
+    public DriveFacts? Drive { get; set; }
+
     /// <summary>The folders opened, in order.</summary>
     public IReadOnlyList<string> OpenedFolders => _folders;
 
@@ -47,4 +50,7 @@ internal sealed class FakePlatform : IShellPlatform
 
     /// <inheritdoc />
     public Task<string?> PickFolderAsync(string title, string? startFolder) => Task.FromResult(PickedFolder);
+
+    /// <inheritdoc />
+    public DriveFacts? InspectDrive(string folder) => Drive;
 }

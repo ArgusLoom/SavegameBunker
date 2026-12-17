@@ -1984,5 +1984,221 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Dialog_Close", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Where should backups go?.
+        /// </summary>
+        public static string FolderChoice_Title {
+            get {
+                return ResourceManager.GetString("FolderChoice_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker keeps a copy of every game's saves in this folder. You can change it later in Settings..
+        /// </summary>
+        public static string FolderChoice_Body {
+            get {
+                return ResourceManager.GetString("FolderChoice_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A second drive is the better place: an external or USB drive keeps your backups if this PC's drive fails..
+        /// </summary>
+        public static string FolderChoice_Note {
+            get {
+                return ResourceManager.GetString("FolderChoice_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup folder.
+        /// </summary>
+        public static string FolderChoice_Label {
+            get {
+                return ResourceManager.GetString("FolderChoice_Label", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Browse….
+        /// </summary>
+        public static string FolderChoice_Browse {
+            get {
+                return ResourceManager.GetString("FolderChoice_Browse", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Use this folder.
+        /// </summary>
+        public static string FolderChoice_Use {
+            get {
+                return ResourceManager.GetString("FolderChoice_Use", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the backup folder.
+        /// </summary>
+        public static string FolderChoice_PickTitle {
+            get {
+                return ResourceManager.GetString("FolderChoice_PickTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This isn't a folder path SavegameBunker can use..
+        /// </summary>
+        public static string FolderChoice_Invalid {
+            get {
+                return ResourceManager.GetString("FolderChoice_Invalid", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't check this folder..
+        /// </summary>
+        public static string FolderChoice_CannotCheck {
+            get {
+                return ResourceManager.GetString("FolderChoice_CannotCheck", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is the save folder of {1} or lies inside it, so a backup would copy your backups into themselves. Choose another folder..
+        /// </summary>
+        public static string FolderChoice_OverlapInside {
+            get {
+                return ResourceManager.GetString("FolderChoice_OverlapInside", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contains the save folder of {1}, so a backup would copy your backups into themselves. Choose another folder..
+        /// </summary>
+        public static string FolderChoice_OverlapContains {
+            get {
+                return ResourceManager.GetString("FolderChoice_OverlapContains", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} free.
+        /// </summary>
+        public static string FolderChoice_Free {
+            get {
+                return ResourceManager.GetString("FolderChoice_Free", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to USB drive.
+        /// </summary>
+        public static string Drive_Removable {
+            get {
+                return ResourceManager.GetString("Drive_Removable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Local disk.
+        /// </summary>
+        public static string Drive_Fixed {
+            get {
+                return ResourceManager.GetString("Drive_Fixed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Network share.
+        /// </summary>
+        public static string Drive_Network {
+            get {
+                return ResourceManager.GetString("Drive_Network", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup cancelled — no backup folder chosen..
+        /// </summary>
+        public static string Backup_NoFolderCancelled {
+            get {
+                return ResourceManager.GetString("Backup_NoFolderCancelled", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open games list.
+        /// </summary>
+        public static string Dialog_OpenGamesList {
+            get {
+                return ResourceManager.GetString("Dialog_OpenGamesList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list was changed outside SavegameBunker.
+        /// </summary>
+        public static string Dialog_ChangedOutside_Title {
+            get {
+                return ResourceManager.GetString("Dialog_ChangedOutside_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list can't be changed right now.
+        /// </summary>
+        public static string Dialog_DamagedEntries_Title {
+            get {
+                return ResourceManager.GetString("Dialog_DamagedEntries_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list wasn't changed.
+        /// </summary>
+        public static string Dialog_CatalogNotSaved_Title {
+            get {
+                return ResourceManager.GetString("Dialog_CatalogNotSaved_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The folder {0} overlaps the save folder of a game, so a backup would copy your backups into themselves. The backup folder wasn't changed. Choose another folder..
+        /// </summary>
+        public static string Dialog_BackupFolderOverlap {
+            get {
+                return ResourceManager.GetString("Dialog_BackupFolderOverlap", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please add {0} again..
+        /// </summary>
+        public static string Edit_Again_AddGame {
+            get {
+                return ResourceManager.GetString("Edit_Again_AddGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please add the {0} games again..
+        /// </summary>
+        public static string Edit_Again_AddGames {
+            get {
+                return ResourceManager.GetString("Edit_Again_AddGames", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please change the save folder of {0} again..
+        /// </summary>
+        public static string Edit_Again_ChangeSaveFolder {
+            get {
+                return ResourceManager.GetString("Edit_Again_ChangeSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please remove {0} from the list again..
+        /// </summary>
+        public static string Edit_Again_RemoveGame {
+            get {
+                return ResourceManager.GetString("Edit_Again_RemoveGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please choose the backup folder again..
+        /// </summary>
+        public static string Edit_Again_ChangeBackupFolder {
+            get {
+                return ResourceManager.GetString("Edit_Again_ChangeBackupFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to line unknown.
+        /// </summary>
+        public static string CatalogDamagedLine_Unknown {
+            get {
+                return ResourceManager.GetString("CatalogDamagedLine_Unknown", resourceCulture);
+            }
+        }
     }
 }
