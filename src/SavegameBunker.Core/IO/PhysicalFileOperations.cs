@@ -118,15 +118,14 @@ public sealed class PhysicalFileOperations : IFileOperations
         RetryOnLockAsync(() => File.Move(sourcePath, targetPath, overwrite: false), IsTransientLock, cancellationToken);
 
     /// <inheritdoc />
-    public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        CopyNewAsync(sourcePath, targetPath, progress: null, cancellationToken);
-
-    /// <summary>
+    /// <remarks>
     /// Copies in buffer-sized chunks so a cancel takes effect inside a multi-gigabyte copy, not after it (<c>File.Copy</c>
-    /// observes the token only before it starts). The source's last write time and read-only flag carry over, as
-    /// <c>File.Copy</c> did. A failure or cancel leaves the partly written target for the caller to delete.
-    /// </summary>
-    internal async Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken)
+    /// observes the token only before it starts). The target is flushed to disk before its handle closes, so a copy that
+    /// is verified and published afterwards cannot be one that only looked complete after a power cut (BHV-BACKUP-348).
+    /// The source's last write time and read-only flag carry over, as <c>File.Copy</c> did. A failure or cancel leaves the
+    /// partly written target for the caller to delete.
+    /// </remarks>
+    public async Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken)
     {
         // Only the open of the source is retried: once bytes have been written, a repeat would meet its own partial target.
         FileStream? source = null;
@@ -137,6 +136,7 @@ public sealed class PhysicalFileOperations : IFileOperations
             await using (target.ConfigureAwait(false))
             {
                 await CopyAsync(source!, target, hash: null, alreadyCopied: 0, progress, cancellationToken).ConfigureAwait(false);
+                await FlushToDiskAsync(target, cancellationToken).ConfigureAwait(false);
             }
         }
 
@@ -163,7 +163,7 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// <inheritdoc />
     /// <remarks>
     /// A read-only attribute is cleared first, as <see cref="DeleteDirectoryAsync"/> does for the files of a tree:
-    /// <see cref="CopyNewAsync(string, string, CancellationToken)"/> carries the flag of a read-only source to its
+    /// <see cref="CopyNewAsync"/> carries the flag of a read-only source to its
     /// staging file, and a staging file that cannot be deleted would stay for ever. A delete that then fails puts the
     /// flag back, so a kept file keeps the user's read-only protection.
     /// </remarks>

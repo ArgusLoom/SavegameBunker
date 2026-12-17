@@ -558,9 +558,9 @@ public sealed class ArchiveRelocatorTests : IDisposable
         public Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken) =>
             inner.ExtractArchiveAsync(archivePath, destinationDirectory, plan, progress, cancellationToken);
 
-        public async Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken)
+        public async Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken)
         {
-            await inner.CopyNewAsync(sourcePath, targetPath, cancellationToken).ConfigureAwait(false);
+            await inner.CopyNewAsync(sourcePath, targetPath, progress, cancellationToken).ConfigureAwait(false);
             if (Path.GetFileName(sourcePath) == victimFileName)
             {
                 damage(targetPath);

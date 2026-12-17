@@ -79,3 +79,7 @@ One limit is accepted and recorded: the two roots are compared as absolute paths
 ### BHV-BACKUP-342 — A read-only source whose copy fails leaves no staging file behind
 - **Test:** `ArchiveRelocatorTests.A_read_only_source_whose_copy_fails_leaves_no_staging_file_behind` (Core tests)
 - **Why it matters:** Review finding IN-07. The copy keeps the source's read-only flag (so a published copy stays as protected as the original), which made the staging file undeletable after a failed check. The file seam now clears the flag when it deletes (BHV-BACKUP-341), so the discard removes the staging file and the other archives still copy.
+
+### BHV-BACKUP-348 — A copied archive is flushed to disk before it is verified and published, and its bytes are reported on the way
+- **Test:** `PhysicalFileOperationsTests.CopyNew_through_the_interface_reports_growing_byte_counts_that_end_at_the_source_length` (Core tests)
+- **Why it matters:** Review R2-IN-02. `IFileOperations.CopyNewAsync` takes an `IProgress<long>?` and flushes the target to disk before its handle closes, so the verify and publish that follow cannot bless a copy that only looked complete after a power cut (process death is not power loss: a kill leaves the bytes the OS already holds, a power cut does not). No test can observe a flush, so the test proves the progress half (more than one report for a source larger than the copy buffer, never falling, ending at the source length) and the flush is held by the call in `CopyNewAsync` itself, which the plan's source check reads.

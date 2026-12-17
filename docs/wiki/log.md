@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 03, a copy is flushed before it counts
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-348: `IFileOperations.CopyNewAsync` reports bytes through an `IProgress<long>?` and flushes the target to disk before its handle closes, so the verify and publish of a relocated archive cannot follow a copy that a power cut would lose. Pages touched: `behaviors/archive-relocation.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 02, four answers about a backup root
 
 `behaviors/backup-listing.md` gains BHV-BACKUP-346 and 347: `ArchiveStore.ProbeRoot` tells a root that is not configured, available, a missing folder on a connected volume and an offline volume apart, creates nothing and throws for no path text; `IsRootReachable` is now `ProbeRoot == Available`. Pages touched: `behaviors/backup-listing.md`, `log.md`.

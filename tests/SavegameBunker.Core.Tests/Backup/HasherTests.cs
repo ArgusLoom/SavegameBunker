@@ -194,7 +194,7 @@ public sealed class HasherTests : IDisposable
 
         public Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-        public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task AppendLineAsync(string path, string line, CancellationToken cancellationToken) => throw new NotSupportedException();
     }

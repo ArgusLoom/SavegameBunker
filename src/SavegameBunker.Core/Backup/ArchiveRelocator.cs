@@ -260,7 +260,7 @@ public sealed class ArchiveRelocator
         attempt.StagingPath = staging;
         try
         {
-            await _files.CopyNewAsync(source.FullPath, staging, ct).ConfigureAwait(false);
+            await _files.CopyNewAsync(source.FullPath, staging, progress: null, ct).ConfigureAwait(false);
 
             // The copy must read back like a fresh backup, and must be the very bytes of the original.
             Result<VerifiedArchive> verified = await _verifier.VerifyAsync(staging, null, ct).ConfigureAwait(false);

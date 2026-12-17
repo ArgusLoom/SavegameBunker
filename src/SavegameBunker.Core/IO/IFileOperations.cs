@@ -112,9 +112,10 @@ public interface IFileOperations
     /// <summary>
     /// Copies a file and fails when <paramref name="targetPath"/> exists. Cancelling stops the copy part-way and leaves the
     /// partly written target for the caller to delete. A sharing violation on opening the source is retried like a move.
+    /// Progress reports the bytes written so far; the target is flushed to disk before the call returns.
     /// </summary>
     [Mutating]
-    Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken);
+    Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken);
 
     /// <summary>Appends <paramref name="line"/> and a line break to <paramref name="path"/>, creating the file when it is missing.</summary>
     [Mutating]

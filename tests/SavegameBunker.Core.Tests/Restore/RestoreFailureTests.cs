@@ -606,8 +606,8 @@ public sealed class RestoreFailureTests : IDisposable
         public Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken) =>
             inner.ExtractArchiveAsync(archivePath, destinationDirectory, plan, progress, cancellationToken);
 
-        public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-            inner.CopyNewAsync(sourcePath, targetPath, cancellationToken);
+        public Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken) =>
+            inner.CopyNewAsync(sourcePath, targetPath, progress, cancellationToken);
 
         public Task AppendLineAsync(string path, string line, CancellationToken cancellationToken) =>
             inner.AppendLineAsync(path, line, cancellationToken);
