@@ -70,6 +70,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             },
             OnRestoreResult,
             (target, outcome) => Detail.RecordRestoreResult(target.Id, target.Name, outcome));
+        Closing = new CloseCoordinator(engine.Queue, dialogs, clock, CloseFactsNow);
         _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
@@ -152,6 +153,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>The one snackbar of the window.</summary>
     public SnackbarViewModel Snackbar { get; }
+
+    /// <summary>Decides what closing the window does while something runs; the window's closing event asks it.</summary>
+    internal CloseCoordinator Closing { get; }
 
     /// <summary>Backs up the selected game.</summary>
     public RelayCommand BackUpCommand { get; }
@@ -326,6 +330,14 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         Rows.RefreshTimes();
         Detail.Reword();
+    }
+
+    // What the questions of the close flow name: the game, the backup, the place in a run. Read on the UI thread when the window is closed.
+    private CloseFacts CloseFactsNow()
+    {
+        OperationState state = _engine.Queue.Current;
+        RowViewModel? row = state.CurrentGame is { } game ? Rows.Find(game) : null;
+        return new CloseFacts(row?.Name, null, 0, 0, 0, null, null);
     }
 
     private void RestoreSelected()

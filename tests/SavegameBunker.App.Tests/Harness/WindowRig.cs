@@ -91,7 +91,12 @@ internal sealed class WindowRig : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        Window.Close();
+        // A test that closed the window itself has nothing left to close.
+        if (Window.IsLoaded)
+        {
+            Window.Close();
+        }
+
         Shell.Dispose();
     }
 }

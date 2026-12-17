@@ -2600,5 +2600,141 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Band_BulkRestoring_Title", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the backup and close?.
+        /// </summary>
+        public static string Close_Backup_Title {
+            get {
+                return ResourceManager.GetString("Close_Backup_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up. Closing now cancels this backup..
+        /// </summary>
+        public static string Close_Backup_Body {
+            get {
+                return ResourceManager.GetString("Close_Backup_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up ({1} of {2}). Closing now cancels this backup..
+        /// </summary>
+        public static string Close_BulkBackup_Body {
+            get {
+                return ResourceManager.GetString("Close_BulkBackup_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up ({1} of {2}). Closing now cancels this backup; the one already finished is kept..
+        /// </summary>
+        public static string Close_BulkBackup_Body_One {
+            get {
+                return ResourceManager.GetString("Close_BulkBackup_Body_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up ({1} of {2}). Closing now cancels this backup; the ones already finished are kept..
+        /// </summary>
+        public static string Close_BulkBackup_Body_Many {
+            get {
+                return ResourceManager.GetString("Close_BulkBackup_Body_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the restore and close?.
+        /// </summary>
+        public static string Close_Restore_Title {
+            get {
+                return ResourceManager.GetString("Close_Restore_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0} from {1} is under way. Closing now cancels it; your current saves stay as they are..
+        /// </summary>
+        public static string Close_Restore_Body {
+            get {
+                return ResourceManager.GetString("Close_Restore_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0} ({1} of {2}) from {3} is under way. Closing now cancels it; your current saves stay as they are, and the games already restored stay restored..
+        /// </summary>
+        public static string Close_BulkRestore_Body {
+            get {
+                return ResourceManager.GetString("Close_BulkRestore_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Stop copying and close?.
+        /// </summary>
+        public static string Close_Relocation_Title {
+            get {
+                return ResourceManager.GetString("Close_Relocation_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your backups are being copied to {0}. Closing now cancels the copy; nothing is removed from {1}..
+        /// </summary>
+        public static string Close_Relocation_Body {
+            get {
+                return ResourceManager.GetString("Close_Relocation_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your backups are being copied to the new folder. Closing now cancels the copy; nothing is removed from the old one..
+        /// </summary>
+        public static string Close_Relocation_BodyNoFolders {
+            get {
+                return ResourceManager.GetString("Close_Relocation_BodyNoFolders", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel and close.
+        /// </summary>
+        public static string Close_CancelAndClose {
+            get {
+                return ResourceManager.GetString("Close_CancelAndClose", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep waiting.
+        /// </summary>
+        public static string Close_KeepWaiting {
+            get {
+                return ResourceManager.GetString("Close_KeepWaiting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker can't close yet.
+        /// </summary>
+        public static string Close_Final_Title {
+            get {
+                return ResourceManager.GetString("Close_Final_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to It is putting the restored saves of {0} in place. This takes a few seconds; closing now could leave the folder half-written..
+        /// </summary>
+        public static string Close_Final_Body {
+            get {
+                return ResourceManager.GetString("Close_Final_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to It is putting the restored saves in place. This takes a few seconds; closing now could leave the folder half-written..
+        /// </summary>
+        public static string Close_Final_BodyNoGame {
+            get {
+                return ResourceManager.GetString("Close_Final_BodyNoGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written..
+        /// </summary>
+        public static string Close_Recovery_Body {
+            get {
+                return ResourceManager.GetString("Close_Recovery_Body", resourceCulture);
+            }
+        }
     }
 }

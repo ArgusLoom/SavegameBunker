@@ -1244,4 +1244,72 @@
     <value>Restoring {0} of {1} · {2}</value>
     <comment>Title of the verdict band during a restore of several games; {0} is the place of the running game, {1} how many games the run covers, {2} the game.</comment>
   </data>
+  <data name="Close_Backup_Title" xml:space="preserve">
+    <value>Stop the backup and close?</value>
+    <comment>Title of the question when the window is closed while one game is backed up (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Backup_Body" xml:space="preserve">
+    <value>{0} is being backed up. Closing now cancels this backup.</value>
+    <comment>Body of the close question while one game is backed up; {0} is the game.</comment>
+  </data>
+  <data name="Close_BulkBackup_Body" xml:space="preserve">
+    <value>{0} is being backed up ({1} of {2}). Closing now cancels this backup.</value>
+    <comment>Body of the close question during a backup of several games when no game has finished yet; {0} is the game, {1} its place, {2} the number of games.</comment>
+  </data>
+  <data name="Close_BulkBackup_Body_One" xml:space="preserve">
+    <value>{0} is being backed up ({1} of {2}). Closing now cancels this backup; the one already finished is kept.</value>
+    <comment>Body of the close question during a backup of several games when one game has finished (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_BulkBackup_Body_Many" xml:space="preserve">
+    <value>{0} is being backed up ({1} of {2}). Closing now cancels this backup; the ones already finished are kept.</value>
+    <comment>Body of the close question during a backup of several games when more than one game has finished (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Restore_Title" xml:space="preserve">
+    <value>Stop the restore and close?</value>
+    <comment>Title of the question when the window is closed while a restore is before its final step (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Restore_Body" xml:space="preserve">
+    <value>Restoring {0} from {1} is under way. Closing now cancels it; your current saves stay as they are.</value>
+    <comment>Body of the close question during a restore of one game; {0} is the game, {1} the date of the backup (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_BulkRestore_Body" xml:space="preserve">
+    <value>Restoring {0} ({1} of {2}) from {3} is under way. Closing now cancels it; your current saves stay as they are, and the games already restored stay restored.</value>
+    <comment>Body of the close question during a restore of several games; {0} is the game, {1} its place, {2} the number of games, {3} the date of the backup. Phase 7 draft.</comment>
+  </data>
+  <data name="Close_Relocation_Title" xml:space="preserve">
+    <value>Stop copying and close?</value>
+    <comment>Title of the question when the window is closed while the backups are copied to a new folder (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Relocation_Body" xml:space="preserve">
+    <value>Your backups are being copied to {0}. Closing now cancels the copy; nothing is removed from {1}.</value>
+    <comment>Body of the close question during the copy to a new backup folder; {0} is the new folder, {1} the old one (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Relocation_BodyNoFolders" xml:space="preserve">
+    <value>Your backups are being copied to the new folder. Closing now cancels the copy; nothing is removed from the old one.</value>
+    <comment>Body of the close question during the copy when the folders are not known. Phase 7 draft.</comment>
+  </data>
+  <data name="Close_CancelAndClose" xml:space="preserve">
+    <value>Cancel and close</value>
+    <comment>Button of the close question that stops the running work and closes the window (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_KeepWaiting" xml:space="preserve">
+    <value>Keep waiting</value>
+    <comment>Default button of the close questions: the window stays open (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Final_Title" xml:space="preserve">
+    <value>SavegameBunker can't close yet</value>
+    <comment>Title of the notice when the window is closed in the final step of a restore or while an interrupted restore is finished (UI-SPEC section 9, PA-23).</comment>
+  </data>
+  <data name="Close_Final_Body" xml:space="preserve">
+    <value>It is putting the restored saves of {0} in place. This takes a few seconds; closing now could leave the folder half-written.</value>
+    <comment>Body of the notice when the window is closed in the final step of a restore; {0} is the game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Final_BodyNoGame" xml:space="preserve">
+    <value>It is putting the restored saves in place. This takes a few seconds; closing now could leave the folder half-written.</value>
+    <comment>Body of the same notice when the game is not known. Phase 7 draft.</comment>
+  </data>
+  <data name="Close_Recovery_Body" xml:space="preserve">
+    <value>It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written.</value>
+    <comment>Body of the notice when the window is closed while the start-up recovery works (UI-SPEC section 16, PA-23).</comment>
+  </data>
 </root>
