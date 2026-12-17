@@ -286,7 +286,6 @@ public sealed class BackupFolderChooserTests
         Assert.Equal([Strings.FolderChoice_Body], seen.Body);
         Assert.Equal([Strings.FolderChoice_Use, Strings.Shell_Cancel], seen.Buttons.Select(button => button.Text));
         DialogButton use = seen.Buttons[0];
-        Assert.Equal(DialogButtonRole.Primary, use.Role);
         Assert.True(use.IsDefault);
         Assert.Same(((FolderChoiceViewModel)seen.Content!).UseState, use.State);
         Assert.True(seen.Buttons[1].IsDismiss);

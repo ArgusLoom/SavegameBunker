@@ -9,6 +9,7 @@ using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.Tests.ViewModels;
@@ -110,7 +111,7 @@ public sealed class RestoreActionsTests(StaHost host)
             [RestorePromptText.RestoreId, RestorePromptText.CancelId],
             request.Buttons.Select(button => button.Id));
         Assert.Equal(Strings.Restore_Button_Restore, request.Buttons[0].Text);
-        Assert.Equal(DialogButtonRole.Primary, request.Buttons[0].Role);
+        Assert.Equal(DialogButtonRole.Secondary, request.Buttons[0].Role);
         Assert.Equal(RestorePromptText.CancelId, request.DefaultId);
         Assert.Equal(RestorePromptText.CancelId, request.DismissId);
         Assert.DoesNotContain(request.Buttons, button => button.Id == RestorePromptText.RestoreId && button.IsDefault);
@@ -525,7 +526,13 @@ public sealed class RestoreActionsTests(StaHost host)
 
         Assert.True(shell.Band.IsVisible);
         Assert.Equal(Fmt(Strings.Band_Restoring_Title, "Alpha Quest"), shell.Band.Title);
+        Assert.Equal(Fmt(Strings.Band_Restoring_From, RelativeTimeFormat.Date(Newest, CultureInfo.CurrentCulture)), shell.Band.Caption);
         Assert.Null(Assert.Single(shell.Band.Buttons, button => button.Action == BandAction.Cancel).DisabledReason);
+        shell.Band.Report(new OperationProgress(engine.Queue.Current.Id!.Value, OperationPhase.Extracting, 380, 612, false));
+        Assert.StartsWith(
+            Fmt(Strings.Row_Percent, "62") + " \u00B7 " + Fmt(Strings.Band_Restoring_FromMid, RelativeTimeFormat.Date(Newest, CultureInfo.CurrentCulture)) + " \u00B7 ",
+            shell.Band.Caption,
+            StringComparison.Ordinal);
         extract.Released.TrySetResult();
         await DrainAsync(shell, ui, engine);
     }

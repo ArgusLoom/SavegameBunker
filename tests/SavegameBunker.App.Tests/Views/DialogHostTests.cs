@@ -53,6 +53,26 @@ public sealed class DialogHostTests(StaHost host)
         target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent, Source = target });
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-UI-249")]
+    public async Task The_button_Enter_presses_is_the_one_accent_button_of_a_dialog()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Three(), Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+
+            Assert.Equal(
+                [Wpf.Ui.Controls.ControlAppearance.Danger, Wpf.Ui.Controls.ControlAppearance.Secondary, Wpf.Ui.Controls.ControlAppearance.Primary],
+                Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>()
+                    .Where(button => AutomationProperties.GetAutomationId(button).StartsWith("DialogButton:", StringComparison.Ordinal))
+                    .Select(button => button.Appearance));
+            await ClickAsync(rig, dialog, "cancel");
+            await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        });
+    }
+
     [Theory]
     [InlineData("save")]
     [InlineData("skip")]

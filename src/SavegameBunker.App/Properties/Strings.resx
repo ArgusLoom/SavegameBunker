@@ -580,6 +580,14 @@
     <value>Backing up {0}</value>
     <comment>Band title of a running backup; {0} is the game's name (UI-SPEC section 4).</comment>
   </data>
+  <data name="Band_Restoring_From" xml:space="preserve">
+    <value>Putting back the backup from {0}</value>
+    <comment>Caption of the verdict band while a restore runs and its percent is not known yet; {0} is the date of the backup (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Restoring_FromMid" xml:space="preserve">
+    <value>putting back the backup from {0}</value>
+    <comment>The same part of the caption after the percent, so in lower case: "62 % · putting back the backup from 25 Nov 2026 · 380 of 612 MB".</comment>
+  </data>
   <data name="Band_Restoring_Title" xml:space="preserve">
     <value>Restoring {0}</value>
     <comment>Band title of a running restore; {0} is the game's name (UI-SPEC section 4).</comment>

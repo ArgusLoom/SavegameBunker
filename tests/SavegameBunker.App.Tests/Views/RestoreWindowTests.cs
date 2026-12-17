@@ -134,6 +134,44 @@ public sealed class RestoreWindowTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-250")]
+    public async Task The_longest_snackbar_shows_its_whole_text_and_keeps_both_buttons_inside_the_bar()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games());
+            rig.Shell.Snackbar.Show(Fmt(Strings.Restore_Result_Done, "Iron Meridian: Siege Edition", "14 Dec 2026, 20:41"), Strings.Result_ShowInFolder, () => { });
+            await rig.SettleAsync();
+
+            var bar = Visuals.Get<Border>(rig.Window, "SnackbarBorder");
+            foreach (string name in (string[])["SnackbarText", "SnackbarAction", "SnackbarDismiss"])
+            {
+                var part = Visuals.Get<FrameworkElement>(rig.Window, name);
+                Rect place = part.TransformToAncestor(bar).TransformBounds(new Rect(part.RenderSize));
+                Assert.True(place.Width > 0 && place.Left >= 0 && place.Right <= bar.ActualWidth, $"{name} is outside the bar: {place} of {bar.ActualWidth}.");
+            }
+
+            // Whole: the text takes the lines it needs instead of ending in an ellipsis.
+            Assert.Equal(TextWrapping.Wrap, Visuals.Get<System.Windows.Controls.TextBlock>(rig.Window, "SnackbarText").TextWrapping);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-170")]
+    public async Task The_restore_button_of_a_backup_wears_the_restore_icon()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games());
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count > 0);
+
+            Wpf.Ui.Controls.Button button = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.Button>().First(candidate => candidate.DataContext is BackupEntry);
+            Assert.Equal(Wpf.Ui.Controls.SymbolRegular.ArrowCounterclockwise24, Visuals.All(button).OfType<Wpf.Ui.Controls.SymbolIcon>().FirstOrDefault()?.Symbol);
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-170")]
     public async Task The_game_menu_and_the_button_of_a_backup_start_the_same_question()
     {

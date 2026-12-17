@@ -1273,6 +1273,22 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Putting back the backup from {0}.
+        /// </summary>
+        public static string Band_Restoring_From {
+            get {
+                return ResourceManager.GetString("Band_Restoring_From", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to putting back the backup from {0}.
+        /// </summary>
+        public static string Band_Restoring_FromMid {
+            get {
+                return ResourceManager.GetString("Band_Restoring_FromMid", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Restoring {0}.
         /// </summary>
         public static string Band_Restoring_Title {
