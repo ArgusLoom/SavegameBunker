@@ -65,6 +65,7 @@
 
         <Style
             x:Key="NoticeBar"
+            BasedOn="{StaticResource {x:Type ui:InfoBar}}"
             TargetType="{x:Type ui:InfoBar}">
             <Setter Property="IsOpen" Value="True" />
             <Setter Property="IsClosable" Value="False" />

@@ -14,6 +14,10 @@ Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is 
 
 `behaviors/ui-shell.md` gains BHV-UI-150 to 153: the text of every result of a backup, Back up anyway, a cancel inside each engine phase that leaves no new file and the row as it was, and the row status that comes from the backup itself.
 
+## [2026-12-17] update | phase 7, fixes after plan 08
+
+`behaviors/ui-shell.md` gains BHV-UI-245 and 246: the reason of a failed game is visible in its detail pane, and the library's controls wear the token accent unchanged in both themes.
+
 ## [2026-12-17] update | phase 7, findings of the interim review
 
 `behaviors/ui-shell.md` gains BHV-UI-139 (a backup folder that appears or goes has every game checked again) and extends BHV-UI-118, 123, 124, 126, 144 and 147 with the cases of the interim review.

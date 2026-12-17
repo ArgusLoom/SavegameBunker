@@ -287,3 +287,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-163 — The run result stays until it is dismissed or the next action starts, and Show in folder opens the backup folder
 - **Test:** `BulkBackupTests.The_run_result_stays_until_it_is_dismissed_and_the_next_action_clears_it_and_Show_in_folder_opens_the_backup_folder` (App tests; the window's band with its two buttons sits beside it)
 - **Why it matters:** UI-SPEC sections 4 and 12.4. The band keeps the counts and the failed names after the run, with Show in folder and a close button; a search or a later check does not clear it, the close button does, and so does the start of the next operation.
+
+### BHV-UI-245 — The reason of a failed game can be read in its detail pane
+- **Test:** `MainWindowBindingTests.The_reason_of_a_failed_game_can_be_read_in_its_detail_pane` (App tests)
+- **Why it matters:** APP-12, UI-SPEC section 6. A bulk run shows no dialog for a failed game, so the info bar is the only place that says why. A style that is not based on the library's gives an info bar without a template: it takes room and shows nothing, which only a test on the window sees.
+
+### BHV-UI-246 — The library's buttons and bars wear the accent of the tokens unchanged
+- **Test:** `MainWindowBindingTests.The_controls_of_the_library_wear_the_accent_of_the_tokens_unchanged` (App tests)
+- **Why it matters:** UI-SPEC section 2. The library derives its own shades from one accent colour and would fill the main button and the progress bars with white in the dark theme.

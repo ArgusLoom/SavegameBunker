@@ -63,7 +63,11 @@ internal static class ThemeTokens
         // ResourceKeyTests requires in App.xaml, are given the new colour here.
         SetColor(application, "SavegameBunkerDangerBrush", (Color)tokens["SavegameBunkerBadColor"]);
         SetColor(application, "SavegameBunkerCautionBrush", (Color)tokens["SavegameBunkerWarnColor"]);
-        ApplicationAccentColorManager.Apply((Color)tokens["SavegameBunkerAccentColor"], theme, systemGlassColor: false, systemAccentColor: false);
+
+        // The token is already the shade for this theme. Given one colour, the library derives lighter or darker shades from it
+        // and fills its buttons and bars with those: in the dark theme they end at white. So every shade is the token.
+        var accent = (Color)tokens["SavegameBunkerAccentColor"];
+        ApplicationAccentColorManager.Apply(accent, accent, accent, accent);
     }
 
     private static void SetColor(Application application, string key, Color color)
