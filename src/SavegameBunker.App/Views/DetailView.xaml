@@ -202,7 +202,31 @@
                     <ItemsControl x:Name="DetailNotices" ItemsSource="{Binding Notices}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:DetailNotice}">
-                                <ui:InfoBar Message="{Binding Message}" Style="{StaticResource NoticeBar}" />
+                                <StackPanel Margin="0,0,0,16">
+                                    <ui:InfoBar
+                                        Margin="0"
+                                        Message="{Binding Message}"
+                                        Style="{StaticResource NoticeBar}" />
+
+                                    <!--  The one button a notice may carry, such as Open folder for a leftover (table F); the bar has no place for content.  -->
+                                    <ui:Button
+                                        Margin="0,8,0,0"
+                                        HorizontalAlignment="Left"
+                                        AutomationProperties.AutomationId="NoticeAction"
+                                        Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                        CommandParameter="{Binding ActionPath}"
+                                        Content="{Binding ActionText}">
+                                        <ui:Button.Style>
+                                            <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ActionText}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -291,14 +315,55 @@
                         <ItemsControl ItemsSource="{Binding Backups}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:BackupEntry}">
-                                    <StackPanel Height="56" Margin="16,0" VerticalAlignment="Center">
-                                        <TextBlock Margin="0,8,0,0" Style="{StaticResource HeadingText}" Text="{Binding AgeText}" />
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Style="{StaticResource LabelText}" Text="{Binding DateText}" />
-                                            <TextBlock Style="{StaticResource LabelText}" Text=" · " />
-                                            <TextBlock Style="{StaticResource LabelText}" Text="{Binding SizeText}" />
+                                    <Grid MinHeight="56" Margin="16,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,8" VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource HeadingText}" Text="{Binding AgeText}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource LabelText}" Text="{Binding DateText}" />
+                                                <TextBlock Style="{StaticResource LabelText}" Text=" · " />
+                                                <TextBlock Style="{StaticResource LabelText}" Text="{Binding SizeText}" />
+                                            </StackPanel>
+
+                                            <!--  What this backup is for this session, such as the saves from before a restore (D-06).  -->
+                                            <TextBlock x:Name="BackupNote" Text="{Binding Note}">
+                                                <TextBlock.Style>
+                                                    <Style BasedOn="{StaticResource LabelText}" TargetType="{x:Type TextBlock}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </StackPanel>
-                                    </StackPanel>
+
+                                        <!--  Restore this backup: the window's command takes the entry as its parameter; the lock of an open restore speaks in the tooltip.  -->
+                                        <ui:Button
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="BackupRestoreButton"
+                                            Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                            CommandParameter="{Binding}"
+                                            Content="{x:Static p:Strings.Detail_Backup_Restore}"
+                                            ToolTipService.ShowOnDisabled="True">
+                                            <ui:Button.Style>
+                                                <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
+                                                    <Setter Property="Appearance" Value="Secondary" />
+                                                    <Setter Property="ToolTip" Value="{Binding DataContext.Detail.RestoreDisabledReason, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DataContext.Detail.RestoreDisabledReason, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" Value="{x:Null}">
+                                                            <Setter Property="ToolTip" Value="{Binding RestoreTip}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
+                                    </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

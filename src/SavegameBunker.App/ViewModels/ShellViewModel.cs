@@ -198,9 +198,6 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The folder flow in flight: the first-backup dialog, its write and the backup that follows; completed when none runs. For a test to wait for.</summary>
     internal Task FlowTask { get; private set; } = Task.CompletedTask;
 
-    /// <summary>The restore flow in flight: the listing that finds the newest backup, then the start; completed when none runs. For a test to wait for.</summary>
-    internal Task RestoreTask { get; private set; } = Task.CompletedTask;
-
     /// <summary>The last platform call in flight, for a test to wait for; completed when none runs.</summary>
     internal Task OpenTask { get; private set; } = Task.CompletedTask;
 
@@ -318,18 +315,49 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void RestoreSelected()
     {
-        _ = this;
+        if (Rows.SelectedRow is { } row)
+        {
+            RestoreNewest(row);
+        }
     }
 
     private void RestoreRow(RowViewModel? row)
     {
-        _ = row;
+        if (row is not null)
+        {
+            RestoreNewest(row);
+        }
     }
 
     private void RestoreEntry(BackupEntry? entry)
     {
-        _ = entry;
+        if (entry is not null && Rows.SelectedRow is { } row)
+        {
+            StartRestore(row, entry.Archive);
+        }
     }
+
+    // The newest backup that is neither partial nor a v1 safety copy. The listing is one folder read on the UI thread, which keeps the
+    // start in the same turn as the click: a gap between the listing and the start would let a second command through.
+    private void RestoreNewest(RowViewModel row)
+    {
+        if (_catalog is { } catalog && BackupRootOf(catalog) is { } root
+            && RestoreActions.NewestRestorable(_engine.ListArchives(root, row.Id).Archives) is { } archive)
+        {
+            StartRestore(row, archive);
+        }
+    }
+
+    private void StartRestore(RowViewModel row, StoredArchive archive)
+    {
+        if (_catalog is { } catalog)
+        {
+            _ = _restore.Start(catalog, new RestoreTarget(row.Id, row.Name, archive));
+        }
+    }
+
+    private string? BackupRootOf(CatalogLoad catalog) =>
+        _engine.ResolveBackupRoot(catalog) is { IsSuccess: true, Value: { } folder } ? folder : null;
 
     private void OpenFolderAt(string? path)
     {
@@ -339,10 +367,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnRestoreResult(RestoreTarget target, RestoreOutcome outcome)
-    {
-        _ = (target, outcome);
-    }
+    // The one place a restore outcome becomes words, on the UI thread: a snackbar, a dialog, or nothing.
+    private void OnRestoreResult(RestoreTarget target, RestoreOutcome outcome) =>
+        Show(RestoreActions.Present(target, outcome, System.Globalization.CultureInfo.CurrentCulture, ShowArchiveFolder));
 
     private void BackUpSelected()
     {
@@ -527,7 +554,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         Detail.RecordBackupResult(game, result);
         RowViewModel? row = Rows.Find(game);
         long? bytes = row?.Report is { Save.State: SaveFolderState.Found } report ? report.Save.TotalBytes : null;
-        switch (BackupActions.Present(game, row?.Name ?? game.Value, bytes, result, _clock.GetLocalNow().DateTime, System.Globalization.CultureInfo.CurrentCulture, _followUps))
+        Show(BackupActions.Present(game, row?.Name ?? game.Value, bytes, result, _clock.GetLocalNow().DateTime, System.Globalization.CultureInfo.CurrentCulture, _followUps));
+    }
+
+    private void Show(BackupPresentation presentation)
+    {
+        switch (presentation)
         {
             case SnackbarPresentation snackbar:
                 Snackbar.Show(snackbar.Text, snackbar.ActionText, snackbar.Action);

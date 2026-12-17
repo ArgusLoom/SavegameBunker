@@ -23,6 +23,10 @@
             Key="B"
             Command="{Binding BackUpCommand}"
             Modifiers="Control" />
+        <KeyBinding
+            Key="R"
+            Command="{Binding RestoreCommand}"
+            Modifiers="Control" />
     </ui:FluentWindow.InputBindings>
 
     <ui:FluentWindow.Resources>
@@ -53,6 +57,16 @@
                 Header="{x:Static p:Strings.Menu_BackUpAnyway}">
                 <MenuItem.Icon>
                     <ui:SymbolIcon Symbol="ArrowUpload24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem
+                Command="{Binding RestoreRowCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_RestoreNewest}"
+                InputGestureText="{x:Static p:Strings.Menu_Gesture_Restore}"
+                ToolTipService.ShowOnDisabled="True">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowCounterclockwise24" />
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />

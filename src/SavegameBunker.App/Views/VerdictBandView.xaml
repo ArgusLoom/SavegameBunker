@@ -149,7 +149,8 @@
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.Cancel}">
                                             <Setter Property="IsEnabled" Value="True" />
-                                            <Setter Property="ToolTip" Value="{x:Null}" />
+                                            <Setter Property="ToolTip" Value="{Binding DisabledReason}" />
+                                            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
                                             <Setter Property="Command" Value="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
                                         </DataTrigger>
                                     </Style.Triggers>

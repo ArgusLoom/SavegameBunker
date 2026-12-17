@@ -186,13 +186,40 @@ public sealed class RestoreWindowTests(StaHost host)
             Assert.Equal(Fmt(Strings.Restore_Leftover_Restored, "Alpha Quest", "C:/saves/alpha.restore-trash"), bar.Message);
             Assert.True(bar.IsVisible);
             Assert.True(bar.ActualHeight > 0);
-            System.Windows.Controls.Button open = Visuals.All(bar).OfType<System.Windows.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "NoticeAction");
+            System.Windows.Controls.Button open = Visuals.All(rig.Window).OfType<System.Windows.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "NoticeAction");
             Assert.Equal(Strings.Restore_OpenFolder, open.Content);
             Assert.True(open.IsVisible);
 
             Invoke(open);
-            await rig.Shell.OpenTask.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.UntilAsync(() => platform.OpenedFolders.Count == 1);
             Assert.Equal(["C:/saves/alpha.restore-trash"], platform.OpenedFolders);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-175")]
+    public async Task In_the_final_step_the_Cancel_button_of_the_band_is_disabled_and_its_tooltip_says_why()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games();
+            FakeEngine.Gate swap = engine.HoldSwap("alpha");
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            await SelectAlphaAsync(rig);
+
+            CtrlR(Visuals.Get<FrameworkElement>(rig.Window, "GameList"));
+            ShellDialog dialog = await ShownAsync(rig);
+            Invoke(Visuals.All(dialog).OfType<System.Windows.Controls.Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:restore"));
+            await swap.Entered.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.UntilAsync(() => rig.Shell.Band.Buttons.Any(button => button.DisabledReason is not null));
+
+            System.Windows.Controls.Button cancel = Visuals.All(rig.Window).OfType<System.Windows.Controls.Button>().First(button => button.Content is string text && text == Strings.Shell_Cancel && button.Command == rig.Shell.CancelCommand);
+            Assert.False(cancel.IsEnabled);
+            Assert.True(cancel.IsVisible);
+            Assert.Equal(Strings.Band_Cancel_FinalStep, cancel.ToolTip);
+
+            swap.Released.TrySetResult();
+            await rig.UntilAsync(() => engine.Queue.Current.Kind is null);
         });
     }
 }

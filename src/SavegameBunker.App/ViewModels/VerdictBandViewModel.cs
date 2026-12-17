@@ -372,7 +372,9 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         string name = state.CurrentGame is { } game && _rows.Find(game) is { } row ? row.Name : string.Empty;
         bool restoring = state.Kind == OperationKind.Restore;
         bool reading = _meter.Phase is null or OperationPhase.Walking or OperationPhase.Hashing;
-        BandButton[] cancel = [new BandButton(BandAction.Cancel, Strings.Shell_Cancel, false)];
+
+        // In the final step of a restore Cancel is off and says why: a stop there could leave the folder half-written (RST-13).
+        BandButton[] cancel = [new BandButton(BandAction.Cancel, Strings.Shell_Cancel, false, state.Phase == QueuePhase.Finishing ? Strings.Band_Cancel_FinalStep : null)];
         BulkRun? run = state.Kind == OperationKind.BulkBackup ? _run : null;
         string caption = run is not null
             ? (_overall.BytesDone > 0 ? ProgressLine(_overall, culture) : Strings.Band_Running_Checking)

@@ -66,7 +66,6 @@ public sealed class RestoreActionsTests(StaHost host)
 
     private static async Task DrainAsync(ShellViewModel shell, ManualDispatcher ui, IShellEngine engine)
     {
-        await shell.RestoreTask.WaitAsync(Timeout, Ct);
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
         ui.RunPending();
     }
@@ -224,7 +223,7 @@ public sealed class RestoreActionsTests(StaHost host)
         await shell.OpenTask.WaitAsync(Timeout, Ct);
         Assert.Equal([Path.GetDirectoryName("C:/fake/backups/alpha/safety.zip")!], platform.OpenedFolders);
         Assert.Equal([("alpha", Newest)], engine.RestoreChecks);
-        Assert.Equal(Fmt(Strings.State_Current_RestoredNow, Date(Newest), Strings.RelativeTime_JustNow), shell.Detail.StatusLine);
+        Assert.Equal(Fmt(Strings.State_Current_RestoredNow, RelativeTimeFormat.Date(Newest, CultureInfo.CurrentCulture), Strings.RelativeTime_JustNow), shell.Detail.StatusLine);
     }
 
     [Fact]
@@ -490,7 +489,6 @@ public sealed class RestoreActionsTests(StaHost host)
 
         // A status check and a reload do not lift it.
         shell.RefreshCommand.Execute(null);
-        await shell.RestoreTask.WaitAsync(Timeout, Ct);
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
         ui.RunPending();
         RowViewModel after = shell.Rows.Rows.First(row => row.Id == Alpha);

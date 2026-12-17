@@ -1,5 +1,7 @@
 using System.Globalization;
+using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Infrastructure;
+using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
@@ -23,6 +25,15 @@ internal sealed record RestoreTarget(GameId Id, string Name, StoredArchive Archi
 /// </summary>
 internal sealed class RestoreActions
 {
+    private readonly IShellEngine _engine;
+    private readonly IShellDialogs _dialogs;
+    private readonly IUiDispatcher _ui;
+    private readonly StatusSweep _sweep;
+    private readonly TimeProvider _clock;
+    private readonly IProgress<OperationProgress>? _progress;
+    private readonly Action<RestoreTarget> _onBegin;
+    private readonly Action<RestoreTarget, RestoreOutcome> _onResult;
+
     /// <summary>
     /// Creates the actions. <paramref name="onBegin"/> and <paramref name="onResult"/> are called on the UI thread, the first when a game
     /// starts (so the bridge knows which archive the next outcome belongs to) and the second with that game's outcome.
@@ -44,6 +55,14 @@ internal sealed class RestoreActions
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(onBegin);
         ArgumentNullException.ThrowIfNull(onResult);
+        _engine = engine;
+        _dialogs = dialogs;
+        _ui = ui;
+        _sweep = sweep;
+        _clock = clock;
+        _progress = progress;
+        _onBegin = onBegin;
+        _onResult = onResult;
     }
 
     /// <summary>
@@ -56,14 +75,35 @@ internal sealed class RestoreActions
         return newestFirst.FirstOrDefault(archive => archive.Kind != ArchiveKind.Partial && !archive.IsLegacySafetyCopy);
     }
 
-    /// <summary>What the window says about a restore that ended: a snackbar, a dialog, or nothing (UI-SPEC section 9, table F).</summary>
+    /// <summary>
+    /// What the window says about a restore that ended: a snackbar, a dialog, or nothing (UI-SPEC section 9, table F). The words about a
+    /// safety copy are used only when the outcome carries one, so the window never claims a backup that was not made.
+    /// </summary>
     public static BackupPresentation Present(RestoreTarget target, RestoreOutcome outcome, CultureInfo culture, Action<string> showInFolder)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(outcome);
         ArgumentNullException.ThrowIfNull(culture);
         ArgumentNullException.ThrowIfNull(showInFolder);
-        return NoPresentation.Instance;
+        return outcome.Match<BackupPresentation>(
+            restored: restored => restored.SafetyCopy is { } safety
+                ? new SnackbarPresentation(
+                    Format(Strings.Restore_Result_Done, culture, target.Name, Date(target, culture)),
+                    Strings.Result_ShowInFolder,
+                    () => showInFolder(safety.FullPath))
+                : new SnackbarPresentation(Format(Strings.Restore_Result_DoneNoCopy, culture, target.Name, Date(target, culture))),
+            declined: _ => NoPresentation.Instance,
+            stopped: stopped => new DialogPresentation(Dialog(
+                Format(Strings.Restore_Stopped_Title, culture, target.Name),
+                [Strings.Restore_Stopped_Body, .. StoppedReason(stopped.SafetyCopyResult)])),
+            failed: failed => new DialogPresentation(Dialog(
+                Format(Strings.Restore_Failed_Title, culture, target.Name),
+                FailureLines(target.Name, failed))),
+            cancelled: cancelled => cancelled.RecoveryPending
+                ? new DialogPresentation(Dialog(
+                    Format(Strings.Restore_Cancelled_Title, culture, target.Name),
+                    [Format(Strings.Restore_Pending, culture, target.Name)]))
+                : NoPresentation.Instance);
     }
 
     /// <summary>The paragraphs that say why a restore failed: the sentence about the next start first when the journal stayed, then the cause.</summary>
@@ -72,16 +112,67 @@ internal sealed class RestoreActions
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(failed);
         string cause = Messages.Describe(failed.Error);
-        return failed.RecoveryPending
-            ? [string.Format(CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Properties.Strings.Restore_Pending), name), cause]
-            : [cause];
+        return failed.RecoveryPending ? [Format(Strings.Restore_Pending, CultureInfo.CurrentCulture, name), cause] : [cause];
     }
 
-    /// <summary>Starts the restore of one game. A busy queue answers with a result that is not started.</summary>
-    public static StartResult Start(CatalogLoad catalog, RestoreTarget target)
+    /// <summary>Starts the restore of one game. A busy queue answers with a result that is not started and nothing changes.</summary>
+    public StartResult Start(CatalogLoad catalog, RestoreTarget target)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(target);
-        return StartResult.Busy();
+        return _engine.Queue.TryStart(new OperationRequest(
+            OperationKind.Restore,
+            async (context, cancellationToken) =>
+            {
+                context.SetCurrentGame(target.Id);
+                _ui.Post(() => _onBegin(target));
+                RestoreOutcome outcome = await _engine
+                    .RestoreAsync(
+                        new RestoreRequest(catalog, target.Id, target.Archive, context.Id),
+                        (prompt, token) => Confirm(context, target, prompt, token),
+                        context.EnterFinishing,
+                        _progress,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                context.ReportGameCompleted(target.Id, outcome);
+                _ui.Post(() => _onResult(target, outcome));
+
+                // The same operation checks the game against the backup it was restored from, so the row says "backed up" at once. A
+                // cancel recorded in the final step never reaches the token, so the check is not skipped for a restore that happened.
+                if (outcome is RestoreRestored)
+                {
+                    await _sweep.CheckAfterWorkAsync(context, catalog, target.Id, target.Archive.TakenAt, cancellationToken).ConfigureAwait(false);
+                }
+            }));
     }
+
+    // The question goes through the queue so its phase is AwaitingConfirmation while it is open; a cancel during it hides the dialog,
+    // which answers with its dismiss button, so the engine hears "no" and writes nothing.
+    private ValueTask<bool> Confirm(OperationContext context, RestoreTarget target, RestorePrompt prompt, CancellationToken cancellationToken) =>
+        context.AwaitConfirmationAsync(
+            target.Id,
+            async token => await _dialogs
+                .ShowAsync(RestorePromptText.Single(prompt, target.Name, _clock.GetLocalNow().DateTime, CultureInfo.CurrentCulture), token)
+                .ConfigureAwait(false) == RestorePromptText.RestoreId,
+            cancellationToken);
+
+    private static string Date(RestoreTarget target, CultureInfo culture) => RelativeTimeFormat.Absolute(target.Archive.TakenAt, culture);
+
+    private static DialogRequest Dialog(string title, IReadOnlyList<string> body) =>
+        new(title, DialogSeverity.Error, body, [new DialogButton("close", Strings.Dialog_Close, IsDefault: true, IsDismiss: true)]);
+
+    // Why the safety copy did not let the restore go on; a copy that was made cannot stop it.
+    private static IEnumerable<string> StoppedReason(EnsureBackupResult result) =>
+        result.Match<string?>(
+            created: _ => null,
+            reused: _ => null,
+            partialBackup: _ => Strings.Restore_Stopped_ReasonPartial,
+            nothingToProtect: _ => null,
+            failed: failed => Messages.Describe(failed.Error),
+            cancelled: _ => Strings.Restore_Stopped_ReasonCancelled) is { } reason
+            ? [reason]
+            : [];
+
+    private static string Format(string template, CultureInfo culture, params object[] arguments) =>
+        string.Format(culture, System.Text.CompositeFormat.Parse(template), arguments);
 }

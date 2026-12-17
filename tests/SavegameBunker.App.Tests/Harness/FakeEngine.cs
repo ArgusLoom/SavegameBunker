@@ -216,7 +216,7 @@ internal sealed class FakeEngine : IShellEngine
         ArgumentNullException.ThrowIfNull(game);
         _restoreChecks.Enqueue((game.Value, restoredArchiveTakenAt));
         _checkCalls.AddOrUpdate(game, 1, (_, count) => count + 1);
-        return Task.FromResult(StatusResult?.Invoke(game) ?? Reports.Of(StatusVerdictKind.UpToDate, newest: restoredArchiveTakenAt, game: game.Value));
+        return Task.FromResult(Reports.Of(StatusVerdictKind.UpToDate, newest: restoredArchiveTakenAt, game: game.Value));
     }
 
     /// <inheritdoc />

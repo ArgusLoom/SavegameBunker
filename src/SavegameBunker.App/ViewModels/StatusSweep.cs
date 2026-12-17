@@ -148,7 +148,14 @@ internal sealed class StatusSweep
     /// operation gave <c>SetCurrentGame</c> (R-04). When the root changed, what the sweep found under the old one is void, and
     /// the other games are checked again as soon as the operation has ended.
     /// </summary>
-    public async Task CheckAfterWorkAsync(OperationContext context, CatalogLoad catalog, GameId game, CancellationToken cancellationToken)
+    public Task CheckAfterWorkAsync(OperationContext context, CatalogLoad catalog, GameId game, CancellationToken cancellationToken) =>
+        CheckAfterWorkAsync(context, catalog, game, null, cancellationToken);
+
+    /// <summary>
+    /// The same check after a restore: <paramref name="restoredArchiveTakenAt"/> is the time of the backup whose content is now on disk,
+    /// or null for a check after any other work.
+    /// </summary>
+    public async Task CheckAfterWorkAsync(OperationContext context, CatalogLoad catalog, GameId game, DateTime? restoredArchiveTakenAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -158,7 +165,11 @@ internal sealed class StatusSweep
             _ = StartWhenIdleAsync(work);
         }
 
-        Report(context, catalog, game, await _engine.CheckStatusAsync(catalog, game, cancellationToken).ConfigureAwait(false));
+        // After a restore the check is told which backup the saves now equal, so its answer is "backed up" and not "changed" (D-04).
+        StatusReport report = restoredArchiveTakenAt is { } restored
+            ? await _engine.CheckStatusAfterRestoreAsync(catalog, game, restored, cancellationToken).ConfigureAwait(false)
+            : await _engine.CheckStatusAsync(catalog, game, cancellationToken).ConfigureAwait(false);
+        Report(context, catalog, game, report);
     }
 
     // Reported first, remembered second: a cancel in between leaves the game for the next run.

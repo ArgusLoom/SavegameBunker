@@ -8,6 +8,7 @@ using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -273,13 +274,68 @@ internal sealed class RowListViewModel : ObservableObject
                 if (takenAt is { } at)
                 {
                     row.SetNewestBackup(at);
+
+                    // A newer backup of the game ends what the session knew of the restore: the saves no longer equal its backup.
+                    row.SetRestored(null);
                 }
 
+                break;
+            case RestoreOutcome restore:
+                CompleteRestore(row, restore);
                 break;
             default:
                 break;
         }
     }
+
+    // The facts of a restore that ended: the backup the saves equal, the folders it left, and the lock of an interrupted one. A declined
+    // question and a stop leave the row as it was. The check that follows reports the state; the words come from these facts (D-04, D-06).
+    private void CompleteRestore(RowViewModel row, RestoreOutcome outcome)
+    {
+        _restoring.Remove(row.Id, out StoredArchive? archive);
+        bool changed = outcome.Match(
+            restored: restored =>
+            {
+                if (archive is not null)
+                {
+                    row.SetRestored(new RestoreSession(archive.TakenAt, _clock.GetLocalNow().DateTime, restored.SafetyCopy?.FullPath));
+                }
+
+                List<LeftoverNotice> leftovers = [];
+                if (restored.LeftoverPath is { } left)
+                {
+                    leftovers.Add(new LeftoverNotice(left, FromThisRestore: true));
+                }
+
+                leftovers.AddRange(restored.FoundLeftovers
+                    .Where(found => !leftovers.Any(known => SamePath(known.Path, found.Path)))
+                    .Select(found => new LeftoverNotice(found.Path, FromThisRestore: false)));
+                row.SetLeftovers(leftovers);
+                return true;
+            },
+            declined: _ => false,
+            stopped: _ => false,
+            failed: failed => LockIf(row.Id, failed.RecoveryPending),
+            cancelled: cancelled => LockIf(row.Id, cancelled.RecoveryPending));
+        if (changed)
+        {
+            StateApplied?.Invoke(this, row.Id);
+        }
+    }
+
+    // An outcome that left its journal open locks Restore of the game; the lock raises the row's own change.
+    private bool LockIf(GameId game, bool pending)
+    {
+        if (pending)
+        {
+            SetRestoreLocked(game, true);
+        }
+
+        return false;
+    }
+
+    private static bool SamePath(string left, string right) =>
+        string.Equals(left.Replace('/', '\\'), right.Replace('/', '\\'), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Takes what the backup root is like. A change words every checked row again, because the root decides between
@@ -322,7 +378,8 @@ internal sealed class RowListViewModel : ObservableObject
         }
 
         EndBulk();
-        GameId? running = state.Phase != QueuePhase.Idle && state.Kind is OperationKind.Backup or OperationKind.Restore ? state.CurrentGame : null;
+        // A restore that waits for the answer to its question has changed nothing yet, so its row does not say "Restoring" (UI-SPEC section 3).
+        GameId? running = state.Phase is not (QueuePhase.Idle or QueuePhase.AwaitingConfirmation) && state.Kind is OperationKind.Backup or OperationKind.Restore ? state.CurrentGame : null;
         if (running == _activeGame)
         {
             return;
