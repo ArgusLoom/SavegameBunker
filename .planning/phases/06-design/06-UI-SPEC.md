@@ -4,6 +4,12 @@
 revision rounds; later changes go through the owner. Amended the same day to follow the Phase 3
 catalog-writer decisions (`03-CONTEXT.md` D-01 to D-07): damaged-list wording, the two save
 refusals in §9, and known-games numbers taken from the table rather than written in (§10).
+Amended 2026-12-16 in Phase 7 plan 07-01 with the owner-approved follow-ups of
+`05-restore/05-DECISION-INPUTS.md` sections E, F and G (owner, 2026-12-12), and on 2026-12-17 with two
+rules from the Phase 7 plan review: **R-01** (while an interrupted restore stays open for a game, only
+Restore is disabled for that game; Back up stays enabled, because it does not change the saves) and
+**O-01** (while a dialog is open, no shortcut and no menu command of the window starts anything). Texts
+that no decision worded are drafts, listed in §16 for the owner to confirm at acceptance.
 
 Source of truth for the look: the design canvas "SavegameBunker v2 main window", page **B final**
 (artboards `B3*`), rendered 1:1 into `ui-spec/` (see §15). This spec writes down what the artboards show and the rules behind them, so the
@@ -137,7 +143,8 @@ bucket a game is in.
 |-------|--------------------|-------------|-------|---------------------|
 | Current | — · relative time (t2) | ✓ Backed up · 2 days ago | Backed up | Yes |
 | Changed | ◉ Changed (warn) | Changed since last backup · last backup 14 days ago | Needs you | No |
-| Partial | ◐ Last backup incomplete (warn) | Last backup was incomplete · n files couldn't be read | Needs you | No |
+| Partial | ◐ Last backup incomplete (warn) | Last backup was incomplete · n files couldn't be read (a v1 archive has no number: "Last backup was incomplete", G16) | Needs you | No |
+| Not fully checked | Not fully checked (warn) | Not fully checked · last backup 2 days ago | Needs you | No |
 | Never | ⚠ Never backed up (warn) | Never backed up | Needs you | No |
 | No saves | ◌ No saves yet (mute) | No save data yet · the save folder doesn't exist yet | No save data yet | Left out |
 | Unknown | ? Last 2 days ago (mute) | Can't check right now · last backup 2 days ago | Can't check right now | No, shown separately |
@@ -149,9 +156,17 @@ unchanged.
 
 Rules:
 - Sorting: "Needs you" by urgency (attention, can't check, incomplete, changed, never), then A–Z.
-  Other groups A–Z.
+  Other groups A–Z. "Not fully checked" sorts with "changed" (a draft of Phase 7, §16).
 - After a restore the game reads **Backed up · restored the 25 Nov backup just now**, never
-  "Changed". The safety copy taken before the restore becomes the newest backup and says so.
+  "Changed" (D-04). The safety copy taken before the restore becomes the newest backup and says so.
+- **Not fully checked (G6, BAK-09).** The status check could not read part of the save folder, or no
+  v2 archive has a readable manifest to compare with. The text does not blame the save folder.
+- **Save folder path error (G7).** A save folder template that does not expand shows **Attention**
+  (⛔ Blocked), never "No saves yet". The detail pane carries the InfoBar of §6. The App reads
+  `Save.State` before the verdict, because the verdict is "no save data" in that case too.
+- **Layout unknown (G8).** A game whose overlap check could not finish sits in the group **Can't check
+  right now**, with Back up and Restore disabled; the InfoBar of §6 explains. G7 wins when the template
+  itself does not expand.
 - The word "verified" appears nowhere.
 - **Decided (OD16, owner, 2026-12-10): the status word is "backed up".** It is used in the
   verdict ("All 5 games are backed up"), the counts ("2 of 5 games backed up") and every state
@@ -168,11 +183,13 @@ Rules:
 | Drive missing | drive crossed (mute) | "Can't check your games right now" | "Backup drive E: isn't connected. Connect it, or choose another backup folder." | Choose backup folder… · **Check again** |
 | One game running | upload (accent) | "Backing up Iron Meridian: Siege Edition" | "Checking what changed…" then "64 % · 412 of 640 MB · 38 MB/s · about 6 s left" | Cancel |
 | Bulk running | upload (accent) | "Backing up 2 of 3 · Iron Meridian: Siege Edition" | MB, MB/s, time left; bar shows overall bytes | Cancel |
-| Bulk finished | shield ✓ | "All 5 games are backed up" | "This run: 2 backed up · 1 already up to date · 0 blocked · 0 failed · 0 cancelled" | Show in folder · × |
+| Bulk finished | shield ✓ | "All 5 games are backed up" | "This run: 2 backed up · 1 already up to date · 0 blocked · 0 failed · 0 cancelled", and "· 1 incomplete" at the end when a game ended with a partial archive (G9) | Show in folder · × |
 | Restoring | upload (accent) | "Restoring Iron Meridian: Siege Edition" | "62 % · putting back the backup from 25 Nov 2026 · 380 of 612 MB" | Cancel |
 
 Unknown and Attention are always counted in words, never folded into the backed-up number.
-The bar in "Checking what changed…" is indeterminate.
+The bar in "Checking what changed…" is indeterminate. While the files are read, the line shows the
+bytes and the speed: "Checking what changed… · ‹412 MB› · ‹38 MB/s›" (Phase 7 draft, §16). The speed
+appears once two progress reports at least one second apart exist.
 
 ## 5. Game list
 
@@ -209,14 +226,27 @@ The bar in "Checking what changed…" is indeterminate.
 Single game, top to bottom:
 1. **Header:** 48 px monogram, name (22/28, wraps), status line (icon, coloured state, t2 detail).
    Right: **Back up** (standard button, tooltip "Back up this game (Ctrl+B)") and **⋯**
-   (Open save folder, Change save folder…, Remove from list…). Disabled while something runs.
-2. **InfoBar** only for a blocked game: reason in one sentence, then **Change save folder…** (bad)
-   and **Choose another backup folder…**. For an overlap the sentence is the one in "Overlap
-   explanation" (§9) with the game named.
+   (Back up anyway, Open save folder, Change save folder…, Remove from list…). Disabled while something
+   runs. **Back up anyway** (G3, BAK-07) writes a new archive even when nothing changed; the snackbar
+   action of §9 stays.
+2. **InfoBar** only for a game that needs a word, one sentence with the reason and the fix:
+   - *Overlap (G2, APP-07).* The sentence names both paths: "‹game›'s save folder ‹path› contains your
+     backup folder ‹path›, so a backup would copy your backups into themselves." (or "is inside your
+     backup folder"). **Change save folder…** is the one guided fix (a button);
+     **Choose another backup folder…** is a link.
+   - *Save folder path error (G7).* "Can't find this game's save folder. Its path doesn't work on this
+     PC." · **Change save folder…**
+   - *Can't check right now (G8).* The `Error_LayoutUnknown` text · **Check again**.
+   - *Leftover folder (RST-10, RST-12; owner, 2026-12-12).* An InfoBar with Severity=Warning in the
+     detail pane of the game concerned, never a startup dialog, so a player who chose "stop asking" is
+     not asked again at every start. Texts in §9. Button: **Open folder**.
 3. **Facts** as a label grid: Save folder (path, ellipsis, tooltip, inline **Open** link) · Save data
-   (size, file count, last changed) · Note (per-game save-folder note, only if there is one).
+   (size, file count, last changed) · Notes, computed and only when there is one (G13): "unusually
+   large", and the paths that could not be read, at most five, then "and ‹n› more" (G9). There is no
+   note the player types: it is cut from v2.0 and sits in the wishlist (G13).
 4. **Backups**, "newest first": a card with one 56 px row per backup. Line 1 age ("14 days ago"),
    line 2 date, time, size, and a note when there is one ("your saves from before the restore").
+   The note "your saves from before the restore" lasts for the session only (D-06).
    Right: **Restore…** (standard button with restore icon) and a delete icon button (t2).
    No backups: dashed box with one sentence saying why and what happens next, in body text (14,
    t2). The words, by case (the blocked one is drawn in `06-blocked-game.png`):
@@ -250,11 +280,14 @@ Right: **Settings** (gear + label, transparent button) opening a menu:
 - **Ctrl+B** backs up the selected game(s). **Ctrl+R** restores the newest backup of the selected
   game and always asks first (§9).
 - Right-click on a game selects it first, then opens the context menu for that game:
-  Back up (Ctrl+B) · Restore newest backup… (Ctrl+R) · Open save folder · Change save folder… ·
-  Remove from list…. **Shift+F10** or the Menu key opens the same menu for the selected game.
+  Back up (Ctrl+B) · Back up anyway (G3) · Restore newest backup… (Ctrl+R) · Open save folder ·
+  Change save folder… · Remove from list…. **Shift+F10** or the Menu key opens the same menu for the selected game.
   Every menu binds its commands with the game it opened from as `CommandParameter`.
 - Tab order: search → list → detail (Back up, ⋯, Open, each backup's Restore and delete) →
   Add game, Find games → Settings. Enter activates the focused button.
+- **While a dialog is open (O-01, owner rule, 2026-12-17)** no shortcut and no menu command of the
+  window starts anything: Ctrl+B, Ctrl+R and every item of the row menu, the ⋯ menu and the Settings
+  menu do nothing, as the dimmed window already says. The dialog is the only thing in play.
 - Deferred, not designed away (brief §3): screen-reader work, High Contrast, Alt access keys.
 
 ## 9. Dialogs and messages
@@ -324,6 +357,12 @@ takes a few seconds; closing now could leave the folder half-written." One butto
 **Keep waiting**. No Cancel and no other way out of the final step; **Keep waiting** dismisses
 the dialog and the window stays open.
 
+*Closing while a question is open (PA-23).* Closing the window while a restore question or a recovery
+question is open cancels that question, writes nothing and closes; for a recovery question that is the
+same as **Not now**. While a `Recovery` item checks or finishes an interrupted restore (Running or
+Finishing) the window can't be closed: the dialog above is shown. **Cancel and close** waits without a
+limit in the final step of a restore and at most 10 seconds otherwise.
+
 *Change backup folder: copy offer* (`34-dlg-backup-folder-copy-offer.png`). Title: "Copy your
 backups to the new folder?" A two-row label grid, then one sentence in body text (14 / 20, t2),
 because it carries the consequence:
@@ -338,6 +377,12 @@ stay in ‹E:\SaveBackups›. You can still restore from them by switching back.
 backups** (Primary, default) · Start empty · Cancel. **Cancel** changes nothing: backups keep going
 to the current folder. **Start empty** switches to the new folder without copying.
 
+*When the copy is offered (G17; APP-08, BAK-15).* The app offers the copy whenever the new folder
+lacks at least one archive of the old one, compared by game and file name, so a cancelled or incomplete
+copy can be resumed by choosing the folder again. A same-named archive with other contents counts as
+present: it is never overwritten and does not bring the offer back every time. Nothing is offered when
+the old folder is gone. This replaces "or the new root already holds archives" of the roadmap.
+
 *Copying backups* (`35-dlg-backup-folder-copying.png`). Title: "Copying backups to ‹F:\GameBackups›".
 Progress line: "‹6› of ‹14› backups · ‹1.6› of ‹3.9 GB› · ‹120 MB/s› · about ‹20 s› left", a determinate
 bar, then: "If you cancel, nothing is removed from ‹E:\SaveBackups› and the backup folder stays as it
@@ -350,16 +395,63 @@ description:
 - **Finish restore** — "Puts the 25 Nov backup in place, as you asked." Completes the interrupted
   restore from the backup the player chose.
 - **Put old saves back** — "Returns to the saves you had before the restore." Rolls back to the
-  saves that were backed up just before the restore started.
+  saves that were backed up just before the restore started, or restores the old folder while it is
+  still complete (E1, D-01).
 
 Neither card is the default button and neither is pre-focused: the player has to choose, and Enter
 alone does nothing destructive. Only the choices that are safe for the state found on disk are
-drawn (D2). The footer holds two buttons: **Open folder** (standard) opens the game's folder in
+drawn (D2), as the recovery state table of `05-restore/05-01-PLAN.md` (rows R1 to R12, RJ, RT) decides.
+The footer holds two buttons: **Open folder** (standard) opens the game's folder in
 Explorer so the player can look first, changes nothing and leaves the dialog open; **Not now**
 (primary, the default, Enter) closes the dialog without touching anything. Because nothing was
 decided, the dialog asks again at the next start, once per interrupted restore. Choosing a card
 starts the action with its progress in the verdict band (§4), then the next interrupted restore, if
 any, gets its dialog (§12.5).
+
+**Recovery rules (E1, F; owner, 2026-12-12).**
+- **Put old saves back** uses the old folder while it is complete, otherwise the verified safety
+  archive (E1, D-01).
+- **Finish restore** reads, when the old folder is kept: "Puts the ‹date› backup in place. Your old
+  saves stay in a separate folder." The kept-old-folder description replaces the one above in that
+  state.
+- The sentence "Your saves from before the restore are safe …" appears only when the safety archive
+  was fully verified (RST-08, `PreviousSavesAreSafe`).
+- **Keep the folders and stop asking** is a link below the command cards, the least prominent choice:
+  "Leaves every folder where it is."
+- **Open folder** opens the game's save folder; when that does not exist, its parent; when the journal
+  names no game folder, the journals folder (D-07).
+- Recovery runs as a `Recovery` item of the operation queue: every question is asked inside it, the
+  other actions are disabled meanwhile, and its progress is in the verdict band (§4). While the item
+  checks or finishes an interrupted restore, the game's Restore stays disabled (§12.2, R-01).
+
+**Restore and leftover texts (F; owner, 2026-12-12).** ‹…› marks a value filled in at run time.
+
+| Case | Text |
+|------|------|
+| Restored with a leftover (RST-12) | InfoBar: "‹game› was restored. A folder from this restore is still at ‹path›. It may hold saves that are in no backup, so check it before you delete it." · **Open folder** |
+| Leftover found at startup (RST-10) | InfoBar: "A folder from an earlier restore of ‹game› is still at ‹path›. SavegameBunker left it as it is. It may hold saves that are in no backup, so check it before you delete it." · **Open folder** |
+| Restore failure | Title: "‹game› couldn't be restored" |
+| Restore failure with `RecoveryPending` | "The restore of ‹game› didn't finish. SavegameBunker will ask what to do at the next start." |
+| `RestoreStopped` | Title: "‹game› wasn't restored". Body: "Your current saves couldn't be backed up first, so nothing was changed. ‹reason›" |
+| `SavesChangedDuringRestore` | "The saves of ‹game› changed during the restore, so your old saves were put back. Close the game, then try again." |
+| `JournalFolderUnavailable` | "SavegameBunker couldn't check ‹path› for interrupted restores, so it didn't start this one. Nothing was changed." |
+| `ArchiveGameMismatch` | "This backup belongs to another game, so it wasn't restored. Nothing was changed." |
+
+The text "This folder contains links. Restoring removes them, but not the files they point to." is left
+out of the restore prompt: it needs a note from the Core walker that no phase adds (PA-11).
+
+**Restore without a safety copy (G4).** When there was nothing to protect, the confirm dialog says
+"There are no current saves to back up first." instead of "Your current saves are backed up first.",
+and the snackbar reads "Restored ‹game› from ‹date›."
+
+**Games list not loaded (G10; CAT-01, CAT-02).** Title "The games list couldn't be loaded". Body from
+`Error_CatalogMalformed`, `Error_CatalogUnreadable` or `Error_CatalogFolderUnavailable`. Buttons:
+**Open games list** (malformed only) · **Close**. The window then shows this message with Refresh in
+the centre, not the first-run screen, and Add game and Find games stay disabled.
+
+**Some backups weren't copied (G12; APP-08).** After a copy of the backup folder with problems, a
+dialog titled "Some backups weren't copied" shows the counts, each archive with its reason, and "The
+originals are still in ‹old›." Buttons: Use new folder · **Keep current folder**.
 
 **Damaged games list.** Body, after the list of damaged entries (line and reason): "The other ‹6›
 games loaded normally. ‹games.json› was left as it is, and SavegameBunker won't change it until the
@@ -397,16 +489,20 @@ says in an error colour with the error icon, and names the backup folder:
 
 The fix is always in the same sentence: choose the game's own save folder. While the error shows,
 the dialog's action button (**Add game** or **Use this folder**) stays disabled and nothing is
-saved. The blocked game's InfoBar (§6) uses the same first sentence with the game named ("‹game›'s
-save folder contains your backup folder E:\SaveBackups, so a backup would copy your backups into
-themselves.") and offers the fix as its two buttons: **Change save folder…** (for the game's own
-folder) and **Choose another backup folder…** (to move the backups out of the way).
+saved. The blocked game's InfoBar (§6) names both paths ("‹game›'s save folder ‹path› contains your
+backup folder ‹path›, so a backup would copy your backups into themselves.", or "is inside") and
+offers one guided fix, **Change save folder…** (for the game's own folder); **Choose another backup
+folder…** (to move the backups out of the way) is a link (G2).
 
 Snackbars (non-blocking, one follow-up, dismiss ×):
 - "Backed up ‹game› · 640 MB · just now" · **Show in folder**
+- "Backed up ‹game›, but ‹3› files couldn't be read." (G9)
 - "Already backed up · nothing in ‹game› changed since ‹date›" · **Back up anyway**
 - "Restored ‹game› from ‹date›. Your saves from before the restore are kept as the newest backup."
-  · **Show in folder**
+  · **Show in folder**. When there was nothing to protect: "Restored ‹game› from ‹date›." (G4).
+- "Copied ‹14› backups to ‹new›. The originals are still in ‹old›." (G12)
+- "The settings file couldn't be read, so default settings are used. The file was left as it is." ·
+  **Open folder** (G11, APP-09)
 
 ## 10. Known-games table (the bundled table)
 
@@ -423,6 +519,10 @@ Snackbars (non-blocking, one follow-up, dismiss ×):
 - **Paths are always resolved** (C:\Users\…), never shown as `%LOCALAPPDATA%` templates. Long paths
   are cut at the front ("…\AppData\Local\…"), full path as tooltip.
 - Names run to about 85 characters: ellipsis, full name as tooltip, everywhere.
+- **Phase 8, not applied in Phase 7 (G14, PA-06):** the Find games results show when each game was
+  last played, and the scanning dialog reports progress; both need `ScanHit` and `ScanAsync` to deliver
+  the time and the report, and go with the Find games dialog. The reason "needs administrator rights"
+  is dropped there: the scanner has no such rule.
 
 ## 11. Empty first run
 
@@ -441,7 +541,7 @@ save folder onto this window." (12 / 16 Regular, t2).
 Defaults agreed for the build; each one is a rule, not a suggestion.
 
 ### 12.1 Selection
-- **At start:** the game selected when the app last closed, if it is still in the list; otherwise
+- **At start:** the game selected when the app last closed (kept as window state, G1), if it is still in the list; otherwise
   the first game in "Needs you"; otherwise the first game in the list. With no games, nothing.
 - **When a game changes group** (after a backup, a restore or a refresh) the selection stays on that
   game and the list scrolls it into view. Selection never jumps to another game by itself.
@@ -456,7 +556,8 @@ Defaults agreed for the build; each one is a rule, not a suggestion.
 |--------|---------------|----------------------|
 | Back up (one game, Ctrl+B) | no save data · blocked · drive missing · something runs | Button greyed (40 % opacity); tooltip says why |
 | Back up n games (band) | nothing needs a backup · drive missing · something runs | Button hidden when nothing needs a backup; Cancel replaces it while running |
-| Restore… (Ctrl+R) | the game has no backup · drive missing · something runs | Greyed; the backups list explains when it is empty |
+| Back up anyway (row menu, ⋯ menu) | as Back up | As Back up |
+| Restore… (Ctrl+R) | the game has no backup · drive missing · something runs · an interrupted restore of this game is still open (R-01) | Greyed; the backups list explains when it is empty; for an open interrupted restore the tooltip gives the reason (§16). **Back up stays enabled** for that game, because it does not change the saves |
 | Delete a backup | drive missing · something runs | Greyed |
 | Change save folder · Remove from list | something runs | Greyed |
 | Add game · Find games | something runs | Greyed |
@@ -489,9 +590,13 @@ scrolling stay available while something runs.
 ### 12.5 Start-up order
 One at a time, each waits for the previous one to close:
 1. Recovery after a crash (one dialog per interrupted restore).
-2. Damaged games list report.
-3. Startup reminder for games with changes not backed up. Not shown when 1 or 2 appeared, and
-   not more than once per day.
+2. Damaged games list report, or the message "The games list couldn't be loaded" when nothing could be
+   loaded (G10).
+3. Startup reminder for games with changes not backed up. Not shown when 1 or 2 appeared, and at most
+   once per launch, as v1 did (BHV-UI-024, G1).
+
+Leftover folders of a restore (RST-10, RST-12) are never a startup dialog: they show as an InfoBar in the
+detail pane of the game concerned (§6), so this list keeps its three entries.
 
 The main window is visible behind them from the start.
 
@@ -531,10 +636,11 @@ Every icon-only button has a tooltip and the same text as `AutomationProperties.
 - A disabled button's tooltip says why it is disabled ("Connect drive E: to back up").
 - Truncated names and paths show the full text as tooltip.
 
-### 12.9 Per-game note
-The note belongs to the save folder ("Siege Edition writes to the base game's folder"). It is an
-optional one-line field "Note" under the save folder in **Add a game** and **Change save folder**,
-shown in the detail pane only when it is not empty. Not drawn on the canvas yet.
+### 12.9 Per-game notes
+**Decided (owner, 2026-12-12, G13): the note the player typed is cut from v2.0.** It would be a new
+catalog field with no requirement, and sits in the wishlist; **Add a game** and **Change save folder**
+have no Note field. The notes the detail pane shows are computed from the save folder (§6): "unusually
+large" and the paths that could not be read (FI-027, BHV-UI-016, BHV-UI-058).
 
 ## 13. WPF-UI 4.x mapping
 
@@ -556,12 +662,11 @@ shown in the detail pane only when it is not empty. Not drawn on the canvas yet.
 
 ## 14. Open items
 
-- **To check against the engine:** the detail line for Partial ("n files couldn't be read") assumes
-  the engine reports how many files it missed.
-- **To check against the engine (recovery):** that "Open folder" in the recovery dialog should open
-  the game's save folder (assumed in §9), and which of the two command cards the on-disk state
-  allows (D2 state table, Phase 5).
-- **Not drawn yet:** the Note field in Add a game and Change save folder (§12.9); focus visuals for keyboard navigation; German strings (layout checked for
+- **Settled, no longer open:** the detail line for Partial takes its number from the newest partial
+  archive's manifest, and a v1 partial archive has none (G16, §3). "Open folder" in the recovery dialog
+  is the save folder, else its parent, else the journals folder (D-07, §9), and the cards the on-disk
+  state allows are decided by the recovery state table of `05-restore/05-01-PLAN.md` (§9).
+- **Not drawn yet:** focus visuals for keyboard navigation; German strings (layout checked for
   ~30 % longer text only by estimate: list status, band title and buttons fit); dark variants of
   every dialog (two are drawn, the rest use the same tokens).
 - **To verify in the build:** sticky group headers in a virtualised grouped `ListView`; the
@@ -634,7 +739,7 @@ decided in the probe and are rules like the rest of this spec.
 | Restore / bulk restore (§9) | all | explicit | Confirm copy, per-game bulk flow, progress in the band, snackbar after (§4, §9). |
 | Delete backup · Remove from list (§9) | all | explicit | Literal titles, default Cancel, Delete red (§9). |
 | Recovery at start (§9) | populated · zero-one-many | explicit | One dialog per interrupted restore, in order (§12.5); only safe cards drawn (D2). |
-| | error · partial | ⚠ unresolved — planner must treat as assumption | Which cards the on-disk state allows and what Open folder opens are open engine checks (§14). |
+| | error · partial | explicit | The cards come from the recovery state table of `05-restore/05-01-PLAN.md`; Open folder is the save folder, else its parent, else the journals folder (D-07, §9). |
 | | empty · loading · overflow | dismissed | Shown only when an interrupted restore exists; no async content. |
 | Close while running (§9) | all | explicit | Four literal cases plus the final-step variant (§9). |
 | Add a game (§9, §10) | empty | explicit | Action button disabled while invalid (§9). *Owner, 2026-12-10:* when no known game matches the typed name, the suggestion popup shows one non-selectable row: "No known game matches. You can still add it by choosing its save folder." |
@@ -652,3 +757,29 @@ decided in the probe and are rules like the rest of this spec.
 | | long-text | explicit | *Owner, 2026-12-10:* dialog titles wrap to at most two lines, then ellipsis with the full text as tooltip. |
 | | error · populated · empty · loading · partial | explicit | Literal rows in §9; snackbars §9, §12.6. |
 | First run (§11) | all | explicit | Literal copy (§11). |
+
+## 16. Phase 7 drafts, owner to confirm at acceptance
+
+Texts and small rules that no decision worded, written in Phase 7 so the surfaces can be built (PA-22).
+They are drafts: the owner confirms or rewords them at acceptance. ‹…› marks a value filled in at run
+time. A later plan that needs a text neither this spec nor this section words writes a draft and lists
+it in its SUMMARY, and plan 07-13 adds it here.
+
+| Where | Draft |
+|-------|-------|
+| Disabled entry of a Phase 8 surface (PA-01) | Tooltip: "Not available yet" |
+| Unreadable restore journal | "The record of an interrupted restore can't be read, so SavegameBunker can't tell which game it belongs to. Nothing was changed." |
+| Journals folder can't be listed | "SavegameBunker couldn't check ‹path› for interrupted restores. Nothing was changed." |
+| Backup folder missing on a connected drive (PA-14), caption | "The backup folder ‹path› isn't there. A backup creates it, or choose another backup folder." |
+| After a folder change without a copy | "Backups now go to ‹new›." |
+| After a folder change, copy declined | "Backups now go to ‹new›. Your earlier backups are still in ‹old›; switch back to restore from them." |
+| After a folder change, old drive offline | "Backups now go to ‹new›. Earlier backups stay in ‹old›, which isn't connected right now." |
+| Closing while an interrupted restore is being finished (PA-23) | Title as in the final restore step ("SavegameBunker can't close yet"); body: "It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written." |
+| Tooltip of a Restore that is disabled because an interrupted restore of the game is open (R-01) | "A restore of this game didn't finish. SavegameBunker will ask what to do at the next start; until then it can't be restored." |
+| Caption of the bulk restore for such a game (R-01) | "‹game› has an unfinished restore." |
+| Running line while the files are read (PA-09) | "Checking what changed… · ‹bytes› · ‹MB/s›" over an indeterminate bar |
+| Sort of "Not fully checked" (§3) | Sorts with "changed" inside "Needs you" |
+
+Not applied here: the "This folder contains links" text of the restore prompt (PA-11), and the scan hit
+time and scan progress of Find games with the dropped administrator-rights reason (G14, §10), which go
+with the Find games dialog in Phase 8.
