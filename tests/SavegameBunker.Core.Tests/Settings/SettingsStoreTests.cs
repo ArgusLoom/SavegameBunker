@@ -410,7 +410,7 @@ public sealed class SettingsStoreTests : IDisposable
                         {
                             Assert.False(saved);
                             Assert.DoesNotContain(
-                                Directory.EnumerateFileSystemEntries(Locations.LocalDataRoot),
+                                Directory.Exists(Locations.LocalDataRoot) ? Directory.EnumerateFileSystemEntries(Locations.LocalDataRoot) : [],
                                 p => p.EndsWith(".tmp", StringComparison.Ordinal));
                         }
                     },

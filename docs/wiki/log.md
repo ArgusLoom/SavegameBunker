@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] create | phase 7 plan 04, settings.json
+
+New page `behaviors/settings-and-log.md` with BHV-SETTINGS-001 to 009: `SettingsStore` reads every entry as optional, lets an invalid entry fall back alone and names it, reports an unparsable file (comments and trailing commas included) and never writes it, keeps unknown entries with their values and order on a save, and writes through a hidden sibling so a crash leaves the old or the new file. Pages touched: `behaviors/settings-and-log.md` (new), `index.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 03, what the new folder lacks
 
 `behaviors/archive-relocation.md` gains BHV-BACKUP-351 to 354: `ArchiveRelocator.CompareRootsAsync` says per game and file name which archives the new folder lacks, counts a same-named archive as present, answers for a missing or offline old folder without listing anything, and refuses one folder under two spellings on resolved paths, with the same rule as the copy. Pages touched: `behaviors/archive-relocation.md`, `log.md`.
