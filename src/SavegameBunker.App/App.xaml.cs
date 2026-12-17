@@ -3,6 +3,7 @@ using System.Text;
 using System.Windows;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
+using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 using SavegameBunker.Core;
 
@@ -10,7 +11,7 @@ namespace SavegameBunker.App;
 
 /// <summary>
 /// The application object and the only composition root: it builds the engine through
-/// <see cref="AppComposition.CreateEngine"/> and shows the main window.
+/// <see cref="AppComposition.CreateEngine()"/>, news the view models and shows the main window.
 /// </summary>
 public sealed partial class App : Application
 {
@@ -22,6 +23,10 @@ public sealed partial class App : Application
     // The marker write started at startup. OnExit waits for it before clearing the marker, so a fast
     // close cannot let the write land after the clear and leave a stale path behind.
     private Task? _recordTask;
+
+    // The first read of the catalog, started after the window is shown. It never throws for a file problem:
+    // the reason reaches the window's status text.
+    private Task? _loadTask;
 
     /// <inheritdoc />
     /// <remarks>
@@ -61,8 +66,12 @@ public sealed partial class App : Application
             // failure only drops the path from a later notice.
             _recordTask = engine.Catalog.RecordOpenCatalogAsync(catalogPath, CancellationToken.None);
 
-            MainWindow = new MainWindow(engine);
+            // The window shows first and the catalog is read afterwards; the view model attaches its queue
+            // bridge in its constructor, before any operation can start.
+            var shell = new ShellViewModel(new ShellEngine(engine), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath);
+            MainWindow = new MainWindow(shell);
             MainWindow.Show();
+            _loadTask = shell.LoadAsync(CancellationToken.None);
         }
         catch (Exception ex)
         {

@@ -1,6 +1,62 @@
-<Window
+<ui:FluentWindow
     x:Class="SavegameBunker.App.Views.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="clr-namespace:SavegameBunker.App.Properties"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Width="900"
-    Height="600" />
+    Height="600"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowStartupLocation="CenterScreen">
+    <!--
+        The tracer shell: a title bar, the games, one Back up button and the status text. The bindings go
+        to ShellViewModel only; everything else of UI-SPEC is built by the plans after this one.
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="{x:Static p:Strings.MainWindowTitle}" Grid.Row="0">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/SavegameBunker.App;component/titlebar-icon.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <ui:ListView
+            Grid.Row="1"
+            Margin="16,8,16,8"
+            ItemsSource="{Binding Rows.Rows}"
+            SelectedItem="{Binding Rows.SelectedRow, Mode=TwoWay}"
+            SelectionMode="Single">
+            <ui:ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Name, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" Text="{Binding LastBackupText, Mode=OneWay}" />
+                    </Grid>
+                </DataTemplate>
+            </ui:ListView.ItemTemplate>
+        </ui:ListView>
+
+        <DockPanel Grid.Row="2" Margin="16,0,16,16">
+            <ui:Button
+                Margin="8,0,0,0"
+                Command="{Binding CancelCommand}"
+                Content="{x:Static p:Strings.Shell_Cancel}"
+                DockPanel.Dock="Right" />
+            <ui:Button
+                Command="{Binding BackUpCommand}"
+                Content="{x:Static p:Strings.Shell_BackUp}"
+                DockPanel.Dock="Right" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding StatusText, Mode=OneWay}" TextWrapping="Wrap" />
+        </DockPanel>
+    </Grid>
+</ui:FluentWindow>

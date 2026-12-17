@@ -1,0 +1,81 @@
+using CommunityToolkit.Mvvm.Input;
+using SavegameBunker.Core.Operations;
+
+namespace SavegameBunker.App.ViewModels;
+
+/// <summary>
+/// The only place a command of the App is made, and the one reader of the queue phase (APP-01).
+/// Whether a command may start comes from <see cref="CanStart"/> and <see cref="CanCancel"/> alone, and
+/// <see cref="Refresh"/> is the one raise point, so a state change cannot leave a menu item enabled
+/// during a run (the failure class of v1, wiki: ui-busy-gating).
+/// </summary>
+/// <remarks>
+/// A start is allowed while the queue is idle and while a status sweep that nobody cancelled runs,
+/// because the queue pre-empts a sweep (PA-13); without that the first sweep would lock every button
+/// (APP-11). A dialog that is open adds one more reason to refuse, added where the dialog lives
+/// (O-01); nothing else enables a start. <see cref="Refresh"/> runs on the UI thread, from the bridge.
+/// </remarks>
+internal sealed class CommandGate
+{
+    private readonly List<IRelayCommand> _commands = [];
+    private OperationState? _state;
+
+    /// <summary>True when a command that starts an operation may run in the state last given to <see cref="Refresh"/>.</summary>
+    public bool CanStart => CanStartIn(_state);
+
+    /// <summary>True when the running operation may be cancelled in the state last given to <see cref="Refresh"/>.</summary>
+    public bool CanCancel => CanCancelIn(_state);
+
+    /// <summary>The start rule for <paramref name="state"/>; null is the initial idle queue.</summary>
+    public static bool CanStartIn(OperationState? state) =>
+        state is null
+        || state.Phase == QueuePhase.Idle
+        || (state.Kind == OperationKind.StatusSweep && state.Phase == QueuePhase.Running && !state.CancelRequested);
+
+    /// <summary>
+    /// The cancel rule for <paramref name="state"/>: a user operation that is running or waiting for an
+    /// answer and has not been asked to stop. A sweep stops by itself when a start pre-empts it, and a
+    /// restore past its point of no return only finishes.
+    /// </summary>
+    public static bool CanCancelIn(OperationState? state) =>
+        state is { Kind: not null and not OperationKind.StatusSweep, CancelRequested: false }
+        && state.Phase is QueuePhase.Running or QueuePhase.AwaitingConfirmation;
+
+    /// <summary>Makes a command that starts an operation; it runs when <see cref="CanStart"/> and <paramref name="extra"/> hold.</summary>
+    public RelayCommand MakeStart(Action execute, Func<bool>? extra = null)
+    {
+        var command = new RelayCommand(execute, () => CanStart && (extra?.Invoke() ?? true));
+        _commands.Add(command);
+        return command;
+    }
+
+    /// <summary>Makes a command with a parameter that starts an operation.</summary>
+    public RelayCommand<T> MakeStart<T>(Action<T?> execute, Func<T?, bool>? extra = null)
+    {
+        var command = new RelayCommand<T>(execute, parameter => CanStart && (extra?.Invoke(parameter) ?? true));
+        _commands.Add(command);
+        return command;
+    }
+
+    /// <summary>Makes the command that cancels the running operation; it runs when <see cref="CanCancel"/> holds.</summary>
+    public RelayCommand MakeCancel(Action execute)
+    {
+        var command = new RelayCommand(execute, () => CanCancel);
+        _commands.Add(command);
+        return command;
+    }
+
+    /// <summary>
+    /// Takes <paramref name="state"/> as the one the rules read and raises <c>CanExecuteChanged</c> on every
+    /// command, also when its result did not change, so no command can miss a state.
+    /// </summary>
+    public void Refresh(OperationState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        _state = state;
+        foreach (IRelayCommand command in _commands)
+        {
+            command.NotifyCanExecuteChanged();
+        }
+    }
+}

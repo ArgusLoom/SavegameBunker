@@ -308,4 +308,20 @@
     <value>{0} GB</value>
     <comment>Size from 1 GB; {0} is the number with one decimal, already formatted.</comment>
   </data>
+  <data name="Row_NeverBackedUp" xml:space="preserve">
+    <value>Never backed up</value>
+    <comment>A game row with no backup yet. UI-SPEC section 3, row Never.</comment>
+  </data>
+  <data name="Shell_BackUp" xml:space="preserve">
+    <value>Back up</value>
+    <comment>The Back up button of the window. UI-SPEC section 5.</comment>
+  </data>
+  <data name="Shell_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>The Cancel button that stops the running operation.</comment>
+  </data>
+  <data name="Shell_OperationFaulted" xml:space="preserve">
+    <value>The operation stopped because of an unexpected error.</value>
+    <comment>Draft text (PA-22), owner confirms at acceptance. Shown in the status text when the body of an operation threw; the log line and the dialog follow in plan 07-12.</comment>
+  </data>
 </root>

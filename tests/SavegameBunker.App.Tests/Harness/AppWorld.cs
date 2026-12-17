@@ -1,0 +1,85 @@
+using SavegameBunker.App.Infrastructure;
+using SavegameBunker.Core;
+using SavegameBunker.Core.Paths;
+
+namespace SavegameBunker.App.Tests.Harness;
+
+/// <summary>
+/// A throwaway machine for App tests: one temp folder holding a catalog file, save folders, a backup root
+/// and the app's local data folder, and the real engine built over it through the same composition the app
+/// uses. Nothing here touches the real <c>%LOCALAPPDATA%</c> or a real save folder.
+/// </summary>
+internal sealed class AppWorld : IDisposable
+{
+    private AppWorld(string root, EngineServices engine)
+    {
+        Root = root;
+        Engine = engine;
+        CatalogPath = Path.Combine(root, "games.json");
+        BackupRoot = Path.Combine(root, "backups");
+    }
+
+    /// <summary>The temp folder everything lives in.</summary>
+    public string Root { get; }
+
+    /// <summary>The real engine over this world.</summary>
+    public EngineServices Engine { get; }
+
+    /// <summary>The catalog file the world wrote.</summary>
+    public string CatalogPath { get; }
+
+    /// <summary>The backup folder the catalog names; it does not exist until the first backup.</summary>
+    public string BackupRoot { get; }
+
+    /// <summary>The save folder of the game with <paramref name="id"/>.</summary>
+    public string SaveFolder(string id) => Path.Combine(Root, "saves", id);
+
+    /// <summary>
+    /// Creates the world with one game per entry of <paramref name="games"/> (id, display name), each with a save
+    /// folder that holds one file, and a catalog that names the backup folder.
+    /// </summary>
+    public static AppWorld Create(params (string Id, string Name)[] games)
+    {
+        string root = Path.Combine(Path.GetTempPath(), "SavegameBunker.AppTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string profile = Path.Combine(root, "profile");
+        var folders = new KnownFolderValues(
+            Documents: Path.Combine(profile, "Documents"),
+            SavedGames: Path.Combine(profile, "Saved Games"),
+            AppData: Path.Combine(profile, "AppData", "Roaming"),
+            LocalAppData: Path.Combine(profile, "AppData", "Local"),
+            UserProfile: profile);
+        var locations = new AppLocations(Path.Combine(root, "exe"), Path.Combine(root, "localdata"));
+        var world = new AppWorld(root, AppComposition.CreateEngine(folders, locations, TimeProvider.System));
+
+        var entries = new List<string>();
+        foreach ((string id, string name) in games)
+        {
+            string save = world.SaveFolder(id);
+            Directory.CreateDirectory(save);
+            File.WriteAllText(Path.Combine(save, "slot1.sav"), "save data of " + id);
+            entries.Add(
+                $$"""{ "id": "{{id}}", "displayName": "{{name}}", "saveDirTemplate": "{{Forward(save)}}" }""");
+        }
+
+        File.WriteAllText(
+            world.CatalogPath,
+            $$"""{ "backupRoot": "{{Forward(world.BackupRoot)}}", "games": [ {{string.Join(", ", entries)}} ] }""");
+        return world;
+    }
+
+    /// <summary>Deletes the temp folder.</summary>
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(Root, recursive: true);
+        }
+        catch (IOException)
+        {
+            // A leftover temp folder is not a test failure.
+        }
+    }
+
+    private static string Forward(string path) => path.Replace('\\', '/');
+}

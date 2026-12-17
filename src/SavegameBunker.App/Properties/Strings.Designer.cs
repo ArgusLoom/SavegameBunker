@@ -725,5 +725,41 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("StartupFailedText", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Never backed up.
+        /// </summary>
+        public static string Row_NeverBackedUp {
+            get {
+                return ResourceManager.GetString("Row_NeverBackedUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Back up.
+        /// </summary>
+        public static string Shell_BackUp {
+            get {
+                return ResourceManager.GetString("Shell_BackUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Shell_Cancel {
+            get {
+                return ResourceManager.GetString("Shell_Cancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The operation stopped because of an unexpected error..
+        /// </summary>
+        public static string Shell_OperationFaulted {
+            get {
+                return ResourceManager.GetString("Shell_OperationFaulted", resourceCulture);
+            }
+        }
     }
 }
