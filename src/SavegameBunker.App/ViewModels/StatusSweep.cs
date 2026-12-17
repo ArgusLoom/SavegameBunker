@@ -16,7 +16,8 @@ namespace SavegameBunker.App.ViewModels;
 /// <remarks>
 /// The queue runs a pre-empted sweep request again from its start, so the same body runs a second time. The body
 /// therefore remembers which games it has a result for and skips them; <see cref="Invalidate"/> forgets them
-/// when the catalog is loaded again. A game's result is remembered after it was reported and only then, so a cancel
+/// when the catalog is loaded again. The body asks for the next game before every check, so a catalog that is loaded while
+/// it runs takes over at once: the rest of the old list is not checked, and a result of the old catalog is dropped. A game's result is remembered after it was reported and only then, so a cancel
 /// in the middle of a check leaves that game for the next run. The backup root is probed once at the start of each
 /// run and posted to the list ahead of the first result, because the root decides what a verdict means (PA-14). Both
 /// the probe and the checks run inside the operation, off the UI thread, so a share that does not answer cannot
@@ -29,6 +30,7 @@ internal sealed class StatusSweep
     private readonly Action<RootInfo> _onRoot;
     private readonly Lock _gate = new();
     private readonly HashSet<GameId> _checked = [];
+    private Work? _work;
 
     /// <summary>
     /// Creates the sweep over <paramref name="engine"/>. Results reach the rows through the queue bridge; what the probe found
@@ -44,44 +46,77 @@ internal sealed class StatusSweep
         _onRoot = onRoot;
     }
 
-    /// <summary>Forgets every result, so the next sweep checks all games again (a new catalog load).</summary>
+    /// <summary>Forgets every result and the list of the last load, so the next sweep checks all games again (a new catalog load).</summary>
     public void Invalidate()
     {
         lock (_gate)
         {
             _checked.Clear();
+            _work = null;
         }
     }
 
     /// <summary>
-    /// Starts a sweep over the games without a result since the last <see cref="Invalidate"/>. A busy queue answers with a
-    /// result that is not started; a sweep that gets Busy is dropped by the queue, and a user operation that arrives
-    /// during it pre-empts it and the queue starts it again afterwards.
+    /// Sweeps the games without a result since the last <see cref="Invalidate"/>. A sweep that runs already goes on with
+    /// this list. On any other busy queue the result is not started, and the sweep starts once the queue is idle, so no
+    /// game stays on Checking; a user operation that arrives during the sweep pre-empts it and the queue starts it again.
     /// </summary>
     public StartResult Start(CatalogLoad catalog, IReadOnlyList<GameId> games)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(games);
-        return _engine.Queue.TryStart(new OperationRequest(
-            OperationKind.StatusSweep,
-            async (context, cancellationToken) =>
+        var work = new Work(catalog, games);
+        lock (_gate)
+        {
+            _work = work;
+        }
+
+        StartResult result = TryStart();
+        if (!result.IsStarted)
+        {
+            _ = StartWhenIdleAsync(work);
+        }
+
+        return result;
+    }
+
+    private StartResult TryStart() => _engine.Queue.TryStart(new OperationRequest(OperationKind.StatusSweep, SweepAsync));
+
+    // The busy operation may be a sweep that has just looked for its last game, so the list is checked again when the queue is idle.
+    private async Task StartWhenIdleAsync(Work work)
+    {
+        do
+        {
+            await _engine.Queue.Drained.ConfigureAwait(false);
+            if (Next() is not { } next || next.Work != work)
             {
-                GameId[] todo = [.. games.Where(game => !HasResult(game))];
-                if (todo.Length == 0)
-                {
-                    return;
-                }
+                return;
+            }
+        }
+        while (!TryStart().IsStarted);
+    }
 
-                PostRoot(catalog);
-                foreach (GameId game in todo)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    context.SetCurrentGame(game);
-                    await CheckGameAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
-                }
+    private async Task SweepAsync(OperationContext context, CancellationToken cancellationToken)
+    {
+        Work? probed = null;
+        while (Next() is var (work, game))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (work != probed)
+            {
+                PostRoot(work.Catalog);
+                probed = work;
+            }
 
-                context.SetCurrentGame(null);
-            }));
+            context.SetCurrentGame(game);
+            StatusReport report = await _engine.CheckStatusAsync(work.Catalog, game, cancellationToken).ConfigureAwait(false);
+            if (IsCurrent(work.Catalog))
+            {
+                Report(context, work.Catalog, game, report);
+            }
+        }
+
+        context.SetCurrentGame(null);
     }
 
     /// <summary>
@@ -95,24 +130,36 @@ internal sealed class StatusSweep
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(game);
         PostRoot(catalog);
-        await CheckGameAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
+        Report(context, catalog, game, await _engine.CheckStatusAsync(catalog, game, cancellationToken).ConfigureAwait(false));
     }
 
-    private async Task CheckGameAsync(OperationContext context, CatalogLoad catalog, GameId game, CancellationToken cancellationToken)
+    // Reported first, remembered second: a cancel in between leaves the game for the next run.
+    private void Report(OperationContext context, CatalogLoad catalog, GameId game, StatusReport report)
     {
-        StatusReport report = await _engine.CheckStatusAsync(catalog, game, cancellationToken).ConfigureAwait(false);
         context.ReportGameCompleted(game, StatusChecked.Of(report));
         lock (_gate)
         {
-            _checked.Add(game);
+            if (ReferenceEquals(_work?.Catalog, catalog))
+            {
+                _checked.Add(game);
+            }
         }
     }
 
-    private bool HasResult(GameId game)
+    private bool IsCurrent(CatalogLoad catalog)
     {
         lock (_gate)
         {
-            return _checked.Contains(game);
+            return ReferenceEquals(_work?.Catalog, catalog);
+        }
+    }
+
+    // The next game without a result and the load it belongs to, or null when every game has one.
+    private (Work Work, GameId Game)? Next()
+    {
+        lock (_gate)
+        {
+            return _work is { } work && work.Games.FirstOrDefault(game => !_checked.Contains(game)) is { } game ? (work, game) : null;
         }
     }
 
@@ -123,5 +170,13 @@ internal sealed class StatusSweep
         BackupRootPresence presence = _engine.ProbeRoot(root);
         var info = new RootInfo(root, presence, presence == BackupRootPresence.Available ? _engine.FreeSpaceOf(root) : null);
         _ui.Post(() => _onRoot(info));
+    }
+
+    // One catalog load and its games; compared by reference, so two loads of the same file stay apart.
+    private sealed class Work(CatalogLoad catalog, IReadOnlyList<GameId> games)
+    {
+        public CatalogLoad Catalog { get; } = catalog;
+
+        public IReadOnlyList<GameId> Games { get; } = games;
     }
 }

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7, fixes after plan 07
+
+`behaviors/ui-shell.md` gains BHV-UI-138 and 240 to 244: a refresh during a sweep checks the new list, every row stands under the header of its group after a change of state, the selected row wears the token tint, the row of a running backup shows its percent as a bar, the multi view stacks tiles, and the title bar names the version. BHV-UI-120 changes: "Backed up" comes before "No save data yet", as UI-SPEC section 1 orders them.
+
 ## [2026-12-17] update | phase 7 plan 07, the dialog host and the snackbar
 
 `behaviors/ui-shell.md` gains BHV-UI-148, 149 and 235: every dialog goes through one host and one template (UI thread, request order, a real click, Enter and Esc, a cancelled token, a button that does not close), the snackbar keeps six seconds on the injected clock and stops while pointed at or focused, and an open dialog refuses every start through one flag of the command gate.

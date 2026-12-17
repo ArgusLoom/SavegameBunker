@@ -334,7 +334,7 @@ public sealed class MainWindowBindingTests(StaHost host)
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-UI-150")]
+    [Trait("Behavior", "BHV-UI-240")]
     public async Task Every_row_stands_under_the_header_of_its_group_after_the_checks_and_after_a_backup()
     {
         await host.InvokeAsync(async () =>
@@ -359,6 +359,35 @@ public sealed class MainWindowBindingTests(StaHost host)
         });
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-UI-240")]
+    public async Task Rows_that_change_their_group_in_any_order_keep_the_order_of_the_view_model()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = new([.. Enumerable.Range(0, 12).Select(index => ($"g{index:00}", $"Game {index:00}"))]);
+            StatusVerdictKind[] kinds = [StatusVerdictKind.UpToDate, StatusVerdictKind.Changed, StatusVerdictKind.NeverBackedUp, StatusVerdictKind.NoSaveData];
+            int shift = 0;
+            engine.StatusResult = game =>
+            {
+                StatusVerdictKind kind = kinds[(int.Parse(game.Value[1..], System.Globalization.CultureInfo.InvariantCulture) * 5 + shift) % kinds.Length];
+                return kind == StatusVerdictKind.NoSaveData
+                    ? Reports.Of(kind, SaveFolderState.NoSaves, game: game.Value)
+                    : Reports.Of(kind, newest: kind == StatusVerdictKind.NeverBackedUp ? null : new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Unspecified), game: game.Value);
+            };
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            var list = Visuals.Get<ListView>(rig.Window, "GameList");
+            for (shift = 0; shift < kinds.Length; shift++)
+            {
+                rig.Shell.RefreshCommand.Execute(null);
+                await rig.Shell.RefreshTask.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+                await rig.SettleAsync();
+                AssertGroups(list, rig.Shell.Rows);
+                Assert.Equal(3, list.Items.Groups!.Count);
+            }
+        });
+    }
+
     private static void AssertGroups(ListView list, RowListViewModel rows)
     {
         (GameGroup, string)[] shown = [.. list.Items.Groups!.Cast<CollectionViewGroup>().SelectMany(group => group.Items.Cast<RowViewModel>().Select(row => ((GameGroup)group.Name, row.Id.Value)))];
@@ -366,7 +395,7 @@ public sealed class MainWindowBindingTests(StaHost host)
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-UI-151")]
+    [Trait("Behavior", "BHV-UI-241")]
     public async Task The_selected_row_wears_the_tint_and_the_bar_of_the_tokens()
     {
         await host.InvokeAsync(async () => await InThemeAsync(ApplicationTheme.Dark, async () =>
@@ -383,7 +412,7 @@ public sealed class MainWindowBindingTests(StaHost host)
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-UI-152")]
+    [Trait("Behavior", "BHV-UI-242")]
     public async Task The_row_of_a_running_backup_shows_a_bar_with_its_percent()
     {
         host.Binding.Clear();
@@ -406,7 +435,7 @@ public sealed class MainWindowBindingTests(StaHost host)
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-UI-153")]
+    [Trait("Behavior", "BHV-UI-243")]
     public async Task The_multi_view_shows_the_tiles_of_the_games_and_their_state_in_its_colour()
     {
         host.Binding.Clear();
@@ -425,7 +454,7 @@ public sealed class MainWindowBindingTests(StaHost host)
     }
 
     [Fact]
-    [Trait("Behavior", "BHV-UI-154")]
+    [Trait("Behavior", "BHV-UI-244")]
     public async Task The_title_bar_names_the_app_and_its_version()
     {
         await host.InvokeAsync(async () =>

@@ -69,7 +69,7 @@ public sealed class RowListViewModelTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-120")]
-    public void Groups_come_in_the_order_of_section_3_with_their_counts_and_a_group_without_games_is_absent()
+    public void Groups_come_in_the_order_of_section_1_with_their_counts_and_a_group_without_games_is_absent()
     {
         (string, string)[] games =
         [
@@ -88,13 +88,13 @@ public sealed class RowListViewModelTests
         Status(list, "changed", StatusVerdictKind.Changed);
         Blocked(list, "blocked");
 
-        Assert.Equal(["blocked", "changed", "cant", "nosaves", "current"], Order(list));
+        Assert.Equal(["blocked", "changed", "cant", "current", "nosaves"], Order(list));
         Assert.Equal(
-            [GameGroup.NeedsYou, GameGroup.CantCheck, GameGroup.NoSaveData, GameGroup.BackedUp],
+            [GameGroup.NeedsYou, GameGroup.CantCheck, GameGroup.BackedUp, GameGroup.NoSaveData],
             list.Groups.Select(group => group.Group));
         Assert.Equal([2, 1, 1, 1], list.Groups.Select(group => group.Count));
         Assert.Equal(
-            [Strings.Group_NeedsYou, Strings.Group_CantCheck, Strings.Group_NoSaveData, Strings.Group_BackedUp],
+            [Strings.Group_NeedsYou, Strings.Group_CantCheck, Strings.Group_BackedUp, Strings.Group_NoSaveData],
             list.Groups.Select(group => group.Name));
 
         // The last backed-up game goes: its group disappears, the others keep their order.

@@ -209,6 +209,7 @@
         BasedOn="{StaticResource {x:Type ui:Button}}"
         TargetType="{x:Type ui:Button}">
         <Setter Property="Appearance" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="4,0" />
         <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerAccentBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -216,12 +217,13 @@
 
     <!--
         A game row: 40 px, a 3 px accent bar when selected, the selected tint, a quiet hover. It replaces the library template
-        so the bar and tints are the spec tokens and not the system accent. A folded group sets IsCollapsed on its rows.
+        so the bar and tints are the spec tokens and not the system accent. It is not based on the library style: that style sets
+        its template in a trigger, which wins over a template set here. A folded group sets IsCollapsed on its rows.
     -->
     <Style
         x:Key="GameRowItem"
-        BasedOn="{StaticResource {x:Type ui:ListViewItem}}"
         TargetType="{x:Type ui:ListViewItem}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="Height" Value="40" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="0" />

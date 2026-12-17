@@ -7,6 +7,7 @@
     <RootNamespace>SavegameBunker.App</RootNamespace>
     <!-- The assembly keeps the default name SavegameBunker.App while v1 (legacy/) and v2 coexist;
          phase 8 names the shipped exe. -->
+    <Version>2.0.0</Version>
     <NeutralLanguage>en</NeutralLanguage>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <!-- Same choice as Core: the XML doc comments are compiled so a dead cref is a build warning,

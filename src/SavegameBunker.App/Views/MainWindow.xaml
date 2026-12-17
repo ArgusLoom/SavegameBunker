@@ -111,7 +111,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Title="{x:Static p:Strings.MainWindowTitle}" Grid.Row="0">
+        <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/SavegameBunker.App;component/titlebar-icon.png" />
             </ui:TitleBar.Icon>

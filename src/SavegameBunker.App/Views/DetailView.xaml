@@ -220,9 +220,14 @@
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,12,8" Style="{StaticResource LabelText}" Text="{x:Static p:Strings.Detail_Label_SaveFolder}" />
-                        <DockPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,8">
+                        <DockPanel
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="0,0,0,8"
+                            HorizontalAlignment="Left">
                             <ui:Button
                                 x:Name="DetailOpenLink"
+                                Margin="8,0,0,0"
                                 Command="{Binding DataContext.OpenSaveFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
                                 CommandParameter="{Binding DataContext.Rows.SelectedRow, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
                                 Content="{x:Static p:Strings.Detail_Open}"
@@ -334,8 +339,46 @@
                 Style="{StaticResource MultiView}"
                 VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource DetailTitleText}" Text="{Binding MultiTitle, Mode=OneWay}" />
-                    <TextBlock Margin="0,4,0,16" Style="{StaticResource LabelText}" Text="{x:Static p:Strings.Detail_Multi_Hint}" TextWrapping="Wrap" />
+                    <DockPanel Margin="0,0,0,16">
+                        <!--  Stacked tiles: each one covers the edge of the one before it (UI-SPEC section 6).  -->
+                        <ItemsControl
+                            x:Name="MultiTiles"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left"
+                            Focusable="False"
+                            ItemsSource="{Binding MultiTiles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Margin="10,0,0,0" Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:MultiEntry}">
+                                    <Border
+                                        Width="44"
+                                        Height="44"
+                                        Margin="-10,0,0,0"
+                                        BorderBrush="{DynamicResource SavegameBunkerWinBrush}"
+                                        BorderThickness="2"
+                                        CornerRadius="10"
+                                        Style="{StaticResource MonogramTile}">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="14"
+                                            FontWeight="SemiBold"
+                                            Foreground="White"
+                                            Text="{Binding Monogram}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource DetailTitleText}" Text="{Binding MultiTitle, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource LabelText}" Text="{x:Static p:Strings.Detail_Multi_Hint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                     <StackPanel Margin="0,0,0,16" Orientation="Horizontal">
                         <ui:Button
                             Content="{x:Static p:Strings.Detail_Multi_BackUp}"
@@ -350,7 +393,7 @@
                             ToolTipService.ShowOnDisabled="True" />
                     </StackPanel>
                     <ui:Card Margin="0,0,0,16" Padding="0">
-                        <ItemsControl ItemsSource="{Binding MultiItems}">
+                        <ItemsControl x:Name="MultiList" ItemsSource="{Binding MultiItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:MultiEntry}">
                                     <Grid Height="40" Margin="16,0">
@@ -370,7 +413,10 @@
                                             Grid.Column="1"
                                             Margin="12,0"
                                             VerticalAlignment="Center"
-                                            Style="{StaticResource LabelText}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Style="{StaticResource ToneText}"
+                                            Tag="{Binding Tone}"
                                             Text="{Binding StateText}" />
                                         <TextBlock
                                             Grid.Column="2"

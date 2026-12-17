@@ -17,7 +17,7 @@ Entries for the v2 main window of Phase 7 (APP-01 to APP-03). The rule behind al
 state": whether a command may run and what a row says come from the operation queue through one observer, and
 a view model never touches a window type. The v1 window is in [ui-main-window.md](ui-main-window.md). The tests
 hold the behaviour; this page maps each ID to its test and does not restate the assertions. IDs 100 to 109 belong
-to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 140 to 149 and 235; later plans of the phase take the next free ranges.
+to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138, 140 to 149, 235 and 240 to 244; later plans of the phase take the next free ranges.
 
 ### BHV-UI-100 — A game is backed up from the window through the queue and the real engine
 - **Test:** `ShellTracerTests.A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now` (App tests)
@@ -87,9 +87,9 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `GameStateTests.The_note_about_unreadable_paths_wins_over_unusually_large_and_names_five_then_counts_the_rest` (App tests)
 - **Why it matters:** APP-03, G9, G13, BHV-UI-058. Paths that could not be read replace "unusually large", at most five are named ("a, b, c, d, e, and 2 more"), names outside ASCII stay intact and a single path has its own sentence. The note the player typed is cut from v2.0 (G13).
 
-### BHV-UI-120 — The list is grouped in the order of section 3 and ordered inside the groups
-- **Test:** `RowListViewModelTests.Groups_come_in_the_order_of_section_3_with_their_counts_and_a_group_without_games_is_absent` (App tests; `Inside_Needs_you_the_order_is_blocked_incomplete_changed_never_and_then_A_to_Z`, `A_row_that_has_not_been_checked_stays_in_its_last_known_group_and_its_buttons_are_off_with_a_reason` and `A_change_of_the_backup_root_recomputes_every_checked_row` sit beside it)
-- **Why it matters:** APP-02, APP-03. "Needs you", "Can't check right now", "No save data yet", "Backed up", with the row count of each and no header for a group without a visible game; inside "Needs you" blocked, incomplete, changed (with not fully checked) and never come first, every other group sorts A to Z. A game that has not been checked yet stays in its last known group, so the list does not jump while the sweep fills it. The view adds only the headers over a ready `Group` value and sorts and filters nothing.
+### BHV-UI-120 — The list is grouped in the order of section 1 and ordered inside the groups
+- **Test:** `RowListViewModelTests.Groups_come_in_the_order_of_section_1_with_their_counts_and_a_group_without_games_is_absent` (App tests; `Inside_Needs_you_the_order_is_blocked_incomplete_changed_never_and_then_A_to_Z`, `A_row_that_has_not_been_checked_stays_in_its_last_known_group_and_its_buttons_are_off_with_a_reason` and `A_change_of_the_backup_root_recomputes_every_checked_row` sit beside it)
+- **Why it matters:** APP-02, APP-03. "Needs you", "Can't check right now", "Backed up", "No save data yet", with the row count of each and no header for a group without a visible game; inside "Needs you" blocked, incomplete, changed (with not fully checked) and never come first, every other group sorts A to Z. A game that has not been checked yet stays in its last known group, so the list does not jump while the sweep fills it. The view adds only the headers over a ready `Group` value and sorts and filters nothing.
 
 ### BHV-UI-121 — Search filters across the groups at once and clearing it restores everything
 - **Test:** `RowListViewModelTests.Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything` (App tests; the no-match and the hidden-selection cases sit beside it)
@@ -159,6 +159,10 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `VerdictBandViewModelTests.A_folder_missing_on_a_connected_drive_uses_the_draft_text_with_its_path` (App tests; `An_offline_drive_names_a_share_by_its_root...` and `Drive_missing_names_the_drive...` sit beside it)
 - **Why it matters:** PA-14. An offline drive names the drive and asks to connect it or choose another folder; a folder that is missing on a connected drive says that a backup creates it, because the backup is still possible when there is save data.
 
+### BHV-UI-138 — Refresh during a sweep checks every game of the new list again
+- **Test:** `StatusSweepTests.Refresh_during_the_sweep_checks_every_game_of_the_new_list_again` (App tests; `A_check_that_was_running_at_the_refresh_does_not_report_its_old_result` sits beside it)
+- **Why it matters:** APP-03, PA-12. The queue answers a second sweep with Busy, so the running one takes over the new list: games checked before are checked again, a game new to the list gets its state instead of staying on "Checking…", a removed game is not checked, and the result of the check that ran during the refresh is dropped.
+
 ### BHV-UI-140 — The window shows its zones in every state without a binding error
 - **Test:** `MainWindowBindingTests.Every_state_of_the_window_binds_without_an_error_in_both_themes` (App tests; one case per state, no games, normal, several selected, blocked, drive offline and running, in the light and the dark theme; `The_binding_trace_catches_a_wrong_binding_in_a_sample_view` proves the trace can fail, and `The_window_has_the_minimum_size_and_the_start_size_of_the_spec` holds the size)
 - **Why it matters:** APP-03, RESEARCH pitfall 7. WPF reports a wrong binding path only in its trace and shows an empty field, so every state of the real window is opened off screen and the trace must stay empty. The zones are the title bar, the band, the list beside the detail pane and the status bar; with no games the first-run centre replaces band and columns.
@@ -202,3 +206,23 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-235 — While a dialog is open, nothing starts behind it
 - **Test:** `MenuAndShortcutTests.While_a_dialog_is_open_no_shortcut_and_no_menu_command_starts_anything_over_an_idle_queue` (App tests; `CommandGateTests.An_open_dialog_refuses_every_start_over_an_idle_queue_and_a_running_sweep_and_leaves_cancel_alone` and `A_change_of_the_open_flag_raises_every_command_and_the_same_value_raises_nothing` hold the rule)
 - **Why it matters:** O-01 (owner rule, 2026-12-17). The dialog host sets one flag on the command gate before it shows and clears it in every case before the answer is returned. Only the start rule reads it, so Ctrl+B and every menu item that starts something are refused over an idle queue as well, and a flow that starts a backup right after the answer gets it started. Cancel is not affected.
+
+### BHV-UI-240 — Every row stands under the header of its group, also after its state changed
+- **Test:** `MainWindowBindingTests.Every_row_stands_under_the_header_of_its_group_after_the_checks_and_after_a_backup` (App tests; `Rows_that_change_their_group_in_any_order_keep_the_order_of_the_view_model` sits beside it)
+- **Why it matters:** APP-03. A check changes the group of a row that often keeps its place in the collection, and a view without live grouping leaves it under the old header, so a changed game would read as backed up. The test compares the groups the list shows with the view model, through several rounds of changed states, and the selection stays.
+
+### BHV-UI-241 — The selected row wears the tint and the bar of the tokens
+- **Test:** `MainWindowBindingTests.The_selected_row_wears_the_tint_and_the_bar_of_the_tokens` (App tests)
+- **Why it matters:** UI-SPEC sections 2 and 5. The library style sets its row template in a trigger that wins over a derived style, so the selection would show the library's grey.
+
+### BHV-UI-242 — The row of a running backup shows a 40 px bar with its percent
+- **Test:** `MainWindowBindingTests.The_row_of_a_running_backup_shows_a_bar_with_its_percent` (App tests)
+- **Why it matters:** UI-SPEC section 3. The bar stands in place of the state icon and goes when the backup ends.
+
+### BHV-UI-243 — The multi view stacks the tiles of the first three games and colours each state
+- **Test:** `MainWindowBindingTests.The_multi_view_shows_the_tiles_of_the_games_and_their_state_in_its_colour` (App tests)
+- **Why it matters:** UI-SPEC section 6. The title counts the games, so more than three tiles would add nothing.
+
+### BHV-UI-244 — The title bar names the app and its version
+- **Test:** `MainWindowBindingTests.The_title_bar_names_the_app_and_its_version` (App tests)
+- **Why it matters:** UI-SPEC section 13. The version comes from the assembly, the third number only when it is not zero; the taskbar title stays the bare name.

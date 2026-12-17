@@ -51,9 +51,12 @@ internal sealed record DetailNotice(NoticeSeverity Severity, string Message);
 /// <summary>One game of the multi view.</summary>
 /// <param name="Id">The game.</param>
 /// <param name="Name">Its name.</param>
+/// <param name="Monogram">The two letters of its tile.</param>
+/// <param name="HueIndex">The colour of its tile.</param>
 /// <param name="StateText">Its state, in the short words of the list.</param>
+/// <param name="Tone">The colour role of its state.</param>
 /// <param name="SizeText">The size of its save data, or Checking… / a dash.</param>
-internal sealed record MultiEntry(GameId Id, string Name, string StateText, string SizeText);
+internal sealed record MultiEntry(GameId Id, string Name, string Monogram, int HueIndex, string StateText, GameStateTone Tone, string SizeText);
 
 /// <summary>
 /// The detail pane's view model: it reads the selected row and its list of backups and gives plain values, so the view
@@ -66,6 +69,9 @@ internal sealed record MultiEntry(GameId Id, string Name, string StateText, stri
 /// </remarks>
 internal sealed partial class DetailViewModel : ObservableObject
 {
+    // The multi view stacks this many tiles at most; the title says how many games there are.
+    private const int MaxTiles = 3;
+
     // How many unreadable paths the note names before it counts the rest is GameStateText's rule (G9).
     private readonly IShellEngine _engine;
     private readonly IUiDispatcher _ui;
@@ -101,6 +107,7 @@ internal sealed partial class DetailViewModel : ObservableObject
         MultiTitle = string.Empty;
         MultiCaption = string.Empty;
         MultiItems = [];
+        MultiTiles = [];
         rows.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(RowListViewModel.SelectedIds))
@@ -206,6 +213,10 @@ internal sealed partial class DetailViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<MultiEntry> MultiItems { get; private set; }
 
+    /// <summary>The first games of the multi view, for the stacked tiles beside its title.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<MultiEntry> MultiTiles { get; private set; }
+
     /// <summary>The archive listing in flight, for a test to wait for; completed when none runs.</summary>
     internal Task ListingTask { get; private set; } = Task.CompletedTask;
 
@@ -276,9 +287,13 @@ internal sealed partial class DetailViewModel : ObservableObject
             .. rows.Select(row => new MultiEntry(
                 row.Id,
                 row.Name,
+                row.Monogram,
+                row.HueIndex,
                 GameStateText.List(row.State, now, culture),
+                row.State.Tone,
                 SizeOf(row, culture))),
         ];
+        MultiTiles = [.. MultiItems.Take(MaxTiles)];
 
         long toBackUp = rows.Where(row => row.CanBackUp && row.Report is not null).Sum(row => row.Report!.Save.TotalBytes);
         RowViewModel[] noBackup = [.. rows.Where(row => row.Report is not null && row.Report.Newest is null)];

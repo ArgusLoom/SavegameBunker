@@ -9,16 +9,31 @@
     <!--
         The list column (UI-SPEC section 5). Its DataContext is RowListViewModel. The rows are one collection that the view model
         keeps in display order, so the view groups on Group and adds no sort and no filter: a sort here would fight the order the
-        view model owns. The source is set in code when the DataContext arrives, because a resource has no DataContext to bind to.
+        view model owns. Grouping is live: a check changes the Group of a row that often keeps its index, and without it the row
+        would stay under the old header. The groups are sorted by the enum, whose order is the display order, because a group that
+        live grouping adds goes to the end. The source is set in code when the DataContext arrives, because a resource has no DataContext to bind to.
         Header stickiness is not built (section 5 allows plain headers); see the plan summary.
     -->
     <UserControl.Resources>
         <conv:SymbolNameConverter x:Key="Symbol" />
         <conv:GroupSummaryConverter x:Key="GroupSummary" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-        <CollectionViewSource x:Key="RowsView">
+        <CollectionViewSource
+            xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+            x:Key="RowsView"
+            IsLiveGroupingRequested="True">
+            <CollectionViewSource.LiveGroupingProperties>
+                <sys:String>Group</sys:String>
+            </CollectionViewSource.LiveGroupingProperties>
             <CollectionViewSource.GroupDescriptions>
-                <PropertyGroupDescription PropertyName="Group" />
+                <PropertyGroupDescription PropertyName="Group">
+                    <PropertyGroupDescription.SortDescriptions>
+                        <scm:SortDescription
+                            xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
+                            Direction="Ascending"
+                            PropertyName="Name" />
+                    </PropertyGroupDescription.SortDescriptions>
+                </PropertyGroupDescription>
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
 
@@ -95,6 +110,25 @@
                     Grid.Column="2"
                     VerticalAlignment="Center"
                     Orientation="Horizontal">
+                    <!--  A running backup shows its share as a 40 px bar in place of the icon (UI-SPEC section 3).  -->
+                    <ProgressBar
+                        Width="40"
+                        MinWidth="40"
+                        Height="4"
+                        Margin="0,0,4,0"
+                        VerticalAlignment="Center"
+                        Maximum="100"
+                        Value="{Binding Percent, Mode=OneWay, TargetNullValue=0}">
+                        <ProgressBar.Style>
+                            <Style BasedOn="{StaticResource {x:Type ProgressBar}}" TargetType="ProgressBar">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Percent}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ProgressBar.Style>
+                    </ProgressBar>
                     <ui:SymbolIcon
                         Margin="0,0,4,0"
                         FontSize="16"
@@ -124,6 +158,7 @@
                     Height="24"
                     Padding="0"
                     Appearance="Transparent"
+                    BorderThickness="0"
                     Click="OnGroupChevronClick">
                     <ui:SymbolIcon FontSize="12" Foreground="{DynamicResource SavegameBunkerT2Brush}">
                         <ui:SymbolIcon.Style>

@@ -36,8 +36,6 @@ internal sealed partial class RowViewModel : ObservableObject
     // Eight monogram hues exist (Tokens.Light.xaml, UI-SPEC section 2).
     private const int Hues = 8;
 
-    private int? _percent;
-
     /// <summary>Creates a row for <paramref name="id"/> whose first check has not arrived: it shows Checking… and has no buttons.</summary>
     public RowViewModel(GameId id, string name)
     {
@@ -93,11 +91,15 @@ internal sealed partial class RowViewModel : ObservableObject
     [ObservableProperty]
     public partial GameStateTone Tone { get; private set; }
 
-    /// <summary>True while the game is ticked for a bulk action (multi-select).</summary>
+    /// <summary>The share of the running backup in percent, for the bar of the row; null when no share is known.</summary>
+    [ObservableProperty]
+    public partial int? Percent { get; private set; }
+
     /// <summary>True while the row's group is folded in the list: the view hides the row, the collection keeps it (UI-SPEC section 5).</summary>
     [ObservableProperty]
     public partial bool IsCollapsed { get; private set; }
 
+    /// <summary>True while the game is ticked for a bulk action (multi-select).</summary>
     [ObservableProperty]
     public partial bool IsChecked { get; private set; }
 
@@ -186,7 +188,7 @@ internal sealed partial class RowViewModel : ObservableObject
     internal void SetActivity(RowActivity activity, int? percent, DateTime nowLocal, CultureInfo culture)
     {
         Activity = activity;
-        _percent = percent;
+        Percent = activity == RowActivity.Running ? percent : null;
         Refresh(nowLocal, culture);
     }
 
@@ -199,10 +201,10 @@ internal sealed partial class RowViewModel : ObservableObject
             case RowActivity.Waiting:
                 (ListText, IconName, Tone) = (Strings.Row_Waiting, "Clock24", GameStateTone.Mute);
                 break;
-            case RowActivity.Running when _percent is { } percent:
+            case RowActivity.Running when Percent is { } percent:
                 (ListText, IconName, Tone) = (
                     string.Format(culture, CompositeFormat.Parse(Strings.Row_Percent), percent),
-                    "ArrowUpload24",
+                    string.Empty,
                     GameStateTone.Accent);
                 break;
             case RowActivity.Restoring:

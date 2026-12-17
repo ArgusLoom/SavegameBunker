@@ -59,7 +59,7 @@ internal enum GameStateReason
     BackupFolder,
 }
 
-/// <summary>The list's groups in the order the window shows them (UI-SPEC sections 3 and 5).</summary>
+/// <summary>The list's groups in the order the window shows them (UI-SPEC section 1).</summary>
 internal enum GameGroup
 {
     /// <summary>"Needs you": attention, incomplete, changed, not fully checked, never.</summary>
@@ -68,11 +68,11 @@ internal enum GameGroup
     /// <summary>"Can't check right now".</summary>
     CantCheck,
 
-    /// <summary>"No save data yet".</summary>
-    NoSaveData,
-
     /// <summary>"Backed up".</summary>
     BackedUp,
+
+    /// <summary>"No save data yet".</summary>
+    NoSaveData,
 }
 
 /// <summary>The colour role of a state's text and icon (UI-SPEC section 3, list column).</summary>
