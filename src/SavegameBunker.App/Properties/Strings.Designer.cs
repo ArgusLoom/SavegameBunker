@@ -1016,5 +1016,125 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Note_NamesAndMore", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Needs you.
+        /// </summary>
+        public static string Group_NeedsYou {
+            get {
+                return ResourceManager.GetString("Group_NeedsYou", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check right now.
+        /// </summary>
+        public static string Group_CantCheck {
+            get {
+                return ResourceManager.GetString("Group_CantCheck", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No save data yet.
+        /// </summary>
+        public static string Group_NoSaveData {
+            get {
+                return ResourceManager.GetString("Group_NoSaveData", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up.
+        /// </summary>
+        public static string Group_BackedUp {
+            get {
+                return ResourceManager.GetString("Group_BackedUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Search {0} games.
+        /// </summary>
+        public static string List_SearchPlaceholder {
+            get {
+                return ResourceManager.GetString("List_SearchPlaceholder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting.
+        /// </summary>
+        public static string Row_Waiting {
+            get {
+                return ResourceManager.GetString("Row_Waiting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring.
+        /// </summary>
+        public static string Row_Restoring {
+            get {
+                return ResourceManager.GetString("Row_Restoring", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No changes.
+        /// </summary>
+        public static string Row_NoChanges {
+            get {
+                return ResourceManager.GetString("Row_NoChanges", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} %.
+        /// </summary>
+        public static string Row_Percent {
+            get {
+                return ResourceManager.GetString("Row_Percent", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Still checking this game..
+        /// </summary>
+        public static string Reason_Checking {
+            get {
+                return ResourceManager.GetString("Reason_Checking", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to There's no save data to back up yet..
+        /// </summary>
+        public static string Reason_NoSaves {
+            get {
+                return ResourceManager.GetString("Reason_NoSaves", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game is blocked. Fix what's blocking it first..
+        /// </summary>
+        public static string Reason_Blocked {
+            get {
+                return ResourceManager.GetString("Reason_Blocked", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game can't be checked right now..
+        /// </summary>
+        public static string Reason_CantCheck {
+            get {
+                return ResourceManager.GetString("Reason_CantCheck", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Connect the backup drive first..
+        /// </summary>
+        public static string Reason_DriveOffline {
+            get {
+                return ResourceManager.GetString("Reason_DriveOffline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game has no backup to restore..
+        /// </summary>
+        public static string Reason_NoBackup {
+            get {
+                return ResourceManager.GetString("Reason_NoBackup", resourceCulture);
+            }
+        }
     }
 }

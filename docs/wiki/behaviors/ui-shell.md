@@ -86,3 +86,31 @@ to plan 07-01 and 110 to 119 to plan 07-05; later plans of the phase take the ne
 ### BHV-UI-119 — The detail pane shows one computed note, and unreadable paths win
 - **Test:** `GameStateTests.The_note_about_unreadable_paths_wins_over_unusually_large_and_names_five_then_counts_the_rest` (App tests)
 - **Why it matters:** APP-03, G9, G13, BHV-UI-058. Paths that could not be read replace "unusually large", at most five are named ("a, b, c, d, e, and 2 more"), names outside ASCII stay intact and a single path has its own sentence. The note the player typed is cut from v2.0 (G13).
+
+### BHV-UI-120 — The list is grouped in the order of section 3 and ordered inside the groups
+- **Test:** `RowListViewModelTests.Groups_come_in_the_order_of_section_3_with_their_counts_and_a_group_without_games_is_absent` (App tests; `Inside_Needs_you_the_order_is_blocked_incomplete_changed_never_and_then_A_to_Z`, `A_row_that_has_not_been_checked_stays_in_its_last_known_group_and_its_buttons_are_off_with_a_reason` and `A_change_of_the_backup_root_recomputes_every_checked_row` sit beside it)
+- **Why it matters:** APP-02, APP-03. "Needs you", "Can't check right now", "No save data yet", "Backed up", with the row count of each and no header for a group without a visible game; inside "Needs you" blocked, incomplete, changed (with not fully checked) and never come first, every other group sorts A to Z. A game that has not been checked yet stays in its last known group, so the list does not jump while the sweep fills it. The view adds only the headers over a ready `Group` value and sorts and filters nothing.
+
+### BHV-UI-121 — Search filters across the groups at once and clearing it restores everything
+- **Test:** `RowListViewModelTests.Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything` (App tests; the no-match and the hidden-selection cases sit beside it)
+- **Why it matters:** APP-02, BHV-UI-014. A part of the name in any case is enough, there is no delay, and a group fold state is not touched by a search. No match gives no rows, no headers and the no-match state, an empty catalog gives the first-run state instead. A selected game the search hides leaves nothing selected, and clearing the search does not choose another game.
+
+### BHV-UI-122 — The selection is the game id and survives a search, a reload and a change of group
+- **Test:** `RowListViewModelTests.The_selection_is_the_game_id_and_survives_a_search_that_still_matches_a_reload_and_a_move_to_another_group` (App tests; `A_selected_game_that_changes_group_stays_selected_and_one_bring_into_view_request_is_raised` and the first-selection cases sit beside it)
+- **Why it matters:** APP-12, UI-SPEC section 12.1. A row object is never the identity, so a reload keeps the selection. A selected game that moves to another group is still selected and one request to bring it into view is raised. The first selection is the game of the last session, else the first game in "Needs you", else the first game.
+
+### BHV-UI-123 — A removed game hands the selection to the next game of its group, else the previous one
+- **Test:** `RowListViewModelTests.A_removed_game_hands_the_selection_to_the_next_game_of_its_group_else_the_previous_one` (App tests; `A_reload_with_one_game_removed_one_renamed_and_one_added_keeps_the_rows_of_the_unchanged_games` sits beside it)
+- **Why it matters:** APP-12. A reload with one game gone, one renamed and one new changes only those rows: the others keep their instances, state and selection. The only game of a group leaves nothing selected rather than a game of another group.
+
+### BHV-UI-124 — Tick state belongs to the game id and hidden ticked games stay part of the selection
+- **Test:** `RowListViewModelTests.Tick_state_is_kept_per_game_id_hidden_ticked_games_stay_ticked_and_count_and_a_plain_click_ends_it` (App tests; `Ending_the_multi_selection_with_Escape_unticks_every_game_and_keeps_the_focused_one` sits beside it)
+- **Why it matters:** APP-12, BHV-UI-010, BHV-UI-013. Two or more selected games are ticked; a search that hides a ticked game does not untick it and the game still counts for "Back up selected". A plain click or Esc ends the multi-select.
+
+### BHV-UI-125 — The list changes in place, in an order that does not depend on the order of the results
+- **Test:** `RowListViewModelTests.After_the_first_fill_no_search_reload_or_status_change_raises_a_Reset_and_one_status_change_is_one_move_at_most` (App tests; `The_order_never_depends_on_the_order_the_sweep_results_arrive_in_and_ties_go_by_id`, `Two_rows_next_to_each_other_that_swap_after_a_status_change_keep_their_own_state_and_the_selection` and `The_monogram_is_two_letters_and_the_hue_is_a_hash_of_the_name_that_is_the_same_on_every_run` sit beside it)
+- **Why it matters:** APP-02, APP-12. One status change among 250 games is one move or none and no reset, so a view keeps scroll position, selection and recycled containers. Equal urgency sorts A to Z by the culture's rule and equal names by id, whatever order the sweep delivers its results in. The tile colour is a hash of the name that is the same on every run, not `string.GetHashCode`.
+
+### BHV-UI-127 — Back up and Restore of a row follow its state, and are off until its first check is done
+- **Test:** `RowListViewModelTests.Back_up_and_Restore_follow_the_state_of_section_12_2_for_a_checked_game` (App tests; `A_blocked_game_and_one_that_cannot_be_checked_have_neither_button_and_a_missing_folder_still_allows_Back_up` and `A_row_shows_waiting_a_percent_restoring_or_no_changes_over_its_state_and_goes_back_when_the_activity_ends` sit beside it)
+- **Why it matters:** APP-03, T-07-18. A row that shows "Checking…" has neither button and a tooltip that says why. No save data, a blocked game and a game that cannot be checked cannot be backed up; a game without an archive cannot be restored; a backup folder that is missing on a connected drive still allows Back up, because the first backup creates it (PA-14). Waiting, a percent, Restoring and No changes replace the state text while they last.

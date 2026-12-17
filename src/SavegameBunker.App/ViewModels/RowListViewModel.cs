@@ -1,32 +1,94 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.ViewModels;
 
+/// <summary>One group header of the list: which group, its words, how many rows it holds right now, and whether it is folded.</summary>
+/// <param name="Group">The group.</param>
+/// <param name="Name">The header text.</param>
+/// <param name="Count">The rows of the group that the search lets through.</param>
+/// <param name="IsCollapsed">The fold state, kept for the session (UI-SPEC section 5).</param>
+internal sealed record GroupSummary(GameGroup Group, string Name, int Count, bool IsCollapsed);
+
 /// <summary>
-/// The games of the loaded catalog, in one collection that is never replaced, and the selection by
-/// <see cref="GameId"/>. The queue bridge is the only caller of <see cref="Complete"/>, so row state
-/// follows the queue and nothing else (APP-01).
+/// The games of the loaded catalog: grouped, ordered, filtered and selected here, in one collection that is
+/// changed in place and never replaced (APP-02). The queue bridge is the only caller of <see cref="Complete"/>
+/// and the activity setters, so row state follows the queue and nothing else (APP-01).
 /// </summary>
+/// <remarks>
+/// <see cref="Rows"/> holds the rows the search lets through, already in display order: group, then (inside
+/// "Needs you") urgency, then name by the culture's rule, then id, so the order never depends on the order the
+/// sweep results arrive in. A view groups on <see cref="RowViewModel.Group"/> and adds no sort and no filter. A
+/// status change that moves a row is one <c>Move</c>; the collection raises no <c>Reset</c> after its first fill.
+/// The selection is a <see cref="GameId"/>, so it survives a search, a reload and a move to another group (APP-12).
+/// </remarks>
 internal sealed class RowListViewModel : ObservableObject
 {
     private readonly TimeProvider _clock;
+    private readonly List<RowViewModel> _all = [];
+    private readonly Dictionary<GameId, RowViewModel> _byId = [];
+    private readonly Dictionary<GameId, LayoutVerdict> _layout = [];
+    private readonly HashSet<GameGroup> _collapsed = [];
+    private BackupRootPresence _root;
     private GameId? _selectedGameId;
+    private string _searchText = string.Empty;
+    private bool _filled;
+    private IReadOnlyList<GroupSummary> _groups = [];
 
-    /// <summary>Creates an empty list; <paramref name="clock"/> words the last-backup time.</summary>
+    /// <summary>Creates an empty list; <paramref name="clock"/> words the times.</summary>
     public RowListViewModel(TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         _clock = clock;
     }
 
-    /// <summary>The rows. The one collection the list binds to for the whole run.</summary>
+    /// <summary>Raised once when the selected game moved to another group, so the view scrolls it into view (UI-SPEC section 12.1).</summary>
+    public event EventHandler<GameId>? BringIntoViewRequested;
+
+    /// <summary>Raised after a status was applied to a row, for whoever derives a command's state from it.</summary>
+    public event EventHandler? StateApplied;
+
+    /// <summary>The visible rows in display order. The one collection the list binds to for the whole run.</summary>
     public ObservableCollection<RowViewModel> Rows { get; } = [];
 
-    /// <summary>The selected game, or null. The selection is the id, so a reload keeps it.</summary>
+    /// <summary>The group headers over <see cref="Rows"/>; a group without a visible row is absent.</summary>
+    public IReadOnlyList<GroupSummary> Groups
+    {
+        get => _groups;
+        private set => SetProperty(ref _groups, value);
+    }
+
+    /// <summary>The text of the search box; setting it filters the list at once, across every group.</summary>
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            string text = value ?? string.Empty;
+            if (SetProperty(ref _searchText, text))
+            {
+                ApplyFilter();
+            }
+        }
+    }
+
+    /// <summary>The search box's placeholder: "Search n games".</summary>
+    public string SearchPlaceholder => string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.List_SearchPlaceholder), _all.Count);
+
+    /// <summary>True when a search is typed, games exist, and none of them matches (the no-match state of UI-SPEC section 5).</summary>
+    public bool HasNoMatch => _searchText.Length > 0 && _all.Count > 0 && Rows.Count == 0;
+
+    /// <summary>How many games the catalog has, matching the search or not.</summary>
+    public int TotalCount => _all.Count;
+
+    /// <summary>The focused game, or null. The selection is the id, so a reload keeps it.</summary>
     public GameId? SelectedGameId
     {
         get => _selectedGameId;
@@ -35,58 +97,378 @@ internal sealed class RowListViewModel : ObservableObject
             if (SetProperty(ref _selectedGameId, value))
             {
                 OnPropertyChanged(nameof(SelectedRow));
+                OnPropertyChanged(nameof(SelectedIds));
+                OnPropertyChanged(nameof(IsMultiSelect));
             }
         }
     }
 
-    /// <summary>The row of <see cref="SelectedGameId"/>; the list's selection binds here.</summary>
+    /// <summary>The row of <see cref="SelectedGameId"/> when it is visible; the list's selection binds here.</summary>
     public RowViewModel? SelectedRow
     {
-        get => _selectedGameId is { } id ? Rows.FirstOrDefault(row => row.Id == id) : null;
+        get => _selectedGameId is { } id && _byId.TryGetValue(id, out RowViewModel? row) && Rows.Contains(row) ? row : null;
         set => SelectedGameId = value?.Id;
     }
 
-    /// <summary>Fills the list from a loaded catalog, keeping the selection when its game is still there.</summary>
-    internal void Load(IEnumerable<(GameId Id, string Name, DateTime? NewestBackupAt)> games)
+    /// <summary>
+    /// Every selected game: the ticked ones, hidden or not, in list order, else the focused one. A ticked game that a
+    /// search hides stays part of the selection (BHV-UI-010).
+    /// </summary>
+    public IReadOnlyList<GameId> SelectedIds
+    {
+        get
+        {
+            GameId[] ticked = [.. _all.Where(row => row.IsChecked).OrderBy(row => row, Comparer<RowViewModel>.Create(Compare)).Select(row => row.Id)];
+            return ticked.Length > 0 ? ticked : _selectedGameId is { } id ? [id] : [];
+        }
+    }
+
+    /// <summary>True when two or more games are selected: the detail pane shows the multi view.</summary>
+    public bool IsMultiSelect => SelectedIds.Count >= 2;
+
+    /// <summary>Every row, visible or not, in no particular order.</summary>
+    internal IReadOnlyList<RowViewModel> AllRows => _all;
+
+    /// <summary>The row of <paramref name="game"/>, visible or not, or null.</summary>
+    internal RowViewModel? Find(GameId game) => _byId.GetValueOrDefault(game);
+
+    /// <summary>
+    /// Brings the list in line with a loaded catalog without replacing anything: a row of a game that is still there keeps
+    /// its instance and state, a removed game goes (its selection passes to the next game of its group, else the previous
+    /// one), a renamed game is renamed in place and a new game starts as Checking. The first fill selects
+    /// <paramref name="savedGame"/>, else the first game in "Needs you", else the first game.
+    /// </summary>
+    /// <param name="games">The games with the newest backup the load saw for each.</param>
+    /// <param name="layout">The layout verdict per game, or null for none.</param>
+    /// <param name="savedGame">The game selected when the app last closed, or null.</param>
+    internal void Load(
+        IEnumerable<(GameId Id, string Name, DateTime? NewestBackupAt)> games,
+        IReadOnlyList<GameLayout>? layout = null,
+        GameId? savedGame = null)
     {
         ArgumentNullException.ThrowIfNull(games);
-        GameId? keep = _selectedGameId;
-        DateTime now = _clock.GetLocalNow().DateTime;
-        Rows.Clear();
-        foreach ((GameId id, string name, DateTime? newest) in games)
+        (GameId Id, string Name, DateTime? NewestBackupAt)[] incoming = [.. games];
+
+        _layout.Clear();
+        foreach (GameLayout entry in layout ?? [])
         {
-            var row = new RowViewModel(id, name);
-            row.SetLastBackup(newest, now);
-            Rows.Add(row);
+            _layout[entry.Id] = entry.Verdict;
         }
 
-        SelectedGameId = keep is not null && Rows.Any(row => row.Id == keep) ? keep : null;
+        HashSet<GameId> keep = [.. incoming.Select(game => game.Id)];
+        foreach (RowViewModel gone in _all.Where(row => !keep.Contains(row.Id)).ToList())
+        {
+            Remove(gone);
+        }
+
+        DateTime now = _clock.GetLocalNow().DateTime;
+        foreach ((GameId id, string name, DateTime? newest) in incoming)
+        {
+            if (_byId.TryGetValue(id, out RowViewModel? row))
+            {
+                if (row.Name != name)
+                {
+                    row.Rename(name);
+                    Place(row);
+                }
+
+                row.SeedBackup(newest);
+            }
+            else
+            {
+                row = new RowViewModel(id, name);
+                row.SeedBackup(newest);
+                row.Refresh(now, CultureInfo.CurrentCulture);
+                _all.Add(row);
+                _byId[id] = row;
+                Place(row);
+            }
+        }
+
+        if (!_filled)
+        {
+            SelectedGameId = savedGame is { } saved && _byId.ContainsKey(saved) && Rows.Any(row => row.Id == saved)
+                ? saved
+                : (Rows.FirstOrDefault(row => row.Group == GameGroup.NeedsYou) ?? Rows.FirstOrDefault())?.Id;
+        }
+
+        _filled = true;
+        OnPropertyChanged(nameof(SearchPlaceholder));
+        OnPropertyChanged(nameof(TotalCount));
+        RebuildGroups();
     }
 
     /// <summary>
-    /// Applies the outcome of one game's operation. A backup that wrote or reused an archive sets the
-    /// row's last backup to that archive's time; every other outcome leaves the row as it was.
+    /// Applies the outcome of one game's operation. A status check sets the row's state; a backup that wrote or reused an
+    /// archive sets the row's newest backup (its own check follows as a second completion); every other outcome, and a
+    /// game that is not listed, leaves the list as it was.
     /// </summary>
     internal void Complete(GameId game, GameOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(outcome);
-        RowViewModel? row = Rows.FirstOrDefault(candidate => candidate.Id == game);
-        if (row is null || outcome is not EnsureBackupResult backup)
+        if (!_byId.TryGetValue(game, out RowViewModel? row))
         {
             return;
         }
 
-        DateTime? takenAt = backup.Match<DateTime?>(
-            created: result => result.Archive.Name.TakenAt,
-            reused: result => result.Archive.Name.TakenAt,
-            partialBackup: result => result.Archive.Name.TakenAt,
-            nothingToProtect: _ => null,
-            failed: _ => null,
-            cancelled: _ => null);
-        if (takenAt is not null)
+        switch (outcome)
         {
-            row.SetLastBackup(takenAt, _clock.GetLocalNow().DateTime);
+            case StatusChecked checkedStatus:
+                ApplyStatus(row, checkedStatus.Report);
+                break;
+            case EnsureBackupResult backup:
+                DateTime? takenAt = backup.Match<DateTime?>(
+                    created: result => result.Archive.Name.TakenAt,
+                    reused: result => result.Archive.Name.TakenAt,
+                    partialBackup: result => result.Archive.Name.TakenAt,
+                    nothingToProtect: _ => null,
+                    failed: _ => null,
+                    cancelled: _ => null);
+                if (takenAt is { } at)
+                {
+                    row.SetNewestBackup(at);
+                }
+
+                break;
+            default:
+                break;
         }
     }
+
+    /// <summary>
+    /// Takes what the backup root is like. A change words every checked row again, because the root decides between
+    /// "backed up" and "can't check" (UI-SPEC section 3, PA-14).
+    /// </summary>
+    internal void SetRoot(BackupRootPresence root)
+    {
+        if (root == _root)
+        {
+            return;
+        }
+
+        _root = root;
+        foreach (RowViewModel row in _all.Where(row => row.Report is not null).ToList())
+        {
+            ApplyStatus(row, row.Report!);
+        }
+    }
+
+    /// <summary>Sets what a game's row shows over its state while something runs, or <see cref="RowActivity.None"/> to end it.</summary>
+    internal void SetActivity(GameId game, RowActivity activity, int? percent)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (_byId.TryGetValue(game, out RowViewModel? row))
+        {
+            row.SetActivity(activity, percent, _clock.GetLocalNow().DateTime, CultureInfo.CurrentCulture);
+        }
+    }
+
+    /// <summary>Words every row again for the clock's now, so relative times move on without a new check (UI-SPEC section 12.3).</summary>
+    internal void RefreshTimes()
+    {
+        DateTime now = _clock.GetLocalNow().DateTime;
+        foreach (RowViewModel row in _all)
+        {
+            row.Refresh(now, CultureInfo.CurrentCulture);
+        }
+    }
+
+    /// <summary>Folds or unfolds a group; the state is kept for the session and a search does not change it.</summary>
+    internal void SetCollapsed(GameGroup group, bool collapsed)
+    {
+        if (collapsed ? _collapsed.Add(group) : _collapsed.Remove(group))
+        {
+            RebuildGroups();
+        }
+    }
+
+    /// <summary>
+    /// Sets the selection from the view: with two or more games they are ticked (visible rows only; a hidden ticked game
+    /// keeps its tick), with one or none the visible ticks end. <paramref name="focused"/> is the game the detail pane follows.
+    /// </summary>
+    internal void SetSelection(IReadOnlyCollection<GameId> ids, GameId? focused)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        bool multi = ids.Count >= 2;
+        foreach (RowViewModel row in Rows)
+        {
+            row.SetChecked(multi && ids.Contains(row.Id));
+        }
+
+        SelectedGameId = focused ?? (ids.Count == 1 ? ids.First() : null);
+        NotifySelection();
+    }
+
+    /// <summary>A plain click: ends the multi-select and selects <paramref name="game"/> alone.</summary>
+    internal void SelectOnly(GameId game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        foreach (RowViewModel row in _all)
+        {
+            row.SetChecked(false);
+        }
+
+        SelectedGameId = game;
+        NotifySelection();
+    }
+
+    /// <summary>Esc: unticks every game, hidden ones too, and keeps the focused game.</summary>
+    internal void EndMultiSelect()
+    {
+        foreach (RowViewModel row in _all)
+        {
+            row.SetChecked(false);
+        }
+
+        NotifySelection();
+    }
+
+    private void NotifySelection()
+    {
+        OnPropertyChanged(nameof(SelectedIds));
+        OnPropertyChanged(nameof(IsMultiSelect));
+    }
+
+    private void ApplyStatus(RowViewModel row, StatusReport report)
+    {
+        // The row's remembered backup time stands in only where the report knows none (a backup folder out of reach).
+        DateTime? lastKnown = report.Verdict.NewestTakenAt is null ? row.NewestBackupAt : null;
+        GameState state = GameState.From(report, _layout.GetValueOrDefault(row.Id), _root, lastKnown);
+        GameGroup before = row.Group;
+        row.Apply(state, report, _clock.GetLocalNow().DateTime, CultureInfo.CurrentCulture);
+        Place(row);
+        RebuildGroups();
+        if (row.Group != before && row.Id == _selectedGameId)
+        {
+            BringIntoViewRequested?.Invoke(this, row.Id);
+        }
+
+        StateApplied?.Invoke(this, EventArgs.Empty);
+    }
+
+    // The row after a change of its sort key or its match: inserted, moved or taken out, always in place.
+    private void Place(RowViewModel row)
+    {
+        if (!Matches(row))
+        {
+            Rows.Remove(row);
+            return;
+        }
+
+        int target = 0;
+        foreach (RowViewModel other in Rows)
+        {
+            if (other != row && Compare(other, row) < 0)
+            {
+                target++;
+            }
+        }
+
+        int current = Rows.IndexOf(row);
+        if (current < 0)
+        {
+            Rows.Insert(target, row);
+        }
+        else if (current != target)
+        {
+            Rows.Move(current, target);
+        }
+    }
+
+    private void Remove(RowViewModel row)
+    {
+        GameId? successor = _selectedGameId == row.Id ? SuccessorOf(row) : null;
+        bool wasSelected = _selectedGameId == row.Id;
+        _all.Remove(row);
+        _byId.Remove(row.Id);
+        Rows.Remove(row);
+        if (wasSelected)
+        {
+            SelectedGameId = successor;
+        }
+    }
+
+    // The next game of the same group in display order, else the previous one, else nobody (UI-SPEC section 12.1).
+    private GameId? SuccessorOf(RowViewModel row)
+    {
+        int index = Rows.IndexOf(row);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        if (index + 1 < Rows.Count && Rows[index + 1].Group == row.Group)
+        {
+            return Rows[index + 1].Id;
+        }
+
+        return index > 0 && Rows[index - 1].Group == row.Group ? Rows[index - 1].Id : null;
+    }
+
+    private void ApplyFilter()
+    {
+        foreach (RowViewModel row in _all)
+        {
+            Place(row);
+        }
+
+        if (_selectedGameId is { } selected && !Rows.Any(row => row.Id == selected))
+        {
+            SelectedGameId = null;
+        }
+
+        RebuildGroups();
+    }
+
+    private bool Matches(RowViewModel row) =>
+        _searchText.Length == 0 || row.Name.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase);
+
+    // Group, then urgency inside "Needs you", then the name by the culture's rule, then the id: a total order.
+    private static int Compare(RowViewModel left, RowViewModel right)
+    {
+        int byGroup = left.Group.CompareTo(right.Group);
+        if (byGroup != 0)
+        {
+            return byGroup;
+        }
+
+        if (left.Group == GameGroup.NeedsYou)
+        {
+            int byUrgency = left.Urgency.CompareTo(right.Urgency);
+            if (byUrgency != 0)
+            {
+                return byUrgency;
+            }
+        }
+
+        int byName = StringComparer.CurrentCultureIgnoreCase.Compare(left.Name, right.Name);
+        return byName != 0 ? byName : string.CompareOrdinal(left.Id.Value, right.Id.Value);
+    }
+
+    private void RebuildGroups()
+    {
+        GroupSummary[] groups =
+        [
+            .. Rows
+                .GroupBy(row => row.Group)
+                .OrderBy(group => group.Key)
+                .Select(group => new GroupSummary(group.Key, GroupName(group.Key), group.Count(), _collapsed.Contains(group.Key))),
+        ];
+        if (!groups.SequenceEqual(_groups))
+        {
+            Groups = groups;
+        }
+
+        OnPropertyChanged(nameof(HasNoMatch));
+    }
+
+    private static string GroupName(GameGroup group) => group switch
+    {
+        GameGroup.NeedsYou => Strings.Group_NeedsYou,
+        GameGroup.CantCheck => Strings.Group_CantCheck,
+        GameGroup.NoSaveData => Strings.Group_NoSaveData,
+        GameGroup.BackedUp => Strings.Group_BackedUp,
+        _ => throw new ArgumentOutOfRangeException(nameof(group), group, "A group without a name."),
+    };
 }

@@ -452,4 +452,64 @@
     <value>{0}, and {1} more</value>
     <comment>The first five names of unreadable paths followed by the rest (G9); {0} is the comma-separated names, {1} the count of the others.</comment>
   </data>
+  <data name="Group_NeedsYou" xml:space="preserve">
+    <value>Needs you</value>
+    <comment>Group header of the game list: attention, incomplete, changed, not fully checked and never backed up games (UI-SPEC section 3).</comment>
+  </data>
+  <data name="Group_CantCheck" xml:space="preserve">
+    <value>Can't check right now</value>
+    <comment>Group header of games whose state cannot be checked right now (UI-SPEC section 3, G8, PA-14).</comment>
+  </data>
+  <data name="Group_NoSaveData" xml:space="preserve">
+    <value>No save data yet</value>
+    <comment>Group header of games with nothing to back up yet (UI-SPEC section 3).</comment>
+  </data>
+  <data name="Group_BackedUp" xml:space="preserve">
+    <value>Backed up</value>
+    <comment>Group header of the only group that counts as backed up (UI-SPEC section 3).</comment>
+  </data>
+  <data name="List_SearchPlaceholder" xml:space="preserve">
+    <value>Search {0} games</value>
+    <comment>Placeholder of the search box; {0} is the number of games (UI-SPEC section 5).</comment>
+  </data>
+  <data name="Row_Waiting" xml:space="preserve">
+    <value>Waiting</value>
+    <comment>List text of a game in a bulk run whose turn has not come (UI-SPEC section 3, transient states).</comment>
+  </data>
+  <data name="Row_Restoring" xml:space="preserve">
+    <value>Restoring</value>
+    <comment>List text of a game that is being restored (UI-SPEC section 3, transient states).</comment>
+  </data>
+  <data name="Row_NoChanges" xml:space="preserve">
+    <value>No changes</value>
+    <comment>List text of a game that a bulk run found unchanged (UI-SPEC section 3, transient states).</comment>
+  </data>
+  <data name="Row_Percent" xml:space="preserve">
+    <value>{0} %</value>
+    <comment>List text of a game whose backup runs; {0} is the percent done (UI-SPEC section 3).</comment>
+  </data>
+  <data name="Reason_Checking" xml:space="preserve">
+    <value>Still checking this game.</value>
+    <comment>Tooltip of a disabled Back up or Restore while the game's first check has not arrived (UI-SPEC section 12.2, 12.8).</comment>
+  </data>
+  <data name="Reason_NoSaves" xml:space="preserve">
+    <value>There's no save data to back up yet.</value>
+    <comment>Tooltip of a disabled Back up for a game without save data (UI-SPEC section 12.2). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_Blocked" xml:space="preserve">
+    <value>This game is blocked. Fix what's blocking it first.</value>
+    <comment>Tooltip of a disabled Back up or Restore for a blocked game (UI-SPEC section 12.2). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_CantCheck" xml:space="preserve">
+    <value>This game can't be checked right now.</value>
+    <comment>Tooltip of a disabled Back up or Restore for a game whose state is unknown (UI-SPEC section 12.2, G8). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_DriveOffline" xml:space="preserve">
+    <value>Connect the backup drive first.</value>
+    <comment>Tooltip of a disabled Back up or Restore while the backup drive is not connected (UI-SPEC section 12.2, 12.8). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_NoBackup" xml:space="preserve">
+    <value>This game has no backup to restore.</value>
+    <comment>Tooltip of a disabled Restore for a game without a backup (UI-SPEC section 12.2). Phase 7 draft.</comment>
+  </data>
 </root>

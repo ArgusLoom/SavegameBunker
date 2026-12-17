@@ -40,7 +40,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{Binding Name, Mode=OneWay}" />
-                        <TextBlock Grid.Column="1" Text="{Binding LastBackupText, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" Text="{Binding ListText, Mode=OneWay}" />
                     </Grid>
                 </DataTemplate>
             </ui:ListView.ItemTemplate>

@@ -45,7 +45,7 @@ public sealed class ShellTracerTests(StaHost host)
 
                 RowViewModel row = Assert.Single(shell.Rows.Rows);
                 Assert.Equal("Alpha Quest", row.Name);
-                Assert.Equal(Strings.Row_NeverBackedUp, row.LastBackupText);
+                Assert.Null(row.NewestBackupAt);
 
                 shell.Rows.SelectedRow = row;
                 Assert.True(shell.BackUpCommand.CanExecute(null));
@@ -59,7 +59,7 @@ public sealed class ShellTracerTests(StaHost host)
                 dispatcher.RunPending();
 
                 RowViewModel row = Assert.Single(shell!.Rows.Rows);
-                Assert.Equal(Strings.RelativeTime_JustNow, row.LastBackupText);
+                Assert.NotNull(row.NewestBackupAt);
                 Assert.True(shell.BackUpCommand.CanExecute(null));
                 Assert.Null(shell.StatusText);
                 Assert.Empty(host.Binding.Errors);

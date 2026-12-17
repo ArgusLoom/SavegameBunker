@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 06, the list
+
+`behaviors/ui-shell.md` gains BHV-UI-120 to 125 and 127: the list is grouped in the order of UI-SPEC section 3 with counts and no empty group, ordered by urgency, culture name and id whatever order the results arrive in, filtered by search across groups, selected by game id (survives a search, a reload and a change of group; a removed game hands it to the next game of its group, else the previous one), ticked per game id with hidden ticked games kept, and changed in place with no reset; Back up and Restore of a row follow its state and are off until its first check. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 05, one state per game
 
 `behaviors/ui-shell.md` gains BHV-UI-115 to 119: `GameState.From` turns a status report, a layout verdict and the backup root presence into one of nine states with its group, urgency and counted flag, in the order path error, overlap, layout unknown, root offline or missing, root not chosen, verdict; a partial backup names its missed files only when the archive says it; a game with save data and no backup folder reads Never backed up; the detail pane note puts unreadable paths before "unusually large". Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
