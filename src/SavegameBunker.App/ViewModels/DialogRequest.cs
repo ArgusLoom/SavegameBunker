@@ -55,13 +55,15 @@ internal sealed record DialogButton(
 /// <param name="Buttons">The buttons in the order they are shown.</param>
 /// <param name="Entries">A list the dialog shows in a scrolling box of about six rows, or null.</param>
 /// <param name="Content">A view model the dialog template shows under the body (an add-game form, say), or null.</param>
+/// <param name="Note">A muted sentence under the list and the content, or null (the closing line of the damaged-entries report).</param>
 internal sealed record DialogRequest(
     string Title,
     DialogSeverity Severity,
     IReadOnlyList<string> Body,
     IReadOnlyList<DialogButton> Buttons,
     IReadOnlyList<string>? Entries = null,
-    object? Content = null)
+    object? Content = null,
+    string? Note = null)
 {
     /// <summary>The id Esc and a cancelled token give: the flagged button, else the last button that closes, else the last button.</summary>
     public string DismissId =>

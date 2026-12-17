@@ -23,6 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Catalog files the start tests copy into a throwaway world (malformed.json is cut off in the middle of an entry). -->
+    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
     <!-- WPF projects drop System.IO from the implicit usings; the linked guard sources need it. -->
     <Using Include="System.IO" />

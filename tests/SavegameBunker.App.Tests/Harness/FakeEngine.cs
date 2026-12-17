@@ -31,6 +31,7 @@ internal sealed class FakeEngine : IShellEngine
     private readonly ConcurrentQueue<(string Game, DateTime TakenAt)> _restoreChecks = new();
     private Gate? _hold;
     private Gate? _listHold;
+    private Gate? _loadHold;
     private int _backUpCalls;
     private int _probeCalls;
 
@@ -50,7 +51,25 @@ internal sealed class FakeEngine : IShellEngine
         _data = new CatalogData("C:/fake/backups", [.. games.Select(game => new CatalogGame(game.Id, game.Name, "C:/fake/saves/" + game.Id))]);
 
     /// <summary>The catalog <see cref="LoadCatalogAsync"/> returns.</summary>
-    public CatalogLoad Catalog => new("C:/fake/games.json", seeded: false, fatal: null, _data, [], Layout);
+    public CatalogLoad Catalog => new("C:/fake/games.json", Seeded, Fatal, Fatal is null ? _data : new CatalogData(null, []), Problems, Layout);
+
+    /// <summary>Set when the games list was written fresh by this load: the first-run window.</summary>
+    public bool Seeded { get; set; }
+
+    /// <summary>Why the games list cannot be used at all, or null.</summary>
+    public OperationError? Fatal { get; set; }
+
+    /// <summary>The entries of the games list that were left out, as the load reports them.</summary>
+    public IReadOnlyList<CatalogProblem> Problems { get; set; } = [];
+
+    /// <summary>When set, a load throws it instead of returning the catalog.</summary>
+    public Exception? LoadThrows { get; set; }
+
+    /// <summary>What the engine did, in order, as short words ("load", "check" ...): a test of the start reads the order from it. Safe to add to from any thread.</summary>
+    public ConcurrentQueue<string> Events { get; } = new();
+
+    /// <summary>Holds the next load of the games list open after it has started, until <see cref="Gate.Release"/> is called.</summary>
+    public Gate HoldLoad() => _loadHold = new Gate();
 
     /// <summary>The layout verdicts the catalog load carries; none by default, which reads as disjoint.</summary>
     public IReadOnlyList<GameLayout> Layout { get; set; } = [];
@@ -105,7 +124,18 @@ internal sealed class FakeEngine : IShellEngine
             "C:/fake/backups/" + game.Value + "/archive.zip"));
 
     /// <inheritdoc />
-    public Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken) => Task.FromResult(Catalog);
+    public async Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken)
+    {
+        Events.Enqueue("load");
+        if (_loadHold is { } hold)
+        {
+            _loadHold = null;
+            hold.Entered.TrySetResult();
+            await hold.Released.Task.WaitAsync(cancellationToken);
+        }
+
+        return LoadThrows is { } failure ? throw failure : Catalog;
+    }
 
     /// <inheritdoc />
     public async Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -257,6 +287,7 @@ internal sealed class FakeEngine : IShellEngine
 
         cancellationToken.ThrowIfCancellationRequested();
         _checkCalls.AddOrUpdate(game, 1, (_, count) => count + 1);
+        Events.Enqueue("check");
         return StatusResult?.Invoke(game)
             ?? (_backedUp.ContainsKey(game)
                 ? Reports.Of(StatusVerdictKind.UpToDate, newest: _clock.GetLocalNow().DateTime, game: game.Value)

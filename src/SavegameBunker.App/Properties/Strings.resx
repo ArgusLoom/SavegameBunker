@@ -1328,4 +1328,84 @@
     <value>It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written.</value>
     <comment>Body of the notice when the window is closed while the start-up recovery works (UI-SPEC section 16, PA-23).</comment>
   </data>
+  <data name="Dialog_NotLoaded_Title" xml:space="preserve">
+    <value>The games list couldn't be loaded</value>
+    <comment>Title of the report and of the window message when the games list cannot be used at all (UI-SPEC section 9, G10).</comment>
+  </data>
+  <data name="NotLoaded_Hint" xml:space="preserve">
+    <value>Fix the problem, then choose Refresh. SavegameBunker has not changed the file.</value>
+    <comment>Line under the reason in the window message of a games list that could not be loaded. Phase 7 draft.</comment>
+  </data>
+  <data name="Dialog_Damaged_Title" xml:space="preserve">
+    <value>Some games couldn't be loaded</value>
+    <comment>Title of the report of damaged games-list entries (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Damaged_Intro_One" xml:space="preserve">
+    <value>1 entry in {0} is damaged and was skipped:</value>
+    <comment>{0} is the games list file name. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Intro_Many" xml:space="preserve">
+    <value>{1} entries in {0} are damaged and were skipped:</value>
+    <comment>{0} is the games list file name, {1} the number of damaged entries. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Loaded_None" xml:space="preserve">
+    <value>No other game could be loaded.</value>
+    <comment>First sentence under the damaged entries when no game loaded. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Loaded_One" xml:space="preserve">
+    <value>The other game loaded normally.</value>
+    <comment>First sentence under the damaged entries when one game loaded.</comment>
+  </data>
+  <data name="Damaged_Loaded_Many" xml:space="preserve">
+    <value>The other {0} games loaded normally.</value>
+    <comment>First sentence under the damaged entries; {0} is the number of games that loaded. UI-SPEC section 9.</comment>
+  </data>
+  <data name="Damaged_LeftAsIs" xml:space="preserve">
+    <value>{0} was left as it is, and SavegameBunker won't change it until the damaged entries are fixed.</value>
+    <comment>Second sentence under the damaged entries; {0} is the games list file name. UI-SPEC section 9 literal copy.</comment>
+  </data>
+  <data name="Damaged_Entry" xml:space="preserve">
+    <value>{0} — {1}</value>
+    <comment>One damaged entry: {0} is the line (CatalogDamagedLine, capitalised), {1} the reason.</comment>
+  </data>
+  <data name="Damaged_EntryNamed" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>The reason of a damaged entry that has a name: {0} is the name, {1} the reason.</comment>
+  </data>
+  <data name="Damaged_Reason_DuplicateId" xml:space="preserve">
+    <value>its id is used by an earlier entry</value>
+    <comment>Reason of a damaged entry, kind DuplicateId. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_UnsafeId" xml:space="preserve">
+    <value>its id isn't a valid folder name</value>
+    <comment>Reason of a damaged entry, kind UnsafeId. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_MissingId" xml:space="preserve">
+    <value>the id is missing</value>
+    <comment>Reason of a damaged entry, kind MissingId. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_MissingDisplayName" xml:space="preserve">
+    <value>the name is missing</value>
+    <comment>Reason of a damaged entry, kind MissingDisplayName. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_MissingSaveDir" xml:space="preserve">
+    <value>the save folder is missing</value>
+    <comment>Reason of a damaged entry, kind MissingSaveDir. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Reason_NullEntry" xml:space="preserve">
+    <value>the entry can't be read</value>
+    <comment>Reason of a damaged entry, kind NullEntry. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Continue_None" xml:space="preserve">
+    <value>Continue with no games</value>
+    <comment>Default button of the damaged-entries report when no game loaded.</comment>
+  </data>
+  <data name="Damaged_Continue_One" xml:space="preserve">
+    <value>Continue with 1 game</value>
+    <comment>Default button of the damaged-entries report when one game loaded.</comment>
+  </data>
+  <data name="Damaged_Continue_Many" xml:space="preserve">
+    <value>Continue with {0} games</value>
+    <comment>Default button of the damaged-entries report; {0} is the number of games that loaded. UI-SPEC section 9.</comment>
+  </data>
 </root>

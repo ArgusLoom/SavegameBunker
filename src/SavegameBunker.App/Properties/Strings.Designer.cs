@@ -2768,5 +2768,165 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Close_Recovery_Body", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list couldn't be loaded.
+        /// </summary>
+        public static string Dialog_NotLoaded_Title {
+            get {
+                return ResourceManager.GetString("Dialog_NotLoaded_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Fix the problem, then choose Refresh. SavegameBunker has not changed the file..
+        /// </summary>
+        public static string NotLoaded_Hint {
+            get {
+                return ResourceManager.GetString("NotLoaded_Hint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Some games couldn't be loaded.
+        /// </summary>
+        public static string Dialog_Damaged_Title {
+            get {
+                return ResourceManager.GetString("Dialog_Damaged_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 entry in {0} is damaged and was skipped:.
+        /// </summary>
+        public static string Damaged_Intro_One {
+            get {
+                return ResourceManager.GetString("Damaged_Intro_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {1} entries in {0} are damaged and were skipped:.
+        /// </summary>
+        public static string Damaged_Intro_Many {
+            get {
+                return ResourceManager.GetString("Damaged_Intro_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No other game could be loaded..
+        /// </summary>
+        public static string Damaged_Loaded_None {
+            get {
+                return ResourceManager.GetString("Damaged_Loaded_None", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The other game loaded normally..
+        /// </summary>
+        public static string Damaged_Loaded_One {
+            get {
+                return ResourceManager.GetString("Damaged_Loaded_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The other {0} games loaded normally..
+        /// </summary>
+        public static string Damaged_Loaded_Many {
+            get {
+                return ResourceManager.GetString("Damaged_Loaded_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was left as it is, and SavegameBunker won't change it until the damaged entries are fixed..
+        /// </summary>
+        public static string Damaged_LeftAsIs {
+            get {
+                return ResourceManager.GetString("Damaged_LeftAsIs", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} — {1}.
+        /// </summary>
+        public static string Damaged_Entry {
+            get {
+                return ResourceManager.GetString("Damaged_Entry", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string Damaged_EntryNamed {
+            get {
+                return ResourceManager.GetString("Damaged_EntryNamed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to its id is used by an earlier entry.
+        /// </summary>
+        public static string Damaged_Reason_DuplicateId {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_DuplicateId", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to its id isn't a valid folder name.
+        /// </summary>
+        public static string Damaged_Reason_UnsafeId {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_UnsafeId", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the id is missing.
+        /// </summary>
+        public static string Damaged_Reason_MissingId {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_MissingId", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the name is missing.
+        /// </summary>
+        public static string Damaged_Reason_MissingDisplayName {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_MissingDisplayName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the save folder is missing.
+        /// </summary>
+        public static string Damaged_Reason_MissingSaveDir {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_MissingSaveDir", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the entry can't be read.
+        /// </summary>
+        public static string Damaged_Reason_NullEntry {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_NullEntry", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Continue with no games.
+        /// </summary>
+        public static string Damaged_Continue_None {
+            get {
+                return ResourceManager.GetString("Damaged_Continue_None", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Continue with 1 game.
+        /// </summary>
+        public static string Damaged_Continue_One {
+            get {
+                return ResourceManager.GetString("Damaged_Continue_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Continue with {0} games.
+        /// </summary>
+        public static string Damaged_Continue_Many {
+            get {
+                return ResourceManager.GetString("Damaged_Continue_Many", resourceCulture);
+            }
+        }
     }
 }

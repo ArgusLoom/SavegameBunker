@@ -64,6 +64,23 @@ internal sealed class WindowRig : IDisposable
         return rig;
     }
 
+    /// <summary>
+    /// Opens the window like <see cref="OpenAsync"/> but starts nothing: no load, no sweep. A test of the start calls
+    /// <c>Shell.StartAsync()</c> itself and looks at the window while a step is held.
+    /// </summary>
+    public static WindowRig OpenUnstarted(FakeEngine engine, FakePlatform? platform = null)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        var ui = new ManualDispatcher();
+        var gate = new CommandGate();
+        var dialogs = DialogHost.ForCurrentThread(gate);
+        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs);
+        var window = new MainWindow(shell, dialogs);
+        var startSize = new Size(window.Width, window.Height);
+        Visuals.ShowOffScreen(window);
+        return new WindowRig(engine, ui, shell, window, dialogs, startSize);
+    }
+
     /// <summary>Runs what the view models posted and lets WPF finish binding and layout.</summary>
     public async Task SettleAsync()
     {

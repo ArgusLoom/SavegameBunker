@@ -34,6 +34,7 @@ public sealed class MainWindowBindingTests(StaHost host)
         Blocked,
         DriveOffline,
         Running,
+        NotLoaded,
     }
 
     public static TheoryData<WindowState, ApplicationTheme> States()
@@ -97,6 +98,7 @@ public sealed class MainWindowBindingTests(StaHost host)
                 WindowState.NoGames => new FakeEngine(),
                 WindowState.Blocked => WithLayout(ThreeGames(), "beta", Reports.Overlap()),
                 WindowState.DriveOffline => WithPresence(ThreeGames(), BackupRootPresence.VolumeOffline),
+                WindowState.NotLoaded => new FakeEngine { Fatal = OperationError.Of(ErrorCode.CatalogMalformed, "C:/fake/games.json") },
                 _ => ThreeGames(),
             };
             FakeEngine.Gate? gate = state == WindowState.Running ? engine.Hold() : null;
@@ -156,6 +158,18 @@ public sealed class MainWindowBindingTests(StaHost host)
             Assert.True(firstRun.IsVisible);
             Assert.False(columns.IsVisible);
             Assert.False(band.IsVisible);
+            return;
+        }
+
+        if (state == WindowState.NotLoaded)
+        {
+            // The games list could not be used: its reason and Refresh in the centre, no first-run screen, no columns, no band.
+            Assert.False(firstRun.IsVisible);
+            Assert.False(columns.IsVisible);
+            Assert.False(band.IsVisible);
+            Assert.True(Visuals.Get<FrameworkElement>(window, "NotLoaded").IsVisible);
+            Assert.Equal(Messages.Describe(OperationError.Of(ErrorCode.CatalogMalformed, "C:/fake/games.json")), Visuals.Get<TextBlock>(window, "NotLoadedText").Text);
+            Assert.True(Visuals.Get<Wpf.Ui.Controls.Button>(window, "NotLoadedRefresh").IsEnabled);
             return;
         }
 

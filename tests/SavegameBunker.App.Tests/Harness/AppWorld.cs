@@ -45,6 +45,17 @@ internal sealed class AppWorld : IDisposable
     /// </summary>
     public static AppWorld CreateWithoutBackupFolder(params (string Id, string Name)[] games) => Build(withBackupFolder: false, games);
 
+    /// <summary>
+    /// Creates the world with no game and puts the catalog file <paramref name="fixture"/> of the Fixtures folder in place of the one the
+    /// world wrote, byte for byte, so a test of a broken games list starts from a file it can compare afterwards.
+    /// </summary>
+    public static AppWorld CreateFromFixture(string fixture)
+    {
+        AppWorld world = Build(withBackupFolder: true, []);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), world.CatalogPath, overwrite: true);
+        return world;
+    }
+
     private static AppWorld Build(bool withBackupFolder, (string Id, string Name)[] games)
     {
         string root = Path.Combine(Path.GetTempPath(), "SavegameBunker.AppTests", Guid.NewGuid().ToString("N"));

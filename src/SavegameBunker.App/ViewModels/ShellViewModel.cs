@@ -226,6 +226,21 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool ShowColumns { get; private set; }
 
+    /// <summary>True from the start of the app until the games list was read: the window says it is checking the games.</summary>
+    [ObservableProperty]
+    public partial bool IsLoading { get; private set; }
+
+    /// <summary>True when the games list could not be used at all: the window shows the reason and Refresh, not the first-run centre (G10).</summary>
+    [ObservableProperty]
+    public partial bool ShowListNotLoaded { get; private set; }
+
+    /// <summary>The reason the games list could not be loaded, for the window message; null while it could.</summary>
+    [ObservableProperty]
+    public partial string? ListNotLoadedText { get; private set; }
+
+    /// <summary>Runs the ordered start (stub).</summary>
+    internal Task StartAsync() => _catalog is null ? Task.CompletedTask : Task.CompletedTask;
+
     /// <summary>A plain sentence about the last failure, or null when there is none.</summary>
     [ObservableProperty]
     public partial string? StatusText { get; private set; }
