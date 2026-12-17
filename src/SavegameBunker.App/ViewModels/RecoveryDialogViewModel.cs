@@ -69,6 +69,9 @@ internal sealed class RecoveryDialogViewModel : IDialogChoiceContent
     /// <summary>The Keep the folders link, or null when the decision does not offer it.</summary>
     public RecoveryCard? Keep { get; }
 
+    /// <summary>True when the link is drawn.</summary>
+    public bool HasKeep => Keep is not null;
+
     /// <summary>Chooses the card or link whose id is the command parameter.</summary>
     public IRelayCommand<string> ChooseCommand { get; }
 

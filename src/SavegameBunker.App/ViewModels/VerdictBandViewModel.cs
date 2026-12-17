@@ -354,7 +354,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     {
         CultureInfo culture = CultureInfo.CurrentCulture;
         IReadOnlyList<RowViewModel> rows = _rows.AllRows;
-        if (_state is { Phase: not QueuePhase.Idle, Kind: OperationKind.Backup or OperationKind.Restore or OperationKind.BulkBackup or OperationKind.BulkRestore } running)
+        if (_state is { Phase: not QueuePhase.Idle, Kind: OperationKind.Backup or OperationKind.Restore or OperationKind.BulkBackup or OperationKind.BulkRestore or OperationKind.Recovery } running)
         {
             ShowRunning(running, culture);
             return;
@@ -403,7 +403,8 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     private void ShowRunning(OperationState state, CultureInfo culture)
     {
         string name = state.CurrentGame is { } game && _rows.Find(game) is { } row ? row.Name : string.Empty;
-        bool restoring = state.Kind is OperationKind.Restore or OperationKind.BulkRestore;
+        bool recovery = state.Kind == OperationKind.Recovery;
+        bool restoring = state.Kind is OperationKind.Restore or OperationKind.BulkRestore || recovery;
         bool reading = _meter.Phase is null or OperationPhase.Walking or OperationPhase.Hashing;
 
         // In the final step of a restore Cancel is off and says why: a stop there could leave the folder half-written (RST-13).
@@ -411,11 +412,15 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         BulkRun? run = state.Kind == OperationKind.BulkBackup ? _run : null;
         string caption = run is not null
             ? (_overall.BytesDone > 0 ? ProgressLine(_overall, culture) : Strings.Band_Running_Checking)
-            : restoring
+            : recovery
+                ? (state.Phase == QueuePhase.AwaitingConfirmation ? Strings.Band_Recovery_Waiting : CheckingLine(culture))
+                : restoring
                 ? RestoreLine(state, culture)
                 : reading ? CheckingLine(culture) : ProgressLine(_meter, culture);
-        bool indeterminate = run is not null ? _overall.Percent is null : (!restoring && reading) || _meter.Percent is null;
-        string title = run is { Targets.Count: > 1 }
+        bool indeterminate = run is not null ? _overall.Percent is null : recovery || (!restoring && reading) || _meter.Percent is null;
+        string title = recovery
+            ? Strings.Band_Recovery_Title
+            : run is { Targets.Count: > 1 }
             ? Format(Strings.Band_Bulk_Title, Number(Math.Max(1, run.PlaceOf(state.CurrentGame)), culture), Number(run.Targets.Count, culture), name)
             : state.Kind == OperationKind.BulkRestore && _restore is { Total: > 1 } place
                 ? Format(Strings.Band_BulkRestoring_Title, Number(place.Place, culture), Number(place.Total, culture), name)

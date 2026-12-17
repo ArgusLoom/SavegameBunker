@@ -249,12 +249,19 @@ internal sealed class RowListViewModel : ObservableObject
     /// <summary>
     /// Applies the outcome of one game's operation. A status check sets the row's state; a backup that wrote or reused an
     /// archive sets the row's newest backup (its own check follows as a second completion); every other outcome, and a
-    /// game that is not listed, leaves the list as it was.
+    /// game that is not listed, leaves the list as it was. The outcome of a recovery changes the lock of Restore for its game and nothing
+    /// else, and it does so for a game with no row too: the set keeps the id for a list loaded later in this session.
     /// </summary>
     internal void Complete(GameId game, GameOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(outcome);
+        if (outcome is RecoveryOutcome recovery)
+        {
+            SetRestoreLocked(game, recovery is not RecoveryCompleted);
+            return;
+        }
+
         if (!_byId.TryGetValue(game, out RowViewModel? row))
         {
             return;
@@ -323,6 +330,18 @@ internal sealed class RowListViewModel : ObservableObject
         if (changed)
         {
             StateApplied?.Invoke(this, row.Id);
+        }
+    }
+
+    /// <summary>Takes the folders earlier restores left behind for a game; the detail pane shows one warning for each. A game with no row shows nothing.</summary>
+    internal void SetLeftovers(GameId game, IReadOnlyList<LeftoverNotice> leftovers)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(leftovers);
+        if (_byId.TryGetValue(game, out RowViewModel? row))
+        {
+            row.SetLeftovers(leftovers);
+            StateApplied?.Invoke(this, game);
         }
     }
 

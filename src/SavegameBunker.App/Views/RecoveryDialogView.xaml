@@ -1,0 +1,149 @@
+<UserControl
+    x:Class="SavegameBunker.App.Views.RecoveryDialogView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!--
+            A command card (UI-SPEC section 9, artboard 25): a bordered row with a bold name and a one-line description. It is an ordinary
+            button, so Tab reaches it and Enter or Space presses it; it is never the default button, and nothing focuses it at the start.
+        -->
+        <Style x:Key="RecoveryCardButton" TargetType="Button">
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="True" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Chrome"
+                            Padding="12,8"
+                            Background="{DynamicResource SavegameBunkerSurfBrush}"
+                            BorderBrush="{DynamicResource SavegameBunkerCtlBdBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SavegameBunkerSelBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource SavegameBunkerAccentBrush}" />
+                                <Setter TargetName="Chrome" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The link under the cards, the least prominent choice. -->
+        <Style x:Key="RecoveryKeepLink" TargetType="Button">
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="True" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Chrome"
+                            Padding="2,2"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="3">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource SavegameBunkerAccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel x:Name="Root" Margin="0,4,0,0">
+        <Border
+            x:Name="RecoverySafe"
+            Margin="0,0,0,12"
+            Padding="12,8"
+            Background="{DynamicResource SavegameBunkerOkBgBrush}"
+            CornerRadius="4">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SafeText}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ui:SymbolIcon
+                    Margin="0,2,8,0"
+                    VerticalAlignment="Top"
+                    FontSize="16"
+                    Foreground="{DynamicResource SavegameBunkerOkBrush}"
+                    Symbol="CheckmarkCircle24" />
+                <TextBlock
+                    Grid.Column="1"
+                    Foreground="{DynamicResource SavegameBunkerOkBrush}"
+                    Text="{Binding SafeText}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <ItemsControl x:Name="RecoveryCards" ItemsSource="{Binding Cards}" KeyboardNavigation.TabNavigation="Continue">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button
+                        AutomationProperties.AutomationId="{Binding Id, StringFormat=RecoveryCard:{0}}"
+                        Command="{Binding DataContext.ChooseCommand, ElementName=Root}"
+                        CommandParameter="{Binding Id}"
+                        Style="{StaticResource RecoveryCardButton}">
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                            <TextBlock
+                                Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                                Text="{Binding Description}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button
+            x:Name="RecoveryKeep"
+            AutomationProperties.AutomationId="{Binding Keep.Id, StringFormat=RecoveryCard:{0}}"
+            Command="{Binding ChooseCommand}"
+            CommandParameter="{Binding Keep.Id}"
+            Style="{StaticResource RecoveryKeepLink}"
+            Visibility="{Binding HasKeep, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock
+                    Foreground="{DynamicResource SavegameBunkerAccentBrush}"
+                    Text="{Binding Keep.Name}"
+                    TextDecorations="Underline" />
+                <TextBlock
+                    Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                    Text="{Binding Keep.Description}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

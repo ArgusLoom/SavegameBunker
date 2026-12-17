@@ -4,9 +4,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:p="clr-namespace:SavegameBunker.App.Properties"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-    xmlns:vm="clr-namespace:SavegameBunker.App.ViewModels">
+    xmlns:vm="clr-namespace:SavegameBunker.App.ViewModels"
+    xmlns:views="clr-namespace:SavegameBunker.App.Views">
 
     <UserControl.Resources>
+        <!-- The body of the recovery dialog: the cards and the link of an interrupted restore (artboard 25). -->
+        <DataTemplate DataType="{x:Type vm:RecoveryDialogViewModel}">
+            <views:RecoveryDialogView />
+        </DataTemplate>
+
         <!--
             The content of the first-backup dialog (artboard 42): an information note, the folder field with Browse, and one status
             line under it. The status line is green with a check for a usable folder and red with an error icon for a refused one;

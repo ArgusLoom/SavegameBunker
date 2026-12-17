@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 10, recovery
+
+`behaviors/ui-shell.md` gains BHV-UI-188 to 193, 196 and 197: the choices of the recovery table as cards, the sentence that the old saves are safe, only a pressed choice with the shown assessment, Not now and cancel, the unreadable journal, leftover warnings, one operation over all questions, and the lock of Restore.
+
 ## [2026-12-17] update | phase 7 plan 10, the ordered start
 
 `behaviors/ui-shell.md` gains BHV-UI-185 to 187: the window first and the steps in one order, the damaged-entries report, and a games list that cannot be loaded. BHV-UI-025 points at them.

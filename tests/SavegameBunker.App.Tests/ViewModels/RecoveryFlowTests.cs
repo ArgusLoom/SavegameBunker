@@ -98,7 +98,7 @@ public sealed class RecoveryFlowTests
 
     private static FakeEngine Engine(params string[] games)
     {
-        DateTime now = DateTime.Now;
+        DateTime now = TimeProvider.System.GetLocalNow().DateTime;
         return new FakeEngine([.. games.Select(game => (game, "Game " + game))])
         {
             StatusResult = game => Reports.Of(StatusVerdictKind.Changed, newest: now.AddDays(-3), game: game.Value),
@@ -218,7 +218,8 @@ public sealed class RecoveryFlowTests
     {
         JournalEntry entry = Journal("alpha");
         string covered = string.Empty;
-        foreach (AsideCoverage coverage in new[] { AsideCoverage.Covered, AsideCoverage.NotCovered })
+        // The old folder is not proven covered when the archive was not verified (coverage never checked): Finish restore is still offered.
+        foreach (AsideCoverage coverage in new[] { AsideCoverage.Covered, AsideCoverage.NotChecked })
         {
             FakeEngine engine = Engine("alpha");
             engine.Scan = new RecoveryScan(true, [entry]);
@@ -559,6 +560,28 @@ public sealed class RecoveryFlowTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-191")]
+    public async Task Closing_the_window_while_a_question_is_open_is_Not_now_and_the_window_may_close()
+    {
+        JournalEntry first = Journal("alpha", 30);
+        JournalEntry second = Journal("beta", 10);
+        FakeEngine engine = Engine("alpha", "beta");
+        engine.Scan = new RecoveryScan(true, [first, second]);
+        Script(engine, (entry, _) => Assessed(entry, Prompted));
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        dialogs.WhileOpen = (_, token) => Task.Delay(Timeout, token);
+
+        Task start = shell.StartAsync();
+        await UntilAsync(ui, () => dialogs.Requests.Count == 1 && engine.Queue.Current.Phase == QueuePhase.AwaitingConfirmation);
+        bool mayClose = await shell.Closing.RunAsync().WaitAsync(Timeout, Ct);
+        await FinishAsync(start, ui, engine);
+
+        Assert.True(mayClose);
+        Assert.Single(dialogs.Requests);
+        Assert.Empty(engine.Executed);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-190")]
     public async Task A_failed_action_gets_its_own_dialog_with_the_cause_then_the_next_journal_then_the_start_goes_on()
     {
@@ -624,7 +647,7 @@ public sealed class RecoveryFlowTests
         if (locked)
         {
             Assert.Equal(Strings.Reason_RestoreOpen, row.RestoreDisabledReason);
-            BulkRestorePlan plan = RestoreActions.Plan([(row, new ArchiveListing(true, [Reports.Archive("alpha", DateTime.Now.AddDays(-1))]))]);
+            BulkRestorePlan plan = RestoreActions.Plan([(row, new ArchiveListing(true, [Reports.Archive("alpha", TimeProvider.System.GetLocalNow().DateTime.AddDays(-1))]))]);
             Assert.Empty(plan.Targets);
             Assert.Equal(["Game alpha"], plan.Locked);
         }

@@ -35,6 +35,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly BackupFolderChooser _chooser;
     private CatalogLoad? _catalog;
     private readonly StartupFlow _startup;
+    private readonly RecoveryFlow _recovery;
     private GameId[] _startGames = [];
 
     /// <summary>
@@ -132,6 +133,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         // Relative times move on without a sweep: once a minute, on the UI thread, from the injected clock.
         _minute = clock.CreateTimer(_ => ui.Post(OnMinute), null, MinuteTick, MinuteTick);
 
+        _recovery = new RecoveryFlow(engine, dialogs, clock, new ProgressSink(ui, OnProgress), OpenFolderAt);
         _startup = new StartupFlow(
             new StartupSteps(LoadStepAsync, RecoverStepAsync, LeftoversStepAsync, ReportStepAsync, SweepStepAsync, RemindStepAsync),
             OnStartupFault);
@@ -335,10 +337,26 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         return load;
     }
 
-    // Recovery, the leftover report and the reminder are the steps of the next tasks of plan 07-10; until they exist they do nothing.
-    private Task<bool> RecoverStepAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+    // An interrupted restore is looked after before anything else is checked, in one operation of the queue; true when it asked something.
+    private Task<bool> RecoverStepAsync(CancellationToken cancellationToken) => _recovery.RunAsync(cancellationToken);
 
-    private Task LeftoversStepAsync(CatalogLoad load, CancellationToken cancellationToken) => Task.CompletedTask;
+    // The folders earlier restores left behind are shown as a warning in the detail pane of their game, with no dialog (RST-10).
+    private async Task LeftoversStepAsync(CatalogLoad load, CancellationToken cancellationToken)
+    {
+        if (load.Fatal is not null)
+        {
+            return;
+        }
+
+        IReadOnlyList<GameLeftover> found = await Task.Run(() => _engine.FindLeftoversAsync(load, cancellationToken), cancellationToken).ConfigureAwait(false);
+        foreach (IGrouping<GameId, GameLeftover> game in found.GroupBy(leftover => leftover.Game))
+        {
+            LeftoverNotice[] notices = [.. game.Select(leftover => new LeftoverNotice(leftover.Folder.Path, FromThisRestore: false))];
+            _ui.Post(() => Rows.SetLeftovers(game.Key, notices));
+        }
+    }
+
+    // The reminder is the step of the next task of plan 07-10; until it exists it does nothing.
 
     // The report of damaged entries, or of a list that could not be loaded: one dialog, and the check waits for it to be answered.
     private async Task<bool> ReportStepAsync(CatalogLoad load, CancellationToken cancellationToken)

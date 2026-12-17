@@ -75,7 +75,7 @@ public sealed class StartupFlowTests(StaHost host)
         await UntilAsync(ui, () => dialogs.Requests.Count == 1);
 
         // The report is open and holds the sweep: the rows are there and say Checking, nothing was checked, the start is not over.
-        Assert.Equal(["load", "dialog:" + Strings.Dialog_Damaged_Title], engine.Events.ToArray());
+        Assert.Equal(["load", "scan", "leftovers", "dialog:" + Strings.Dialog_Damaged_Title], engine.Events.ToArray());
         Assert.Equal(0, engine.CheckCalls("alpha"));
         Assert.False(start.IsCompleted);
         Assert.False(shell.IsLoading);
@@ -83,7 +83,7 @@ public sealed class StartupFlowTests(StaHost host)
 
         release.SetResult();
         await FinishAsync(start, ui, engine);
-        Assert.Equal(["load", "dialog:" + Strings.Dialog_Damaged_Title, "check"], engine.Events.ToArray());
+        Assert.Equal(["load", "scan", "leftovers", "dialog:" + Strings.Dialog_Damaged_Title, "check"], engine.Events.ToArray());
     }
 
     [Fact]

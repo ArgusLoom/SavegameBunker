@@ -392,3 +392,35 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-187 — A games list that cannot be loaded says why, offers Open only for a malformed one, and shows Refresh
 - **Test:** `StartupFlowTests.A_games_list_that_cannot_be_loaded_says_why_offers_Open_only_for_a_malformed_one_and_the_window_shows_Refresh` (App tests)
 - **Why it matters:** APP-11, UI-SPEC section 9 (G10). The window keeps its centre for the reason and a Refresh button instead of the first-run screen. A malformed file is never overwritten: its bytes are the same after the start, and no copy or temp file appears beside it.
+
+### BHV-UI-188 — Recovery draws exactly the choices of the Phase 5 table, as cards, and the dialog never decides for the player
+- **Test:** `RecoveryFlowTests.Each_row_of_the_table_runs_its_silent_action_without_a_dialog_or_draws_exactly_the_choices_of_its_decision` (App tests; `RecoveryEngineTests` run rows R3, R8 and R10 on the real engine; `RecoveryDialogTests` show the dialog in a real window, Tab to every card and Enter gives Not now)
+- **Why it matters:** RST-07, RST-08, APP-03, D2. A silent action runs without a dialog; every other state asks, and only the choices the table allows are drawn: Finish restore and Put old saves back as command cards, Keep the folders as a link. No card is the default and none has the focus, Not now is the accent button, so Enter alone changes nothing. Every `RecoveryChoice` has a place in the dialog or its test fails.
+
+### BHV-UI-189 — "Your saves from before the restore are safe" appears only when the safety archive was proven
+- **Test:** `RecoveryFlowTests.The_sentence_that_the_old_saves_are_safe_is_shown_only_when_the_decision_says_so_and_nothing_else_differs`
+- **Why it matters:** RST-08. The sentence follows `PreviousSavesAreSafe` alone: two assessments that differ only in that value give the sentence and no sentence, and the same cards.
+
+### BHV-UI-190 — Only a pressed choice runs, with the assessment just shown, and a changed folder is read again
+- **Test:** `RecoveryFlowTests.Only_the_pressed_choice_runs_and_it_runs_with_the_assessment_that_was_just_shown` (and `RecoveryFlowTests.A_folder_that_changed_while_the_question_was_open_is_read_again_and_asked_again_in_the_same_operation`, `RecoveryFlowTests.After_three_changes_in_a_row_it_stops_asking_leaves_the_entry_and_says_so`, `RecoveryFlowTests.A_failed_action_gets_its_own_dialog_with_the_cause_then_the_next_journal_then_the_start_goes_on`)
+- **Why it matters:** RST-08, the riskiest plan for player data. The engine gets the choice the player pressed and the very assessment that was shown, so a disk that moved under the question returns StateChanged with nothing written. It is asked again in the same operation, at most three times in a row, then the entry is left for the next start. A failed action says why in its own dialog and the next journal is still asked.
+
+### BHV-UI-191 — Not now, Cancel and closing the window change nothing, and Keep the folders only removes the journal
+- **Test:** `RecoveryFlowTests.Not_now_changes_nothing_and_the_next_journal_is_still_asked` (and `RecoveryFlowTests.Cancel_in_the_band_while_a_question_is_open_is_Not_now_and_nothing_more_is_asked_or_run`, `RecoveryFlowTests.Closing_the_window_while_a_question_is_open_is_Not_now_and_the_window_may_close`, `RecoveryFlowTests.Keep_the_folders_runs_only_that_choice_and_the_game_can_be_restored_again`, `RecoveryEngineTests.Not_now_leaves_the_disk_alone_and_a_backup_of_the_game_still_leaves_its_Restore_off`)
+- **Why it matters:** RST-08, PA-23, PA-26. Nothing was decided, so the next start asks again. A cancelled question ends as Not now and nothing more is asked or run; closing the window while a question is open is the same and the window closes.
+
+### BHV-UI-192 — An unreadable journal and a journals folder that cannot be listed are said in plain words and change nothing
+- **Test:** `RecoveryFlowTests.An_unreadable_journal_says_so_names_no_game_and_opens_the_journals_folder` (and `RecoveryFlowTests.A_journals_folder_that_cannot_be_listed_gets_one_notice_with_its_path_and_the_start_goes_on`, `RecoveryEngineTests.An_unreadable_journal_is_reported_with_the_draft_text_and_left_untouched_and_Open_folder_opens_the_journals_folder`)
+- **Why it matters:** RST-07, D-07. A journal that cannot be read names no game: the queue has no current game while it is asked, Open folder opens the journals folder and no row is disabled. A folder that cannot be listed gets one notice that names it, with no question per entry, and the start goes on.
+
+### BHV-UI-193 — Folders that earlier restores left behind are warnings in the pane of their game, with no dialog
+- **Test:** `RecoveryFlowTests.Leftover_folders_of_three_games_show_as_warnings_in_their_panes_with_no_dialog`
+- **Why it matters:** RST-10, table F. The step runs after recovery, so a folder that recovery kept or cleaned is judged by the disk as it is then. A recovery step that throws is reported and the check of the games still runs.
+
+### BHV-UI-196 — All questions of a start are one operation of the queue, and the band says what it waits for
+- **Test:** `RecoveryFlowTests.All_questions_of_a_start_are_one_operation_the_older_first_and_every_start_command_is_off_meanwhile` (and `RecoveryFlowTests.While_a_question_is_open_the_window_cannot_start_anything_and_the_band_says_what_it_waits_for`)
+- **Why it matters:** R-01, APP-03. One operation of kind Recovery runs from the first journal to the last answer, the older restore first and a journal without a plan last, with no idle state between two questions, so no start command is enabled between them. The band shows "Looking after an interrupted restore" with the bytes read, or "Waiting for your answer".
+
+### BHV-UI-197 — Restore of a game stays disabled while an interrupted restore of it is open, and Back up stays enabled
+- **Test:** `RecoveryFlowTests.While_an_interrupted_restore_is_open_Restore_is_off_with_the_reason_and_Back_up_stays_on_and_Finish_restore_lifts_it` (and `RecoveryFlowTests.Two_journals_of_one_game_the_first_left_with_Not_now_and_the_second_completed_keep_Restore_off`, `RecoveryFlowTests.A_game_that_is_not_in_the_list_is_named_changes_no_row_and_is_locked_once_a_later_list_holds_it`, `RecoveryFlowTests.A_journal_that_names_no_game_locks_no_row`)
+- **Why it matters:** R-01, RST-08. Not now, a failed action and three changes in a row each leave Restore of that game off, in the row menu, the pane, Ctrl+R and the bulk restore, with the reason as its tooltip. Finish restore, Put old saves back and Keep the folders lift it. A game is locked unless every journal naming it was completed, and a journal that names no game locks no row.

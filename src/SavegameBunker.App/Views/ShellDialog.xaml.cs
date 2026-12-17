@@ -30,6 +30,13 @@ public sealed partial class ShellDialog : UserControl
         }
 
         DialogContent.Content = request.Content;
+
+        // A command card ends the dialog with the id of its own, as a button does.
+        if (request.Content is IDialogChoiceContent choices)
+        {
+            choices.ChoiceMade += id => Chosen?.Invoke(id);
+        }
+
         if (!string.IsNullOrEmpty(request.Note))
         {
             DialogNote.Text = request.Note;
