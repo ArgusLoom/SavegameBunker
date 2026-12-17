@@ -383,7 +383,9 @@ public sealed class MenuAndShortcutTests(StaHost host)
 
             Assert.Null(await RunAsync(new OpenResult(OpenOutcome.Opened)));
             Assert.Equal(["C:/fake/games.json"], platform.OpenedLists);
-            Assert.Equal("No editor is set up for this file type — opened C:/fake/games.json in Explorer.", await RunAsync(new OpenResult(OpenOutcome.OpenedInExplorer)));
+            // Not a failure, so it is a message and not the red text of the status bar.
+            Assert.Null(await RunAsync(new OpenResult(OpenOutcome.OpenedInExplorer)));
+            Assert.Equal("No editor is set up for this file type — opened C:/fake/games.json in Explorer.", rig.Shell.Snackbar.Text);
             Assert.Equal("That path doesn't exist.", await RunAsync(new OpenResult(OpenOutcome.NotFound)));
             Assert.Equal("Could not open C:/fake/games.json: access denied", await RunAsync(new OpenResult(OpenOutcome.Failed, "access denied")));
         });

@@ -182,6 +182,20 @@ public sealed class GameStateTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-118")]
+    public void A_save_folder_that_cannot_be_read_is_never_worded_as_no_saves_and_Back_up_stays_possible()
+    {
+        StatusReport report = Report(StatusVerdictKind.BackupFolderNotAvailable, SaveFolderState.NoSaves);
+        report = report with { Save = report.Save with { Unreadable = [new UnreadablePath(".", default)] } };
+
+        Assert.Equal(GameStateKind.Never, State(report, root: BackupRootPresence.NotConfigured).Kind);
+
+        var row = new RowViewModel(Game, "Alpha");
+        row.Apply(State(report, root: BackupRootPresence.FolderMissing), report, TwoDaysAgo, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(row.CanBackUp);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-115")]
     public void A_game_that_could_not_be_fully_read_is_in_Needs_you_and_is_not_counted_as_backed_up()
     {

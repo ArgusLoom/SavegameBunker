@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Markup;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
@@ -385,6 +386,27 @@ public sealed class MainWindowBindingTests(StaHost host)
                 AssertGroups(list, rig.Shell.Rows);
                 Assert.Equal(3, list.Items.Groups!.Count);
             }
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-124")]
+    public async Task Select_all_leaves_the_games_of_a_folded_group_out()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
+            var list = Visuals.Get<ListView>(rig.Window, "GameList");
+            rig.Shell.Rows.SetCollapsed(GameGroup.BackedUp, collapsed: true);
+            await rig.SettleAsync();
+
+            // The key marks the change as the user's; the command is what Ctrl+A runs.
+            list.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(list)!, Environment.TickCount, Key.A) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            list.SelectAll();
+            await rig.SettleAsync();
+
+            Assert.Equal([Id("alpha"), Id("gamma")], rig.Shell.Rows.SelectedIds);
+            Assert.Equal(2, list.SelectedItems.Count);
         });
     }
 

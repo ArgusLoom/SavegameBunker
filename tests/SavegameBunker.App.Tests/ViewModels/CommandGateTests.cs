@@ -69,7 +69,7 @@ public sealed class CommandGateTests
     {
         var gate = new CommandGate();
         RelayCommand never = gate.MakeStart(() => { }, () => false);
-        RelayCommand<string> named = gate.MakeStart<string>(_ => { }, name => name == "alpha");
+        var named = gate.MakeStart<string>(_ => { }, name => name == "alpha");
 
         Assert.False(never.CanExecute(null));
         Assert.True(named.CanExecute("alpha"));
@@ -86,7 +86,7 @@ public sealed class CommandGateTests
     {
         var gate = new CommandGate();
         RelayCommand start = gate.MakeStart(() => { });
-        RelayCommand<string> withParameter = gate.MakeStart<string>(_ => { });
+        var withParameter = gate.MakeStart<string>(_ => { });
         RelayCommand cancel = gate.MakeCancel(() => { });
         int[] raised = new int[3];
         start.CanExecuteChanged += (_, _) => raised[0]++;
@@ -122,7 +122,7 @@ public sealed class CommandGateTests
     {
         var gate = new CommandGate();
         RelayCommand start = gate.MakeStart(() => { });
-        RelayCommand<string> withParameter = gate.MakeStart<string>(_ => { });
+        var withParameter = gate.MakeStart<string>(_ => { });
         RelayCommand cancel = gate.MakeCancel(() => { });
         gate.Refresh(sweep ? State(OperationKind.StatusSweep, QueuePhase.Running) : State(null, QueuePhase.Idle));
         Assert.True(start.CanExecute(null));
@@ -147,7 +147,7 @@ public sealed class CommandGateTests
         var gate = new CommandGate();
         RelayCommand start = gate.MakeStart(() => { });
         RelayCommand cancel = gate.MakeCancel(() => { });
-        RelayCommand<string> window = gate.MakeWindowAction<string>(_ => { });
+        var window = gate.MakeWindowAction<string>(_ => { });
         int[] raised = new int[3];
         start.CanExecuteChanged += (_, _) => raised[0]++;
         cancel.CanExecuteChanged += (_, _) => raised[1]++;
@@ -161,5 +161,19 @@ public sealed class CommandGateTests
 
         gate.SetDialogOpen(false);
         Assert.Equal([2, 2, 2], raised);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-144")]
+    public void The_placeholder_WPF_gives_a_menu_whose_row_is_gone_disables_the_command_and_throws_nothing()
+    {
+        var gate = new CommandGate();
+        object disconnected = System.Windows.Data.BindingOperations.DisconnectedSource;
+        int runs = 0;
+
+        Assert.False(gate.MakeStart<string>(_ => runs++).CanExecute(disconnected));
+        Assert.False(gate.MakeWindowAction<string>(_ => runs++).CanExecute(disconnected));
+        gate.MakeStart<string>(_ => runs++).Execute(disconnected);
+        Assert.Equal(0, runs);
     }
 }

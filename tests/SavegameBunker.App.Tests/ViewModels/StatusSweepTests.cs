@@ -267,4 +267,71 @@ public sealed class StatusSweepTests
 
         Assert.Equal([GameStateKind.Never], seen);
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-139")]
+    public async Task The_first_backup_creates_the_backup_folder_and_every_other_game_is_checked_again()
+    {
+        FakeEngine engine = Five();
+        engine.Presence = BackupRootPresence.FolderMissing;
+        engine.StatusResult = game => engine.Presence == BackupRootPresence.FolderMissing
+            ? Reports.Of(StatusVerdictKind.BackupFolderNotAvailable, game: game.Value)
+            : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value);
+        engine.DuringBackUp = (_, _) => engine.Presence = BackupRootPresence.Available;
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadAsync(engine);
+        await shell.SweepSettled.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        Assert.True(Row(shell, "g2").CanBackUp);
+
+        shell.Rows.SelectedRow = Row(shell, "g1");
+        shell.BackUpCommand.Execute(null);
+        for (int i = 0; i < 500 && engine.CheckCalls("g5") < 2; i++)
+        {
+            await Task.Delay(10, Ct);
+        }
+
+        await shell.SweepSettled.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.All(shell.Rows.Rows, row => Assert.Equal(GameStateKind.Never, row.State.Kind));
+        Assert.All(shell.Rows.Rows, row => Assert.True(row.CanBackUp));
+        Assert.Equal(2, engine.CheckCalls("g1"));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-126")]
+    public async Task A_check_that_throws_marks_its_game_and_the_sweep_goes_on_with_the_others()
+    {
+        FakeEngine engine = Five();
+        engine.StatusResult = game => game.Value == "g2"
+            ? throw new InvalidOperationException("broken")
+            : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value);
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadAsync(engine);
+        await shell.SweepSettled.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.Equal(GameStateKind.Unknown, Row(shell, "g2").State.Kind);
+        Assert.All(shell.Rows.Rows.Where(row => row.Id.Value != "g2"), row => Assert.Equal(GameStateKind.Never, row.State.Kind));
+        Assert.Equal(Strings.Shell_OperationFaulted, shell.StatusText);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-126")]
+    public async Task While_the_backup_drive_is_offline_the_load_does_not_list_the_archives_of_any_game()
+    {
+        FakeEngine engine = Five();
+        engine.Presence = BackupRootPresence.VolumeOffline;
+        int listed = 0;
+        engine.Listing = _ =>
+        {
+            Interlocked.Increment(ref listed);
+            return new ArchiveListing(true, []);
+        };
+        using ShellViewModel shell = ShellRig.Create(engine, new ManualDispatcher(), TimeProvider.System, "C:/fake/games.json");
+
+        // Nothing runs on the dispatcher, so the detail pane lists nothing either.
+        await shell.LoadAsync(Ct);
+
+        Assert.Equal(0, listed);
+    }
 }

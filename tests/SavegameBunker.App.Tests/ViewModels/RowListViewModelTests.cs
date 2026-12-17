@@ -593,4 +593,31 @@ public sealed class RowListViewModelTests
         list.SetActivity(Id("one"), RowActivity.None, null);
         Assert.Equal(state, row.ListText);
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-124")]
+    public void A_plain_click_unticks_the_games_a_search_hides_and_a_Ctrl_click_adds_to_them()
+    {
+        RowListViewModel list = Loaded([("one", "Iron Meridian"), ("two", "Iron Drift"), ("three", "Lantern Road")]);
+        list.SetSelection([Id("one"), Id("two")], Id("one"));
+        list.SearchText = "lantern";
+
+        list.SetSelection([Id("three")], Id("three"), extend: true);
+        Assert.Equal(3, list.SelectedIds.Count);
+
+        list.SetSelection([Id("three")], Id("three"));
+        Assert.Equal([Id("three")], list.SelectedIds);
+        Assert.False(list.IsMultiSelect);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-123")]
+    public void The_first_load_with_games_selects_one_also_after_an_empty_load()
+    {
+        RowListViewModel list = Loaded([]);
+
+        list.Load(Games(("one", "Iron Meridian")), null, null);
+
+        Assert.Equal(Id("one"), list.SelectedGameId);
+    }
 }

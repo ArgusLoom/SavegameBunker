@@ -323,7 +323,7 @@ internal sealed class RowListViewModel : ObservableObject
     /// Sets the selection from the view: with two or more games they are ticked (visible rows only; a hidden ticked game
     /// keeps its tick), with one or none the visible ticks end. <paramref name="focused"/> is the game the detail pane follows.
     /// </summary>
-    internal void SetSelection(IReadOnlyCollection<GameId> ids, GameId? focused)
+    internal void SetSelection(IReadOnlyCollection<GameId> ids, GameId? focused, bool extend = false)
     {
         ArgumentNullException.ThrowIfNull(ids);
         bool multi = ids.Count >= 2;
