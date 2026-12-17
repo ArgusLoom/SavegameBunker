@@ -62,6 +62,9 @@ public sealed partial class App : Application
             _guard = guard;
             _engine = engine;
 
+            // The indigo tokens of the Windows light or dark setting, in place before the first window is created.
+            ThemeTokens.Attach(this);
+
             // Not awaited here, so the window is not delayed; OnExit observes it. It never throws, and its
             // failure only drops the path from a later notice.
             _recordTask = engine.Catalog.RecordOpenCatalogAsync(catalogPath, CancellationToken.None);

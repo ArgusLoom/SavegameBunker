@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 05, indigo tokens
+
+`behaviors/ui-shell.md` gains BHV-UI-113 and 114: the window follows the Windows light or dark setting through `ThemeTokens` and the indigo token dictionaries of UI-SPEC section 2, both dictionaries hold the same keys, and every text and background pair of the table reads at 4.5 to 1. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 05, times and sizes
 
 `behaviors/ui-shell.md` gains BHV-UI-110 to 112: relative times follow UI-SPEC section 12.3 (yesterday, weeks, months, over a year ago, counted on local dates), an absolute date reads in the order of the culture, and sizes run from KB to TB with one decimal below 10 and the culture's separators (G5). `behaviors/ui-main-window.md` marks the v1 time and size rules of BHV-UI-018 as superseded. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-main-window.md`, `index.md`, `log.md`.

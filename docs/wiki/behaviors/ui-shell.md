@@ -58,3 +58,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; later plans of the phase take the ne
 ### BHV-UI-112 — Sizes and counts follow the section 12.3 rule
 - **Test:** `SizeFormatTests.Describes_bytes_in_the_appropriate_unit_with_one_decimal_below_ten_and_none_above` (App tests; the de-DE decimal theory and the count theory sit beside it)
 - **Why it matters:** APP-03, G5. KB, MB, GB and TB with one decimal below 10 ("9.9 MB") and none from 10 up ("10 MB", "640 MB"); a value that rounds up to 1024 of a unit moves to the next unit ("1.0 MB"); the decimal separator and the thousands separator ("1,234" or "1.234") are the culture's.
+
+### BHV-UI-113 — The window follows the Windows light or dark setting with the indigo tokens
+- **Test:** `ThemeTokensTests.Switching_the_app_theme_changes_the_window_background_the_accent_and_the_severity_brushes` (App tests, through `StaHost`; `Attaching_follows_the_windows_setting_at_start` covers the start)
+- **Why it matters:** APP-03. `ThemeTokens.Attach` applies the Windows theme at start, and every change WPF-UI reports swaps the merged token dictionary and gives the controls the indigo accent of the new theme, so the window background, the accent and the two severity brushes of `App.xaml` all resolve to the new column of the UI-SPEC section 2 table. There is no theme choice in a menu; that is Phase 8 (PA-01). The Windows accent colour is not taken over.
+
+### BHV-UI-114 — Both themes define the same keys, and every text and background pair reads at 4.5 to 1
+- **Test:** `ThemeTokensTests.Both_themes_define_the_same_keys_and_every_colour_has_its_brush` (App tests; the contrast theory runs for Light and Dark)
+- **Why it matters:** APP-03, T-07-16. A key that exists in one theme only renders as the default in the other and warns nowhere, so the key sets are compared. Text, secondary text, accent, the status colours on their tints and on the window surfaces, and white on the eight monogram hues are all measured against 4.5 to 1.

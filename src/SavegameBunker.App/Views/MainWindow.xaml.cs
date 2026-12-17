@@ -1,5 +1,6 @@
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.ViewModels;
+using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
 namespace SavegameBunker.App.Views;
@@ -17,5 +18,9 @@ public sealed partial class MainWindow : FluentWindow
         DataContext = shell;
         InitializeComponent();
         Title = Strings.MainWindowTitle;
+
+        // The window follows the Windows light or dark setting while it runs; ThemeTokens, attached at start, swaps the
+        // token dictionary on each change and keeps the indigo accent, so the Windows accent is not taken over.
+        Loaded += (_, _) => SystemThemeWatcher.Watch(this, WindowBackdropType.Mica, updateAccents: false);
     }
 }

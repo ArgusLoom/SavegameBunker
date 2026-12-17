@@ -75,12 +75,11 @@ public sealed class ResourceKeyTests
     }
 
     /// <summary>
-    /// The styles, the icon dictionary and the three icon files are copies, not rewrites (ARCH-07):
-    /// the v1 look carries over untouched until the design phases replace it. Remove this fact when
-    /// <c>legacy/</c> is deleted.
+    /// The icon dictionary and the three icon files are copies, not rewrites (ARCH-07): the v1 artwork carries
+    /// over untouched. <c>Themes/Styles.xaml</c> left this list in plan 07-05, which cut it down to the text roles
+    /// of the v2 window on the indigo tokens. Remove this fact when <c>legacy/</c> is deleted.
     /// </summary>
     [Theory]
-    [InlineData("Themes/Styles.xaml")]
     [InlineData("Icons/SavegameBunkerIcons.xaml")]
     [InlineData("app.ico")]
     [InlineData("titlebar-icon.png")]

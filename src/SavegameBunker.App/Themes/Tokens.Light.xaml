@@ -1,0 +1,113 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        The light column of the token table in UI-SPEC section 2. Tokens.Light.xaml and Tokens.Dark.xaml
+        hold exactly the same keys, so a surface that refers to a token by DynamicResource follows a theme switch
+        (ThemeTokens swaps one dictionary for the other). A missing key renders nothing and warns nowhere, which is
+        why ThemeTokensTests compares the two key sets. Every Color has a SolidColorBrush of the same name.
+    -->
+
+    <!--  Mica fallback, list column, status bar  -->
+    <Color x:Key="SavegameBunkerWinColor">#FFF3F3F6</Color>
+    <SolidColorBrush x:Key="SavegameBunkerWinBrush" Color="{StaticResource SavegameBunkerWinColor}" />
+
+    <!--  Detail pane, dialogs, menus  -->
+    <Color x:Key="SavegameBunkerSurfColor">#FFFBFBFC</Color>
+    <SolidColorBrush x:Key="SavegameBunkerSurfBrush" Color="{StaticResource SavegameBunkerSurfColor}" />
+
+    <!--  Backup list card  -->
+    <Color x:Key="SavegameBunkerCard2Color">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="SavegameBunkerCard2Brush" Color="{StaticResource SavegameBunkerCard2Color}" />
+
+    <!--  Borders, dividers  -->
+    <Color x:Key="SavegameBunkerBdColor">#FFE4E4E8</Color>
+    <SolidColorBrush x:Key="SavegameBunkerBdBrush" Color="{StaticResource SavegameBunkerBdColor}" />
+
+    <!--  Text  -->
+    <Color x:Key="SavegameBunkerTextColor">#FF1A1A1E</Color>
+    <SolidColorBrush x:Key="SavegameBunkerTextBrush" Color="{StaticResource SavegameBunkerTextColor}" />
+
+    <!--  Secondary text (4.5:1 or more on win and surf)  -->
+    <Color x:Key="SavegameBunkerT2Color">#FF5C5C66</Color>
+    <SolidColorBrush x:Key="SavegameBunkerT2Brush" Color="{StaticResource SavegameBunkerT2Color}" />
+
+    <!--  Standard buttons, inputs  -->
+    <Color x:Key="SavegameBunkerCtlColor">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="SavegameBunkerCtlBrush" Color="{StaticResource SavegameBunkerCtlColor}" />
+
+    <!--  Border of standard buttons and inputs  -->
+    <Color x:Key="SavegameBunkerCtlBdColor">#FFD4D4DA</Color>
+    <SolidColorBrush x:Key="SavegameBunkerCtlBdBrush" Color="{StaticResource SavegameBunkerCtlBdColor}" />
+
+    <!--  Selected row  -->
+    <Color x:Key="SavegameBunkerSelColor">#FFE8E7F8</Color>
+    <SolidColorBrush x:Key="SavegameBunkerSelBrush" Color="{StaticResource SavegameBunkerSelColor}" />
+
+    <!--  Primary button, selection bar, links  -->
+    <Color x:Key="SavegameBunkerAccentColor">#FF4F46C8</Color>
+    <SolidColorBrush x:Key="SavegameBunkerAccentBrush" Color="{StaticResource SavegameBunkerAccentColor}" />
+
+    <!--  Text on accent  -->
+    <Color x:Key="SavegameBunkerOnAccColor">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="SavegameBunkerOnAccBrush" Color="{StaticResource SavegameBunkerOnAccColor}" />
+
+    <!--  Running-state tint  -->
+    <Color x:Key="SavegameBunkerAccBgColor">#FFEEEDFB</Color>
+    <SolidColorBrush x:Key="SavegameBunkerAccBgBrush" Color="{StaticResource SavegameBunkerAccBgColor}" />
+
+    <!--  Backed up  -->
+    <Color x:Key="SavegameBunkerOkColor">#FF1F7A3D</Color>
+    <SolidColorBrush x:Key="SavegameBunkerOkBrush" Color="{StaticResource SavegameBunkerOkColor}" />
+
+    <!--  Backed up, background  -->
+    <Color x:Key="SavegameBunkerOkBgColor">#FFE6F4EA</Color>
+    <SolidColorBrush x:Key="SavegameBunkerOkBgBrush" Color="{StaticResource SavegameBunkerOkBgColor}" />
+
+    <!--  Changed, never, incomplete  -->
+    <Color x:Key="SavegameBunkerWarnColor">#FF8F5600</Color>
+    <SolidColorBrush x:Key="SavegameBunkerWarnBrush" Color="{StaticResource SavegameBunkerWarnColor}" />
+
+    <!--  Changed, never, incomplete, background  -->
+    <Color x:Key="SavegameBunkerWarnBgColor">#FFFFF4E0</Color>
+    <SolidColorBrush x:Key="SavegameBunkerWarnBgBrush" Color="{StaticResource SavegameBunkerWarnBgColor}" />
+
+    <!--  Attention, errors, Delete  -->
+    <Color x:Key="SavegameBunkerBadColor">#FFB42318</Color>
+    <SolidColorBrush x:Key="SavegameBunkerBadBrush" Color="{StaticResource SavegameBunkerBadColor}" />
+
+    <!--  Attention, errors, background  -->
+    <Color x:Key="SavegameBunkerBadBgColor">#FFFDECEA</Color>
+    <SolidColorBrush x:Key="SavegameBunkerBadBgBrush" Color="{StaticResource SavegameBunkerBadBgColor}" />
+
+    <!--  Text on bad  -->
+    <Color x:Key="SavegameBunkerOnBadColor">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="SavegameBunkerOnBadBrush" Color="{StaticResource SavegameBunkerOnBadColor}" />
+
+    <!--  No saves, can't check, notes  -->
+    <Color x:Key="SavegameBunkerMuteColor">#FF5F6670</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMuteBrush" Color="{StaticResource SavegameBunkerMuteColor}" />
+
+    <!--  No saves, can't check, notes, background  -->
+    <Color x:Key="SavegameBunkerMuteBgColor">#FFEDEEF2</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMuteBgBrush" Color="{StaticResource SavegameBunkerMuteBgColor}" />
+
+    <!--  Per-game monogram tiles: eight muted hues, white text on all of them in both themes (UI-SPEC section 2).  -->
+    <Color x:Key="SavegameBunkerMonogram1Color">#FF4F6BA8</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram1Brush" Color="{StaticResource SavegameBunkerMonogram1Color}" />
+    <Color x:Key="SavegameBunkerMonogram2Color">#FF2F7F8C</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram2Brush" Color="{StaticResource SavegameBunkerMonogram2Color}" />
+    <Color x:Key="SavegameBunkerMonogram3Color">#FF3F7F4F</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram3Brush" Color="{StaticResource SavegameBunkerMonogram3Color}" />
+    <Color x:Key="SavegameBunkerMonogram4Color">#FF8A6414</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram4Brush" Color="{StaticResource SavegameBunkerMonogram4Color}" />
+    <Color x:Key="SavegameBunkerMonogram5Color">#FFA0524E</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram5Brush" Color="{StaticResource SavegameBunkerMonogram5Color}" />
+    <Color x:Key="SavegameBunkerMonogram6Color">#FF8A5A9B</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram6Brush" Color="{StaticResource SavegameBunkerMonogram6Color}" />
+    <Color x:Key="SavegameBunkerMonogram7Color">#FF5A5F8A</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram7Brush" Color="{StaticResource SavegameBunkerMonogram7Color}" />
+    <Color x:Key="SavegameBunkerMonogram8Color">#FF7A5A3C</Color>
+    <SolidColorBrush x:Key="SavegameBunkerMonogram8Brush" Color="{StaticResource SavegameBunkerMonogram8Color}" />
+</ResourceDictionary>
