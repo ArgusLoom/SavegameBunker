@@ -176,7 +176,7 @@ public sealed partial class FileLogTests : IDisposable
             await log.FlushAsync();
         }
 
-        var rotated = FilesInOrder().SkipLast(1).ToList();
+        var rotated = FilesInOrder().Where(f => Path.GetFileName(f) != ActiveName).ToList();
         Assert.Equal(2, rotated.Count);
         Assert.Equal(2, rotated.Select(Path.GetFileName).Distinct().Count());
         Assert.Equal(["savegamebunker-20261217T100000000.log", "savegamebunker-20261217T100000000-1.log"], rotated.Select(Path.GetFileName));

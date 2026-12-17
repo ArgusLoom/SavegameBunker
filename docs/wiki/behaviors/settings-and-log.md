@@ -1,6 +1,6 @@
 ---
 type: behavior
-description: "How the v2 app keeps its machine-level preferences in settings.json: every entry optional, an invalid entry falling back alone, an unparsable file never written, unknown entries surviving a save, and an atomic write"
+description: "How the v2 app keeps its machine-level preferences in settings.json (every entry optional, an invalid entry falling back alone, an unparsable file never written, unknown entries surviving a save, an atomic write) and how its rotated file log writes (levels, whole lines from many threads, 1 MB rotation, five files, never an error into the caller)"
 last_verified: 2026-12-17
 status: stable
 applies_to: v2
@@ -8,11 +8,12 @@ sources:
   - .planning/phases/07-app-shell/07-04-PLAN.md
   - .planning/MILESTONE-CONTEXT.md
   - 64b7e6b
+  - f1b0377
 ---
 
 # Settings and log
 
-Entries for `SettingsStore` (APP-09, OD2, OD23) and, from the second task of plan 07-04, the file log (APP-10). Both are Core logic over `IFileOperations` with nothing wired yet: the App builds them in plan 07-12 from the unwrapped file operations and the same `AppLocations` the engine gets. The tests hold the behaviour and this page maps each ID to its test and does not restate the assertions.
+Entries for `SettingsStore` (APP-09, OD2, OD23, BHV-SETTINGS-001 to 009) and `FileLog` (APP-10, BHV-LOG-001 to 007). Both are Core logic over `IFileOperations` with nothing wired yet: the App builds them in plan 07-12 from the unwrapped file operations and the same `AppLocations` the engine gets. The tests hold the behaviour and this page maps each ID to its test and does not restate the assertions.
 
 `settings.json` sits in the local data folder and holds three things the user could not otherwise get back after a restart: `windowState` (`left`, `top`, `width`, `height`, `maximized`, `lastGame`), `lastCatalog` and `logLevel`. It never holds the backup folder, which stays in the catalog (OD2), and a setting never chooses which catalog loads: `lastCatalog` is only a "Reopen" offer. The file is read strictly (no comments, no trailing commas) and written without comments, so a hand-written file that the app cannot read is reported and left alone and not repaired (OD23). A file that cannot be read at all, for example because an editor holds it, counts as unparsable too: what cannot be read must not be written over. A UTF-8 byte order mark is accepted, because some editors write one.
 
@@ -59,3 +60,38 @@ Valid values: `left` and `top` between -100000 and 100000, `width` and `height` 
 ### BHV-SETTINGS-009 — An error or a crash at any counted call leaves the old file or the new one, always parsable
 - **Test:** `SettingsStoreTests.An_error_or_a_crash_at_every_counted_call_of_a_save_leaves_the_old_or_the_new_file_always_parsable` (Core tests, with and without an old file; the fault harness runs an I/O error and a crash after each of the three counted calls)
 - **Why it matters:** APP-09, CONT-08. A save is a hidden temp file and a rename, so a power cut or a full disk cannot leave half a file. After an I/O error the hidden file is deleted again.
+
+## The file log
+
+`FileLog` writes `savegamebunker.log` in the `logs` folder next to `settings.json`. A line is a UTC timestamp, the level and the message, for example `2026-12-17T10:00:00.000Z warning ...`. `Write` returns at once and chains the append onto one task, so the order of calls is the order in the file; `FlushAsync` waits for what is queued. The file passes 1 MB, is renamed to `savegamebunker-<yyyyMMddTHHmmssfff>.log` and a new one starts; five files are kept with the active one, and only files of that name pattern are ever deleted. The App passes the unwrapped file operations, so a crash test never counts a log append. A message carries paths, game ids, counts and error codes only (T-07-13).
+
+### BHV-LOG-001 — A line is a UTC timestamp, a level and a message, and one entry is one line
+- **Test:** `FileLogTests.A_line_is_a_utc_timestamp_a_level_and_a_message_and_line_breaks_become_spaces` (Core tests; line breaks, tabs, a bell and U+2028 become spaces)
+- **Why it matters:** APP-10, T-07-12. A game name with a line break cannot forge a second entry in a file people share.
+
+### BHV-LOG-002 — The log writes the chosen level and the levels above it, and a change applies to the next entry
+- **Test:** `FileLogTests.A_level_lets_through_itself_and_the_levels_above_and_a_change_applies_to_the_next_entry` (Core tests)
+- **Test:** `FileLogTests.An_entry_below_the_level_creates_no_folder_and_no_file` (Core tests)
+- **Why it matters:** APP-10. The default is info; the level comes from `logLevel` in the settings, and an entry the level drops costs no disk access.
+
+### BHV-LOG-003 — Lines written from many threads are whole and keep each thread's order, also across a rotation
+- **Test:** `FileLogTests.Eight_threads_write_whole_lines_each_in_its_own_order_across_a_rotation` (Core tests; eight threads with 200 entries of 1500 characters, so the run passes 1 MB)
+- **Why it matters:** APP-10. The queue threads and the UI thread all log. The test reads every file back in order and checks the count, the shape of each line and the order per thread.
+
+### BHV-LOG-004 — Passing 1 MB rotates, and five files are kept with the active one, the newest
+- **Test:** `FileLogTests.Passing_one_megabyte_rotates_and_seven_rotations_leave_the_active_file_and_the_four_newest` (Core tests)
+- **Why it matters:** APP-10, PA-08, T-07-14. A log that grows without end fills the user's disk. After seven rotations the entries of the first three are gone and the rest are in order and complete.
+
+### BHV-LOG-005 — Two rotations inside one second get two names
+- **Test:** `FileLogTests.Two_rotations_inside_one_second_get_two_names_and_lose_nothing` (Core tests; the same millisecond gives the plain name and then `-1`)
+- **Why it matters:** APP-10. `PublishNewAsync` fails on an existing name; a counter after the highest one of that stamp keeps the order of the names the order of the rotations.
+
+### BHV-LOG-006 — A log that cannot be written never throws, and the next entry after the cause is gone is written
+- **Test:** `FileLogTests.A_folder_that_cannot_be_created_never_throws_and_the_next_entry_after_the_cause_is_gone_is_written` (Core tests)
+- **Test:** `FileLogTests.A_log_file_that_cannot_be_opened_never_throws_and_the_next_entry_after_the_cause_is_gone_is_written` (Core tests; a folder in the place of the file stops the open on every platform, as a lock does on Windows)
+- **Test:** `FileLogTests.A_full_disk_loses_that_entry_only` (Core tests)
+- **Why it matters:** APP-10. A log must never stop the work it describes. The entry is lost, `FlushAsync` still completes, and the log forgets what it knew of the folder and the file size, so it recovers by itself.
+
+### BHV-LOG-007 — A file the log did not write is never deleted
+- **Test:** `FileLogTests.A_file_the_log_did_not_write_is_never_deleted` (Core tests; names that look alike but do not match the pattern, through seven rotations)
+- **Why it matters:** APP-10. The folder is the one About opens, so the user may put notes or an old log in it. Only the exact rotation pattern is pruned.
