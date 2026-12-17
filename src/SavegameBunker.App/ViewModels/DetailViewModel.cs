@@ -7,6 +7,7 @@ using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -81,6 +82,7 @@ internal sealed partial class DetailViewModel : ObservableObject
     private string? _backupRoot;
     private GameId? _shown;
     private ArchiveListing? _listing;
+    private readonly Dictionary<GameId, DetailNotice> _failures = [];
     private int _version;
 
     /// <summary>Creates the pane over the selection of <paramref name="rows"/>.</summary>
@@ -220,6 +222,31 @@ internal sealed partial class DetailViewModel : ObservableObject
     /// <summary>The archive listing in flight, for a test to wait for; completed when none runs.</summary>
     internal Task ListingTask { get; private set; } = Task.CompletedTask;
 
+    /// <summary>
+    /// Remembers what a backup of <paramref name="game"/> came to: a failure stays in the pane as an error notice with its reason and fix
+    /// until the game's next backup ends otherwise, as UI-SPEC section 12.4 says; a cancel changes nothing.
+    /// </summary>
+    internal void RecordBackupResult(GameId game, EnsureBackupResult result)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(result);
+        bool changed = result.Match(
+            created: _ => _failures.Remove(game),
+            reused: _ => _failures.Remove(game),
+            partialBackup: _ => _failures.Remove(game),
+            nothingToProtect: _ => _failures.Remove(game),
+            failed: failed =>
+            {
+                _failures[game] = new DetailNotice(NoticeSeverity.Error, Messages.Describe(failed.Error));
+                return true;
+            },
+            cancelled: _ => false);
+        if (changed && _shown == game)
+        {
+            Update(relist: false);
+        }
+    }
+
     /// <summary>Takes the loaded catalog and the backup folder the lists are read from.</summary>
     internal void SetCatalog(CatalogLoad? catalog, string? backupRoot)
     {
@@ -344,6 +371,7 @@ internal sealed partial class DetailViewModel : ObservableObject
             Note = GameStateText.Note(report.Save, culture);
         }
 
+        Notices = _failures.TryGetValue(row.Id, out DetailNotice? failure) ? [failure] : [];
         _shown = row.Id;
         if (clearBackups)
         {

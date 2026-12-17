@@ -375,6 +375,7 @@ public sealed class BackupActionsTests(StaHost host)
         if (phase == "hashing")
         {
             await BackUpAsync(shell, ui, engine);
+            shell.Snackbar.Dismiss();
         }
 
         string folder = Path.Combine(world.BackupRoot, "alpha");

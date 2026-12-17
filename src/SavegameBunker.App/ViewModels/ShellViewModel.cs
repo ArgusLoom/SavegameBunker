@@ -25,6 +25,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly BackupActions _backup;
     private readonly StatusSweep _sweep;
     private readonly ITimer _minute;
+    private readonly TimeProvider _clock;
+    private readonly BackupFollowUps _followUps;
     private CatalogLoad? _catalog;
 
     /// <summary>
@@ -50,7 +52,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         Band = new VerdictBandViewModel(Rows, clock);
         StatusBar = new StatusBarViewModel(catalogPath);
         _sweep = new StatusSweep(engine, ui, OnRoot);
-        _backup = new BackupActions(engine, _sweep, new ProgressSink(ui, OnProgress));
+        _clock = clock;
+        _backup = new BackupActions(engine, ui, _sweep, new ProgressSink(ui, OnProgress), OnBackupResult);
+        _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         Detail = new DetailViewModel(engine, ui, Rows, clock);
         Gate = gate;
         ShowColumns = true;
@@ -61,7 +65,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         // The menus act on the row they were opened from and take it as the parameter; a shortcut acts on the selection (APP-12).
         BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
-        BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(_ => { }, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
+        BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
         OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
         OpenGamesListCommand = Gate.MakeWindowAction<object>(_ => OpenGamesList());
@@ -258,7 +262,15 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void BackUp(GameId game)
+    private void BackUpAnywayRow(RowViewModel? row)
+    {
+        if (row is not null)
+        {
+            BackUp(row.Id, anyway: true);
+        }
+    }
+
+    private void BackUp(GameId game, bool anyway = false)
     {
         if (_catalog is not { } catalog)
         {
@@ -266,7 +278,57 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
 
         // A busy queue answers "not started" and nothing is shown: the gate disabled the command already.
-        _backup.Start(catalog, game);
+        _backup.Start(catalog, game, anyway);
+    }
+
+    // A follow-up of a snackbar runs after the snackbar closed; the gate decides whether anything may start now.
+    private void BackUpIfIdle(GameId game, bool anyway)
+    {
+        if (Gate.CanStart)
+        {
+            BackUp(game, anyway);
+        }
+    }
+
+    private void CheckAgain()
+    {
+        if (Gate.CanStart)
+        {
+            Refresh();
+        }
+    }
+
+    // Filled in by the flow that asks for a backup folder.
+    private void ChooseBackupFolder()
+    {
+    }
+
+    // The one place a backup result becomes words, on the UI thread: a failure is remembered for the detail pane, then a snackbar or a dialog.
+    private void OnBackupResult(GameId game, EnsureBackupResult result)
+    {
+        Detail.RecordBackupResult(game, result);
+        RowViewModel? row = Rows.Find(game);
+        long? bytes = row?.Report is { Save.State: SaveFolderState.Found } report ? report.Save.TotalBytes : null;
+        switch (BackupActions.Present(game, row?.Name ?? game.Value, bytes, result, _clock.GetLocalNow().DateTime, System.Globalization.CultureInfo.CurrentCulture, _followUps))
+        {
+            case SnackbarPresentation snackbar:
+                Snackbar.Show(snackbar.Text, snackbar.ActionText, snackbar.Action);
+                break;
+            case DialogPresentation dialog:
+                ResultTask = ObserveAsync(() => Dialogs.ShowAsync(dialog.Request));
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void ShowArchiveFolder(string archivePath)
+    {
+        string? folder = System.IO.Path.GetDirectoryName(archivePath);
+        if (folder is not null)
+        {
+            OpenTask = RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: false);
+        }
     }
 
     // One load at a time is enough: the gate disables Refresh while anything but a sweep runs, and a second load invalidates the first sweep.

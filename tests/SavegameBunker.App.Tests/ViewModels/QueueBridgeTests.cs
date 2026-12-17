@@ -116,7 +116,7 @@ public sealed class QueueBridgeTests
         ui.RunPending();
         string before = shell.Rows.Rows[0].ListText;
 
-        StartResult second = new BackupActions(engine, new StatusSweep(engine, ui, _ => { })).Start(engine.Catalog, GameId.Create("beta")!);
+        StartResult second = new BackupActions(engine, ui, new StatusSweep(engine, ui, _ => { }), null, (_, _) => { }).Start(engine.Catalog, GameId.Create("beta")!);
 
         Assert.False(second.IsStarted);
         Assert.Equal(0, ui.PendingCount);

@@ -47,6 +47,14 @@
                     <ui:SymbolIcon Symbol="ArrowUpload24" />
                 </MenuItem.Icon>
             </MenuItem>
+            <MenuItem
+                Command="{Binding BackUpAnywayRowCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_BackUpAnyway}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowUpload24" />
+                </MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem
                 Command="{Binding OpenSaveFolderCommand}"
