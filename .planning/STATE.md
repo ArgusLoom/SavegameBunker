@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-12-17T08:15:41.791Z"
+stopped_at: Completed 07-04-PLAN.md
+last_updated: "2026-12-17T08:38:34.850Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: c33372f6855b3dfcef906a4e7e458b3138dfd427
+state_head: b2fa9a978eef9e9420f96e684642294eecb9696c
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 66
+  completed_plans: 67
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 4 of 14
+Plan: 5 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -197,6 +197,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: 07-02: ProbeRoot gives no answer for access denied (Directory.Exists does not throw for it); IsRootReachable is ProbeRoot == Available
 - [Phase 07]: 07-03: the resolved-path check of two backup roots runs only when the old root exists, so a missing or offline old root keeps BackupRootUnavailable and the offline answers
 - [Phase 07]: 07-03: a same-named archive at the new root counts as present by game folder and file name (OrdinalIgnoreCase) whatever its bytes; the copy never replaces it
+- [Phase 07]: SettingsStore reads strictly: comments, trailing commas, zero bytes and unreadable files are unparsable and never written
+- [Phase 07]: Settings window numbers valid within +-100000, size from 1 (planner default, owner to confirm)
+- [Phase 07]: FileLog rotation names savegamebunker-yyyyMMddTHHmmssfff.log with a counter after the highest of the same stamp; active plus four newest kept
 
 ## Pending Todos
 
@@ -425,8 +428,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-17T08:15:40.529Z
-**Stopped At:** Completed 07-03-PLAN.md
+**Last Date:** 2026-12-17T08:38:32.681Z
+**Stopped At:** Completed 07-04-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -509,3 +512,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P01 | 45min | 3 tasks | 29 files |
 | Phase 07 P02 | 40min | 3 tasks | 12 files |
 | Phase 07 P03 | 75min | 3 tasks | 20 files |
+| Phase 07 P04 | 70min | 2 tasks | 9 files |
