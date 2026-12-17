@@ -248,7 +248,7 @@ public sealed class SettingsStore
         {
             foreach (var level in Enum.GetValues<LogLevel>())
             {
-                if (string.Equals(name, LevelName(level), StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(name, LogLevelNames.Of(level), StringComparison.OrdinalIgnoreCase))
                 {
                     return level;
                 }
@@ -258,14 +258,6 @@ public sealed class SettingsStore
         invalid.Add("logLevel");
         return LogLevel.Info;
     }
-
-    private static string LevelName(LogLevel level) => level switch
-    {
-        LogLevel.Error => "error",
-        LogLevel.Warning => "warning",
-        LogLevel.Info => "info",
-        _ => "debug",
-    };
 
     private static bool IsLoadable(WindowPlacement window) =>
         IsWithin(window.Left, -Limit) && IsWithin(window.Top, -Limit) && IsWithin(window.Width, 1) && IsWithin(window.Height, 1);
@@ -292,7 +284,7 @@ public sealed class SettingsStore
         }
 
         SetOrRemove(root, "lastCatalog", Text(data.LastCatalog));
-        root["logLevel"] = JsonValue.Create(LevelName(data.LogLevel));
+        root["logLevel"] = JsonValue.Create(LogLevelNames.Of(data.LogLevel));
     }
 
     /// <summary>Writes the five window entries, or removes them when there is no placement the next load would accept.</summary>

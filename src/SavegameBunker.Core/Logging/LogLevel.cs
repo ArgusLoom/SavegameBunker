@@ -21,3 +21,16 @@ public enum LogLevel
     /// <summary>Detail for finding a fault.</summary>
     Debug,
 }
+
+/// <summary>The lower-case names of the levels, as <c>settings.json</c> and the log lines write them.</summary>
+internal static class LogLevelNames
+{
+    /// <summary>The name of <paramref name="level"/>: <c>error</c>, <c>warning</c>, <c>info</c> or <c>debug</c>.</summary>
+    public static string Of(LogLevel level) => level switch
+    {
+        LogLevel.Error => "error",
+        LogLevel.Warning => "warning",
+        LogLevel.Info => "info",
+        _ => "debug",
+    };
+}
