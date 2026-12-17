@@ -344,6 +344,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         return new CloseFacts(row?.Name, archive, place, total, finished, null, null);
     }
 
+    /// <summary>The read of the backup lists that the last Restore started with; for a test that waits for it.</summary>
+    internal Task RestoreListTask { get; private set; } = Task.CompletedTask;
+
     private void RestoreSelected()
     {
         if (Rows.SelectedRow is { } row)

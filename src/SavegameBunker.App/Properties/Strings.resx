@@ -1232,6 +1232,14 @@
     <value>{0} games have no backup to restore.</value>
     <comment>Caption of a restore of several games when more than one game was left out for want of a backup; the band counts instead of naming (owner, 2026-12-10).</comment>
   </data>
+  <data name="Restore_Bulk_Unavailable_One" xml:space="preserve">
+    <value>{0} can't be restored right now.</value>
+    <comment>Caption of a restore for one game that was left out because its Restore is off or its backups could not be read; {0} is the game (UI-SPEC section 16, draft).</comment>
+  </data>
+  <data name="Restore_Bulk_Unavailable_Many" xml:space="preserve">
+    <value>{0} games can't be restored right now.</value>
+    <comment>Caption of a restore of several games when more than one game was left out because its Restore is off or its backups could not be read.</comment>
+  </data>
   <data name="Restore_Bulk_Locked_One" xml:space="preserve">
     <value>{0} has an unfinished restore.</value>
     <comment>Caption of a restore of several games for one game that was left out because an interrupted restore of it is still open (UI-SPEC section 16, R-01); {0} is the game.</comment>

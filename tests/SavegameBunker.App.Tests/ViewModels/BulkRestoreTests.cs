@@ -59,10 +59,18 @@ public sealed class BulkRestoreTests(StaHost host)
         ui.RunPending();
     }
 
+    // The backup lists are read off the UI thread first; the restore starts in the turn of the UI thread after that.
+    private static async Task ListedAsync(ShellViewModel shell, ManualDispatcher ui)
+    {
+        await shell.RestoreListTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+    }
+
     private static async Task RunAsync(ShellViewModel shell, ManualDispatcher ui, IShellEngine engine)
     {
         Assert.True(shell.RestoreSelectedGamesCommand.CanExecute(null));
         shell.RestoreSelectedGamesCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
         ui.RunPending();
     }
@@ -125,6 +133,7 @@ public sealed class BulkRestoreTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreSelectedGamesCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await extract.Entered.Task.WaitAsync(Timeout, Ct);
         ui.RunPending();
 
@@ -219,6 +228,28 @@ public sealed class BulkRestoreTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-248")]
+    public async Task A_game_that_cannot_be_restored_now_is_left_out_and_never_said_to_have_no_backup()
+    {
+        FakeEngine engine = Games(("alpha", "Alpha Quest"), ("beta", "Beta Run"), ("gamma", "Gamma Ray"));
+
+        // Beta is blocked, so its own Restore is off; the backup folder of Gamma exists but cannot be read.
+        engine.StatusResult = game => game.Value == "beta"
+            ? Reports.Of(StatusVerdictKind.NoSaveData, SaveFolderState.PathError, newest: Newest, game: game.Value)
+            : Reports.Of(StatusVerdictKind.Changed, newest: Newest, game: game.Value);
+        engine.Listing = game => game.Value == "gamma" ? new ArchiveListing(false, []) : new ArchiveListing(true, [Reports.Archive(game.Value, Newest)]);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SetSelection([Id("alpha"), Id("beta"), Id("gamma")], Id("alpha"));
+        dialogs.Answer = _ => RestorePromptText.RestoreId;
+
+        await RunAsync(shell, ui, engine);
+
+        Assert.Equal(["alpha:" + Reports.Archive("alpha", Newest).FileName], engine.RestoreLog);
+        Assert.Equal(Fmt(Strings.Restore_Bulk_Single, "Alpha Quest") + " " + Fmt(Strings.Restore_Bulk_Unavailable_Many, 2), shell.Snackbar.Text);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-178")]
     public async Task More_than_one_game_left_out_for_one_reason_is_counted_and_a_run_with_no_game_left_starts_nothing()
     {
@@ -229,6 +260,7 @@ public sealed class BulkRestoreTests(StaHost host)
         shell.Rows.SetSelection([Id("alpha"), Id("beta"), Id("gamma")], Id("alpha"));
 
         shell.RestoreSelectedGamesCommand.Execute(null);
+        await ListedAsync(shell, ui);
         ui.RunPending();
 
         Assert.Empty(engine.RestoreLog);
@@ -270,6 +302,7 @@ public sealed class BulkRestoreTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
         FakeEngine.Gate extract = engine.HoldExtract("alpha");
         shell.RestoreSelectedGamesCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await extract.Entered.Task.WaitAsync(Timeout, Ct);
         ui.RunPending();
         Assert.Equal(Fmt(Strings.Band_BulkRestoring_Title, 1, 2, "Alpha Quest"), shell.Band.Title);

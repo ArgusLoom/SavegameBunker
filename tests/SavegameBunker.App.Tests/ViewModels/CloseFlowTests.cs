@@ -322,6 +322,40 @@ public sealed class CloseFlowTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-182")]
+    public async Task Cancel_and_close_given_when_the_final_step_has_just_begun_waits_for_its_end_and_then_closes()
+    {
+        (ShellViewModel shell, FakeEngine engine, FakeDialogs dialogs, FakeTimeProvider clock) = Create();
+        var enterFinal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        StartResult result = engine.Queue.TryStart(new OperationRequest(
+            OperationKind.Restore,
+            async (context, _) =>
+            {
+                await enterFinal.Task;
+                context.EnterFinishing();
+                await release.Task;
+            }));
+        Assert.True(result.IsStarted);
+        dialogs.Answer = _ =>
+        {
+            enterFinal.TrySetResult();
+            SpinWait.SpinUntil(() => engine.Queue.Current.Phase == QueuePhase.Finishing, Timeout);
+            return CloseFlow.CancelAndCloseId;
+        };
+
+        Task<bool> closing = shell.Closing.RunAsync();
+        await UntilAsync(() => shell.Closing.IsWaiting || closing.IsCompleted);
+        clock.Advance(CloseCoordinator.Bound * 3);
+        await Task.Yield();
+
+        Assert.False(closing.IsCompleted);
+        Assert.Single(dialogs.Requests);
+        release.TrySetResult();
+        Assert.True(await closing.WaitAsync(Timeout, Ct));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-181")]
     public async Task In_the_final_step_the_notice_is_shown_and_the_window_stays()
     {

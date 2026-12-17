@@ -64,9 +64,18 @@ public sealed class RestoreActionsTests(StaHost host)
         ui.RunPending();
     }
 
+    // The backup lists are read off the UI thread first; the restore starts in the turn of the UI thread after that.
+    private static async Task ListedAsync(ShellViewModel shell, ManualDispatcher ui)
+    {
+        await shell.RestoreListTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+    }
+
     private static async Task DrainAsync(ShellViewModel shell, ManualDispatcher ui, IShellEngine engine)
     {
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
         ui.RunPending();
     }
 
@@ -146,6 +155,7 @@ public sealed class RestoreActionsTests(StaHost host)
 
         Assert.True(shell.RestoreCommand.CanExecute(null));
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         DialogRequest asked = Assert.Single(dialogs.Requests);
@@ -169,12 +179,67 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
         BackupEntry entry = shell.Detail.Backups.First(candidate => candidate.Archive.FileName == old.FileName);
         shell.RestoreBackupCommand.Execute(entry);
         await DrainAsync(shell, ui, engine);
 
         Assert.Equal(["alpha:" + good.FileName, "alpha:" + old.FileName], engine.RestoreLog);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-247")]
+    public async Task A_backup_folder_that_does_not_answer_holds_neither_the_window_nor_a_later_start()
+    {
+        FakeEngine engine = Games(("alpha", "Alpha Quest"));
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SelectedRow = shell.Rows.Rows[0];
+        await DrainAsync(shell, ui, engine);
+        FakeEngine.Gate held = engine.HoldListing();
+
+        Task press = Task.Run(() => shell.RestoreCommand.Execute(null), Ct);
+        await held.Entered.Task.WaitAsync(Timeout, Ct);
+        Task first = await Task.WhenAny(press, Task.Delay(TimeSpan.FromSeconds(5), Ct));
+        bool returned = first == press;
+
+        // The games list is read again before the folder answers: what was asked for belongs to the old list and starts nothing.
+        if (returned)
+        {
+            await shell.LoadAsync(Ct);
+            ui.RunPending();
+        }
+
+        held.Release();
+        await press.WaitAsync(Timeout, Ct);
+        Assert.True(returned, "Ctrl+R waited for the backup folder on the thread that pressed it.");
+        await ListedAsync(shell, ui);
+        await DrainAsync(shell, ui, engine);
+        Assert.Empty(dialogs.Requests);
+        Assert.Empty(engine.RestoreLog);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-248")]
+    public async Task Ctrl_R_on_a_game_with_only_incomplete_backups_or_an_unreadable_folder_says_why_nothing_starts()
+    {
+        FakeEngine engine = Games(("alpha", "Alpha Quest"));
+        engine.Listing = _ => new ArchiveListing(true, [Reports.Archive("alpha", Newest, kind: ArchiveKind.Partial)]);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SelectedRow = shell.Rows.Rows[0];
+
+        shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
+        Assert.Equal(Fmt(Strings.Restore_Bulk_NoBackup_One, "Alpha Quest"), shell.Snackbar.Text);
+
+        engine.Listing = _ => new ArchiveListing(false, []);
+        shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
+        Assert.Equal(Fmt(Strings.Restore_Bulk_Unavailable_One, "Alpha Quest"), shell.Snackbar.Text);
+        Assert.Empty(dialogs.Requests);
+        Assert.Empty(engine.RestoreLog);
     }
 
     [Fact]
@@ -190,6 +255,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.CancelId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         Assert.Single(dialogs.Requests);
@@ -214,6 +280,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         Assert.True(shell.Snackbar.IsVisible);
@@ -238,6 +305,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         Assert.Equal(Fmt(Strings.Restore_Result_DoneNoCopy, "Alpha Quest", Date(Newest)), shell.Snackbar.Text);
@@ -262,6 +330,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
         await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
         ui.RunPending();
@@ -283,6 +352,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         DetailNotice notice = Assert.Single(shell.Detail.Notices);
@@ -307,6 +377,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         DetailNotice notice = Assert.Single(shell.Detail.Notices);
@@ -341,6 +412,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = request => request.Buttons.Any(button => button.Id == RestorePromptText.RestoreId) ? RestorePromptText.RestoreId : request.DefaultId ?? request.DismissId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         Assert.Equal(2, dialogs.Requests.Count);
@@ -386,6 +458,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         Assert.Single(dialogs.Requests);
@@ -405,6 +478,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await extract.Entered.Task.WaitAsync(Timeout, Ct);
         ui.RunPending();
         Assert.True(shell.CancelCommand.CanExecute(null));
@@ -421,6 +495,7 @@ public sealed class RestoreActionsTests(StaHost host)
         // The final step: the swap has begun, so Cancel is off and the band says why.
         FakeEngine.Gate swap = engine.HoldSwap("alpha");
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await swap.Entered.Task.WaitAsync(Timeout, Ct);
         ui.RunPending();
 
@@ -444,6 +519,7 @@ public sealed class RestoreActionsTests(StaHost host)
         dialogs.Answer = _ => RestorePromptText.RestoreId;
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await extract.Entered.Task.WaitAsync(Timeout, Ct);
         ui.RunPending();
 
@@ -474,6 +550,7 @@ public sealed class RestoreActionsTests(StaHost host)
         Assert.True(alpha.CanRestore);
 
         shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
 
         // Back up and Restore of the same row, side by side, through the row and through the commands of the window.
@@ -544,6 +621,7 @@ public sealed class RestoreActionsTests(StaHost host)
             // Declined: the question is asked, the file stays as it is.
             dialogs.Answer = _ => RestorePromptText.CancelId;
             shell.RestoreCommand.Execute(null);
+            await ListedAsync(shell, ui);
             await DrainAsync(shell, ui, engine);
             Assert.Equal("played on", await File.ReadAllTextAsync(file, Ct));
             Assert.Single(dialogs.Requests);
@@ -551,6 +629,7 @@ public sealed class RestoreActionsTests(StaHost host)
             // Accepted: the saves are the backed-up ones again, and the saves from before are kept as a backup.
             dialogs.Answer = _ => RestorePromptText.RestoreId;
             shell.RestoreCommand.Execute(null);
+            await ListedAsync(shell, ui);
             await DrainAsync(shell, ui, engine);
             Assert.Equal(original, await File.ReadAllTextAsync(file, Ct));
             Assert.Equal(2, Directory.GetFiles(Path.Combine(world.BackupRoot, "alpha"), "*.zip").Length);
@@ -560,6 +639,7 @@ public sealed class RestoreActionsTests(StaHost host)
             await File.WriteAllTextAsync(file, "played again", Ct);
             dialogs.Answer = _ => RestorePromptText.CancelId;
             shell.RestoreCommand.Execute(null);
+            await ListedAsync(shell, ui);
             await DrainAsync(shell, ui, engine);
             Assert.Equal("played again", await File.ReadAllTextAsync(file, Ct));
             Assert.Equal(2, Directory.GetFiles(Path.Combine(world.BackupRoot, "alpha"), "*.zip").Length);

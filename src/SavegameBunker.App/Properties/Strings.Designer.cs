@@ -2577,6 +2577,22 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to {0} can't be restored right now..
+        /// </summary>
+        public static string Restore_Bulk_Unavailable_One {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Unavailable_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games can't be restored right now..
+        /// </summary>
+        public static string Restore_Bulk_Unavailable_Many {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Unavailable_Many", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to {0} has an unfinished restore..
         /// </summary>
         public static string Restore_Bulk_Locked_One {
