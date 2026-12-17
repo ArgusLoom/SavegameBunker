@@ -3160,5 +3160,117 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Reminder_NotNow", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s save folder {1} contains your backup folder {2}, so a backup would copy your backups into themselves..
+        /// </summary>
+        public static string Notice_Overlap_Contains {
+            get {
+                return ResourceManager.GetString("Notice_Overlap_Contains", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s save folder {1} is inside your backup folder {2}, so a backup would copy your backups into themselves..
+        /// </summary>
+        public static string Notice_Overlap_Inside {
+            get {
+                return ResourceManager.GetString("Notice_Overlap_Inside", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't find this game's save folder. Its path doesn't work on this PC..
+        /// </summary>
+        public static string Notice_PathError {
+            get {
+                return ResourceManager.GetString("Notice_PathError", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another backup folder….
+        /// </summary>
+        public static string Notice_ChooseOtherBackupFolder {
+            get {
+                return ResourceManager.GetString("Notice_ChooseOtherBackupFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Change save folder….
+        /// </summary>
+        public static string Menu_ChangeSaveFolder {
+            get {
+                return ResourceManager.GetString("Menu_ChangeSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Change save folder for {0}.
+        /// </summary>
+        public static string ChangeSave_Title {
+            get {
+                return ResourceManager.GetString("ChangeSave_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current save folder.
+        /// </summary>
+        public static string ChangeSave_Current {
+            get {
+                return ResourceManager.GetString("ChangeSave_Current", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to New save folder.
+        /// </summary>
+        public static string ChangeSave_New {
+            get {
+                return ResourceManager.GetString("ChangeSave_New", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the save folder of {0}.
+        /// </summary>
+        public static string ChangeSave_PickTitle {
+            get {
+                return ResourceManager.GetString("ChangeSave_PickTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Folder found · 1 file, {0}.
+        /// </summary>
+        public static string SaveFolder_FoundOne {
+            get {
+                return ResourceManager.GetString("SaveFolder_FoundOne", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Folder found · {0} files, {1}.
+        /// </summary>
+        public static string SaveFolder_FoundMany {
+            get {
+                return ResourceManager.GetString("SaveFolder_FoundMany", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Folder found · no files in it yet.
+        /// </summary>
+        public static string SaveFolder_FoundEmpty {
+            get {
+                return ResourceManager.GetString("SaveFolder_FoundEmpty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This folder isn't there..
+        /// </summary>
+        public static string SaveFolder_Missing {
+            get {
+                return ResourceManager.GetString("SaveFolder_Missing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker can't read this folder..
+        /// </summary>
+        public static string SaveFolder_Unreadable {
+            get {
+                return ResourceManager.GetString("SaveFolder_Unreadable", resourceCulture);
+            }
+        }
     }
 }

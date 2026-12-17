@@ -33,6 +33,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly BackupFollowUps _followUps;
     private readonly CatalogChanges _changes;
     private readonly BackupFolderChooser _chooser;
+    private readonly ChangeSaveFolderFlow _changeSaveFolder;
     private CatalogLoad? _catalog;
     private readonly StartupFlow _startup;
     private readonly RecoveryFlow _recovery;
@@ -76,6 +77,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
+        _changeSaveFolder = new ChangeSaveFolderFlow(engine, platform, dialogs, ui, _changes);
         Gate = gate;
         ShowColumns = true;
 
@@ -88,6 +90,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
         ChooseBackupFolderCommand = Gate.MakeStart(ChooseBackupFolder);
+        ChangeSaveFolderCommand = Gate.MakeStart<RowViewModel>(ChangeSaveFolder, row => _catalog is { Fatal: null } && row is not null);
 
         // Restore: Ctrl+R on the selection, the menu on its row, the button on one backup of the pane. The lock of an open interrupted
         // restore sits in the row's CanRestore, so all three read it (R-01).
@@ -209,6 +212,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>The band's Choose backup folder button when the backup folder cannot be reached: the same folder dialog as the first backup (BHV-UI-195).</summary>
     public RelayCommand ChooseBackupFolderCommand { get; }
+
+    /// <summary>Opens the Change save folder dialog of the game of the row a menu or a notice was used on; the row is the parameter (UI-SPEC section 9).</summary>
+    public RelayCommand<object> ChangeSaveFolderCommand { get; }
 
     /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
     public RelayCommand<object> OpenSaveFolderCommand { get; }
@@ -883,6 +889,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         OpenTask = RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: true);
     }
+
+    private void ChangeSaveFolder(RowViewModel? row) => _ = (row, _changeSaveFolder);
 
     private void OpenGamesList() => OpenTask = RunOpenAsync(() => _platform.OpenInEditor(_catalogPath), _catalogPath, isFolder: false);
 

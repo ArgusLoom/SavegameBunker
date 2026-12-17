@@ -329,6 +329,23 @@ internal sealed class FakeEngine : IShellEngine
     public Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken) =>
         Task.FromResult(Probe?.Invoke(folderText) ?? new FolderProbe(folderText, null));
 
+    /// <summary>What a save folder probe answers: the game and the typed text; by default the folder is found with four files of 3.3 MB and overlaps nothing.</summary>
+    public Func<GameId, string, CancellationToken, Task<SaveFolderProbe>>? SaveProbe { get; set; }
+
+    /// <summary>The save folder probes made, in order, as "game:text".</summary>
+    public ConcurrentQueue<string> SaveProbes { get; } = new();
+
+    /// <inheritdoc />
+    public Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken)
+    {
+        SaveProbes.Enqueue(game.Value + ":" + folderText);
+        return SaveProbe?.Invoke(game, folderText, cancellationToken)
+            ?? Task.FromResult(new SaveFolderProbe(folderText, SaveFolderKind.Found, 4, 3_400_000, null, null, false));
+    }
+
+    /// <inheritdoc />
+    public string ToSaveTemplate(string absolutePath) => absolutePath.Replace('\\', '/');
+
     /// <inheritdoc />
     public string JournalsFolder { get; set; } = "C:/fake/localdata/journals";
 

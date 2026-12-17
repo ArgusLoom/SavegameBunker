@@ -141,6 +141,13 @@ internal sealed class ShellEngine : IShellEngine
     }
 
     /// <inheritdoc />
+    public Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken) =>
+        Task.FromResult(new SaveFolderProbe(null, SaveFolderKind.Missing, 0, 0, null, null, false));
+
+    /// <inheritdoc />
+    public string ToSaveTemplate(string absolutePath) => absolutePath;
+
+    /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load)
     {
         ArgumentNullException.ThrowIfNull(load);

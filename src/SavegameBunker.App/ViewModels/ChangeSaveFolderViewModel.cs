@@ -1,0 +1,37 @@
+namespace SavegameBunker.App.ViewModels;
+
+/// <summary>
+/// The content of the Change save folder dialog (UI-SPEC section 9, artboard 30): the game's present save folder with its problem, and
+/// the field for the new one with its live check. The field, Browse and the status line are the folder-choice view model of the first
+/// backup; this class only adds what is shown above them. It holds no wording of its own.
+/// </summary>
+internal sealed class ChangeSaveFolderViewModel
+{
+    /// <summary>Creates the content.</summary>
+    /// <param name="gameName">The game's name.</param>
+    /// <param name="currentFolder">The present save folder as the engine expands it, or as written when it does not expand.</param>
+    /// <param name="problem">What is wrong with it in words (the notice of the game), or null when nothing is.</param>
+    /// <param name="choice">The field, Browse and the live check of the new folder.</param>
+    public ChangeSaveFolderViewModel(string gameName, string currentFolder, string? problem, FolderChoiceViewModel choice)
+    {
+        ArgumentNullException.ThrowIfNull(gameName);
+        ArgumentNullException.ThrowIfNull(currentFolder);
+        ArgumentNullException.ThrowIfNull(choice);
+        GameName = gameName;
+        CurrentFolder = currentFolder;
+        Problem = problem;
+        Choice = choice;
+    }
+
+    /// <summary>The game's name.</summary>
+    public string GameName { get; }
+
+    /// <summary>The present save folder.</summary>
+    public string CurrentFolder { get; }
+
+    /// <summary>What is wrong with the present folder, or null.</summary>
+    public string? Problem { get; }
+
+    /// <summary>The new folder's field, Browse, status line and Use button state.</summary>
+    public FolderChoiceViewModel Choice { get; }
+}

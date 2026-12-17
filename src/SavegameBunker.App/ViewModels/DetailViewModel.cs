@@ -48,12 +48,33 @@ internal enum NoticeSeverity
     Error,
 }
 
+/// <summary>What the one button of a notice does; the view runs the shell command of that name.</summary>
+internal enum NoticeAction
+{
+    /// <summary>Opens <see cref="DetailNotice.ActionPath"/> in Explorer (a folder a restore left behind).</summary>
+    OpenFolder,
+
+    /// <summary>Opens the Change save folder dialog of the game (G2, G7).</summary>
+    ChangeSaveFolder,
+
+    /// <summary>Reads the games list and checks the games again (G8).</summary>
+    CheckAgain,
+}
+
 /// <summary>One sentence in the InfoBar slot of the detail pane (UI-SPEC section 6). The plans that own a flow add their cases.</summary>
 /// <param name="Severity">How serious it is.</param>
 /// <param name="Message">The sentence, with the reason and the fix.</param>
 /// <param name="ActionText">The label of the one button the notice carries, or null for none.</param>
-/// <param name="ActionPath">The folder the button opens.</param>
-internal sealed record DetailNotice(NoticeSeverity Severity, string Message, string? ActionText = null, string? ActionPath = null);
+/// <param name="ActionPath">The folder the button opens, for <see cref="NoticeAction.OpenFolder"/>.</param>
+/// <param name="Action">What the button does.</param>
+/// <param name="LinkText">The label of the link under the button (Choose another backup folder…), or null for none.</param>
+internal sealed record DetailNotice(
+    NoticeSeverity Severity,
+    string Message,
+    string? ActionText = null,
+    string? ActionPath = null,
+    NoticeAction Action = NoticeAction.OpenFolder,
+    string? LinkText = null);
 
 /// <summary>One game of the multi view.</summary>
 /// <param name="Id">The game.</param>

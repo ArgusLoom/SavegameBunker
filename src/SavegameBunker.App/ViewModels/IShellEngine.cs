@@ -19,6 +19,36 @@ internal sealed record FolderOverlap(string GameName, OverlapRelation Relation);
 /// <param name="Overlap">The first overlap with a save folder, or null. Only an overlap refuses a folder; an unknown layout does not.</param>
 internal sealed record FolderProbe(string? Resolved, FolderOverlap? Overlap);
 
+/// <summary>What the folder walk found at a typed or picked save folder.</summary>
+internal enum SaveFolderKind
+{
+    /// <summary>The folder is there and can be read.</summary>
+    Found,
+
+    /// <summary>The folder does not exist.</summary>
+    Missing,
+
+    /// <summary>The folder is there and its top level cannot be listed.</summary>
+    Unreadable,
+}
+
+/// <summary>What looking at a typed or picked save folder found (APP-07, G7).</summary>
+/// <param name="Resolved">The folder as the engine expands it, or null when the text is not a path it can use.</param>
+/// <param name="Kind">Whether the folder is there and readable.</param>
+/// <param name="FileCount">How many files the walk saw.</param>
+/// <param name="TotalBytes">Their size together.</param>
+/// <param name="Overlap">How the folder and the backup folder overlap, or null when they do not.</param>
+/// <param name="BackupFolder">The backup-side folder the overlap names, or null.</param>
+/// <param name="CannotCheck">True when the overlap check could not finish; the folder is then never offered as usable.</param>
+internal sealed record SaveFolderProbe(
+    string? Resolved,
+    SaveFolderKind Kind,
+    int FileCount,
+    long TotalBytes,
+    FolderOverlap? Overlap,
+    string? BackupFolder,
+    bool CannotCheck);
+
 /// <summary>
 /// The one seam between the view models and Core. A view model depends on this interface and never on
 /// <c>EngineServices</c>, so the tests drive the same view models over a fake engine that has a real
@@ -85,6 +115,16 @@ internal interface IShellEngine
     /// as the writer does before it accepts a change of the backup folder. It reads and writes nothing on disk.
     /// </summary>
     Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Looks at <paramref name="folderText"/> as the new save folder of <paramref name="game"/>: expands it, walks it for the count and
+    /// size, and checks it against the backup folder of <paramref name="catalog"/> with the candidate in place of the game's own folder,
+    /// as the writer does before it accepts the change. Reads only; call it off the UI thread.
+    /// </summary>
+    Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken);
+
+    /// <summary>The portable form of an expanded save folder, with forward slashes and path variables where they apply.</summary>
+    string ToSaveTemplate(string absolutePath);
 
     /// <summary>The folder that holds the restore journals; the notice that it cannot be listed names it.</summary>
     string JournalsFolder { get; }

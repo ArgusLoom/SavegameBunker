@@ -90,6 +90,13 @@ internal sealed class HoldingEngine : IShellEngine
         _inner.ProbeFolderAsync(catalog, folderText, cancellationToken);
 
     /// <inheritdoc />
+    public Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken) =>
+        _inner.ProbeSaveFolderAsync(catalog, game, folderText, cancellationToken);
+
+    /// <inheritdoc />
+    public string ToSaveTemplate(string absolutePath) => _inner.ToSaveTemplate(absolutePath);
+
+    /// <inheritdoc />
     public string JournalsFolder => _inner.JournalsFolder;
 
     /// <inheritdoc />
