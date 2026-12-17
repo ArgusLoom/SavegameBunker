@@ -1408,4 +1408,96 @@
     <value>Continue with {0} games</value>
     <comment>Default button of the damaged-entries report; {0} is the number of games that loaded. UI-SPEC section 9.</comment>
   </data>
+  <data name="Recovery_Title" xml:space="preserve">
+    <value>A restore was interrupted</value>
+    <comment>Title of the recovery dialog (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Recovery_What" xml:space="preserve">
+    <value>SavegameBunker closed while it was restoring {0} from the {1} backup ({2}).</value>
+    <comment>{0} game, {1} date of the backup, {2} date and time the restore began.</comment>
+  </data>
+  <data name="Recovery_Safe" xml:space="preserve">
+    <value>Your saves from before the restore are safe: they were backed up just before it started.</value>
+    <comment>Only shown when the safety archive was fully verified (RST-08).</comment>
+  </data>
+  <data name="Recovery_Changed" xml:space="preserve">
+    <value>The folders changed while this was open. This is what SavegameBunker found now.</value>
+    <comment>DRAFT. First line of a recovery dialog asked again after the disk changed.</comment>
+  </data>
+  <data name="Recovery_Finish_Name" xml:space="preserve">
+    <value>Finish restore</value>
+    <comment>Name of the command card.</comment>
+  </data>
+  <data name="Recovery_Finish_Desc" xml:space="preserve">
+    <value>Puts the {0} backup in place, as you asked.</value>
+    <comment>{0} date of the backup.</comment>
+  </data>
+  <data name="Recovery_Finish_DescKeepOld" xml:space="preserve">
+    <value>Puts the {0} backup in place. Your old saves stay in a separate folder.</value>
+    <comment>Used when the old folder is not proven covered and stays.</comment>
+  </data>
+  <data name="Recovery_PutBack_Name" xml:space="preserve">
+    <value>Put old saves back</value>
+    <comment>Name of the command card.</comment>
+  </data>
+  <data name="Recovery_PutBack_Desc" xml:space="preserve">
+    <value>Returns to the saves you had before the restore.</value>
+    <comment>Description of the card.</comment>
+  </data>
+  <data name="Recovery_Keep_Name" xml:space="preserve">
+    <value>Keep the folders and stop asking</value>
+    <comment>The link under the cards.</comment>
+  </data>
+  <data name="Recovery_Keep_Desc" xml:space="preserve">
+    <value>Leaves every folder where it is.</value>
+    <comment>Caption of the link.</comment>
+  </data>
+  <data name="Recovery_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+    <comment>Footer button of the recovery dialog.</comment>
+  </data>
+  <data name="Recovery_NotNow" xml:space="preserve">
+    <value>Not now</value>
+    <comment>Footer button of the recovery dialog; Enter presses it.</comment>
+  </data>
+  <data name="Recovery_Unreadable_Body" xml:space="preserve">
+    <value>The record of an interrupted restore can't be read, so SavegameBunker can't tell which game it belongs to. Nothing was changed.</value>
+    <comment>DRAFT (UI-SPEC section 16).</comment>
+  </data>
+  <data name="Recovery_ListFailed_Title" xml:space="preserve">
+    <value>Interrupted restores couldn't be checked</value>
+    <comment>DRAFT. Title of the notice when the journals folder cannot be listed.</comment>
+  </data>
+  <data name="Recovery_ListFailed_Body" xml:space="preserve">
+    <value>SavegameBunker couldn't check {0} for interrupted restores. Nothing was changed.</value>
+    <comment>DRAFT (UI-SPEC section 16). {0} the journals folder.</comment>
+  </data>
+  <data name="Recovery_Failed_Title" xml:space="preserve">
+    <value>The interrupted restore of {0} couldn't be dealt with</value>
+    <comment>DRAFT. {0} game.</comment>
+  </data>
+  <data name="Recovery_Failed_TitleNoGame" xml:space="preserve">
+    <value>An interrupted restore couldn't be dealt with</value>
+    <comment>DRAFT. Journal that names no game.</comment>
+  </data>
+  <data name="Recovery_Failed_Next" xml:space="preserve">
+    <value>SavegameBunker will ask again at the next start.</value>
+    <comment>DRAFT. Closing sentence of the failure dialog.</comment>
+  </data>
+  <data name="Recovery_Unsettled_Title" xml:space="preserve">
+    <value>Nothing was changed</value>
+    <comment>DRAFT. Title of the notice after three changes in a row.</comment>
+  </data>
+  <data name="Recovery_Unsettled_Body" xml:space="preserve">
+    <value>The folders of {0} kept changing while SavegameBunker looked at them, so it left them alone. It will ask again at the next start.</value>
+    <comment>DRAFT. {0} game.</comment>
+  </data>
+  <data name="Band_Recovery_Title" xml:space="preserve">
+    <value>Looking after an interrupted restore</value>
+    <comment>DRAFT. Band title while recovery runs.</comment>
+  </data>
+  <data name="Band_Recovery_Waiting" xml:space="preserve">
+    <value>Waiting for your answer</value>
+    <comment>DRAFT. Band caption while a recovery question is open.</comment>
+  </data>
 </root>

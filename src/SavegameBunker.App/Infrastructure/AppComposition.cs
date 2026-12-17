@@ -20,10 +20,15 @@ internal static class AppComposition
     /// </summary>
     internal static EngineServices CreateEngine() => CreateEngine(
         KnownFolders.Read(),
-        new AppLocations(
-            AppContext.BaseDirectory,
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SavegameBunker")),
+        new AppLocations(AppContext.BaseDirectory, LocalDataRoot),
         TimeProvider.System);
+
+    /// <summary>The per-user data folder under Local AppData that the engine keeps its journals and markers in.</summary>
+    internal static string LocalDataRoot { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SavegameBunker");
+
+    /// <summary>The folder of the restore journals, where Core's engine puts them; the notice that it cannot be listed names it.</summary>
+    internal static string JournalsFolder => Path.Combine(LocalDataRoot, "journals");
 
     /// <summary>
     /// Builds the engine over the folders, locations and clock the caller supplies, with the same real file

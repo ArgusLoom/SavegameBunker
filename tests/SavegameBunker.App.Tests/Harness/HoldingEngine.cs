@@ -89,6 +89,24 @@ internal sealed class HoldingEngine : IShellEngine
     public Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken) =>
         _inner.ProbeFolderAsync(catalog, folderText, cancellationToken);
 
+    /// <inheritdoc />
+    public string JournalsFolder => _inner.JournalsFolder;
+
+    /// <inheritdoc />
+    public Task<RecoveryScan> ScanRecoveryAsync(CancellationToken cancellationToken) => _inner.ScanRecoveryAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RecoveryAssessment> AssessRecoveryAsync(JournalEntry entry, IProgress<long>? bytes, CancellationToken cancellationToken) =>
+        _inner.AssessRecoveryAsync(entry, bytes, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RecoveryOutcome> ExecuteRecoveryAsync(RecoveryAssessment shown, RecoveryChoice? choice, IProgress<long>? bytes, CancellationToken cancellationToken) =>
+        _inner.ExecuteRecoveryAsync(shown, choice, bytes, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<GameLeftover>> FindLeftoversAsync(CatalogLoad catalog, CancellationToken cancellationToken) =>
+        _inner.FindLeftoversAsync(catalog, cancellationToken);
+
     private sealed class Hold(HoldingEngine owner, IProgress<OperationProgress>? next) : IProgress<OperationProgress>
     {
         public void Report(OperationProgress value)

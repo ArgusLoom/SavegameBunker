@@ -2928,5 +2928,189 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Damaged_Continue_Many", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to A restore was interrupted.
+        /// </summary>
+        public static string Recovery_Title {
+            get {
+                return ResourceManager.GetString("Recovery_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker closed while it was restoring {0} from the {1} backup ({2})..
+        /// </summary>
+        public static string Recovery_What {
+            get {
+                return ResourceManager.GetString("Recovery_What", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your saves from before the restore are safe: they were backed up just before it started..
+        /// </summary>
+        public static string Recovery_Safe {
+            get {
+                return ResourceManager.GetString("Recovery_Safe", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The folders changed while this was open. This is what SavegameBunker found now..
+        /// </summary>
+        public static string Recovery_Changed {
+            get {
+                return ResourceManager.GetString("Recovery_Changed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Finish restore.
+        /// </summary>
+        public static string Recovery_Finish_Name {
+            get {
+                return ResourceManager.GetString("Recovery_Finish_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Puts the {0} backup in place, as you asked..
+        /// </summary>
+        public static string Recovery_Finish_Desc {
+            get {
+                return ResourceManager.GetString("Recovery_Finish_Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Puts the {0} backup in place. Your old saves stay in a separate folder..
+        /// </summary>
+        public static string Recovery_Finish_DescKeepOld {
+            get {
+                return ResourceManager.GetString("Recovery_Finish_DescKeepOld", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Put old saves back.
+        /// </summary>
+        public static string Recovery_PutBack_Name {
+            get {
+                return ResourceManager.GetString("Recovery_PutBack_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Returns to the saves you had before the restore..
+        /// </summary>
+        public static string Recovery_PutBack_Desc {
+            get {
+                return ResourceManager.GetString("Recovery_PutBack_Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep the folders and stop asking.
+        /// </summary>
+        public static string Recovery_Keep_Name {
+            get {
+                return ResourceManager.GetString("Recovery_Keep_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Leaves every folder where it is..
+        /// </summary>
+        public static string Recovery_Keep_Desc {
+            get {
+                return ResourceManager.GetString("Recovery_Keep_Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Recovery_OpenFolder {
+            get {
+                return ResourceManager.GetString("Recovery_OpenFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string Recovery_NotNow {
+            get {
+                return ResourceManager.GetString("Recovery_NotNow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The record of an interrupted restore can't be read, so SavegameBunker can't tell which game it belongs to. Nothing was changed..
+        /// </summary>
+        public static string Recovery_Unreadable_Body {
+            get {
+                return ResourceManager.GetString("Recovery_Unreadable_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Interrupted restores couldn't be checked.
+        /// </summary>
+        public static string Recovery_ListFailed_Title {
+            get {
+                return ResourceManager.GetString("Recovery_ListFailed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't check {0} for interrupted restores. Nothing was changed..
+        /// </summary>
+        public static string Recovery_ListFailed_Body {
+            get {
+                return ResourceManager.GetString("Recovery_ListFailed_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The interrupted restore of {0} couldn't be dealt with.
+        /// </summary>
+        public static string Recovery_Failed_Title {
+            get {
+                return ResourceManager.GetString("Recovery_Failed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to An interrupted restore couldn't be dealt with.
+        /// </summary>
+        public static string Recovery_Failed_TitleNoGame {
+            get {
+                return ResourceManager.GetString("Recovery_Failed_TitleNoGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker will ask again at the next start..
+        /// </summary>
+        public static string Recovery_Failed_Next {
+            get {
+                return ResourceManager.GetString("Recovery_Failed_Next", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was changed.
+        /// </summary>
+        public static string Recovery_Unsettled_Title {
+            get {
+                return ResourceManager.GetString("Recovery_Unsettled_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The folders of {0} kept changing while SavegameBunker looked at them, so it left them alone. It will ask again at the next start..
+        /// </summary>
+        public static string Recovery_Unsettled_Body {
+            get {
+                return ResourceManager.GetString("Recovery_Unsettled_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Looking after an interrupted restore.
+        /// </summary>
+        public static string Band_Recovery_Title {
+            get {
+                return ResourceManager.GetString("Band_Recovery_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for your answer.
+        /// </summary>
+        public static string Band_Recovery_Waiting {
+            get {
+                return ResourceManager.GetString("Band_Recovery_Waiting", resourceCulture);
+            }
+        }
     }
 }

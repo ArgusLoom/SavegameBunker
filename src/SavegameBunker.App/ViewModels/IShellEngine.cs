@@ -85,4 +85,19 @@ internal interface IShellEngine
     /// as the writer does before it accepts a change of the backup folder. It reads and writes nothing on disk.
     /// </summary>
     Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken);
+
+    /// <summary>The folder that holds the restore journals; the notice that it cannot be listed names it.</summary>
+    string JournalsFolder { get; }
+
+    /// <summary>Lists the journals of interrupted restores (RST-07). Reads the disk: call it off the UI thread.</summary>
+    Task<RecoveryScan> ScanRecoveryAsync(CancellationToken cancellationToken);
+
+    /// <summary>Reads one journal and the folders it names and returns what is allowed (RST-08). Reports the bytes read while it proves the safety archive.</summary>
+    Task<RecoveryAssessment> AssessRecoveryAsync(JournalEntry entry, IProgress<long>? bytes, CancellationToken cancellationToken);
+
+    /// <summary>Runs the silent action of <paramref name="shown"/>, or <paramref name="choice"/> when the player made one. Only the assessment that was shown is passed.</summary>
+    Task<RecoveryOutcome> ExecuteRecoveryAsync(RecoveryAssessment shown, RecoveryChoice? choice, IProgress<long>? bytes, CancellationToken cancellationToken);
+
+    /// <summary>Finds the folders earlier restores left behind, per game (RST-10).</summary>
+    Task<IReadOnlyList<GameLeftover>> FindLeftoversAsync(CatalogLoad catalog, CancellationToken cancellationToken);
 }

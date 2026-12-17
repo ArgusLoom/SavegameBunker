@@ -76,7 +76,7 @@ public sealed partial class App : Application
             // bridge in its constructor, before any operation can start.
             var gate = new CommandGate();
             var dialogs = DialogHost.ForCurrentThread(gate);
-            var shell = new ShellViewModel(new ShellEngine(engine), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs);
+            var shell = new ShellViewModel(new ShellEngine(engine, AppComposition.JournalsFolder), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs);
             _shell = shell;
             MainWindow = new MainWindow(shell, dialogs);
             MainWindow.Show();

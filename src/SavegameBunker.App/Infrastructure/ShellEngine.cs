@@ -20,12 +20,35 @@ internal sealed class ShellEngine : IShellEngine
     private readonly EngineServices _engine;
     private CatalogSession? _session;
 
-    /// <summary>Creates the adapter over <paramref name="engine"/>.</summary>
-    public ShellEngine(EngineServices engine)
+    /// <summary>
+    /// Creates the adapter over <paramref name="engine"/>. <paramref name="journalsFolder"/> is where the restore journals live (the local
+    /// data root and "journals"); only the notice that it cannot be listed names it.
+    /// </summary>
+    public ShellEngine(EngineServices engine, string journalsFolder = "")
     {
         ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(journalsFolder);
         _engine = engine;
+        JournalsFolder = journalsFolder;
     }
+
+    /// <inheritdoc />
+    public string JournalsFolder { get; }
+
+    /// <inheritdoc />
+    public Task<RecoveryScan> ScanRecoveryAsync(CancellationToken cancellationToken) => _engine.Recovery.ScanAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RecoveryAssessment> AssessRecoveryAsync(JournalEntry entry, IProgress<long>? bytes, CancellationToken cancellationToken) =>
+        _engine.Recovery.AssessAsync(entry, bytes, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RecoveryOutcome> ExecuteRecoveryAsync(RecoveryAssessment shown, RecoveryChoice? choice, IProgress<long>? bytes, CancellationToken cancellationToken) =>
+        _engine.Recovery.ExecuteAsync(shown, choice, bytes, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<GameLeftover>> FindLeftoversAsync(CatalogLoad catalog, CancellationToken cancellationToken) =>
+        _engine.Leftovers.FindAsync(catalog, cancellationToken);
 
     /// <inheritdoc />
     public OperationQueue Queue => _engine.Queue;

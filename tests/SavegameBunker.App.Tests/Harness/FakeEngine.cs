@@ -329,6 +329,61 @@ internal sealed class FakeEngine : IShellEngine
     public Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken) =>
         Task.FromResult(Probe?.Invoke(folderText) ?? new FolderProbe(folderText, null));
 
+    /// <inheritdoc />
+    public string JournalsFolder { get; set; } = "C:/fake/localdata/journals";
+
+    /// <summary>What the scan finds; by default a readable folder with no journal.</summary>
+    public RecoveryScan Scan { get; set; } = new(true, []);
+
+    /// <summary>When set, the scan throws it.</summary>
+    public Exception? ScanThrows { get; set; }
+
+    /// <summary>The assessment of a journal: the journal and how many times it was assessed before (0 the first time).</summary>
+    public Func<JournalEntry, int, RecoveryAssessment>? Assess { get; set; }
+
+    /// <summary>The outcome of an action: the assessment that was shown, the choice (null for the silent action) and how many times that journal was run before.</summary>
+    public Func<RecoveryAssessment, RecoveryChoice?, int, RecoveryOutcome>? Execute { get; set; }
+
+    /// <summary>What the scan for left-behind folders finds.</summary>
+    public List<GameLeftover> Leftovers { get; } = [];
+
+    /// <summary>Each action that ran: the journal file name, then the choice or "silent"; the assessment of the journal that ran is kept beside it.</summary>
+    public ConcurrentQueue<(string Journal, RecoveryChoice? Choice, RecoveryAssessment Shown)> Executed { get; } = new();
+
+    private readonly ConcurrentDictionary<string, int> _assessed = new();
+    private readonly ConcurrentDictionary<string, int> _executed = new();
+
+    /// <inheritdoc />
+    public Task<RecoveryScan> ScanRecoveryAsync(CancellationToken cancellationToken)
+    {
+        Events.Enqueue("scan");
+        return ScanThrows is { } failure ? Task.FromException<RecoveryScan>(failure) : Task.FromResult(Scan);
+    }
+
+    /// <inheritdoc />
+    public Task<RecoveryAssessment> AssessRecoveryAsync(JournalEntry entry, IProgress<long>? bytes, CancellationToken cancellationToken)
+    {
+        Events.Enqueue("assess");
+        int before = _assessed.AddOrUpdate(entry.Path, 1, (_, count) => count + 1) - 1;
+        return Task.FromResult((Assess ?? throw new InvalidOperationException("No assessment was scripted."))(entry, before));
+    }
+
+    /// <inheritdoc />
+    public Task<RecoveryOutcome> ExecuteRecoveryAsync(RecoveryAssessment shown, RecoveryChoice? choice, IProgress<long>? bytes, CancellationToken cancellationToken)
+    {
+        Events.Enqueue("execute");
+        int before = _executed.AddOrUpdate(shown.Entry.Path, 1, (_, count) => count + 1) - 1;
+        Executed.Enqueue((shown.Entry.Path, choice, shown));
+        return Task.FromResult((Execute ?? throw new InvalidOperationException("No action was scripted."))(shown, choice, before));
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<GameLeftover>> FindLeftoversAsync(CatalogLoad catalog, CancellationToken cancellationToken)
+    {
+        Events.Enqueue("leftovers");
+        return Task.FromResult<IReadOnlyList<GameLeftover>>([.. Leftovers]);
+    }
+
     /// <summary>A point a held backup waits at.</summary>
     internal sealed class Gate
     {
