@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-08-PLAN.md
-last_updated: "2026-12-17T17:22:17.211Z"
+stopped_at: Completed 07-09-PLAN.md
+last_updated: "2026-12-17T19:32:23.057Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: 924c71ade391e2899daa7a180b48e219c4337a55
+state_head: 36e0539c09e181aa931c398556d92a6c0fb3c554
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 71
+  completed_plans: 72
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 9 of 14
+Plan: 10 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -211,6 +211,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: ShellPlatform is the one place that starts a process; it opens only a folder or a .json file and shows any other file in Explorer
 - [Phase 07]: 07-08: a bulk run's result is the band's verdict with caption and buttons replaced by the five counts, failed names, Show in folder and a close button; it ends at dismiss or the next operation
 - [Phase 07]: 07-08: blocked = Layout* codes and BackupRootUnavailable, every other Failed is failed; BulkSummary tests walk every ErrorCode
+- [Phase 07]: 07-09: the lock after an open interrupted restore disables Restore only, never Back up; nothing closes the window in the final step and the 10 s bound never applies there
+- [Phase 07]: 07-09: OperationContext.LeaveFinishing added to Core so a bulk restore leaves the final step after each game
 
 ## Pending Todos
 
@@ -439,8 +441,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-17T17:22:08.260Z
-**Stopped At:** Completed 07-08-PLAN.md
+**Last Date:** 2026-12-17T19:32:21.669Z
+**Stopped At:** Completed 07-09-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -528,3 +530,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P06 | not captured | 3 tasks | 29 files |
 | Phase 07 P07-07 | multi-session | 3 tasks | 47 files |
 | Phase 07 P08 | 3 sessions | 3 tasks | 46 files |
+| Phase 07 P09 | 4 sessions | 3 tasks | 29 files |

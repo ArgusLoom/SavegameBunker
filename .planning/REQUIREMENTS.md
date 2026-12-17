@@ -102,12 +102,12 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 ### Application (APP)
 
-- [ ] **APP-01**: Command enablement is derived from the operation queue's state, so no row action can start during a bulk run; only the queue writes row state, on the UI thread
+- [x] **APP-01**: Command enablement is derived from the operation queue's state, so no row action can start during a bulk run; only the queue writes row state, on the UI thread
 - [x] **APP-02**: View models are small (toolbar and commands, row list with filter and selection, status line, startup flow, dialogs), newed in `App.OnStartup`, thread-agnostic behind dispatcher and timer interfaces, and filter in the view model
 - [ ] **APP-03**: User sees the main window per `UI-SPEC.md` with one-click backup and restore per row, Ctrl+B/Ctrl+R, and an overall summary
-- [ ] **APP-04**: User can cancel a running bulk operation and a single-row backup while it hashes or writes; finished games in a bulk run stay finished
+- [x] **APP-04**: User can cancel a running bulk operation and a single-row backup while it hashes or writes; finished games in a bulk run stay finished
 - [ ] **APP-05**: User sees progress with phase, bytes and a throughput figure (MB/s), so hashing is never mistaken for a hang
-- [ ] **APP-06**: User who closes the window during an operation is asked what to do, and a bulk run ends with one count per outcome kind (backed up, already up to date, blocked, failed, cancelled)
+- [x] **APP-06**: User who closes the window during an operation is asked what to do, and a bulk run ends with one count per outcome kind (backed up, already up to date, blocked, failed, cancelled)
 - [ ] **APP-07**: User with an overlapping layout sees the affected rows explain why in plain language, naming both paths, with one guided fix (OD1)
 - [ ] **APP-08**: User who picks a new backup root while the old one holds archives is offered a copy per game; declining says where the old archives remain and how to switch back (F4; the copy offer is first in the cut order)
 - [ ] **APP-09**: User's window state and last catalog (as a "Reopen" offer only) persist in `%LOCALAPPDATA%\SavegameBunker\settings.json`; every entry is optional, invalid values fall back and are logged, an unparsable file is reported and left untouched, unknown entries survive a save, and the file is comment-free (OD2, OD23)
@@ -223,12 +223,12 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | DSGN-01 | Phase 6 | Complete |
 | DSGN-02 | Phase 6 | Complete |
 | DSGN-03 | Phase 6 | Complete |
-| APP-01 | Phase 7 | Pending |
+| APP-01 | Phase 7 | Complete |
 | APP-02 | Phase 7 | Complete |
 | APP-03 | Phase 7 | Pending |
-| APP-04 | Phase 7 | Pending |
+| APP-04 | Phase 7 | Complete |
 | APP-05 | Phase 7 | Pending |
-| APP-06 | Phase 7 | Pending |
+| APP-06 | Phase 7 | Complete |
 | APP-07 | Phase 7 | Pending |
 | APP-08 | Phase 7 | Pending |
 | APP-09 | Phase 7 | Pending |
