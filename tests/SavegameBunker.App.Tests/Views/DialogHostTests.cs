@@ -4,6 +4,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
+using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
@@ -217,6 +218,77 @@ public sealed class DialogHostTests(StaHost host)
 
             await ClickAsync(rig, dialog, "close");
             await asked.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-154")]
+    public async Task The_first_backup_dialog_shows_the_note_the_field_and_the_status_line_and_Use_this_folder_waits_for_a_checked_folder()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            var engine = new FakeEngine(("alpha", "Alpha Quest")) { Free = 1_209_462_790_554L };
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            var platform = new FakePlatform { Drive = new DriveFacts("E:", DriveKind.Removable) };
+            var chooser = new BackupFolderChooser(engine, platform, rig.Dialogs, rig.Ui);
+
+            Task<string?> chosen = chooser.ChooseAsync(engine.Catalog, Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+            var content = (FolderChoiceViewModel)Visuals.Get<ContentPresenter>(dialog, "DialogContent").Content;
+            Button use = Visuals.All(dialog).OfType<Button>().First(candidate => AutomationProperties.GetAutomationId(candidate) == "DialogButton:use");
+
+            Assert.Equal(Strings.FolderChoice_Title, Visuals.Get<TextBlock>(dialog, "DialogTitle").Text);
+            Assert.Equal(Strings.FolderChoice_Note, Visuals.Get<TextBlock>(dialog, "FolderNote").Text);
+            Assert.False(use.IsEnabled);
+            Assert.Equal(Visibility.Collapsed, Visuals.Get<StackPanel>(dialog, "FolderStatus").Visibility);
+
+            // Enter in the field does not press a Use button that is off.
+            TextBox box = Visuals.Get<TextBox>(dialog, "FolderBox");
+            Key(box, System.Windows.Input.Key.Enter);
+            Assert.False(chosen.IsCompleted);
+
+            box.Text = @"E:\SaveBackups";
+            await content.Settled.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.SettleAsync();
+
+            Assert.True(use.IsEnabled);
+            Assert.Equal(Visibility.Visible, Visuals.Get<StackPanel>(dialog, "FolderStatus").Visibility);
+            Assert.StartsWith("E: · " + Strings.Drive_Removable, Visuals.Get<TextBlock>(dialog, "FolderStatusText").Text, StringComparison.Ordinal);
+
+            await ClickAsync(rig, dialog, "use");
+            Assert.Equal("E:/SaveBackups", await chosen.WaitAsync(TimeSpan.FromSeconds(30), Ct));
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-155")]
+    public async Task A_refused_folder_shows_its_error_line_and_keeps_Use_this_folder_off()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            var engine = new FakeEngine(("alpha", "Alpha Quest"))
+            {
+                Probe = text => new FolderProbe(text, new FolderOverlap("Alpha Quest", SavegameBunker.Core.Layout.OverlapRelation.SaveFolderContainsBackup)),
+            };
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            var chooser = new BackupFolderChooser(engine, new FakePlatform(), rig.Dialogs, rig.Ui);
+
+            Task<string?> chosen = chooser.ChooseAsync(engine.Catalog, Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+            var content = (FolderChoiceViewModel)Visuals.Get<ContentPresenter>(dialog, "DialogContent").Content;
+            Button use = Visuals.All(dialog).OfType<Button>().First(candidate => AutomationProperties.GetAutomationId(candidate) == "DialogButton:use");
+
+            Visuals.Get<TextBox>(dialog, "FolderBox").Text = @"C:\Saves";
+            await content.Settled.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.SettleAsync();
+
+            Assert.False(use.IsEnabled);
+            TextBlock status = Visuals.Get<TextBlock>(dialog, "FolderStatusText");
+            Assert.Contains("Alpha Quest", status.Text, StringComparison.Ordinal);
+            Assert.Contains(@"C:\Saves", status.Text, StringComparison.Ordinal);
+
+            await ClickAsync(rig, dialog, "cancel");
+            Assert.Null(await chosen.WaitAsync(TimeSpan.FromSeconds(30), Ct));
         });
     }
 }

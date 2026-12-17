@@ -1,19 +1,22 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Infrastructure;
-using SavegameBunker.App.Properties;
 
 namespace SavegameBunker.App.ViewModels;
 
 /// <summary>
 /// The content of the first-backup dialog: the folder text, Browse, and one status line that says what the live check found.
-/// It holds no wording: the status text arrives worded in <see cref="FolderCheck"/>.
+/// It holds no wording: the status text arrives worded in <see cref="FolderCheck"/>. Each change of the text starts a check off
+/// the UI thread; an answer for text that is no longer there is dropped, so a slow share cannot overwrite the answer for what
+/// the player typed since (T-07-26).
 /// </summary>
 internal sealed partial class FolderChoiceViewModel : ObservableObject
 {
     private readonly Func<string, CancellationToken, Task<FolderCheck>> _check;
     private readonly Func<string?, Task<string?>> _pick;
     private readonly IUiDispatcher _ui;
+    private CancellationTokenSource? _running;
+    private int _generation;
 
     /// <summary>
     /// Creates the content. <paramref name="check"/> looks at a folder text and runs off the UI thread; <paramref name="pick"/> asks for
@@ -28,7 +31,7 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
         _pick = pick;
         _ui = ui;
         UseState = new DialogButtonState { IsEnabled = false };
-        BrowseCommand = new AsyncRelayCommand(() => Task.CompletedTask);
+        BrowseCommand = new AsyncRelayCommand(BrowseAsync);
     }
 
     /// <summary>The text of the folder field.</summary>
@@ -49,6 +52,68 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
     /// <summary>Opens the folder picker and puts the answer in <see cref="Folder"/>.</summary>
     public AsyncRelayCommand BrowseCommand { get; }
 
-    /// <summary>Completed when the live check of the text typed now has been applied or dropped, for a test to wait for.</summary>
+    /// <summary>Completed when the live check of the text typed now has been computed and handed to the UI thread, for a test to wait for.</summary>
     internal Task Settled { get; private set; } = Task.CompletedTask;
+
+    partial void OnFolderChanged(string value)
+    {
+        _running?.Cancel();
+        int generation = ++_generation;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            Apply(new FolderCheck(FolderCheckKind.None, string.Empty));
+            Settled = Task.CompletedTask;
+            return;
+        }
+
+        // Nothing is claimed about the new text until its check has answered: the button is off and the old line is gone.
+        UseState.IsEnabled = false;
+        StatusText = null;
+        StatusTone = BandTone.Mute;
+        var source = new CancellationTokenSource();
+        _running = source;
+        Settled = Task.Run(() => CheckAsync(value, generation, source.Token));
+    }
+
+    private async Task CheckAsync(string value, int generation, CancellationToken token)
+    {
+        FolderCheck check;
+        try
+        {
+            check = await _check(value, token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _ui.Post(() =>
+        {
+            if (generation == _generation)
+            {
+                Apply(check);
+            }
+        });
+    }
+
+    private void Apply(FolderCheck check)
+    {
+        StatusText = check.Text.Length > 0 ? check.Text : null;
+        StatusTone = check.Kind switch
+        {
+            FolderCheckKind.Usable => BandTone.Ok,
+            FolderCheckKind.Overlap or FolderCheckKind.Invalid or FolderCheckKind.CannotCheck => BandTone.Bad,
+            _ => BandTone.Mute,
+        };
+        UseState.IsEnabled = check.Kind == FolderCheckKind.Usable;
+    }
+
+    private async Task BrowseAsync()
+    {
+        string? picked = await _pick(Folder);
+        if (picked is not null)
+        {
+            Folder = picked;
+        }
+    }
 }

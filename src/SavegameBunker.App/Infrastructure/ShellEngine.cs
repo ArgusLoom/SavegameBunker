@@ -3,6 +3,7 @@ using SavegameBunker.Core;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
@@ -67,8 +68,40 @@ internal sealed class ShellEngine : IShellEngine
         (_session ?? throw new InvalidOperationException("No catalog was opened.")).SaveAsync(data, edit, cancellationToken);
 
     /// <inheritdoc />
-    public Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken) =>
-        Task.FromResult(new FolderProbe(null, null));
+    public async Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(folderText);
+        Result<string> resolved = _engine.Catalog.ResolveBackupRoot(folderText, catalog.Path);
+        if (!resolved.IsSuccess)
+        {
+            return new FolderProbe(null, null);
+        }
+
+        // The same comparison the writer makes before it accepts a new backup folder: every save folder against the folder
+        // and every archive folder under it, on resolved paths. Only an overlap refuses; an unknown layout does not (CAT-04).
+        List<LayoutGame> games = [];
+        foreach (CatalogGame game in catalog.Data.Games)
+        {
+            if (GameId.Create(game.Id) is { } id)
+            {
+                Result<string> save = _engine.Paths.Resolve(game.SaveDirTemplate, null);
+                games.Add(new LayoutGame(id, save.IsSuccess ? save.Value : null));
+            }
+        }
+
+        IReadOnlyList<GameLayout> layouts = await _engine.Layout.CheckAsync(resolved.Value, games, cancellationToken).ConfigureAwait(false);
+        foreach (GameLayout layout in layouts)
+        {
+            if (layout.Verdict is LayoutOverlap overlap)
+            {
+                string name = catalog.Data.Games.FirstOrDefault(game => game.Id == layout.Id.Value)?.DisplayName ?? layout.Id.Value;
+                return new FolderProbe(resolved.Value, new FolderOverlap(name, overlap.Relation));
+            }
+        }
+
+        return new FolderProbe(resolved.Value, null);
+    }
 
     /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load)

@@ -65,6 +65,13 @@ public sealed partial class ShellDialog : UserControl
         {
             e.Handled = true;
             DialogButton button = _request.Buttons.First(candidate => candidate.Id == id);
+
+            // A default button that is off (Use this folder before the folder passed its check) is not pressed by Enter either.
+            if (button.State is { IsEnabled: false })
+            {
+                return;
+            }
+
             button.Run?.Invoke();
             if (button.Closes)
             {
@@ -88,7 +95,16 @@ public sealed partial class ShellDialog : UserControl
             DependencyObject current = pending.Pop();
             if (current is Button { DataContext: DialogButton candidate } button && candidate.Id == id)
             {
-                button.Focus();
+                // A default button that is off cannot take the focus: the focus goes to the first field of the content instead.
+                if (button.IsEnabled)
+                {
+                    button.Focus();
+                }
+                else
+                {
+                    DialogContent.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                }
+
                 return;
             }
 

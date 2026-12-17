@@ -85,7 +85,7 @@ public sealed class BackupFolderChooserTests
         FolderCheck check = await chooser.CheckAsync(engine.Catalog, "C:/Backups", Ct);
 
         Assert.Equal(FolderCheckKind.Usable, check.Kind);
-        Assert.Equal($"C: · {Strings.Drive_Fixed} · {Fmt(Strings.FolderChoice_Free, "5.0 GB")}", check.Text);
+        Assert.Equal($"C: · {Strings.Drive_Fixed} · {Fmt(Strings.FolderChoice_Free, SizeFormat.Describe(5L * 1024 * 1024 * 1024, CultureInfo.CurrentCulture))}", check.Text);
     }
 
     [Theory]

@@ -5,6 +5,7 @@ using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.App.ViewModels;
@@ -27,6 +28,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly ITimer _minute;
     private readonly TimeProvider _clock;
     private readonly BackupFollowUps _followUps;
+    private readonly CatalogChanges _changes;
+    private readonly BackupFolderChooser _chooser;
     private CatalogLoad? _catalog;
 
     /// <summary>
@@ -55,6 +58,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _clock = clock;
         _backup = new BackupActions(engine, ui, _sweep, new ProgressSink(ui, OnProgress), OnBackupResult);
         _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
+        _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
+        _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
         Detail = new DetailViewModel(engine, ui, Rows, clock);
         Gate = gate;
         ShowColumns = true;
@@ -164,6 +169,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
         CatalogLoad load = await _engine.LoadCatalogAsync(_catalogPath, cancellationToken).ConfigureAwait(false);
+        await ShowCatalogAsync(load, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Shows a load in the window and starts the background check of its games. A load of its own (Refresh) and the list the session
+    // holds after a change both come through here, so the rows never come from two places.
+    private async Task ShowCatalogAsync(CatalogLoad load, CancellationToken cancellationToken)
+    {
         (GameId Id, string Name, DateTime? NewestBackupAt)[] games = [];
         string? backupRoot = null;
         if (load.Fatal is null)
@@ -280,14 +292,63 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             return;
         }
 
+        // With no backup folder in the games list the player is asked first (the entry step of every backup, single or bulk).
+        if (!HasBackupFolder(catalog))
+        {
+            FlowTask = ObserveAsync(() => FirstBackupAsync(catalog, game, anyway));
+            return;
+        }
+
         // A busy queue answers "not started" and nothing is shown: the gate disabled the command already.
         _backup.Start(catalog, game, anyway);
     }
 
-    // A follow-up of a snackbar runs after the snackbar closed; the gate decides whether anything may start now.
+    private static bool HasBackupFolder(CatalogLoad catalog) => !string.IsNullOrWhiteSpace(catalog.Data.BackupRootTemplate);
+
+    // The entry step shared by single and bulk backups: the catalog to back up with, which holds a backup folder, or null when the
+    // player cancelled or the writer refused (the player has been told which).
+    private async Task<CatalogLoad?> EnsureBackupFolderAsync(CatalogLoad catalog) =>
+        HasBackupFolder(catalog) ? catalog : await ChooseFolderAsync(catalog).ConfigureAwait(false);
+
+    // Asks for the folder, writes it through the one catalog writer and returns what the session holds afterwards.
+    private async Task<CatalogLoad?> ChooseFolderAsync(CatalogLoad catalog)
+    {
+        string? folder = await _chooser.ChooseAsync(catalog, CancellationToken.None).ConfigureAwait(false);
+        if (folder is null)
+        {
+            _ui.Post(() => Snackbar.Show(Strings.Backup_NoFolderCancelled));
+            return null;
+        }
+
+        CatalogChangeResult result = await _changes
+            .ApplyAsync(data => data with { BackupRootTemplate = folder }, new CatalogEdit(CatalogEditKind.ChangeBackupFolder, null, 0))
+            .ConfigureAwait(false);
+        return result.Outcome == CatalogChangeOutcome.Saved ? _engine.CurrentCatalog : null;
+    }
+
+    private async Task FirstBackupAsync(CatalogLoad catalog, GameId game, bool anyway)
+    {
+        if (await EnsureBackupFolderAsync(catalog).ConfigureAwait(false) is { } withFolder)
+        {
+            await StartWhenIdleAsync(() => _backup.Start(withFolder, game, anyway)).ConfigureAwait(false);
+        }
+    }
+
+    // The write that stored the folder may still be ending when the dialog is gone, so one start that finds the queue busy waits for it to be idle.
+    private async Task StartWhenIdleAsync(Func<StartResult> start)
+    {
+        if (!start().IsStarted)
+        {
+            await _engine.Queue.Drained.ConfigureAwait(false);
+            start();
+        }
+    }
+
+    // A follow-up of a snackbar or of a dialog button may run while the dialog that carries it is still open, so it asks the queue, not
+    // the gate: the gate also refuses while a dialog is open.
     private void BackUpIfIdle(GameId game, bool anyway)
     {
-        if (Gate.CanStart)
+        if (QueueMayStart)
         {
             BackUp(game, anyway);
         }
@@ -295,15 +356,21 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void CheckAgain()
     {
-        if (Gate.CanStart)
+        if (QueueMayStart)
         {
             Refresh();
         }
     }
 
-    // Filled in by the flow that asks for a backup folder.
+    private bool QueueMayStart => CommandGate.CanStartIn(_engine.Queue.Current);
+
+    // The fix of a failure that names the backup folder: the same dialog as the first backup, then the list shows the new folder.
     private void ChooseBackupFolder()
     {
+        if (_catalog is { } catalog && QueueMayStart)
+        {
+            FlowTask = ObserveAsync(() => ChooseFolderAsync(catalog));
+        }
     }
 
     // The one place a backup result becomes words, on the UI thread: a failure is remembered for the detail pane, then a snackbar or a dialog.

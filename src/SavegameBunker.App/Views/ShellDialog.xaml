@@ -2,8 +2,115 @@
     x:Class="SavegameBunker.App.Views.ShellDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="clr-namespace:SavegameBunker.App.Properties"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:vm="clr-namespace:SavegameBunker.App.ViewModels">
+
+    <UserControl.Resources>
+        <!--
+            The content of the first-backup dialog (artboard 42): an information note, the folder field with Browse, and one status
+            line under it. The status line is green with a check for a usable folder and red with an error icon for a refused one;
+            it is absent while there is nothing to say. The words come from the view model or from Strings.resx, never from here.
+        -->
+        <DataTemplate DataType="{x:Type vm:FolderChoiceViewModel}">
+            <StackPanel>
+                <Border
+                    Padding="12,8"
+                    Background="{DynamicResource SavegameBunkerAccBgBrush}"
+                    CornerRadius="4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon
+                            Margin="0,2,8,0"
+                            VerticalAlignment="Top"
+                            FontSize="16"
+                            Foreground="{DynamicResource SavegameBunkerAccentBrush}"
+                            Symbol="Info24" />
+                        <TextBlock
+                            x:Name="FolderNote"
+                            Grid.Column="1"
+                            Style="{StaticResource BodyText}"
+                            Text="{x:Static p:Strings.FolderChoice_Note}"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+
+                <TextBlock
+                    Margin="0,16,0,4"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.FolderChoice_Label}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:TextBox
+                        x:Name="FolderBox"
+                        AutomationProperties.AutomationId="FolderChoiceFolder"
+                        Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" />
+                    <ui:Button
+                        x:Name="FolderBrowse"
+                        Grid.Column="1"
+                        MinWidth="88"
+                        Margin="8,0,0,0"
+                        AutomationProperties.AutomationId="FolderChoiceBrowse"
+                        Command="{Binding BrowseCommand}"
+                        Content="{x:Static p:Strings.FolderChoice_Browse}" />
+                </Grid>
+
+                <StackPanel
+                    x:Name="FolderStatus"
+                    Margin="0,6,0,0"
+                    Orientation="Horizontal">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusText}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <ui:SymbolIcon
+                        Margin="0,2,6,0"
+                        VerticalAlignment="Top"
+                        FontSize="14">
+                        <ui:SymbolIcon.Style>
+                            <Style TargetType="ui:SymbolIcon">
+                                <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOkBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Bad}">
+                                        <Setter Property="Symbol" Value="ErrorCircle24" />
+                                        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:SymbolIcon.Style>
+                    </ui:SymbolIcon>
+                    <TextBlock
+                        x:Name="FolderStatusText"
+                        MaxWidth="440"
+                        Text="{Binding StatusText}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOkBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Bad}">
+                                        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
 
     <!--
         The one template every dialog of the window uses (UI-SPEC section 9): an icon, a title of at most two lines whose full text is
@@ -112,7 +219,8 @@
                         Margin="8,0,0,0"
                         AutomationProperties.AutomationId="{Binding Id, StringFormat=DialogButton:{0}}"
                         Click="OnButtonClick"
-                        Content="{Binding Text}">
+                        Content="{Binding Text}"
+                        IsEnabled="{Binding State.IsEnabled, FallbackValue=True, TargetNullValue=True}">
                         <ui:Button.Style>
                             <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
                                 <Setter Property="Appearance" Value="Secondary" />
