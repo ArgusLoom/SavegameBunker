@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Phase 5 complete, ready to plan Phase 7
-last_updated: "2026-12-17T07:20:01.328Z"
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-12-17T07:39:37.970Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: a7ab3679d724ceb71c3875cdf51959f1b9b80a82
+state_head: 828a81cce53575d1a45ea3919ead88a7ccb76894
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 63
+  completed_plans: 64
   percent: 67
 ---
 
@@ -30,8 +30,8 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 1 of 14
-Status: Executing Phase 07
+Plan: 2 of 14
+Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
 Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
@@ -189,6 +189,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 05]: restore-crash move-in dies with the move-in still to do; recover-crash move-in dies after it
 - [Phase 05]: 05-11: the Phase 5 exit figure is 354 of 357 _V2 results (315 on Linux), none pending; the 355 of 358 recorded at e6a455e was wrong
 - [Phase 05]: 05-11: planner defaults of Phase 5 are recorded for owner confirmation; a second-family review of the restore stays an open owner question
+- [Phase 07]: Start enablement is a pure function of OperationState: Idle, or a running StatusSweep nobody cancelled (PA-13); Cancel only for a running non-sweep kind
+- [Phase 07]: ShellViewModel attaches its QueueBridge in its constructor and posts the initial list through IUiDispatcher, so rows are only written on the UI thread
+- [Phase 07]: WpfDispatcher is created through ForCurrentThread() because RS0030 bans System.Windows.Threading outside Views and Infrastructure
 
 ## Pending Todos
 
@@ -417,8 +420,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-16T16:32:12.185Z
-**Stopped At:** Phase 5 complete, ready to plan Phase 7
+**Last Date:** 2026-12-17T07:39:36.785Z
+**Stopped At:** Completed 07-01-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -498,3 +501,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 05 P06 | 22min | 3 tasks | 10 files |
 | Phase 05 P10 | 25min | 3 tasks | 11 files |
 | Phase 05 P11 | 10min | 3 tasks | 12 files |
+| Phase 07 P01 | 45min | 3 tasks | 29 files |
