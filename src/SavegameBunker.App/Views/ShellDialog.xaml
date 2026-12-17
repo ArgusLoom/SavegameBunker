@@ -225,7 +225,7 @@
                             <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
                                 <Setter Property="Appearance" Value="Secondary" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Role}" Value="{x:Static vm:DialogButtonRole.Primary}">
+                                    <DataTrigger Binding="{Binding IsDefault}" Value="True">
                                         <Setter Property="Appearance" Value="Primary" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Role}" Value="{x:Static vm:DialogButtonRole.Danger}">

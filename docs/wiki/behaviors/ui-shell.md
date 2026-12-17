@@ -318,7 +318,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-175 — A restore can be cancelled until the final step, and the final step says why it cannot
 - **Test:** `RestoreActionsTests.A_cancel_while_the_question_is_open_or_before_the_swap_changes_nothing_and_the_final_step_cannot_be_cancelled` (App tests; `The_band_names_the_game_while_it_is_restored_and_the_cancel_button_has_no_reason_before_the_final_step` sits beside it; `RestoreWindowTests.In_the_final_step_the_Cancel_button_of_the_band_is_disabled_and_its_tooltip_says_why` reads the realised button)
-- **Why it matters:** APP-04, RST-13, UI-SPEC section 4. The band reads "Restoring {game}" while it runs; Cancel works while the question is open and while the backup is extracted, and the game keeps its state. Once the swap has begun the queue is in its final step: Cancel is disabled and its tooltip says "This step takes a few seconds and can't be stopped.", because a cancel there could leave the folder half-written.
+- **Why it matters:** APP-04, RST-13, UI-SPEC section 4. The band reads "Restoring {game}" and "putting back the backup from {date}" while it runs; Cancel works while the question is open and while the backup is extracted, and the game keeps its state. Once the swap has begun the queue is in its final step: Cancel is disabled and its tooltip says "This step takes a few seconds and can't be stopped.", because a cancel there could leave the folder half-written.
 
 ### BHV-UI-236 — An open interrupted restore disables Restore of that game and never Back up
 - **Test:** `RestoreActionsTests.An_open_interrupted_restore_disables_Restore_of_that_game_and_never_Back_up` (App tests: a failed and a cancelled restore, each with the recovery journal left open and not, Back up and Restore of the same row side by side; `The_tooltip_of_a_locked_Restore_says_what_to_do` sits beside it)
@@ -367,3 +367,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-248 — A game that cannot be restored now is left out, and the window never claims it has no backup
 - **Test:** `BulkRestoreTests.A_game_that_cannot_be_restored_now_is_left_out_and_never_said_to_have_no_backup` (App tests; `RestoreActionsTests.Ctrl_R_on_a_game_with_only_incomplete_backups_or_an_unreadable_folder_says_why_nothing_starts` sits beside it)
 - **Why it matters:** APP-12, BHV-BACKUP-033. A blocked game, a disconnected drive and a backup folder that cannot be read are no proof that there is no backup, so the line says "can't be restored right now". A game whose own Restore is off is not restored by a run of several games either, and Ctrl+R says why nothing starts instead of doing nothing.
+
+### BHV-UI-249 — The accent button of a dialog is the one Enter presses
+- **Test:** `DialogHostTests.The_button_Enter_presses_is_the_one_accent_button_of_a_dialog` (App tests)
+- **Why it matters:** UI-SPEC section 9, T-07-30. In the questions that replace or stop something the default is Cancel or Keep waiting. An accent on "Restore backup" would point at the button that Enter does not press.
+
+### BHV-UI-250 — A long snackbar shows its whole text and keeps its buttons
+- **Test:** `RestoreWindowTests.The_longest_snackbar_shows_its_whole_text_and_keeps_both_buttons_inside_the_bar` (App tests)
+- **Why it matters:** UI-SPEC sections 9 and 12.6. The sentence after a restore is wider than the bar. The text wraps, so "Show in folder" and the dismiss button stay reachable.

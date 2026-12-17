@@ -32,7 +32,7 @@ internal static class RestorePromptText
             DialogSeverity.Warning,
             Lines(prompt, nowLocal, culture),
             [
-                new DialogButton(RestoreId, Strings.Restore_Button_Restore, DialogButtonRole.Primary),
+                new DialogButton(RestoreId, Strings.Restore_Button_Restore),
                 new DialogButton(CancelId, Strings.Shell_Cancel, IsDefault: true, IsDismiss: true),
             ]);
     }
@@ -92,7 +92,7 @@ internal static class RestorePromptText
             DialogSeverity.Warning,
             body,
             [
-                new DialogButton(RestoreId, Strings.Restore_Button_Restore, DialogButtonRole.Primary),
+                new DialogButton(RestoreId, Strings.Restore_Button_Restore),
                 new DialogButton(SkipId, Strings.Restore_Button_Skip),
                 new DialogButton(CancelId, Strings.Restore_Button_CancelAll, IsDefault: true, IsDismiss: true),
             ]);

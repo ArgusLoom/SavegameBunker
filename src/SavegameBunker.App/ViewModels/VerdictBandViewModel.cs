@@ -185,7 +185,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     /// <summary>The percent of the game that runs now, or null while its files are read: what its row shows, in a bulk run as in a single one.</summary>
     internal double? GamePercent { get; private set; }
 
-    private (int Place, int Total)? _restorePlace;
+    private (int Place, int Total, DateTime ArchiveTakenAt)? _restore;
 
     /// <summary>
     /// Names the games of the bulk run that starts next, so the band can say which one runs and sum the bytes. Only the shell calls it,
@@ -260,10 +260,10 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
             FeedOverall(id, 0);
         }
 
-        // The place in a restore of several games belongs to that operation alone.
-        if (state.Phase == QueuePhase.Idle || state.Kind != OperationKind.BulkRestore)
+        // What a restore puts back belongs to that operation alone.
+        if (state.Phase == QueuePhase.Idle || state.Kind is not (OperationKind.Restore or OperationKind.BulkRestore))
         {
-            _restorePlace = null;
+            _restore = null;
         }
 
         _state = state;
@@ -280,18 +280,18 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         return state.Kind switch
         {
             OperationKind.BulkBackup when _run is { } run => (run.PlaceOf(state.CurrentGame), run.Targets.Count, run.FinishedCount),
-            OperationKind.BulkRestore when _restorePlace is { } place => (place.Place, place.Total, place.Place - 1),
+            OperationKind.BulkRestore when _restore is { } place => (place.Place, place.Total, place.Place - 1),
             _ => (0, 0, 0),
         };
     }
 
     /// <summary>
-    /// Says which game of a restore of several games runs now, so the title reads "Restoring 2 of 3 · name". The restore flow posts it
-    /// when a game starts and only while its operation is current.
+    /// Says which backup a restore puts back and, in a restore of several games, which of them runs now, so the title reads
+    /// "Restoring 2 of 3 · name". The restore flow posts it when a game starts and only while its operation is current.
     /// </summary>
-    internal void SetRestorePlace(int place, int total)
+    internal void SetRestore(int place, int total, DateTime archiveTakenAt)
     {
-        _restorePlace = (place, total);
+        _restore = (place, total, archiveTakenAt);
         Recompute();
     }
 
@@ -412,12 +412,12 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         string caption = run is not null
             ? (_overall.BytesDone > 0 ? ProgressLine(_overall, culture) : Strings.Band_Running_Checking)
             : restoring
-                ? ProgressLine(_meter, culture)
+                ? RestoreLine(state, culture)
                 : reading ? CheckingLine(culture) : ProgressLine(_meter, culture);
         bool indeterminate = run is not null ? _overall.Percent is null : (!restoring && reading) || _meter.Percent is null;
         string title = run is { Targets.Count: > 1 }
             ? Format(Strings.Band_Bulk_Title, Number(Math.Max(1, run.PlaceOf(state.CurrentGame)), culture), Number(run.Targets.Count, culture), name)
-            : state.Kind == OperationKind.BulkRestore && _restorePlace is { Total: > 1 } place
+            : state.Kind == OperationKind.BulkRestore && _restore is { Total: > 1 } place
                 ? Format(Strings.Band_BulkRestoring_Title, Number(place.Place, culture), Number(place.Total, culture), name)
                 : Format(restoring ? Strings.Band_Restoring_Title : Strings.Band_Backing_Title, name);
         GamePercent = (!restoring && reading) || _meter.Percent is null ? null : _meter.Percent;
@@ -430,6 +430,20 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
             cancel,
             indeterminate);
         Percent = indeterminate ? null : run is not null ? _overall.Percent : _meter.Percent;
+    }
+
+    // "62 % · putting back the backup from 25 Nov 2026 · 380 of 612 MB"; nothing while the question is still open.
+    private string RestoreLine(OperationState state, CultureInfo culture)
+    {
+        if (_restore is not { } restore || state.Phase == QueuePhase.AwaitingConfirmation)
+        {
+            return ProgressLine(_meter, culture);
+        }
+
+        string date = RelativeTimeFormat.Date(restore.ArchiveTakenAt, culture);
+        return _meter.Percent is null
+            ? Format(Strings.Band_Restoring_From, date)
+            : ProgressLine(_meter, culture, Format(Strings.Band_Restoring_FromMid, date));
     }
 
     // "Checking what changed…", then the bytes and the speed once they are known (PA-09).
@@ -446,13 +460,18 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
             : Format(Strings.Band_Running_CheckingBytes, bytes);
     }
 
-    // "64 % · 412 MB of 640 MB · 38 MB/s · about 6 s left"; a figure that is not known is left out.
-    private static string ProgressLine(ProgressMeter meter, CultureInfo culture)
+    // "64 % · 412 MB of 640 MB · 38 MB/s · about 6 s left"; a figure that is not known is left out. What is done follows the percent.
+    private static string ProgressLine(ProgressMeter meter, CultureInfo culture, string? what = null)
     {
         List<string> parts = [];
         if (meter.Percent is { } percent)
         {
             parts.Add(Format(Strings.Row_Percent, Math.Floor(percent).ToString("0", culture)));
+        }
+
+        if (what is not null)
+        {
+            parts.Add(what);
         }
 
         if (meter.BytesTotal > 0)

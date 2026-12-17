@@ -22,16 +22,23 @@
         BorderThickness="1"
         CornerRadius="8"
         Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">
-        <StackPanel Orientation="Horizontal">
+        <!--  The text takes what the buttons leave and wraps, so a long sentence never pushes them out of the bar.  -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock
                 x:Name="SnackbarText"
+                Grid.Column="0"
                 VerticalAlignment="Center"
                 Style="{StaticResource BodyText}"
                 Text="{Binding Text, Mode=OneWay}"
-                TextTrimming="CharacterEllipsis"
-                ToolTip="{Binding Text, Mode=OneWay}" />
+                TextWrapping="Wrap" />
             <ui:Button
                 x:Name="SnackbarAction"
+                Grid.Column="1"
                 Margin="12,0,0,0"
                 Command="{Binding ActionCommand}"
                 Content="{Binding ActionText, Mode=OneWay}">
@@ -47,6 +54,7 @@
             </ui:Button>
             <ui:Button
                 x:Name="SnackbarDismiss"
+                Grid.Column="2"
                 Margin="8,0,0,0"
                 Padding="6"
                 Appearance="Transparent"
@@ -55,6 +63,6 @@
                 ToolTip="{x:Static p:Strings.Snackbar_Dismiss}">
                 <ui:SymbolIcon Symbol="Dismiss24" />
             </ui:Button>
-        </StackPanel>
+        </Grid>
     </Border>
 </UserControl>

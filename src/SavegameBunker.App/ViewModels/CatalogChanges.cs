@@ -194,7 +194,7 @@ internal sealed class CatalogChanges
     }
 
     private DialogButton OpenGamesListButton(bool isDefault) =>
-        new("open", Strings.Dialog_OpenGamesList, isDefault ? DialogButtonRole.Primary : DialogButtonRole.Secondary, IsDefault: isDefault, Closes: false, Run: _openGamesList);
+        new("open", Strings.Dialog_OpenGamesList, IsDefault: isDefault, Closes: false, Run: _openGamesList);
 
     private static DialogButton CloseButton(bool isDefault) => new("close", Strings.Dialog_Close, IsDefault: isDefault, IsDismiss: true);
 

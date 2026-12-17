@@ -15,12 +15,9 @@ internal enum DialogSeverity
     Error,
 }
 
-/// <summary>How a dialog button looks; the default button is chosen by <see cref="DialogButton.IsDefault"/>, not by the role.</summary>
+/// <summary>How a dialog button looks beside the default one: the accent always marks <see cref="DialogButton.IsDefault"/> (UI-SPEC section 9).</summary>
 internal enum DialogButtonRole
 {
-    /// <summary>The accent button of the dialog.</summary>
-    Primary,
-
     /// <summary>A plain button.</summary>
     Secondary,
 
@@ -32,7 +29,7 @@ internal enum DialogButtonRole
 /// <param name="Id">What <see cref="IShellDialogs.ShowAsync"/> returns when the button is pressed.</param>
 /// <param name="Text">The label: a specific verb and noun (UI-SPEC section 9).</param>
 /// <param name="Role">How the button looks.</param>
-/// <param name="IsDefault">True for the button Enter presses; at most one per dialog.</param>
+/// <param name="IsDefault">True for the button Enter presses, which wears the accent; at most one per dialog.</param>
 /// <param name="Closes">False for a button that does its work and leaves the dialog open, such as opening a folder.</param>
 /// <param name="IsDismiss">True for the button Esc and a cancelled token stand for; without one, the last closing button does.</param>
 /// <param name="Run">What a press does before the dialog closes, or instead of closing when <paramref name="Closes"/> is false.</param>
@@ -89,7 +86,7 @@ internal sealed record DialogRequest(
             DialogSeverity.Error,
             [Messages.Describe(error)],
             [
-                new DialogButton("fix", fixText, DialogButtonRole.Primary, IsDefault: true, Run: fix),
+                new DialogButton("fix", fixText, IsDefault: true, Run: fix),
                 new DialogButton("close", closeText, IsDismiss: true),
             ]);
     }

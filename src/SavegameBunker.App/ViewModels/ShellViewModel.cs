@@ -64,10 +64,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _restore = new RestoreActions(engine, dialogs, ui, _sweep, clock, new ProgressSink(ui, OnProgress), target =>
             {
                 Rows.BeginRestore(target.Id, target.Archive);
-                if (target.Total > 1)
-                {
-                    Band.SetRestorePlace(target.Place, target.Total);
-                }
+                Band.SetRestore(target.Place, target.Total, target.Archive.TakenAt);
             },
             OnRestoreResult,
             (target, outcome) => Detail.RecordRestoreResult(target.Id, target.Name, outcome));

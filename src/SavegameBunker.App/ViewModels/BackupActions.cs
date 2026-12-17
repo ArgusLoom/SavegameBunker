@@ -253,7 +253,7 @@ internal sealed class BackupActions
         List<DialogButton> buttons = [];
         if (fix is { } found)
         {
-            buttons.Add(new DialogButton("fix", found.Text, DialogButtonRole.Primary, IsDefault: true, Run: found.Run));
+            buttons.Add(new DialogButton("fix", found.Text, IsDefault: true, Run: found.Run));
         }
 
         buttons.Add(new DialogButton("close", Strings.Dialog_Close, IsDefault: fix is null, IsDismiss: true));

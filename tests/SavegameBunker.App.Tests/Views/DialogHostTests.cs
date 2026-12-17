@@ -189,7 +189,7 @@ public sealed class DialogHostTests(StaHost host)
                 ["Your saves from before the restore are safe."],
                 [
                     new DialogButton("open", "Open folder", Closes: false, Run: () => opened++),
-                    new DialogButton("later", "Not now", DialogButtonRole.Primary, IsDefault: true, IsDismiss: true),
+                    new DialogButton("later", "Not now", IsDefault: true, IsDismiss: true),
                 ]);
 
             Task<string> asked = rig.Dialogs.ShowAsync(request, Ct);

@@ -4,7 +4,7 @@ Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is 
 
 ## [2026-12-17] update | phase 7, fixes after plan 09
 
-`behaviors/ui-shell.md` gains BHV-UI-247 and 248 and extends BHV-UI-182: a restore reads the list of backups off the UI thread, a game that cannot be restored now is never said to have no backup, and Cancel and close given at the final step waits for its end.
+`behaviors/ui-shell.md` gains BHV-UI-247 and 248 and extends BHV-UI-182: a restore reads the list of backups off the UI thread, a game that cannot be restored now is never said to have no backup, and Cancel and close given at the final step waits for its end. BHV-UI-249 and 250 are new from the comparison with the artboards: the accent marks the default button of a dialog, and a long snackbar wraps. BHV-UI-175 names the date of the backup in the band.
 
 ## [2026-12-17] update | phase 7 plan 09, closing the window
 

@@ -119,7 +119,7 @@ internal sealed class BackupFolderChooser
             DialogSeverity.Info,
             [Strings.FolderChoice_Body],
             [
-                new DialogButton("use", Strings.FolderChoice_Use, DialogButtonRole.Primary, IsDefault: true, State: content.UseState),
+                new DialogButton("use", Strings.FolderChoice_Use, IsDefault: true, State: content.UseState),
                 new DialogButton("cancel", Strings.Shell_Cancel, IsDismiss: true),
             ],
             Content: content);

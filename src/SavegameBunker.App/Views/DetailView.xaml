@@ -351,6 +351,9 @@
                                             CommandParameter="{Binding}"
                                             Content="{x:Static p:Strings.Detail_Backup_Restore}"
                                             ToolTipService.ShowOnDisabled="True">
+                                            <ui:Button.Icon>
+                                                <ui:SymbolIcon Symbol="ArrowCounterclockwise24" />
+                                            </ui:Button.Icon>
                                             <ui:Button.Style>
                                                 <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
                                                     <Setter Property="Appearance" Value="Secondary" />
