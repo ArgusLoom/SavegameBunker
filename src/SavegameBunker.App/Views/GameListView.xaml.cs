@@ -114,16 +114,24 @@ public sealed partial class GameListView : UserControl
             return;
         }
 
-        RowViewModel[] selected = [.. GameList.SelectedItems.OfType<RowViewModel>()];
-        RowViewModel? focused = e.AddedItems.OfType<RowViewModel>().LastOrDefault() ?? selected.FirstOrDefault();
+        // Select all and a Shift range also take the rows of a folded group, which the player does not see; they are left out.
+        HashSet<RowViewModel> unseen = [.. e.AddedItems.OfType<RowViewModel>().Where(row => row.IsCollapsed)];
+        RowViewModel[] selected = [.. GameList.SelectedItems.OfType<RowViewModel>().Where(row => !unseen.Contains(row))];
+        RowViewModel? focused = e.AddedItems.OfType<RowViewModel>().LastOrDefault(row => !unseen.Contains(row)) ?? selected.FirstOrDefault();
+        bool extend = (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0;
         _syncing = true;
         try
         {
-            _rows.SetSelection([.. selected.Select(row => row.Id)], focused?.Id);
+            _rows.SetSelection([.. selected.Select(row => row.Id)], focused?.Id, extend);
         }
         finally
         {
             _syncing = false;
+        }
+
+        if (unseen.Count > 0)
+        {
+            SyncFromViewModel();
         }
     }
 

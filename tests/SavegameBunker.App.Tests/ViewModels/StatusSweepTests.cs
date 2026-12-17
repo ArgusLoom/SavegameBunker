@@ -62,7 +62,7 @@ public sealed class StatusSweepTests
         ui.RunPending();
 
         Assert.All(shell.Rows.Rows, row => Assert.Equal(GameStateKind.Never, row.State.Kind));
-        Assert.Equal(1, engine.ProbeCalls);
+        Assert.Equal(2, engine.ProbeCalls);
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class StatusSweepTests
         Assert.All(shell.Rows.Rows.Where(row => row.Id.Value != "g1"), row => Assert.Equal(GameStateKind.Never, row.State.Kind));
 
         // One probe per run of the sweep body, and one after the backup.
-        Assert.Equal(3, engine.ProbeCalls);
+        Assert.Equal(4, engine.ProbeCalls);
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public sealed class StatusSweepTests
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
         ui.RunPending();
 
-        Assert.Equal(1, engine.ProbeCalls);
+        Assert.Equal(2, engine.ProbeCalls);
         Assert.All(shell.Rows.Rows, row => Assert.Equal(GameStateKind.Unknown, row.State.Kind));
         Assert.All(shell.Rows.Rows, row => Assert.Equal(GameGroup.CantCheck, row.Group));
     }

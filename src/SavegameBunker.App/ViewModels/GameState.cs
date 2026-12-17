@@ -222,9 +222,11 @@ internal sealed record GameState
                 return new GameState(GameStateKind.Unknown) { Reason = GameStateReason.RootMissing, LastBackupAt = lastBackup };
             case BackupRootPresence.NotConfigured:
                 // PA-16: no backup folder is chosen, so a game with save data has never been backed up.
+                // A folder that could not be read is not "no saves": it reads as it does under a chosen backup folder.
                 return report.Save.State switch
                 {
                     SaveFolderState.Found => new GameState(GameStateKind.Never),
+                    SaveFolderState.NoSaves when report.Save.Unreadable.Count > 0 => new GameState(GameStateKind.Never),
                     SaveFolderState.NoSaves => new GameState(GameStateKind.NoSaves),
                     _ => throw new ArgumentOutOfRangeException(nameof(report), report.Save.State, "A save folder state without a state."),
                 };

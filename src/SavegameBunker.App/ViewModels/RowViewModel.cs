@@ -184,6 +184,16 @@ internal sealed partial class RowViewModel : ObservableObject
         Refresh(nowLocal, culture);
     }
 
+    /// <summary>Takes the last status back, so the row says Checking… and has no buttons until its next check; it keeps its group.</summary>
+    internal void ForgetStatus(DateTime nowLocal, CultureInfo culture)
+    {
+        Report = null;
+        State = GameState.Checking;
+        CanBackUp = CanRestore = false;
+        BackUpDisabledReason = RestoreDisabledReason = Strings.Reason_Checking;
+        Refresh(nowLocal, culture);
+    }
+
     /// <summary>Sets what the row shows over its state; <paramref name="percent"/> is only read for <see cref="RowActivity.Running"/>.</summary>
     internal void SetActivity(RowActivity activity, int? percent, DateTime nowLocal, CultureInfo culture)
     {
@@ -247,7 +257,7 @@ internal sealed partial class RowViewModel : ObservableObject
             case GameStateKind.Unknown when state.Reason == GameStateReason.RootOffline:
                 return (false, Strings.Reason_DriveOffline, false, Strings.Reason_DriveOffline);
             case GameStateKind.Unknown when state.Reason == GameStateReason.RootMissing:
-                bool saves = report.Save.State == SaveFolderState.Found;
+                bool saves = report.Save.State == SaveFolderState.Found || report.Save.Unreadable.Count > 0;
                 return (saves, saves ? null : Strings.Reason_NoSaves, false, Strings.Reason_NoBackup);
             case GameStateKind.Unknown:
                 return (false, Strings.Reason_CantCheck, false, Strings.Reason_CantCheck);

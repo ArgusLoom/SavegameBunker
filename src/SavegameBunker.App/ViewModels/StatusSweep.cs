@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
@@ -25,12 +26,19 @@ namespace SavegameBunker.App.ViewModels;
 /// </remarks>
 internal sealed class StatusSweep
 {
+    // What a check that threw is reported as: no verdict, worded "Can't check right now".
+    private static readonly StatusReport CannotCheck = new(
+        new SaveSummary(SaveFolderState.Found, 0, 0, null, false, [], []),
+        new StatusVerdict(StatusVerdictKind.BackupFolderNotAvailable, null, null),
+        null);
+
     private readonly IShellEngine _engine;
     private readonly IUiDispatcher _ui;
     private readonly Action<RootInfo> _onRoot;
     private readonly Lock _gate = new();
     private readonly HashSet<GameId> _checked = [];
     private Work? _work;
+    private BackupRootPresence? _presence;
 
     /// <summary>
     /// Creates the sweep over <paramref name="engine"/>. Results reach the rows through the queue bridge; what the probe found
@@ -53,6 +61,7 @@ internal sealed class StatusSweep
         {
             _checked.Clear();
             _work = null;
+            _presence = null;
         }
     }
 
@@ -99,6 +108,7 @@ internal sealed class StatusSweep
     private async Task SweepAsync(OperationContext context, CancellationToken cancellationToken)
     {
         Work? probed = null;
+        ExceptionDispatchInfo? fault = null;
         while (Next() is var (work, game))
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -109,7 +119,19 @@ internal sealed class StatusSweep
             }
 
             context.SetCurrentGame(game);
-            StatusReport report = await _engine.CheckStatusAsync(work.Catalog, game, cancellationToken).ConfigureAwait(false);
+            StatusReport report;
+            try
+            {
+                report = await _engine.CheckStatusAsync(work.Catalog, game, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                // The engine promises not to throw. If it does, this game can't be checked and the others still are; the fault is
+                // thrown at the end, so the queue reports it.
+                fault ??= ExceptionDispatchInfo.Capture(exception);
+                report = CannotCheck;
+            }
+
             if (IsCurrent(work.Catalog))
             {
                 Report(context, work.Catalog, game, report);
@@ -117,19 +139,25 @@ internal sealed class StatusSweep
         }
 
         context.SetCurrentGame(null);
+        fault?.Throw();
     }
 
     /// <summary>
     /// The check a single-game operation does after its work: the root is probed again, because a first backup may have
     /// created it, and the game's status is reported as a second completion of the same operation, with the same id the
-    /// operation gave <c>SetCurrentGame</c> (R-04).
+    /// operation gave <c>SetCurrentGame</c> (R-04). When the root changed, what the sweep found under the old one is void, and
+    /// the other games are checked again as soon as the operation has ended.
     /// </summary>
     public async Task CheckAfterWorkAsync(OperationContext context, CatalogLoad catalog, GameId game, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(game);
-        PostRoot(catalog);
+        if (PostRoot(catalog) && CurrentWork() is { } work)
+        {
+            _ = StartWhenIdleAsync(work);
+        }
+
         Report(context, catalog, game, await _engine.CheckStatusAsync(catalog, game, cancellationToken).ConfigureAwait(false));
     }
 
@@ -163,13 +191,33 @@ internal sealed class StatusSweep
         }
     }
 
-    private void PostRoot(CatalogLoad catalog)
+    private Work? CurrentWork()
+    {
+        lock (_gate)
+        {
+            return _work;
+        }
+    }
+
+    // True when the root is no longer what the last probe since the load found; every result is forgotten then.
+    private bool PostRoot(CatalogLoad catalog)
     {
         Result<string> resolved = _engine.ResolveBackupRoot(catalog);
         string? root = resolved.IsSuccess ? resolved.Value : null;
         BackupRootPresence presence = _engine.ProbeRoot(root);
         var info = new RootInfo(root, presence, presence == BackupRootPresence.Available ? _engine.FreeSpaceOf(root) : null);
         _ui.Post(() => _onRoot(info));
+        lock (_gate)
+        {
+            bool changed = _presence is { } before && before != presence;
+            _presence = presence;
+            if (changed)
+            {
+                _checked.Clear();
+            }
+
+            return changed;
+        }
     }
 
     // One catalog load and its games; compared by reference, so two loads of the same file stay apart.

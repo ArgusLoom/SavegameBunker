@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Progress;
@@ -109,13 +110,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     public RelayCommand CancelCommand { get; }
 
     /// <summary>Backs up the game of the row a menu was opened from; the row is the parameter.</summary>
-    public RelayCommand<RowViewModel> BackUpRowCommand { get; }
+    public RelayCommand<object> BackUpRowCommand { get; }
 
     /// <summary>Reads the games list again and checks every game; the selection stays.</summary>
     public RelayCommand RefreshCommand { get; }
 
     /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
-    public RelayCommand<RowViewModel> OpenSaveFolderCommand { get; }
+    public RelayCommand<object> OpenSaveFolderCommand { get; }
 
     /// <summary>Opens the games list in the editor.</summary>
     public RelayCommand<object> OpenGamesListCommand { get; }
@@ -180,6 +181,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         var root = _engine.ResolveBackupRoot(load);
         string? backupRoot = root.IsSuccess ? root.Value : null;
+
+        // One probe instead of one wait per game: on a share that does not answer every listing would run into its timeout.
+        bool reachable = _engine.ProbeRoot(backupRoot) == BackupRootPresence.Available;
         List<(GameId, string, DateTime?)> games = [];
         foreach (CatalogGame game in load.Data.Games)
         {
@@ -190,7 +194,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             }
 
             // The listing is newest first.
-            DateTime? newest = _engine.ListArchives(backupRoot, id).Archives is [var latest, ..] ? latest.TakenAt : null;
+            DateTime? newest = reachable && _engine.ListArchives(backupRoot, id).Archives is [var latest, ..] ? latest.TakenAt : null;
             games.Add((id, game.DisplayName, newest));
         }
 
@@ -289,14 +293,21 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     // A failure is never silent (BHV-UI-006, BHV-UI-028). Success needs no words yet: Explorer or the editor is the answer.
-    private void ReportOpen(OpenResult result, string path, bool isFolder) =>
+    private void ReportOpen(OpenResult result, string path, bool isFolder)
+    {
+        if (result.Outcome == OpenOutcome.OpenedInExplorer)
+        {
+            // Worth a word but not a failure, so not in the red text of the status bar.
+            Snackbar.Show(Format(Strings.Open_OpenedInExplorer, path));
+        }
+
         StatusText = result.Outcome switch
         {
-            OpenOutcome.Opened => null,
-            OpenOutcome.OpenedInExplorer => Format(Strings.Open_OpenedInExplorer, path),
+            OpenOutcome.Opened or OpenOutcome.OpenedInExplorer => null,
             OpenOutcome.NotFound => isFolder ? Strings.Open_NoSaveFolder : Strings.Open_NotFound,
             _ => Format(Strings.Open_Failed, path, result.Detail ?? string.Empty),
         };
+    }
 
     private static string Format(string template, params object[] arguments) =>
         string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(template), arguments);

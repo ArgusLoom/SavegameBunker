@@ -53,21 +53,34 @@ internal sealed class CommandGate
         return command;
     }
 
-    /// <summary>Makes a command with a parameter that starts an operation.</summary>
-    public RelayCommand<T> MakeStart<T>(Action<T?> execute, Func<T?, bool>? extra = null)
-    {
-        var command = new RelayCommand<T>(execute, parameter => CanStart && (extra?.Invoke(parameter) ?? true));
-        _commands.Add(command);
-        return command;
-    }
+    /// <summary>
+    /// Makes a command with a parameter that starts an operation. A parameter of another type disables it: an open menu whose
+    /// row left the list passes a placeholder of WPF, and a typed relay command would throw on it.
+    /// </summary>
+    public RelayCommand<object> MakeStart<T>(Action<T?> execute, Func<T?, bool>? extra = null)
+        where T : class =>
+        Make(execute, parameter => CanStart && (extra?.Invoke(parameter) ?? true));
 
     /// <summary>
     /// Makes a command of the window that starts no operation, such as opening a folder: it stays available while an operation
     /// runs, because it changes nothing the queue protects. It runs when <paramref name="extra"/> holds.
     /// </summary>
-    public RelayCommand<T> MakeWindowAction<T>(Action<T?> execute, Func<T?, bool>? extra = null)
+    public RelayCommand<object> MakeWindowAction<T>(Action<T?> execute, Func<T?, bool>? extra = null)
+        where T : class =>
+        Make(execute, parameter => extra?.Invoke(parameter) ?? true);
+
+    private RelayCommand<object> Make<T>(Action<T?> execute, Func<T?, bool> canExecute)
+        where T : class
     {
-        var command = new RelayCommand<T>(execute, parameter => extra?.Invoke(parameter) ?? true);
+        var command = new RelayCommand<object>(
+            parameter =>
+            {
+                if (parameter is null or T)
+                {
+                    execute((T?)parameter);
+                }
+            },
+            parameter => parameter is null or T && canExecute((T?)parameter));
         _commands.Add(command);
         return command;
     }

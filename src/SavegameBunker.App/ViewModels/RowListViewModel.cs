@@ -194,7 +194,7 @@ internal sealed class RowListViewModel : ObservableObject
                 : (Rows.FirstOrDefault(row => row.Group == GameGroup.NeedsYou) ?? Rows.FirstOrDefault())?.Id;
         }
 
-        _filled = true;
+        _filled |= _all.Count > 0;
         OnPropertyChanged(nameof(SearchPlaceholder));
         OnPropertyChanged(nameof(TotalCount));
         RebuildGroups();
@@ -240,7 +240,8 @@ internal sealed class RowListViewModel : ObservableObject
 
     /// <summary>
     /// Takes what the backup root is like. A change words every checked row again, because the root decides between
-    /// "backed up" and "can't check" (UI-SPEC section 3, PA-14).
+    /// "backed up" and "can't check" (UI-SPEC section 3, PA-14). A report that found no backup folder says nothing once there
+    /// is one, so its row waits for the check that the sweep makes after such a change.
     /// </summary>
     internal void SetRoot(BackupRootPresence root)
     {
@@ -252,7 +253,15 @@ internal sealed class RowListViewModel : ObservableObject
         _root = root;
         foreach (RowViewModel row in _all.Where(row => row.Report is not null).ToList())
         {
-            ApplyStatus(row, row.Report!);
+            if (root == BackupRootPresence.Available && row.Report!.Verdict.Kind == StatusVerdictKind.BackupFolderNotAvailable)
+            {
+                row.ForgetStatus(_clock.GetLocalNow().DateTime, CultureInfo.CurrentCulture);
+                StateApplied?.Invoke(this, row.Id);
+            }
+            else
+            {
+                ApplyStatus(row, row.Report!);
+            }
         }
     }
 
@@ -321,15 +330,26 @@ internal sealed class RowListViewModel : ObservableObject
 
     /// <summary>
     /// Sets the selection from the view: with two or more games they are ticked (visible rows only; a hidden ticked game
-    /// keeps its tick), with one or none the visible ticks end. <paramref name="focused"/> is the game the detail pane follows.
+    /// keeps its tick), with one or none every tick ends. <paramref name="focused"/> is the game the detail pane follows.
     /// </summary>
+    /// <param name="ids">The selected games of the view.</param>
+    /// <param name="focused">The game the detail pane follows.</param>
+    /// <param name="extend">True for a Ctrl or Shift gesture, which adds to the ticked games that a search hides.</param>
     internal void SetSelection(IReadOnlyCollection<GameId> ids, GameId? focused, bool extend = false)
     {
         ArgumentNullException.ThrowIfNull(ids);
-        bool multi = ids.Count >= 2;
-        foreach (RowViewModel row in Rows)
+        int hidden = extend ? _all.Count(row => row.IsChecked && !Matches(row)) : 0;
+        bool multi = ids.Count + hidden >= 2;
+        foreach (RowViewModel row in _all)
         {
-            row.SetChecked(multi && ids.Contains(row.Id));
+            if (Matches(row))
+            {
+                row.SetChecked(multi && ids.Contains(row.Id));
+            }
+            else if (!multi || (!extend && ids.Count < 2))
+            {
+                row.SetChecked(false);
+            }
         }
 
         SelectedGameId = focused ?? (ids.Count == 1 ? ids.First() : null);

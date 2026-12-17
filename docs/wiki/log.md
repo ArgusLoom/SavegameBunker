@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7, findings of the interim review
+
+`behaviors/ui-shell.md` gains BHV-UI-139 (a backup folder that appears or goes has every game checked again) and extends BHV-UI-118, 123, 124, 126, 144 and 147 with the cases of the interim review.
+
 ## [2026-12-17] update | phase 7, fixes after plan 07
 
 `behaviors/ui-shell.md` gains BHV-UI-138 and 240 to 244: a refresh during a sweep checks the new list, every row stands under the header of its group after a change of state, the selected row wears the token tint, the row of a running backup shows its percent as a bar, the multi view stacks tiles, and the title bar names the version. BHV-UI-120 changes: "Backed up" comes before "No save data yet", as UI-SPEC section 1 orders them.
