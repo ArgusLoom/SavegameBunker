@@ -182,6 +182,22 @@ Snackbars: restore done, bulk restore result, games left out.
 
 None beyond the plan's register. The restore asks first and writes nothing on Cancel; the lock disables Restore only; the final step cannot be closed or cancelled; the close flow adds no disk access.
 
+## After the plan: findings of the orchestrator's check
+
+Found by reading the code and by rendering the window against the artboards; each has a test that failed first.
+
+| Finding | Fix |
+|---------|-----|
+| Cancel and close, answered when the final step had just begun, was refused instead of waiting for its end (UI-SPEC section 9) | The answer counts: wait without a limit, then close (BHV-UI-182) |
+| Ctrl+R and the restore of several games read the backup folder on the UI thread (against T-07-19); this replaces the first assumption above | Read on the thread pool, start afterwards only when nothing changed meanwhile (BHV-UI-247) |
+| A blocked game was restored by a run of several games; an unreadable folder or a missing drive counted as "no backup"; Ctrl+R with only incomplete backups did nothing without a word | Left out as "can't be restored right now", and Ctrl+R says why (BHV-UI-248) |
+| The accent was on "Restore backup", and on no button of the close questions | The accent marks the default button; `DialogButtonRole.Primary` is gone (BHV-UI-249) |
+| The snackbar after a restore was cut, with both buttons outside the bar | The text wraps (BHV-UI-250) |
+| No restore icon on "Restore…"; no backup date in the band | Both added (BHV-UI-170, 175) |
+| One test read the list of backups without waiting for it and failed in the full run | The test waits |
+
+More draft texts for section 16 (07-13): `Restore_Bulk_Unavailable_One`, `Restore_Bulk_Unavailable_Many`, `Band_Restoring_From`.
+
 ## Self-Check: PASSED
 
 Created files exist (`CloseFlow.cs`, five test files). Commits found on the branch: 37d97a9, 57fd31b, 064faee, d4908fa, a4d4665, 5506ad4, 41094f4, a69dd8a.
