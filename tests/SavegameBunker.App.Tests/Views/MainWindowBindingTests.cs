@@ -323,6 +323,31 @@ public sealed class MainWindowBindingTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-251")]
+    public async Task The_first_run_icon_is_256_wide_and_gives_way_when_the_window_is_at_its_minimum_height()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine());
+            var icon = Visuals.Get<Image>(rig.Window, "FirstRunIcon");
+            Assert.Equal(256, icon.MaxHeight);
+
+            rig.Window.Width = rig.Window.MinWidth;
+            rig.Window.Height = rig.Window.MinHeight;
+            await rig.SettleAsync();
+
+            var hint = Visuals.Get<FrameworkElement>(rig.Window, "FirstRunHint");
+            var status = Visuals.Get<FrameworkElement>(rig.Window, "StatusBar");
+            var text = Visuals.Get<FrameworkElement>(rig.Window, "FirstRunTitle");
+            double Top(FrameworkElement element) => element.TransformToAncestor(rig.Window).Transform(default).Y;
+            Assert.True(icon.ActualHeight >= 100, $"The icon is only {icon.ActualHeight} high.");
+            Assert.True(Top(icon) >= 40, "The icon is cut at the top, where the title bar's row ends.");
+            Assert.True(Top(icon) + icon.ActualHeight <= Top(text), "The icon is cut at the bottom.");
+            Assert.True(Top(hint) + hint.ActualHeight + 24 <= Top(status), "The hint stands too close to the status bar.");
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-140")]
     public async Task The_window_has_the_minimum_size_and_the_start_size_of_the_spec()
     {

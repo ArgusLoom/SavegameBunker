@@ -217,56 +217,67 @@
         </Grid>
 
         <!--  First run (UI-SPEC section 11): no band, no columns; the two buttons are the Phase 8 entry points.  -->
-        <StackPanel
+        <Grid
             x:Name="FirstRun"
             Grid.Row="1"
             Grid.RowSpan="2"
+            Margin="0,24"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Visibility="{Binding ShowFirstRun, Converter={StaticResource BoolToVisibility}}">
+            <!--  The icon takes the height the text leaves, up to its own size, so a small window cuts neither.  -->
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Image
-                Width="88"
-                Height="88"
+                x:Name="FirstRunIcon"
+                Grid.Row="0"
+                MaxWidth="256"
+                MaxHeight="256"
                 Margin="0,0,0,24"
                 RenderOptions.BitmapScalingMode="HighQuality"
                 Source="pack://application:,,,/SavegameBunker.App;component/empty-state-icon.png" />
-            <TextBlock
-                x:Name="FirstRunTitle"
-                HorizontalAlignment="Center"
-                Style="{StaticResource TitleText}"
-                Text="{x:Static p:Strings.FirstRun_Title}"
-                TextAlignment="Center" />
-            <TextBlock
-                MaxWidth="380"
-                Margin="0,8,0,24"
-                HorizontalAlignment="Center"
-                Foreground="{DynamicResource SavegameBunkerT2Brush}"
-                Style="{StaticResource BodyText}"
-                Text="{x:Static p:Strings.FirstRun_Body}"
-                TextAlignment="Center"
-                TextWrapping="Wrap" />
-            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                <ui:Button
-                    x:Name="FirstRunFindButton"
-                    Appearance="Primary"
-                    Content="{x:Static p:Strings.FirstRun_Find}"
-                    IsEnabled="False"
-                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                    ToolTipService.ShowOnDisabled="True" />
-                <ui:Button
-                    x:Name="FirstRunAddButton"
-                    Margin="8,0,0,0"
-                    Content="{x:Static p:Strings.FirstRun_Add}"
-                    IsEnabled="False"
-                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                    ToolTipService.ShowOnDisabled="True" />
+            <StackPanel Grid.Row="1">
+                <TextBlock
+                    x:Name="FirstRunTitle"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource TitleText}"
+                    Text="{x:Static p:Strings.FirstRun_Title}"
+                    TextAlignment="Center" />
+                <TextBlock
+                    MaxWidth="380"
+                    Margin="0,8,0,24"
+                    HorizontalAlignment="Center"
+                    Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                    Style="{StaticResource BodyText}"
+                    Text="{x:Static p:Strings.FirstRun_Body}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                    <ui:Button
+                        x:Name="FirstRunFindButton"
+                        Appearance="Primary"
+                        Content="{x:Static p:Strings.FirstRun_Find}"
+                        IsEnabled="False"
+                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                        ToolTipService.ShowOnDisabled="True" />
+                    <ui:Button
+                        x:Name="FirstRunAddButton"
+                        Margin="8,0,0,0"
+                        Content="{x:Static p:Strings.FirstRun_Add}"
+                        IsEnabled="False"
+                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                        ToolTipService.ShowOnDisabled="True" />
+                </StackPanel>
+                <TextBlock
+                    x:Name="FirstRunHint"
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.FirstRun_Hint}" />
             </StackPanel>
-            <TextBlock
-                Margin="0,24,0,0"
-                HorizontalAlignment="Center"
-                Style="{StaticResource LabelText}"
-                Text="{x:Static p:Strings.FirstRun_Hint}" />
-        </StackPanel>
+        </Grid>
 
         <views:StatusBarView
             x:Name="StatusBar"

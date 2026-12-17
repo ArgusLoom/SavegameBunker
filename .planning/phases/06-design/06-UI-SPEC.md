@@ -125,7 +125,7 @@ dark shield. It is the brand mark and the only artwork in the app. Three files, 
 |------|------|-----|
 | `app.ico` | multi-size | `ApplicationIcon`: the .exe, taskbar, Alt+Tab, Explorer |
 | `titlebar-icon.png` | 32 × 32 px | `ui:TitleBar` icon, 16 DIP, as a pack resource (`ui:ImageIcon`); a .png because `ImageSource`'s type converter handles .ico unreliably |
-| `empty-state-icon.png` | 256 × 256 px (owner, 2026-12-17; v1 has 128) | First run (§11) and About (§9), 88 DIP, as in v1's About window; sharp up to 250 % scaling, drawn with `BitmapScalingMode=HighQuality` |
+| `empty-state-icon.png` | 256 × 256 px (owner, 2026-12-17; v1 has 128) | First run (§11) at 256 DIP, 1:1 at 100 % scaling, smaller only when the window is too low for it (owner, 2026-12-17); About (§9) at 88 DIP, as in v1's About window; drawn with `BitmapScalingMode=HighQuality` |
 
 Rules: the icon is shown as drawn, never recoloured, tinted or put on a tile, and it is the same in
 light and dark (its silver rim carries it on both backgrounds). Its green is artwork, not a token:
@@ -526,7 +526,7 @@ Snackbars (non-blocking, one follow-up, dismiss ×):
 
 ## 11. Empty first run
 
-Band hidden. Centre: the app icon (`empty-state-icon.png`, 88 DIP, no tile, §2), "Keep your game saves safe", one sentence, **Find games on this PC**
+Band hidden. Centre: the app icon (`empty-state-icon.png`, 256 DIP, no tile, §2), "Keep your game saves safe", one sentence, **Find games on this PC**
 (Primary), **Add a game manually…**, hint "You can also drop a save folder onto this window."
 Status bar: "Backups: not chosen yet · the first backup asks for a folder".
 
