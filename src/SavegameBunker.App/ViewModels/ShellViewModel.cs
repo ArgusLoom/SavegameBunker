@@ -86,6 +86,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
+        ChooseBackupFolderCommand = Gate.MakeStart(() => { });
 
         // Restore: Ctrl+R on the selection, the menu on its row, the button on one backup of the pane. The lock of an open interrupted
         // restore sits in the row's CanRestore, so all three read it (R-01).
@@ -204,6 +205,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Reads the games list again and checks every game; the selection stays.</summary>
     public RelayCommand RefreshCommand { get; }
+
+    /// <summary>The band's Choose backup folder button when the backup folder cannot be reached: the same folder dialog as the first backup (BHV-UI-195).</summary>
+    public RelayCommand ChooseBackupFolderCommand { get; }
 
     /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
     public RelayCommand<object> OpenSaveFolderCommand { get; }

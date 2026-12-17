@@ -1500,4 +1500,28 @@
     <value>Waiting for your answer</value>
     <comment>DRAFT. Band caption while a recovery question is open.</comment>
   </data>
+  <data name="Reminder_Body_One" xml:space="preserve">
+    <value>This game changed since its last backup, or was never backed up.</value>
+    <comment>DRAFT. Body of the startup reminder for one game (UI-SPEC 12.5, artboard 36).</comment>
+  </data>
+  <data name="Reminder_Body_Many" xml:space="preserve">
+    <value>These games changed since their last backup, or were never backed up.</value>
+    <comment>DRAFT. Body of the startup reminder for several games.</comment>
+  </data>
+  <data name="Reminder_Entry" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>DRAFT. One line of the reminder list: {0} game name, {1} size of its save data.</comment>
+  </data>
+  <data name="Reminder_Note" xml:space="preserve">
+    <value>About {0}</value>
+    <comment>DRAFT. Note of the startup reminder when the free space is not known: {0} total size of the save data.</comment>
+  </data>
+  <data name="Reminder_NoteFree" xml:space="preserve">
+    <value>About {0} · {1} free on {2}</value>
+    <comment>DRAFT. Note of the startup reminder: {0} total size, {1} free space, {2} drive of the backup folder.</comment>
+  </data>
+  <data name="Reminder_NotNow" xml:space="preserve">
+    <value>Not now</value>
+    <comment>DRAFT. Dismissing button of the startup reminder.</comment>
+  </data>
 </root>

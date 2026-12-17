@@ -3112,5 +3112,53 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Band_Recovery_Waiting", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to This game changed since its last backup, or was never backed up..
+        /// </summary>
+        public static string Reminder_Body_One {
+            get {
+                return ResourceManager.GetString("Reminder_Body_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to These games changed since their last backup, or were never backed up..
+        /// </summary>
+        public static string Reminder_Body_Many {
+            get {
+                return ResourceManager.GetString("Reminder_Body_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · {1}.
+        /// </summary>
+        public static string Reminder_Entry {
+            get {
+                return ResourceManager.GetString("Reminder_Entry", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0}.
+        /// </summary>
+        public static string Reminder_Note {
+            get {
+                return ResourceManager.GetString("Reminder_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} · {1} free on {2}.
+        /// </summary>
+        public static string Reminder_NoteFree {
+            get {
+                return ResourceManager.GetString("Reminder_NoteFree", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string Reminder_NotNow {
+            get {
+                return ResourceManager.GetString("Reminder_NotNow", resourceCulture);
+            }
+        }
     }
 }

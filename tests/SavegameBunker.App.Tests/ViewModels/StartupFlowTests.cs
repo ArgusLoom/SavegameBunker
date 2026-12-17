@@ -1,10 +1,17 @@
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
+using SavegameBunker.App.Views;
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.Tests.ViewModels;
@@ -317,5 +324,279 @@ public sealed class StartupFlowTests(StaHost host)
         Assert.Equal(before, await File.ReadAllBytesAsync(world.CatalogPath, Ct));
         // No safety copy and no temp file beside it (a wildcard would also match the file itself).
         Assert.Equal(["games.json"], Directory.EnumerateFiles(world.Root).Select(Path.GetFileName).Where(name => name!.StartsWith("games.json", StringComparison.Ordinal)).ToArray());
+    }
+
+    // ---- The health check of the backup folder and the startup reminder (BHV-UI-194, BHV-UI-195) ----
+
+    // Every game needs a backup unless the test says otherwise; the save data of the n-th game is n * 2 KB.
+    private static FakeEngine NeedingBackup(params string[] games)
+    {
+        DateTime now = TimeProvider.System.GetLocalNow().DateTime;
+        return new FakeEngine([.. games.Select(game => (game, "Game " + game))])
+        {
+            StatusResult = game => Reports.Of(StatusVerdictKind.Changed, newest: now.AddDays(-3), bytes: 2048 * (1 + Array.IndexOf(games, game.Value)), game: game.Value),
+            Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, now.AddDays(-3))]),
+            Free = 5L * 1024 * 1024 * 1024,
+        };
+    }
+
+    private static string Fmt(string template, params object[] arguments) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(template), arguments);
+
+    private static string Size(long bytes) => SizeFormat.Describe(bytes, System.Globalization.CultureInfo.CurrentCulture);
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task Three_games_that_need_a_backup_get_one_reminder_with_names_sizes_and_free_space_and_Back_up_runs_the_bulk_run()
+    {
+        FakeEngine engine = NeedingBackup("alpha", "beta", "gamma", "delta");
+        Func<GameId, StatusReport> original = engine.StatusResult!;
+        engine.StatusResult = game => game.Value == "delta" ? Reports.Of(StatusVerdictKind.UpToDate, newest: TimeProvider.System.GetLocalNow().DateTime, game: game.Value) : original(game);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        dialogs.Events = engine.Events;
+        dialogs.Answer = _ => StartupReminder.BackUpId;
+
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        DialogRequest reminder = Assert.Single(dialogs.Requests);
+        Assert.Equal(Fmt(Strings.Band_Needs_Many, "3"), reminder.Title);
+        Assert.Equal(Strings.Reminder_Body_Many, Assert.Single(reminder.Body));
+        Assert.Equal(["Game alpha \u00B7 " + Size(2048), "Game beta \u00B7 " + Size(2048 * 2), "Game gamma \u00B7 " + Size(2048 * 3)], reminder.Entries);
+        Assert.Equal(Fmt(Strings.Reminder_NoteFree, Size(2048 * 6), Size(5L * 1024 * 1024 * 1024), "C:"), reminder.Note);
+        Assert.Equal([StartupReminder.BackUpId, StartupReminder.NotNowId], reminder.Buttons.Select(button => button.Id).ToArray());
+        Assert.Equal(Fmt(Strings.Band_BackUp_Many, "3"), reminder.Buttons[0].Text);
+        Assert.Equal(StartupReminder.BackUpId, reminder.DefaultId);
+        Assert.Equal(StartupReminder.NotNowId, reminder.DismissId);
+        Assert.Equal(["alpha", "beta", "gamma"], engine.BackUpOrder.Order().ToArray());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task Not_now_backs_nothing_up_and_the_start_ends()
+    {
+        FakeEngine engine = NeedingBackup("alpha", "beta");
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        dialogs.Answer = _ => StartupReminder.NotNowId;
+
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        Assert.Single(dialogs.Requests);
+        Assert.Equal(0, engine.BackUpCalls);
+        Assert.Equal(Fmt(Strings.Band_Needs_Many, "2"), Assert.Single(dialogs.Requests).Title);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task One_game_that_needs_a_backup_is_named_in_the_singular()
+    {
+        FakeEngine engine = NeedingBackup("alpha");
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        dialogs.Answer = _ => StartupReminder.NotNowId;
+
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        DialogRequest reminder = Assert.Single(dialogs.Requests);
+        Assert.Equal(Strings.Band_Needs_One, reminder.Title);
+        Assert.Equal(Strings.Reminder_Body_One, Assert.Single(reminder.Body));
+        Assert.Equal(Strings.Band_BackUp_One, reminder.Buttons[0].Text);
+    }
+
+    public static TheoryData<string> NoReminder() => new() { "all backed up", "no games", "drive offline" };
+
+    [Theory]
+    [MemberData(nameof(NoReminder))]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task No_reminder_when_nothing_needs_a_backup_there_are_no_games_or_the_drive_is_offline(string situation)
+    {
+        FakeEngine engine = situation switch
+        {
+            "no games" => new FakeEngine(),
+            "drive offline" => NeedingBackup("alpha", "beta"),
+            _ => new FakeEngine(("alpha", "Alpha Quest"), ("beta", "Beta Run")),
+        };
+        if (situation == "drive offline")
+        {
+            engine.Presence = BackupRootPresence.VolumeOffline;
+        }
+        else if (situation == "all backed up")
+        {
+            engine.StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: TimeProvider.System.GetLocalNow().DateTime, game: game.Value);
+        }
+
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        Assert.Empty(dialogs.Requests);
+        Assert.Equal(0, engine.BackUpCalls);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task A_dialog_of_this_start_means_no_reminder()
+    {
+        FakeEngine engine = NeedingBackup("alpha", "beta");
+        engine.Problems = [Damaged(CatalogProblemKind.MissingSaveDir, "Gamma Run", 3, 20)];
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        Assert.Equal(Strings.Dialog_Damaged_Title, Assert.Single(dialogs.Requests).Title);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task A_backup_the_player_started_before_the_check_settled_comes_first_and_the_reminder_names_only_the_games_still_open()
+    {
+        FakeEngine engine = NeedingBackup("alpha", "beta", "gamma");
+        bool alphaBackedUp = false;
+        DateTime now = TimeProvider.System.GetLocalNow().DateTime;
+        engine.StatusResult = game => game.Value == "alpha" && Volatile.Read(ref alphaBackedUp)
+            ? Reports.Of(StatusVerdictKind.UpToDate, newest: now, game: game.Value)
+            : Reports.Of(StatusVerdictKind.Changed, newest: now.AddDays(-3), game: game.Value);
+        engine.DuringBackUp = (_, _) => Volatile.Write(ref alphaBackedUp, true);
+        FakeEngine.Gate held = engine.HoldCheck("gamma");
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        dialogs.Answer = _ => StartupReminder.NotNowId;
+
+        Task start = shell.StartAsync();
+        await held.Entered.Task.WaitAsync(Timeout, Ct);
+        await UntilAsync(ui, () => shell.Rows.Find(GameId.Create("alpha")!)!.State.Kind == GameStateKind.Changed);
+        shell.BackUpRowCommand.Execute(shell.Rows.Find(GameId.Create("alpha")!));
+        held.Release();
+        await FinishAsync(start, ui, engine);
+
+        Assert.Equal(["alpha"], engine.BackUpOrder);
+        DialogRequest reminder = Assert.Single(dialogs.Requests);
+        Assert.Equal(Fmt(Strings.Band_Needs_Many, "2"), reminder.Title);
+        Assert.Equal(["Game beta", "Game gamma"], reminder.Entries!.Select(line => line.Split(" \u00B7 ")[0]).ToArray());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task A_refresh_after_the_reminder_does_not_ask_again_in_this_launch()
+    {
+        FakeEngine engine = NeedingBackup("alpha", "beta");
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        dialogs.Answer = _ => StartupReminder.NotNowId;
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        shell.RefreshCommand.Execute(null);
+        await UntilAsync(ui, () => shell.RefreshTask.IsCompleted);
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.Single(dialogs.Requests);
+        Assert.Equal(2, engine.CheckCalls("alpha"));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-195")]
+    public async Task While_the_drive_is_offline_the_band_and_the_status_bar_say_so_and_Check_again_probes_and_checks_again_and_clears_it()
+    {
+        FakeEngine engine = NeedingBackup("alpha");
+        engine.Presence = BackupRootPresence.VolumeOffline;
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs _, _) = Create(engine);
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        Assert.Equal(BandKind.DriveMissing, shell.Band.Kind);
+        Assert.True(shell.StatusBar.IsDriveMissing);
+        Assert.Equal([BandAction.ChooseBackupFolder, BandAction.CheckAgain], shell.Band.Buttons.Select(button => button.Action).ToArray());
+        int probes = engine.ProbeCalls;
+        int checks = engine.CheckCalls("alpha");
+
+        engine.Presence = BackupRootPresence.Available;
+        shell.RefreshCommand.Execute(null);
+        await UntilAsync(ui, () => shell.RefreshTask.IsCompleted);
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.True(engine.ProbeCalls > probes);
+        Assert.True(engine.CheckCalls("alpha") > checks);
+        Assert.NotEqual(BandKind.DriveMissing, shell.Band.Kind);
+        Assert.False(shell.StatusBar.IsDriveMissing);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-195")]
+    public async Task Choose_backup_folder_in_the_band_opens_the_folder_dialog_of_the_first_backup()
+    {
+        FakeEngine engine = NeedingBackup("alpha");
+        engine.Presence = BackupRootPresence.FolderMissing;
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await FinishAsync(shell.StartAsync(), ui, engine);
+        Assert.Contains(shell.Band.Buttons, button => button.Action == BandAction.ChooseBackupFolder);
+        Assert.True(shell.ChooseBackupFolderCommand.CanExecute(null));
+
+        shell.ChooseBackupFolderCommand.Execute(null);
+        await UntilAsync(ui, () => shell.FlowTask.IsCompleted);
+
+        Assert.Equal(Strings.FolderChoice_Title, Assert.Single(dialogs.Requests).Title);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task The_whole_start_runs_load_then_recovery_then_leftovers_then_the_check_then_the_reminder()
+    {
+        FakeEngine engine = NeedingBackup("alpha", "beta", "gamma");
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        dialogs.Events = engine.Events;
+        dialogs.Answer = _ => StartupReminder.NotNowId;
+
+        await FinishAsync(shell.StartAsync(), ui, engine);
+
+        Assert.Equal(["load", "scan", "leftovers", "check", "check", "check", "dialog:" + Fmt(Strings.Band_Needs_Many, "3")], engine.Events.ToArray());
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-194")]
+    public async Task Forty_games_that_need_a_backup_are_all_in_the_reminder_which_shows_about_six_rows_and_scrolls()
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = NeedingBackup([.. Enumerable.Range(1, 40).Select(n => "game" + n.ToString("00", System.Globalization.CultureInfo.InvariantCulture))]);
+            using WindowRig rig = WindowRig.OpenUnstarted(engine);
+
+            Task start = rig.Shell.StartAsync();
+            await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any());
+            ShellDialog dialog = Visuals.All(rig.Window).OfType<ShellDialog>().First();
+
+            Assert.Equal(40, rig.Shell.Rows.AllRows.Count);
+            Assert.Equal(Fmt(Strings.Band_Needs_Many, "40"), Visuals.Get<TextBlock>(dialog, "DialogTitle").Text);
+            var entries = Visuals.Get<Border>(dialog, "DialogEntries");
+            ScrollViewer scroller = Visuals.All(entries).OfType<ScrollViewer>().First();
+            Assert.InRange(scroller.ActualHeight, 96, 144);
+            Assert.True(scroller.ScrollableHeight > 0);
+
+            Button notNow = Visuals.All(dialog).OfType<Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:" + StartupReminder.NotNowId);
+            ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(notNow).GetPattern(PatternInterface.Invoke)!).Invoke();
+            await rig.UntilAsync(() => start.IsCompleted);
+            await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-195")]
+    public async Task The_band_buttons_of_a_missing_drive_are_enabled_and_run_the_commands_of_the_shell()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = NeedingBackup("alpha");
+            engine.Presence = BackupRootPresence.VolumeOffline;
+            using WindowRig rig = WindowRig.OpenUnstarted(engine);
+
+            await rig.Shell.StartAsync();
+            await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+            await rig.SettleAsync();
+
+            Wpf.Ui.Controls.Button choose = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.Button>().First(button => Equals(button.Content, Strings.Band_ChooseFolder));
+            Wpf.Ui.Controls.Button again = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.Button>().First(button => Equals(button.Content, Strings.Band_CheckAgain));
+            Assert.True(choose.IsEnabled);
+            Assert.Same(rig.Shell.ChooseBackupFolderCommand, choose.Command);
+            Assert.True(again.IsEnabled);
+            Assert.Same(rig.Shell.RefreshCommand, again.Command);
+        });
     }
 }
