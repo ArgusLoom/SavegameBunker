@@ -43,6 +43,20 @@ internal sealed class ShellEngine : IShellEngine
     public ArchiveListing ListArchives(string? backupRoot, GameId game) => _engine.Archives.List(backupRoot, game);
 
     /// <inheritdoc />
+    public BackupRootPresence ProbeRoot(string? backupRoot) => _engine.Archives.ProbeRoot(backupRoot);
+
+    /// <inheritdoc />
+    public Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken) =>
+        _engine.Status.CheckAsync(catalog, game, null, cancellationToken);
+
+    /// <inheritdoc />
+    public string? ResolveSaveFolder(string template)
+    {
+        Result<string> resolved = _engine.Paths.Resolve(template, null);
+        return resolved.IsSuccess ? resolved.Value : null;
+    }
+
+    /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load)
     {
         ArgumentNullException.ThrowIfNull(load);

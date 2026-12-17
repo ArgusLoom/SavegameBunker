@@ -52,8 +52,8 @@ internal sealed class RowListViewModel : ObservableObject
     /// <summary>Raised once when the selected game moved to another group, so the view scrolls it into view (UI-SPEC section 12.1).</summary>
     public event EventHandler<GameId>? BringIntoViewRequested;
 
-    /// <summary>Raised after a status was applied to a row, for whoever derives a command's state from it.</summary>
-    public event EventHandler? StateApplied;
+    /// <summary>Raised after a status was applied to the row of a game, for whoever derives a command's or a pane's state from it.</summary>
+    public event EventHandler<GameId>? StateApplied;
 
     /// <summary>The visible rows in display order. The one collection the list binds to for the whole run.</summary>
     public ObservableCollection<RowViewModel> Rows { get; } = [];
@@ -344,7 +344,7 @@ internal sealed class RowListViewModel : ObservableObject
             BringIntoViewRequested?.Invoke(this, row.Id);
         }
 
-        StateApplied?.Invoke(this, EventArgs.Empty);
+        StateApplied?.Invoke(this, row.Id);
     }
 
     // The row after a change of its sort key or its match: inserted, moved or taken out, always in place.

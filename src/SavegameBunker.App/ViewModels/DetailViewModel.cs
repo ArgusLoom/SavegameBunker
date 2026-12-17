@@ -1,0 +1,395 @@
+using System.Globalization;
+using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using SavegameBunker.App.Formatting;
+using SavegameBunker.App.Infrastructure;
+using SavegameBunker.App.Properties;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
+
+namespace SavegameBunker.App.ViewModels;
+
+/// <summary>What the detail pane shows: nothing selected, one game, or several games (UI-SPEC section 6).</summary>
+internal enum DetailMode
+{
+    /// <summary>No game is selected: the pane shows one sentence.</summary>
+    Empty,
+
+    /// <summary>One game: header, facts and its backups.</summary>
+    Single,
+
+    /// <summary>Several games: the multi view with each game's state and size.</summary>
+    Multi,
+}
+
+/// <summary>One backup of the selected game as the pane lists it.</summary>
+/// <param name="Archive">The archive; later plans restore or delete by it.</param>
+/// <param name="AgeText">Line 1: the age, relative ("14 days ago").</param>
+/// <param name="DateText">Line 2: the date and time, absolute.</param>
+/// <param name="SizeText">The archive's size.</param>
+internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText);
+
+/// <summary>One game of the multi view.</summary>
+/// <param name="Id">The game.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="StateText">Its state, in the short words of the list.</param>
+/// <param name="SizeText">The size of its save data, or Checking… / a dash.</param>
+internal sealed record MultiEntry(GameId Id, string Name, string StateText, string SizeText);
+
+/// <summary>
+/// The detail pane's view model: it reads the selected row and its list of backups and gives plain values, so the view
+/// decides no word (APP-02). It writes nothing back; the row's state comes from the queue (APP-01). The archive list is read off the UI
+/// thread, and a list that arrives after the selection moved on is dropped (T-07-17).
+/// </summary>
+/// <remarks>
+/// The pane has data and no commands of its own yet: Back up comes from the shell's command, and the Restore and delete
+/// buttons get their actions in later plans, so this plan adds no button without a handler.
+/// </remarks>
+internal sealed partial class DetailViewModel : ObservableObject
+{
+    // How many unreadable paths the note names before it counts the rest is GameStateText's rule (G9).
+    private readonly IShellEngine _engine;
+    private readonly IUiDispatcher _ui;
+    private readonly RowListViewModel _rows;
+    private readonly TimeProvider _clock;
+    private CatalogLoad? _catalog;
+    private string? _backupRoot;
+    private GameId? _shown;
+    private ArchiveListing? _listing;
+    private int _version;
+
+    /// <summary>Creates the pane over the selection of <paramref name="rows"/>.</summary>
+    public DetailViewModel(IShellEngine engine, IUiDispatcher ui, RowListViewModel rows, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(ui);
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(clock);
+        _engine = engine;
+        _ui = ui;
+        _rows = rows;
+        _clock = clock;
+        Title = string.Empty;
+        Monogram = string.Empty;
+        StatusLine = string.Empty;
+        StatusIconName = string.Empty;
+        SaveFolder = string.Empty;
+        SizeText = string.Empty;
+        FileCountText = string.Empty;
+        LastChangedText = string.Empty;
+        Backups = [];
+        MultiTitle = string.Empty;
+        MultiCaption = string.Empty;
+        MultiItems = [];
+        rows.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RowListViewModel.SelectedIds))
+            {
+                Update(relist: false);
+            }
+        };
+        rows.StateApplied += (_, game) => Update(relist: game == _shown);
+    }
+
+    /// <summary>Which of the three views the pane shows.</summary>
+    [ObservableProperty]
+    public partial DetailMode Mode { get; private set; }
+
+    /// <summary>The sentence of the empty pane (UI-SPEC section 5).</summary>
+    public string EmptyText { get; } = Strings.Detail_Empty;
+
+    /// <summary>The selected game's name.</summary>
+    [ObservableProperty]
+    public partial string Title { get; private set; }
+
+    /// <summary>The two letters of the big tile.</summary>
+    [ObservableProperty]
+    public partial string Monogram { get; private set; }
+
+    /// <summary>The colour index of the big tile.</summary>
+    [ObservableProperty]
+    public partial int HueIndex { get; private set; }
+
+    /// <summary>The full status line (UI-SPEC section 3, detail column).</summary>
+    [ObservableProperty]
+    public partial string StatusLine { get; private set; }
+
+    /// <summary>The icon of the status line, or empty.</summary>
+    [ObservableProperty]
+    public partial string StatusIconName { get; private set; }
+
+    /// <summary>The colour role of the status line.</summary>
+    [ObservableProperty]
+    public partial GameStateTone StatusTone { get; private set; }
+
+    /// <summary>The save folder as the engine expands it, or as written when it does not expand.</summary>
+    [ObservableProperty]
+    public partial string SaveFolder { get; private set; }
+
+    /// <summary>True while the size and file count have not been read: the facts show Checking… and not a stale or zero value.</summary>
+    [ObservableProperty]
+    public partial bool FactsLoading { get; private set; }
+
+    /// <summary>The size of the save data.</summary>
+    [ObservableProperty]
+    public partial string SizeText { get; private set; }
+
+    /// <summary>The number of files in the save data.</summary>
+    [ObservableProperty]
+    public partial string FileCountText { get; private set; }
+
+    /// <summary>When the save data last changed, relative.</summary>
+    [ObservableProperty]
+    public partial string LastChangedText { get; private set; }
+
+    /// <summary>The one computed note (unusually large, or the unreadable paths), or null (G9, G13).</summary>
+    [ObservableProperty]
+    public partial string? Note { get; private set; }
+
+    /// <summary>The game's backups, newest first; empty while the list is being read or when there are none.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<BackupEntry> Backups { get; private set; }
+
+    /// <summary>The sentence of the empty backups box, or null while there are backups or the list is not read yet.</summary>
+    [ObservableProperty]
+    public partial string? NoBackupsText { get; private set; }
+
+    /// <summary>True when Back up makes sense for the game's state; the shell's command adds the queue.</summary>
+    [ObservableProperty]
+    public partial bool CanBackUp { get; private set; }
+
+    /// <summary>True when Restore makes sense for the game's state.</summary>
+    [ObservableProperty]
+    public partial bool CanRestore { get; private set; }
+
+    /// <summary>Why Back up is off, or null.</summary>
+    [ObservableProperty]
+    public partial string? BackUpDisabledReason { get; private set; }
+
+    /// <summary>Why Restore is off, or null.</summary>
+    [ObservableProperty]
+    public partial string? RestoreDisabledReason { get; private set; }
+
+    /// <summary>The multi view's title, "3 games selected".</summary>
+    [ObservableProperty]
+    public partial string MultiTitle { get; private set; }
+
+    /// <summary>The multi view's caption with the size to back up.</summary>
+    [ObservableProperty]
+    public partial string MultiCaption { get; private set; }
+
+    /// <summary>The games of the multi view.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<MultiEntry> MultiItems { get; private set; }
+
+    /// <summary>The archive listing in flight, for a test to wait for; completed when none runs.</summary>
+    internal Task ListingTask { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Takes the loaded catalog and the backup folder the lists are read from.</summary>
+    internal void SetCatalog(CatalogLoad? catalog, string? backupRoot)
+    {
+        _catalog = catalog;
+        _backupRoot = backupRoot;
+        Update(relist: true);
+    }
+
+    /// <summary>Words the pane again for the clock's now, without reading the archive list again.</summary>
+    internal void Reword() => Update(relist: false, force: true);
+
+    private void Update(bool relist, bool force = false)
+    {
+        IReadOnlyList<GameId> ids = _rows.SelectedIds;
+        RowViewModel? single = ids.Count == 1 ? _rows.Find(ids[0]) : null;
+        if (ids.Count >= 2)
+        {
+            ShowMulti(ids);
+        }
+        else if (single is null)
+        {
+            ShowEmpty();
+        }
+        else
+        {
+            bool changed = _shown != single.Id;
+            ShowSingle(single, clearBackups: changed);
+            if (changed || relist)
+            {
+                StartListing(single.Id);
+            }
+            else if (force)
+            {
+                ApplyListing(single);
+            }
+        }
+    }
+
+    private void ShowEmpty()
+    {
+        _shown = null;
+        _listing = null;
+        _version++;
+        Mode = DetailMode.Empty;
+        Backups = [];
+        NoBackupsText = null;
+    }
+
+    private void ShowMulti(IReadOnlyList<GameId> ids)
+    {
+        if (_shown is not null)
+        {
+            _version++;
+        }
+
+        _shown = null;
+        _listing = null;
+        Mode = DetailMode.Multi;
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        DateTime now = _clock.GetLocalNow().DateTime;
+        RowViewModel[] rows = [.. ids.Select(_rows.Find).OfType<RowViewModel>()];
+        MultiTitle = Format(Strings.Detail_Multi_Title, rows.Length.ToString("N0", culture));
+        MultiItems =
+        [
+            .. rows.Select(row => new MultiEntry(
+                row.Id,
+                row.Name,
+                GameStateText.List(row.State, now, culture),
+                SizeOf(row, culture))),
+        ];
+
+        long toBackUp = rows.Where(row => row.CanBackUp && row.Report is not null).Sum(row => row.Report!.Save.TotalBytes);
+        RowViewModel[] noBackup = [.. rows.Where(row => row.Report is not null && row.Report.Newest is null)];
+        string size = SizeFormat.Describe(toBackUp, culture);
+        MultiCaption = noBackup.Length switch
+        {
+            0 => Format(Strings.Detail_Multi_Caption, size),
+            1 => Format(Strings.Detail_Multi_CaptionOne, size, noBackup[0].Name),
+            _ => Format(Strings.Detail_Multi_CaptionMany, size, noBackup.Length.ToString("N0", culture)),
+        };
+    }
+
+    private void ShowSingle(RowViewModel row, bool clearBackups)
+    {
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        DateTime now = _clock.GetLocalNow().DateTime;
+        Mode = DetailMode.Single;
+        Title = row.Name;
+        Monogram = row.Monogram;
+        HueIndex = row.HueIndex;
+        StatusLine = GameStateText.Detail(row.State, now, culture);
+        StatusIconName = GameStateText.IconName(row.State);
+        StatusTone = row.State.Tone;
+        SaveFolder = SaveFolderOf(row.Id);
+        CanBackUp = row.CanBackUp;
+        CanRestore = row.CanRestore;
+        BackUpDisabledReason = row.BackUpDisabledReason;
+        RestoreDisabledReason = row.RestoreDisabledReason;
+
+        // Until the row has a report the facts say Checking…, never a stale or a zero value.
+        if (row.Report is not { } report)
+        {
+            FactsLoading = true;
+            SizeText = FileCountText = LastChangedText = Strings.State_Checking;
+            Note = null;
+        }
+        else
+        {
+            FactsLoading = false;
+            bool found = report.Save.State == SaveFolderState.Found;
+            SizeText = found ? SizeFormat.Describe(report.Save.TotalBytes, culture) : Strings.Detail_NoValue;
+            FileCountText = found
+                ? report.Save.FileCount == 1 ? Strings.Detail_Files_One : Format(Strings.Detail_Files_Many, SizeFormat.Count(report.Save.FileCount, culture))
+                : Strings.Detail_NoValue;
+            LastChangedText = report.Save.LastModifiedLocal is { } changed && found
+                ? RelativeTimeFormat.Describe(changed, now, culture)
+                : Strings.Detail_NoValue;
+            Note = GameStateText.Note(report.Save, culture);
+        }
+
+        _shown = row.Id;
+        if (clearBackups)
+        {
+            _listing = null;
+            Backups = [];
+            NoBackupsText = null;
+        }
+    }
+
+    // The archive list is read on the thread pool; a result for a game that is no longer shown, or for an older request, is dropped.
+    private void StartListing(GameId game)
+    {
+        int version = ++_version;
+        string? root = _backupRoot;
+        ListingTask = ListAsync(game, root, version);
+    }
+
+    private async Task ListAsync(GameId game, string? root, int version)
+    {
+        ArchiveListing listing = await Task.Run(() => _engine.ListArchives(root, game)).ConfigureAwait(false);
+        _ui.Post(() =>
+        {
+            if (version != _version || _shown != game || _rows.Find(game) is not { } row)
+            {
+                return;
+            }
+
+            _listing = listing;
+            ApplyListing(row);
+        });
+    }
+
+    private void ApplyListing(RowViewModel row)
+    {
+        if (_listing is not { } listing)
+        {
+            return;
+        }
+
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        DateTime now = _clock.GetLocalNow().DateTime;
+        Backups =
+        [
+            .. listing.Archives.Select(archive => new BackupEntry(
+                archive,
+                RelativeTimeFormat.Describe(archive.TakenAt, now, culture),
+                RelativeTimeFormat.Absolute(archive.TakenAt, culture),
+                SizeFormat.Describe(archive.SizeBytes, culture))),
+        ];
+        NoBackupsText = listing.Readable && listing.Archives.Count == 0 ? NoBackupsSentence(row) : null;
+    }
+
+    // The four cases of section 6; the first that fits wins.
+    private static string NoBackupsSentence(RowViewModel row)
+    {
+        GameState state = row.State;
+        if (state is { Kind: GameStateKind.Unknown, Reason: GameStateReason.RootOffline })
+        {
+            return Strings.Detail_NoBackups_Drive;
+        }
+
+        if (state is { Kind: GameStateKind.Attention, Reason: GameStateReason.Overlap })
+        {
+            return Strings.Detail_NoBackups_Blocked;
+        }
+
+        return state.Kind == GameStateKind.NoSaves || state is { Kind: GameStateKind.Attention, Reason: GameStateReason.PathError }
+            ? Format(Strings.Detail_NoBackups_NoSaves, row.Name)
+            : Format(Strings.Detail_NoBackups_Save, row.Name);
+    }
+
+    private string SaveFolderOf(GameId id)
+    {
+        string? template = _catalog?.Data.Games.FirstOrDefault(game => game.Id == id.Value)?.SaveDirTemplate;
+        return template is null ? string.Empty : _engine.ResolveSaveFolder(template) ?? template;
+    }
+
+    private static string SizeOf(RowViewModel row, CultureInfo culture) => row.Report switch
+    {
+        null => Strings.State_Checking,
+        { Save.State: SaveFolderState.Found } report => SizeFormat.Describe(report.Save.TotalBytes, culture),
+        _ => Strings.Detail_NoValue,
+    };
+
+    private static string Format(string template, params object[] arguments) =>
+        string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(template), arguments);
+}

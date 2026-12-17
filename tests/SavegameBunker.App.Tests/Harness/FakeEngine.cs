@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
@@ -16,35 +18,58 @@ namespace SavegameBunker.App.Tests.Harness;
 internal sealed class FakeEngine : IShellEngine
 {
     private readonly TimeProvider _clock;
-    private readonly CatalogLoad _catalog;
+    private readonly CatalogData _data;
+    private readonly ConcurrentDictionary<GameId, int> _checkCalls = new();
+    private readonly ConcurrentDictionary<GameId, bool> _backedUp = new();
+    private readonly ConcurrentDictionary<GameId, Gate> _checkHolds = new();
     private Gate? _hold;
+    private Gate? _listHold;
     private int _backUpCalls;
+    private int _probeCalls;
 
     /// <summary>Creates the fake with one catalog game per entry of <paramref name="games"/> (id, display name).</summary>
     public FakeEngine(params (string Id, string Name)[] games)
     {
         _clock = TimeProvider.System;
         Queue = new OperationQueue(_clock);
-        _catalog = new CatalogLoad(
-            "C:/fake/games.json",
-            seeded: false,
-            fatal: null,
-            new CatalogData("C:/fake/backups", [.. games.Select(game => new CatalogGame(game.Id, game.Name, "C:/fake/saves/" + game.Id))]),
-            [],
-            []);
+        _data = new CatalogData("C:/fake/backups", [.. games.Select(game => new CatalogGame(game.Id, game.Name, "C:/fake/saves/" + game.Id))]);
     }
 
     /// <inheritdoc />
     public OperationQueue Queue { get; }
 
     /// <summary>The catalog <see cref="LoadCatalogAsync"/> returns.</summary>
-    public CatalogLoad Catalog => _catalog;
+    public CatalogLoad Catalog => new("C:/fake/games.json", seeded: false, fatal: null, _data, [], Layout);
+
+    /// <summary>The layout verdicts the catalog load carries; none by default, which reads as disjoint.</summary>
+    public IReadOnlyList<GameLayout> Layout { get; set; } = [];
 
     /// <summary>What a backup returns; by default a new archive named for the game.</summary>
     public Func<EnsureBackupRequest, EnsureBackupResult>? BackUpResult { get; set; }
 
     /// <summary>When set, a backup throws it instead of returning a result.</summary>
     public Exception? BackUpThrows { get; set; }
+
+    /// <summary>What a status check returns; by default Never backed up, or Up to date once the fake backed the game up.</summary>
+    public Func<GameId, StatusReport>? StatusResult { get; set; }
+
+    /// <summary>What the backup root probe answers; Available unless a test says otherwise.</summary>
+    public BackupRootPresence Presence { get; set; } = BackupRootPresence.Available;
+
+    /// <summary>What an archive listing returns; by default no archives.</summary>
+    public Func<GameId, ArchiveListing>? Listing { get; set; }
+
+    /// <summary>How many times the root was probed.</summary>
+    public int ProbeCalls => Volatile.Read(ref _probeCalls);
+
+    /// <summary>How many status checks of <paramref name="game"/> finished.</summary>
+    public int CheckCalls(string game) => _checkCalls.GetValueOrDefault(GameId.Create(game)!);
+
+    /// <summary>Holds the next status check of <paramref name="game"/> open after it has started, until <see cref="Gate.Release"/> is called.</summary>
+    public Gate HoldCheck(string game) => _checkHolds[GameId.Create(game)!] = new Gate();
+
+    /// <summary>Holds the next archive listing open after it has started, until <see cref="Gate.Release"/> is called.</summary>
+    public Gate HoldListing() => _listHold = new Gate();
 
     /// <summary>How many times a backup was run.</summary>
     public int BackUpCalls => Volatile.Read(ref _backUpCalls);
@@ -60,7 +85,7 @@ internal sealed class FakeEngine : IShellEngine
             "C:/fake/backups/" + game.Value + "/archive.zip"));
 
     /// <inheritdoc />
-    public Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken) => Task.FromResult(_catalog);
+    public Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken) => Task.FromResult(Catalog);
 
     /// <inheritdoc />
     public async Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -78,11 +103,54 @@ internal sealed class FakeEngine : IShellEngine
             throw failure;
         }
 
+        if (BackUpResult is null)
+        {
+            _backedUp[request.Game] = true;
+        }
+
         return BackUpResult?.Invoke(request) ?? Created(request.Game);
     }
 
     /// <inheritdoc />
-    public ArchiveListing ListArchives(string? backupRoot, GameId game) => new(true, []);
+    public ArchiveListing ListArchives(string? backupRoot, GameId game)
+    {
+        if (_listHold is { } hold)
+        {
+            _listHold = null;
+            hold.Entered.TrySetResult();
+            hold.Released.Task.Wait(TimeSpan.FromSeconds(30));
+        }
+
+        return Listing?.Invoke(game) ?? new ArchiveListing(true, []);
+    }
+
+    /// <inheritdoc />
+    public BackupRootPresence ProbeRoot(string? backupRoot)
+    {
+        Interlocked.Increment(ref _probeCalls);
+        return Presence;
+    }
+
+    /// <inheritdoc />
+    public async Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (_checkHolds.TryRemove(game, out Gate? hold))
+        {
+            hold.Entered.TrySetResult();
+            await hold.Released.Task.WaitAsync(cancellationToken);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        _checkCalls.AddOrUpdate(game, 1, (_, count) => count + 1);
+        return StatusResult?.Invoke(game)
+            ?? (_backedUp.ContainsKey(game)
+                ? Reports.Of(StatusVerdictKind.UpToDate, newest: _clock.GetLocalNow().DateTime, game: game.Value)
+                : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value));
+    }
+
+    /// <inheritdoc />
+    public string? ResolveSaveFolder(string template) => template;
 
     /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load) => Result.Ok("C:/fake/backups");

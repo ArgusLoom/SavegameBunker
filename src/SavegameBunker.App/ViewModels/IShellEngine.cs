@@ -29,4 +29,13 @@ internal interface IShellEngine
 
     /// <summary>Expands the backup root of a loaded catalog next to the catalog file.</summary>
     Result<string> ResolveBackupRoot(CatalogLoad load);
+
+    /// <summary>What the backup root is like: not chosen, there, missing on a connected drive, or on a drive that is not connected (PA-14).</summary>
+    BackupRootPresence ProbeRoot(string? backupRoot);
+
+    /// <summary>Checks one game and returns its report; nothing is thrown for a file problem, a cancel throws <see cref="OperationCanceledException"/>.</summary>
+    Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken);
+
+    /// <summary>Expands a save folder template as the engine does, or null when it does not expand on this PC.</summary>
+    string? ResolveSaveFolder(string template);
 }

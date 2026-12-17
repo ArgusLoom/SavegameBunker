@@ -1,0 +1,122 @@
+using SavegameBunker.App.Infrastructure;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
+
+namespace SavegameBunker.App.ViewModels;
+
+/// <summary>
+/// The background check of every game (APP-03, PA-12): one queued operation of kind
+/// <see cref="OperationKind.StatusSweep"/> that checks the games one by one and reports each as
+/// <see cref="StatusChecked"/>, which the queue bridge turns into the row's state. It also makes the one status check
+/// that a single-game operation owes its game when its work is done, so a row never needs a sweep after a backup.
+/// </summary>
+/// <remarks>
+/// The queue runs a pre-empted sweep request again from its start, so the same body runs a second time. The body
+/// therefore remembers which games it has a result for and skips them; <see cref="Invalidate"/> forgets them
+/// when the catalog is loaded again. A game's result is remembered after it was reported and only then, so a cancel
+/// in the middle of a check leaves that game for the next run. The backup root is probed once at the start of each
+/// run and posted to the list ahead of the first result, because the root decides what a verdict means (PA-14). Both
+/// the probe and the checks run inside the operation, off the UI thread, so a share that does not answer cannot
+/// freeze the window (T-07-19).
+/// </remarks>
+internal sealed class StatusSweep
+{
+    private readonly IShellEngine _engine;
+    private readonly IUiDispatcher _ui;
+    private readonly RowListViewModel _rows;
+    private readonly Lock _gate = new();
+    private readonly HashSet<GameId> _checked = [];
+
+    /// <summary>Creates the sweep over <paramref name="engine"/>; results and the root reach <paramref name="rows"/> through the queue bridge and <paramref name="ui"/>.</summary>
+    public StatusSweep(IShellEngine engine, IUiDispatcher ui, RowListViewModel rows)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(ui);
+        ArgumentNullException.ThrowIfNull(rows);
+        _engine = engine;
+        _ui = ui;
+        _rows = rows;
+    }
+
+    /// <summary>Forgets every result, so the next sweep checks all games again (a new catalog load).</summary>
+    public void Invalidate()
+    {
+        lock (_gate)
+        {
+            _checked.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Starts a sweep over the games without a result since the last <see cref="Invalidate"/>. A busy queue answers with a
+    /// result that is not started; a sweep that gets Busy is dropped by the queue, and a user operation that arrives
+    /// during it pre-empts it and the queue starts it again afterwards.
+    /// </summary>
+    public StartResult Start(CatalogLoad catalog, IReadOnlyList<GameId> games)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(games);
+        return _engine.Queue.TryStart(new OperationRequest(
+            OperationKind.StatusSweep,
+            async (context, cancellationToken) =>
+            {
+                GameId[] todo = [.. games.Where(game => !HasResult(game))];
+                if (todo.Length == 0)
+                {
+                    return;
+                }
+
+                PostRoot(catalog);
+                foreach (GameId game in todo)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    context.SetCurrentGame(game);
+                    await CheckGameAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
+                }
+
+                context.SetCurrentGame(null);
+            }));
+    }
+
+    /// <summary>
+    /// The check a single-game operation does after its work: the root is probed again, because a first backup may have
+    /// created it, and the game's status is reported as a second completion of the same operation, with the same id the
+    /// operation gave <c>SetCurrentGame</c> (R-04).
+    /// </summary>
+    public async Task CheckAfterWorkAsync(OperationContext context, CatalogLoad catalog, GameId game, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(game);
+        PostRoot(catalog);
+        await CheckGameAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task CheckGameAsync(OperationContext context, CatalogLoad catalog, GameId game, CancellationToken cancellationToken)
+    {
+        StatusReport report = await _engine.CheckStatusAsync(catalog, game, cancellationToken).ConfigureAwait(false);
+        context.ReportGameCompleted(game, StatusChecked.Of(report));
+        lock (_gate)
+        {
+            _checked.Add(game);
+        }
+    }
+
+    private bool HasResult(GameId game)
+    {
+        lock (_gate)
+        {
+            return _checked.Contains(game);
+        }
+    }
+
+    private void PostRoot(CatalogLoad catalog)
+    {
+        Result<string> root = _engine.ResolveBackupRoot(catalog);
+        BackupRootPresence presence = _engine.ProbeRoot(root.IsSuccess ? root.Value : null);
+        _ui.Post(() => _rows.SetRoot(presence));
+    }
+}

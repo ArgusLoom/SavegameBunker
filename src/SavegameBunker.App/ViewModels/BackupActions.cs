@@ -12,12 +12,15 @@ namespace SavegameBunker.App.ViewModels;
 internal sealed class BackupActions
 {
     private readonly IShellEngine _engine;
+    private readonly StatusSweep _sweep;
 
-    /// <summary>Creates the actions over <paramref name="engine"/>.</summary>
-    public BackupActions(IShellEngine engine)
+    /// <summary>Creates the actions over <paramref name="engine"/>; <paramref name="sweep"/> makes the check each backup owes its game.</summary>
+    public BackupActions(IShellEngine engine, StatusSweep sweep)
     {
         ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(sweep);
         _engine = engine;
+        _sweep = sweep;
     }
 
     /// <summary>
@@ -37,6 +40,11 @@ internal sealed class BackupActions
                     .BackUpAsync(new EnsureBackupRequest(catalog, game, EnsureBackupOptions.ForBackupButton, context.Id), null, cancellationToken)
                     .ConfigureAwait(false);
                 context.ReportGameCompleted(game, result);
+
+                // The same operation reports the game's status as a second completion, so the row says "just now"
+                // without a sweep. A cancelled operation stops here: the game keeps its state.
+                cancellationToken.ThrowIfCancellationRequested();
+                await _sweep.CheckAfterWorkAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
             }));
     }
 }

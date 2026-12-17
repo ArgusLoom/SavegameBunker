@@ -17,6 +17,7 @@ internal sealed partial class ShellViewModel : ObservableObject
     private readonly IUiDispatcher _ui;
     private readonly string _catalogPath;
     private readonly BackupActions _backup;
+    private readonly StatusSweep _sweep;
     private CatalogLoad? _catalog;
 
     /// <summary>
@@ -32,10 +33,14 @@ internal sealed partial class ShellViewModel : ObservableObject
         _engine = engine;
         _ui = ui;
         _catalogPath = catalogPath;
-        _backup = new BackupActions(engine);
         Rows = new RowListViewModel(clock);
+        _sweep = new StatusSweep(engine, ui, Rows);
+        _backup = new BackupActions(engine, _sweep);
+        Detail = new DetailViewModel(engine, ui, Rows, clock);
         Gate = new CommandGate();
-        BackUpCommand = Gate.MakeStart(BackUpSelected, () => _catalog is { Fatal: null } && Rows.SelectedGameId is not null);
+
+        // A game that has not been checked has no Back up (UI-SPEC section 12.2); the gate adds the queue.
+        BackUpCommand = Gate.MakeStart(BackUpSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanBackUp: true });
         CancelCommand = Gate.MakeCancel(engine.Queue.CancelCurrent);
         Rows.PropertyChanged += (_, e) =>
         {
@@ -44,11 +49,15 @@ internal sealed partial class ShellViewModel : ObservableObject
                 BackUpCommand.NotifyCanExecuteChanged();
             }
         };
+        Rows.StateApplied += (_, _) => BackUpCommand.NotifyCanExecuteChanged();
         engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, text => StatusText = text));
     }
 
     /// <summary>The games and the selection.</summary>
     public RowListViewModel Rows { get; }
+
+    /// <summary>The detail pane of the selected game or games.</summary>
+    public DetailViewModel Detail { get; }
 
     /// <summary>The one factory of commands and the one raise point of their state.</summary>
     internal CommandGate Gate { get; }
@@ -64,29 +73,40 @@ internal sealed partial class ShellViewModel : ObservableObject
     public partial string? StatusText { get; private set; }
 
     /// <summary>
-    /// Reads the catalog and posts the list to the UI thread; it returns when the post is queued, not when it
-    /// ran. A catalog that cannot be used shows its reason in <see cref="StatusText"/> and leaves the list empty.
+    /// Reads the catalog, posts the list to the UI thread and starts the background check of every game; it returns when
+    /// the post is queued and the sweep is started, not when either ran. A catalog that cannot be used shows its reason in
+    /// <see cref="StatusText"/> and leaves the list empty.
     /// </summary>
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
         CatalogLoad load = await _engine.LoadCatalogAsync(_catalogPath, cancellationToken).ConfigureAwait(false);
-        (GameId Id, string Name, DateTime? NewestBackupAt)[] games = await Task.Run(() => ReadGames(load), cancellationToken).ConfigureAwait(false);
+        (GameId Id, string Name, DateTime? NewestBackupAt)[] games = [];
+        string? backupRoot = null;
+        if (load.Fatal is null)
+        {
+            (games, backupRoot) = await Task.Run(() => ReadGames(load), cancellationToken).ConfigureAwait(false);
+        }
+
         _ui.Post(() =>
         {
             _catalog = load;
             StatusText = load.Fatal is { } fatal ? Messages.Describe(fatal) : null;
-            Rows.Load(games);
+            Rows.Load(games, load.Layout);
+            Detail.SetCatalog(load, backupRoot);
             BackUpCommand.NotifyCanExecuteChanged();
         });
+
+        // The list is posted first, so no result can arrive for a row that does not exist yet.
+        _sweep.Invalidate();
+        if (load.Fatal is null)
+        {
+            _sweep.Start(load, [.. games.Select(game => game.Id)]);
+        }
     }
 
-    private (GameId Id, string Name, DateTime? NewestBackupAt)[] ReadGames(CatalogLoad load)
+    // The newest backup of each game seeds its row until the check arrives; the folder and the listing are read here, off the UI thread.
+    private ((GameId Id, string Name, DateTime? NewestBackupAt)[] Games, string? BackupRoot) ReadGames(CatalogLoad load)
     {
-        if (load.Fatal is not null)
-        {
-            return [];
-        }
-
         var root = _engine.ResolveBackupRoot(load);
         string? backupRoot = root.IsSuccess ? root.Value : null;
         List<(GameId, string, DateTime?)> games = [];
@@ -103,7 +123,7 @@ internal sealed partial class ShellViewModel : ObservableObject
             games.Add((id, game.DisplayName, newest));
         }
 
-        return [.. games];
+        return ([.. games], backupRoot);
     }
 
     private void BackUpSelected()

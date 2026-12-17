@@ -512,4 +512,52 @@
     <value>This game has no backup to restore.</value>
     <comment>Tooltip of a disabled Restore for a game without a backup (UI-SPEC section 12.2). Phase 7 draft.</comment>
   </data>
+  <data name="Detail_Empty" xml:space="preserve">
+    <value>Select a game to see its backups and restore them.</value>
+    <comment>Detail pane with no game selected, and with a search that hides the selection (UI-SPEC section 5).</comment>
+  </data>
+  <data name="Detail_NoBackups_Save" xml:space="preserve">
+    <value>No backups yet. The first one is made when you back up {0}.</value>
+    <comment>Backups box of a game with save data that is not blocked; {0} is the game's name (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_NoBackups_Blocked" xml:space="preserve">
+    <value>No backups yet. The first one can run once the folders no longer overlap.</value>
+    <comment>Backups box of a game blocked by an overlap (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_NoBackups_NoSaves" xml:space="preserve">
+    <value>No backups yet. The first one can be made once {0} has save data.</value>
+    <comment>Backups box of a game without save data; {0} is the game's name (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_NoBackups_Drive" xml:space="preserve">
+    <value>No backups to show while the backup drive is disconnected. Connect it to see them.</value>
+    <comment>Backups box while the backup drive is not connected (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_Title" xml:space="preserve">
+    <value>{0} games selected</value>
+    <comment>Title of the multi view; {0} is the number of selected games (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_Caption" xml:space="preserve">
+    <value>About {0} to back up. Restore asks about each game first.</value>
+    <comment>Caption of the multi view when every selected game has a backup; {0} is the size to back up (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_CaptionOne" xml:space="preserve">
+    <value>About {0} to back up. Restore asks about each game first; {1} has no backup yet.</value>
+    <comment>Caption of the multi view with one game that has no backup; {0} is the size, {1} the game's name (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_CaptionMany" xml:space="preserve">
+    <value>About {0} to back up. Restore asks about each game first; {1} games have no backup yet.</value>
+    <comment>Caption of the multi view with several games that have no backup; {0} is the size, {1} the count. Phase 7 draft.</comment>
+  </data>
+  <data name="Detail_Files_One" xml:space="preserve">
+    <value>1 file</value>
+    <comment>Facts row of the detail pane for a save folder with exactly one file.</comment>
+  </data>
+  <data name="Detail_Files_Many" xml:space="preserve">
+    <value>{0} files</value>
+    <comment>Facts row of the detail pane; {0} is the number of files, formatted for the culture.</comment>
+  </data>
+  <data name="Detail_NoValue" xml:space="preserve">
+    <value>—</value>
+    <comment>Facts row value when the save folder has no data to count: a dash.</comment>
+  </data>
 </root>

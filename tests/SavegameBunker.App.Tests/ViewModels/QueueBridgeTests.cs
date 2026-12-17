@@ -31,7 +31,15 @@ public sealed class QueueBridgeTests
         var shell = new ShellViewModel(engine, ui, TimeProvider.System, "C:/fake/games.json");
         await shell.LoadAsync(Ct);
         ui.RunPending();
+
+        // The sweep that starts with the load runs to its end first, so every row has its state.
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
         shell.Rows.SelectedRow = shell.Rows.Rows[0];
+
+        // The pane lists the archives of the selected game in the background; its result is part of the settled state.
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
         return (shell, ui, engine);
     }
 
@@ -72,13 +80,13 @@ public sealed class QueueBridgeTests
 
         Assert.True(ui.PendingCount > 0);
         Assert.True(shell.BackUpCommand.CanExecute(null));
-        Assert.Null(shell.Rows.Rows[0].NewestBackupAt);
+        Assert.Equal(Strings.Row_NeverBackedUp, shell.Rows.Rows[0].ListText);
 
         ui.RunPending();
 
         Assert.False(shell.BackUpCommand.CanExecute(null));
         Assert.True(shell.CancelCommand.CanExecute(null));
-        Assert.Null(shell.Rows.Rows[0].NewestBackupAt);
+        Assert.Equal(Strings.Row_NeverBackedUp, shell.Rows.Rows[0].ListText);
 
         held.Release();
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
@@ -86,8 +94,10 @@ public sealed class QueueBridgeTests
 
         Assert.True(shell.BackUpCommand.CanExecute(null));
         Assert.False(shell.CancelCommand.CanExecute(null));
-        Assert.NotNull(shell.Rows.Rows[0].NewestBackupAt);
-        Assert.Null(shell.Rows.Rows[1].NewestBackupAt);
+        // The backed-up game moved to "Backed up" below the one that still needs a backup.
+        Assert.Equal(Strings.Row_NeverBackedUp, shell.Rows.Rows[0].ListText);
+        Assert.Equal(Strings.RelativeTime_JustNow, shell.Rows.Rows[1].ListText);
+        Assert.Equal("alpha", shell.Rows.Rows[1].Id.Value);
         Assert.Null(shell.StatusText);
     }
 
@@ -100,15 +110,15 @@ public sealed class QueueBridgeTests
         shell.BackUpCommand.Execute(null);
         await held.Entered.Task.WaitAsync(Timeout, Ct);
         ui.RunPending();
-        DateTime? before = shell.Rows.Rows[0].NewestBackupAt;
+        string before = shell.Rows.Rows[0].ListText;
 
-        StartResult second = new BackupActions(engine).Start(engine.Catalog, GameId.Create("beta")!);
+        StartResult second = new BackupActions(engine, new StatusSweep(engine, ui, shell.Rows)).Start(engine.Catalog, GameId.Create("beta")!);
 
         Assert.False(second.IsStarted);
         Assert.Equal(0, ui.PendingCount);
         Assert.Equal(1, engine.BackUpCalls);
-        Assert.Equal(before, shell.Rows.Rows[0].NewestBackupAt);
-        Assert.Null(shell.Rows.Rows[1].NewestBackupAt);
+        Assert.Equal(before, shell.Rows.Rows[0].ListText);
+        Assert.Equal(Strings.Row_NeverBackedUp, shell.Rows.Rows[1].ListText);
 
         held.Release();
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
@@ -126,7 +136,7 @@ public sealed class QueueBridgeTests
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
         ui.RunPending();
 
-        Assert.Null(shell.Rows.Rows[0].NewestBackupAt);
+        Assert.Equal(Strings.Row_NeverBackedUp, shell.Rows.Rows[0].ListText);
         Assert.Equal(Messages.Describe(OperationError.Of(ErrorCode.BackupRootUnavailable, "E:/Backups")), shell.StatusText);
         Assert.True(shell.BackUpCommand.CanExecute(null));
     }
@@ -146,7 +156,7 @@ public sealed class QueueBridgeTests
         Assert.Equal(Strings.Shell_OperationFaulted, shell.StatusText);
         Assert.True(shell.BackUpCommand.CanExecute(null));
         Assert.False(shell.CancelCommand.CanExecute(null));
-        Assert.Null(shell.Rows.Rows[0].NewestBackupAt);
+        Assert.Equal(Strings.Row_NeverBackedUp, shell.Rows.Rows[0].ListText);
     }
 
     [Fact]

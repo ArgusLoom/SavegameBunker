@@ -48,7 +48,12 @@ internal sealed class QueueBridge : IOperationObserver
         _ui.Post(() =>
         {
             _rows.Complete(game, outcome);
-            _showStatus(StatusFor(outcome));
+
+            // A status check follows every backup and must not wipe the words of the backup's failure.
+            if (outcome is not StatusChecked)
+            {
+                _showStatus(StatusFor(outcome));
+            }
         });
 
     /// <inheritdoc />

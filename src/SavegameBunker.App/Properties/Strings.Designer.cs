@@ -1136,5 +1136,101 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Reason_NoBackup", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Select a game to see its backups and restore them..
+        /// </summary>
+        public static string Detail_Empty {
+            get {
+                return ResourceManager.GetString("Detail_Empty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups yet. The first one is made when you back up {0}..
+        /// </summary>
+        public static string Detail_NoBackups_Save {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_Save", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups yet. The first one can run once the folders no longer overlap..
+        /// </summary>
+        public static string Detail_NoBackups_Blocked {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_Blocked", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups yet. The first one can be made once {0} has save data..
+        /// </summary>
+        public static string Detail_NoBackups_NoSaves {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_NoSaves", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups to show while the backup drive is disconnected. Connect it to see them..
+        /// </summary>
+        public static string Detail_NoBackups_Drive {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_Drive", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games selected.
+        /// </summary>
+        public static string Detail_Multi_Title {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} to back up. Restore asks about each game first..
+        /// </summary>
+        public static string Detail_Multi_Caption {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Caption", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} to back up. Restore asks about each game first; {1} has no backup yet..
+        /// </summary>
+        public static string Detail_Multi_CaptionOne {
+            get {
+                return ResourceManager.GetString("Detail_Multi_CaptionOne", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} to back up. Restore asks about each game first; {1} games have no backup yet..
+        /// </summary>
+        public static string Detail_Multi_CaptionMany {
+            get {
+                return ResourceManager.GetString("Detail_Multi_CaptionMany", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 file.
+        /// </summary>
+        public static string Detail_Files_One {
+            get {
+                return ResourceManager.GetString("Detail_Files_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} files.
+        /// </summary>
+        public static string Detail_Files_Many {
+            get {
+                return ResourceManager.GetString("Detail_Files_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to —.
+        /// </summary>
+        public static string Detail_NoValue {
+            get {
+                return ResourceManager.GetString("Detail_NoValue", resourceCulture);
+            }
+        }
     }
 }

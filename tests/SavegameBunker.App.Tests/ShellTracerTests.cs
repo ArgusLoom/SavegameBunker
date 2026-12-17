@@ -26,6 +26,9 @@ public sealed class ShellTracerTests(StaHost host)
         ShellViewModel? shell = null;
         host.Binding.Clear();
 
+        // The folder exists, so the first check reads "never backed up" and not "folder missing".
+        Directory.CreateDirectory(world.BackupRoot);
+
         try
         {
             await host.InvokeAsync(async () =>
@@ -42,10 +45,12 @@ public sealed class ShellTracerTests(StaHost host)
 
                 await shell.LoadAsync(Ct);
                 dispatcher.RunPending();
+                await world.Engine.Queue.Drained.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+                dispatcher.RunPending();
 
                 RowViewModel row = Assert.Single(shell.Rows.Rows);
                 Assert.Equal("Alpha Quest", row.Name);
-                Assert.Null(row.NewestBackupAt);
+                Assert.Equal(Strings.Row_NeverBackedUp, row.ListText);
 
                 shell.Rows.SelectedRow = row;
                 Assert.True(shell.BackUpCommand.CanExecute(null));
@@ -59,7 +64,7 @@ public sealed class ShellTracerTests(StaHost host)
                 dispatcher.RunPending();
 
                 RowViewModel row = Assert.Single(shell!.Rows.Rows);
-                Assert.NotNull(row.NewestBackupAt);
+                Assert.Equal(Strings.RelativeTime_JustNow, row.ListText);
                 Assert.True(shell.BackUpCommand.CanExecute(null));
                 Assert.Null(shell.StatusText);
                 Assert.Empty(host.Binding.Errors);
