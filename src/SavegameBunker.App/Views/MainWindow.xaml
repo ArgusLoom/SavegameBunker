@@ -332,15 +332,25 @@
                 TextAlignment="Center"
                 TextWrapping="Wrap" />
             <TextBlock
-                Margin="0,8,0,16"
+                Margin="0,8,0,0"
                 HorizontalAlignment="Center"
                 Foreground="{DynamicResource SavegameBunkerT2Brush}"
-                Style="{StaticResource LabelText}"
-                Text="{x:Static p:Strings.NotLoaded_Hint}"
+                Text="{Binding ListNotLoadedHint, Mode=OneWay}"
                 TextAlignment="Center"
-                TextWrapping="Wrap" />
+                TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style BasedOn="{StaticResource LabelText}" TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ListNotLoadedHint}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
             <ui:Button
                 x:Name="NotLoadedRefresh"
+                Margin="0,16,0,0"
                 HorizontalAlignment="Center"
                 Appearance="Primary"
                 Command="{Binding RefreshCommand}"

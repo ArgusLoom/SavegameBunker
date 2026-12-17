@@ -16,13 +16,14 @@
             <Setter Property="IsTabStop" Value="True" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerTextBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border
                             x:Name="Chrome"
-                            Padding="12,8"
+                            Padding="12,6"
                             Background="{DynamicResource SavegameBunkerSurfBrush}"
                             BorderBrush="{DynamicResource SavegameBunkerCtlBdBrush}"
                             BorderThickness="1"
@@ -75,8 +76,8 @@
     <StackPanel x:Name="Root" Margin="0,4,0,0">
         <Border
             x:Name="RecoverySafe"
-            Margin="0,0,0,12"
-            Padding="12,8"
+            Margin="0,0,0,8"
+            Padding="12,6"
             Background="{DynamicResource SavegameBunkerOkBgBrush}"
             CornerRadius="4">
             <Border.Style>
@@ -134,16 +135,14 @@
             CommandParameter="{Binding Keep.Id}"
             Style="{StaticResource RecoveryKeepLink}"
             Visibility="{Binding HasKeep, Converter={StaticResource BoolToVisibility}}">
-            <StackPanel>
-                <TextBlock
+            <!--  Name and description on one line, so the dialog fits the smallest window without scrolling.  -->
+            <TextBlock TextWrapping="Wrap">
+                <Run
                     Foreground="{DynamicResource SavegameBunkerAccentBrush}"
-                    Text="{Binding Keep.Name}"
+                    Text="{Binding Keep.Name, Mode=OneWay}"
                     TextDecorations="Underline" />
-                <TextBlock
-                    Foreground="{DynamicResource SavegameBunkerT2Brush}"
-                    Text="{Binding Keep.Description}"
-                    TextWrapping="Wrap" />
-            </StackPanel>
+                <Run Foreground="{DynamicResource SavegameBunkerT2Brush}" Text="{Binding Keep.Description, Mode=OneWay, StringFormat=' · {0}'}" />
+            </TextBlock>
         </Button>
     </StackPanel>
 </UserControl>

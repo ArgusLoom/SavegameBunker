@@ -105,7 +105,7 @@ public sealed class RecoveryDialogTests(StaHost host)
             });
             Assert.Equal("Finish restore", Visuals.All(finish).OfType<TextBlock>().First().Text);
             Assert.Contains(Visuals.All(finish).OfType<TextBlock>(), text => text.Text.StartsWith("Puts the 25 Nov 2026 backup", StringComparison.Ordinal));
-            Assert.Contains(Visuals.All(keep).OfType<TextBlock>(), text => text.Text == Strings.Recovery_Keep_Desc);
+            Assert.Contains(Visuals.All(keep).OfType<TextBlock>(), text => text.Text.EndsWith(Strings.Recovery_Keep_Desc, StringComparison.Ordinal));
             Assert.Contains(Visuals.All(dialog).OfType<TextBlock>(), text => text.Text == Strings.Recovery_Safe);
 
             // Tab from the first card reaches the second, then the link, in that order.
@@ -183,7 +183,7 @@ public sealed class RecoveryDialogTests(StaHost host)
             ShellDialog dialog = await ShownAsync(rig);
             await rig.SettleAsync();
 
-            var text = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["SavegameBunkerT1Brush"];
+            var text = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["SavegameBunkerTextBrush"];
             TextBlock name = Visuals.All(Card(dialog, RecoveryDialogViewModel.FinishId)).OfType<TextBlock>().First();
             Assert.Equal(text.Color, Assert.IsAssignableFrom<System.Windows.Media.SolidColorBrush>(name.Foreground).Color);
 

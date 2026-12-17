@@ -154,3 +154,22 @@ Dialogs: damaged-entries report; games-list-could-not-be-loaded report; recovery
 
 - Created files exist: StartupFlow.cs, CatalogReport.cs, RecoveryFlow.cs, RecoveryDialogViewModel.cs, StartupReminder.cs, RecoveryDialogView.xaml(.cs), the four test files and the harness file (checked with `[ -f ]`).
 - Commits are ancestors of HEAD: 36f739b, 940d06f, 88433c3, 357556d, 231bfdc, c4c9366.
+
+## After the plan
+
+The orchestrator rendered every new state and dialog in both themes and at 1000 x 500 and compared them with artboards 25, 36 and 37.
+Three findings, each with a red test first (`bc5efb2`), then the fix:
+
+- The names on the recovery cards had no text colour of the theme and drew almost black on the dark surface. The card style now sets
+  `SavegameBunkerTextBrush`.
+- At the smallest window the recovery dialog was 35 px too tall, so focusing Not now scrolled its title out of view. The existing
+  "fits the smallest window" test never resized the window. Cards and the safe box are tighter and the keep link carries its
+  description on the same line; a new test resizes to 1000 x 500 and asserts the title and Not now are in view without scrolling.
+- The centre for a malformed games list said "then choose Refresh" twice. The hint line now shows only when the reason does not say it.
+
+Open for owner acceptance (07-14):
+
+- Dates follow the Windows culture while the texts are English, so a German Windows shows "25 Nov. 2026" and "17 Dez. 2026" beside
+  English sentences. This holds for every date in the app, not only here.
+- While the games are checked at the start, every row sits under "Needs you".
+- If the player cancels the start-up check, the reminder is never shown in that launch; nothing waits on it.

@@ -88,6 +88,16 @@ internal static class CatalogReport
         return load.Fatal is { } fatal ? Messages.Describe(fatal) : null;
     }
 
+    /// <summary>
+    /// The line under that reason: how to go on. Null for a malformed list, whose reason already says to fix it and choose Refresh, so the
+    /// centre never says it twice.
+    /// </summary>
+    public static string? NotLoadedHint(CatalogLoad load)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        return load.Fatal is { Code: not ErrorCode.CatalogMalformed } ? Strings.NotLoaded_Hint : null;
+    }
+
     private static DialogButton OpenButton(Action openGamesList) =>
         new(OpenId, Strings.Dialog_OpenGamesList, Closes: false, Run: openGamesList);
 

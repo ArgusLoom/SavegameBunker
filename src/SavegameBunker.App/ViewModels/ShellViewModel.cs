@@ -251,6 +251,10 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string? ListNotLoadedText { get; private set; }
 
+    /// <summary>How to go on from a games list that could not be loaded, or null when its reason says it already.</summary>
+    [ObservableProperty]
+    public partial string? ListNotLoadedHint { get; private set; }
+
     /// <summary>The start in flight, for a test to wait for; completed when none runs.</summary>
     internal Task StartTask { get; private set; } = Task.CompletedTask;
 
@@ -314,6 +318,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             Rows.Load(games, load.Layout);
             Detail.SetCatalog(load, backupRoot);
             ListNotLoadedText = CatalogReport.NotLoadedText(load);
+            ListNotLoadedHint = CatalogReport.NotLoadedHint(load);
             ShowListNotLoaded = load.Fatal is not null;
             ShowFirstRun = load.Fatal is null && games.Length == 0;
             ShowColumns = !ShowFirstRun && !ShowListNotLoaded;
