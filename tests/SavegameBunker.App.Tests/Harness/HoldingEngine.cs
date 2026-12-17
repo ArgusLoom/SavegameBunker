@@ -5,6 +5,7 @@ using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.Tests.Harness;
 
@@ -44,6 +45,19 @@ internal sealed class HoldingEngine : IShellEngine
     /// <inheritdoc />
     public Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
         _inner.BackUpAsync(request, new Hold(this, progress), cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RestoreOutcome> RestoreAsync(
+        RestoreRequest request,
+        Func<RestorePrompt, CancellationToken, ValueTask<bool>> confirm,
+        Action? onSwapBegin,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken) =>
+        _inner.RestoreAsync(request, confirm, onSwapBegin, progress, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<StatusReport> CheckStatusAfterRestoreAsync(CatalogLoad catalog, GameId game, DateTime restoredArchiveTakenAt, CancellationToken cancellationToken) =>
+        _inner.CheckStatusAfterRestoreAsync(catalog, game, restoredArchiveTakenAt, cancellationToken);
 
     /// <inheritdoc />
     public ArchiveListing ListArchives(string? backupRoot, GameId game) => _inner.ListArchives(backupRoot, game);

@@ -26,6 +26,17 @@ internal enum RowActivity
     NoChanges,
 }
 
+/// <summary>What this session knows about the last restore of a game; it ends with the process (D-06).</summary>
+/// <param name="ArchiveTakenAt">When the restored backup was taken (local wall clock).</param>
+/// <param name="RestoredAtLocal">When the restore ended (local wall clock), for "just now".</param>
+/// <param name="SafetyCopyFile">The full path of the backup that protected the saves from before the restore, or null when there was nothing to protect.</param>
+internal sealed record RestoreSession(DateTime ArchiveTakenAt, DateTime RestoredAtLocal, string? SafetyCopyFile);
+
+/// <summary>A folder left beside a save folder by a restore, shown as a warning in the game's detail pane (RST-10, RST-12).</summary>
+/// <param name="Path">The folder.</param>
+/// <param name="FromThisRestore">True when the restore of this session left it, false when an earlier one did.</param>
+internal sealed record LeftoverNotice(string Path, bool FromThisRestore);
+
 /// <summary>
 /// One game as the list shows it. Its state is written only through <see cref="RowListViewModel"/>, which the
 /// queue bridge drives, and nothing a view binds to has a public setter (APP-01). Every word and icon name is a
@@ -123,6 +134,15 @@ internal sealed partial class RowViewModel : ObservableObject
     [ObservableProperty]
     public partial DateTime? NewestBackupAt { get; private set; }
 
+    /// <summary>The last restore of this session, or null (D-04, D-06).</summary>
+    internal RestoreSession? Restored { get; private set; }
+
+    /// <summary>The folders a restore left beside the save folder, shown until the process ends.</summary>
+    internal IReadOnlyList<LeftoverNotice> Leftovers { get; private set; } = [];
+
+    /// <summary>True while an interrupted restore of this game is still open: Restore is off for it, Back up is not (R-01).</summary>
+    internal bool RestoreLocked { get; private set; }
+
     /// <summary>What the row shows over its state while something runs.</summary>
     internal RowActivity Activity { get; private set; }
 
@@ -179,9 +199,43 @@ internal sealed partial class RowViewModel : ObservableObject
         (bool canBackUp, string? backUpReason, bool canRestore, string? restoreReason) = Availability(state, report);
         CanBackUp = canBackUp;
         BackUpDisabledReason = backUpReason;
-        CanRestore = canRestore;
-        RestoreDisabledReason = restoreReason;
+        _stateCanRestore = canRestore;
+        _stateRestoreReason = restoreReason;
+        ApplyRestoreLock();
         Refresh(nowLocal, culture);
+    }
+
+    // What the state alone allows for Restore; the lock of an open interrupted restore is applied on top (R-01).
+    private bool _stateCanRestore;
+    private string? _stateRestoreReason;
+
+    private void ApplyRestoreLock()
+    {
+        CanRestore = _stateCanRestore && !RestoreLocked;
+        RestoreDisabledReason = RestoreLocked ? Strings.Reason_RestoreOpen : _stateRestoreReason;
+    }
+
+    /// <summary>
+    /// Locks or unlocks Restore for this game because an interrupted restore of it is still open. Back up is not touched: a backup
+    /// changes no saves, and a player who keeps playing must be able to protect them (R-01, owner, 2026-12-17).
+    /// </summary>
+    internal void SetRestoreLocked(bool locked)
+    {
+        RestoreLocked = locked;
+        if (Report is not null)
+        {
+            ApplyRestoreLock();
+        }
+    }
+
+    /// <summary>Remembers the restore of this session; it words the status line and the backup list until the process ends.</summary>
+    internal void SetRestored(RestoreSession? session) => Restored = session;
+
+    /// <summary>Takes the folders a restore left behind; an empty list clears the warning.</summary>
+    internal void SetLeftovers(IReadOnlyList<LeftoverNotice> leftovers)
+    {
+        ArgumentNullException.ThrowIfNull(leftovers);
+        Leftovers = leftovers;
     }
 
     /// <summary>Takes the last status back, so the row says Checking… and has no buttons until its next check; it keeps its group.</summary>
@@ -191,6 +245,8 @@ internal sealed partial class RowViewModel : ObservableObject
         State = GameState.Checking;
         CanBackUp = CanRestore = false;
         BackUpDisabledReason = RestoreDisabledReason = Strings.Reason_Checking;
+        _stateCanRestore = false;
+        _stateRestoreReason = Strings.Reason_Checking;
         Refresh(nowLocal, culture);
     }
 

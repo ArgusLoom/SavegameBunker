@@ -7,6 +7,7 @@ using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.Tests.Harness;
 
@@ -24,6 +25,10 @@ internal sealed class FakeEngine : IShellEngine
     private readonly ConcurrentDictionary<GameId, Gate> _checkHolds = new();
     private readonly ConcurrentDictionary<GameId, Gate> _backUpHolds = new();
     private readonly ConcurrentQueue<string> _backUpOrder = new();
+    private readonly ConcurrentDictionary<GameId, Gate> _extractHolds = new();
+    private readonly ConcurrentDictionary<GameId, Gate> _swapHolds = new();
+    private readonly ConcurrentQueue<string> _restoreLog = new();
+    private readonly ConcurrentQueue<(string Game, DateTime TakenAt)> _restoreChecks = new();
     private Gate? _hold;
     private Gate? _listHold;
     private int _backUpCalls;
@@ -132,6 +137,86 @@ internal sealed class FakeEngine : IShellEngine
         }
 
         return BackUpResult?.Invoke(request) ?? Created(request.Game);
+    }
+
+    /// <summary>What a restore returns once it was confirmed and went through; by default Restored with no safety copy and no leftover.</summary>
+    public Func<RestoreRequest, RestoreOutcome>? RestoreResult { get; set; }
+
+    /// <summary>The question the engine asks before it writes; by default the saves are older than the archive and the folder is a plain one.</summary>
+    public Func<RestoreRequest, RestorePrompt>? PromptFor { get; set; }
+
+    /// <summary>The restores the engine ran, in order, as "game:archive file name".</summary>
+    public IReadOnlyList<string> RestoreLog => [.. _restoreLog];
+
+    /// <summary>The checks made right after a restore, in order: the game and the time of the archive that was restored.</summary>
+    public IReadOnlyList<(string Game, DateTime TakenAt)> RestoreChecks => [.. _restoreChecks];
+
+    /// <summary>Holds the next restore of <paramref name="game"/> after its question was answered yes and before the swap begins; a cancel ends it as Cancelled.</summary>
+    public Gate HoldExtract(string game) => _extractHolds[GameId.Create(game)!] = new Gate();
+
+    /// <summary>Holds the next restore of <paramref name="game"/> inside the final step: the swap has begun, so a cancel cannot reach it.</summary>
+    public Gate HoldSwap(string game) => _swapHolds[GameId.Create(game)!] = new Gate();
+
+    /// <inheritdoc />
+    public async Task<RestoreOutcome> RestoreAsync(
+        RestoreRequest request,
+        Func<RestorePrompt, CancellationToken, ValueTask<bool>> confirm,
+        Action? onSwapBegin,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(confirm);
+        _restoreLog.Enqueue(request.Game.Value + ":" + request.Archive.FileName);
+        RestorePrompt prompt = PromptFor?.Invoke(request)
+            ?? new RestorePrompt(request.Game, request.Archive, "C:/fake/saves/" + request.Game.Value, "C:/fake/saves/" + request.Game.Value, request.Archive.Instant.UtcDateTime.AddHours(-1), true);
+        bool confirmed;
+        try
+        {
+            confirmed = await confirm(prompt, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return RestoreOutcome.Cancelled();
+        }
+
+        if (!confirmed)
+        {
+            return RestoreOutcome.Declined();
+        }
+
+        try
+        {
+            if (_extractHolds.TryRemove(request.Game, out Gate? extract))
+            {
+                extract.Entered.TrySetResult();
+                await extract.Released.Task.WaitAsync(cancellationToken);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException)
+        {
+            return RestoreOutcome.Cancelled();
+        }
+
+        onSwapBegin?.Invoke();
+        if (_swapHolds.TryRemove(request.Game, out Gate? swap))
+        {
+            swap.Entered.TrySetResult();
+            await swap.Released.Task;
+        }
+
+        return RestoreResult?.Invoke(request) ?? RestoreOutcome.Restored(null, null, []);
+    }
+
+    /// <inheritdoc />
+    public Task<StatusReport> CheckStatusAfterRestoreAsync(CatalogLoad catalog, GameId game, DateTime restoredArchiveTakenAt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        _restoreChecks.Enqueue((game.Value, restoredArchiveTakenAt));
+        _checkCalls.AddOrUpdate(game, 1, (_, count) => count + 1);
+        return Task.FromResult(StatusResult?.Invoke(game) ?? Reports.Of(StatusVerdictKind.UpToDate, newest: restoredArchiveTakenAt, game: game.Value));
     }
 
     /// <inheritdoc />

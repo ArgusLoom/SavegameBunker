@@ -7,6 +7,7 @@ using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.Infrastructure;
 
@@ -39,6 +40,19 @@ internal sealed class ShellEngine : IShellEngine
     /// <inheritdoc />
     public Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
         _engine.Backup.EnsureBackupAsync(request, progress, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RestoreOutcome> RestoreAsync(
+        RestoreRequest request,
+        Func<RestorePrompt, CancellationToken, ValueTask<bool>> confirm,
+        Action? onSwapBegin,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken) =>
+        _engine.Restore.RestoreAsync(request, confirm, onSwapBegin, progress, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<StatusReport> CheckStatusAfterRestoreAsync(CatalogLoad catalog, GameId game, DateTime restoredArchiveTakenAt, CancellationToken cancellationToken) =>
+        _engine.Status.CheckAsync(catalog, game, restoredArchiveTakenAt, cancellationToken);
 
     /// <inheritdoc />
     public ArchiveListing ListArchives(string? backupRoot, GameId game) => _engine.Archives.List(backupRoot, game);

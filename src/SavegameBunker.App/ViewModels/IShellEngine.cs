@@ -5,6 +5,7 @@ using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -34,6 +35,23 @@ internal interface IShellEngine
 
     /// <summary>Runs <c>EnsureBackup</c> for one game; the result carries every failure, nothing is thrown across.</summary>
     Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Replaces the saves of one game with an archive: the question first, then the safety copy and the swap (OD13). Every end,
+    /// the cancel of a question included, comes back as a <see cref="RestoreOutcome"/>; nothing is thrown across.
+    /// </summary>
+    Task<RestoreOutcome> RestoreAsync(
+        RestoreRequest request,
+        Func<RestorePrompt, CancellationToken, ValueTask<bool>> confirm,
+        Action? onSwapBegin,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Checks one game right after a restore, naming the archive whose content is now on disk, so the answer is "backed up" and
+    /// not "changed" (D-04). <paramref name="restoredArchiveTakenAt"/> is that archive's time.
+    /// </summary>
+    Task<StatusReport> CheckStatusAfterRestoreAsync(CatalogLoad catalog, GameId game, DateTime restoredArchiveTakenAt, CancellationToken cancellationToken);
 
     /// <summary>Lists a game's archives under <paramref name="backupRoot"/>, newest first.</summary>
     ArchiveListing ListArchives(string? backupRoot, GameId game);

@@ -93,7 +93,8 @@ internal enum BandAction
 /// <param name="Action">What it does.</param>
 /// <param name="Text">Its label.</param>
 /// <param name="IsPrimary">True for the one the spec sets in bold.</param>
-internal sealed record BandButton(BandAction Action, string Text, bool IsPrimary);
+/// <param name="DisabledReason">Why the button cannot be pressed right now, shown as its tooltip; null while it can (RST-13).</param>
+internal sealed record BandButton(BandAction Action, string Text, bool IsPrimary, string? DisabledReason = null);
 
 /// <summary>
 /// The verdict band: what the window says about all the games, or about the one operation that runs (UI-SPEC section 4).

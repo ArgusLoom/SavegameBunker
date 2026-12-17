@@ -7,6 +7,7 @@ using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Progress;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -24,6 +25,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly IShellPlatform _platform;
     private readonly string _catalogPath;
     private readonly BackupActions _backup;
+    private readonly RestoreActions _restore;
     private readonly StatusSweep _sweep;
     private readonly ITimer _minute;
     private readonly TimeProvider _clock;
@@ -58,6 +60,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _sweep = new StatusSweep(engine, ui, OnRoot);
         _clock = clock;
         _backup = new BackupActions(engine, ui, _sweep, new ProgressSink(ui, OnProgress), OnBackupResult, (game, result) => Detail.RecordBackupResult(game, result));
+        _restore = new RestoreActions(engine, dialogs, ui, _sweep, clock, new ProgressSink(ui, OnProgress), target => Rows.BeginRestore(target.Id, target.Archive), OnRestoreResult);
         _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
@@ -73,6 +76,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
 
+        // Restore: Ctrl+R on the selection, the menu on its row, the button on one backup of the pane. The lock of an open interrupted
+        // restore sits in the row's CanRestore, so all three read it (R-01).
+        RestoreCommand = Gate.MakeStart(RestoreSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanRestore: true });
+        RestoreRowCommand = Gate.MakeStart<RowViewModel>(RestoreRow, row => _catalog is { Fatal: null } && row is { CanRestore: true });
+        RestoreBackupCommand = Gate.MakeStart<BackupEntry>(RestoreEntry, entry => _catalog is { Fatal: null } && entry is not null && Rows.SelectedRow is { CanRestore: true });
+        OpenFolderCommand = Gate.MakeWindowAction<string>(OpenFolderAt, path => !string.IsNullOrEmpty(path));
+
         // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
         BackUpGamesCommand = Gate.MakeStart(BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
         BackUpSelectedCommand = Gate.MakeStart(BackUpSelectedGames, () => _catalog is { Fatal: null } && SelectedTargets().Count > 0);
@@ -85,6 +95,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             if (e.PropertyName == nameof(RowListViewModel.SelectedGameId))
             {
                 BackUpCommand.NotifyCanExecuteChanged();
+                RestoreCommand.NotifyCanExecuteChanged();
+                RestoreBackupCommand.NotifyCanExecuteChanged();
             }
 
             if (e.PropertyName is nameof(RowListViewModel.SelectedIds) or nameof(RowListViewModel.SelectedGameId))
@@ -96,6 +108,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         {
             BackUpCommand.NotifyCanExecuteChanged();
             BackUpRowCommand.NotifyCanExecuteChanged();
+            RestoreCommand.NotifyCanExecuteChanged();
+            RestoreRowCommand.NotifyCanExecuteChanged();
+            RestoreBackupCommand.NotifyCanExecuteChanged();
             BackUpGamesCommand.NotifyCanExecuteChanged();
             BackUpSelectedCommand.NotifyCanExecuteChanged();
         };
@@ -138,6 +153,18 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Backs up the game of the row a menu was opened from and writes a new archive although nothing changed.</summary>
     public RelayCommand<object> BackUpAnywayRowCommand { get; }
 
+    /// <summary>Restores the newest backup of the selected game (Ctrl+R); it always asks first.</summary>
+    public RelayCommand RestoreCommand { get; }
+
+    /// <summary>Restores the newest backup of the game of the row a menu was opened from; the row is the parameter.</summary>
+    public RelayCommand<object> RestoreRowCommand { get; }
+
+    /// <summary>Restores one backup of the selected game; the <see cref="BackupEntry"/> of the pane is the parameter.</summary>
+    public RelayCommand<object> RestoreBackupCommand { get; }
+
+    /// <summary>Opens a folder in Explorer, such as the one a leftover warning names; the path is the parameter.</summary>
+    public RelayCommand<object> OpenFolderCommand { get; }
+
     /// <summary>Backs up every game that needs it, in list order.</summary>
     public RelayCommand BackUpGamesCommand { get; }
 
@@ -170,6 +197,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>The folder flow in flight: the first-backup dialog, its write and the backup that follows; completed when none runs. For a test to wait for.</summary>
     internal Task FlowTask { get; private set; } = Task.CompletedTask;
+
+    /// <summary>The restore flow in flight: the listing that finds the newest backup, then the start; completed when none runs. For a test to wait for.</summary>
+    internal Task RestoreTask { get; private set; } = Task.CompletedTask;
 
     /// <summary>The last platform call in flight, for a test to wait for; completed when none runs.</summary>
     internal Task OpenTask { get; private set; } = Task.CompletedTask;
@@ -284,6 +314,34 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         Rows.RefreshTimes();
         Detail.Reword();
+    }
+
+    private void RestoreSelected()
+    {
+        _ = this;
+    }
+
+    private void RestoreRow(RowViewModel? row)
+    {
+        _ = row;
+    }
+
+    private void RestoreEntry(BackupEntry? entry)
+    {
+        _ = entry;
+    }
+
+    private void OpenFolderAt(string? path)
+    {
+        if (!string.IsNullOrEmpty(path))
+        {
+            OpenTask = RunOpenAsync(() => _platform.OpenFolder(path), path, isFolder: false);
+        }
+    }
+
+    private void OnRestoreResult(RestoreTarget target, RestoreOutcome outcome)
+    {
+        _ = (target, outcome);
     }
 
     private void BackUpSelected()

@@ -1068,4 +1068,140 @@
     <value>Dismiss</value>
     <comment>Tooltip and automation name of the button that closes the run result.</comment>
   </data>
+  <data name="Restore_Prompt_Title" xml:space="preserve">
+    <value>Restore {0}?</value>
+    <comment>Title of the restore question; {0} is the game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_TitleBulk" xml:space="preserve">
+    <value>Restore {0}? {1} of {2}</value>
+    <comment>Title of the restore question inside a restore of several games; {0} is the game, {1} its place, {2} the number of games (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_Newer" xml:space="preserve">
+    <value>Restoring undoes everything you played since {0} ({1}).</value>
+    <comment>First line of the restore question when the current saves are newer than the backup; {0} is the date of the backup, {1} the time played since, worded by ElapsedFormat (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_Backup" xml:space="preserve">
+    <value>Backup from {0} · {1} · {2}.</value>
+    <comment>Line of the restore question that names the backup; {0} is its date, {1} its age, {2} its size.</comment>
+  </data>
+  <data name="Restore_Prompt_Replaces" xml:space="preserve">
+    <value>This replaces everything in {0}.</value>
+    <comment>Line of the restore question that names the folder that is replaced; {0} is the save folder.</comment>
+  </data>
+  <data name="Restore_Prompt_ReplacesLink" xml:space="preserve">
+    <value>The save folder {0} is a link, so the folder it points to, {1}, is replaced.</value>
+    <comment>Line of the restore question when the save folder is a link; {0} is the save folder, {1} the folder the swap acts on. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Prompt_Incomplete" xml:space="preserve">
+    <value>This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore.</value>
+    <comment>Line of the restore question when the backup records skipped files. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Prompt_SafetyCopy" xml:space="preserve">
+    <value>Your current saves are backed up first. If that fails, nothing changes.</value>
+    <comment>Line of the restore question when there are current saves (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_NoSaves" xml:space="preserve">
+    <value>There are no current saves to back up first.</value>
+    <comment>Line of the restore question when there is nothing to protect (UI-SPEC section 9, G4).</comment>
+  </data>
+  <data name="Restore_Prompt_Next" xml:space="preserve">
+    <value>Next: {0}.</value>
+    <comment>Last line of a question inside a restore of several games; {0} is the next game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Button_Restore" xml:space="preserve">
+    <value>Restore backup</value>
+    <comment>The button that confirms a restore (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Button_Skip" xml:space="preserve">
+    <value>Skip this game</value>
+    <comment>The button that leaves one game out of a restore of several games (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Button_CancelAll" xml:space="preserve">
+    <value>Cancel all</value>
+    <comment>The default button of the question inside a restore of several games: it stops the run (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Result_Done" xml:space="preserve">
+    <value>Restored {0} from {1}. Your saves from before the restore are kept as the newest backup.</value>
+    <comment>Snackbar after a restore that protected the current saves; {0} is the game, {1} the date of the backup (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Result_DoneNoCopy" xml:space="preserve">
+    <value>Restored {0} from {1}.</value>
+    <comment>Snackbar after a restore that had no current saves to protect (UI-SPEC section 9, G4).</comment>
+  </data>
+  <data name="Restore_Stopped_Title" xml:space="preserve">
+    <value>{0} wasn't restored</value>
+    <comment>Title of the dialog when the safety copy stopped a restore; {0} is the game (UI-SPEC section 9, table F).</comment>
+  </data>
+  <data name="Restore_Stopped_Body" xml:space="preserve">
+    <value>Your current saves couldn't be backed up first, so nothing was changed.</value>
+    <comment>First paragraph of the dialog when the safety copy stopped a restore (table F).</comment>
+  </data>
+  <data name="Restore_Stopped_ReasonPartial" xml:space="preserve">
+    <value>Some of the current saves could not be read.</value>
+    <comment>Second paragraph when the safety copy was partial. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Stopped_ReasonCancelled" xml:space="preserve">
+    <value>The backup of the current saves was cancelled.</value>
+    <comment>Second paragraph when the safety copy was cancelled. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Failed_Title" xml:space="preserve">
+    <value>{0} couldn't be restored</value>
+    <comment>Title of the dialog when a restore failed; {0} is the game (table F).</comment>
+  </data>
+  <data name="Restore_Pending" xml:space="preserve">
+    <value>The restore of {0} didn't finish. SavegameBunker will ask what to do at the next start.</value>
+    <comment>Body of the dialog when a restore failed or was cancelled and left its journal for the start-up recovery (table F, PA-26); {0} is the game.</comment>
+  </data>
+  <data name="Restore_Cancelled_Title" xml:space="preserve">
+    <value>The restore of {0} was cancelled</value>
+    <comment>Title of the dialog when a cancelled restore left its journal for the start-up recovery; {0} is the game. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Leftover_Restored" xml:space="preserve">
+    <value>{0} was restored. A folder from this restore is still at {1}. It may hold saves that are in no backup, so check it before you delete it.</value>
+    <comment>Warning in the detail pane after a restore that could not remove a folder; {0} is the game, {1} the folder (table F, RST-12).</comment>
+  </data>
+  <data name="Restore_Leftover_Earlier" xml:space="preserve">
+    <value>A folder from an earlier restore of {0} is still at {1}. SavegameBunker left it as it is. It may hold saves that are in no backup, so check it before you delete it.</value>
+    <comment>Warning in the detail pane for a leftover folder of an earlier restore; {0} is the game, {1} the folder (table F, RST-10).</comment>
+  </data>
+  <data name="Restore_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+    <comment>Button of a leftover-folder warning: it opens the folder in Explorer (table F).</comment>
+  </data>
+  <data name="Detail_Backup_SafetyNote" xml:space="preserve">
+    <value>your saves from before the restore</value>
+    <comment>Note on the backup that a restore took of the current saves; shown for this session only (UI-SPEC section 6, D-06).</comment>
+  </data>
+  <data name="Detail_Backup_Restore" xml:space="preserve">
+    <value>Restore…</value>
+    <comment>Button of one backup in the detail pane (UI-SPEC section 12.7).</comment>
+  </data>
+  <data name="Detail_Backup_RestoreTip" xml:space="preserve">
+    <value>Restore this backup</value>
+    <comment>Tooltip of the restore button of a backup (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Detail_Backup_RestoreTipNewest" xml:space="preserve">
+    <value>Restore this backup (Ctrl+R restores the newest)</value>
+    <comment>Tooltip of the restore button of the newest backup (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Menu_RestoreNewest" xml:space="preserve">
+    <value>Restore newest backup…</value>
+    <comment>Item of the game menu (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_Gesture_Restore" xml:space="preserve">
+    <value>Ctrl+R</value>
+    <comment>Shortcut text of the restore item of the game menu.</comment>
+  </data>
+  <data name="Reason_RestoreOpen" xml:space="preserve">
+    <value>A restore of this game didn't finish. SavegameBunker will ask what to do at the next start; until then it can't be restored.</value>
+    <comment>Tooltip of a Restore that is disabled because an interrupted restore of the game is still open (UI-SPEC section 16, R-01). Phase 7 draft.</comment>
+  </data>
+  <data name="Band_Cancel_FinalStep" xml:space="preserve">
+    <value>This step takes a few seconds and can't be stopped.</value>
+    <comment>Tooltip of the disabled Cancel button of the band in the final step of a restore (RST-13). Phase 7 draft.</comment>
+  </data>
+  <data name="State_Current_RestoredNow" xml:space="preserve">
+    <value>Backed up · restored the {0} backup {1}</value>
+    <comment>Detail line after a restore in this session (D-04); {0} is the date of the backup the saves equal, {1} says when it was restored, relative.</comment>
+  </data>
 </root>

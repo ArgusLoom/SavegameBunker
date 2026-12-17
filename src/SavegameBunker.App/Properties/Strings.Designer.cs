@@ -2248,5 +2248,277 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Band_Dismiss_Tooltip", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore {0}?.
+        /// </summary>
+        public static string Restore_Prompt_Title {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore {0}? {1} of {2}.
+        /// </summary>
+        public static string Restore_Prompt_TitleBulk {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_TitleBulk", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring undoes everything you played since {0} ({1})..
+        /// </summary>
+        public static string Restore_Prompt_Newer {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Newer", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup from {0} · {1} · {2}..
+        /// </summary>
+        public static string Restore_Prompt_Backup {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Backup", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This replaces everything in {0}..
+        /// </summary>
+        public static string Restore_Prompt_Replaces {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Replaces", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder {0} is a link, so the folder it points to, {1}, is replaced..
+        /// </summary>
+        public static string Restore_Prompt_ReplacesLink {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_ReplacesLink", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore..
+        /// </summary>
+        public static string Restore_Prompt_Incomplete {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Incomplete", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your current saves are backed up first. If that fails, nothing changes..
+        /// </summary>
+        public static string Restore_Prompt_SafetyCopy {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_SafetyCopy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to There are no current saves to back up first..
+        /// </summary>
+        public static string Restore_Prompt_NoSaves {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_NoSaves", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Next: {0}..
+        /// </summary>
+        public static string Restore_Prompt_Next {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Next", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore backup.
+        /// </summary>
+        public static string Restore_Button_Restore {
+            get {
+                return ResourceManager.GetString("Restore_Button_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Skip this game.
+        /// </summary>
+        public static string Restore_Button_Skip {
+            get {
+                return ResourceManager.GetString("Restore_Button_Skip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel all.
+        /// </summary>
+        public static string Restore_Button_CancelAll {
+            get {
+                return ResourceManager.GetString("Restore_Button_CancelAll", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0} from {1}. Your saves from before the restore are kept as the newest backup..
+        /// </summary>
+        public static string Restore_Result_Done {
+            get {
+                return ResourceManager.GetString("Restore_Result_Done", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0} from {1}..
+        /// </summary>
+        public static string Restore_Result_DoneNoCopy {
+            get {
+                return ResourceManager.GetString("Restore_Result_DoneNoCopy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wasn't restored.
+        /// </summary>
+        public static string Restore_Stopped_Title {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your current saves couldn't be backed up first, so nothing was changed..
+        /// </summary>
+        public static string Restore_Stopped_Body {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Some of the current saves could not be read..
+        /// </summary>
+        public static string Restore_Stopped_ReasonPartial {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_ReasonPartial", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The backup of the current saves was cancelled..
+        /// </summary>
+        public static string Restore_Stopped_ReasonCancelled {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_ReasonCancelled", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be restored.
+        /// </summary>
+        public static string Restore_Failed_Title {
+            get {
+                return ResourceManager.GetString("Restore_Failed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The restore of {0} didn't finish. SavegameBunker will ask what to do at the next start..
+        /// </summary>
+        public static string Restore_Pending {
+            get {
+                return ResourceManager.GetString("Restore_Pending", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The restore of {0} was cancelled.
+        /// </summary>
+        public static string Restore_Cancelled_Title {
+            get {
+                return ResourceManager.GetString("Restore_Cancelled_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was restored. A folder from this restore is still at {1}. It may hold saves that are in no backup, so check it before you delete it..
+        /// </summary>
+        public static string Restore_Leftover_Restored {
+            get {
+                return ResourceManager.GetString("Restore_Leftover_Restored", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A folder from an earlier restore of {0} is still at {1}. SavegameBunker left it as it is. It may hold saves that are in no backup, so check it before you delete it..
+        /// </summary>
+        public static string Restore_Leftover_Earlier {
+            get {
+                return ResourceManager.GetString("Restore_Leftover_Earlier", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Restore_OpenFolder {
+            get {
+                return ResourceManager.GetString("Restore_OpenFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to your saves from before the restore.
+        /// </summary>
+        public static string Detail_Backup_SafetyNote {
+            get {
+                return ResourceManager.GetString("Detail_Backup_SafetyNote", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore….
+        /// </summary>
+        public static string Detail_Backup_Restore {
+            get {
+                return ResourceManager.GetString("Detail_Backup_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore this backup.
+        /// </summary>
+        public static string Detail_Backup_RestoreTip {
+            get {
+                return ResourceManager.GetString("Detail_Backup_RestoreTip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore this backup (Ctrl+R restores the newest).
+        /// </summary>
+        public static string Detail_Backup_RestoreTipNewest {
+            get {
+                return ResourceManager.GetString("Detail_Backup_RestoreTipNewest", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore newest backup….
+        /// </summary>
+        public static string Menu_RestoreNewest {
+            get {
+                return ResourceManager.GetString("Menu_RestoreNewest", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+R.
+        /// </summary>
+        public static string Menu_Gesture_Restore {
+            get {
+                return ResourceManager.GetString("Menu_Gesture_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A restore of this game didn't finish. SavegameBunker will ask what to do at the next start; until then it can't be restored..
+        /// </summary>
+        public static string Reason_RestoreOpen {
+            get {
+                return ResourceManager.GetString("Reason_RestoreOpen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This step takes a few seconds and can't be stopped..
+        /// </summary>
+        public static string Band_Cancel_FinalStep {
+            get {
+                return ResourceManager.GetString("Band_Cancel_FinalStep", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up · restored the {0} backup {1}.
+        /// </summary>
+        public static string State_Current_RestoredNow {
+            get {
+                return ResourceManager.GetString("State_Current_RestoredNow", resourceCulture);
+            }
+        }
     }
 }

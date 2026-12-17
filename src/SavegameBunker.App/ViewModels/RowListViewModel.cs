@@ -38,6 +38,8 @@ internal sealed class RowListViewModel : ObservableObject
     private readonly Dictionary<GameId, LayoutVerdict> _layout = [];
     private readonly HashSet<GameGroup> _collapsed = [];
     private BackupRootPresence _root;
+    private readonly HashSet<GameId> _restoreLocked = [];
+    private readonly Dictionary<GameId, StoredArchive> _restoring = [];
     private readonly HashSet<GameId> _bulkIds = [];
     private readonly HashSet<GameId> _bulkDone = [];
     private bool _bulkStarted;
@@ -137,6 +139,39 @@ internal sealed class RowListViewModel : ObservableObject
     /// <summary>Every row, visible or not, in the order the list shows them: group, urgency, name, id. A bulk run takes its games in this order.</summary>
     internal IReadOnlyList<RowViewModel> InListOrder => [.. _all.Order(Comparer<RowViewModel>.Create(Compare))];
 
+    /// <summary>True while an interrupted restore of <paramref name="game"/> is still open (R-01).</summary>
+    internal bool IsRestoreLocked(GameId game) => _restoreLocked.Contains(game);
+
+    /// <summary>
+    /// Locks or unlocks Restore for a game whose interrupted restore is open or ended. The set lives here and not on the rows, so a row
+    /// made by a later reload reads it too. Only the bridge calls it; a lock ends with the process or with a recovery that ended it (07-10).
+    /// </summary>
+    internal void SetRestoreLocked(GameId game, bool locked)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (locked ? !_restoreLocked.Add(game) : !_restoreLocked.Remove(game))
+        {
+            return;
+        }
+
+        if (_byId.TryGetValue(game, out RowViewModel? row))
+        {
+            row.SetRestoreLocked(locked);
+            StateApplied?.Invoke(this, game);
+        }
+    }
+
+    /// <summary>
+    /// Says which archive the next restore outcome of <paramref name="game"/> belongs to: the outcome itself does not carry it. The
+    /// restore flow posts this before the queue delivers the outcome, so the order of the posts is the order of the facts.
+    /// </summary>
+    internal void BeginRestore(GameId game, StoredArchive archive)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(archive);
+        _restoring[game] = archive;
+    }
+
     /// <summary>The row of <paramref name="game"/>, visible or not, or null.</summary>
     internal RowViewModel? Find(GameId game) => _byId.GetValueOrDefault(game);
 
@@ -185,6 +220,7 @@ internal sealed class RowListViewModel : ObservableObject
             else
             {
                 row = new RowViewModel(id, name);
+                row.SetRestoreLocked(_restoreLocked.Contains(id));
                 row.SeedBackup(newest);
                 row.Refresh(now, CultureInfo.CurrentCulture);
                 _all.Add(row);

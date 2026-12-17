@@ -129,7 +129,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the restore reaches its confirmation
 - **Then:** a confirmation with the buttons Restore and Cancel reads "Restore {0} from the backup from {1}?" ("Restore {0} ({1} of {2}) from the backup from {3}?" inside Restore (N)), with the relative age of the archive; then "This will replace everything in {0} with that backup." followed on the next line by "Your current saves were backed up first, just in case." or, when there was nothing to back up, "There were no current saves to back up first — the save folder is empty right now."; and, only when the saves changed after the archive was made, "Warning: the current saves are newer than this backup by {0} — restoring now will undo that play." with the elapsed time worded as "less than a minute", "{n} minutes", "{n} hours" or "{n} days"; the two safety lines and the warning never appear together; Cancel ends the restore with the status "Restore cancelled." and nothing swapped
 - **Evidence:** `src/SavegameBunker/ViewModels/GameActions.cs#L163-L228@v1.0.2`, `src/SavegameBunker/Services/ElapsedFormat.cs#L19-L38@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L298-L303@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** the question is asked before any write (OD13) and defaults to Cancel; its text and buttons are [BHV-UI-170](ui-shell.md#bhv-ui-170--the-restore-question-leads-with-what-is-lost-names-the-backup-and-the-folder-and-enter-presses-cancel) (2026-12-17).
 
 ### BHV-UI-051 — The About window
 - **Given:** the user pressed About

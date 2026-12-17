@@ -60,14 +60,14 @@ verdict and the per-game actions.
 - **When:** the user presses the row's Restore button, or Ctrl+R while keyboard focus is on that row
 - **Then:** the row turns busy at once; after the checks of BHV-UI-005 the restore picker opens (BHV-UI-048); cancelling it shows "Restore cancelled." and changes nothing; picking an archive shows "Restoring {0}…" and the three step display of BHV-UI-019, with the confirmation of BHV-UI-050 appearing once step 1 (the safety backup) has finished, before anything in the save folder changes (OD13 moves this question ahead of the safety backup in v2); the outcome is "Restored {0} from the backup you picked." or an error dialog, and the row's verdict is checked again; an unset backup folder is a named error here, never a prompt for a folder
 - **Evidence:** `src/SavegameBunker/ViewModels/RowActionsCoordinator.cs#L110-L179@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L280-L281@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L326@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** v2 asks first and has no picker: Ctrl+R, the menu item "Restore newest backup…" and the Restore button of one backup in the detail pane start the question of [BHV-UI-170](ui-shell.md#bhv-ui-170--the-restore-question-leads-with-what-is-lost-names-the-backup-and-the-folder-and-enter-presses-cancel); the end is worded by [BHV-UI-172](ui-shell.md#bhv-ui-172--after-a-restore-the-window-says-which-backup-the-saves-equal-and-claims-a-safety-copy-only-when-one-exists) and [BHV-UI-174](ui-shell.md#bhv-ui-174--every-way-a-restore-can-stop-is-said-in-a-dialog-with-its-own-title-and-its-reason), and the row is checked again with the restored backup (2026-12-17).
 
 ### BHV-UI-005 — Restore is refused with a named reason before anything opens
 - **Given:** the user presses Restore on a game whose backup folder is unset or unreachable, that has no backup, or whose save folder and backup folder overlap in a way restore refuses
 - **When:** the Restore action starts
 - **Then:** an error dialog names the reason and the game and no picker opens, checked in this order: "Can't restore {0} — no backup folder is set yet. Use Backup folder to point SavegameBunker at one."; "Can't restore {0} — the backup folder isn't available right now ({1})."; "No backups found for {0}. Back it up before you can restore."; then the two layout refusals (the save folder holds backups this app made, or the backup folder is inside the save folder). The Restore button itself stays enabled in these cases, although SPEC says it is disabled while the backup folder is unset or unreachable: the code at the tag wins
 - **Evidence:** `src/SavegameBunker/ViewModels/GameActions.cs#L56-L103@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L284-L289@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** v2 does not open a dialog before the question: a game without a backup, with an unavailable backup folder or with a blocked layout has Restore disabled with the reason as its tooltip, and an open interrupted restore adds [BHV-UI-236](ui-shell.md#bhv-ui-236--an-open-interrupted-restore-disables-restore-of-that-game-and-never-back-up) (2026-12-17).
 
 ### BHV-UI-006 — Open a game's save folder from its menu
 - **Given:** a game row with a save-folder template

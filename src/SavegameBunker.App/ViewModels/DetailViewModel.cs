@@ -8,6 +8,7 @@ using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -29,7 +30,10 @@ internal enum DetailMode
 /// <param name="AgeText">Line 1: the age, relative ("14 days ago").</param>
 /// <param name="DateText">Line 2: the date and time, absolute.</param>
 /// <param name="SizeText">The archive's size.</param>
-internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText);
+/// <param name="Note">What the backup is for this session, such as "your saves from before the restore"; null for none (D-06).</param>
+/// <param name="IsNewest">True for the backup Ctrl+R restores, so its tooltip says so (UI-SPEC section 12.8).</param>
+/// <param name="RestoreTip">The tooltip of its Restore button when nothing disables it.</param>
+internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText, string? Note = null, bool IsNewest = false, string RestoreTip = "");
 
 /// <summary>How serious a notice in the detail pane is; the view turns it into the InfoBar's own severity.</summary>
 internal enum NoticeSeverity
@@ -47,7 +51,9 @@ internal enum NoticeSeverity
 /// <summary>One sentence in the InfoBar slot of the detail pane (UI-SPEC section 6). The plans that own a flow add their cases.</summary>
 /// <param name="Severity">How serious it is.</param>
 /// <param name="Message">The sentence, with the reason and the fix.</param>
-internal sealed record DetailNotice(NoticeSeverity Severity, string Message);
+/// <param name="ActionText">The label of the one button the notice carries, or null for none.</param>
+/// <param name="ActionPath">The folder the button opens.</param>
+internal sealed record DetailNotice(NoticeSeverity Severity, string Message, string? ActionText = null, string? ActionPath = null);
 
 /// <summary>One game of the multi view.</summary>
 /// <param name="Id">The game.</param>
@@ -247,6 +253,34 @@ internal sealed partial class DetailViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Remembers what a restore of <paramref name="game"/> came to: a failure stays in the pane as an error notice with its reason until
+    /// the game's next restore ends well; every other end changes nothing here (UI-SPEC section 12.4 reasoning, as for a backup).
+    /// </summary>
+    internal void RecordRestoreResult(GameId game, string name, RestoreOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(outcome);
+        bool changed = outcome.Match(
+            restored: _ => _failures.Remove(game),
+            declined: _ => false,
+            stopped: _ => false,
+            failed: failed =>
+            {
+                _failures[game] = new DetailNotice(NoticeSeverity.Error, string.Join(" ", RestoreActions.FailureLines(name, failed)));
+                return true;
+            },
+            cancelled: _ => false);
+        if (changed && _shown == game)
+        {
+            Update(relist: false);
+        }
+    }
+
+    // The engine and the listing may spell one path with different separators.
+    private static bool SamePath(string left, string right) =>
+        string.Equals(left.Replace('/', '\\'), right.Replace('/', '\\'), StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Takes the loaded catalog and the backup folder the lists are read from.</summary>
     internal void SetCatalog(CatalogLoad? catalog, string? backupRoot)
     {
@@ -342,7 +376,9 @@ internal sealed partial class DetailViewModel : ObservableObject
         Title = row.Name;
         Monogram = row.Monogram;
         HueIndex = row.HueIndex;
-        StatusLine = GameStateText.Detail(row.State, now, culture);
+        StatusLine = row.Restored is { } restored && row.State.Kind == GameStateKind.Current
+            ? Format(Strings.State_Current_RestoredNow, RelativeTimeFormat.Date(restored.ArchiveTakenAt, culture), RelativeTimeFormat.Describe(restored.RestoredAtLocal, now, culture))
+            : GameStateText.Detail(row.State, now, culture);
         StatusIconName = GameStateText.IconName(row.State);
         StatusTone = row.State.Tone;
         SaveFolder = SaveFolderOf(row.Id);
@@ -372,7 +408,19 @@ internal sealed partial class DetailViewModel : ObservableObject
             Note = GameStateText.Note(report.Save, culture);
         }
 
-        Notices = _failures.TryGetValue(row.Id, out DetailNotice? failure) ? [failure] : [];
+        List<DetailNotice> notices = [];
+        if (_failures.TryGetValue(row.Id, out DetailNotice? failure))
+        {
+            notices.Add(failure);
+        }
+
+        // A folder a restore left behind is a warning of its own, with the button that opens it (RST-10, RST-12, table F).
+        notices.AddRange(row.Leftovers.Select(leftover => new DetailNotice(
+            NoticeSeverity.Warning,
+            Format(leftover.FromThisRestore ? Strings.Restore_Leftover_Restored : Strings.Restore_Leftover_Earlier, row.Name, leftover.Path),
+            Strings.Restore_OpenFolder,
+            leftover.Path)));
+        Notices = notices;
         _shown = row.Id;
         if (clearBackups)
         {
@@ -414,13 +462,17 @@ internal sealed partial class DetailViewModel : ObservableObject
 
         CultureInfo culture = CultureInfo.CurrentCulture;
         DateTime now = _clock.GetLocalNow().DateTime;
+        StoredArchive? newest = RestoreActions.NewestRestorable(listing.Archives);
         Backups =
         [
             .. listing.Archives.Select(archive => new BackupEntry(
                 archive,
                 RelativeTimeFormat.Describe(archive.TakenAt, now, culture),
                 RelativeTimeFormat.Absolute(archive.TakenAt, culture),
-                SizeFormat.Describe(archive.SizeBytes, culture))),
+                SizeFormat.Describe(archive.SizeBytes, culture),
+                row.Restored?.SafetyCopyFile is { } safety && SamePath(safety, archive.FullPath) ? Strings.Detail_Backup_SafetyNote : null,
+                ReferenceEquals(archive, newest),
+                ReferenceEquals(archive, newest) ? Strings.Detail_Backup_RestoreTipNewest : Strings.Detail_Backup_RestoreTip)),
         ];
         NoBackupsText = listing.Readable && listing.Archives.Count == 0 ? NoBackupsSentence(row) : null;
     }
