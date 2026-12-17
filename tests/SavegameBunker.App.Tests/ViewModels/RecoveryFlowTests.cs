@@ -234,7 +234,9 @@ public sealed class RecoveryFlowTests
             {
                 covered = card.Description;
                 Assert.Contains("as you asked", card.Description, StringComparison.Ordinal);
-                Assert.Contains("25 Nov", card.Description, StringComparison.Ordinal);
+                // The date in the culture of the machine, as the card writes it: "25 Nov 2026" here, "Nov 25, 2026" on an en-US runner.
+                string date = SavegameBunker.App.Formatting.RelativeTimeFormat.Date(entry.Plan!.ArchiveTakenAt, System.Globalization.CultureInfo.CurrentCulture);
+                Assert.Contains(date, card.Description, StringComparison.Ordinal);
             }
             else
             {
