@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-07-PLAN.md
-last_updated: "2026-12-17T12:43:33.661Z"
+stopped_at: Completed 07-08-PLAN.md
+last_updated: "2026-12-17T17:22:17.211Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: c2727c4f558342a6ee85e6e88509836ff5db16d5
+state_head: 924c71ade391e2899daa7a180b48e219c4337a55
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 70
+  completed_plans: 71
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 8 of 14
+Plan: 9 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -209,6 +209,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: Menus share one GameMenu resource whose items reach the shell through PlacementTarget.Tag and take the row as CommandParameter; a shortcut acts on the selection
 - [Phase 07]: Every dialog is a DialogRequest answered with a button id through one DialogHost; one gate flag, set before the show and cleared before the answer, makes the start rule refuse (O-01)
 - [Phase 07]: ShellPlatform is the one place that starts a process; it opens only a folder or a .json file and shows any other file in Explorer
+- [Phase 07]: 07-08: a bulk run's result is the band's verdict with caption and buttons replaced by the five counts, failed names, Show in folder and a close button; it ends at dismiss or the next operation
+- [Phase 07]: 07-08: blocked = Layout* codes and BackupRootUnavailable, every other Failed is failed; BulkSummary tests walk every ErrorCode
 
 ## Pending Todos
 
@@ -437,8 +439,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-17T12:43:32.249Z
-**Stopped At:** Completed 07-07-PLAN.md
+**Last Date:** 2026-12-17T17:22:08.260Z
+**Stopped At:** Completed 07-08-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -525,3 +527,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P05 | 55min | 3 tasks | 24 files |
 | Phase 07 P06 | not captured | 3 tasks | 29 files |
 | Phase 07 P07-07 | multi-session | 3 tasks | 47 files |
+| Phase 07 P08 | 3 sessions | 3 tasks | 46 files |
