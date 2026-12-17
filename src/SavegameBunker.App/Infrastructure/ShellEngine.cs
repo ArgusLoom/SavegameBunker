@@ -46,6 +46,9 @@ internal sealed class ShellEngine : IShellEngine
     public BackupRootPresence ProbeRoot(string? backupRoot) => _engine.Archives.ProbeRoot(backupRoot);
 
     /// <inheritdoc />
+    public long? FreeSpaceOf(string? backupRoot) => FreeSpace.TryGet(backupRoot);
+
+    /// <inheritdoc />
     public Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken) =>
         _engine.Status.CheckAsync(catalog, game, null, cancellationToken);
 

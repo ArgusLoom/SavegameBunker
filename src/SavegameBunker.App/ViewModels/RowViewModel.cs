@@ -36,7 +36,6 @@ internal sealed partial class RowViewModel : ObservableObject
     // Eight monogram hues exist (Tokens.Light.xaml, UI-SPEC section 2).
     private const int Hues = 8;
 
-    private RowActivity _activity;
     private int? _percent;
 
     /// <summary>Creates a row for <paramref name="id"/> whose first check has not arrived: it shows Checking… and has no buttons.</summary>
@@ -118,6 +117,9 @@ internal sealed partial class RowViewModel : ObservableObject
     [ObservableProperty]
     public partial DateTime? NewestBackupAt { get; private set; }
 
+    /// <summary>What the row shows over its state while something runs.</summary>
+    internal RowActivity Activity { get; private set; }
+
     /// <summary>The last status report; null until the first check arrives.</summary>
     internal StatusReport? Report { get; private set; }
 
@@ -179,7 +181,7 @@ internal sealed partial class RowViewModel : ObservableObject
     /// <summary>Sets what the row shows over its state; <paramref name="percent"/> is only read for <see cref="RowActivity.Running"/>.</summary>
     internal void SetActivity(RowActivity activity, int? percent, DateTime nowLocal, CultureInfo culture)
     {
-        _activity = activity;
+        Activity = activity;
         _percent = percent;
         Refresh(nowLocal, culture);
     }
@@ -188,7 +190,7 @@ internal sealed partial class RowViewModel : ObservableObject
     internal void Refresh(DateTime nowLocal, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
-        switch (_activity)
+        switch (Activity)
         {
             case RowActivity.Waiting:
                 (ListText, IconName, Tone) = (Strings.Row_Waiting, "Clock24", GameStateTone.Mute);

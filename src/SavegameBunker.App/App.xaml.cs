@@ -28,6 +28,9 @@ public sealed partial class App : Application
     // the reason reaches the window's status text.
     private Task? _loadTask;
 
+    // Owns the minute timer of the relative times; stopped in OnExit.
+    private ShellViewModel? _shell;
+
     /// <inheritdoc />
     /// <remarks>
     /// The try/catch is a last resort for genuinely unexpected failures, not the normal error route:
@@ -72,6 +75,7 @@ public sealed partial class App : Application
             // The window shows first and the catalog is read afterwards; the view model attaches its queue
             // bridge in its constructor, before any operation can start.
             var shell = new ShellViewModel(new ShellEngine(engine), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath);
+            _shell = shell;
             MainWindow = new MainWindow(shell);
             MainWindow.Show();
             _loadTask = shell.LoadAsync(CancellationToken.None);
@@ -95,6 +99,7 @@ public sealed partial class App : Application
     /// </remarks>
     protected override void OnExit(ExitEventArgs e)
     {
+        _shell?.Dispose();
         if (_guard is not null)
         {
             var engine = _engine!;

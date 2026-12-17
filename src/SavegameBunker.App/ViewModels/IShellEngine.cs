@@ -33,6 +33,9 @@ internal interface IShellEngine
     /// <summary>What the backup root is like: not chosen, there, missing on a connected drive, or on a drive that is not connected (PA-14).</summary>
     BackupRootPresence ProbeRoot(string? backupRoot);
 
+    /// <summary>The free bytes of the volume of <paramref name="backupRoot"/> for display, or null when unknown (a share, a drive that is not there).</summary>
+    long? FreeSpaceOf(string? backupRoot);
+
     /// <summary>Checks one game and returns its report; nothing is thrown for a file problem, a cancel throws <see cref="OperationCanceledException"/>.</summary>
     Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken);
 

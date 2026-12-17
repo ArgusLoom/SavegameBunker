@@ -71,6 +71,9 @@ internal sealed class FakeEngine : IShellEngine
     /// <summary>Holds the next archive listing open after it has started, until <see cref="Gate.Release"/> is called.</summary>
     public Gate HoldListing() => _listHold = new Gate();
 
+    /// <summary>Runs inside a backup, before it is held, with the progress sink the caller gave; a test reports through it.</summary>
+    public Action<EnsureBackupRequest, IProgress<OperationProgress>?>? DuringBackUp { get; set; }
+
     /// <summary>How many times a backup was run.</summary>
     public int BackUpCalls => Volatile.Read(ref _backUpCalls);
 
@@ -92,6 +95,7 @@ internal sealed class FakeEngine : IShellEngine
     {
         ArgumentNullException.ThrowIfNull(request);
         Interlocked.Increment(ref _backUpCalls);
+        DuringBackUp?.Invoke(request, progress);
         if (_hold is { } hold)
         {
             hold.Entered.TrySetResult();
@@ -130,6 +134,12 @@ internal sealed class FakeEngine : IShellEngine
         Interlocked.Increment(ref _probeCalls);
         return Presence;
     }
+
+    /// <summary>The free space the probe reports; null by default.</summary>
+    public long? Free { get; set; }
+
+    /// <inheritdoc />
+    public long? FreeSpaceOf(string? backupRoot) => Free;
 
     /// <inheritdoc />
     public async Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken)

@@ -129,7 +129,7 @@ public sealed class StatusSweepTests
         (ShellViewModel shell, ManualDispatcher ui) = await LoadAsync(engine);
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
         ui.RunPending();
-        var sweep = new StatusSweep(engine, ui, shell.Rows);
+        var sweep = new StatusSweep(engine, ui, _ => { });
         GameId[] games = [.. shell.Rows.Rows.Select(row => row.Id)];
 
         // This sweep object has no results of its own yet, so its first run checks every game.
@@ -190,7 +190,7 @@ public sealed class StatusSweepTests
         using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"), ("beta", "Beta Run"));
         Directory.CreateDirectory(world.BackupRoot);
         var ui = new ManualDispatcher();
-        var shell = new ShellViewModel(new ShellEngine(world.Engine), ui, TimeProvider.System, world.CatalogPath);
+        using var shell = new ShellViewModel(new ShellEngine(world.Engine), ui, TimeProvider.System, world.CatalogPath);
 
         await shell.LoadAsync(Ct);
         ui.RunPending();

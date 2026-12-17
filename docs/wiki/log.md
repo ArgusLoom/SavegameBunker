@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 06, the band, the progress and the status bar
+
+`behaviors/ui-shell.md` gains BHV-UI-131 to 137: the verdict band picks its row from the queue and the rows and counts unknown and blocked games in words, never in the backed-up number; the progress meter derives percent, speed and time left from the reports and the injected clock; a late or foreign report changes nothing; the status bar reads the root probe the sweep made; one timer a minute rewords the relative times; a disconnected drive and a missing folder are different bands. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 06, the sweep and the detail pane
 
 `behaviors/ui-shell.md` gains BHV-UI-126, 128, 129 and 130: the status of every game is one queued sweep that fills the rows one by one and continues with the unchecked games after a backup pre-empted it, each game being checked once by the sweep and once by the backup that owes its row a new state; the detail pane of one game shows its facts, its backups newest first and one of four sentences when there are none; several selected games show the multi view; archives are listed off the UI thread and a late list is dropped. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.

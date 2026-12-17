@@ -2,6 +2,7 @@ using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -13,14 +14,19 @@ internal sealed class BackupActions
 {
     private readonly IShellEngine _engine;
     private readonly StatusSweep _sweep;
+    private readonly IProgress<OperationProgress>? _progress;
 
-    /// <summary>Creates the actions over <paramref name="engine"/>; <paramref name="sweep"/> makes the check each backup owes its game.</summary>
-    public BackupActions(IShellEngine engine, StatusSweep sweep)
+    /// <summary>
+    /// Creates the actions over <paramref name="engine"/>; <paramref name="sweep"/> makes the check each backup owes its game
+    /// and <paramref name="progress"/> receives the engine's progress reports.
+    /// </summary>
+    public BackupActions(IShellEngine engine, StatusSweep sweep, IProgress<OperationProgress>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(sweep);
         _engine = engine;
         _sweep = sweep;
+        _progress = progress;
     }
 
     /// <summary>
@@ -37,7 +43,7 @@ internal sealed class BackupActions
             {
                 context.SetCurrentGame(game);
                 EnsureBackupResult result = await _engine
-                    .BackUpAsync(new EnsureBackupRequest(catalog, game, EnsureBackupOptions.ForBackupButton, context.Id), null, cancellationToken)
+                    .BackUpAsync(new EnsureBackupRequest(catalog, game, EnsureBackupOptions.ForBackupButton, context.Id), _progress, cancellationToken)
                     .ConfigureAwait(false);
                 context.ReportGameCompleted(game, result);
 

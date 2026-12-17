@@ -6,6 +6,7 @@ using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Layout;
+using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.ViewModels;
@@ -37,6 +38,7 @@ internal sealed class RowListViewModel : ObservableObject
     private readonly Dictionary<GameId, LayoutVerdict> _layout = [];
     private readonly HashSet<GameGroup> _collapsed = [];
     private BackupRootPresence _root;
+    private GameId? _activeGame;
     private GameId? _selectedGameId;
     private string _searchText = string.Empty;
     private bool _filled;
@@ -251,6 +253,40 @@ internal sealed class RowListViewModel : ObservableObject
         foreach (RowViewModel row in _all.Where(row => row.Report is not null).ToList())
         {
             ApplyStatus(row, row.Report!);
+        }
+    }
+
+    /// <summary>
+    /// Follows the queue: the game of a running backup or restore shows its activity, and the row goes back to its state
+    /// when the operation ends or moves to another game. Only the bridge calls it.
+    /// </summary>
+    internal void ApplyOperation(OperationState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        GameId? running = state.Phase != QueuePhase.Idle && state.Kind is OperationKind.Backup or OperationKind.Restore ? state.CurrentGame : null;
+        if (running == _activeGame)
+        {
+            return;
+        }
+
+        if (_activeGame is { } previous)
+        {
+            SetActivity(previous, RowActivity.None, null);
+        }
+
+        _activeGame = running;
+        if (running is { } game)
+        {
+            SetActivity(game, state.Kind == OperationKind.Restore ? RowActivity.Restoring : RowActivity.Running, null);
+        }
+    }
+
+    /// <summary>Shows the percent of the running backup on its row; nothing changes when no backup runs.</summary>
+    internal void SetPercent(int? percent)
+    {
+        if (_activeGame is { } game && _byId.TryGetValue(game, out RowViewModel? row) && row.Activity == RowActivity.Running)
+        {
+            SetActivity(game, RowActivity.Running, percent);
         }
     }
 

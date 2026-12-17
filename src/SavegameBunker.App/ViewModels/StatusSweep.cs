@@ -26,19 +26,22 @@ internal sealed class StatusSweep
 {
     private readonly IShellEngine _engine;
     private readonly IUiDispatcher _ui;
-    private readonly RowListViewModel _rows;
+    private readonly Action<RootInfo> _onRoot;
     private readonly Lock _gate = new();
     private readonly HashSet<GameId> _checked = [];
 
-    /// <summary>Creates the sweep over <paramref name="engine"/>; results and the root reach <paramref name="rows"/> through the queue bridge and <paramref name="ui"/>.</summary>
-    public StatusSweep(IShellEngine engine, IUiDispatcher ui, RowListViewModel rows)
+    /// <summary>
+    /// Creates the sweep over <paramref name="engine"/>. Results reach the rows through the queue bridge; what the probe found
+    /// is handed to <paramref name="onRoot"/> on the UI thread, ahead of the result that follows it.
+    /// </summary>
+    public StatusSweep(IShellEngine engine, IUiDispatcher ui, Action<RootInfo> onRoot)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(ui);
-        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(onRoot);
         _engine = engine;
         _ui = ui;
-        _rows = rows;
+        _onRoot = onRoot;
     }
 
     /// <summary>Forgets every result, so the next sweep checks all games again (a new catalog load).</summary>
@@ -115,8 +118,10 @@ internal sealed class StatusSweep
 
     private void PostRoot(CatalogLoad catalog)
     {
-        Result<string> root = _engine.ResolveBackupRoot(catalog);
-        BackupRootPresence presence = _engine.ProbeRoot(root.IsSuccess ? root.Value : null);
-        _ui.Post(() => _rows.SetRoot(presence));
+        Result<string> resolved = _engine.ResolveBackupRoot(catalog);
+        string? root = resolved.IsSuccess ? resolved.Value : null;
+        BackupRootPresence presence = _engine.ProbeRoot(root);
+        var info = new RootInfo(root, presence, presence == BackupRootPresence.Available ? _engine.FreeSpaceOf(root) : null);
+        _ui.Post(() => _onRoot(info));
     }
 }

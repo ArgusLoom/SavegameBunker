@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using Microsoft.Extensions.Time.Testing;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Tests.Harness;
@@ -49,7 +52,8 @@ public sealed class QueueBridgeTests
     {
         var ui = new ManualDispatcher();
         var gate = new CommandGate();
-        var bridge = new QueueBridge(ui, new RowListViewModel(TimeProvider.System), gate, _ => { });
+        var bridgeRows = new RowListViewModel(TimeProvider.System);
+        var bridge = new QueueBridge(ui, bridgeRows, gate, new VerdictBandViewModel(bridgeRows, TimeProvider.System), _ => { });
         var start = gate.MakeStart(() => { });
         var cancel = gate.MakeCancel(() => { });
         List<string> seen = [];
@@ -112,7 +116,7 @@ public sealed class QueueBridgeTests
         ui.RunPending();
         string before = shell.Rows.Rows[0].ListText;
 
-        StartResult second = new BackupActions(engine, new StatusSweep(engine, ui, shell.Rows)).Start(engine.Catalog, GameId.Create("beta")!);
+        StartResult second = new BackupActions(engine, new StatusSweep(engine, ui, _ => { })).Start(engine.Catalog, GameId.Create("beta")!);
 
         Assert.False(second.IsStarted);
         Assert.Equal(0, ui.PendingCount);
@@ -165,7 +169,7 @@ public sealed class QueueBridgeTests
     {
         var ui = new ManualDispatcher();
         var rows = new RowListViewModel(TimeProvider.System);
-        var bridge = new QueueBridge(ui, rows, new CommandGate(), _ => { });
+        var bridge = new QueueBridge(ui, rows, new CommandGate(), new VerdictBandViewModel(rows, TimeProvider.System), _ => { });
         var engine = new FakeEngine(("alpha", "Alpha Quest"));
         GameId stranger = GameId.Create("stranger")!;
 
@@ -173,5 +177,79 @@ public sealed class QueueBridgeTests
 
         Assert.Equal(1, ui.RunPending());
         Assert.Empty(rows.Rows);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-134")]
+    public async Task Progress_moves_the_band_and_the_row_of_the_running_backup_and_a_report_after_its_end_changes_nothing()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"));
+        var ui = new ManualDispatcher();
+        using var shell = new ShellViewModel(engine, ui, TimeProvider.System, "C:/fake/games.json");
+        await shell.LoadAsync(Ct);
+        ui.RunPending();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        shell.Rows.SelectedRow = shell.Rows.Rows[0];
+        IProgress<OperationProgress>? sink = null;
+        OperationId? id = null;
+        engine.DuringBackUp = (request, progress) =>
+        {
+            sink = progress;
+            id = request.Operation;
+            progress!.Report(new OperationProgress(request.Operation, OperationPhase.Packing, 50, 100, false));
+            progress.Report(new OperationProgress(new OperationId(request.Operation.Value + 100), OperationPhase.Packing, 99, 100, false));
+        };
+        FakeEngine.Gate held = engine.Hold();
+
+        shell.BackUpCommand.Execute(null);
+        await held.Entered.Task.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.Equal(BandKind.Backing, shell.Band.Kind);
+        Assert.Equal(50d, shell.Band.Percent);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Row_Percent), 50), shell.Rows.Rows[0].ListText);
+
+        held.Release();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        sink!.Report(new OperationProgress(id!.Value, OperationPhase.Packing, 90, 100, true));
+        ui.RunPending();
+
+        Assert.NotEqual(BandKind.Backing, shell.Band.Kind);
+        Assert.Null(shell.Band.Percent);
+        Assert.DoesNotContain("90", shell.Rows.Rows[0].ListText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-136")]
+    public async Task A_minute_on_the_clock_rewords_the_relative_times_of_the_list_and_the_pane_without_a_sweep()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 17, 12, 0, 0, TimeSpan.Zero));
+        DateTime taken = clock.GetLocalNow().DateTime.AddSeconds(-10);
+        var engine = new FakeEngine(("alpha", "Alpha Quest"))
+        {
+            StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: taken, game: game.Value),
+            Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, taken)]),
+        };
+        var ui = new ManualDispatcher();
+        using var shell = new ShellViewModel(engine, ui, clock, "C:/fake/games.json");
+        await shell.LoadAsync(Ct);
+        ui.RunPending();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        shell.Rows.SelectedRow = shell.Rows.Rows[0];
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        string listBefore = shell.Rows.Rows[0].ListText;
+        string paneBefore = shell.Detail.Backups[0].AgeText;
+        int checks = engine.CheckCalls("alpha");
+
+        clock.Advance(TimeSpan.FromMinutes(5));
+        ui.RunPending();
+
+        Assert.NotEqual(listBefore, shell.Rows.Rows[0].ListText);
+        Assert.NotEqual(paneBefore, shell.Detail.Backups[0].AgeText);
+        Assert.Equal(checks, engine.CheckCalls("alpha"));
     }
 }

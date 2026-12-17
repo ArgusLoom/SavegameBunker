@@ -130,3 +130,31 @@ to plan 07-01 and 110 to 119 to plan 07-05; later plans of the phase take the ne
 ### BHV-UI-130 — Archives are listed off the UI thread and a list for a game that is no longer shown is dropped
 - **Test:** `DetailViewModelTests.A_list_of_archives_that_arrives_after_the_selection_moved_on_is_dropped` (App tests; `A_backup_brings_its_archive_into_the_pane_without_a_refresh` sits beside it)
 - **Why it matters:** T-07-17, T-07-19. A slow share cannot freeze the window, and a late list never shows the backups of another game. A new status of the shown game lists its archives again, so a backup appears in the pane without a refresh.
+
+### BHV-UI-131 — The verdict band picks its row from the queue and the rows, and says what to do about it
+- **Test:** `VerdictBandViewModelTests.Some_need_a_backup_says_how_many_names_the_games_without_save_data_and_offers_the_primary_button` (App tests; one case per row of the table in UI-SPEC section 4 sits beside it: `A_game_is_blocked...`, `All_backed_up...`, `Drive_missing...`, `One_game_running...`, `Restoring...`, and the first checks and the hidden band)
+- **Why it matters:** APP-05, T-07-18. A running backup or restore is the band's row while it runs; otherwise it is the first checks, the backup folder's drive, or the verdict of the rows. Each row gives its title, caption, icon, colour role and buttons, and the primary button appears only where there is something to back up. The bulk rows of the table come with the bulk run and are not here yet. The two-line limit and the tooltip of a long title belong to the view.
+
+### BHV-UI-132 — Games that cannot be told apart by name are counted, and unknown or blocked games never join the backed-up number
+- **Test:** `VerdictBandViewModelTests.A_game_that_cannot_be_checked_is_counted_in_words_and_never_in_the_backed_up_number` (App tests; `Several_blocked_games_are_counted_not_named...` and `When_no_game_has_save_data...` sit beside it)
+- **Why it matters:** APP-05, T-07-18. One blocked game or one game without save data is named; several are counted. A game that cannot be checked or is blocked is counted in words ("1 can't be checked", "1 needs attention") and the "n of m backed up" figure counts only games that are backed up, so a green number can never hide a game nobody could look at.
+
+### BHV-UI-133 — Progress is a percent, bytes, a speed and a time left, or an indeterminate bar while the files are read
+- **Test:** `ProgressMeterTests.Reports_at_zero_and_half_a_second_give_no_rate_and_one_second_gives_one` (App tests; the pause, backwards count, zero total, first report at 100 %, phase change and window cases sit beside it, and `VerdictBandViewModelTests.While_the_files_are_read...` and `Other_phases_show_the_percent...` word them)
+- **Why it matters:** APP-05, PA-09. The engine reports no speed, so the meter derives it from the reports and the injected clock: bytes moved over the last ten seconds, once two reports at least a second apart exist. A pause makes it fall; it is never negative or infinite; a total of zero has no percent and no division; a new phase starts over because hashing and packing each count the whole set. While the files are walked or hashed the bar is indeterminate and the line shows the bytes and the speed.
+
+### BHV-UI-134 — A progress report of another operation, or after its operation ended, changes nothing
+- **Test:** `VerdictBandViewModelTests.A_report_of_another_operation_or_after_the_end_changes_nothing` (App tests; `QueueBridgeTests.Progress_moves_the_band_and_the_row_of_the_running_backup...` runs it through the shell)
+- **Why it matters:** APP-12, T-07-17. Reports reach the UI thread through one post each and are judged there against the operation that runs now, so a report that is late or foreign cannot move a bar or write a percent on a row.
+
+### BHV-UI-135 — The status bar names the backup folder with its free space, or says why there is none
+- **Test:** `StatusBarViewModelTests.The_folder_is_shown_with_its_free_space_and_the_full_path_as_the_tooltip` (App tests; not chosen yet, drive not connected, the games list, and the long path cut at the front sit beside it)
+- **Why it matters:** APP-05, UI-SPEC section 7. The bar reads what the root probe found inside the queued sweep and probes nothing itself, so a dead share cannot freeze the window. A path too long for the bar is cut at its front, because the end tells two folders apart, and the full path is the tooltip.
+
+### BHV-UI-136 — Relative times move on once a minute without a new check
+- **Test:** `QueueBridgeTests.A_minute_on_the_clock_rewords_the_relative_times_of_the_list_and_the_pane_without_a_sweep` (App tests)
+- **Why it matters:** APP-12. "3 minutes ago" is wrong after a quiet hour. A timer on the injected clock posts one refresh a minute to the UI thread, which rewords the list and the pane from the times they already hold; it checks no game and reads no disk.
+
+### BHV-UI-137 — A disconnected drive and a missing folder are different bands
+- **Test:** `VerdictBandViewModelTests.A_folder_missing_on_a_connected_drive_uses_the_draft_text_with_its_path` (App tests; `An_offline_drive_names_a_share_by_its_root...` and `Drive_missing_names_the_drive...` sit beside it)
+- **Why it matters:** PA-14. An offline drive names the drive and asks to connect it or choose another folder; a folder that is missing on a connected drive says that a backup creates it, because the backup is still possible when there is save data.

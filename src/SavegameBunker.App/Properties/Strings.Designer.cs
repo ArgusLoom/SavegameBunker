@@ -1232,5 +1232,341 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Detail_NoValue", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking your games….
+        /// </summary>
+        public static string Band_Checking_Title {
+            get {
+                return ResourceManager.GetString("Band_Checking_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking what changed….
+        /// </summary>
+        public static string Band_Running_Checking {
+            get {
+                return ResourceManager.GetString("Band_Running_Checking", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking what changed… · {0}.
+        /// </summary>
+        public static string Band_Running_CheckingBytes {
+            get {
+                return ResourceManager.GetString("Band_Running_CheckingBytes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking what changed… · {0} · {1}.
+        /// </summary>
+        public static string Band_Running_CheckingRate {
+            get {
+                return ResourceManager.GetString("Band_Running_CheckingRate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backing up {0}.
+        /// </summary>
+        public static string Band_Backing_Title {
+            get {
+                return ResourceManager.GetString("Band_Backing_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0}.
+        /// </summary>
+        public static string Band_Restoring_Title {
+            get {
+                return ResourceManager.GetString("Band_Restoring_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string Progress_Of {
+            get {
+                return ResourceManager.GetString("Progress_Of", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}/s.
+        /// </summary>
+        public static string Progress_Rate {
+            get {
+                return ResourceManager.GetString("Progress_Rate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to about {0} s left.
+        /// </summary>
+        public static string Progress_TimeLeftSeconds {
+            get {
+                return ResourceManager.GetString("Progress_TimeLeftSeconds", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to about {0} min left.
+        /// </summary>
+        public static string Progress_TimeLeftMinutes {
+            get {
+                return ResourceManager.GetString("Progress_TimeLeftMinutes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to about {0} h left.
+        /// </summary>
+        public static string Progress_TimeLeftHours {
+            get {
+                return ResourceManager.GetString("Progress_TimeLeftHours", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check your games right now.
+        /// </summary>
+        public static string Band_Drive_Title {
+            get {
+                return ResourceManager.GetString("Band_Drive_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup drive {0} isn't connected. Connect it, or choose another backup folder..
+        /// </summary>
+        public static string Band_Drive_Offline {
+            get {
+                return ResourceManager.GetString("Band_Drive_Offline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The backup folder {0} isn't there. A backup creates it, or choose another backup folder..
+        /// </summary>
+        public static string Band_Drive_Missing {
+            get {
+                return ResourceManager.GetString("Band_Drive_Missing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose backup folder….
+        /// </summary>
+        public static string Band_ChooseFolder {
+            get {
+                return ResourceManager.GetString("Band_ChooseFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Check again.
+        /// </summary>
+        public static string Band_CheckAgain {
+            get {
+                return ResourceManager.GetString("Band_CheckAgain", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up 1 game.
+        /// </summary>
+        public static string Band_BackUp_One {
+            get {
+                return ResourceManager.GetString("Band_BackUp_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up {0} games.
+        /// </summary>
+        public static string Band_BackUp_Many {
+            get {
+                return ResourceManager.GetString("Band_BackUp_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of 1 game backed up.
+        /// </summary>
+        public static string Band_Cap_Counts_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_Counts_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} games backed up.
+        /// </summary>
+        public static string Band_Cap_Counts {
+            get {
+                return ResourceManager.GetString("Band_Cap_Counts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 needs attention.
+        /// </summary>
+        public static string Band_Cap_Attention_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_Attention_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} need attention.
+        /// </summary>
+        public static string Band_Cap_Attention_Many {
+            get {
+                return ResourceManager.GetString("Band_Cap_Attention_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 can't be checked.
+        /// </summary>
+        public static string Band_Cap_Unknown_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_Unknown_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be checked.
+        /// </summary>
+        public static string Band_Cap_Unknown_Many {
+            get {
+                return ResourceManager.GetString("Band_Cap_Unknown_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no save data yet.
+        /// </summary>
+        public static string Band_Cap_NoSaves_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_NoSaves_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have no save data yet.
+        /// </summary>
+        public static string Band_Cap_NoSaves_Many {
+            get {
+                return ResourceManager.GetString("Band_Cap_NoSaves_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is blocked.
+        /// </summary>
+        public static string Band_Blocked_One {
+            get {
+                return ResourceManager.GetString("Band_Blocked_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games are blocked.
+        /// </summary>
+        public static string Band_Blocked_Many {
+            get {
+                return ResourceManager.GetString("Band_Blocked_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to , and 1 game needs a backup.
+        /// </summary>
+        public static string Band_AndNeed_One {
+            get {
+                return ResourceManager.GetString("Band_AndNeed_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to , and {0} games need a backup.
+        /// </summary>
+        public static string Band_AndNeed_Many {
+            get {
+                return ResourceManager.GetString("Band_AndNeed_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 game has play that isn't backed up.
+        /// </summary>
+        public static string Band_Needs_One {
+            get {
+                return ResourceManager.GetString("Band_Needs_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have play that isn't backed up.
+        /// </summary>
+        public static string Band_Needs_Many {
+            get {
+                return ResourceManager.GetString("Band_Needs_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be checked right now.
+        /// </summary>
+        public static string Band_Unknown_One {
+            get {
+                return ResourceManager.GetString("Band_Unknown_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games can't be checked right now.
+        /// </summary>
+        public static string Band_Unknown_Many {
+            get {
+                return ResourceManager.GetString("Band_Unknown_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your game is backed up.
+        /// </summary>
+        public static string Band_AllBackedUp_One {
+            get {
+                return ResourceManager.GetString("Band_AllBackedUp_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to All {0} games are backed up.
+        /// </summary>
+        public static string Band_AllBackedUp_Many {
+            get {
+                return ResourceManager.GetString("Band_AllBackedUp_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No game has save data yet.
+        /// </summary>
+        public static string Band_NoSaves_Title {
+            get {
+                return ResourceManager.GetString("Band_NoSaves_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups: not chosen yet · the first backup asks for a folder.
+        /// </summary>
+        public static string StatusBar_NotChosen {
+            get {
+                return ResourceManager.GetString("StatusBar_NotChosen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups: {0}.
+        /// </summary>
+        public static string StatusBar_Folder {
+            get {
+                return ResourceManager.GetString("StatusBar_Folder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups: {0} · {1} free.
+        /// </summary>
+        public static string StatusBar_FolderFree {
+            get {
+                return ResourceManager.GetString("StatusBar_FolderFree", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Drive not connected.
+        /// </summary>
+        public static string StatusBar_FolderOffline {
+            get {
+                return ResourceManager.GetString("StatusBar_FolderOffline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Games list: {0}.
+        /// </summary>
+        public static string StatusBar_GamesList {
+            get {
+                return ResourceManager.GetString("StatusBar_GamesList", resourceCulture);
+            }
+        }
     }
 }

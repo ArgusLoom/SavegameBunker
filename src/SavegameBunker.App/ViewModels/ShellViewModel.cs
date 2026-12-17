@@ -3,21 +3,25 @@ using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.App.ViewModels;
 
 /// <summary>
-/// The window's view model: it holds the list, the command gate and the queue bridge, loads the catalog,
-/// and starts the backup of the selected game. It owns no operation state: whether a command may run and
+/// The window's view model: it holds the list, the detail pane, the verdict band, the status bar, the command gate and the
+/// queue bridge, loads the catalog, and starts the backup of the selected game. It owns no operation state: whether a command may run and
 /// what a row says come from the queue through the bridge (APP-01, APP-02).
 /// </summary>
-internal sealed partial class ShellViewModel : ObservableObject
+internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
+    private static readonly TimeSpan MinuteTick = TimeSpan.FromMinutes(1);
+
     private readonly IShellEngine _engine;
     private readonly IUiDispatcher _ui;
     private readonly string _catalogPath;
     private readonly BackupActions _backup;
     private readonly StatusSweep _sweep;
+    private readonly ITimer _minute;
     private CatalogLoad? _catalog;
 
     /// <summary>
@@ -34,8 +38,10 @@ internal sealed partial class ShellViewModel : ObservableObject
         _ui = ui;
         _catalogPath = catalogPath;
         Rows = new RowListViewModel(clock);
-        _sweep = new StatusSweep(engine, ui, Rows);
-        _backup = new BackupActions(engine, _sweep);
+        Band = new VerdictBandViewModel(Rows, clock);
+        StatusBar = new StatusBarViewModel(catalogPath);
+        _sweep = new StatusSweep(engine, ui, OnRoot);
+        _backup = new BackupActions(engine, _sweep, new ProgressSink(ui, OnProgress));
         Detail = new DetailViewModel(engine, ui, Rows, clock);
         Gate = new CommandGate();
 
@@ -50,7 +56,10 @@ internal sealed partial class ShellViewModel : ObservableObject
             }
         };
         Rows.StateApplied += (_, _) => BackUpCommand.NotifyCanExecuteChanged();
-        engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, text => StatusText = text));
+        engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, Band, text => StatusText = text));
+
+        // Relative times move on without a sweep: once a minute, on the UI thread, from the injected clock.
+        _minute = clock.CreateTimer(_ => ui.Post(OnMinute), null, MinuteTick, MinuteTick);
     }
 
     /// <summary>The games and the selection.</summary>
@@ -58,6 +67,12 @@ internal sealed partial class ShellViewModel : ObservableObject
 
     /// <summary>The detail pane of the selected game or games.</summary>
     public DetailViewModel Detail { get; }
+
+    /// <summary>What the window says about all the games, or about the operation that runs.</summary>
+    public VerdictBandViewModel Band { get; }
+
+    /// <summary>The backup folder, its free space and the games list.</summary>
+    public StatusBarViewModel StatusBar { get; }
 
     /// <summary>The one factory of commands and the one raise point of their state.</summary>
     internal CommandGate Gate { get; }
@@ -124,6 +139,36 @@ internal sealed partial class ShellViewModel : ObservableObject
         }
 
         return ([.. games], backupRoot);
+    }
+
+    /// <summary>Stops the minute timer.</summary>
+    public void Dispose() => _minute.Dispose();
+
+    // The probe the sweep made at its start: rows, band and status bar all read it, none of them probes.
+    private void OnRoot(RootInfo info)
+    {
+        if (info.Presence is { } presence)
+        {
+            Rows.SetRoot(presence);
+        }
+
+        Band.SetRoot(info);
+        StatusBar.SetRoot(info);
+    }
+
+    // Only a report of the operation that runs now moves anything.
+    private void OnProgress(OperationProgress progress)
+    {
+        if (Band.Report(progress))
+        {
+            Rows.SetPercent(Band.Percent is { } percent ? (int)Math.Floor(percent) : null);
+        }
+    }
+
+    private void OnMinute()
+    {
+        Rows.RefreshTimes();
+        Detail.Reword();
     }
 
     private void BackUpSelected()

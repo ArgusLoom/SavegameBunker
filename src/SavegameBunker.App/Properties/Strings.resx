@@ -560,4 +560,172 @@
     <value>—</value>
     <comment>Facts row value when the save folder has no data to count: a dash.</comment>
   </data>
+  <data name="Band_Checking_Title" xml:space="preserve">
+    <value>Checking your games…</value>
+    <comment>Verdict band while the first checks run (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Running_Checking" xml:space="preserve">
+    <value>Checking what changed…</value>
+    <comment>Band caption while a backup reads the files (PA-09).</comment>
+  </data>
+  <data name="Band_Running_CheckingBytes" xml:space="preserve">
+    <value>Checking what changed… · {0}</value>
+    <comment>Band caption while the files are read; {0} is the bytes read so far (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Running_CheckingRate" xml:space="preserve">
+    <value>Checking what changed… · {0} · {1}</value>
+    <comment>Band caption while the files are read; {0} is the bytes read, {1} the speed (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Backing_Title" xml:space="preserve">
+    <value>Backing up {0}</value>
+    <comment>Band title of a running backup; {0} is the game's name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Restoring_Title" xml:space="preserve">
+    <value>Restoring {0}</value>
+    <comment>Band title of a running restore; {0} is the game's name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_Of" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>Bytes done of bytes total, e.g. 412 MB of 640 MB; both are sizes (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_Rate" xml:space="preserve">
+    <value>{0}/s</value>
+    <comment>Speed of a running operation; {0} is a size per second (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_TimeLeftSeconds" xml:space="preserve">
+    <value>about {0} s left</value>
+    <comment>Time left under a minute; {0} is the seconds (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_TimeLeftMinutes" xml:space="preserve">
+    <value>about {0} min left</value>
+    <comment>Time left under an hour; {0} is the minutes (PA-22 draft).</comment>
+  </data>
+  <data name="Progress_TimeLeftHours" xml:space="preserve">
+    <value>about {0} h left</value>
+    <comment>Time left of an hour or more; {0} is the hours (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Drive_Title" xml:space="preserve">
+    <value>Can't check your games right now</value>
+    <comment>Band title when the backup folder cannot be reached (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Drive_Offline" xml:space="preserve">
+    <value>Backup drive {0} isn't connected. Connect it, or choose another backup folder.</value>
+    <comment>Band caption of a disconnected backup drive; {0} is the drive, e.g. E: (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Drive_Missing" xml:space="preserve">
+    <value>The backup folder {0} isn't there. A backup creates it, or choose another backup folder.</value>
+    <comment>Band caption of a backup folder that is missing on a connected drive; {0} is its path (UI-SPEC section 16, PA-14).</comment>
+  </data>
+  <data name="Band_ChooseFolder" xml:space="preserve">
+    <value>Choose backup folder…</value>
+    <comment>Band button that opens the folder choice (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_CheckAgain" xml:space="preserve">
+    <value>Check again</value>
+    <comment>Band button that checks the backup folder again (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_BackUp_One" xml:space="preserve">
+    <value>Back up 1 game</value>
+    <comment>Band primary button for one game (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_BackUp_Many" xml:space="preserve">
+    <value>Back up {0} games</value>
+    <comment>Band primary button; {0} is the number of games (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Counts_One" xml:space="preserve">
+    <value>{0} of 1 game backed up</value>
+    <comment>Band caption count when one game can be checked; {0} is how many of it are backed up (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Counts" xml:space="preserve">
+    <value>{0} of {1} games backed up</value>
+    <comment>Band caption count; {0} are backed up of {1} that can be checked (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Attention_One" xml:space="preserve">
+    <value>1 needs attention</value>
+    <comment>Band caption part for one blocked game (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Attention_Many" xml:space="preserve">
+    <value>{0} need attention</value>
+    <comment>Band caption part for several blocked games; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Unknown_One" xml:space="preserve">
+    <value>1 can't be checked</value>
+    <comment>Band caption part for one game that cannot be checked (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Unknown_Many" xml:space="preserve">
+    <value>{0} can't be checked</value>
+    <comment>Band caption part for several games that cannot be checked; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_NoSaves_One" xml:space="preserve">
+    <value>{0} has no save data yet</value>
+    <comment>Band caption part for one game without save data; {0} is its name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_NoSaves_Many" xml:space="preserve">
+    <value>{0} games have no save data yet</value>
+    <comment>Band caption part for several games without save data; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Blocked_One" xml:space="preserve">
+    <value>{0} is blocked</value>
+    <comment>Band title for one blocked game; {0} is its name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Blocked_Many" xml:space="preserve">
+    <value>{0} games are blocked</value>
+    <comment>Band title for several blocked games; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_AndNeed_One" xml:space="preserve">
+    <value>, and 1 game needs a backup</value>
+    <comment>Added to the blocked band title when one more game needs a backup (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_AndNeed_Many" xml:space="preserve">
+    <value>, and {0} games need a backup</value>
+    <comment>Added to the blocked band title when more games need a backup; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Needs_One" xml:space="preserve">
+    <value>1 game has play that isn't backed up</value>
+    <comment>Band title when one game needs a backup (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Needs_Many" xml:space="preserve">
+    <value>{0} games have play that isn't backed up</value>
+    <comment>Band title when several games need a backup; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Unknown_One" xml:space="preserve">
+    <value>{0} can't be checked right now</value>
+    <comment>Band title when one game cannot be checked and nothing else needs the player; {0} is its name (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Unknown_Many" xml:space="preserve">
+    <value>{0} games can't be checked right now</value>
+    <comment>Band title when several games cannot be checked; {0} is the count (PA-22 draft).</comment>
+  </data>
+  <data name="Band_AllBackedUp_One" xml:space="preserve">
+    <value>Your game is backed up</value>
+    <comment>Band title when the one game that can be checked is backed up (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_AllBackedUp_Many" xml:space="preserve">
+    <value>All {0} games are backed up</value>
+    <comment>Band title when every game that can be checked is backed up; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_NoSaves_Title" xml:space="preserve">
+    <value>No game has save data yet</value>
+    <comment>Band title when no game has save data to back up (PA-22 draft).</comment>
+  </data>
+  <data name="StatusBar_NotChosen" xml:space="preserve">
+    <value>Backups: not chosen yet · the first backup asks for a folder</value>
+    <comment>Status bar text before a backup folder is chosen (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_Folder" xml:space="preserve">
+    <value>Backups: {0}</value>
+    <comment>Status bar text of the backup folder when the free space is not known; {0} is the path, cut at the front when long (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_FolderFree" xml:space="preserve">
+    <value>Backups: {0} · {1} free</value>
+    <comment>Status bar text of the backup folder; {0} is the path, {1} the free space (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_FolderOffline" xml:space="preserve">
+    <value>Drive not connected</value>
+    <comment>Status bar text when the backup folder's drive is not connected (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_GamesList" xml:space="preserve">
+    <value>Games list: {0}</value>
+    <comment>Status bar text of the games list; {0} is the file name (UI-SPEC section 7).</comment>
+  </data>
 </root>
