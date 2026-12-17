@@ -18,11 +18,18 @@ namespace SavegameBunker.App.ViewModels;
 internal sealed class CommandGate
 {
     private readonly List<IRelayCommand> _commands = [];
+    private readonly List<IRelayCommand> _starts = [];
     private OperationState? _state;
     private bool _dialogOpen;
 
     /// <summary>True when a command that starts an operation may run in the state last given to <see cref="Refresh"/>.</summary>
     public bool CanStart => !_dialogOpen && CanStartIn(_state);
+
+    /// <summary>
+    /// Every command made by <c>MakeStart</c>: the ones that start an operation. A test walks this list to prove that each of them is
+    /// refused while a bulk run goes on, so a command added later is covered without a line in the test.
+    /// </summary>
+    internal IReadOnlyList<IRelayCommand> StartCommands => _starts;
 
     /// <summary>True while a dialog of the one dialog host is open; set by the host, on the UI thread, with <see cref="SetDialogOpen"/>.</summary>
     public bool IsDialogOpen => _dialogOpen;
@@ -50,6 +57,7 @@ internal sealed class CommandGate
     {
         var command = new RelayCommand(execute, () => CanStart && (extra?.Invoke() ?? true));
         _commands.Add(command);
+        _starts.Add(command);
         return command;
     }
 
@@ -59,7 +67,7 @@ internal sealed class CommandGate
     /// </summary>
     public RelayCommand<object> MakeStart<T>(Action<T?> execute, Func<T?, bool>? extra = null)
         where T : class =>
-        Make(execute, parameter => CanStart && (extra?.Invoke(parameter) ?? true));
+        Make(execute, parameter => CanStart && (extra?.Invoke(parameter) ?? true), starts: true);
 
     /// <summary>
     /// Makes a command of the window that starts no operation, such as opening a folder: it stays available while an operation
@@ -69,7 +77,7 @@ internal sealed class CommandGate
         where T : class =>
         Make(execute, parameter => extra?.Invoke(parameter) ?? true);
 
-    private RelayCommand<object> Make<T>(Action<T?> execute, Func<T?, bool> canExecute)
+    private RelayCommand<object> Make<T>(Action<T?> execute, Func<T?, bool> canExecute, bool starts = false)
         where T : class
     {
         var command = new RelayCommand<object>(
@@ -82,6 +90,11 @@ internal sealed class CommandGate
             },
             parameter => parameter is null or T && canExecute((T?)parameter));
         _commands.Add(command);
+        if (starts)
+        {
+            _starts.Add(command);
+        }
+
         return command;
     }
 

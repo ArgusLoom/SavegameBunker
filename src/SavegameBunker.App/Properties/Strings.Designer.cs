@@ -2200,5 +2200,53 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("CatalogDamagedLine_Unknown", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Backing up {0} of {1} · {2}.
+        /// </summary>
+        public static string Band_Bulk_Title {
+            get {
+                return ResourceManager.GetString("Band_Bulk_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This run: {0} backed up · {1} already up to date · {2} blocked · {3} failed · {4} cancelled.
+        /// </summary>
+        public static string Bulk_Summary {
+            get {
+                return ResourceManager.GetString("Bulk_Summary", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to  · {0} incomplete.
+        /// </summary>
+        public static string Bulk_Summary_Incomplete {
+            get {
+                return ResourceManager.GetString("Bulk_Summary_Incomplete", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to  · Failed: {0}.
+        /// </summary>
+        public static string Bulk_Summary_Failed {
+            get {
+                return ResourceManager.GetString("Bulk_Summary_Failed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to ×.
+        /// </summary>
+        public static string Band_Dismiss {
+            get {
+                return ResourceManager.GetString("Band_Dismiss", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Dismiss.
+        /// </summary>
+        public static string Band_Dismiss_Tooltip {
+            get {
+                return ResourceManager.GetString("Band_Dismiss_Tooltip", resourceCulture);
+            }
+        }
     }
 }

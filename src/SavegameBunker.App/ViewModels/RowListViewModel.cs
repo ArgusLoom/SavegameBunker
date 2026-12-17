@@ -131,6 +131,9 @@ internal sealed class RowListViewModel : ObservableObject
     /// <summary>Every row, visible or not, in no particular order.</summary>
     internal IReadOnlyList<RowViewModel> AllRows => _all;
 
+    /// <summary>Every row, visible or not, in the order the list shows them: group, urgency, name, id. A bulk run takes its games in this order.</summary>
+    internal IReadOnlyList<RowViewModel> InListOrder => [.. _all.Order(Comparer<RowViewModel>.Create(Compare))];
+
     /// <summary>The row of <paramref name="game"/>, visible or not, or null.</summary>
     internal RowViewModel? Find(GameId game) => _byId.GetValueOrDefault(game);
 

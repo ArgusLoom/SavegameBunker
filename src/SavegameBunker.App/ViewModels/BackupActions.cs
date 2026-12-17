@@ -50,18 +50,21 @@ internal sealed class BackupActions
     private readonly StatusSweep _sweep;
     private readonly IProgress<OperationProgress>? _progress;
     private readonly Action<GameId, EnsureBackupResult> _onResult;
+    private readonly Action<GameId, EnsureBackupResult>? _onBulkResult;
 
     /// <summary>
     /// Creates the actions over <paramref name="engine"/>; <paramref name="sweep"/> makes the check each backup owes its game,
     /// <paramref name="progress"/> receives the engine's progress reports and <paramref name="onResult"/> is called on the UI thread
-    /// (through <paramref name="ui"/>) with each game's result, so the shell can word it.
+    /// (through <paramref name="ui"/>) with each game's result, so the shell can word it. <paramref name="onBulkResult"/> hears each game of a
+    /// bulk run the same way, but the run says nothing per game: its one result line belongs to the band.
     /// </summary>
     public BackupActions(
         IShellEngine engine,
         IUiDispatcher ui,
         StatusSweep sweep,
         IProgress<OperationProgress>? progress,
-        Action<GameId, EnsureBackupResult> onResult)
+        Action<GameId, EnsureBackupResult> onResult,
+        Action<GameId, EnsureBackupResult>? onBulkResult = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(ui);
@@ -72,6 +75,7 @@ internal sealed class BackupActions
         _sweep = sweep;
         _progress = progress;
         _onResult = onResult;
+        _onBulkResult = onBulkResult;
     }
 
     /// <summary>
@@ -141,6 +145,62 @@ internal sealed class BackupActions
                 cancellationToken.ThrowIfCancellationRequested();
                 await _sweep.CheckAfterWorkAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
             }));
+    }
+
+    /// <summary>
+    /// The games a "Back up n games" run takes: every game whose state needs a backup and that is not busy, in the order the list shows
+    /// them, hidden ones included (BHV-UI-162). <paramref name="inListOrder"/> is every row in list order.
+    /// </summary>
+    public static IReadOnlyList<RowViewModel> ChangedTargets(IReadOnlyList<RowViewModel> inListOrder)
+    {
+        ArgumentNullException.ThrowIfNull(inListOrder);
+        return Pick(inListOrder, BulkRunRules.ChangedTargets);
+    }
+
+    /// <summary>The games a "Back up selected" run takes: the ticked games that are not busy, whatever their state, in the order given.</summary>
+    public static IReadOnlyList<RowViewModel> SelectedTargets(IReadOnlyList<RowViewModel> selectedInListOrder)
+    {
+        ArgumentNullException.ThrowIfNull(selectedInListOrder);
+        return Pick(selectedInListOrder, BulkRunRules.SelectedTargets);
+    }
+
+    // The rules of Core work on records; the rows come back by reference, so two games with one name stay two games.
+    private static IReadOnlyList<RowViewModel> Pick(IReadOnlyList<RowViewModel> rows, Func<IReadOnlyList<BulkCandidate>, IReadOnlyList<BulkCandidate>> rule)
+    {
+        var byCandidate = new Dictionary<BulkCandidate, RowViewModel>(ReferenceEqualityComparer.Instance);
+        List<BulkCandidate> candidates = [];
+        foreach (RowViewModel row in rows)
+        {
+            var candidate = new BulkCandidate(row.Name, VerdictOf(row.State.Kind), row.Activity != RowActivity.None, IsSelected: true);
+            byCandidate[candidate] = row;
+            candidates.Add(candidate);
+        }
+
+        return [.. rule(candidates).Select(candidate => byCandidate[candidate])];
+    }
+
+    // The kinds that need a backup map to their verdict; every other state maps to a verdict that needs none (BackupNeed.Of says no).
+    private static StatusVerdictKind VerdictOf(GameStateKind kind) => kind switch
+    {
+        GameStateKind.Changed => StatusVerdictKind.Changed,
+        GameStateKind.Partial => StatusVerdictKind.LastBackupPartial,
+        GameStateKind.NotFullyChecked => StatusVerdictKind.NotFullyChecked,
+        GameStateKind.Never => StatusVerdictKind.NeverBackedUp,
+        GameStateKind.Current => StatusVerdictKind.UpToDate,
+        GameStateKind.NoSaves => StatusVerdictKind.NoSaveData,
+        _ => StatusVerdictKind.BackupFolderNotAvailable,
+    };
+
+    /// <summary>
+    /// Starts one operation that backs up <paramref name="targets"/> one after the other. Each game runs the body of a single backup
+    /// without its dialog; the results go to the queue and so to the band. A busy queue answers with a result that is not started.
+    /// </summary>
+    public StartResult StartBulk(CatalogLoad catalog, IReadOnlyList<BulkTarget> targets)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(targets);
+        _ = _onBulkResult;
+        return StartResult.Busy();
     }
 
     // The failure dialog of UI-SPEC section 9: the cause in plain words, the unreadable files as a list, and the one fix that exists first.

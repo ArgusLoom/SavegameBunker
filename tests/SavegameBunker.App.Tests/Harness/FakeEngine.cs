@@ -22,6 +22,8 @@ internal sealed class FakeEngine : IShellEngine
     private readonly ConcurrentDictionary<GameId, int> _checkCalls = new();
     private readonly ConcurrentDictionary<GameId, bool> _backedUp = new();
     private readonly ConcurrentDictionary<GameId, Gate> _checkHolds = new();
+    private readonly ConcurrentDictionary<GameId, Gate> _backUpHolds = new();
+    private readonly ConcurrentQueue<string> _backUpOrder = new();
     private Gate? _hold;
     private Gate? _listHold;
     private int _backUpCalls;
@@ -72,6 +74,12 @@ internal sealed class FakeEngine : IShellEngine
     /// <summary>Holds the next status check of <paramref name="game"/> open after it has started, until <see cref="Gate.Release"/> is called.</summary>
     public Gate HoldCheck(string game) => _checkHolds[GameId.Create(game)!] = new Gate();
 
+    /// <summary>Holds the next backup of <paramref name="game"/> open after it has started, until <see cref="Gate.Release"/> is called or the operation is cancelled.</summary>
+    public Gate HoldBackUp(string game) => _backUpHolds[GameId.Create(game)!] = new Gate();
+
+    /// <summary>The games a backup was started for, in the order the engine saw them.</summary>
+    public IReadOnlyList<string> BackUpOrder => [.. _backUpOrder];
+
     /// <summary>Holds the next archive listing open after it has started, until <see cref="Gate.Release"/> is called.</summary>
     public Gate HoldListing() => _listHold = new Gate();
 
@@ -99,7 +107,14 @@ internal sealed class FakeEngine : IShellEngine
     {
         ArgumentNullException.ThrowIfNull(request);
         Interlocked.Increment(ref _backUpCalls);
+        _backUpOrder.Enqueue(request.Game.Value);
         DuringBackUp?.Invoke(request, progress);
+        if (_backUpHolds.TryRemove(request.Game, out Gate? gameHold))
+        {
+            gameHold.Entered.TrySetResult();
+            await gameHold.Released.Task.WaitAsync(cancellationToken);
+        }
+
         if (_hold is { } hold)
         {
             hold.Entered.TrySetResult();

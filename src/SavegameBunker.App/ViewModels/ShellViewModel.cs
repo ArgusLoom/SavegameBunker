@@ -72,6 +72,10 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
+        BackUpGamesCommand = Gate.MakeStart(() => { }, () => false);
+        BackUpSelectedCommand = Gate.MakeStart(() => { }, () => false);
+        ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => { });
+        DismissRunResultCommand = Gate.MakeWindowAction<object>(_ => { });
         OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
         OpenGamesListCommand = Gate.MakeWindowAction<object>(_ => OpenGamesList());
         Rows.PropertyChanged += (_, e) =>
@@ -124,6 +128,18 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Backs up the game of the row a menu was opened from and writes a new archive although nothing changed.</summary>
     public RelayCommand<object> BackUpAnywayRowCommand { get; }
+
+    /// <summary>Backs up every game that needs it, in list order.</summary>
+    public RelayCommand BackUpGamesCommand { get; }
+
+    /// <summary>Backs up the ticked games, whatever their state.</summary>
+    public RelayCommand BackUpSelectedCommand { get; }
+
+    /// <summary>Opens the backup folder, from the result of a bulk run.</summary>
+    public RelayCommand<object> ShowBackupFolderCommand { get; }
+
+    /// <summary>Closes the result of a bulk run.</summary>
+    public RelayCommand<object> DismissRunResultCommand { get; }
 
     /// <summary>Reads the games list again and checks every game; the selection stays.</summary>
     public RelayCommand RefreshCommand { get; }

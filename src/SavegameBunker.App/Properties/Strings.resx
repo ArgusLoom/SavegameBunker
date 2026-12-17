@@ -1044,4 +1044,28 @@
     <value>line unknown</value>
     <comment>A damaged games-list entry whose line number is not known; stands in the list of Error_CatalogHasDamagedEntries.</comment>
   </data>
+  <data name="Band_Bulk_Title" xml:space="preserve">
+    <value>Backing up {0} of {1} · {2}</value>
+    <comment>Verdict band while several games are backed up in one run: the place of the running game, how many games the run has, and its name.</comment>
+  </data>
+  <data name="Bulk_Summary" xml:space="preserve">
+    <value>This run: {0} backed up · {1} already up to date · {2} blocked · {3} failed · {4} cancelled</value>
+    <comment>Caption of the verdict band after a bulk backup: the five counts, which add up to the games of the run.</comment>
+  </data>
+  <data name="Bulk_Summary_Incomplete" xml:space="preserve">
+    <value> · {0} incomplete</value>
+    <comment>Added to the run's counts when a game ended with a partial archive. Draft text to confirm in the spec.</comment>
+  </data>
+  <data name="Bulk_Summary_Failed" xml:space="preserve">
+    <value> · Failed: {0}</value>
+    <comment>Added to the run's counts: the names of the games that failed, so the player knows which. Draft text to confirm in the spec.</comment>
+  </data>
+  <data name="Band_Dismiss" xml:space="preserve">
+    <value>×</value>
+    <comment>Button that closes the run result of the verdict band.</comment>
+  </data>
+  <data name="Band_Dismiss_Tooltip" xml:space="preserve">
+    <value>Dismiss</value>
+    <comment>Tooltip and automation name of the button that closes the run result.</comment>
+  </data>
 </root>

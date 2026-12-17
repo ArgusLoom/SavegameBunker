@@ -95,14 +95,14 @@ verdict and the per-game actions.
 - **When:** the user presses Back up all changed
 - **Then:** no confirmation appears (backup is additive); the bulk progress panel of BHV-UI-020 counts through the games in list order; a game that fails does not stop the run; the outcome is "Backed up {0}." for one game, "Backed up all {0} games." for several, or an error "Backed up {0} of {1}. Failed: {2}." with one detail line per failure; the warnings of games that succeeded with an incomplete archive are listed in the same message; the games' verdicts are checked again afterwards. The button is absent while no game qualifies and disabled while any verdict is still "Checking…"
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1518-L1534@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1595-L1649@v1.0.2`, `src/SavegameBunker/ViewModels/BulkRunRules.cs#L30-L43@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L199-L202@v1.0.2`, `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` item 3
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** v2 backs up in one operation of its own: the verdict band's "Back up n games" takes the games that need a backup in list order and counts them in five words ("This run: 2 backed up · 1 already up to date · 0 blocked · 0 failed · 0 cancelled", plus "· 1 incomplete"), a failed game does not stop the run and is named in the band, and there is no confirmation; see BHV-UI-158, 160, 161, 162 and 163 in [ui-shell.md](ui-shell.md). The wording of v1's outcome sentences is not kept. The clicks are UI acceptance script
 
 ### BHV-UI-010 — Back up the ticked games
 - **Given:** one or more games are ticked and the gate of BHV-UI-009 is open
 - **When:** the user presses Back up (N)
 - **Then:** every ticked game is backed up whatever its verdict, including ticked games the search currently hides; the button label carries the count of ticked games and the button exists only while a tick exists; the run, progress and outcome follow BHV-UI-009 with the wording "Backed up all {0} selected games." and "Backed up {0} of {1} selected. Failed: {2}."; the ticks are kept afterwards
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L392-L406@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1651-L1676@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L209-L210@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L134-L142@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** v2 puts the button in the several-games view as "Back up selected" with the size of the ticked games under it; it takes every ticked game whatever its state, hidden ones included, and the ticks stay; see [BHV-UI-162](ui-shell.md#bhv-ui-162--a-run-takes-its-games-in-list-order-the-band-says-which-one-runs-and-the-several-games-view-takes-the-same-games). Restore of several games comes with plan 07-09. The clicks are UI acceptance script
 
 ### BHV-UI-011 — Restore the ticked games from their newest backups
 - **Given:** one or more games are ticked, the gate of BHV-UI-009 is open and a backup folder is set
@@ -116,7 +116,7 @@ verdict and the per-game actions.
 - **When:** the state changes
 - **Then:** Add game and Scan are disabled while a catalog update is in flight (Refresh, Backup folder, Add game, Change save folder, Remove from list, a first-backup folder pick, or the folder preparation of a bulk run), and Scan is also disabled while a scan runs; Refresh and Backup folder are disabled while any backup, restore, bulk run or one of those catalog commands runs; Back up all changed is absent while no game needs a backup and disabled while any verdict is "Checking…" or an operation runs; Back up (N) and Restore (N) are absent without a tick and disabled under the same conditions; Open the games list, Switch theme and About are always available; a running scan blocks only a second scan, so Refresh, Backup folder and the row Back up stay enabled during it, and a running backup does not block Scan
 - **Evidence:** `tests/SavegameBunker.Tests/MainViewModelTests.cs#L605-L653@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L320-L360@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L986-L998@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1131@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1228@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L119-L151@v1.0.2`
-- **v2 coverage:** view-model test
+- **v2 coverage:** v2 reads every start command through one gate, so Back up n games, Back up selected, Refresh and the row commands are disabled while an operation runs; see [BHV-UI-159](ui-shell.md#bhv-ui-159--while-a-bulk-run-goes-on-every-command-that-starts-something-is-disabled-and-was-told-so). The buttons that v1 hid while no game qualified are absent in the band for the same reason. View-model test
 
 ### BHV-UI-013 — Tick games for bulk actions
 - **Given:** a list of games
@@ -172,7 +172,7 @@ verdict and the per-game actions.
 - **When:** the run moves from game to game
 - **Then:** a panel with a thin determinate bar appears while the run is active and counts "Backing up {0} of {1} — {2}" or "Restoring {0} of {1} — {2}" with the current game's name (long names are cut with an ellipsis and carry the full text as a tooltip); the panel is gone before the outcome message appears; progress and outcome never share the same surface
 - **Evidence:** `src/SavegameBunker/MainWindow.xaml#L219-L245@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L539-L588@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L199@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L216@v1.0.2`, `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` item 3
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** v2 shows the run in the verdict band, not in a panel of its own: "Backing up 2 of 4 · name", a bar over the overall bytes with the size and the rate in the caption, and Cancel; it gives way to the run result of BHV-UI-163 when the run ends. See [BHV-UI-162](ui-shell.md#bhv-ui-162--a-run-takes-its-games-in-list-order-the-band-says-which-one-runs-and-the-several-games-view-takes-the-same-games). The look is UI acceptance script
 
 ### BHV-UI-021 — The status line and the free-space hint
 - **Given:** the window is open

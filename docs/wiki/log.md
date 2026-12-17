@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 08, bulk backup
+
+`behaviors/ui-shell.md` gains BHV-UI-158 to 163: a bulk run ends in five counts that add up to its games (every error code lands in one), every start command is disabled mid-run and was told so, a failed and a blocked game do not stop the run, a cancel keeps the games that finished, a run takes its games in list order, and the run result stays until it is dismissed or the next action starts. BHV-UI-009, 010, 012 and 020 point to them.
+
 ## [2026-12-17] update | phase 7 plan 08, the first backup folder and refused changes
 
 `behaviors/ui-shell.md` gains BHV-UI-154 to 157: the first backup asks where backups should go and stores the answer through the catalog writer, a backup folder that overlaps a save folder cannot be used, a games list changed outside is never overwritten, and damaged entries or a failed write refuse a change and leave the file untouched. BHV-UI-003 points to them.

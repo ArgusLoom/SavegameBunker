@@ -79,6 +79,12 @@ internal enum BandAction
 
     /// <summary>Cancel the running operation.</summary>
     Cancel,
+
+    /// <summary>Open the backup folder, from the result of a bulk run.</summary>
+    ShowInFolder,
+
+    /// <summary>Close the result of a bulk run.</summary>
+    DismissResult,
 }
 
 /// <summary>One button of the band.</summary>
