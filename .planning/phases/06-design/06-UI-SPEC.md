@@ -119,13 +119,13 @@ text on all eight hues. No artwork.
 
 **App icon (owner, 2026-12-10): v2 keeps the v1 icon**, the green gamepad with circling arrows on a
 dark shield. It is the brand mark and the only artwork in the app. Three files, all already in
-`src/SavegameBunker.App` and the same as in v1:
+`src/SavegameBunker.App` and the same artwork as in v1:
 
 | File | Size | Use |
 |------|------|-----|
 | `app.ico` | multi-size | `ApplicationIcon`: the .exe, taskbar, Alt+Tab, Explorer |
 | `titlebar-icon.png` | 32 × 32 px | `ui:TitleBar` icon, 16 DIP, as a pack resource (`ui:ImageIcon`); a .png because `ImageSource`'s type converter handles .ico unreliably |
-| `empty-state-icon.png` | 128 × 128 px | First run (§11) and About (§9), 88 DIP, as in v1's About window |
+| `empty-state-icon.png` | 256 × 256 px (owner, 2026-12-17; v1 has 128) | First run (§11) and About (§9), 88 DIP, as in v1's About window; sharp up to 250 % scaling, drawn with `BitmapScalingMode=HighQuality` |
 
 Rules: the icon is shown as drawn, never recoloured, tinted or put on a tile, and it is the same in
 light and dark (its silver rim carries it on both backgrounds). Its green is artwork, not a token:
