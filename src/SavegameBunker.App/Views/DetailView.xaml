@@ -451,10 +451,8 @@
                             Content="{x:Static p:Strings.Detail_Multi_BackUp}" />
                         <ui:Button
                             Margin="8,0,0,0"
-                            Content="{x:Static p:Strings.Detail_Multi_Restore}"
-                            IsEnabled="False"
-                            ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                            ToolTipService.ShowOnDisabled="True" />
+                            Command="{Binding DataContext.RestoreSelectedGamesCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                            Content="{x:Static p:Strings.Detail_Multi_Restore}" />
                     </StackPanel>
                     <ui:Card Margin="0,0,0,16" Padding="0">
                         <ItemsControl x:Name="MultiList" ItemsSource="{Binding MultiItems}">

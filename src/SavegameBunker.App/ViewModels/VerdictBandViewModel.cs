@@ -185,6 +185,8 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     /// <summary>The percent of the game that runs now, or null while its files are read: what its row shows, in a bulk run as in a single one.</summary>
     internal double? GamePercent { get; private set; }
 
+    private (int Place, int Total)? _restorePlace;
+
     /// <summary>
     /// Names the games of the bulk run that starts next, so the band can say which one runs and sum the bytes. Only the shell calls it,
     /// before it starts the operation.
@@ -258,7 +260,23 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
             FeedOverall(id, 0);
         }
 
+        // The place in a restore of several games belongs to that operation alone.
+        if (state.Phase == QueuePhase.Idle || state.Kind != OperationKind.BulkRestore)
+        {
+            _restorePlace = null;
+        }
+
         _state = state;
+        Recompute();
+    }
+
+    /// <summary>
+    /// Says which game of a restore of several games runs now, so the title reads "Restoring 2 of 3 · name". The restore flow posts it
+    /// when a game starts and only while its operation is current.
+    /// </summary>
+    internal void SetRestorePlace(int place, int total)
+    {
+        _restorePlace = (place, total);
         Recompute();
     }
 
@@ -321,7 +339,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     {
         CultureInfo culture = CultureInfo.CurrentCulture;
         IReadOnlyList<RowViewModel> rows = _rows.AllRows;
-        if (_state is { Phase: not QueuePhase.Idle, Kind: OperationKind.Backup or OperationKind.Restore or OperationKind.BulkBackup } running)
+        if (_state is { Phase: not QueuePhase.Idle, Kind: OperationKind.Backup or OperationKind.Restore or OperationKind.BulkBackup or OperationKind.BulkRestore } running)
         {
             ShowRunning(running, culture);
             return;
@@ -370,7 +388,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     private void ShowRunning(OperationState state, CultureInfo culture)
     {
         string name = state.CurrentGame is { } game && _rows.Find(game) is { } row ? row.Name : string.Empty;
-        bool restoring = state.Kind == OperationKind.Restore;
+        bool restoring = state.Kind is OperationKind.Restore or OperationKind.BulkRestore;
         bool reading = _meter.Phase is null or OperationPhase.Walking or OperationPhase.Hashing;
 
         // In the final step of a restore Cancel is off and says why: a stop there could leave the folder half-written (RST-13).
@@ -384,7 +402,9 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         bool indeterminate = run is not null ? _overall.Percent is null : (!restoring && reading) || _meter.Percent is null;
         string title = run is { Targets.Count: > 1 }
             ? Format(Strings.Band_Bulk_Title, Number(Math.Max(1, run.PlaceOf(state.CurrentGame)), culture), Number(run.Targets.Count, culture), name)
-            : Format(restoring ? Strings.Band_Restoring_Title : Strings.Band_Backing_Title, name);
+            : state.Kind == OperationKind.BulkRestore && _restorePlace is { Total: > 1 } place
+                ? Format(Strings.Band_BulkRestoring_Title, Number(place.Place, culture), Number(place.Total, culture), name)
+                : Format(restoring ? Strings.Band_Restoring_Title : Strings.Band_Backing_Title, name);
         GamePercent = (!restoring && reading) || _meter.Percent is null ? null : _meter.Percent;
         Show(
             restoring ? BandKind.Restoring : BandKind.Backing,

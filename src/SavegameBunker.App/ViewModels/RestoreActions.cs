@@ -43,6 +43,7 @@ internal sealed class RestoreActions
     private readonly IProgress<OperationProgress>? _progress;
     private readonly Action<RestoreTarget> _onBegin;
     private readonly Action<RestoreTarget, RestoreOutcome> _onResult;
+    private readonly Action<RestoreTarget, RestoreOutcome>? _onBulkResult;
 
     /// <summary>
     /// Creates the actions. <paramref name="onBegin"/> and <paramref name="onResult"/> are called on the UI thread, the first when a game
@@ -56,7 +57,8 @@ internal sealed class RestoreActions
         TimeProvider clock,
         IProgress<OperationProgress>? progress,
         Action<RestoreTarget> onBegin,
-        Action<RestoreTarget, RestoreOutcome> onResult)
+        Action<RestoreTarget, RestoreOutcome> onResult,
+        Action<RestoreTarget, RestoreOutcome>? onBulkResult = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(dialogs);
@@ -73,6 +75,7 @@ internal sealed class RestoreActions
         _progress = progress;
         _onBegin = onBegin;
         _onResult = onResult;
+        _onBulkResult = onBulkResult;
     }
 
     /// <summary>
@@ -132,16 +135,83 @@ internal sealed class RestoreActions
     public static BulkRestorePlan Plan(IReadOnlyList<(RowViewModel Row, IReadOnlyList<StoredArchive> Archives)> selectedInListOrder)
     {
         ArgumentNullException.ThrowIfNull(selectedInListOrder);
-        return new BulkRestorePlan([], [], []);
+        List<(RowViewModel Row, StoredArchive Archive)> chosen = [];
+        List<string> noBackup = [];
+        List<string> locked = [];
+        foreach ((RowViewModel row, IReadOnlyList<StoredArchive> archives) in selectedInListOrder)
+        {
+            if (row.RestoreLocked)
+            {
+                locked.Add(row.Name);
+            }
+            else if (NewestRestorable(archives) is { } archive)
+            {
+                chosen.Add((row, archive));
+            }
+            else
+            {
+                noBackup.Add(row.Name);
+            }
+        }
+
+        return new BulkRestorePlan(
+            [.. chosen.Select((pick, index) => new RestoreTarget(pick.Row.Id, pick.Row.Name, pick.Archive, index + 1, chosen.Count))],
+            noBackup,
+            locked);
     }
 
-    /// <summary>The one line a restore of several games ends with: how many were restored, the failed and skipped games, and the games left out.</summary>
+    /// <summary>
+    /// The one line a restore of several games ends with: how many were restored, then the failed games, or else the skipped ones (a
+    /// failure wins, as in <see cref="BulkRunRules.RestoreOutcome"/>), then the games that were left out. Empty when there is nothing to say.
+    /// </summary>
     public static string ResultText(BulkRestorePlan plan, int restored, IReadOnlyList<string> failed, IReadOnlyList<string> declined)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(failed);
         ArgumentNullException.ThrowIfNull(declined);
-        return string.Empty;
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        BulkRunOutcome outcome = BulkRunRules.RestoreOutcome([.. plan.Targets.Select(target => target.Name)], restored, failed, declined);
+        List<string> parts = [];
+        switch (outcome.Kind)
+        {
+            case BulkRunOutcomeKind.SingleSucceeded:
+                parts.Add(Format(Strings.Restore_Bulk_Single, culture, outcome.Names[0]));
+                break;
+            case BulkRunOutcomeKind.AllSucceeded:
+                parts.Add(Format(Strings.Restore_Bulk_All, culture, outcome.Succeeded));
+                break;
+            case BulkRunOutcomeKind.PartialFailure:
+                parts.Add(Format(Strings.Restore_Bulk_Partial, culture, outcome.Succeeded, outcome.Attempted));
+                parts.Add(Format(Strings.Restore_Bulk_Failed, culture, string.Join(", ", outcome.Names)));
+                break;
+            case BulkRunOutcomeKind.PartialSkipped:
+                parts.Add(Format(Strings.Restore_Bulk_Partial, culture, outcome.Succeeded, outcome.Attempted));
+                if (outcome.Names.Count > 0)
+                {
+                    parts.Add(Format(Strings.Restore_Bulk_Skipped, culture, string.Join(", ", outcome.Names)));
+                }
+
+                break;
+            default:
+                break;
+        }
+
+        // More than one game named for one reason is counted instead (owner, 2026-12-10).
+        AddLeftOut(parts, plan.NoBackup, Strings.Restore_Bulk_NoBackup_One, Strings.Restore_Bulk_NoBackup_Many, culture);
+        AddLeftOut(parts, plan.Locked, Strings.Restore_Bulk_Locked_One, Strings.Restore_Bulk_Locked_Many, culture);
+        return string.Join(" ", parts);
+    }
+
+    private static void AddLeftOut(List<string> parts, IReadOnlyList<string> names, string one, string many, CultureInfo culture)
+    {
+        if (names.Count == 1)
+        {
+            parts.Add(Format(one, culture, names[0]));
+        }
+        else if (names.Count > 1)
+        {
+            parts.Add(Format(many, culture, names.Count));
+        }
     }
 
     /// <summary>
@@ -153,8 +223,92 @@ internal sealed class RestoreActions
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(onDone);
-        _ = _ui;
-        return StartResult.Busy();
+        return _engine.Queue.TryStart(new OperationRequest(
+            OperationKind.BulkRestore,
+            async (context, cancellationToken) =>
+            {
+                int restored = 0;
+                List<string> failed = [];
+                List<string> skipped = [];
+                foreach (RestoreTarget target in plan.Targets)
+                {
+                    // A cancel between two games ends the run; the games it never reached are not restored and not named.
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        break;
+                    }
+
+                    context.SetCurrentGame(target.Id);
+                    OperationId id = context.Id;
+                    _ui.Post(() =>
+                    {
+                        // A late callback of an earlier run changes nothing: only the operation that is current may move the band.
+                        if (_engine.Queue.Current.Id == id)
+                        {
+                            _onBegin(target);
+                        }
+                    });
+                    string? next = target.Place < plan.Targets.Count ? plan.Targets[target.Place].Name : null;
+                    RestoreOutcome outcome = await _engine
+                        .RestoreAsync(
+                            new RestoreRequest(catalog, target.Id, target.Archive, context.Id),
+                            (prompt, token) => ConfirmBulk(context, target, next, skipped, prompt, token),
+                            context.EnterFinishing,
+                            _progress,
+                            cancellationToken)
+                        .ConfigureAwait(false);
+
+                    // The final step of this game is over: the next question and extraction can be answered and cancelled again.
+                    context.LeaveFinishing();
+                    context.ReportGameCompleted(target.Id, outcome);
+                    _ui.Post(() => (_onBulkResult ?? _onResult)(target, outcome));
+                    if (CountsAsFailed(outcome))
+                    {
+                        failed.Add(target.Name);
+                    }
+
+                    if (outcome is RestoreRestored)
+                    {
+                        restored++;
+                        try
+                        {
+                            await _sweep.CheckAfterWorkAsync(context, catalog, target.Id, target.Archive.TakenAt, cancellationToken).ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                context.SetCurrentGame(null);
+                string line = ResultText(plan, restored, failed, skipped);
+                _ui.Post(() => onDone(line));
+            }));
+    }
+
+    // A game that was not restored for a reason other than the player's answer: a stop by the safety copy, a failure, or a cancel that left its journal open.
+    private static bool CountsAsFailed(RestoreOutcome outcome) =>
+        outcome.Match(restored: _ => false, declined: _ => false, stopped: _ => true, failed: _ => true, cancelled: cancelled => cancelled.RecoveryPending);
+
+    // Restore restores this game, Skip leaves it and goes on, Cancel all (also Esc and the band's Cancel) stops the whole run.
+    private async ValueTask<bool> ConfirmBulk(OperationContext context, RestoreTarget target, string? next, List<string> skipped, RestorePrompt prompt, CancellationToken cancellationToken)
+    {
+        DialogRequest request = RestorePromptText.Bulk(prompt, target.Name, target.Place, target.Total, next, _clock.GetLocalNow().DateTime, CultureInfo.CurrentCulture);
+        string answer = await context
+            .AwaitConfirmationAsync(target.Id, token => new ValueTask<string>(_dialogs.ShowAsync(request, token)), cancellationToken)
+            .ConfigureAwait(false);
+        switch (answer)
+        {
+            case RestorePromptText.RestoreId:
+                return true;
+            case RestorePromptText.SkipId:
+                skipped.Add(target.Name);
+                return false;
+            default:
+                _engine.Queue.CancelCurrent();
+                return false;
+        }
     }
 
     /// <summary>Starts the restore of one game. A busy queue answers with a result that is not started and nothing changes.</summary>

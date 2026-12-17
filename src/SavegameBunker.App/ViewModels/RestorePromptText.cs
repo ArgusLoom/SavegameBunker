@@ -72,7 +72,29 @@ internal static class RestorePromptText
     private static string Format(string template, CultureInfo culture, params object[] arguments) =>
         string.Format(culture, CompositeFormat.Parse(template), arguments);
 
-    /// <summary>The question for game <paramref name="index"/> of <paramref name="total"/> in a restore of several; <paramref name="nextName"/> is the game after it, or null.</summary>
-    public static DialogRequest Bulk(RestorePrompt prompt, string gameName, int index, int total, string? nextName, DateTime nowLocal, CultureInfo culture) =>
-        new(string.Empty, DialogSeverity.Warning, [], []);
+    /// <summary>
+    /// The question for game <paramref name="index"/> of <paramref name="total"/> in a restore of several games; <paramref name="nextName"/> is
+    /// the game after it, or null. Cancel all is the default and the dismiss button, so Enter and Esc stop the run and not a game.
+    /// </summary>
+    public static DialogRequest Bulk(RestorePrompt prompt, string gameName, int index, int total, string? nextName, DateTime nowLocal, CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        ArgumentNullException.ThrowIfNull(gameName);
+        ArgumentNullException.ThrowIfNull(culture);
+        List<string> body = Lines(prompt, nowLocal, culture);
+        if (nextName is not null)
+        {
+            body.Add(Format(Strings.Restore_Prompt_Next, culture, nextName));
+        }
+
+        return new DialogRequest(
+            Format(Strings.Restore_Prompt_TitleBulk, culture, gameName, index, total),
+            DialogSeverity.Warning,
+            body,
+            [
+                new DialogButton(RestoreId, Strings.Restore_Button_Restore, DialogButtonRole.Primary),
+                new DialogButton(SkipId, Strings.Restore_Button_Skip),
+                new DialogButton(CancelId, Strings.Restore_Button_CancelAll, IsDefault: true, IsDismiss: true),
+            ]);
+    }
 }

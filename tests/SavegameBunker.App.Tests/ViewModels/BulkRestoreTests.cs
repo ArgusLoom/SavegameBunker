@@ -80,7 +80,7 @@ public sealed class BulkRestoreTests(StaHost host)
         List<(bool Restore, bool BackUp, bool Bulk, bool Cancel)> whileOpen = [];
         dialogs.Answer = request =>
         {
-            whileOpen.Add((shell.RestoreCommand.CanExecute(null), shell.BackUpCommand.CanExecute(null), shell.RestoreSelectedGamesCommand.CanExecute(null), shell.CancelCommand.CanExecute(null)));
+            whileOpen.Add((shell.RestoreCommand.CanExecute(null), shell.BackUpCommand.CanExecute(null), shell.RestoreSelectedGamesCommand.CanExecute(null), CommandGate.CanCancelIn(engine.Queue.Current)));
             return IsQuestion(request) ? RestorePromptText.RestoreId : request.DefaultId ?? request.DismissId;
         };
 
@@ -140,10 +140,10 @@ public sealed class BulkRestoreTests(StaHost host)
     [Trait("Behavior", "BHV-UI-177")]
     public async Task Skip_leaves_one_game_and_goes_on_and_Cancel_all_ends_the_run_and_the_line_names_the_skipped_game_only()
     {
-        FakeEngine engine = Games(("alpha", "Alpha Quest"), ("beta", "Beta Run"), ("gamma", "Gamma Ray"), ("delta", "Delta Force"));
+        FakeEngine engine = Games(("alpha", "Alpha Quest"), ("beta", "Beta Run"), ("charlie", "Charlie Hunt"), ("delta", "Delta Force"));
         (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
         await SettleAsync(shell, ui, engine);
-        shell.Rows.SetSelection([Id("alpha"), Id("beta"), Id("gamma"), Id("delta")], Id("alpha"));
+        shell.Rows.SetSelection([Id("alpha"), Id("beta"), Id("charlie"), Id("delta")], Id("alpha"));
         dialogs.Answer = request => request.Title.Contains("Beta", StringComparison.Ordinal)
             ? RestorePromptText.SkipId
             : request.Title.Contains("Delta", StringComparison.Ordinal)
@@ -152,9 +152,9 @@ public sealed class BulkRestoreTests(StaHost host)
 
         await RunAsync(shell, ui, engine);
 
-        // Alpha restored, Beta skipped, Gamma restored, and Cancel all at Delta: the run stops there and says so in its counts.
+        // Alpha restored, Beta skipped, Charlie restored, and Cancel all at Delta: the run stops there and says so in its counts.
         Assert.Equal(4, dialogs.Requests.Count);
-        Assert.Equal([("alpha", Newest), ("gamma", Newest)], engine.RestoreChecks);
+        Assert.Equal([("alpha", Newest), ("charlie", Newest)], engine.RestoreChecks);
         Assert.Equal(Fmt(Strings.Restore_Bulk_Partial, 2, 4) + " " + Fmt(Strings.Restore_Bulk_Skipped, "Beta Run"), shell.Snackbar.Text);
         Assert.Equal(QueuePhase.Idle, engine.Queue.Current.Phase);
     }
@@ -257,7 +257,6 @@ public sealed class BulkRestoreTests(StaHost host)
     public async Task Two_runs_in_a_row_do_not_mix_their_counts_places_or_skips()
     {
         FakeEngine engine = Games(("alpha", "Alpha Quest"), ("beta", "Beta Run"), ("gamma", "Gamma Ray"));
-        FakeEngine.Gate extract = engine.HoldExtract("alpha");
         (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
         await SettleAsync(shell, ui, engine);
         shell.Rows.SetSelection([Id("alpha"), Id("beta"), Id("gamma")], Id("alpha"));
@@ -269,6 +268,7 @@ public sealed class BulkRestoreTests(StaHost host)
         // The second run covers two games and skips none: its line has nothing of the first.
         shell.Rows.SetSelection([Id("alpha"), Id("gamma")], Id("alpha"));
         dialogs.Answer = _ => RestorePromptText.RestoreId;
+        FakeEngine.Gate extract = engine.HoldExtract("alpha");
         shell.RestoreSelectedGamesCommand.Execute(null);
         await extract.Entered.Task.WaitAsync(Timeout, Ct);
         ui.RunPending();

@@ -60,7 +60,16 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _sweep = new StatusSweep(engine, ui, OnRoot);
         _clock = clock;
         _backup = new BackupActions(engine, ui, _sweep, new ProgressSink(ui, OnProgress), OnBackupResult, (game, result) => Detail.RecordBackupResult(game, result));
-        _restore = new RestoreActions(engine, dialogs, ui, _sweep, clock, new ProgressSink(ui, OnProgress), target => Rows.BeginRestore(target.Id, target.Archive), OnRestoreResult);
+        _restore = new RestoreActions(engine, dialogs, ui, _sweep, clock, new ProgressSink(ui, OnProgress), target =>
+            {
+                Rows.BeginRestore(target.Id, target.Archive);
+                if (target.Total > 1)
+                {
+                    Band.SetRestorePlace(target.Place, target.Total);
+                }
+            },
+            OnRestoreResult,
+            (target, outcome) => Detail.RecordRestoreResult(target.Id, target.Name, outcome));
         _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
@@ -103,6 +112,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             if (e.PropertyName is nameof(RowListViewModel.SelectedIds) or nameof(RowListViewModel.SelectedGameId))
             {
                 BackUpSelectedCommand.NotifyCanExecuteChanged();
+                RestoreSelectedGamesCommand.NotifyCanExecuteChanged();
             }
         };
         Rows.StateApplied += (_, _) =>
@@ -114,6 +124,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             RestoreBackupCommand.NotifyCanExecuteChanged();
             BackUpGamesCommand.NotifyCanExecuteChanged();
             BackUpSelectedCommand.NotifyCanExecuteChanged();
+                RestoreSelectedGamesCommand.NotifyCanExecuteChanged();
         };
         engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, Band, text => StatusText = text));
 
@@ -325,9 +336,38 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
+    // Every selected game, in list order, with its newest backup that a restore without a picker takes. The listings are read here, on the
+    // UI thread, so the games are fixed in the same turn as the click and the queue is not asked in between.
     private void RestoreSelectedGames()
     {
-        _ = this;
+        if (_catalog is not { } catalog)
+        {
+            return;
+        }
+
+        string? root = BackupRootOf(catalog);
+        HashSet<GameId> selected = [.. Rows.SelectedIds];
+        BulkRestorePlan plan = RestoreActions.Plan([
+            .. Rows.InListOrder
+                .Where(row => selected.Contains(row.Id))
+                .Select(row => (row, (IReadOnlyList<StoredArchive>)(root is null ? [] : _engine.ListArchives(root, row.Id).Archives))),
+        ]);
+        if (plan.Targets.Count == 0)
+        {
+            // Nothing to restore: no operation starts and the line says why each game was left out.
+            ShowRestoreLine(RestoreActions.ResultText(plan, 0, [], []));
+            return;
+        }
+
+        _ = _restore.StartBulk(catalog, plan, ShowRestoreLine);
+    }
+
+    private void ShowRestoreLine(string line)
+    {
+        if (!string.IsNullOrEmpty(line))
+        {
+            Snackbar.Show(line);
+        }
     }
 
     private void RestoreRow(RowViewModel? row)

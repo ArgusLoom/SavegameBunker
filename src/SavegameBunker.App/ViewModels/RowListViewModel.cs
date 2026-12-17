@@ -379,7 +379,7 @@ internal sealed class RowListViewModel : ObservableObject
 
         EndBulk();
         // A restore that waits for the answer to its question has changed nothing yet, so its row does not say "Restoring" (UI-SPEC section 3).
-        GameId? running = state.Phase is not (QueuePhase.Idle or QueuePhase.AwaitingConfirmation) && state.Kind is OperationKind.Backup or OperationKind.Restore ? state.CurrentGame : null;
+        GameId? running = state.Phase is not (QueuePhase.Idle or QueuePhase.AwaitingConfirmation) && state.Kind is OperationKind.Backup or OperationKind.Restore or OperationKind.BulkRestore ? state.CurrentGame : null;
         if (running == _activeGame)
         {
             return;
@@ -393,7 +393,7 @@ internal sealed class RowListViewModel : ObservableObject
         _activeGame = running;
         if (running is { } game)
         {
-            SetActivity(game, state.Kind == OperationKind.Restore ? RowActivity.Restoring : RowActivity.Running, null);
+            SetActivity(game, state.Kind is OperationKind.Restore or OperationKind.BulkRestore ? RowActivity.Restoring : RowActivity.Running, null);
         }
     }
 
