@@ -1,6 +1,9 @@
 using System.Globalization;
+using System.Text;
+using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.App.ViewModels;
@@ -16,6 +19,20 @@ internal sealed record BulkCounts(int BackedUp, int AlreadyUpToDate, int Blocked
 {
     /// <summary>The games of the run: the five counts, which never overlap.</summary>
     public int Games => BackedUp + AlreadyUpToDate + Blocked + Failed + Cancelled;
+
+    /// <summary>The counts of two groups of games together.</summary>
+    public static BulkCounts operator +(BulkCounts left, BulkCounts right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        return new BulkCounts(
+            left.BackedUp + right.BackedUp,
+            left.AlreadyUpToDate + right.AlreadyUpToDate,
+            left.Blocked + right.Blocked,
+            left.Failed + right.Failed,
+            left.Cancelled + right.Cancelled,
+            left.Incomplete + right.Incomplete);
+    }
 }
 
 /// <summary>One game of a bulk run.</summary>
@@ -35,11 +52,26 @@ internal sealed record BulkRunResult(BulkCounts Counts, IReadOnlyList<string> Fa
 /// </summary>
 internal static class BulkSummary
 {
+    // A failure the player has to fix before the game can be backed up, as against one that may pass by itself (PA-05).
+    private static readonly ErrorCode[] Blocking =
+    [
+        ErrorCode.LayoutSaveFolderContainsBackup,
+        ErrorCode.LayoutSaveFolderInsideBackup,
+        ErrorCode.LayoutUnknown,
+        ErrorCode.BackupRootUnavailable,
+    ];
+
     /// <summary>Counts <paramref name="outcomes"/>, one result per game of the run.</summary>
     public static BulkCounts Count(IEnumerable<EnsureBackupResult> outcomes)
     {
         ArgumentNullException.ThrowIfNull(outcomes);
-        return new BulkCounts(0, 0, 0, 0, 0, 0);
+        BulkCounts total = new(0, 0, 0, 0, 0, 0);
+        foreach (EnsureBackupResult result in outcomes)
+        {
+            total += One(result);
+        }
+
+        return total;
     }
 
     /// <summary>Words the counts: "This run: 2 backed up · 1 already up to date · 0 blocked · 0 failed · 0 cancelled", plus "· 1 incomplete" when there is one.</summary>
@@ -47,8 +79,27 @@ internal static class BulkSummary
     {
         ArgumentNullException.ThrowIfNull(counts);
         ArgumentNullException.ThrowIfNull(culture);
-        return string.Empty;
+        string line = Format(
+            Strings.Bulk_Summary,
+            culture,
+            counts.BackedUp.ToString("N0", culture),
+            counts.AlreadyUpToDate.ToString("N0", culture),
+            counts.Blocked.ToString("N0", culture),
+            counts.Failed.ToString("N0", culture),
+            counts.Cancelled.ToString("N0", culture));
+        return counts.Incomplete > 0 ? line + Format(Strings.Bulk_Summary_Incomplete, culture, counts.Incomplete.ToString("N0", culture)) : line;
     }
+
+    private static BulkCounts One(EnsureBackupResult result) => result.Match(
+        created: _ => new BulkCounts(1, 0, 0, 0, 0, 0),
+        reused: _ => new BulkCounts(0, 1, 0, 0, 0, 0),
+        partialBackup: _ => new BulkCounts(1, 0, 0, 0, 0, 1),
+        nothingToProtect: _ => new BulkCounts(0, 1, 0, 0, 0, 0),
+        failed: failed => Blocking.Contains(failed.Error.Code) ? new BulkCounts(0, 0, 1, 0, 0, 0) : new BulkCounts(0, 0, 0, 1, 0, 0),
+        cancelled: _ => new BulkCounts(0, 0, 0, 0, 1, 0));
+
+    private static string Format(string template, CultureInfo culture, params object[] arguments) =>
+        string.Format(culture, CompositeFormat.Parse(template), arguments);
 }
 
 /// <summary>
@@ -65,6 +116,13 @@ internal sealed class BulkRun
     {
         ArgumentNullException.ThrowIfNull(targets);
         Targets = targets;
+        foreach (BulkTarget target in targets)
+        {
+            if (target.SaveBytes is { } bytes)
+            {
+                _sizes[target.Id] = bytes;
+            }
+        }
     }
 
     /// <summary>The games, in the order of the run.</summary>
@@ -74,32 +132,54 @@ internal sealed class BulkRun
     public OperationId? OperationId { get; private set; }
 
     /// <summary>The sum of the known save sizes; a game of unknown size is added when <see cref="Learn"/> is told its size.</summary>
-    public long TotalBytes => _sizes.Count * 0;
+    public long TotalBytes => _sizes.Values.Sum();
 
     /// <summary>The save sizes of the games that finished and were not cancelled.</summary>
-    public long FinishedBytes => _results.Count * 0;
+    public long FinishedBytes => _results.Where(entry => BulkSummary.Count([entry.Value]).Cancelled == 0).Sum(entry => _sizes.GetValueOrDefault(entry.Key));
 
     /// <summary>Takes the operation that runs the games.</summary>
     public void Start(OperationId id) => OperationId = id;
+
+    /// <summary>True when <paramref name="game"/> has a result.</summary>
+    public bool HasResult(GameId game) => _results.ContainsKey(game);
 
     /// <summary>Takes the result of <paramref name="game"/>.</summary>
     public void Add(GameId game, EnsureBackupResult result)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(result);
-        _ = _results;
+        _results[game] = result;
     }
 
     /// <summary>Takes the size an engine report named for a game whose size no check had read; a size that is known stays.</summary>
     public void Learn(GameId game, long bytes)
     {
         ArgumentNullException.ThrowIfNull(game);
-        _ = (_sizes, bytes);
+        if (bytes > 0)
+        {
+            _sizes.TryAdd(game, bytes);
+        }
     }
 
     /// <summary>The 1-based place of <paramref name="game"/> in the run, or 0 when it is not part of it.</summary>
-    public int PlaceOf(GameId? game) => game is null ? 0 : _sizes.Count * 0;
+    public int PlaceOf(GameId? game)
+    {
+        for (int index = 0; game is not null && index < Targets.Count; index++)
+        {
+            if (Targets[index].Id == game)
+            {
+                return index + 1;
+            }
+        }
+
+        return 0;
+    }
 
     /// <summary>The result of the run: every game without a result counts as cancelled, so the counts add up to the games of the run.</summary>
-    public BulkRunResult Finish() => new(BulkSummary.Count(_results.Values), []);
+    public BulkRunResult Finish()
+    {
+        EnsureBackupResult[] outcomes = [.. Targets.Select(target => _results.GetValueOrDefault(target.Id) ?? EnsureBackupResult.Cancelled())];
+        string[] failed = [.. Targets.Where(target => _results.TryGetValue(target.Id, out EnsureBackupResult? result) && BulkSummary.Count([result]).Failed == 1).Select(target => target.Name)];
+        return new BulkRunResult(BulkSummary.Count(outcomes), failed);
+    }
 }

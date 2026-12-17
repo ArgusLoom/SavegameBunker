@@ -274,7 +274,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-160 — One failed game and one blocked game do not stop a run, and the failed one is named with its reason
 - **Test:** `BulkBackupTests.A_full_run_on_the_real_engine_backs_up_three_games_fails_one_and_blocks_one` (App tests; `The_second_game_fails_and_the_fourth_is_blocked_the_other_three_are_backed_up_and_the_failed_one_is_named_with_its_reason_until_its_next_backup` sits beside it)
-- **Why it matters:** APP-06, UI-SPEC section 12.4, T-07-26. On the real engine over a temp folder: five games ticked, one whose archive folder cannot be written, one whose saves lie inside the backup folder. Three archives exist, the band names the failed game after the counts, no dialog opened, and the failed game keeps its state and shows its reason in the detail pane until its next backup.
+- **Why it matters:** APP-06, UI-SPEC section 12.4, T-07-26. On the real engine over a temp folder: five games ticked, one whose only save file another program holds, one whose saves lie inside the backup folder. Three archives exist, the band names the failed game after the counts, no dialog opened, and the failed game keeps its state and shows its reason in the detail pane until its next backup.
 
 ### BHV-UI-161 — A cancel keeps the games that finished and counts the rest as cancelled
 - **Test:** `BulkBackupTests.A_cancel_during_game_two_of_four_keeps_game_one_with_its_archive_and_state_and_counts_the_other_three_as_cancelled` (App tests; a cancel inside the first game sits beside it)

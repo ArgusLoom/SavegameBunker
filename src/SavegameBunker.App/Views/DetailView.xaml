@@ -381,10 +381,8 @@
                     </DockPanel>
                     <StackPanel Margin="0,0,0,16" Orientation="Horizontal">
                         <ui:Button
-                            Content="{x:Static p:Strings.Detail_Multi_BackUp}"
-                            IsEnabled="False"
-                            ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                            ToolTipService.ShowOnDisabled="True" />
+                            Command="{Binding DataContext.BackUpSelectedCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                            Content="{x:Static p:Strings.Detail_Multi_BackUp}" />
                         <ui:Button
                             Margin="8,0,0,0"
                             Content="{x:Static p:Strings.Detail_Multi_Restore}"

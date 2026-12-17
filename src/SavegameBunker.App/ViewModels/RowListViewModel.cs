@@ -38,6 +38,9 @@ internal sealed class RowListViewModel : ObservableObject
     private readonly Dictionary<GameId, LayoutVerdict> _layout = [];
     private readonly HashSet<GameGroup> _collapsed = [];
     private BackupRootPresence _root;
+    private readonly HashSet<GameId> _bulkIds = [];
+    private readonly HashSet<GameId> _bulkDone = [];
+    private bool _bulkStarted;
     private GameId? _activeGame;
     private GameId? _selectedGameId;
     private string _searchText = string.Empty;
@@ -223,6 +226,7 @@ internal sealed class RowListViewModel : ObservableObject
                 ApplyStatus(row, checkedStatus.Report);
                 break;
             case EnsureBackupResult backup:
+                EndBulkGame(game, backup);
                 DateTime? takenAt = backup.Match<DateTime?>(
                     created: result => result.Archive.Name.TakenAt,
                     reused: result => result.Archive.Name.TakenAt,
@@ -275,6 +279,13 @@ internal sealed class RowListViewModel : ObservableObject
     internal void ApplyOperation(OperationState state)
     {
         ArgumentNullException.ThrowIfNull(state);
+        if (state.Phase != QueuePhase.Idle && state.Kind == OperationKind.BulkBackup && _bulkIds.Count > 0)
+        {
+            ApplyBulk(state.CurrentGame);
+            return;
+        }
+
+        EndBulk();
         GameId? running = state.Phase != QueuePhase.Idle && state.Kind is OperationKind.Backup or OperationKind.Restore ? state.CurrentGame : null;
         if (running == _activeGame)
         {
@@ -291,6 +302,73 @@ internal sealed class RowListViewModel : ObservableObject
         {
             SetActivity(game, state.Kind == OperationKind.Restore ? RowActivity.Restoring : RowActivity.Running, null);
         }
+    }
+
+    /// <summary>
+    /// Names the games of the bulk backup that starts next, so each row can wait its turn once the run begins. An empty list forgets
+    /// a run that did not start. Only the shell calls it, before it starts the operation.
+    /// </summary>
+    internal void ExpectBulk(IReadOnlyCollection<GameId> games)
+    {
+        ArgumentNullException.ThrowIfNull(games);
+        _bulkIds.Clear();
+        _bulkDone.Clear();
+        _bulkStarted = false;
+        _bulkIds.UnionWith(games);
+    }
+
+    // The running game shows its activity, the games to come say Waiting, and a game that finished keeps what its own completion set.
+    private void ApplyBulk(GameId? current)
+    {
+        _bulkStarted = true;
+        foreach (GameId id in _bulkIds.Where(id => !_bulkDone.Contains(id)))
+        {
+            RowActivity wanted = id == current ? RowActivity.Running : RowActivity.Waiting;
+            if (_byId.TryGetValue(id, out RowViewModel? row) && row.Activity != wanted)
+            {
+                SetActivity(id, wanted, null);
+            }
+        }
+
+        _activeGame = current;
+    }
+
+    // A game that was backed up shows its state again; one that was found unchanged says so until the run ends.
+    private void EndBulkGame(GameId game, EnsureBackupResult result)
+    {
+        if (!_bulkStarted || !_bulkIds.Contains(game))
+        {
+            return;
+        }
+
+        _bulkDone.Add(game);
+        bool unchanged = result.Match(
+            created: _ => false,
+            reused: _ => true,
+            partialBackup: _ => false,
+            nothingToProtect: _ => true,
+            failed: _ => false,
+            cancelled: _ => false);
+        SetActivity(game, unchanged ? RowActivity.NoChanges : RowActivity.None, null);
+    }
+
+    // The run is over (or another operation runs): every row it still marks goes back to its state.
+    private void EndBulk()
+    {
+        if (!_bulkStarted)
+        {
+            return;
+        }
+
+        foreach (GameId id in _bulkIds)
+        {
+            SetActivity(id, RowActivity.None, null);
+        }
+
+        _bulkIds.Clear();
+        _bulkDone.Clear();
+        _bulkStarted = false;
+        _activeGame = null;
     }
 
     /// <summary>Shows the percent of the running backup on its row; nothing changes when no backup runs.</summary>

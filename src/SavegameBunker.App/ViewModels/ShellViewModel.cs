@@ -54,13 +54,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         Rows = new RowListViewModel(clock);
         Band = new VerdictBandViewModel(Rows, clock);
         StatusBar = new StatusBarViewModel(catalogPath);
+        Detail = new DetailViewModel(engine, ui, Rows, clock);
         _sweep = new StatusSweep(engine, ui, OnRoot);
         _clock = clock;
-        _backup = new BackupActions(engine, ui, _sweep, new ProgressSink(ui, OnProgress), OnBackupResult);
+        _backup = new BackupActions(engine, ui, _sweep, new ProgressSink(ui, OnProgress), OnBackupResult, (game, result) => Detail.RecordBackupResult(game, result));
         _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
-        Detail = new DetailViewModel(engine, ui, Rows, clock);
         Gate = gate;
         ShowColumns = true;
 
@@ -72,10 +72,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
-        BackUpGamesCommand = Gate.MakeStart(() => { }, () => false);
-        BackUpSelectedCommand = Gate.MakeStart(() => { }, () => false);
-        ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => { });
-        DismissRunResultCommand = Gate.MakeWindowAction<object>(_ => { });
+
+        // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
+        BackUpGamesCommand = Gate.MakeStart(BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
+        BackUpSelectedCommand = Gate.MakeStart(BackUpSelectedGames, () => _catalog is { Fatal: null } && SelectedTargets().Count > 0);
+        ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => ShowBackupFolder());
+        DismissRunResultCommand = Gate.MakeWindowAction<object>(_ => Band.DismissResult());
         OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
         OpenGamesListCommand = Gate.MakeWindowAction<object>(_ => OpenGamesList());
         Rows.PropertyChanged += (_, e) =>
@@ -84,11 +86,18 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             {
                 BackUpCommand.NotifyCanExecuteChanged();
             }
+
+            if (e.PropertyName is nameof(RowListViewModel.SelectedIds) or nameof(RowListViewModel.SelectedGameId))
+            {
+                BackUpSelectedCommand.NotifyCanExecuteChanged();
+            }
         };
         Rows.StateApplied += (_, _) =>
         {
             BackUpCommand.NotifyCanExecuteChanged();
             BackUpRowCommand.NotifyCanExecuteChanged();
+            BackUpGamesCommand.NotifyCanExecuteChanged();
+            BackUpSelectedCommand.NotifyCanExecuteChanged();
         };
         engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, Band, text => StatusText = text));
 
@@ -267,7 +276,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         if (Band.Report(progress))
         {
-            Rows.SetPercent(Band.Percent is { } percent ? (int)Math.Floor(percent) : null);
+            Rows.SetPercent(Band.GamePercent is { } percent ? (int)Math.Floor(percent) : null);
         }
     }
 
@@ -317,6 +326,71 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         // A busy queue answers "not started" and nothing is shown: the gate disabled the command already.
         _backup.Start(catalog, game, anyway);
+    }
+
+    private void BackUpGames() => BackUpMany(BackupActions.ChangedTargets(Rows.InListOrder));
+
+    private void BackUpSelectedGames() => BackUpMany(SelectedTargets());
+
+    // The ticked games (or the focused one) that are free, in list order, whatever their state.
+    private IReadOnlyList<RowViewModel> SelectedTargets() =>
+        BackupActions.SelectedTargets([.. Rows.SelectedIds.Select(Rows.Find).OfType<RowViewModel>()]);
+
+    // One bulk backup. Like a single one it starts with the first-backup question when the games list names no backup folder.
+    private void BackUpMany(IReadOnlyList<RowViewModel> rows)
+    {
+        if (_catalog is not { } catalog || rows.Count == 0)
+        {
+            return;
+        }
+
+        BulkTarget[] targets = [.. rows.Select(row => new BulkTarget(row.Id, row.Name, row.Report is { Save.State: SaveFolderState.Found } report ? report.Save.TotalBytes : null))];
+        if (!HasBackupFolder(catalog))
+        {
+            FlowTask = ObserveAsync(() => FirstBulkAsync(catalog, targets));
+            return;
+        }
+
+        StartBulk(catalog, targets);
+    }
+
+    private async Task FirstBulkAsync(CatalogLoad catalog, BulkTarget[] targets)
+    {
+        if (await EnsureBackupFolderAsync(catalog).ConfigureAwait(false) is { } withFolder)
+        {
+            await StartWhenIdleAsync(() => StartBulk(withFolder, targets)).ConfigureAwait(false);
+        }
+    }
+
+    // The band and the rows learn the games before the queue reports the start; both are posted, so this may run on any thread and
+    // the order stays the queue's: the post of the names, then the posts of the states.
+    private StartResult StartBulk(CatalogLoad catalog, BulkTarget[] targets)
+    {
+        _ui.Post(() =>
+        {
+            Band.BeginRun(targets);
+            Rows.ExpectBulk([.. targets.Select(target => target.Id)]);
+        });
+        StartResult result = _backup.StartBulk(catalog, targets);
+        if (!result.IsStarted)
+        {
+            _ui.Post(() =>
+            {
+                Band.AbandonRun();
+                Rows.ExpectBulk([]);
+            });
+        }
+
+        return result;
+    }
+
+    // The backup folder is where the run's archives are; the folder opens like any other, on the pool.
+    private void ShowBackupFolder()
+    {
+        if (_catalog is { } catalog && _engine.ResolveBackupRoot(catalog) is { IsSuccess: true, Value: { } folder })
+        {
+            OpenTask = RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: false);
+        }
     }
 
     private static bool HasBackupFolder(CatalogLoad catalog) => !string.IsNullOrWhiteSpace(catalog.Data.BackupRootTemplate);
@@ -418,7 +492,11 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     // One load at a time is enough: the gate disables Refresh while anything but a sweep runs, and a second load invalidates the first sweep.
-    private void Refresh() => RefreshTask = ObserveAsync(() => LoadAsync(CancellationToken.None));
+    private void Refresh()
+    {
+        Band.DismissResult();
+        RefreshTask = ObserveAsync(() => LoadAsync(CancellationToken.None));
+    }
 
     private void OpenSaveFolder(RowViewModel? row)
     {

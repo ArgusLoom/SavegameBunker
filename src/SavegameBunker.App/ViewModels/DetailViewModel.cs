@@ -322,7 +322,8 @@ internal sealed partial class DetailViewModel : ObservableObject
         ];
         MultiTiles = [.. MultiItems.Take(MaxTiles)];
 
-        long toBackUp = rows.Where(row => row.CanBackUp && row.Report is not null).Sum(row => row.Report!.Save.TotalBytes);
+        // The size is that of the games "Back up selected" takes: the same rule, so the caption and the button cannot disagree.
+        long toBackUp = BackupActions.SelectedTargets(rows).Sum(row => row.Report?.Save.TotalBytes ?? 0);
         RowViewModel[] noBackup = [.. rows.Where(row => row.Report is not null && row.Report.Newest is null)];
         string size = SizeFormat.Describe(toBackUp, culture);
         MultiCaption = noBackup.Length switch

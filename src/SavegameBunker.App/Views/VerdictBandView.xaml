@@ -131,6 +131,22 @@
                                             <Setter Property="ToolTip" Value="{x:Null}" />
                                             <Setter Property="Command" Value="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
                                         </DataTrigger>
+                                        <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.BackUpGames}">
+                                            <Setter Property="IsEnabled" Value="True" />
+                                            <Setter Property="ToolTip" Value="{x:Null}" />
+                                            <Setter Property="Command" Value="{Binding DataContext.BackUpGamesCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.ShowInFolder}">
+                                            <Setter Property="IsEnabled" Value="True" />
+                                            <Setter Property="ToolTip" Value="{x:Null}" />
+                                            <Setter Property="Command" Value="{Binding DataContext.ShowBackupFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.DismissResult}">
+                                            <Setter Property="IsEnabled" Value="True" />
+                                            <Setter Property="ToolTip" Value="{x:Static p:Strings.Band_Dismiss_Tooltip}" />
+                                            <Setter Property="AutomationProperties.Name" Value="{x:Static p:Strings.Band_Dismiss_Tooltip}" />
+                                            <Setter Property="Command" Value="{Binding DataContext.DismissRunResultCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.Cancel}">
                                             <Setter Property="IsEnabled" Value="True" />
                                             <Setter Property="ToolTip" Value="{x:Null}" />

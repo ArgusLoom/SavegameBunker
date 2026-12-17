@@ -4,7 +4,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.App.ViewModels;
@@ -109,6 +111,9 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
 
     private readonly RowListViewModel _rows;
     private readonly ProgressMeter _meter;
+    private readonly ProgressMeter _overall;
+    private BulkRun? _run;
+    private BulkRunResult? _result;
     private OperationState? _state;
     private RootInfo _root = new(null, null, null);
 
@@ -119,6 +124,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(clock);
         _rows = rows;
         _meter = new ProgressMeter(clock);
+        _overall = new ProgressMeter(clock);
         Title = string.Empty;
         IconName = string.Empty;
         Buttons = [];
@@ -175,13 +181,80 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     /// <summary>The figures of the running operation, for the row that shows its percent.</summary>
     internal ProgressMeter Meter => _meter;
 
+    /// <summary>The percent of the game that runs now, or null while its files are read: what its row shows, in a bulk run as in a single one.</summary>
+    internal double? GamePercent { get; private set; }
+
+    /// <summary>
+    /// Names the games of the bulk run that starts next, so the band can say which one runs and sum the bytes. Only the shell calls it,
+    /// before it starts the operation.
+    /// </summary>
+    internal void BeginRun(IReadOnlyList<BulkTarget> targets)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        _run = new BulkRun(targets);
+    }
+
+    /// <summary>Forgets a run whose operation was refused; a run that already started is not touched.</summary>
+    internal void AbandonRun()
+    {
+        if (_run is { OperationId: null })
+        {
+            _run = null;
+        }
+    }
+
+    /// <summary>Closes the result of the last bulk run; the band shows its verdict again.</summary>
+    internal void DismissResult()
+    {
+        if (_result is not null)
+        {
+            _result = null;
+            Recompute();
+        }
+    }
+
+    /// <summary>Takes the result of a game of the running bulk operation, so the counts and the overall bytes follow the queue.</summary>
+    internal void GameCompleted(OperationId id, GameId game, GameOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(outcome);
+        if (_run is { OperationId: { } running } run && running == id && outcome is EnsureBackupResult result)
+        {
+            run.Add(game, result);
+            FeedOverall(id, 0);
+            Recompute();
+        }
+    }
+
     /// <summary>Takes the queue's state; a new operation starts the figures over and an idle queue ends them.</summary>
     internal void Apply(OperationState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        if (_state?.Id != state.Id || state.Phase == QueuePhase.Idle)
+        bool newOperation = _state?.Id != state.Id;
+        if (newOperation || state.Phase == QueuePhase.Idle || _state?.CurrentGame != state.CurrentGame)
         {
             _meter.Reset();
+        }
+
+        // The run is over once the queue is on another operation or idle: its counts become the result the band keeps.
+        if (_run is { OperationId: { } running } && state.Id != running)
+        {
+            _result = _run.Finish();
+            _run = null;
+            _overall.Reset();
+        }
+
+        // Any operation but the background check ends the result of the run before it (UI-SPEC section 12.4).
+        if (newOperation && state.Phase != QueuePhase.Idle && state.Kind is not (null or OperationKind.StatusSweep))
+        {
+            _result = null;
+        }
+
+        if (state.Phase != QueuePhase.Idle && state.Kind == OperationKind.BulkBackup && state.Id is { } id && _run is { OperationId: null } pending)
+        {
+            pending.Start(id);
+            _overall.Reset();
+            FeedOverall(id, 0);
         }
 
         _state = state;
@@ -209,15 +282,45 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         }
 
         _meter.Report(progress);
+        if (_run is { OperationId: { } running } run && running == progress.Id)
+        {
+            if (_state.CurrentGame is { } game && progress.Phase != OperationPhase.Walking)
+            {
+                run.Learn(game, progress.BytesTotal);
+            }
+
+            // The packing of the running game is what moves the bar; once it is packed the game counts whole.
+            FeedOverall(
+                progress.Id,
+                progress.Phase switch
+                {
+                    OperationPhase.Packing => progress.BytesDone,
+                    OperationPhase.Verifying or OperationPhase.Publishing => progress.BytesTotal,
+                    _ => 0,
+                });
+        }
+
         Recompute();
         return true;
+    }
+
+    // The overall figures of a bulk run: the games that finished, plus what the running one has done.
+    private void FeedOverall(OperationId id, long runningDone)
+    {
+        if (_run is not { } run)
+        {
+            return;
+        }
+
+        long current = _state?.CurrentGame is { } game && !run.HasResult(game) ? runningDone : 0;
+        _overall.Report(new OperationProgress(id, OperationPhase.Packing, run.FinishedBytes + current, run.TotalBytes, false));
     }
 
     private void Recompute()
     {
         CultureInfo culture = CultureInfo.CurrentCulture;
         IReadOnlyList<RowViewModel> rows = _rows.AllRows;
-        if (_state is { Phase: not QueuePhase.Idle, Kind: OperationKind.Backup or OperationKind.Restore } running)
+        if (_state is { Phase: not QueuePhase.Idle, Kind: OperationKind.Backup or OperationKind.Restore or OperationKind.BulkBackup } running)
         {
             ShowRunning(running, culture);
             return;
@@ -245,6 +348,22 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         }
 
         ShowVerdict(rows, culture);
+        if (_result is { } result)
+        {
+            ShowResult(result, culture);
+        }
+    }
+
+    // The verdict of the rows stays; the caption and the buttons give way to the counts of the run (UI-SPEC section 4).
+    private void ShowResult(BulkRunResult result, CultureInfo culture)
+    {
+        string line = BulkSummary.Line(result.Counts, culture);
+        Caption = result.FailedNames.Count > 0 ? line + Format(Strings.Bulk_Summary_Failed, string.Join(", ", result.FailedNames)) : line;
+        Buttons =
+        [
+            new BandButton(BandAction.ShowInFolder, Strings.Result_ShowInFolder, false),
+            new BandButton(BandAction.DismissResult, Strings.Band_Dismiss, false),
+        ];
     }
 
     private void ShowRunning(OperationState state, CultureInfo culture)
@@ -253,19 +372,26 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         bool restoring = state.Kind == OperationKind.Restore;
         bool reading = _meter.Phase is null or OperationPhase.Walking or OperationPhase.Hashing;
         BandButton[] cancel = [new BandButton(BandAction.Cancel, Strings.Shell_Cancel, false)];
-        string caption = restoring
-            ? ProgressLine(culture)
-            : reading ? CheckingLine(culture) : ProgressLine(culture);
-        bool indeterminate = (!restoring && reading) || _meter.Percent is null;
+        BulkRun? run = state.Kind == OperationKind.BulkBackup ? _run : null;
+        string caption = run is not null
+            ? (_overall.BytesDone > 0 ? ProgressLine(_overall, culture) : Strings.Band_Running_Checking)
+            : restoring
+                ? ProgressLine(_meter, culture)
+                : reading ? CheckingLine(culture) : ProgressLine(_meter, culture);
+        bool indeterminate = run is not null ? _overall.Percent is null : (!restoring && reading) || _meter.Percent is null;
+        string title = run is { Targets.Count: > 1 }
+            ? Format(Strings.Band_Bulk_Title, Number(Math.Max(1, run.PlaceOf(state.CurrentGame)), culture), Number(run.Targets.Count, culture), name)
+            : Format(restoring ? Strings.Band_Restoring_Title : Strings.Band_Backing_Title, name);
+        GamePercent = (!restoring && reading) || _meter.Percent is null ? null : _meter.Percent;
         Show(
             restoring ? BandKind.Restoring : BandKind.Backing,
-            Format(restoring ? Strings.Band_Restoring_Title : Strings.Band_Backing_Title, name),
+            title,
             caption,
             restoring ? "ArrowCounterclockwise24" : "ArrowUpload24",
             BandTone.Accent,
             cancel,
             indeterminate);
-        Percent = indeterminate ? null : _meter.Percent;
+        Percent = indeterminate ? null : run is not null ? _overall.Percent : _meter.Percent;
     }
 
     // "Checking what changed…", then the bytes and the speed once they are known (PA-09).
@@ -283,29 +409,29 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     }
 
     // "64 % · 412 MB of 640 MB · 38 MB/s · about 6 s left"; a figure that is not known is left out.
-    private string ProgressLine(CultureInfo culture)
+    private static string ProgressLine(ProgressMeter meter, CultureInfo culture)
     {
         List<string> parts = [];
-        if (_meter.Percent is { } percent)
+        if (meter.Percent is { } percent)
         {
             parts.Add(Format(Strings.Row_Percent, Math.Floor(percent).ToString("0", culture)));
         }
 
-        if (_meter.BytesTotal > 0)
+        if (meter.BytesTotal > 0)
         {
-            parts.Add(Format(Strings.Progress_Of, SizeFormat.Describe(_meter.BytesDone, culture), SizeFormat.Describe(_meter.BytesTotal, culture)));
+            parts.Add(Format(Strings.Progress_Of, SizeFormat.Describe(meter.BytesDone, culture), SizeFormat.Describe(meter.BytesTotal, culture)));
         }
-        else if (_meter.BytesDone > 0)
+        else if (meter.BytesDone > 0)
         {
-            parts.Add(SizeFormat.Describe(_meter.BytesDone, culture));
+            parts.Add(SizeFormat.Describe(meter.BytesDone, culture));
         }
 
-        if (_meter.BytesPerSecond is { } rate)
+        if (meter.BytesPerSecond is { } rate)
         {
             parts.Add(Rate(rate, culture));
         }
 
-        if (_meter.TimeLeft is { } left && left > TimeSpan.Zero)
+        if (meter.TimeLeft is { } left && left > TimeSpan.Zero)
         {
             parts.Add(TimeLeft(left, culture));
         }

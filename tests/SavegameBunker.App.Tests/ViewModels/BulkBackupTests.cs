@@ -85,7 +85,7 @@ public sealed class BulkBackupTests(StaHost host)
                 return result;
             },
             StatusResult = game => done.ContainsKey(game)
-                ? Reports.Of(StatusVerdictKind.UpToDate, newest: DateTime.Now, game: game.Value)
+                ? Reports.Of(StatusVerdictKind.UpToDate, newest: TimeProvider.System.GetLocalNow().DateTime, game: game.Value)
                 : Reports.Of(before?.Invoke(game.Value) ?? StatusVerdictKind.NeverBackedUp, game: game.Value),
         };
         return engine;
@@ -333,8 +333,8 @@ public sealed class BulkBackupTests(StaHost host)
         using AppWorld world = AppWorld.Create(("alpha", "Alpha"), ("bravo", "Bravo"), ("charlie", "Charlie"), ("delta", "Delta"), ("echo", "Echo"));
         Directory.CreateDirectory(world.BackupRoot);
 
-        // Bravo cannot be written: a file sits where its archive folder belongs. Delta keeps its saves inside the backup folder.
-        await File.WriteAllTextAsync(Path.Combine(world.BackupRoot, "bravo"), "not a folder", Ct);
+        // Bravo cannot be read: another program holds its only save file. Delta keeps its saves inside the backup folder.
+        await using var held = new FileStream(Path.Combine(world.SaveFolder("bravo"), "slot1.sav"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         string inside = Path.Combine(world.BackupRoot, "delta-saves");
         Directory.CreateDirectory(inside);
         await File.WriteAllTextAsync(Path.Combine(inside, "slot1.sav"), "save data", Ct);
@@ -361,7 +361,7 @@ public sealed class BulkBackupTests(StaHost host)
         }
 
         Assert.False(Directory.Exists(Path.Combine(world.BackupRoot, "delta")));
-        Assert.True(File.Exists(Path.Combine(world.BackupRoot, "bravo")));
+        Assert.Empty(Directory.Exists(Path.Combine(world.BackupRoot, "bravo")) ? Directory.GetFiles(Path.Combine(world.BackupRoot, "bravo"), "*.zip") : []);
     }
 
     [Fact]
@@ -500,7 +500,7 @@ public sealed class BulkBackupTests(StaHost host)
             Button backUp = Buttons(rig).First(button => button.Content as string == Strings.Detail_Multi_BackUp);
             Assert.True(backUp.IsEnabled);
             Assert.Equal(
-                Fmt(Strings.Detail_Multi_Caption, SizeFormat.Describe(2048, CultureInfo.CurrentCulture)),
+                Fmt(Strings.Detail_Multi_CaptionMany, SizeFormat.Describe(2048, CultureInfo.CurrentCulture), "2"),
                 rig.Shell.Detail.MultiCaption);
 
             Invoke(backUp);

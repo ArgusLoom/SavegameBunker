@@ -199,8 +199,46 @@ internal sealed class BackupActions
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(targets);
-        _ = _onBulkResult;
-        return StartResult.Busy();
+        return _engine.Queue.TryStart(new OperationRequest(
+            OperationKind.BulkBackup,
+            async (context, cancellationToken) =>
+            {
+                HashSet<GameId> reported = [];
+                try
+                {
+                    foreach (BulkTarget target in targets)
+                    {
+                        // A cancel ends the loop at the next game; the engine has stopped the running one itself.
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            break;
+                        }
+
+                        GameId game = target.Id;
+                        context.SetCurrentGame(game);
+                        EnsureBackupResult result = await _engine
+                            .BackUpAsync(new EnsureBackupRequest(catalog, game, EnsureBackupOptions.ForBackupButton, context.Id), _progress, cancellationToken)
+                            .ConfigureAwait(false);
+                        reported.Add(game);
+                        context.ReportGameCompleted(game, result);
+                        _ui.Post(() => _onBulkResult?.Invoke(game, result));
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            break;
+                        }
+
+                        await _sweep.CheckAfterWorkAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
+                    }
+                }
+                finally
+                {
+                    // Games the loop never reached, or that a cancel cut short, are cancelled: the counts add up to the games of the run.
+                    foreach (BulkTarget target in targets.Where(target => !reported.Contains(target.Id)))
+                    {
+                        context.ReportGameCompleted(target.Id, EnsureBackupResult.Cancelled());
+                    }
+                }
+            }));
     }
 
     // The failure dialog of UI-SPEC section 9: the cause in plain words, the unreadable files as a list, and the one fix that exists first.
