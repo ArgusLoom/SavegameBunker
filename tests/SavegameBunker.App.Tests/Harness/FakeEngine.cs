@@ -18,7 +18,7 @@ namespace SavegameBunker.App.Tests.Harness;
 internal sealed class FakeEngine : IShellEngine
 {
     private readonly TimeProvider _clock;
-    private readonly CatalogData _data;
+    private CatalogData _data;
     private readonly ConcurrentDictionary<GameId, int> _checkCalls = new();
     private readonly ConcurrentDictionary<GameId, bool> _backedUp = new();
     private readonly ConcurrentDictionary<GameId, Gate> _checkHolds = new();
@@ -37,6 +37,10 @@ internal sealed class FakeEngine : IShellEngine
 
     /// <inheritdoc />
     public OperationQueue Queue { get; }
+
+    /// <summary>Changes the games list on disk: the next load reads it.</summary>
+    public void SetGames(params (string Id, string Name)[] games) =>
+        _data = new CatalogData("C:/fake/backups", [.. games.Select(game => new CatalogGame(game.Id, game.Name, "C:/fake/saves/" + game.Id))]);
 
     /// <summary>The catalog <see cref="LoadCatalogAsync"/> returns.</summary>
     public CatalogLoad Catalog => new("C:/fake/games.json", seeded: false, fatal: null, _data, [], Layout);

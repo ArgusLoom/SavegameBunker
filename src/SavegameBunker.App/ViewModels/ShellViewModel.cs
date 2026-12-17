@@ -124,6 +124,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     internal Task RefreshTask { get; private set; } = Task.CompletedTask;
 
     /// <summary>The last platform call in flight, for a test to wait for; completed when none runs.</summary>
+    internal Task SweepSettled => _engine.Queue.Drained;
+
     internal Task OpenTask { get; private set; } = Task.CompletedTask;
 
     /// <summary>True when the catalog loaded and holds no game: the window shows the first-run centre and no band (UI-SPEC section 11).</summary>

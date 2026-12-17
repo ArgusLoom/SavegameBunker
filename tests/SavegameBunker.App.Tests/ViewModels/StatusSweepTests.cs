@@ -212,4 +212,59 @@ public sealed class StatusSweepTests
         Assert.Equal(["beta", "alpha"], shell.Rows.Rows.Select(row => row.Id.Value));
         Assert.Null(shell.StatusText);
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-138")]
+    public async Task Refresh_during_the_sweep_checks_every_game_of_the_new_list_again()
+    {
+        FakeEngine engine = Five();
+        FakeEngine.Gate held = engine.HoldCheck("g3");
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadAsync(engine);
+        await held.Entered.Task.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        engine.SetGames(("g1", "Game One"), ("g3", "Game Three"), ("g6", "Game Six"));
+        shell.RefreshCommand.Execute(null);
+        await shell.RefreshTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        held.Release();
+        await shell.SweepSettled.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.Equal(["g1", "g3", "g6"], shell.Rows.Rows.Select(row => row.Id.Value).Order());
+        Assert.All(shell.Rows.Rows, row => Assert.Equal(GameStateKind.Never, row.State.Kind));
+        Assert.Equal(2, engine.CheckCalls("g1"));
+        Assert.Equal(1, engine.CheckCalls("g6"));
+        Assert.Equal(0, engine.CheckCalls("g5"));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-138")]
+    public async Task A_check_that_was_running_at_the_refresh_does_not_report_its_old_result()
+    {
+        FakeEngine engine = Five();
+        int calls = 0;
+        engine.StatusResult = game => game.Value == "g3" && Interlocked.Increment(ref calls) == 1
+            ? Reports.Of(StatusVerdictKind.NoSaveData, SaveFolderState.NoSaves, game: game.Value)
+            : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value);
+        FakeEngine.Gate held = engine.HoldCheck("g3");
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadAsync(engine);
+        await held.Entered.Task.WaitAsync(Timeout, Ct);
+        List<GameStateKind> seen = [];
+        shell.Rows.StateApplied += (_, id) =>
+        {
+            if (id.Value == "g3")
+            {
+                seen.Add(Row(shell, "g3").State.Kind);
+            }
+        };
+
+        shell.RefreshCommand.Execute(null);
+        await shell.RefreshTask.WaitAsync(Timeout, Ct);
+        held.Release();
+        await shell.SweepSettled.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.Equal([GameStateKind.Never], seen);
+    }
 }

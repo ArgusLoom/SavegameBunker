@@ -333,6 +333,110 @@ public sealed class MainWindowBindingTests(StaHost host)
         });
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-UI-150")]
+    public async Task Every_row_stands_under_the_header_of_its_group_after_the_checks_and_after_a_backup()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            // All three have a backup, so all three start in "Backed up"; the checks then move alpha and gamma.
+            FakeEngine engine = ThreeGames();
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            var list = Visuals.Get<ListView>(rig.Window, "GameList");
+            rig.Shell.Rows.SelectOnly(Id("alpha"));
+            await rig.SettleAsync();
+            AssertGroups(list, rig.Shell.Rows);
+            Assert.Equal(GameGroup.NeedsYou, rig.Shell.Rows.Find(Id("alpha"))!.Group);
+            Assert.Equal([rig.Shell.Rows.Find(Id("alpha"))], list.SelectedItems.Cast<RowViewModel>());
+
+            engine.StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: TimeProvider.System.GetLocalNow().DateTime, game: game.Value);
+            rig.Shell.BackUpCommand.Execute(null);
+            await engine.Queue.Drained.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+            await rig.SettleAsync();
+            Assert.Equal(GameGroup.BackedUp, rig.Shell.Rows.Find(Id("alpha"))!.Group);
+            AssertGroups(list, rig.Shell.Rows);
+            Assert.Equal([rig.Shell.Rows.Find(Id("alpha"))], list.SelectedItems.Cast<RowViewModel>());
+        });
+    }
+
+    private static void AssertGroups(ListView list, RowListViewModel rows)
+    {
+        (GameGroup, string)[] shown = [.. list.Items.Groups!.Cast<CollectionViewGroup>().SelectMany(group => group.Items.Cast<RowViewModel>().Select(row => ((GameGroup)group.Name, row.Id.Value)))];
+        Assert.Equal([.. rows.Rows.Select(row => (row.Group, row.Id.Value))], shown);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-151")]
+    public async Task The_selected_row_wears_the_tint_and_the_bar_of_the_tokens()
+    {
+        await host.InvokeAsync(async () => await InThemeAsync(ApplicationTheme.Dark, async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
+            rig.Shell.Rows.SelectOnly(Id("beta"));
+            await rig.SettleAsync();
+            var list = Visuals.Get<ListView>(rig.Window, "GameList");
+            ListViewItem item = Visuals.All(list).OfType<ListViewItem>().Single(row => row.IsSelected);
+            Assert.Same(Application.Current.Resources["SavegameBunkerSelBrush"], Visuals.Get<Border>(item, "Chrome").Background);
+            Assert.Same(Application.Current.Resources["SavegameBunkerAccentBrush"], Visuals.Get<Border>(item, "Bar").Background);
+            Assert.True(Visuals.Get<Border>(item, "Bar").IsVisible);
+        }));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-152")]
+    public async Task The_row_of_a_running_backup_shows_a_bar_with_its_percent()
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
+            rig.Shell.Rows.SetActivity(Id("alpha"), RowActivity.Running, 64);
+            await rig.SettleAsync();
+            ProgressBar[] bars = [.. Visuals.All(Visuals.Get<ListView>(rig.Window, "GameList")).OfType<ProgressBar>().Where(bar => bar.IsVisible)];
+            ProgressBar shown = Assert.Single(bars);
+            Assert.Equal(64, shown.Value);
+            Assert.Equal(40, shown.ActualWidth);
+            Assert.Same(rig.Shell.Rows.Find(Id("alpha")), shown.DataContext);
+
+            rig.Shell.Rows.SetActivity(Id("alpha"), RowActivity.None, null);
+            await rig.SettleAsync();
+            Assert.False(shown.IsVisible);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-153")]
+    public async Task The_multi_view_shows_the_tiles_of_the_games_and_their_state_in_its_colour()
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
+            rig.Shell.Rows.SetSelection([Id("alpha"), Id("beta")], Id("alpha"));
+            await rig.SettleAsync();
+            var tiles = Visuals.Get<ItemsControl>(rig.Window, "MultiTiles");
+            Assert.Equal(["AQ", "BR"], Visuals.All(tiles).OfType<TextBlock>().Select(text => text.Text));
+            var card = Visuals.Get<ItemsControl>(rig.Window, "MultiList");
+            TextBlock state = Visuals.All(card).OfType<TextBlock>().Single(text => text.Text == rig.Shell.Rows.Find(Id("alpha"))!.ListText);
+            Assert.Same(Application.Current.Resources["SavegameBunkerWarnBrush"], state.Foreground);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-154")]
+    public async Task The_title_bar_names_the_app_and_its_version()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
+            Wpf.Ui.Controls.TitleBar bar = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.TitleBar>().Single();
+            Assert.Equal("SavegameBunker 2.0", bar.Title);
+            Assert.Equal("SavegameBunker", rig.Window.Title);
+        });
+    }
+
     private sealed class SampleModel
     {
         public string Present { get; } = "here";
