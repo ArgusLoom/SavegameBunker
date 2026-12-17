@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 02, a sweep result as an outcome
+
+`behaviors/status-diff.md` gains BHV-STATUS-148 and 149: a status sweep delivers one `StatusChecked` per game through the queue's observer in catalog order, and a sweep that a user operation pre-empts keeps its delivered results and runs again with no idle state in between. Pages touched: `behaviors/status-diff.md`, `log.md`.
+
 ## [2026-12-17] create | v2 window behaviours of phase 7 plan 01
 
 Created `behaviors/ui-shell.md` with BHV-UI-100 to 106: a backup from the window through the queue and the real engine, the view-model boundary, the start and cancel rules of the command gate, the raise to every command, one writer of row state and a faulted body. Pages touched: `behaviors/ui-shell.md` (new), `index.md`, `log.md`.

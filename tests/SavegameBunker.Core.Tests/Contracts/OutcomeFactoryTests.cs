@@ -1,4 +1,5 @@
 using System.Reflection;
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Restore;
 
@@ -117,6 +118,16 @@ public sealed class OutcomeFactoryTests
         Assert.Equal(2, changed.Match(_ => 1, _ => 2, _ => 3, _ => 4));
         Assert.Equal(ErrorCode.VerificationFailed, Assert.IsType<RecoveryFailed>(failed).Error.Code);
         Assert.Equal(4, cancelled.Match(_ => 1, _ => 2, _ => 3, _ => 4));
+    }
+
+    [Fact]
+    public void StatusChecked_is_built_only_by_its_factory_and_refuses_a_null_report()
+    {
+        // The carrier of a sweep result (PA-12): sealed, no public constructor, and not a union with a Match.
+        Assert.True(typeof(StatusChecked).IsSealed);
+        Assert.DoesNotContain(typeof(StatusChecked).GetConstructors(AllInstanceConstructors), IsVisibleToDerivedOrPublic);
+        Assert.DoesNotContain(typeof(StatusChecked), Unions(typeof(GameOutcome), Core));
+        Assert.Throws<ArgumentNullException>(() => StatusChecked.Of(null!));
     }
 
     [Fact]
