@@ -12,11 +12,23 @@ namespace SavegameBunker.App.Views;
 public sealed partial class MainWindow : FluentWindow
 {
     /// <summary>Creates the window over the view model the composition root built.</summary>
-    internal MainWindow(ShellViewModel shell)
+    internal MainWindow(ShellViewModel shell, DialogHost dialogs)
     {
         ArgumentNullException.ThrowIfNull(shell);
+        ArgumentNullException.ThrowIfNull(dialogs);
         DataContext = shell;
         InitializeComponent();
+        dialogs.Attach(DialogHostElement);
+
+        // Esc closes the snackbar when no dialog is open; a dialog takes Esc for itself before it reaches the window.
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Escape && !shell.Gate.IsDialogOpen && shell.Snackbar.IsVisible)
+            {
+                shell.Snackbar.Dismiss();
+                e.Handled = true;
+            }
+        };
         Title = Strings.MainWindowTitle;
 
         // The window follows the Windows light or dark setting while it runs; ThemeTokens, attached at start, swaps the

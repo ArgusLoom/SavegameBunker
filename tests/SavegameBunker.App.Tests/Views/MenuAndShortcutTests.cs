@@ -10,8 +10,10 @@ using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
+using SavegameBunker.App.Views;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Operations;
 
 namespace SavegameBunker.App.Tests.Views;
 
@@ -289,6 +291,47 @@ public sealed class MenuAndShortcutTests(StaHost host)
             Assert.True(Item(rowMenu, Strings.Menu_OpenSaveFolder).IsEnabled);
             hold.Release();
             await IdleAsync(rig);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-235")]
+    public async Task While_a_dialog_is_open_no_shortcut_and_no_menu_command_starts_anything_over_an_idle_queue()
+    {
+        List<string> backedUp = [];
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games(backedUp));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+            ContextMenu rowMenu = Open(Row(rig, "alpha").ContextMenu!, Row(rig, "alpha"));
+            Assert.Equal(QueuePhase.Idle, rig.Engine.Queue.Current.Phase);
+            long version = rig.Engine.Queue.Current.Version;
+
+            DialogRequest request = new("Restore Alpha Quest?", DialogSeverity.Warning, ["Your current saves are backed up first."], [new DialogButton("cancel", "Cancel", IsDefault: true, IsDismiss: true)]);
+            Task<string> asked = rig.Dialogs.ShowAsync(request, Ct);
+            await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any());
+            FrameworkElement inDialog = Visuals.Get<FrameworkElement>(rig.Window, "DialogBody");
+
+            // From inside the dialog and from the window itself, which is where a key lands when the focus is not in the dialog.
+            Press(inDialog, Key.B, ctrl: true);
+            Press(rig.Window, Key.B, ctrl: true);
+            await rig.SettleAsync();
+
+            Assert.Equal(version, rig.Engine.Queue.Current.Version);
+            Assert.Empty(backedUp);
+            Assert.False(rig.Shell.BackUpCommand.CanExecute(null));
+            Assert.False(Item(rowMenu, Strings.Menu_BackUp).IsEnabled);
+
+            Button cancel = Visuals.All(rig.Window).OfType<Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:cancel");
+            ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(cancel).GetPattern(PatternInterface.Invoke)!).Invoke();
+            Assert.Equal("cancel", await asked.WaitAsync(TimeSpan.FromSeconds(30), Ct));
+
+            // A flow that starts a backup right after the answer gets it started, and so does the shortcut.
+            Assert.True(rig.Shell.BackUpCommand.CanExecute(null));
+            Press(Visuals.Get<FrameworkElement>(rig.Window, "SearchBox"), Key.B, ctrl: true);
+            await UntilAsync(rig, () => backedUp.Count == 1);
+            Assert.Equal(["alpha"], backedUp);
         });
     }
 

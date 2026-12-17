@@ -113,4 +113,53 @@ public sealed class CommandGateTests
         Assert.False(gate.MakeStart(() => { }).CanExecute(null));
         Assert.True(gate.MakeCancel(() => { }).CanExecute(null));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Behavior", "BHV-UI-235")]
+    public void An_open_dialog_refuses_every_start_over_an_idle_queue_and_a_running_sweep_and_leaves_cancel_alone(bool sweep)
+    {
+        var gate = new CommandGate();
+        RelayCommand start = gate.MakeStart(() => { });
+        RelayCommand<string> withParameter = gate.MakeStart<string>(_ => { });
+        RelayCommand cancel = gate.MakeCancel(() => { });
+        gate.Refresh(sweep ? State(OperationKind.StatusSweep, QueuePhase.Running) : State(null, QueuePhase.Idle));
+        Assert.True(start.CanExecute(null));
+
+        gate.SetDialogOpen(true);
+
+        Assert.False(start.CanExecute(null));
+        Assert.False(withParameter.CanExecute("alpha"));
+        Assert.False(gate.CanStart);
+        Assert.False(cancel.CanExecute(null));
+
+        gate.SetDialogOpen(false);
+
+        Assert.True(start.CanExecute(null));
+        Assert.True(withParameter.CanExecute("alpha"));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-235")]
+    public void A_change_of_the_open_flag_raises_every_command_and_the_same_value_raises_nothing()
+    {
+        var gate = new CommandGate();
+        RelayCommand start = gate.MakeStart(() => { });
+        RelayCommand cancel = gate.MakeCancel(() => { });
+        RelayCommand<string> window = gate.MakeWindowAction<string>(_ => { });
+        int[] raised = new int[3];
+        start.CanExecuteChanged += (_, _) => raised[0]++;
+        cancel.CanExecuteChanged += (_, _) => raised[1]++;
+        window.CanExecuteChanged += (_, _) => raised[2]++;
+
+        gate.SetDialogOpen(true);
+        Assert.Equal([1, 1, 1], raised);
+
+        gate.SetDialogOpen(true);
+        Assert.Equal([1, 1, 1], raised);
+
+        gate.SetDialogOpen(false);
+        Assert.Equal([2, 2, 2], raised);
+    }
 }

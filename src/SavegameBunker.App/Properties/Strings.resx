@@ -888,4 +888,8 @@
     <value>Could not open {0}: {1}</value>
     <comment>The shell could not open a path; {0} is the path, {1} the system's reason (BHV-UI-028).</comment>
   </data>
+  <data name="Snackbar_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+    <comment>Tooltip and automation name of the x button of the snackbar (UI-SPEC section 12.6).</comment>
+  </data>
 </root>

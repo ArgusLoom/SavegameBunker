@@ -33,8 +33,10 @@ public sealed class ShellTracerTests(StaHost host)
         {
             await host.InvokeAsync(async () =>
             {
-                shell = new ShellViewModel(new ShellEngine(world.Engine), dispatcher, TimeProvider.System, world.CatalogPath, new FakePlatform());
-                var window = new MainWindow(shell)
+                var gate = new CommandGate();
+                DialogHost dialogs = DialogHost.ForCurrentThread(gate);
+                shell = new ShellViewModel(new ShellEngine(world.Engine), dispatcher, TimeProvider.System, world.CatalogPath, new FakePlatform(), gate, dialogs);
+                var window = new MainWindow(shell, dialogs)
                 {
                     WindowStartupLocation = WindowStartupLocation.Manual,
                     Left = -3000,

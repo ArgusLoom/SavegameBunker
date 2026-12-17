@@ -74,9 +74,11 @@ public sealed partial class App : Application
 
             // The window shows first and the catalog is read afterwards; the view model attaches its queue
             // bridge in its constructor, before any operation can start.
-            var shell = new ShellViewModel(new ShellEngine(engine), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform());
+            var gate = new CommandGate();
+            var dialogs = DialogHost.ForCurrentThread(gate);
+            var shell = new ShellViewModel(new ShellEngine(engine), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs);
             _shell = shell;
-            MainWindow = new MainWindow(shell);
+            MainWindow = new MainWindow(shell, dialogs);
             MainWindow.Show();
             _loadTask = shell.LoadAsync(CancellationToken.None);
         }

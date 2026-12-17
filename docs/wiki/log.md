@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 07, the dialog host and the snackbar
+
+`behaviors/ui-shell.md` gains BHV-UI-148, 149 and 235: every dialog goes through one host and one template (UI thread, request order, a real click, Enter and Esc, a cancelled token, a button that does not close), the snackbar keeps six seconds on the injected clock and stops while pointed at or focused, and an open dialog refuses every start through one flag of the command gate.
+
 ## [2026-12-17] update | phase 7 plan 07, the menus and shortcuts
 
 `behaviors/ui-shell.md` gains BHV-UI-144 to 147: a menu acts on the game it was opened for and a shortcut on the selection, Ctrl+B and the menu key work from every part of the window, items that start something are disabled while an operation runs also in an open menu, and opening a folder or the games list and refreshing report what happened.

@@ -249,5 +249,17 @@
             x:Name="StatusBar"
             Grid.Row="3"
             DataContext="{Binding StatusBar}" />
+
+        <!--  The snackbar floats above the bottom of the work area, in the middle (UI-SPEC section 12.6).  -->
+        <views:SnackbarView
+            x:Name="Snackbar"
+            Grid.Row="2"
+            Margin="0,0,0,16"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            DataContext="{Binding Snackbar}" />
+
+        <!--  The one dialog host: last in the tree, so it is on top of everything, the title bar included (UI-SPEC section 9).  -->
+        <ui:ContentDialogHost x:Name="DialogHostElement" Grid.RowSpan="4" />
     </Grid>
 </ui:FluentWindow>

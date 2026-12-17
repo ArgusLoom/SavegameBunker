@@ -1888,5 +1888,13 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Open_Failed", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Dismiss.
+        /// </summary>
+        public static string Snackbar_Dismiss {
+            get {
+                return ResourceManager.GetString("Snackbar_Dismiss", resourceCulture);
+            }
+        }
     }
 }

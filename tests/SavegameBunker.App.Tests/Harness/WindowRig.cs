@@ -12,8 +12,9 @@ internal sealed class WindowRig : IDisposable
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
 
-    private WindowRig(FakeEngine engine, ManualDispatcher ui, ShellViewModel shell, MainWindow window)
+    private WindowRig(FakeEngine engine, ManualDispatcher ui, ShellViewModel shell, MainWindow window, DialogHost dialogs)
     {
+        Dialogs = dialogs;
         Engine = engine;
         Ui = ui;
         Shell = shell;
@@ -29,6 +30,9 @@ internal sealed class WindowRig : IDisposable
     /// <summary>The window's view model.</summary>
     public ShellViewModel Shell { get; }
 
+    /// <summary>The shipped dialog host of the window.</summary>
+    internal DialogHost Dialogs { get; }
+
     /// <summary>The window.</summary>
     public MainWindow Window { get; }
 
@@ -37,10 +41,12 @@ internal sealed class WindowRig : IDisposable
     {
         ArgumentNullException.ThrowIfNull(engine);
         var ui = new ManualDispatcher();
-        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform);
-        var window = new MainWindow(shell);
+        var gate = new CommandGate();
+        var dialogs = DialogHost.ForCurrentThread(gate);
+        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs);
+        var window = new MainWindow(shell, dialogs);
         Visuals.ShowOffScreen(window);
-        var rig = new WindowRig(engine, ui, shell, window);
+        var rig = new WindowRig(engine, ui, shell, window, dialogs);
         await shell.LoadAsync(TestContext.Current.CancellationToken);
         ui.RunPending();
         if (settle)
@@ -59,6 +65,21 @@ internal sealed class WindowRig : IDisposable
         await Visuals.SettleAsync(Window);
         Ui.RunPending();
         await Visuals.SettleAsync(Window);
+    }
+
+    /// <summary>Pumps the dispatcher and the view models' posts until <paramref name="condition"/> holds, or fails the test after thirty seconds.</summary>
+    public async Task UntilAsync(Func<bool> condition)
+    {
+        ArgumentNullException.ThrowIfNull(condition);
+        DateTime end = DateTime.UtcNow.AddSeconds(30);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < end, "The condition did not come true in 30 seconds.");
+            Ui.RunPending();
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        await SettleAsync();
     }
 
     /// <inheritdoc />

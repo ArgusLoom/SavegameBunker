@@ -30,16 +30,20 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// Creates the view model and attaches its bridge to the queue, which must happen before the first
     /// operation starts. <paramref name="catalogPath"/> is the catalog the window shows.
     /// </summary>
-    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath, IShellPlatform platform)
+    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath, IShellPlatform platform, CommandGate gate, IShellDialogs dialogs)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(ui);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(catalogPath);
         ArgumentNullException.ThrowIfNull(platform);
+        ArgumentNullException.ThrowIfNull(gate);
+        ArgumentNullException.ThrowIfNull(dialogs);
         _engine = engine;
         _ui = ui;
         _platform = platform;
+        Dialogs = dialogs;
+        Snackbar = new SnackbarViewModel(clock, ui);
         _catalogPath = catalogPath;
         Rows = new RowListViewModel(clock);
         Band = new VerdictBandViewModel(Rows, clock);
@@ -47,7 +51,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _sweep = new StatusSweep(engine, ui, OnRoot);
         _backup = new BackupActions(engine, _sweep, new ProgressSink(ui, OnProgress));
         Detail = new DetailViewModel(engine, ui, Rows, clock);
-        Gate = new CommandGate();
+        Gate = gate;
         ShowColumns = true;
 
         // A game that has not been checked has no Back up (UI-SPEC section 12.2); the gate adds the queue.
@@ -91,6 +95,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>The one factory of commands and the one raise point of their state.</summary>
     internal CommandGate Gate { get; }
+
+    /// <summary>The one way a flow asks the player a question (07-07).</summary>
+    internal IShellDialogs Dialogs { get; }
+
+    /// <summary>The one snackbar of the window.</summary>
+    public SnackbarViewModel Snackbar { get; }
 
     /// <summary>Backs up the selected game.</summary>
     public RelayCommand BackUpCommand { get; }
@@ -185,7 +195,11 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Stops the minute timer.</summary>
-    public void Dispose() => _minute.Dispose();
+    public void Dispose()
+    {
+        _minute.Dispose();
+        Snackbar.Dispose();
+    }
 
     // The probe the sweep made at its start: rows, band and status bar all read it, none of them probes.
     private void OnRoot(RootInfo info)

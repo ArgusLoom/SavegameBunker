@@ -19,9 +19,13 @@ internal sealed class CommandGate
 {
     private readonly List<IRelayCommand> _commands = [];
     private OperationState? _state;
+    private bool _dialogOpen;
 
     /// <summary>True when a command that starts an operation may run in the state last given to <see cref="Refresh"/>.</summary>
-    public bool CanStart => CanStartIn(_state);
+    public bool CanStart => !_dialogOpen && CanStartIn(_state);
+
+    /// <summary>True while a dialog of the one dialog host is open; set by the host, on the UI thread, with <see cref="SetDialogOpen"/>.</summary>
+    public bool IsDialogOpen => _dialogOpen;
 
     /// <summary>True when the running operation may be cancelled in the state last given to <see cref="Refresh"/>.</summary>
     public bool CanCancel => CanCancelIn(_state);
@@ -68,6 +72,22 @@ internal sealed class CommandGate
         return command;
     }
 
+    /// <summary>
+    /// Says that a dialog of the one host is open or closed (O-01). Only the start rule reads it: while a dialog is open no shortcut and
+    /// no menu command starts anything, also over an idle queue. Cancel stays available, because the dialog may be about the run.
+    /// A change raises <c>CanExecuteChanged</c> on every command, as a queue state does.
+    /// </summary>
+    public void SetDialogOpen(bool isOpen)
+    {
+        if (_dialogOpen == isOpen)
+        {
+            return;
+        }
+
+        _dialogOpen = isOpen;
+        RaiseAll();
+    }
+
     /// <summary>Makes the command that cancels the running operation; it runs when <see cref="CanCancel"/> holds.</summary>
     public RelayCommand MakeCancel(Action execute)
     {
@@ -84,6 +104,11 @@ internal sealed class CommandGate
     {
         ArgumentNullException.ThrowIfNull(state);
         _state = state;
+        RaiseAll();
+    }
+
+    private void RaiseAll()
+    {
         foreach (IRelayCommand command in _commands)
         {
             command.NotifyCanExecuteChanged();

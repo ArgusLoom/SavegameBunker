@@ -1,0 +1,101 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using SavegameBunker.App.ViewModels;
+
+namespace SavegameBunker.App.Views;
+
+/// <summary>
+/// The one dialog template over a <see cref="DialogRequest"/>. It reports the id of the button that ended the dialog through
+/// <see cref="Chosen"/> and never closes anything itself; <see cref="DialogHost"/> does that.
+/// </summary>
+public sealed partial class ShellDialog : UserControl
+{
+    private readonly DialogRequest _request;
+
+    /// <summary>Creates the dialog for <paramref name="request"/>.</summary>
+    internal ShellDialog(DialogRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(request.Buttons);
+        _request = request;
+        DataContext = request;
+        InitializeComponent();
+        if (request.Entries is { Count: > 0 } entries)
+        {
+            DialogEntryList.ItemsSource = entries;
+            DialogEntries.Visibility = Visibility.Visible;
+        }
+
+        DialogContent.Content = request.Content;
+        PreviewKeyDown += OnPreviewKeyDown;
+
+        // The default button has the focus, so Enter presses it and Esc reaches this control.
+        Loaded += (_, _) => FocusDefaultButton();
+    }
+
+    /// <summary>Raised with the button id when a button that closes the dialog is pressed, or Enter or Esc stands for one.</summary>
+    internal event Action<string>? Chosen;
+
+    private void OnButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not DialogButton button)
+        {
+            return;
+        }
+
+        button.Run?.Invoke();
+        if (button.Closes)
+        {
+            Chosen?.Invoke(button.Id);
+        }
+    }
+
+    // Esc is the dismissing button. Enter is the default button when the focus is not on a button of its own, which presses itself.
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            Chosen?.Invoke(_request.DismissId);
+        }
+        else if (e.Key == Key.Enter && e.OriginalSource is not ButtonBase && _request.DefaultId is { } id)
+        {
+            e.Handled = true;
+            DialogButton button = _request.Buttons.First(candidate => candidate.Id == id);
+            button.Run?.Invoke();
+            if (button.Closes)
+            {
+                Chosen?.Invoke(id);
+            }
+        }
+    }
+
+    private void FocusDefaultButton()
+    {
+        string? id = _request.DefaultId;
+        if (id is null)
+        {
+            return;
+        }
+
+        Stack<DependencyObject> pending = new();
+        pending.Push(DialogButtons);
+        while (pending.Count > 0)
+        {
+            DependencyObject current = pending.Pop();
+            if (current is Button { DataContext: DialogButton candidate } button && candidate.Id == id)
+            {
+                button.Focus();
+                return;
+            }
+
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(current); i++)
+            {
+                pending.Push(VisualTreeHelper.GetChild(current, i));
+            }
+        }
+    }
+}
