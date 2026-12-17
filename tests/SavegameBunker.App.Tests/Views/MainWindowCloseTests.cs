@@ -95,7 +95,8 @@ public sealed class MainWindowCloseTests(StaHost host)
             await ClosedAsync(rig, () => closed);
 
             Assert.False(rig.Shell.Closing.IsDeciding);
-            Assert.False(rig.Window.IsLoaded);
+            Assert.True(closed);
+            Assert.Empty(Visuals.All(rig.Window).OfType<ShellDialog>());
         });
     }
 

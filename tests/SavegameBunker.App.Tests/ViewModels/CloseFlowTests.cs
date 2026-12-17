@@ -275,7 +275,7 @@ public sealed class CloseFlowTests
         dialogs.Answer = _ => CloseFlow.CancelAndCloseId;
 
         Task<bool> closing = shell.Closing.RunAsync();
-        await UntilAsync(() => engine.Queue.Current.CancelRequested);
+        await UntilAsync(() => shell.Closing.IsWaiting);
         clock.Advance(CloseCoordinator.Bound - TimeSpan.FromSeconds(1));
         await Task.Yield();
         Assert.False(closing.IsCompleted);
@@ -305,7 +305,7 @@ public sealed class CloseFlowTests
         dialogs.Answer = _ => CloseFlow.CancelAndCloseId;
 
         Task<bool> closing = shell.Closing.RunAsync();
-        await UntilAsync(() => engine.Queue.Current.CancelRequested);
+        await UntilAsync(() => shell.Closing.IsWaiting);
         enterFinal.TrySetResult();
         await UntilAsync(() => engine.Queue.Current.Phase == QueuePhase.Finishing);
         for (int i = 0; i < 5; i++)

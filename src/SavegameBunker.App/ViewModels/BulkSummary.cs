@@ -140,6 +140,9 @@ internal sealed class BulkRun
     /// <summary>Takes the operation that runs the games.</summary>
     public void Start(OperationId id) => OperationId = id;
 
+    /// <summary>How many games have a result so far.</summary>
+    public int FinishedCount => _results.Count;
+
     /// <summary>True when <paramref name="game"/> has a result.</summary>
     public bool HasResult(GameId game) => _results.ContainsKey(game);
 

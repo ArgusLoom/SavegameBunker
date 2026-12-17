@@ -337,7 +337,11 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         OperationState state = _engine.Queue.Current;
         RowViewModel? row = state.CurrentGame is { } game ? Rows.Find(game) : null;
-        return new CloseFacts(row?.Name, null, 0, 0, 0, null, null);
+        DateTime? archive = state.CurrentGame is { } restoring ? Rows.RestoringArchive(restoring)?.TakenAt : null;
+        (int place, int total, int finished) = Band.RunProgress(state);
+
+        // The copy to a new backup folder is plan 07-11's; it names its folders here when it exists.
+        return new CloseFacts(row?.Name, archive, place, total, finished, null, null);
     }
 
     private void RestoreSelected()

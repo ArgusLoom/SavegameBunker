@@ -271,6 +271,21 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     }
 
     /// <summary>
+    /// The place of the running game in a run of several games, how many games it covers and how many are done, or zeros for any other
+    /// operation. The close question names them.
+    /// </summary>
+    internal (int Place, int Total, int Finished) RunProgress(OperationState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return state.Kind switch
+        {
+            OperationKind.BulkBackup when _run is { } run => (run.PlaceOf(state.CurrentGame), run.Targets.Count, run.FinishedCount),
+            OperationKind.BulkRestore when _restorePlace is { } place => (place.Place, place.Total, place.Place - 1),
+            _ => (0, 0, 0),
+        };
+    }
+
+    /// <summary>
     /// Says which game of a restore of several games runs now, so the title reads "Restoring 2 of 3 · name". The restore flow posts it
     /// when a game starts and only while its operation is current.
     /// </summary>

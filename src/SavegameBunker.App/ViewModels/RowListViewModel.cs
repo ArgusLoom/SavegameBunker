@@ -173,6 +173,9 @@ internal sealed class RowListViewModel : ObservableObject
         _restoring[game] = archive;
     }
 
+    /// <summary>The archive a restore of <paramref name="game"/> is working from, or null when none runs; the close question names its date.</summary>
+    internal StoredArchive? RestoringArchive(GameId game) => _restoring.GetValueOrDefault(game);
+
     /// <summary>The row of <paramref name="game"/>, visible or not, or null.</summary>
     internal RowViewModel? Find(GameId game) => _byId.GetValueOrDefault(game);
 

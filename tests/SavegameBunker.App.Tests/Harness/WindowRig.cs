@@ -94,7 +94,7 @@ internal sealed class WindowRig : IDisposable
         // A test that closed the window itself has nothing left to close.
         if (Window.IsLoaded)
         {
-            Window.Close();
+            Window.CloseWithoutAsking();
         }
 
         Shell.Dispose();
