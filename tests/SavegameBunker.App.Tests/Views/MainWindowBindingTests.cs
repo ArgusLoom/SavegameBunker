@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
+using System.Windows.Media;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
@@ -11,6 +12,7 @@ using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Layout;
+using SavegameBunker.Core.Outcomes;
 using Wpf.Ui.Appearance;
 
 
@@ -408,6 +410,50 @@ public sealed class MainWindowBindingTests(StaHost host)
             Assert.Equal([Id("alpha"), Id("gamma")], rig.Shell.Rows.SelectedIds);
             Assert.Equal(2, list.SelectedItems.Count);
         });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-245")]
+    public async Task The_reason_of_a_failed_game_can_be_read_in_its_detail_pane()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = ThreeGames();
+            engine.BackUpResult = request => request.Game.Value == "alpha"
+                ? EnsureBackupResult.Failed(OperationError.Of(ErrorCode.SaveFolderUnreadable, "C:/fake/saves/alpha"))
+                : engine.Created(request.Game);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Shell.Rows.SelectOnly(Id("alpha"));
+            rig.Shell.BackUpGamesCommand.Execute(null);
+            await engine.Queue.Drained.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+            await rig.SettleAsync();
+
+            string message = Assert.Single(rig.Shell.Detail.Notices).Message;
+            var notices = Visuals.Get<ItemsControl>(rig.Window, "DetailNotices");
+            TextBlock text = Assert.Single(Visuals.All(notices).OfType<TextBlock>(), block => block.Text == message);
+            Assert.True(text.IsVisible && text.ActualHeight > 0);
+        });
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-246")]
+    public async Task The_controls_of_the_library_wear_the_accent_of_the_tokens_unchanged(ApplicationTheme theme)
+    {
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
+            var accent = (Color)Application.Current.Resources["SavegameBunkerAccentColor"];
+            Wpf.Ui.Controls.Button primary = Visuals.All(Visuals.Get<ItemsControl>(rig.Window, "BandButtons")).OfType<Wpf.Ui.Controls.Button>().First(button => button.IsVisible);
+            Assert.Equal(Wpf.Ui.Controls.ControlAppearance.Primary, primary.Appearance);
+            Assert.Equal(accent, ((SolidColorBrush)primary.Background).Color);
+
+            rig.Shell.Rows.SetActivity(Id("alpha"), RowActivity.Running, 64);
+            await rig.SettleAsync();
+            ProgressBar bar = Visuals.All(Visuals.Get<ListView>(rig.Window, "GameList")).OfType<ProgressBar>().Single(candidate => candidate.IsVisible);
+            Assert.Equal(accent, ((SolidColorBrush)bar.Foreground).Color);
+        }));
     }
 
     private static void AssertGroups(ListView list, RowListViewModel rows)
