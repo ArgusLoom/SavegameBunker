@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 02, the number of files a partial backup missed
+
+`behaviors/status-diff.md` gains BHV-STATUS-150 and 151: `StatusVerdict.SkippedCount` is the length of the newest v2 partial archive's skipped list, on the baseline path and the legacy-rule path, and is null for a v1 archive, an unreadable manifest and every other verdict. Pages touched: `behaviors/status-diff.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 02, a sweep result as an outcome
 
 `behaviors/status-diff.md` gains BHV-STATUS-148 and 149: a status sweep delivers one `StatusChecked` per game through the queue's observer in catalog order, and a sweep that a user operation pre-empts keeps its delivered results and runs again with no idle state in between. Pages touched: `behaviors/status-diff.md`, `log.md`.

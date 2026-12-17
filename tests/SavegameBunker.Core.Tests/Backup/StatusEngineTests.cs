@@ -56,6 +56,30 @@ public sealed class StatusEngineTests : IDisposable
         return target;
     }
 
+    // A v2 archive with a manifest that lists skipped paths, named as a partial one (BAK-01: the name carries the kind).
+    private string PlaceV2Partial(string asName, params string[] skippedPaths)
+    {
+        Manifest manifest = Manifest.Create(
+            BackupWorld.Game,
+            _world.SaveFolder(),
+            _world.Clock.GetUtcNow().UtcDateTime,
+            [],
+            [],
+            [.. skippedPaths.Select(path => new UnreadablePath(path, UnreadableReason.SharingViolation))],
+            []);
+        Directory.CreateDirectory(_world.ArchiveFolder());
+        string target = Path.Combine(_world.ArchiveFolder(), asName);
+        DateTime newestBefore = Directory.GetFiles(_world.ArchiveFolder(), "*.zip").Select(File.GetLastWriteTimeUtc).DefaultIfEmpty().Max();
+        using (ZipArchive zip = ZipFile.Open(target, ZipArchiveMode.Create))
+        {
+            using Stream entry = zip.CreateEntry(".savegamebunker/manifest.json").Open();
+            entry.Write(ManifestJson.Serialize(manifest));
+        }
+
+        File.SetLastWriteTimeUtc(target, (newestBefore == default ? new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc) : newestBefore).AddMinutes(1));
+        return target;
+    }
+
     private static void Stamp(string path, DateTime utc) => File.SetLastWriteTimeUtc(path, utc);
 
     // ------------------------------------------------------------------ a v2 baseline
@@ -264,6 +288,103 @@ public sealed class StatusEngineTests : IDisposable
         StatusReport report = await StatusAsync(engine, load);
 
         Assert.Equal(StatusVerdictKind.LastBackupPartial, report.Verdict.Kind);
+    }
+
+    // ------------------------------------------------------------------ how many paths a partial archive missed (G16)
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-150")]
+    public async Task A_newest_v2_partial_archive_says_how_many_paths_it_missed_beside_a_complete_baseline()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        await BackedUpAsync(engine, load);
+        PlaceV2Partial("2026-12-11_090000-partial.zip", "locked-a.dat", "sub/locked-b.dat");
+        File.SetLastWriteTimeUtc(file, File.GetLastWriteTimeUtc(file).AddHours(3));
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.LastBackupPartial, report.Verdict.Kind);
+        Assert.Equal(2, report.Verdict.SkippedCount);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-150")]
+    public async Task A_first_ever_backup_that_was_partial_says_how_many_paths_it_missed_although_the_legacy_rule_decides()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        PlaceV2Partial("2026-12-08_100001-partial.zip", "locked-a.dat", "locked-b.dat", "locked-c.dat");
+        Stamp(file, new DateTime(2026, 12, 8, 9, 0, 0, DateTimeKind.Utc));
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.LastBackupPartial, report.Verdict.Kind);
+        Assert.Equal(3, report.Verdict.SkippedCount);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Behavior", "BHV-STATUS-151")]
+    public async Task A_newest_v1_partial_archive_gives_no_number_because_it_has_no_manifest(bool withV2Baseline)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        if (withV2Baseline)
+        {
+            await BackedUpAsync(engine, load);
+            PlaceFixture("partial.zip", "2026-12-11_090000-partial.zip");
+            File.SetLastWriteTimeUtc(file, File.GetLastWriteTimeUtc(file).AddHours(3));
+        }
+        else
+        {
+            PlaceFixture("partial.zip", "2026-12-08_100001-partial.zip");
+            Stamp(file, new DateTime(2026, 12, 8, 9, 0, 0, DateTimeKind.Utc));
+        }
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.LastBackupPartial, report.Verdict.Kind);
+        Assert.Null(report.Verdict.SkippedCount);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-151")]
+    public async Task A_newest_partial_archive_whose_manifest_cannot_be_read_gives_no_number_and_the_same_verdict()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        await BackedUpAsync(engine, load);
+        string partial = Path.Combine(_world.ArchiveFolder(), "2026-12-11_090000-partial.zip");
+        DateTime newestBefore = Directory.GetFiles(_world.ArchiveFolder(), "*.zip").Select(File.GetLastWriteTimeUtc).Max();
+        await File.WriteAllBytesAsync(partial, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Ct);
+        File.SetLastWriteTimeUtc(partial, newestBefore.AddMinutes(1));
+        File.SetLastWriteTimeUtc(file, File.GetLastWriteTimeUtc(file).AddHours(3));
+
+        StatusReport report = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.LastBackupPartial, report.Verdict.Kind);
+        Assert.Null(report.Verdict.SkippedCount);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-151")]
+    public async Task Every_verdict_that_is_not_a_partial_one_has_no_number()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        string file = _world.WriteSave("slot.dat");
+        Directory.CreateDirectory(_world.BackupFolder);
+        StatusReport never = await StatusAsync(engine, load);
+        await BackedUpAsync(engine, load);
+        StatusReport upToDate = await StatusAsync(engine, load);
+        File.SetLastWriteTimeUtc(file, File.GetLastWriteTimeUtc(file).AddHours(3));
+        StatusReport changed = await StatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.NeverBackedUp, never.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.UpToDate, upToDate.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.Changed, changed.Verdict.Kind);
+        Assert.All([never, upToDate, changed], report => Assert.Null(report.Verdict.SkippedCount));
     }
 
     // ------------------------------------------------------------------ a bad archive never fails the status

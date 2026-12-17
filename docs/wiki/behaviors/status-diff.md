@@ -13,7 +13,7 @@ sources:
 
 Entries for the v2 status rules: the ones that are pure functions of in-memory values (BHV-STATUS-101 to 117:
 `Diff.Compare` (BAK-09), the "needs a backup" rule and the bulk-run rules built on it (BAK-14), and the oversize limit),
-and the `StatusEngine` that applies them to a real save folder and a real archive folder (BHV-STATUS-120 to 141). The v1 mtime verdict lives on
+and the `StatusEngine` that applies them to a real save folder and a real archive folder (BHV-STATUS-120 to 151). The v1 mtime verdict lives on
 [Status comparison](status-comparison.md) and runs unchanged on v2 as `LegacyComparer`, for archives that carry no
 manifest. The tests hold the behaviour; this page maps each ID to its test and does not restate the assertions.
 
@@ -231,3 +231,11 @@ Three limits are known and each costs one Backup press: a restored legacy (v1) a
 ### BHV-STATUS-149 — A pre-empted sweep keeps what it delivered and runs again without an idle state
 - **Test:** `StatusSweepDeliveryTests.A_user_operation_that_pre_empts_the_sweep_keeps_the_results_already_delivered_and_the_sweep_runs_again_without_an_idle_state` (Core tests; the second game of the sweep is held open while a backup starts)
 - **Why it matters:** APP-03. The sweep's token is cancelled, the result of the first game stays delivered, the backup runs, and the queue starts the sweep request again as a new operation without a state in between where the queue is idle (the window never shows commands enabled for a gap). The rerun reports every game again under its own operation id, so a row that was already filled is simply written a second time with a fresher result.
+
+### BHV-STATUS-150 — A newest v2 partial archive says how many paths it missed
+- **Test:** `StatusEngineTests.A_newest_v2_partial_archive_says_how_many_paths_it_missed_beside_a_complete_baseline` and `StatusEngineTests.A_first_ever_backup_that_was_partial_says_how_many_paths_it_missed_although_the_legacy_rule_decides` (Core tests; hand-made v2 archives whose manifest lists two and three skipped paths)
+- **Why it matters:** G16, APP-11. The detail line of a "last backup partial" row can say "3 files couldn't be read" only if the verdict carries the number. `StatusVerdict.SkippedCount` is the length of `Manifest.Skipped` of the newest archive, read by `StatusEngine` only when it returns `LastBackupPartial`, on the baseline path and on the legacy-rule path alike (a first-ever partial backup has no complete baseline, so the legacy rule answers). The newest partial archive is never the baseline, so the read costs one manifest, once per such check. The count is the list the bounded manifest reader already validated (T-07-04). No verdict kind and no order of checks changed.
+
+### BHV-STATUS-151 — A v1 partial archive, an unreadable manifest and every other verdict give no number
+- **Test:** `StatusEngineTests.A_newest_v1_partial_archive_gives_no_number_because_it_has_no_manifest` (both paths), `StatusEngineTests.A_newest_partial_archive_whose_manifest_cannot_be_read_gives_no_number_and_the_same_verdict` and `StatusEngineTests.Every_verdict_that_is_not_a_partial_one_has_no_number` (Core tests)
+- **Why it matters:** G16. A v1 archive has no manifest, so there is nothing to count; the row words the verdict without a number instead of inventing one. A manifest that cannot be read is never a failure of the status check (BHV-STATUS-129): the verdict is the one it was and the number is missing. `SkippedCount` is null for every kind but `LastBackupPartial`.

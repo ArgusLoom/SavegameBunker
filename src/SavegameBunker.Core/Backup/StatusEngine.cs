@@ -132,7 +132,7 @@ public sealed class StatusEngine
                 backupRootReachable: true,
                 [.. listing.Archives.Select(archive => new LegacyArchive(archive.TakenAt, archive.Kind == ArchiveKind.Partial))],
                 restoredArchiveTakenAt);
-            return new StatusReport(save, legacy, newest);
+            return new StatusReport(save, await WithSkippedCountAsync(legacy, newest, ct).ConfigureAwait(false), newest);
         }
 
         return new StatusReport(save, await CompareWithBaselineAsync(game, baseline.Archive, baseline.Manifest, listing.Archives, live, ct).ConfigureAwait(false), newest);
@@ -168,11 +168,27 @@ public sealed class StatusEngine
 
         if (newest.Kind == ArchiveKind.Partial)
         {
-            return new StatusVerdict(StatusVerdictKind.LastBackupPartial, newest.TakenAt, null);
+            return await WithSkippedCountAsync(new StatusVerdict(StatusVerdictKind.LastBackupPartial, newest.TakenAt, null), newest, ct).ConfigureAwait(false);
         }
 
         TimeSpan elapsed = newestWrite - baseline.Instant;
         return new StatusVerdict(StatusVerdictKind.Changed, newest.TakenAt, elapsed > TimeSpan.Zero ? elapsed : null);
+    }
+
+    // G16: a partial verdict says how many paths the newest archive missed. Only a partial verdict reads the manifest,
+    // and the newest archive is never the baseline when it is partial, so the search has not read it. A legacy archive
+    // has no manifest and a manifest that cannot be read is no reason to fail the check: both give no number. The count
+    // is the length of the list the bounded manifest reader already validated (T-07-04).
+    private async Task<StatusVerdict> WithSkippedCountAsync(StatusVerdict verdict, StoredArchive newest, CancellationToken ct)
+    {
+        if (verdict.Kind != StatusVerdictKind.LastBackupPartial)
+        {
+            return verdict;
+        }
+
+        Result<Manifest?> read = await _store.ReadManifestAsync(newest, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        return read.Value is { IsComplete: false } manifest ? verdict with { SkippedCount = manifest.Skipped.Count } : verdict;
     }
 
     /// <summary>
