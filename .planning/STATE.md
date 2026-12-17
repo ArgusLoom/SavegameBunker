@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-04-PLAN.md
-last_updated: "2026-12-17T08:38:34.850Z"
+stopped_at: Completed 07-05-PLAN.md
+last_updated: "2026-12-17T09:02:28.607Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: b2fa9a978eef9e9420f96e684642294eecb9696c
+state_head: f17ab901dd1e0c3dee9ece8c41ff819598428395
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 67
+  completed_plans: 68
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 5 of 14
+Plan: 6 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -200,6 +200,10 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: SettingsStore reads strictly: comments, trailing commas, zero bytes and unreadable files are unparsable and never written
 - [Phase 07]: Settings window numbers valid within +-100000, size from 1 (planner default, owner to confirm)
 - [Phase 07]: FileLog rotation names savegamebunker-yyyyMMddTHHmmssfff.log with a counter after the highest of the same stamp; active plus four newest kept
+- [Phase 07]: Relative times count days, weeks and months on local dates; the absolute date takes the day, month, year order of the culture's short date
+- [Phase 07]: GameState decides in the order path error, overlap, layout unknown, root offline or missing, root not chosen, verdict; Current is the only counted state
+- [Phase 07]: Not fully checked has urgency 3 with Changed per the section 3 amendment; a game in Checking has no group (07-06 keeps its last one)
+- [Phase 07]: The two severity brushes stay in App.xaml and ThemeTokens sets their Color on every theme switch, because a DynamicResource inside a dictionary brush is read once
 
 ## Pending Todos
 
@@ -428,8 +432,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-17T08:38:32.681Z
-**Stopped At:** Completed 07-04-PLAN.md
+**Last Date:** 2026-12-17T09:02:27.410Z
+**Stopped At:** Completed 07-05-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -513,3 +517,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P02 | 40min | 3 tasks | 12 files |
 | Phase 07 P03 | 75min | 3 tasks | 20 files |
 | Phase 07 P04 | 70min | 2 tasks | 9 files |
+| Phase 07 P05 | 55min | 3 tasks | 24 files |
