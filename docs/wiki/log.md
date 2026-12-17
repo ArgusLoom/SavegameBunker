@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 10, the reminder and the health check
+
+`behaviors/ui-shell.md` gains BHV-UI-194 and 195: the startup reminder (once, last, only open games, nothing stored) and the band buttons Check again and Choose backup folder. BHV-UI-024 and BHV-UI-056 point at them.
+
 ## [2026-12-17] update | phase 7 plan 10, recovery
 
 `behaviors/ui-shell.md` gains BHV-UI-188 to 193, 196 and 197: the choices of the recovery table as cards, the sentence that the old saves are safe, only a pressed choice with the shown assessment, Not now and cancel, the unreadable journal, leftover warnings, one operation over all questions, and the lock of Restore.

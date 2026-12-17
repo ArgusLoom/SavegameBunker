@@ -39,6 +39,7 @@ internal sealed class StatusSweep
     private readonly HashSet<GameId> _checked = [];
     private Work? _work;
     private BackupRootPresence? _presence;
+    private readonly List<(Work Work, TaskCompletionSource<bool> Waiter)> _waiters = [];
 
     /// <summary>
     /// Creates the sweep over <paramref name="engine"/>. Results reach the rows through the queue bridge; what the probe found
@@ -62,7 +63,35 @@ internal sealed class StatusSweep
             _checked.Clear();
             _work = null;
             _presence = null;
+            ReleaseWaiters();
         }
+    }
+
+    /// <summary>
+    /// Completes with true when every game of the current load has a result, and with false when that load is replaced first (a Refresh
+    /// or a change of the list). A sweep that a user operation pre-empts is run again, so the wait goes on through it; the startup
+    /// reminder waits here, so it never asks about a game the check has not looked at yet (BHV-UI-194).
+    /// </summary>
+    public Task<bool> WhenSettledAsync(CancellationToken cancellationToken)
+    {
+        var waiter = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (_gate)
+        {
+            if (_work is not { } work)
+            {
+                return Task.FromResult(false);
+            }
+
+            if (work.Games.All(_checked.Contains))
+            {
+                return Task.FromResult(true);
+            }
+
+            _waiters.Add((work, waiter));
+        }
+
+        _ = cancellationToken.Register(() => waiter.TrySetCanceled(cancellationToken));
+        return waiter.Task;
     }
 
     /// <summary>
@@ -78,6 +107,7 @@ internal sealed class StatusSweep
         lock (_gate)
         {
             _work = work;
+            ReleaseWaiters();
         }
 
         StartResult result = TryStart();
@@ -181,6 +211,26 @@ internal sealed class StatusSweep
             if (ReferenceEquals(_work?.Catalog, catalog))
             {
                 _checked.Add(game);
+                ReleaseWaiters();
+            }
+        }
+    }
+
+    // Called under the gate: a wait ends when its load is settled (true) or no longer the current one (false).
+    private void ReleaseWaiters()
+    {
+        for (int index = _waiters.Count - 1; index >= 0; index--)
+        {
+            (Work work, TaskCompletionSource<bool> waiter) = _waiters[index];
+            if (!ReferenceEquals(_work, work))
+            {
+                _ = waiter.TrySetResult(false);
+                _waiters.RemoveAt(index);
+            }
+            else if (work.Games.All(_checked.Contains))
+            {
+                _ = waiter.TrySetResult(true);
+                _waiters.RemoveAt(index);
             }
         }
     }

@@ -200,7 +200,7 @@ verdict and the per-game actions.
 - **When:** that moment arrives
 - **Then:** one confirmation asks (wording in BHV-UI-056); Yes runs exactly what Back up all changed runs, subject to the same gate and the same first-backup folder pick; No does nothing; the question is asked at most once per session, is not asked again by a later Refresh, and is never asked when no game needs a backup or the list is empty; if a Refresh puts rows back to "Checking…" before the first check settled, the question waits until they settle; nothing is saved and nothing runs in the background; a failure of the question itself is reported as "The unsecured-changes prompt failed: {0}"
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L845-L975@v1.0.2`, `src/SavegameBunker/App.xaml.cs#L201-L208@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L121-L125@v1.0.2`, `README.md@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** superseded by APP-11 on 2026-12-17: v2 asks last in the ordered start, once per launch, after the check of every game settled, and never when an earlier dialog of the start was shown (a recovery question or the games-list report). It stores no date and a Refresh does not ask again ([BHV-UI-194](ui-shell.md#bhv-ui-194--the-startup-reminder-asks-once-last-and-only-about-games-that-are-still-open)); the backup folder checks of the band are [BHV-UI-195](ui-shell.md#bhv-ui-195--when-the-backup-folder-cannot-be-reached-the-band-offers-check-again-and-choose-backup-folder)
 
 ### BHV-UI-025 — The startup report of the games list
 - **Given:** the application has loaded its games list and the window is shown

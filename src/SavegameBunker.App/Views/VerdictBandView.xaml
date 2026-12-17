@@ -131,6 +131,11 @@
                                             <Setter Property="ToolTip" Value="{x:Null}" />
                                             <Setter Property="Command" Value="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
                                         </DataTrigger>
+                                        <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.ChooseBackupFolder}">
+                                            <Setter Property="IsEnabled" Value="True" />
+                                            <Setter Property="ToolTip" Value="{x:Null}" />
+                                            <Setter Property="Command" Value="{Binding DataContext.ChooseBackupFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.BackUpGames}">
                                             <Setter Property="IsEnabled" Value="True" />
                                             <Setter Property="ToolTip" Value="{x:Null}" />

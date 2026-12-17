@@ -171,7 +171,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the reminder shows
 - **Then:** for one game it reads "'{0}' has changes not backed up yet — back up now?" with the game's name; for several it reads "{0} games have changes not backed up yet — back up now?" with the count; the buttons are "Back up now" and "Cancel"
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L940-L953@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L121-L125@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** superseded by APP-11 on 2026-12-17: the v2 reminder is titled "{n} games have play that isn't backed up", lists every game with the size of its save data in a scrolling box of about six rows, adds "About {size} · {free} free on {drive}" and has the buttons "Back up {n} games" (the accent button) and "Not now" ([BHV-UI-194](ui-shell.md#bhv-ui-194--the-startup-reminder-asks-once-last-and-only-about-games-that-are-still-open)). The wording is a draft for owner acceptance.
 
 ### BHV-UI-057 — An unexpected failure is reported and the app stays up
 - **Given:** an exception reaches the window's message loop unhandled, or a background task faults and nobody awaited it

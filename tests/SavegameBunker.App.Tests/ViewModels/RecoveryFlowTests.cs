@@ -101,7 +101,8 @@ public sealed class RecoveryFlowTests
         DateTime now = TimeProvider.System.GetLocalNow().DateTime;
         return new FakeEngine([.. games.Select(game => (game, "Game " + game))])
         {
-            StatusResult = game => Reports.Of(StatusVerdictKind.Changed, newest: now.AddDays(-3), game: game.Value),
+            // Backed up, so the startup reminder has nothing to ask after the recovery steps that show no dialog of their own.
+            StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: now, game: game.Value),
             Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, now.AddDays(-3))]),
         };
     }

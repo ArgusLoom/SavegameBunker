@@ -100,7 +100,7 @@ public sealed class StartupFlowTests(StaHost host)
         host.Binding.Clear();
         await host.InvokeAsync(async () =>
         {
-            var engine = new FakeEngine(("alpha", "Alpha Quest"));
+            var engine = new FakeEngine(("alpha", "Alpha Quest")) { StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: TimeProvider.System.GetLocalNow().DateTime, game: game.Value) };
             using WindowRig rig = WindowRig.OpenUnstarted(engine);
             FakeEngine.Gate load = engine.HoldLoad();
 
@@ -240,7 +240,7 @@ public sealed class StartupFlowTests(StaHost host)
     [Trait("Behavior", "BHV-UI-186")]
     public async Task A_backup_folder_that_does_not_expand_is_no_damaged_entry_and_asks_nothing()
     {
-        var engine = new FakeEngine(("alpha", "Alpha Quest")) { Problems = [Damaged(CatalogProblemKind.UnresolvableBackupRoot, "backupRoot", 0, null)] };
+        var engine = new FakeEngine(("alpha", "Alpha Quest")) { Problems = [Damaged(CatalogProblemKind.UnresolvableBackupRoot, "backupRoot", 0, null)], StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: TimeProvider.System.GetLocalNow().DateTime, game: game.Value) };
         (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
 
         await FinishAsync(shell.StartAsync(), ui, engine);
@@ -461,7 +461,7 @@ public sealed class StartupFlowTests(StaHost host)
 
         Task start = shell.StartAsync();
         await held.Entered.Task.WaitAsync(Timeout, Ct);
-        await UntilAsync(ui, () => shell.Rows.Find(GameId.Create("alpha")!)!.State.Kind == GameStateKind.Changed);
+        await UntilAsync(ui, () => shell.Rows.Find(GameId.Create("alpha")!) is { State.Kind: GameStateKind.Changed });
         shell.BackUpRowCommand.Execute(shell.Rows.Find(GameId.Create("alpha")!));
         held.Release();
         await FinishAsync(start, ui, engine);
@@ -587,7 +587,8 @@ public sealed class StartupFlowTests(StaHost host)
             engine.Presence = BackupRootPresence.VolumeOffline;
             using WindowRig rig = WindowRig.OpenUnstarted(engine);
 
-            await rig.Shell.StartAsync();
+            Task start = rig.Shell.StartAsync();
+            await rig.UntilAsync(() => start.IsCompleted);
             await engine.Queue.Drained.WaitAsync(Timeout, Ct);
             await rig.SettleAsync();
 

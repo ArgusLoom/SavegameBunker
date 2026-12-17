@@ -649,7 +649,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     private static string Number(int value, CultureInfo culture) => value.ToString("N0", culture);
 
     // "E:" for "E:\SaveBackups", the share for a network path, the path itself when it has no root.
-    private static string DriveOf(string path)
+    internal static string DriveOf(string path)
     {
         string normalized = path.Replace('/', System.IO.Path.DirectorySeparatorChar);
         string? root = System.IO.Path.GetPathRoot(normalized);

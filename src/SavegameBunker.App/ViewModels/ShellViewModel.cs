@@ -37,6 +37,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly StartupFlow _startup;
     private readonly RecoveryFlow _recovery;
     private GameId[] _startGames = [];
+    private RootInfo? _rootInfo;
 
     /// <summary>
     /// Creates the view model and attaches its bridge to the queue, which must happen before the first
@@ -86,7 +87,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
-        ChooseBackupFolderCommand = Gate.MakeStart(() => { });
+        ChooseBackupFolderCommand = Gate.MakeStart(ChooseBackupFolder);
 
         // Restore: Ctrl+R on the selection, the menu on its row, the button on one backup of the pane. The lock of an open interrupted
         // restore sits in the row's CanRestore, so all three read it (R-01).
@@ -360,7 +361,6 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    // The reminder is the step of the next task of plan 07-10; until it exists it does nothing.
 
     // The report of damaged entries, or of a list that could not be loaded: one dialog, and the check waits for it to be answered.
     private async Task<bool> ReportStepAsync(CatalogLoad load, CancellationToken cancellationToken)
@@ -380,7 +380,79 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         return Task.CompletedTask;
     }
 
-    private Task RemindStepAsync(CatalogLoad load, bool dialogShown, CancellationToken cancellationToken) => Task.CompletedTask;
+    // The startup reminder (UI-SPEC 12.5, BHV-UI-194): last of the start, at most once per launch because the start runs once, and never when
+    // an earlier step of it asked something. It waits until every game has a result, so the names are the games that are open now. A
+    // reachable backup folder is required: with the drive away the band already says so. Yes runs what the band's button runs, after
+    // the dialog is closed; nothing about the answer is stored (G1).
+    private async Task RemindStepAsync(CatalogLoad load, bool dialogShown, CancellationToken cancellationToken)
+    {
+        if (dialogShown || load.Fatal is not null || _startGames.Length == 0)
+        {
+            return;
+        }
+
+        if (!await _sweep.WhenSettledAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        if (await OnUiAsync(ReminderNow).ConfigureAwait(false) is not { } reminder)
+        {
+            return;
+        }
+
+        if (await Dialogs.ShowAsync(reminder, cancellationToken).ConfigureAwait(false) == StartupReminder.BackUpId)
+        {
+            await OnUiAsync(() =>
+            {
+                if (QueueMayStart)
+                {
+                    BackUpGames();
+                }
+
+                return true;
+            }).ConfigureAwait(false);
+        }
+    }
+
+    // The dialog for the games that need a backup now, or null when there are none or the backup folder cannot be reached. UI thread.
+    private DialogRequest? ReminderNow()
+    {
+        if (_rootInfo is { Presence: { } presence } && presence != BackupRootPresence.Available)
+        {
+            return null;
+        }
+
+        IReadOnlyList<RowViewModel> targets = BackupActions.ChangedTargets(Rows.InListOrder);
+        if (targets.Count == 0)
+        {
+            return null;
+        }
+
+        ReminderGame[] games = [.. targets.Select(row => new ReminderGame(row.Name, row.Report is { Save.State: SaveFolderState.Found } report ? report.Save.TotalBytes : null))];
+        string? drive = _rootInfo?.Path is { Length: > 0 } path ? VerdictBandViewModel.DriveOf(path) : null;
+        return StartupReminder.For(games, drive, _rootInfo?.FreeBytes, System.Globalization.CultureInfo.CurrentCulture);
+    }
+
+    // Runs a read or an action on the UI thread and returns what it gave.
+    private Task<T> OnUiAsync<T>(Func<T> work)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ui.Post(() =>
+        {
+            try
+            {
+                done.TrySetResult(work());
+            }
+#pragma warning disable CA1031 // The caller awaits the task, so the failure reaches it.
+            catch (Exception exception)
+#pragma warning restore CA1031
+            {
+                done.TrySetException(exception);
+            }
+        });
+        return done.Task;
+    }
 
     // A step of the start that threw: the window says so, and a load that failed leaves the "checking" state.
     private void OnStartupFault(Exception exception)
@@ -434,6 +506,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             Rows.SetRoot(presence);
         }
 
+        _rootInfo = info;
         Band.SetRoot(info);
         StatusBar.SetRoot(info);
     }
