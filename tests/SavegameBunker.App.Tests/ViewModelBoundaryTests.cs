@@ -23,6 +23,7 @@ public sealed class ViewModelBoundaryTests
         .ToDictionary(opCode => opCode.Value);
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-101")]
     public void No_view_model_type_references_a_window_type_other_than_ICommand()
     {
         Type[] viewModelTypes =

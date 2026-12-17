@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] create | v2 window behaviours of phase 7 plan 01
+
+Created `behaviors/ui-shell.md` with BHV-UI-100 to 106: a backup from the window through the queue and the real engine, the view-model boundary, the start and cancel rules of the command gate, the raise to every command, one writer of row state and a faulted body. Pages touched: `behaviors/ui-shell.md` (new), `index.md`, `log.md`.
+
 ## [2026-12-16] update | phase 5 exit, the v2 restore order and the swap HResults
 
 `invariants/restore-ordering.md` states the v2 order as built: the old folder is deleted only after a content proof and a trash rename. `pitfalls/folder-swap-on-windows.md` gains the `windows-latest` HResults and the folder-move retry set. The index lines of the restore pages name the new behaviour ranges. Pages touched: `invariants/restore-ordering.md`, `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.

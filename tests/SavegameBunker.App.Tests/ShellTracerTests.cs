@@ -18,6 +18,7 @@ public sealed class ShellTracerTests(StaHost host)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-100")]
     public async Task A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now()
     {
         using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"));
