@@ -174,6 +174,58 @@ public sealed class RecoveryDialogTests(StaHost host)
     [InlineData(ApplicationTheme.Light)]
     [InlineData(ApplicationTheme.Dark)]
     [Trait("Behavior", "BHV-UI-188")]
+    public async Task The_name_of_a_card_wears_the_text_colour_of_the_theme(ApplicationTheme theme)
+    {
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Request(), Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            var text = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["SavegameBunkerT1Brush"];
+            TextBlock name = Visuals.All(Card(dialog, RecoveryDialogViewModel.FinishId)).OfType<TextBlock>().First();
+            Assert.Equal(text.Color, Assert.IsAssignableFrom<System.Windows.Media.SolidColorBrush>(name.Foreground).Color);
+
+            await InvokeAsync(rig, Card(dialog, RecoveryDialogViewModel.KeepId));
+            await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        }));
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-188")]
+    public async Task At_the_smallest_window_the_title_and_Not_now_are_both_in_view_without_scrolling(ApplicationTheme theme)
+    {
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            rig.Window.Width = rig.Window.MinWidth;
+            rig.Window.Height = rig.Window.MinHeight;
+            await rig.SettleAsync();
+            Task<string> answer = rig.Dialogs.ShowAsync(Request(), Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            FrameworkElement title = Visuals.Get<FrameworkElement>(dialog, "DialogTitle");
+            FrameworkElement notNow = Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "DialogButton:notnow");
+            double Top(FrameworkElement element) => element.TranslatePoint(default, rig.Window).Y;
+            double contentTop = Top(Visuals.Get<FrameworkElement>(rig.Window, "AppTitleBar")) + 40;
+            Assert.True(Top(title) >= contentTop, $"The title starts at {Top(title)}, above {contentTop}.");
+            Assert.True(Top(notNow) + notNow.ActualHeight <= rig.Window.ActualHeight, "Not now runs past the bottom of the window.");
+            ScrollViewer? scroller = Visuals.All(rig.Window).OfType<ScrollViewer>().FirstOrDefault(viewer => viewer.IsAncestorOf(dialog));
+            Assert.True(scroller is null || scroller.VerticalOffset == 0, $"The dialog is scrolled by {scroller?.VerticalOffset}.");
+
+            await InvokeAsync(rig, Card(dialog, RecoveryDialogViewModel.KeepId));
+            await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        }));
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-188")]
     public async Task The_dialog_fits_the_smallest_window_in_both_themes_and_binds_without_an_error(ApplicationTheme theme)
     {
         host.Binding.Clear();

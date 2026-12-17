@@ -336,6 +336,22 @@ public sealed class MainWindowBindingTests(StaHost host)
         });
     }
 
+    [Theory]
+    [InlineData(ErrorCode.CatalogMalformed)]
+    [InlineData(ErrorCode.CatalogUnreadable)]
+    [Trait("Behavior", "BHV-UI-187")]
+    public async Task A_games_list_that_could_not_be_loaded_says_once_in_the_centre_to_choose_Refresh(ErrorCode code)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine { Fatal = OperationError.Of(code, "C:/fake/games.json") });
+            await rig.UntilAsync(() => rig.Shell.ShowListNotLoaded);
+            var centre = Visuals.Get<FrameworkElement>(rig.Window, "NotLoaded");
+            string[] shown = [.. Visuals.All(centre).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];
+            Assert.Equal(1, shown.Count(text => text.Contains("choose Refresh", StringComparison.Ordinal)));
+        });
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-UI-251")]
     public async Task The_first_run_icon_is_256_wide_and_gives_way_when_the_window_is_at_its_minimum_height()
