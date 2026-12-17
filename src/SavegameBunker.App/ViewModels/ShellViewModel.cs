@@ -26,6 +26,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly string _catalogPath;
     private readonly BackupActions _backup;
     private readonly RestoreActions _restore;
+    private int _restoreVersion;
     private readonly StatusSweep _sweep;
     private readonly ITimer _minute;
     private readonly TimeProvider _clock;
@@ -355,30 +356,49 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    // Every selected game, in list order, with its newest backup that a restore without a picker takes. The listings are read here, on the
-    // UI thread, so the games are fixed in the same turn as the click and the queue is not asked in between.
+    // Every selected game, in list order, with its newest backup that a restore without a picker takes.
     private void RestoreSelectedGames()
+    {
+        HashSet<GameId> selected = [.. Rows.SelectedIds];
+        ListThen([.. Rows.InListOrder.Where(row => selected.Contains(row.Id))], (catalog, plan) => _restore.StartBulk(catalog, plan, ShowRestoreLine));
+    }
+
+    // Reads the backups of the games on the thread pool, because a share that does not answer must not hold the window (T-07-19), and
+    // starts in one turn of the UI thread after that. What was asked for is dropped when a newer Restore was pressed, the games list was
+    // read again, or something else runs or asks by then; the question of a restore names its game, so a late start surprises nobody.
+    private void ListThen(IReadOnlyList<RowViewModel> rows, Action<CatalogLoad, BulkRestorePlan> start)
     {
         if (_catalog is not { } catalog)
         {
             return;
         }
 
-        string? root = BackupRootOf(catalog);
-        HashSet<GameId> selected = [.. Rows.SelectedIds];
-        BulkRestorePlan plan = RestoreActions.Plan([
-            .. Rows.InListOrder
-                .Where(row => selected.Contains(row.Id))
-                .Select(row => (row, (IReadOnlyList<StoredArchive>)(root is null ? [] : _engine.ListArchives(root, row.Id).Archives))),
-        ]);
-        if (plan.Targets.Count == 0)
+        int version = ++_restoreVersion;
+        RestoreListTask = ObserveAsync(async () =>
         {
-            // Nothing to restore: no operation starts and the line says why each game was left out.
-            ShowRestoreLine(RestoreActions.ResultText(plan, 0, [], []));
-            return;
-        }
+            ArchiveListing[] listings = await Task.Run(() =>
+            {
+                string? root = BackupRootOf(catalog);
+                return rows.Select(row => root is null ? new ArchiveListing(false, []) : _engine.ListArchives(root, row.Id)).ToArray();
+            }).ConfigureAwait(false);
+            _ui.Post(() =>
+            {
+                if (version != _restoreVersion || !ReferenceEquals(_catalog, catalog) || !Gate.CanStart)
+                {
+                    return;
+                }
 
-        _ = _restore.StartBulk(catalog, plan, ShowRestoreLine);
+                BulkRestorePlan plan = RestoreActions.Plan([.. rows.Zip(listings)]);
+                if (plan.Targets.Count == 0)
+                {
+                    // Nothing to restore: no operation starts and the line says why each game was left out.
+                    ShowRestoreLine(RestoreActions.ResultText(plan, 0, [], []));
+                    return;
+                }
+
+                start(catalog, plan);
+            });
+        });
     }
 
     private void ShowRestoreLine(string line)
@@ -405,16 +425,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    // The newest backup that is neither partial nor a v1 safety copy. The listing is one folder read on the UI thread, which keeps the
-    // start in the same turn as the click: a gap between the listing and the start would let a second command through.
-    private void RestoreNewest(RowViewModel row)
-    {
-        if (_catalog is { } catalog && BackupRootOf(catalog) is { } root
-            && RestoreActions.NewestRestorable(_engine.ListArchives(root, row.Id).Archives) is { } archive)
-        {
-            StartRestore(row, archive);
-        }
-    }
+    // The newest backup that is neither partial nor a v1 safety copy.
+    private void RestoreNewest(RowViewModel row) => ListThen([row], (_, plan) => StartRestore(row, plan.Targets[0].Archive));
 
     private void StartRestore(RowViewModel row, StoredArchive archive)
     {

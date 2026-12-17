@@ -350,7 +350,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-182 — Cancel and close cancels once, waits for the end, and a second close asks nothing
 - **Test:** `CloseFlowTests.Cancel_and_close_cancels_once_waits_for_the_end_and_then_the_window_may_close` (App tests; `While_the_wait_after_Cancel_and_close_goes_on_a_second_close_asks_nothing` sits beside it; `MainWindowCloseTests.Cancel_and_close_stops_the_restore_before_its_final_step_and_closes_the_window_once` closes a real window)
-- **Why it matters:** APP-06. Cancel and close asks the queue to cancel the running operation once and keeps the window open until the operation has ended; while it waits, another click on the close button changes nothing and shows no second question. A restore cancelled this way keeps the saves as they were and writes no status.
+- **Why it matters:** APP-06. Cancel and close asks the queue to cancel the running operation once and keeps the window open until the operation has ended; while it waits, another click on the close button changes nothing and shows no second question. If the final step of a restore began while the question was open, the answer still counts: the window waits for the end of that step, without a limit, and then closes (`Cancel_and_close_given_when_the_final_step_has_just_begun_waits_for_its_end_and_then_closes`). A restore cancelled this way keeps the saves as they were and writes no status.
 
 ### BHV-UI-183 — A background check or scan, an open question and a catalog write each close in their own way
 - **Test:** `CloseFlowTests.A_background_check_or_a_scan_does_not_hold_the_window_back` (App tests; `A_question_that_is_open_is_cancelled_and_nothing_is_written_and_the_window_closes_without_a_question_of_its_own`, `A_catalog_write_is_waited_for_with_no_question_and_no_cancel`, `While_the_start_up_recovery_works_the_window_cannot_be_closed` and `When_the_work_ends_while_the_question_is_open_either_answer_is_valid` sit beside it)
@@ -359,3 +359,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-184 — The wait after Cancel and close ends after ten seconds, and never in the final step
 - **Test:** `CloseFlowTests.The_wait_ends_after_ten_seconds_for_work_that_does_not_stop` (App tests, over a fake clock; `The_bound_never_applies_in_the_final_step_and_the_window_stays_until_that_step_has_ended` sits beside it)
 - **Why it matters:** APP-06, UI-SPEC section 9. Work that ignores its cancel must not hold the window forever, so the wait is bounded by the injected clock. When the bound has passed the phase is read again: in the final step the wait goes on without limit, because ending the process there could leave the folder half-written. The test advances the clock far past the bound inside the final step and the window still has not closed until the step ends.
+
+### BHV-UI-247 — A backup folder that does not answer does not hold the window when a restore is asked for
+- **Test:** `RestoreActionsTests.A_backup_folder_that_does_not_answer_holds_neither_the_window_nor_a_later_start` (App tests)
+- **Why it matters:** T-07-19, APP-01. Ctrl+R, the row menu and the restore of several games read the list of backups first, and a dead network share can take many seconds. The read runs on the thread pool; the restore starts after it, and only when the games list is still the same and nothing else runs or asks.
+
+### BHV-UI-248 — A game that cannot be restored now is left out, and the window never claims it has no backup
+- **Test:** `BulkRestoreTests.A_game_that_cannot_be_restored_now_is_left_out_and_never_said_to_have_no_backup` (App tests; `RestoreActionsTests.Ctrl_R_on_a_game_with_only_incomplete_backups_or_an_unreadable_folder_says_why_nothing_starts` sits beside it)
+- **Why it matters:** APP-12, BHV-BACKUP-033. A blocked game, a disconnected drive and a backup folder that cannot be read are no proof that there is no backup, so the line says "can't be restored right now". A game whose own Restore is off is not restored by a run of several games either, and Ctrl+R says why nothing starts instead of doing nothing.

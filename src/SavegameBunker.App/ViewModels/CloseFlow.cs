@@ -180,6 +180,11 @@ internal sealed class CloseCoordinator
                     case CancelQuestionThenClose:
                         _queue.CancelCurrent();
                         return await WaitAsync().ConfigureAwait(true);
+                    case Refuse when answered:
+                        // The final step began while the question was open. The player said close: wait for the end of that step, without a
+                        // limit, and stop what would come after it in a run of several games.
+                        _queue.CancelCurrent();
+                        return await WaitAsync().ConfigureAwait(true);
                     case Refuse refuse:
                         _ = await _dialogs.ShowAsync(refuse.Request).ConfigureAwait(true);
                         return false;

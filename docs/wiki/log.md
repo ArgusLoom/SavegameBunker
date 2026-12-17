@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7, fixes after plan 09
+
+`behaviors/ui-shell.md` gains BHV-UI-247 and 248 and extends BHV-UI-182: a restore reads the list of backups off the UI thread, a game that cannot be restored now is never said to have no backup, and Cancel and close given at the final step waits for its end.
+
 ## [2026-12-17] update | phase 7 plan 09, closing the window
 
 `behaviors/ui-shell.md` gains BHV-UI-180 to 184: one answer for every kind and phase of the queue, the notice that the final step of a restore and the recovery cannot be closed, Cancel and close that cancels once and waits, the cases that close in their own way, and the ten-second bound that never applies in the final step. `ui-main-window.md` BHV-UI-023 is marked superseded by APP-06.

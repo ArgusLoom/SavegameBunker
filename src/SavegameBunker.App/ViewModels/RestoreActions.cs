@@ -26,7 +26,12 @@ internal sealed record RestoreTarget(GameId Id, string Name, StoredArchive Archi
 /// <param name="Targets">The games to restore, in list order, each with its newest restorable backup.</param>
 /// <param name="NoBackup">The names of the selected games that have no backup a restore can take.</param>
 /// <param name="Locked">The names of the selected games whose interrupted restore is still open.</param>
-internal sealed record BulkRestorePlan(IReadOnlyList<RestoreTarget> Targets, IReadOnlyList<string> NoBackup, IReadOnlyList<string> Locked);
+/// <param name="Unavailable">The names of the selected games whose Restore is off, or whose backups could not be read.</param>
+internal sealed record BulkRestorePlan(
+    IReadOnlyList<RestoreTarget> Targets,
+    IReadOnlyList<string> NoBackup,
+    IReadOnlyList<string> Locked,
+    IReadOnlyList<string> Unavailable);
 
 /// <summary>
 /// Starts a restore as a queued operation. The question goes through the queue's own awaiting-confirmation phase, so the
@@ -130,21 +135,27 @@ internal sealed class RestoreActions
 
     /// <summary>
     /// Takes the selected games in list order, each with its listing (newest first), and decides which are restored: a game with an open
-    /// interrupted restore and a game without a restorable backup are left out and named (BHV-UI-178).
+    /// interrupted restore and a game without a restorable backup are left out and named (BHV-UI-178). A game whose own Restore is off, or
+    /// whose backups could not be read, is left out too, and never said to have no backup (BHV-UI-248).
     /// </summary>
-    public static BulkRestorePlan Plan(IReadOnlyList<(RowViewModel Row, IReadOnlyList<StoredArchive> Archives)> selectedInListOrder)
+    public static BulkRestorePlan Plan(IReadOnlyList<(RowViewModel Row, ArchiveListing Listing)> selectedInListOrder)
     {
         ArgumentNullException.ThrowIfNull(selectedInListOrder);
         List<(RowViewModel Row, StoredArchive Archive)> chosen = [];
         List<string> noBackup = [];
         List<string> locked = [];
-        foreach ((RowViewModel row, IReadOnlyList<StoredArchive> archives) in selectedInListOrder)
+        List<string> unavailable = [];
+        foreach ((RowViewModel row, ArchiveListing listing) in selectedInListOrder)
         {
             if (row.RestoreLocked)
             {
                 locked.Add(row.Name);
             }
-            else if (NewestRestorable(archives) is { } archive)
+            else if (!listing.Readable || (!row.CanRestore && row.RestoreDisabledReason != Strings.Reason_NoBackup))
+            {
+                unavailable.Add(row.Name);
+            }
+            else if (NewestRestorable(listing.Archives) is { } archive)
             {
                 chosen.Add((row, archive));
             }
@@ -157,7 +168,8 @@ internal sealed class RestoreActions
         return new BulkRestorePlan(
             [.. chosen.Select((pick, index) => new RestoreTarget(pick.Row.Id, pick.Row.Name, pick.Archive, index + 1, chosen.Count))],
             noBackup,
-            locked);
+            locked,
+            unavailable);
     }
 
     /// <summary>
@@ -198,6 +210,7 @@ internal sealed class RestoreActions
 
         // More than one game named for one reason is counted instead (owner, 2026-12-10).
         AddLeftOut(parts, plan.NoBackup, Strings.Restore_Bulk_NoBackup_One, Strings.Restore_Bulk_NoBackup_Many, culture);
+        AddLeftOut(parts, plan.Unavailable, Strings.Restore_Bulk_Unavailable_One, Strings.Restore_Bulk_Unavailable_Many, culture);
         AddLeftOut(parts, plan.Locked, Strings.Restore_Bulk_Locked_One, Strings.Restore_Bulk_Locked_Many, culture);
         return string.Join(" ", parts);
     }

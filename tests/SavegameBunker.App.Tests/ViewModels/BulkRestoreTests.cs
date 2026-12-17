@@ -274,14 +274,14 @@ public sealed class BulkRestoreTests(StaHost host)
     public void The_closing_line_follows_the_rules_of_the_core_and_never_claims_all_for_a_run_with_a_skip_or_a_failure()
     {
         RestoreTarget Target(string id, int place) => new(Id(id), id, Reports.Archive(id, Newest), place, 3);
-        var plan = new BulkRestorePlan([Target("a", 1), Target("b", 2), Target("c", 3)], [], []);
+        var plan = new BulkRestorePlan([Target("a", 1), Target("b", 2), Target("c", 3)], [], [], []);
 
         Assert.Equal(Fmt(Strings.Restore_Bulk_All, 3), RestoreActions.ResultText(plan, 3, [], []));
         Assert.Equal(Fmt(Strings.Restore_Bulk_Partial, 2, 3) + " " + Fmt(Strings.Restore_Bulk_Skipped, "b, c"), RestoreActions.ResultText(plan, 2, [], ["b", "c"]));
         Assert.Equal(Fmt(Strings.Restore_Bulk_Partial, 2, 3) + " " + Fmt(Strings.Restore_Bulk_Failed, "b"), RestoreActions.ResultText(plan, 2, ["b"], ["c"]));
         Assert.Equal(Fmt(Strings.Restore_Bulk_Partial, 1, 3), RestoreActions.ResultText(plan, 1, [], []));
         Assert.Equal(string.Empty, RestoreActions.ResultText(plan, 0, [], []));
-        Assert.Equal(Fmt(Strings.Restore_Bulk_Single, "a"), RestoreActions.ResultText(new BulkRestorePlan([Target("a", 1)], [], []), 1, [], []));
+        Assert.Equal(Fmt(Strings.Restore_Bulk_Single, "a"), RestoreActions.ResultText(new BulkRestorePlan([Target("a", 1)], [], [], []), 1, [], []));
     }
 
     [Fact]
