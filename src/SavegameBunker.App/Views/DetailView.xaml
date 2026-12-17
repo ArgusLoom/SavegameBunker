@@ -208,18 +208,47 @@
                                         Message="{Binding Message}"
                                         Style="{StaticResource NoticeBar}" />
 
-                                    <!--  The one button a notice may carry, such as Open folder for a leftover (table F); the bar has no place for content.  -->
+                                    <!--
+                                        The one button a notice may carry, such as Open folder for a leftover (table F), Change save folder for a blocked
+                                        game or Check again; the bar has no place for content. The style picks the command by the notice's action.
+                                    -->
                                     <ui:Button
                                         Margin="0,8,0,0"
                                         HorizontalAlignment="Left"
                                         AutomationProperties.AutomationId="NoticeAction"
-                                        Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
-                                        CommandParameter="{Binding ActionPath}"
                                         Content="{Binding ActionText}">
                                         <ui:Button.Style>
                                             <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
+                                                <Setter Property="Command" Value="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                                <Setter Property="CommandParameter" Value="{Binding ActionPath}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding ActionText}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:NoticeAction.ChangeSaveFolder}">
+                                                        <Setter Property="Command" Value="{Binding DataContext.ChangeSaveFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                                        <Setter Property="CommandParameter" Value="{Binding DataContext.Rows.SelectedRow, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:NoticeAction.CheckAgain}">
+                                                        <Setter Property="Command" Value="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                                        <Setter Property="CommandParameter" Value="{x:Null}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+
+                                    <!--  The link under the button: the overlap notice offers the other way out, moving the backup folder.  -->
+                                    <ui:Button
+                                        Margin="0,4,0,0"
+                                        HorizontalAlignment="Left"
+                                        AutomationProperties.AutomationId="NoticeLink"
+                                        Command="{Binding DataContext.ChooseBackupFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                        Content="{Binding LinkText}">
+                                        <ui:Button.Style>
+                                            <Style BasedOn="{StaticResource LinkButton}" TargetType="{x:Type ui:Button}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding LinkText}" Value="{x:Null}">
                                                         <Setter Property="Visibility" Value="Collapsed" />
                                                     </DataTrigger>
                                                 </Style.Triggers>

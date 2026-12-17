@@ -27,11 +27,6 @@ public sealed class ChangeSaveFolderFlowTests
 
     private static GameId Id(string id) => GameId.Create(id)!;
 
-    private sealed class InlineDispatcher : IUiDispatcher
-    {
-        public void Post(Action action) => action();
-    }
-
     private static string Fmt(string template, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(template), arguments);
 
@@ -272,6 +267,7 @@ public sealed class ChangeSaveFolderFlowTests
         shell.Rows.SelectedRow = row;
         shell.BackUpCommand.Execute(null);
         await gate.Entered.Task.WaitAsync(Timeout, Ct);
+        ui.RunPending();
         Assert.False(shell.ChangeSaveFolderCommand.CanExecute(row));
 
         gate.Release();
@@ -311,5 +307,10 @@ public sealed class ChangeSaveFolderFlowTests
         Assert.NotNull(inside.BackupFolder);
         Assert.Null(nonsense.Resolved);
         Assert.Equal(Forward(folder), engine.ToSaveTemplate(found.Resolved!));
+    }
+
+    private sealed class InlineDispatcher : IUiDispatcher
+    {
+        public void Post(Action action) => action();
     }
 }

@@ -1580,4 +1580,8 @@
     <value>SavegameBunker can't read this folder.</value>
     <comment>Live check of a save folder that exists and cannot be listed. Phase 7 draft.</comment>
   </data>
+  <data name="ChangeSave_Saved" xml:space="preserve">
+    <value>Save folder of {0} changed.</value>
+    <comment>Snackbar after Use this folder stored a new save folder; {0} is the game. Phase 7 draft wording, 07-13 confirms it.</comment>
+  </data>
 </root>

@@ -141,11 +141,69 @@ internal sealed class ShellEngine : IShellEngine
     }
 
     /// <inheritdoc />
-    public Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken) =>
-        Task.FromResult(new SaveFolderProbe(null, SaveFolderKind.Missing, 0, 0, null, null, false));
+    public async Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(folderText);
+        Result<string> candidate = _engine.Paths.Resolve(folderText.Trim(), null);
+        if (!candidate.IsSuccess)
+        {
+            return new SaveFolderProbe(null, SaveFolderKind.Missing, 0, 0, null, null, false);
+        }
+
+        // The same comparison the writer makes before it accepts the change: this game's save folder is the candidate, every other game
+        // keeps its own, and the backup folder is the one the games list names, resolved the way the catalog resolves it.
+        string? backupRoot = null;
+        if (catalog.Data.BackupRootTemplate is { } template)
+        {
+            Result<string> root = _engine.Catalog.ResolveBackupRoot(template, catalog.Path);
+            backupRoot = root.IsSuccess ? root.Value : null;
+        }
+
+        List<LayoutGame> games = [];
+        foreach (CatalogGame entry in catalog.Data.Games)
+        {
+            if (GameId.Create(entry.Id) is not { } id)
+            {
+                continue;
+            }
+
+            if (id == game)
+            {
+                games.Add(new LayoutGame(id, candidate.Value));
+                continue;
+            }
+
+            Result<string> save = _engine.Paths.Resolve(entry.SaveDirTemplate, null);
+            games.Add(new LayoutGame(id, save.IsSuccess ? save.Value : null));
+        }
+
+        IReadOnlyList<GameLayout> layouts = await _engine.Layout.CheckAsync(backupRoot, games, cancellationToken).ConfigureAwait(false);
+        LayoutVerdict? verdict = layouts.FirstOrDefault(layout => layout.Id == game)?.Verdict;
+        FolderOverlap? overlap = null;
+        string? backupFolder = null;
+        bool cannotCheck = false;
+        if (verdict is LayoutOverlap found)
+        {
+            string name = catalog.Data.Games.FirstOrDefault(entry => entry.Id == game.Value)?.DisplayName ?? game.Value;
+            overlap = new FolderOverlap(name, found.Relation);
+            backupFolder = found.BackupFolder;
+        }
+        else if (verdict is LayoutUnknown)
+        {
+            cannotCheck = true;
+        }
+
+        WalkResult walk = await _engine.SaveFolders.WalkAsync(candidate.Value!, cancellationToken).ConfigureAwait(false);
+        Snapshot snapshot = walk.Snapshot;
+        SaveFolderKind kind = snapshot.Presence == Presence.Missing
+            ? SaveFolderKind.Missing
+            : snapshot.Unreadable.Any(path => path.RelativePath == ".") ? SaveFolderKind.Unreadable : SaveFolderKind.Found;
+        return new SaveFolderProbe(candidate.Value, kind, snapshot.Files.Count, snapshot.Files.Sum(file => file.Length), overlap, backupFolder, cannotCheck);
+    }
 
     /// <inheritdoc />
-    public string ToSaveTemplate(string absolutePath) => absolutePath;
+    public string ToSaveTemplate(string absolutePath) => _engine.Paths.ToTemplate(absolutePath);
 
     /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load)

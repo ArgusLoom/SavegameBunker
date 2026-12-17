@@ -108,7 +108,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the dialog opens
 - **Then:** the title reads "Change Save Folder — {0}" with the game's name; the Save Folder field holds the game's current template, with Browse… and the live check of BHV-UI-040; the confirm button reads "Update folder" and is enabled while the field is not blank; a folder that does not exist yet is accepted; Cancel or Escape closes without a change; the game's name and its backups' folder are untouched, only the template changes
 - **Evidence:** `src/SavegameBunker/ViewModels/ChangeSaveFolderDialogViewModel.cs#L18-L86@v1.0.2`, `src/SavegameBunker/Views/ChangeSaveFolderDialog.xaml#L1-L46@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L192-L196@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** revised by APP-07 on 2026-12-18: the v2 dialog is titled "Change save folder for {0}", shows the current folder and its problem, the live check of [BHV-UI-203](ui-shell.md#bhv-ui-203--change-save-folder-shows-what-a-folder-holds-and-refuses-one-that-cannot-be-used) and the button Use this folder, which is off while the folder cannot be used
 
 ### BHV-UI-048 — The restore picker lists the backups
 - **Given:** the user pressed Restore on a game that has at least one backup

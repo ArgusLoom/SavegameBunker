@@ -890,7 +890,28 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         OpenTask = RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: true);
     }
 
-    private void ChangeSaveFolder(RowViewModel? row) => _ = (row, _changeSaveFolder);
+    // The dialog of the one guided fix of a blocked game. Its words and the folder it shows are taken here, on the UI thread, before the first await.
+    private void ChangeSaveFolder(RowViewModel? row)
+    {
+        if (row is null || _catalog is not { } catalog)
+        {
+            return;
+        }
+
+        string? template = catalog.Data.Games.FirstOrDefault(game => game.Id == row.Id.Value)?.SaveDirTemplate;
+        string current = template is null ? string.Empty : _engine.ResolveSaveFolder(template) ?? template;
+        string? problem = BlockedNotice.For(row.State, row.Name)?.Message;
+        GameId game = row.Id;
+        string name = row.Name;
+        FlowTask = ObserveAsync(async () =>
+        {
+            CatalogChangeResult? result = await _changeSaveFolder.RunAsync(catalog, game, name, current, problem, CancellationToken.None).ConfigureAwait(false);
+            if (result is { Outcome: CatalogChangeOutcome.Saved })
+            {
+                _ui.Post(() => Snackbar.Show(Format(Strings.ChangeSave_Saved, name)));
+            }
+        });
+    }
 
     private void OpenGamesList() => OpenTask = RunOpenAsync(() => _platform.OpenInEditor(_catalogPath), _catalogPath, isFolder: false);
 

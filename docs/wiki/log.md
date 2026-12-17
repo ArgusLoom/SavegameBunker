@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 11, the blocked-game notice and Change save folder
+
+`behaviors/ui-shell.md` gains BHV-UI-200 to 204: the overlap, path-error and can't-check notices with one notice per game, the Change save folder dialog with its live check, and the one write that stores the new folder. BHV-UI-007 and BHV-UI-047 point at them.
+
 ## [2026-12-17] update | phase 7 plan 10, the reminder and the health check
 
 `behaviors/ui-shell.md` gains BHV-UI-194 and 195: the startup reminder (once, last, only open games, nothing stored) and the band buttons Check again and Choose backup folder. BHV-UI-024 and BHV-UI-056 point at them.

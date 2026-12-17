@@ -8,6 +8,82 @@
     xmlns:views="clr-namespace:SavegameBunker.App.Views">
 
     <UserControl.Resources>
+        <!--
+            The field of a folder choice: the text box with Browse and the one status line under it. The first-backup dialog and the
+            Change save folder dialog show the same one, so the live check looks and reads alike in both. It is green with a check for
+            a usable folder and red with an error icon for a refused one, and absent while there is nothing to say.
+        -->
+        <DataTemplate x:Key="FolderFieldTemplate" DataType="{x:Type vm:FolderChoiceViewModel}">
+            <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox
+                x:Name="FolderBox"
+                AutomationProperties.AutomationId="FolderChoiceFolder"
+                Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" />
+            <ui:Button
+                x:Name="FolderBrowse"
+                Grid.Column="1"
+                MinWidth="88"
+                Margin="8,0,0,0"
+                AutomationProperties.AutomationId="FolderChoiceBrowse"
+                Command="{Binding BrowseCommand}"
+                Content="{x:Static p:Strings.FolderChoice_Browse}" />
+        </Grid>
+
+        <StackPanel
+            x:Name="FolderStatus"
+            Margin="0,6,0,0"
+            Orientation="Horizontal">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding StatusText}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <ui:SymbolIcon
+                Margin="0,2,6,0"
+                VerticalAlignment="Top"
+                FontSize="14">
+                <ui:SymbolIcon.Style>
+                    <Style TargetType="ui:SymbolIcon">
+                        <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOkBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Bad}">
+                                <Setter Property="Symbol" Value="ErrorCircle24" />
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ui:SymbolIcon.Style>
+            </ui:SymbolIcon>
+            <TextBlock
+                x:Name="FolderStatusText"
+                MaxWidth="440"
+                Text="{Binding StatusText}"
+                TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOkBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Bad}">
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
         <!-- The body of the recovery dialog: the cards and the link of an interrupted restore (artboard 25). -->
         <DataTemplate DataType="{x:Type vm:RecoveryDialogViewModel}">
             <views:RecoveryDialogView />
@@ -48,72 +124,45 @@
                     Margin="0,16,0,4"
                     Style="{StaticResource LabelText}"
                     Text="{x:Static p:Strings.FolderChoice_Label}" />
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <ui:TextBox
-                        x:Name="FolderBox"
-                        AutomationProperties.AutomationId="FolderChoiceFolder"
-                        Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" />
-                    <ui:Button
-                        x:Name="FolderBrowse"
-                        Grid.Column="1"
-                        MinWidth="88"
-                        Margin="8,0,0,0"
-                        AutomationProperties.AutomationId="FolderChoiceBrowse"
-                        Command="{Binding BrowseCommand}"
-                        Content="{x:Static p:Strings.FolderChoice_Browse}" />
-                </Grid>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FolderFieldTemplate}" />
+            </StackPanel>
+        </DataTemplate>
 
-                <StackPanel
-                    x:Name="FolderStatus"
-                    Margin="0,6,0,0"
-                    Orientation="Horizontal">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
+        <!--
+            The content of the Change save folder dialog (artboard 30): the game's present folder with what is wrong with it, then the
+            new folder's field with its live check. The words come from the view model or from Strings.resx, never from here.
+        -->
+        <DataTemplate DataType="{x:Type vm:ChangeSaveFolderViewModel}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource LabelText}" Text="{x:Static p:Strings.ChangeSave_Current}" />
+                <TextBlock
+                    x:Name="CurrentSaveFolder"
+                    Margin="0,2,0,0"
+                    Style="{StaticResource BodyText}"
+                    Text="{Binding CurrentFolder}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip="{Binding CurrentFolder}" />
+                <TextBlock
+                    x:Name="CurrentSaveFolderProblem"
+                    Margin="0,4,0,0"
+                    Text="{Binding Problem}"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding StatusText}" Value="{x:Null}">
+                                <DataTrigger Binding="{Binding Problem}" Value="{x:Null}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </StackPanel.Style>
-                    <ui:SymbolIcon
-                        Margin="0,2,6,0"
-                        VerticalAlignment="Top"
-                        FontSize="14">
-                        <ui:SymbolIcon.Style>
-                            <Style TargetType="ui:SymbolIcon">
-                                <Setter Property="Symbol" Value="CheckmarkCircle24" />
-                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOkBrush}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Bad}">
-                                        <Setter Property="Symbol" Value="ErrorCircle24" />
-                                        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ui:SymbolIcon.Style>
-                    </ui:SymbolIcon>
-                    <TextBlock
-                        x:Name="FolderStatusText"
-                        MaxWidth="440"
-                        Text="{Binding StatusText}"
-                        TextWrapping="Wrap">
-                        <TextBlock.Style>
-                            <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOkBrush}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Bad}">
-                                        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock
+                    Margin="0,16,0,4"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.ChangeSave_New}" />
+                <ContentControl Content="{Binding Choice}" ContentTemplate="{StaticResource FolderFieldTemplate}" />
             </StackPanel>
         </DataTemplate>
     </UserControl.Resources>

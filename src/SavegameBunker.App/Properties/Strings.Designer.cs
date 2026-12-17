@@ -3272,5 +3272,13 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("SaveFolder_Unreadable", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Save folder of {0} changed..
+        /// </summary>
+        public static string ChangeSave_Saved {
+            get {
+                return ResourceManager.GetString("ChangeSave_Saved", resourceCulture);
+            }
+        }
     }
 }

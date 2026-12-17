@@ -81,7 +81,7 @@ verdict and the per-game actions.
 - **When:** the user chooses Change save folder in the row's More actions menu
 - **Then:** the Change Save Folder dialog (BHV-UI-047) opens pre-filled with the row's current template; confirming writes the games list, replaces the row with the updated game, checks that row again and shows "Save folder updated for {0}."; cancelling changes nothing; a busy row or a running catalog update gives "{0} is busy with a backup or restore — try again when it finishes." or "The games list is being updated — try again in a moment."; a failed write is reported and the row stays as it was. The action is also the repair route for a game whose save folder cannot be found
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1383-L1446@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L70-L71@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L195@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** revised by APP-07 on 2026-12-18: v2 opens the Change save folder dialog from the row menu, the pane menu and the notice of a blocked game, shows what the folder holds and refuses one that cannot be used ([BHV-UI-203](ui-shell.md#bhv-ui-203--change-save-folder-shows-what-a-folder-holds-and-refuses-one-that-cannot-be-used), [BHV-UI-204](ui-shell.md#bhv-ui-204--use-this-folder-changes-only-that-games-save-folder-and-the-game-is-backed-up-again)); the notices are [BHV-UI-200](ui-shell.md#bhv-ui-200--a-game-whose-save-folder-and-backup-folder-overlap-shows-one-notice-with-the-fix-beside-it)
 
 ### BHV-UI-008 — Remove a game from the list
 - **Given:** a game row that is not busy while no catalog write is in flight

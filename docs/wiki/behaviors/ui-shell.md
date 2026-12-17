@@ -11,6 +11,7 @@ sources:
   - .planning/phases/07-app-shell/07-05-PLAN.md
   - .planning/phases/07-app-shell/07-08-PLAN.md
   - .planning/phases/07-app-shell/07-10-PLAN.md
+  - .planning/phases/07-app-shell/07-11-PLAN.md
 ---
 
 # UI shell (v2 window)
@@ -19,7 +20,7 @@ Entries for the v2 main window of Phase 7 (APP-01 to APP-03). The rule behind al
 state": whether a command may run and what a row says come from the operation queue through one observer, and
 a view model never touches a window type. The v1 window is in [ui-main-window.md](ui-main-window.md). The tests
 hold the behaviour; this page maps each ID to its test and does not restate the assertions. IDs 100 to 109 belong
-to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138 to 149, 235 and 240 to 244; plan 07-08 to 150 to 169; plan 07-10 to 185 to 197; later plans of the phase take the next free ranges.
+to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138 to 149, 235 and 240 to 244; plan 07-08 to 150 to 169; plan 07-10 to 185 to 197; plan 07-11 to 200 to 212; later plans of the phase take the next free ranges.
 
 ### BHV-UI-100 — A game is backed up from the window through the queue and the real engine
 - **Test:** `ShellTracerTests.A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now` (App tests)
@@ -432,3 +433,23 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-195 — When the backup folder cannot be reached the band offers Check again and Choose backup folder
 - **Test:** `StartupFlowTests.While_the_drive_is_offline_the_band_and_the_status_bar_say_so_and_Check_again_probes_and_checks_again_and_clears_it` (and `StartupFlowTests.Choose_backup_folder_in_the_band_opens_the_folder_dialog_of_the_first_backup`, `StartupFlowTests.The_band_buttons_of_a_missing_drive_are_enabled_and_run_the_commands_of_the_shell`)
 - **Why it matters:** APP-11, UI-SPEC 4. An offline drive is said in the band and the status bar. Check again reads the list, probes the folder again and checks every game again, and the message goes when the drive is back. Choose backup folder opens the folder dialog of the first backup (07-11 adds the copy offer to the same command). Both buttons are enabled in the real window.
+
+### BHV-UI-200 — A game whose save folder and backup folder overlap shows one notice with the fix beside it
+- **Test:** `OverlapNoticeTests.A_save_folder_that_holds_the_backup_folder_says_so_names_both_paths_and_offers_Change_save_folder_with_a_link` (and `OverlapNoticeTests.A_save_folder_inside_the_backup_folder_says_it_is_inside`, `OverlapNoticeTests.A_game_that_is_not_blocked_has_no_notice_whatever_its_verdict`, `OverlapNoticeTests.A_save_folder_that_only_shares_a_name_prefix_with_the_backup_folder_is_not_an_overlap_but_equal_inside_and_containing_are`, `OverlapNoticeTests.Without_a_backup_folder_no_game_is_called_overlapping`, `BlockedNoticeWindowTests.The_notice_of_a_blocked_game_shows_its_sentence_the_button_and_the_link_and_the_button_opens_the_dialog_inside_the_smallest_window`, `BlockedNoticeWindowTests.The_game_menu_and_the_pane_menu_offer_Change_save_folder_for_every_game`)
+- **Why it matters:** APP-07, UI-SPEC 6 (G2). The pane says which folder contains which, names both paths, and offers Change save folder and the link Choose another backup folder. The comparison is on resolved paths, so a folder that only shares a name prefix is not an overlap and an equal one is. Change save folder is also in the row menu and the pane menu of every game.
+
+### BHV-UI-201 — A save folder path that does not work, or an overlap check that could not finish, says so with its own button
+- **Test:** `OverlapNoticeTests.A_save_folder_path_that_does_not_work_offers_the_same_fix_without_the_link` (and `OverlapNoticeTests.A_folder_that_could_not_be_checked_offers_Check_again`)
+- **Why it matters:** APP-07, UI-SPEC 6 (G7, G8). A path that does not expand on this PC reads "Can't find this game's save folder" with Change save folder, and a check that could not finish is worded by its error with Check again, which reads the list and checks the games again. Neither is ever shown as a game with nothing to back up.
+
+### BHV-UI-202 — One game shows one blocked notice, whatever order the results arrived in
+- **Test:** `OverlapNoticeTests.One_game_shows_one_notice_path_error_before_overlap_before_cant_check` (and `OverlapNoticeTests.In_the_pane_the_blocked_notice_comes_first_and_a_leftover_warning_stands_beside_it`)
+- **Why it matters:** APP-07, T-07-15. The notice comes from the one state of the game, which decides the path error first, the overlap second and the check that could not finish third, so the layout result and the status result cannot tell two stories. In the pane the blocked notice is first and a leftover warning may stand beside it.
+
+### BHV-UI-203 — Change save folder shows what a folder holds and refuses one that cannot be used
+- **Test:** `ChangeSaveFolderFlowTests.A_folder_with_files_says_how_many_and_how_big_and_one_file_is_said_in_the_singular` (and `ChangeSaveFolderFlowTests.A_folder_that_is_not_there_cannot_be_read_or_is_no_path_is_refused_with_its_own_line_and_the_check_asks_for_the_typed_game`, `ChangeSaveFolderFlowTests.A_folder_that_overlaps_the_backup_folder_is_refused_with_the_words_of_the_error_and_the_backup_folder_it_names`, `ChangeSaveFolderFlowTests.A_check_that_could_not_finish_never_offers_the_folder`, `ChangeSaveFolderFlowTests.The_dialog_names_the_game_shows_the_current_folder_and_its_problem_and_has_Use_this_folder_and_Cancel`, `ChangeSaveFolderFlowTests.Use_this_folder_with_a_folder_that_is_not_checked_yet_or_refused_stores_nothing`, `ChangeSaveFolderFlowTests.The_real_engine_counts_the_files_of_a_folder_and_tells_missing_from_found_and_overlap_from_neither`)
+- **Why it matters:** APP-07, UI-SPEC 9, T-07-39. The dialog shows the present folder and its problem, and the live line of the new folder reads "Folder found" with the file count and size, or the reason it cannot be used. A folder that is not there, cannot be read, overlaps the backup folder or could not be checked leaves Use this folder off, and the check runs on resolved paths off the UI thread. A folder that does not exist yet is refused here (a decision of this plan, listed for the owner).
+
+### BHV-UI-204 — Use this folder changes only that game's save folder and the game is backed up again
+- **Test:** `ChangeSaveFolderFlowTests.A_game_blocked_by_an_overlap_is_fixed_by_a_new_save_folder_and_then_backs_up_with_the_other_games_untouched` (and `ChangeSaveFolderFlowTests.Cancel_writes_nothing_and_a_folder_that_overlaps_the_backup_folder_cannot_be_used`, `ChangeSaveFolderFlowTests.Change_save_folder_is_off_while_an_operation_runs_and_on_when_the_queue_is_idle`)
+- **Why it matters:** APP-07, APP-05, T-07-39. The one writer stores the new folder in portable form and nothing else of the games list changes: the game keeps its id and name, so its archives stay with it. Cancel writes nothing, the byte content of the games list is unchanged, and the command is off while an operation runs.

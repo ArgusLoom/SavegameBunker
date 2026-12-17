@@ -430,6 +430,13 @@ internal sealed partial class DetailViewModel : ObservableObject
         }
 
         List<DetailNotice> notices = [];
+
+        // What blocks the game comes first: one notice, whatever order the results arrived in, because the state already decided it.
+        if (BlockedNotice.For(row.State, row.Name) is { } blocked)
+        {
+            notices.Add(blocked);
+        }
+
         if (_failures.TryGetValue(row.Id, out DetailNotice? failure))
         {
             notices.Add(failure);
