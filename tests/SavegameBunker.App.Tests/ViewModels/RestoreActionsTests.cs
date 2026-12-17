@@ -196,11 +196,12 @@ public sealed class RestoreActionsTests(StaHost host)
         FakeEngine engine = Games(("alpha", "Alpha Quest"));
         (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
         await SettleAsync(shell, ui, engine);
-        shell.Rows.SelectedRow = shell.Rows.Rows[0];
-        await DrainAsync(shell, ui, engine);
+
+        // No game is selected: the detail pane would read the folder too, and could take the hold meant for the restore.
+        RowViewModel row = shell.Rows.Rows[0];
         FakeEngine.Gate held = engine.HoldListing();
 
-        Task press = Task.Run(() => shell.RestoreCommand.Execute(null), Ct);
+        Task press = Task.Run(() => shell.RestoreRowCommand.Execute(row), Ct);
         await held.Entered.Task.WaitAsync(Timeout, Ct);
         Task first = await Task.WhenAny(press, Task.Delay(TimeSpan.FromSeconds(5), Ct));
         bool returned = first == press;
@@ -214,7 +215,7 @@ public sealed class RestoreActionsTests(StaHost host)
 
         held.Release();
         await press.WaitAsync(Timeout, Ct);
-        Assert.True(returned, "Ctrl+R waited for the backup folder on the thread that pressed it.");
+        Assert.True(returned, "Restore waited for the backup folder on the thread that pressed it.");
         await ListedAsync(shell, ui);
         await DrainAsync(shell, ui, engine);
         Assert.Empty(dialogs.Requests);
