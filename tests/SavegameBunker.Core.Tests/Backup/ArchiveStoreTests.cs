@@ -159,9 +159,11 @@ public sealed class ArchiveStoreTests : IDisposable
     [Trait("Behavior", "BHV-BACKUP-240")]
     public void Every_name_form_v1_listed_is_listed_with_its_kind_instant_and_a_renamed_zip_on_its_write_time()
     {
-        PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip");
-        PlaceFixture("v1", "partial.zip", "2026-12-08_100001-partial.zip");
-        PlaceFixture("v1", "pre-restore.zip", "2026-12-08_100002-pre-restore.zip");
+        // The listing sorts by write time first, and a copied fixture keeps the time the checkout gave it.
+        DateTime copied = new(2026, 12, 8, 8, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(PlaceFixture("v1", "plain.zip", "2026-12-08_100000.zip"), copied);
+        File.SetLastWriteTimeUtc(PlaceFixture("v1", "partial.zip", "2026-12-08_100001-partial.zip"), copied.AddSeconds(1));
+        File.SetLastWriteTimeUtc(PlaceFixture("v1", "pre-restore.zip", "2026-12-08_100002-pre-restore.zip"), copied.AddSeconds(2));
         string renamed = PlaceFixture("v1", "renamed-by-user.zip", "my-slot.zip");
         DateTime written = new(2026, 1, 2, 3, 4, 6, DateTimeKind.Utc);
         File.SetLastWriteTimeUtc(renamed, written);
