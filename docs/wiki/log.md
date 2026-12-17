@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 05, one state per game
+
+`behaviors/ui-shell.md` gains BHV-UI-115 to 119: `GameState.From` turns a status report, a layout verdict and the backup root presence into one of nine states with its group, urgency and counted flag, in the order path error, overlap, layout unknown, root offline or missing, root not chosen, verdict; a partial backup names its missed files only when the archive says it; a game with save data and no backup folder reads Never backed up; the detail pane note puts unreadable paths before "unusually large". Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 05, indigo tokens
 
 `behaviors/ui-shell.md` gains BHV-UI-113 and 114: the window follows the Windows light or dark setting through `ThemeTokens` and the indigo token dictionaries of UI-SPEC section 2, both dictionaries hold the same keys, and every text and background pair of the table reads at 4.5 to 1. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.

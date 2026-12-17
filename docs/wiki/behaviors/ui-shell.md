@@ -66,3 +66,23 @@ to plan 07-01 and 110 to 119 to plan 07-05; later plans of the phase take the ne
 ### BHV-UI-114 — Both themes define the same keys, and every text and background pair reads at 4.5 to 1
 - **Test:** `ThemeTokensTests.Both_themes_define_the_same_keys_and_every_colour_has_its_brush` (App tests; the contrast theory runs for Light and Dark)
 - **Why it matters:** APP-03, T-07-16. A key that exists in one theme only renders as the default in the other and warns nowhere, so the key sets are compared. Text, secondary text, accent, the status colours on their tints and on the window surfaces, and white on the eight monogram hues are all measured against 4.5 to 1.
+
+### BHV-UI-115 — One state per game, from one function, with its group, urgency and words
+- **Test:** `GameStateTests.Every_verdict_with_every_root_presence_and_save_state_has_exactly_one_state` (App tests; `Only_Current_counts_as_backed_up_and_each_state_has_its_group_and_urgency`, `Every_state_has_its_list_text_detail_text_and_icon_of_section_3_and_12_7` and `A_game_that_could_not_be_fully_read_is_in_Needs_you_and_is_not_counted_as_backed_up` sit beside it)
+- **Why it matters:** APP-03, T-07-15. `GameState.From` is total over every verdict, root presence and save folder state, so the list, the detail pane, the band and the counts cannot disagree, and a value Core adds later fails the theory. Current is the only state that counts as backed up; Unknown and Attention are counted in words. A game that was not fully read reads "Not fully checked", sits in "Needs you" with the changed games and is not counted (G6). A game that cannot be checked sits in "Can't check right now", not in "Needs you". Nothing says "verified" or "protected" (OD16).
+
+### BHV-UI-116 — A path error and a layout verdict come before the root and the verdict
+- **Test:** `GameStateTests.A_path_error_is_Attention_with_every_verdict_every_layout_and_every_root` (App tests; the overlap, unchecked-layout and offline-root theories sit beside it)
+- **Why it matters:** APP-03, G7, G8, T-07-15. The order is path error, overlap, layout unknown, root offline or missing, root not chosen, then the verdict. A save folder whose path does not work on this PC reads "Needs attention", never "No saves yet", and wins over a layout that could not be checked; an overlap names its relation and both paths; an offline or missing backup folder keeps the last backup time seen in this session.
+
+### BHV-UI-117 — A partial backup names the number of files it missed when the archive says it
+- **Test:** `GameStateTests.A_partial_backup_names_the_number_of_files_it_missed_only_when_the_archive_says_it` (App tests)
+- **Why it matters:** APP-03, G16. "Last backup was incomplete · 3 files couldn't be read", the singular for one file, and no number for a v1 archive or an archive whose manifest could not be read, because a number the archive does not hold would be invented.
+
+### BHV-UI-118 — Before a backup folder is chosen a game with save data reads Never backed up
+- **Test:** `GameStateTests.Before_a_backup_folder_is_chosen_a_game_with_save_data_reads_Never_backed_up` (App tests)
+- **Why it matters:** APP-03, PA-16. With no backup folder configured nothing can be compared; a game with saves reads "Never backed up" and a game without reads "No saves yet", not "Can't check right now".
+
+### BHV-UI-119 — The detail pane shows one computed note, and unreadable paths win
+- **Test:** `GameStateTests.The_note_about_unreadable_paths_wins_over_unusually_large_and_names_five_then_counts_the_rest` (App tests)
+- **Why it matters:** APP-03, G9, G13, BHV-UI-058. Paths that could not be read replace "unusually large", at most five are named ("a, b, c, d, e, and 2 more"), names outside ASCII stay intact and a single path has its own sentence. The note the player typed is cut from v2.0 (G13).

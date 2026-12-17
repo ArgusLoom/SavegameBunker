@@ -348,4 +348,108 @@
     <value>{0} TB</value>
     <comment>Size from 1 TB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
   </data>
+  <data name="State_Checking" xml:space="preserve">
+    <value>Checking…</value>
+    <comment>List and detail text while no status has arrived for the game yet. UI-SPEC section 3, transient states.</comment>
+  </data>
+  <data name="State_Current_Detail" xml:space="preserve">
+    <value>Backed up · {0}</value>
+    <comment>Detail line of a backed-up game; {0} is the relative time of the newest backup.</comment>
+  </data>
+  <data name="State_Current_DetailNoTime" xml:space="preserve">
+    <value>Backed up</value>
+    <comment>Detail line of a backed-up game when no backup time is known.</comment>
+  </data>
+  <data name="State_Current_Restored" xml:space="preserve">
+    <value>Backed up · restored the {0} backup</value>
+    <comment>Detail line after a restore (D-04); {0} is the date of the backup the saves equal.</comment>
+  </data>
+  <data name="State_Changed_List" xml:space="preserve">
+    <value>Changed</value>
+    <comment>List text of a game whose saves changed since the last backup.</comment>
+  </data>
+  <data name="State_Changed_Detail" xml:space="preserve">
+    <value>Changed since last backup · last backup {0}</value>
+    <comment>Detail line of a changed game; {0} is the relative time of the newest backup.</comment>
+  </data>
+  <data name="State_Changed_DetailNoTime" xml:space="preserve">
+    <value>Changed since last backup</value>
+    <comment>Detail line of a changed game when no backup time is known.</comment>
+  </data>
+  <data name="State_Partial_List" xml:space="preserve">
+    <value>Last backup incomplete</value>
+    <comment>List text of a game whose newest backup is missing files.</comment>
+  </data>
+  <data name="State_Partial_Detail" xml:space="preserve">
+    <value>Last backup was incomplete</value>
+    <comment>Detail line of an incomplete backup whose archive does not say how many files it missed (G16).</comment>
+  </data>
+  <data name="State_Partial_DetailFile" xml:space="preserve">
+    <value>Last backup was incomplete · 1 file couldn't be read</value>
+    <comment>Detail line of an incomplete backup that missed exactly one file (G16); no arguments.</comment>
+  </data>
+  <data name="State_Partial_DetailFiles" xml:space="preserve">
+    <value>Last backup was incomplete · {0} files couldn't be read</value>
+    <comment>Detail line of an incomplete backup that missed 2 or more files (G16); {0} is the count with the culture's thousands separator.</comment>
+  </data>
+  <data name="State_NotFullyChecked_List" xml:space="preserve">
+    <value>Not fully checked</value>
+    <comment>List text of a game whose save folder could not be read completely (G6).</comment>
+  </data>
+  <data name="State_NotFullyChecked_Detail" xml:space="preserve">
+    <value>Not fully checked · last backup {0}</value>
+    <comment>Detail line of a game that was not fully checked; {0} is the relative time of the newest backup.</comment>
+  </data>
+  <data name="State_NotFullyChecked_DetailNoTime" xml:space="preserve">
+    <value>Not fully checked</value>
+    <comment>Detail line of a game that was not fully checked when no backup time is known.</comment>
+  </data>
+  <data name="State_NoSaves_List" xml:space="preserve">
+    <value>No saves yet</value>
+    <comment>List text of a game with nothing to back up.</comment>
+  </data>
+  <data name="State_NoSaves_Detail" xml:space="preserve">
+    <value>No save data yet · the save folder doesn't exist yet</value>
+    <comment>Detail line of a game with nothing to back up. UI-SPEC section 3.</comment>
+  </data>
+  <data name="State_Unknown_List" xml:space="preserve">
+    <value>Last {0}</value>
+    <comment>List text of a game that cannot be checked right now; {0} is the relative time of the last known backup ("Last 2 days ago"). Draft wording of the spec table.</comment>
+  </data>
+  <data name="State_Unknown_ListNoTime" xml:space="preserve">
+    <value>Can't check</value>
+    <comment>List text of a game that cannot be checked right now when no backup time is known. Draft (PA-22).</comment>
+  </data>
+  <data name="State_Unknown_Detail" xml:space="preserve">
+    <value>Can't check right now · last backup {0}</value>
+    <comment>Detail line of a game that cannot be checked right now; {0} is the relative time of the last known backup.</comment>
+  </data>
+  <data name="State_Unknown_DetailNoTime" xml:space="preserve">
+    <value>Can't check right now</value>
+    <comment>Detail line of a game that cannot be checked right now when no backup time is known.</comment>
+  </data>
+  <data name="State_Attention_List" xml:space="preserve">
+    <value>Blocked</value>
+    <comment>List text of a game that needs the player to change something (G7, APP-07).</comment>
+  </data>
+  <data name="State_Attention_Detail" xml:space="preserve">
+    <value>Needs attention</value>
+    <comment>Detail line of a game that needs attention; an InfoBar names the reason and the fix.</comment>
+  </data>
+  <data name="Note_UnusuallyLarge" xml:space="preserve">
+    <value>This folder is unusually large — make sure it's the right one</value>
+    <comment>Computed note of the detail pane (G13, BHV-UI-058) for an oversized save folder; v1 wording.</comment>
+  </data>
+  <data name="Note_UnreadablePath" xml:space="preserve">
+    <value>1 path could not be read and is not counted here or backed up: {0}</value>
+    <comment>Computed note for exactly one unreadable path; {0} is its name.</comment>
+  </data>
+  <data name="Note_UnreadablePaths" xml:space="preserve">
+    <value>{0} paths could not be read and are not counted here or backed up: {1}</value>
+    <comment>Computed note for 2 or more unreadable paths; {0} is the count, {1} the names (G9).</comment>
+  </data>
+  <data name="Note_NamesAndMore" xml:space="preserve">
+    <value>{0}, and {1} more</value>
+    <comment>The first five names of unreadable paths followed by the rest (G9); {0} is the comma-separated names, {1} the count of the others.</comment>
+  </data>
 </root>

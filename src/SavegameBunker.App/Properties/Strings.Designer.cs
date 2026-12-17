@@ -808,5 +808,213 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Size_Terabytes", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking….
+        /// </summary>
+        public static string State_Checking {
+            get {
+                return ResourceManager.GetString("State_Checking", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up · {0}.
+        /// </summary>
+        public static string State_Current_Detail {
+            get {
+                return ResourceManager.GetString("State_Current_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up.
+        /// </summary>
+        public static string State_Current_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_Current_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up · restored the {0} backup.
+        /// </summary>
+        public static string State_Current_Restored {
+            get {
+                return ResourceManager.GetString("State_Current_Restored", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Changed.
+        /// </summary>
+        public static string State_Changed_List {
+            get {
+                return ResourceManager.GetString("State_Changed_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Changed since last backup · last backup {0}.
+        /// </summary>
+        public static string State_Changed_Detail {
+            get {
+                return ResourceManager.GetString("State_Changed_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Changed since last backup.
+        /// </summary>
+        public static string State_Changed_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_Changed_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup incomplete.
+        /// </summary>
+        public static string State_Partial_List {
+            get {
+                return ResourceManager.GetString("State_Partial_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup was incomplete.
+        /// </summary>
+        public static string State_Partial_Detail {
+            get {
+                return ResourceManager.GetString("State_Partial_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup was incomplete · 1 file couldn't be read.
+        /// </summary>
+        public static string State_Partial_DetailFile {
+            get {
+                return ResourceManager.GetString("State_Partial_DetailFile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup was incomplete · {0} files couldn't be read.
+        /// </summary>
+        public static string State_Partial_DetailFiles {
+            get {
+                return ResourceManager.GetString("State_Partial_DetailFiles", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not fully checked.
+        /// </summary>
+        public static string State_NotFullyChecked_List {
+            get {
+                return ResourceManager.GetString("State_NotFullyChecked_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not fully checked · last backup {0}.
+        /// </summary>
+        public static string State_NotFullyChecked_Detail {
+            get {
+                return ResourceManager.GetString("State_NotFullyChecked_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not fully checked.
+        /// </summary>
+        public static string State_NotFullyChecked_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_NotFullyChecked_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No saves yet.
+        /// </summary>
+        public static string State_NoSaves_List {
+            get {
+                return ResourceManager.GetString("State_NoSaves_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No save data yet · the save folder doesn't exist yet.
+        /// </summary>
+        public static string State_NoSaves_Detail {
+            get {
+                return ResourceManager.GetString("State_NoSaves_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last {0}.
+        /// </summary>
+        public static string State_Unknown_List {
+            get {
+                return ResourceManager.GetString("State_Unknown_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check.
+        /// </summary>
+        public static string State_Unknown_ListNoTime {
+            get {
+                return ResourceManager.GetString("State_Unknown_ListNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check right now · last backup {0}.
+        /// </summary>
+        public static string State_Unknown_Detail {
+            get {
+                return ResourceManager.GetString("State_Unknown_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check right now.
+        /// </summary>
+        public static string State_Unknown_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_Unknown_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string State_Attention_List {
+            get {
+                return ResourceManager.GetString("State_Attention_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Needs attention.
+        /// </summary>
+        public static string State_Attention_Detail {
+            get {
+                return ResourceManager.GetString("State_Attention_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This folder is unusually large — make sure it's the right one.
+        /// </summary>
+        public static string Note_UnusuallyLarge {
+            get {
+                return ResourceManager.GetString("Note_UnusuallyLarge", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 path could not be read and is not counted here or backed up: {0}.
+        /// </summary>
+        public static string Note_UnreadablePath {
+            get {
+                return ResourceManager.GetString("Note_UnreadablePath", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} paths could not be read and are not counted here or backed up: {1}.
+        /// </summary>
+        public static string Note_UnreadablePaths {
+            get {
+                return ResourceManager.GetString("Note_UnreadablePaths", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, and {1} more.
+        /// </summary>
+        public static string Note_NamesAndMore {
+            get {
+                return ResourceManager.GetString("Note_NamesAndMore", resourceCulture);
+            }
+        }
     }
 }

@@ -57,11 +57,17 @@ internal static class RelativeTimeFormat
     }
 
     /// <summary>
-    /// The exact moment as "25 Nov 2026, 21:14": day, abbreviated month and year in the order the culture's
-    /// short date uses (day first, month first or year first), then the culture's short time. It appears next
+    /// The exact moment as "25 Nov 2026, 21:14": the date of <see cref="Date"/>, then the culture's short time. It appears next
     /// to a relative time (UI-SPEC section 12.3).
     /// </summary>
-    internal static string Absolute(DateTime value, CultureInfo culture)
+    internal static string Absolute(DateTime value, CultureInfo culture) =>
+        Date(value, culture) + ", " + value.ToString("t", culture);
+
+    /// <summary>
+    /// Day, abbreviated month and year in the order the culture's short date uses (day first, month first or year first):
+    /// "25 Nov 2026", "Nov 25, 2026".
+    /// </summary>
+    internal static string Date(DateTime value, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
         string shortDate = culture.DateTimeFormat.ShortDatePattern;
@@ -70,7 +76,7 @@ internal static class RelativeTimeFormat
         int year = shortDate.IndexOf('y', StringComparison.Ordinal);
 
         string pattern = year < day && year < month ? "yyyy MMM d" : month < day ? "MMM d, yyyy" : "d MMM yyyy";
-        return value.ToString(pattern, culture) + ", " + value.ToString("t", culture);
+        return value.ToString(pattern, culture);
     }
 
     /// <summary>Picks the singular or plural authored sentence; neither is composed here.</summary>
