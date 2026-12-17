@@ -12,6 +12,7 @@ using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Restore;
 
@@ -220,6 +221,37 @@ public sealed class RestoreWindowTests(StaHost host)
 
             swap.Released.TrySetResult();
             await rig.UntilAsync(() => engine.Queue.Current.Kind is null);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-176")]
+    public async Task The_several_games_view_offers_Restore_newest_backups_and_its_button_starts_the_run_with_the_first_game()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            var engine = new FakeEngine(("alpha", "Alpha Quest"), ("beta", "Beta Run"))
+            {
+                StatusResult = game => Reports.Of(StatusVerdictKind.Changed, newest: Newest, game: game.Value),
+                Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Newest)]),
+            };
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Shell.Rows.SetSelection([GameId.Create("alpha")!, GameId.Create("beta")!], GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            System.Windows.Controls.Button restore = Visuals.All(rig.Window).OfType<System.Windows.Controls.Button>().First(button => button.Content as string == Strings.Detail_Multi_Restore);
+            Assert.True(restore.IsVisible);
+            Assert.True(restore.IsEnabled);
+            Invoke(restore);
+            ShellDialog dialog = await ShownAsync(rig);
+
+            Assert.Equal(Fmt(Strings.Restore_Prompt_TitleBulk, "Alpha Quest", 1, 2), Visuals.Get<System.Windows.Controls.TextBlock>(dialog, "DialogTitle").Text);
+            string[] ids = [.. Visuals.All(dialog).OfType<System.Windows.Controls.Button>().Select(AutomationProperties.GetAutomationId).Where(id => id.StartsWith("DialogButton:", StringComparison.Ordinal))];
+            Assert.Equal(["DialogButton:restore", "DialogButton:skip", "DialogButton:cancel"], ids);
+
+            Key(Visuals.Get<FrameworkElement>(dialog, "DialogBody"), System.Windows.Input.Key.Enter);
+            await rig.UntilAsync(() => Open(rig) is null && engine.Queue.Current.Kind is null);
+            Assert.Single(engine.RestoreLog);
         });
     }
 }

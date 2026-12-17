@@ -16,7 +16,17 @@ namespace SavegameBunker.App.ViewModels;
 /// <param name="Id">The game.</param>
 /// <param name="Name">The name the player gave it.</param>
 /// <param name="Archive">The archive to restore, as the listing returned it.</param>
-internal sealed record RestoreTarget(GameId Id, string Name, StoredArchive Archive);
+/// <param name="Place">The place of this game in a restore of several games, counted from 1; 1 for a restore of one game.</param>
+/// <param name="Total">How many games the restore covers; 1 for a restore of one game.</param>
+internal sealed record RestoreTarget(GameId Id, string Name, StoredArchive Archive, int Place = 1, int Total = 1);
+
+/// <summary>
+/// What a restore of several games covers and what it leaves out, decided once before it starts so the order cannot change under it.
+/// </summary>
+/// <param name="Targets">The games to restore, in list order, each with its newest restorable backup.</param>
+/// <param name="NoBackup">The names of the selected games that have no backup a restore can take.</param>
+/// <param name="Locked">The names of the selected games whose interrupted restore is still open.</param>
+internal sealed record BulkRestorePlan(IReadOnlyList<RestoreTarget> Targets, IReadOnlyList<string> NoBackup, IReadOnlyList<string> Locked);
 
 /// <summary>
 /// Starts a restore as a queued operation. The question goes through the queue's own awaiting-confirmation phase, so the
@@ -113,6 +123,38 @@ internal sealed class RestoreActions
         ArgumentNullException.ThrowIfNull(failed);
         string cause = Messages.Describe(failed.Error);
         return failed.RecoveryPending ? [Format(Strings.Restore_Pending, CultureInfo.CurrentCulture, name), cause] : [cause];
+    }
+
+    /// <summary>
+    /// Takes the selected games in list order, each with its listing (newest first), and decides which are restored: a game with an open
+    /// interrupted restore and a game without a restorable backup are left out and named (BHV-UI-178).
+    /// </summary>
+    public static BulkRestorePlan Plan(IReadOnlyList<(RowViewModel Row, IReadOnlyList<StoredArchive> Archives)> selectedInListOrder)
+    {
+        ArgumentNullException.ThrowIfNull(selectedInListOrder);
+        return new BulkRestorePlan([], [], []);
+    }
+
+    /// <summary>The one line a restore of several games ends with: how many were restored, the failed and skipped games, and the games left out.</summary>
+    public static string ResultText(BulkRestorePlan plan, int restored, IReadOnlyList<string> failed, IReadOnlyList<string> declined)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(failed);
+        ArgumentNullException.ThrowIfNull(declined);
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Starts one operation that restores the games of <paramref name="plan"/> one after the other, asking before each. A busy queue
+    /// answers with a result that is not started. <paramref name="onDone"/> hears the closing line on the UI thread.
+    /// </summary>
+    public StartResult StartBulk(CatalogLoad catalog, BulkRestorePlan plan, Action<string> onDone)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(onDone);
+        _ = _ui;
+        return StartResult.Busy();
     }
 
     /// <summary>Starts the restore of one game. A busy queue answers with a result that is not started and nothing changes.</summary>

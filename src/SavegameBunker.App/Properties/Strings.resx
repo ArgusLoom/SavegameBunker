@@ -1204,4 +1204,44 @@
     <value>Backed up · restored the {0} backup {1}</value>
     <comment>Detail line after a restore in this session (D-04); {0} is the date of the backup the saves equal, {1} says when it was restored, relative.</comment>
   </data>
+  <data name="Restore_Bulk_Single" xml:space="preserve">
+    <value>Restored {0}.</value>
+    <comment>Result of a restore of several games that ended with one game restored; {0} is the game.</comment>
+  </data>
+  <data name="Restore_Bulk_All" xml:space="preserve">
+    <value>Restored all {0} games.</value>
+    <comment>Result of a restore of several games when every game was restored; {0} is how many.</comment>
+  </data>
+  <data name="Restore_Bulk_Partial" xml:space="preserve">
+    <value>Restored {0} of {1} games.</value>
+    <comment>Result of a restore of several games when some were not restored; {0} is how many were, {1} how many the run covered.</comment>
+  </data>
+  <data name="Restore_Bulk_Failed" xml:space="preserve">
+    <value>Failed: {0}.</value>
+    <comment>Added to the result of a restore of several games: the names of the games that failed. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Bulk_Skipped" xml:space="preserve">
+    <value>Skipped: {0}.</value>
+    <comment>Added to the result of a restore of several games: the names of the games the player skipped. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Bulk_NoBackup_One" xml:space="preserve">
+    <value>{0} has no backup to restore.</value>
+    <comment>Caption of a restore of several games for one game that was left out because no backup can be restored; {0} is the game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Bulk_NoBackup_Many" xml:space="preserve">
+    <value>{0} games have no backup to restore.</value>
+    <comment>Caption of a restore of several games when more than one game was left out for want of a backup; the band counts instead of naming (owner, 2026-12-10).</comment>
+  </data>
+  <data name="Restore_Bulk_Locked_One" xml:space="preserve">
+    <value>{0} has an unfinished restore.</value>
+    <comment>Caption of a restore of several games for one game that was left out because an interrupted restore of it is still open (UI-SPEC section 16, R-01); {0} is the game.</comment>
+  </data>
+  <data name="Restore_Bulk_Locked_Many" xml:space="preserve">
+    <value>{0} games have an unfinished restore.</value>
+    <comment>Caption of a restore of several games when more than one game was left out for an open interrupted restore; the band counts instead of naming.</comment>
+  </data>
+  <data name="Band_BulkRestoring_Title" xml:space="preserve">
+    <value>Restoring {0} of {1} · {2}</value>
+    <comment>Title of the verdict band during a restore of several games; {0} is the place of the running game, {1} how many games the run covers, {2} the game.</comment>
+  </data>
 </root>

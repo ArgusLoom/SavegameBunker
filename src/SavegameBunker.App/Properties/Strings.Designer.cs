@@ -2520,5 +2520,85 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("State_Current_RestoredNow", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0}..
+        /// </summary>
+        public static string Restore_Bulk_Single {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Single", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored all {0} games..
+        /// </summary>
+        public static string Restore_Bulk_All {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_All", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0} of {1} games..
+        /// </summary>
+        public static string Restore_Bulk_Partial {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Partial", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Failed: {0}..
+        /// </summary>
+        public static string Restore_Bulk_Failed {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Failed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped: {0}..
+        /// </summary>
+        public static string Restore_Bulk_Skipped {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Skipped", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no backup to restore..
+        /// </summary>
+        public static string Restore_Bulk_NoBackup_One {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_NoBackup_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have no backup to restore..
+        /// </summary>
+        public static string Restore_Bulk_NoBackup_Many {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_NoBackup_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has an unfinished restore..
+        /// </summary>
+        public static string Restore_Bulk_Locked_One {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Locked_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have an unfinished restore..
+        /// </summary>
+        public static string Restore_Bulk_Locked_Many {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Locked_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0} of {1} · {2}.
+        /// </summary>
+        public static string Band_BulkRestoring_Title {
+            get {
+                return ResourceManager.GetString("Band_BulkRestoring_Title", resourceCulture);
+            }
+        }
     }
 }

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 09, restore of several games
+
+`behaviors/ui-shell.md` gains BHV-UI-176 to 179: one question per game in list order with the place and the next game named, skip and Cancel all, games left out and named, and a closing line that follows the core rules with no leak between two runs. `ui-main-window.md` BHV-UI-011 gains a v2 coverage line.
+
 ## [2026-12-17] update | phase 7 plan 09, restore of one game
 
 `behaviors/ui-shell.md` gains BHV-UI-170 to 175 and 236: the restore question and its default button, a declined question that writes nothing, the words after a restore, the warning of a leftover folder, the dialogs of a restore that stopped, the cancel that ends at the final step, and the lock after an open interrupted restore that disables Restore and never Back up. `ui-main-window.md` BHV-UI-004 and 005 and `ui-dialogs.md` BHV-UI-050 gain a v2 coverage line.

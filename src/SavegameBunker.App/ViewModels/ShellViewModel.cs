@@ -81,6 +81,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         RestoreCommand = Gate.MakeStart(RestoreSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanRestore: true });
         RestoreRowCommand = Gate.MakeStart<RowViewModel>(RestoreRow, row => _catalog is { Fatal: null } && row is { CanRestore: true });
         RestoreBackupCommand = Gate.MakeStart<BackupEntry>(RestoreEntry, entry => _catalog is { Fatal: null } && entry is not null && Rows.SelectedRow is { CanRestore: true });
+        RestoreSelectedGamesCommand = Gate.MakeStart(RestoreSelectedGames, () => _catalog is { Fatal: null } && Rows.SelectedIds.Count > 0);
         OpenFolderCommand = Gate.MakeWindowAction<string>(OpenFolderAt, path => !string.IsNullOrEmpty(path));
 
         // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
@@ -161,6 +162,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Restores one backup of the selected game; the <see cref="BackupEntry"/> of the pane is the parameter.</summary>
     public RelayCommand<object> RestoreBackupCommand { get; }
+
+    /// <summary>Restores the newest backup of every selected game, one after the other, asking before each (the several-games view).</summary>
+    public RelayCommand RestoreSelectedGamesCommand { get; }
 
     /// <summary>Opens a folder in Explorer, such as the one a leftover warning names; the path is the parameter.</summary>
     public RelayCommand<object> OpenFolderCommand { get; }
@@ -319,6 +323,11 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         {
             RestoreNewest(row);
         }
+    }
+
+    private void RestoreSelectedGames()
+    {
+        _ = this;
     }
 
     private void RestoreRow(RowViewModel? row)
