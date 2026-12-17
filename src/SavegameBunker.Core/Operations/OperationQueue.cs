@@ -295,6 +295,31 @@ public sealed class OperationQueue
         Deliver();
     }
 
+    // The inverse of EnterFinishing, for an operation that has more than one final step (a bulk restore). In the same critical
+    // section as CancelCurrent, so a cancel recorded while Finishing is either seen here and signalled now, or arrives later and
+    // finds the phase Running: none is lost and none is signalled twice.
+    internal void LeaveFinishing(OperationId id)
+    {
+        lock (_gate)
+        {
+            if (_current.Id != id || _current.Phase != QueuePhase.Finishing || _running is not { } running)
+            {
+                return;
+            }
+
+            bool cancelRequested = _current.CancelRequested;
+            Publish(_current with { Phase = QueuePhase.Running });
+
+            // Slot.Cancel runs no callback inline (CancelAsync), so it is safe under the lock, as in CancelCurrent.
+            if (cancelRequested)
+            {
+                running.Cancel();
+            }
+        }
+
+        Deliver();
+    }
+
     internal void ReportGameCompleted(OperationId id, GameId game, GameOutcome outcome)
     {
         lock (_gate)

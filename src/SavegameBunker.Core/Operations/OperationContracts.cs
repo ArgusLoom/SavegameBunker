@@ -206,7 +206,7 @@ public sealed class OperationContext
     /// cancel that was recorded meanwhile now reaches the body's token. A bulk restore calls it after each game's swap, so the
     /// next game's question and extraction can be answered and cancelled again. It changes nothing outside Finishing.
     /// </summary>
-    public void LeaveFinishing() => _queue.ChangeState(Id, state => state);
+    public void LeaveFinishing() => _queue.LeaveFinishing(Id);
 
     /// <summary>Tells the observer that <paramref name="game"/> finished with <paramref name="outcome"/>.</summary>
     public void ReportGameCompleted(GameId game, GameOutcome outcome)
