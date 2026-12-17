@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-12-17T07:39:37.970Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-12-17T07:54:47.575Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: 828a81cce53575d1a45ea3919ead88a7ccb76894
+state_head: debf036be5e39fc028b9735f518e58b30f598426
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 64
+  completed_plans: 65
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 2 of 14
+Plan: 3 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -192,6 +192,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: Start enablement is a pure function of OperationState: Idle, or a running StatusSweep nobody cancelled (PA-13); Cancel only for a running non-sweep kind
 - [Phase 07]: ShellViewModel attaches its QueueBridge in its constructor and posts the initial list through IUiDispatcher, so rows are only written on the UI thread
 - [Phase 07]: WpfDispatcher is created through ForCurrentThread() because RS0030 bans System.Windows.Threading outside Views and Infrastructure
+- [Phase 07]: 07-02: the skipped count is filled in StatusEngine on the baseline path and the legacy-rule path, because a first-ever partial v2 backup has no complete baseline
+- [Phase 07]: 07-02: StatusChecked is a class carrying a StatusReport (CS8864 forbids a record deriving from GameOutcome); 07-PATTERNS.md said otherwise
+- [Phase 07]: 07-02: ProbeRoot gives no answer for access denied (Directory.Exists does not throw for it); IsRootReachable is ProbeRoot == Available
 
 ## Pending Todos
 
@@ -420,8 +423,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-17T07:39:36.785Z
-**Stopped At:** Completed 07-01-PLAN.md
+**Last Date:** 2026-12-17T07:54:46.170Z
+**Stopped At:** Completed 07-02-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -502,3 +505,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 05 P10 | 25min | 3 tasks | 11 files |
 | Phase 05 P11 | 10min | 3 tasks | 12 files |
 | Phase 07 P01 | 45min | 3 tasks | 29 files |
+| Phase 07 P02 | 40min | 3 tasks | 12 files |
