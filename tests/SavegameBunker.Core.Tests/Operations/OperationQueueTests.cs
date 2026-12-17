@@ -699,6 +699,55 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    public async Task LeaveFinishing_returns_to_Running_and_a_cancel_made_in_Finishing_now_reaches_the_token()
+    {
+        // A bulk restore leaves the final step after each game; a cancel asked for during the swap must not be lost for the next game.
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource finishing = NewGate();
+        TaskCompletionSource left = NewGate();
+        TaskCompletionSource<bool> tokenCancelled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        queue.TryStart(new OperationRequest(OperationKind.BulkRestore, async (context, token) =>
+        {
+            context.EnterFinishing();
+            finishing.SetResult();
+            await left.Task;
+            context.LeaveFinishing();
+            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(30));
+            try
+            {
+                await Task.Delay(Timeout.Infinite, CancellationTokenSource.CreateLinkedTokenSource(token, timeout.Token).Token);
+            }
+            catch (OperationCanceledException)
+            {
+                tokenCancelled.SetResult(token.IsCancellationRequested);
+            }
+        }));
+        await finishing.Task;
+        queue.CancelCurrent();
+        Assert.Equal(QueuePhase.Finishing, queue.Current.Phase);
+
+        left.SetResult();
+
+        Assert.True(await tokenCancelled.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+        await queue.Drained;
+        Assert.Contains(observer.States, state => state.Phase == QueuePhase.Running && state.CancelRequested);
+    }
+
+    [Fact]
+    public async Task LeaveFinishing_outside_Finishing_changes_nothing()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        queue.TryStart(new OperationRequest(OperationKind.BulkRestore, (context, _) =>
+        {
+            context.LeaveFinishing();
+            return Task.CompletedTask;
+        }));
+        await queue.Drained;
+
+        Assert.Equal([QueuePhase.Running, QueuePhase.Idle], observer.States.Select(state => state.Phase));
+    }
+
+    [Fact]
     public async Task A_cancel_racing_EnterFinishing_cancels_the_token_only_when_it_was_recorded_before_Finishing()
     {
         // The phase check and the token signal must sit in one critical section with EnterFinishing:
