@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Infrastructure;
+using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Progress;
@@ -18,6 +19,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private readonly IShellEngine _engine;
     private readonly IUiDispatcher _ui;
+    private readonly IShellPlatform _platform;
     private readonly string _catalogPath;
     private readonly BackupActions _backup;
     private readonly StatusSweep _sweep;
@@ -28,14 +30,16 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// Creates the view model and attaches its bridge to the queue, which must happen before the first
     /// operation starts. <paramref name="catalogPath"/> is the catalog the window shows.
     /// </summary>
-    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath)
+    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath, IShellPlatform platform)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(ui);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(catalogPath);
+        ArgumentNullException.ThrowIfNull(platform);
         _engine = engine;
         _ui = ui;
+        _platform = platform;
         _catalogPath = catalogPath;
         Rows = new RowListViewModel(clock);
         Band = new VerdictBandViewModel(Rows, clock);
@@ -49,6 +53,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         // A game that has not been checked has no Back up (UI-SPEC section 12.2); the gate adds the queue.
         BackUpCommand = Gate.MakeStart(BackUpSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanBackUp: true });
         CancelCommand = Gate.MakeCancel(engine.Queue.CancelCurrent);
+
+        // The menus act on the row they were opened from and take it as the parameter; a shortcut acts on the selection (APP-12).
+        BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
+        RefreshCommand = Gate.MakeStart(Refresh);
+        OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
+        OpenGamesListCommand = Gate.MakeWindowAction<object>(_ => OpenGamesList());
         Rows.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(RowListViewModel.SelectedGameId))
@@ -56,7 +66,11 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
                 BackUpCommand.NotifyCanExecuteChanged();
             }
         };
-        Rows.StateApplied += (_, _) => BackUpCommand.NotifyCanExecuteChanged();
+        Rows.StateApplied += (_, _) =>
+        {
+            BackUpCommand.NotifyCanExecuteChanged();
+            BackUpRowCommand.NotifyCanExecuteChanged();
+        };
         engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, Band, text => StatusText = text));
 
         // Relative times move on without a sweep: once a minute, on the UI thread, from the injected clock.
@@ -83,6 +97,24 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Cancels the running operation.</summary>
     public RelayCommand CancelCommand { get; }
+
+    /// <summary>Backs up the game of the row a menu was opened from; the row is the parameter.</summary>
+    public RelayCommand<RowViewModel> BackUpRowCommand { get; }
+
+    /// <summary>Reads the games list again and checks every game; the selection stays.</summary>
+    public RelayCommand RefreshCommand { get; }
+
+    /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
+    public RelayCommand<RowViewModel> OpenSaveFolderCommand { get; }
+
+    /// <summary>Opens the games list in the editor.</summary>
+    public RelayCommand<object> OpenGamesListCommand { get; }
+
+    /// <summary>The refresh in flight, for a test to wait for; completed when none runs.</summary>
+    internal Task RefreshTask { get; private set; } = Task.CompletedTask;
+
+    /// <summary>The last platform call in flight, for a test to wait for; completed when none runs.</summary>
+    internal Task OpenTask { get; private set; } = Task.CompletedTask;
 
     /// <summary>True when the catalog loaded and holds no game: the window shows the first-run centre and no band (UI-SPEC section 11).</summary>
     [ObservableProperty]
@@ -184,7 +216,23 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void BackUpSelected()
     {
-        if (_catalog is not { } catalog || Rows.SelectedGameId is not { } game)
+        if (Rows.SelectedGameId is { } game)
+        {
+            BackUp(game);
+        }
+    }
+
+    private void BackUpRow(RowViewModel? row)
+    {
+        if (row is not null)
+        {
+            BackUp(row.Id);
+        }
+    }
+
+    private void BackUp(GameId game)
+    {
+        if (_catalog is not { } catalog)
         {
             return;
         }
@@ -192,4 +240,62 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         // A busy queue answers "not started" and nothing is shown: the gate disabled the command already.
         _backup.Start(catalog, game);
     }
+
+    // One load at a time is enough: the gate disables Refresh while anything but a sweep runs, and a second load invalidates the first sweep.
+    private void Refresh() => RefreshTask = ObserveAsync(() => LoadAsync(CancellationToken.None));
+
+    private void OpenSaveFolder(RowViewModel? row)
+    {
+        if (row is null || _catalog is not { } catalog)
+        {
+            return;
+        }
+
+        string? template = catalog.Data.Games.FirstOrDefault(game => game.Id == row.Id.Value)?.SaveDirTemplate;
+        string? folder = template is null ? null : _engine.ResolveSaveFolder(template);
+        if (folder is null)
+        {
+            StatusText = Strings.Open_NoSaveFolder;
+            return;
+        }
+
+        OpenTask = RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: true);
+    }
+
+    private void OpenGamesList() => OpenTask = RunOpenAsync(() => _platform.OpenInEditor(_catalogPath), _catalogPath, isFolder: false);
+
+    // The platform call runs on the pool: a dead share must not freeze the window. The words are chosen here, on the UI thread.
+    private async Task RunOpenAsync(Func<OpenResult> open, string path, bool isFolder)
+    {
+        OpenResult result = await Task.Run(open).ConfigureAwait(false);
+        _ui.Post(() => ReportOpen(result, path, isFolder));
+    }
+
+    // A failure is never silent (BHV-UI-006, BHV-UI-028). Success needs no words yet: Explorer or the editor is the answer.
+    private void ReportOpen(OpenResult result, string path, bool isFolder) =>
+        StatusText = result.Outcome switch
+        {
+            OpenOutcome.Opened => null,
+            OpenOutcome.OpenedInExplorer => Format(Strings.Open_OpenedInExplorer, path),
+            OpenOutcome.NotFound => isFolder ? Strings.Open_NoSaveFolder : Strings.Open_NotFound,
+            _ => Format(Strings.Open_Failed, path, result.Detail ?? string.Empty),
+        };
+
+    private static string Format(string template, params object[] arguments) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(template), arguments);
+
+    // A task that nobody awaits must not lose its failure: it becomes the status text, as a body that throws does.
+#pragma warning disable CA1031 // Whatever a reload throws must reach the player as a sentence, not vanish in an unobserved task.
+    private async Task ObserveAsync(Func<Task> work)
+    {
+        try
+        {
+            await work().ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            _ui.Post(() => StatusText = Strings.Shell_OperationFaulted);
+        }
+    }
+#pragma warning restore CA1031
 }

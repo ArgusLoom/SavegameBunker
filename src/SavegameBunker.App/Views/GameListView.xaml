@@ -22,6 +22,18 @@
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
 
+        <!--
+            The row with its menu. Tag carries the shell, the one DataContext that owns the commands; the menu reads it from its
+            placement target (see GameMenu in MainWindow.xaml).
+        -->
+        <Style
+            x:Key="GameRowWithMenu"
+            BasedOn="{StaticResource GameRowItem}"
+            TargetType="{x:Type ui:ListViewItem}">
+            <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+            <Setter Property="ContextMenu" Value="{DynamicResource GameMenu}" />
+        </Style>
+
         <!--  The state icon of a row; a state without an icon (the relative time of a backed-up game) takes no room.  -->
         <Style
             x:Key="RowToneIcon"
@@ -156,7 +168,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ui:TextBox
@@ -177,7 +188,7 @@
                 Margin="8,0,8,0"
                 Background="Transparent"
                 BorderThickness="0"
-                ItemContainerStyle="{StaticResource GameRowItem}"
+                ItemContainerStyle="{StaticResource GameRowWithMenu}"
                 ItemTemplate="{StaticResource GameRowTemplate}"
                 ItemsSource="{Binding Source={StaticResource RowsView}}"
                 ScrollViewer.CanContentScroll="True"
@@ -234,32 +245,5 @@
                 </StackPanel>
             </StackPanel>
         </Grid>
-
-        <StackPanel
-            Grid.Row="2"
-            Margin="16,8,16,16"
-            Orientation="Horizontal">
-            <ui:Button
-                x:Name="AddGameButton"
-                Content="{x:Static p:Strings.Shell_AddGame}"
-                IsEnabled="False"
-                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                ToolTipService.ShowOnDisabled="True">
-                <ui:Button.Icon>
-                    <ui:SymbolIcon Symbol="Add24" />
-                </ui:Button.Icon>
-            </ui:Button>
-            <ui:Button
-                x:Name="FindGamesButton"
-                Margin="8,0,0,0"
-                Content="{x:Static p:Strings.Shell_FindGames}"
-                IsEnabled="False"
-                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                ToolTipService.ShowOnDisabled="True">
-                <ui:Button.Icon>
-                    <ui:SymbolIcon Symbol="Search24" />
-                </ui:Button.Icon>
-            </ui:Button>
-        </StackPanel>
     </Grid>
 </UserControl>

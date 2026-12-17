@@ -35,6 +35,22 @@ public sealed partial class GameListView : UserControl
             }
         };
         GameList.PreviewKeyDown += OnPreviewKeyDown;
+        GameList.PreviewMouseRightButtonDown += OnPreviewRightButtonDown;
+    }
+
+    // A right-click on a game that is not selected selects it first, so the menu that opens is the menu of the game the pointer
+    // is on and the pane follows it (UI-SPEC section 8). A right-click on a selected game keeps a multi-selection as it is.
+    private void OnPreviewRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_rows is null || e.OriginalSource is not DependencyObject source)
+        {
+            return;
+        }
+
+        if (ItemsControl.ContainerFromElement(GameList, source) is ListViewItem { DataContext: RowViewModel row } && !_rows.SelectedIds.Contains(row.Id))
+        {
+            _rows.SelectOnly(row.Id);
+        }
     }
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)

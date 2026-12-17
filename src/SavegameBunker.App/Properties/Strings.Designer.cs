@@ -1760,5 +1760,133 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("FirstRun_Hint", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up.
+        /// </summary>
+        public static string Menu_BackUp {
+            get {
+                return ResourceManager.GetString("Menu_BackUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+B.
+        /// </summary>
+        public static string Menu_Gesture_BackUp {
+            get {
+                return ResourceManager.GetString("Menu_Gesture_BackUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open save folder.
+        /// </summary>
+        public static string Menu_OpenSaveFolder {
+            get {
+                return ResourceManager.GetString("Menu_OpenSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from list….
+        /// </summary>
+        public static string Menu_RemoveFromList {
+            get {
+                return ResourceManager.GetString("Menu_RemoveFromList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        public static string Menu_Refresh {
+            get {
+                return ResourceManager.GetString("Menu_Refresh", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open games list in editor.
+        /// </summary>
+        public static string Menu_OpenGamesList {
+            get {
+                return ResourceManager.GetString("Menu_OpenGamesList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string Menu_Theme {
+            get {
+                return ResourceManager.GetString("Menu_Theme", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Follow Windows.
+        /// </summary>
+        public static string Menu_ThemeFollow {
+            get {
+                return ResourceManager.GetString("Menu_ThemeFollow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string Menu_ThemeLight {
+            get {
+                return ResourceManager.GetString("Menu_ThemeLight", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string Menu_ThemeDark {
+            get {
+                return ResourceManager.GetString("Menu_ThemeDark", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open.
+        /// </summary>
+        public static string Detail_Open {
+            get {
+                return ResourceManager.GetString("Detail_Open", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to More actions for {0}.
+        /// </summary>
+        public static string Detail_MoreActions {
+            get {
+                return ResourceManager.GetString("Detail_MoreActions", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't find this game's save folder..
+        /// </summary>
+        public static string Open_NoSaveFolder {
+            get {
+                return ResourceManager.GetString("Open_NoSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to That path doesn't exist..
+        /// </summary>
+        public static string Open_NotFound {
+            get {
+                return ResourceManager.GetString("Open_NotFound", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No editor is set up for this file type — opened {0} in Explorer..
+        /// </summary>
+        public static string Open_OpenedInExplorer {
+            get {
+                return ResourceManager.GetString("Open_OpenedInExplorer", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open {0}: {1}.
+        /// </summary>
+        public static string Open_Failed {
+            get {
+                return ResourceManager.GetString("Open_Failed", resourceCulture);
+            }
+        }
     }
 }

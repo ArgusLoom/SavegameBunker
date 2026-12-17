@@ -1,10 +1,24 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace SavegameBunker.App.Views;
 
-/// <summary>The status bar over <c>StatusBarViewModel</c>; the Settings menu is added with its commands (UI-SPEC section 7).</summary>
+/// <summary>The status bar over <c>StatusBarViewModel</c>; Settings opens its menu (UI-SPEC section 7).</summary>
 public sealed partial class StatusBarView : UserControl
 {
     /// <summary>Creates the bar.</summary>
     public StatusBarView() => InitializeComponent();
+
+    // Settings opens its menu above itself, with the button as the placement target.
+    private void OnSettingsClick(object sender, RoutedEventArgs e)
+    {
+        var button = (FrameworkElement)sender;
+        if (button.ContextMenu is { } menu)
+        {
+            menu.PlacementTarget = button;
+            menu.Placement = PlacementMode.Top;
+            menu.IsOpen = true;
+        }
+    }
 }

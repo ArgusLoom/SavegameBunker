@@ -824,4 +824,68 @@
     <value>You can also drop a save folder onto this window.</value>
     <comment>Hint of the first-run centre (UI-SPEC section 11).</comment>
   </data>
+  <data name="Menu_BackUp" xml:space="preserve">
+    <value>Back up</value>
+    <comment>Row menu and more-actions menu item (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_Gesture_BackUp" xml:space="preserve">
+    <value>Ctrl+B</value>
+    <comment>Shortcut text next to Back up in a menu (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_OpenSaveFolder" xml:space="preserve">
+    <value>Open save folder</value>
+    <comment>Row menu and more-actions menu item, and the tooltip of the inline Open link (UI-SPEC sections 6 and 8).</comment>
+  </data>
+  <data name="Menu_RemoveFromList" xml:space="preserve">
+    <value>Remove from list…</value>
+    <comment>Row menu item; its flow is Phase 8 (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+    <comment>Settings menu item: reads the games list again (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_OpenGamesList" xml:space="preserve">
+    <value>Open games list in editor</value>
+    <comment>Settings menu item (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>Theme</value>
+    <comment>Caption of the theme entries of the Settings menu; the switch is Phase 8 (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_ThemeFollow" xml:space="preserve">
+    <value>Follow Windows</value>
+    <comment>Theme entry (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+    <comment>Theme entry (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+    <comment>Theme entry (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Detail_Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>Inline link next to the save folder in the detail pane (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_MoreActions" xml:space="preserve">
+    <value>More actions for {0}</value>
+    <comment>Tooltip and automation name of the more-actions button; {0} is the game (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Open_NoSaveFolder" xml:space="preserve">
+    <value>Can't find this game's save folder.</value>
+    <comment>Opening a save folder failed because its template does not expand or the folder does not exist (BHV-UI-006).</comment>
+  </data>
+  <data name="Open_NotFound" xml:space="preserve">
+    <value>That path doesn't exist.</value>
+    <comment>Opening the games list failed because the file is not there (BHV-UI-028).</comment>
+  </data>
+  <data name="Open_OpenedInExplorer" xml:space="preserve">
+    <value>No editor is set up for this file type — opened {0} in Explorer.</value>
+    <comment>The games list has no editor; {0} is the path (BHV-UI-028).</comment>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>Could not open {0}: {1}</value>
+    <comment>The shell could not open a path; {0} is the path, {1} the system's reason (BHV-UI-028).</comment>
+  </data>
 </root>

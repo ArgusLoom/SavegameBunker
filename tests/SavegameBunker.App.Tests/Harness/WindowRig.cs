@@ -33,11 +33,11 @@ internal sealed class WindowRig : IDisposable
     public MainWindow Window { get; }
 
     /// <summary>Opens the window over <paramref name="engine"/>, loads the catalog and, with <paramref name="settle"/>, waits for the first sweep.</summary>
-    public static async Task<WindowRig> OpenAsync(FakeEngine engine, bool settle = true)
+    public static async Task<WindowRig> OpenAsync(FakeEngine engine, bool settle = true, FakePlatform? platform = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         var ui = new ManualDispatcher();
-        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json");
+        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform);
         var window = new MainWindow(shell);
         Visuals.ShowOffScreen(window);
         var rig = new WindowRig(engine, ui, shell, window);

@@ -174,3 +174,19 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-143 — The first run shows the centre message and no band
 - **Test:** `MainWindowBindingTests.The_first_run_shows_the_centre_message_without_a_band_and_its_buttons_are_the_Phase_8_entry_points` (App tests)
 - **Why it matters:** UI-SPEC section 11. A catalog without games shows the icon, the title, one sentence, two buttons and a hint instead of an empty list.
+
+### BHV-UI-144 — A menu acts on the game it was opened for; a shortcut acts on the selection
+- **Test:** `MenuAndShortcutTests.A_right_click_on_an_unselected_row_selects_it_and_its_menu_backs_that_game_up` (App tests; `A_menu_acts_on_the_game_it_was_opened_for_and_Ctrl_B_on_the_selection` sits beside it)
+- **Why it matters:** APP-03, APP-12, UI-SPEC section 8. A right-click on a game that is not selected selects it first. A menu left open on game A while the selection moves to B backs up A, and Ctrl+B backs up B. The tests open the real `ContextMenu` and invoke its item through the automation peer, because a ContextMenu is a separate visual tree where a binding up to the window finds nothing without an error that shows.
+
+### BHV-UI-145 — Ctrl+B works from the list, the detail pane and the search box; the menu key opens the menu of the focused game
+- **Test:** `MenuAndShortcutTests.Ctrl_B_works_with_the_focus_in_the_list_the_detail_pane_and_the_search_box` (App tests; `Shift_F10_and_the_Menu_key_open_the_menu_of_the_selected_game` and `Tab_visits_the_search_box_the_list_the_detail_pane_and_then_the_status_bar` sit beside it)
+- **Why it matters:** APP-03, UI-SPEC sections 8 and 12.8. The shortcut is a window input binding, so it does not depend on which control has the focus; the key table of the thread carries the Ctrl state, because WPF reads the modifiers from the system. The menu key arrives as a window message, as it does from the keyboard. Ctrl+R belongs to the restore flow of plan 07-09.
+
+### BHV-UI-146 — While an operation runs, every menu item that starts something is disabled, also in a menu that is already open
+- **Test:** `MenuAndShortcutTests.While_a_backup_runs_every_item_that_starts_something_is_disabled_also_in_an_open_menu` (App tests)
+- **Why it matters:** APP-12. The items are bound to the commands of the one command gate, so the next state of the queue disables them through `CanExecuteChanged` without the menu being opened again. Opening a folder starts no operation and stays enabled. The run in the test is a backup; the bulk run does not exist yet.
+
+### BHV-UI-147 — Open save folder, Open games list and Refresh report what happened and never fail in silence
+- **Test:** `MenuAndShortcutTests.Open_save_folder_passes_the_resolved_folder_and_a_missing_one_says_so` (App tests; `Open_games_list_says_what_happened_in_four_different_ways`, `Refresh_reads_the_list_again_and_keeps_the_selection` and `The_platform_opens_a_folder_and_a_json_file_and_only_shows_any_other_file` sit beside it)
+- **Why it matters:** APP-03, T-07-20, BHV-UI-006, BHV-UI-028. The folder the engine resolved is the only argument to Explorer. A missing folder, a missing games list, a games list without an editor and a failed start each give their own sentence in the status bar. Only a folder and a `.json` file are ever handed to the shell to open; any other file is shown selected in Explorer and never started.

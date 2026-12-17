@@ -169,6 +169,7 @@
                             Orientation="Horizontal">
                             <ui:Button
                                 x:Name="DetailBackUpButton"
+                                Margin="0,0,8,0"
                                 Command="{Binding DataContext.BackUpCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
                                 Content="{x:Static p:Strings.Shell_BackUp}"
                                 Style="{StaticResource BackUpButton}"
@@ -176,6 +177,22 @@
                                 <ui:Button.Icon>
                                     <ui:SymbolIcon Symbol="ArrowUpload24" />
                                 </ui:Button.Icon>
+                            </ui:Button>
+
+                            <!--
+                                More actions. Its DataContext is the selected row, so the shared game menu finds the row in the
+                                placement target exactly as it does for a list row (UI-SPEC section 8).
+                            -->
+                            <ui:Button
+                                x:Name="DetailMoreButton"
+                                Padding="8"
+                                AutomationProperties.Name="{Binding Name, StringFormat={x:Static p:Strings.Detail_MoreActions}}"
+                                Click="OnMoreClick"
+                                ContextMenu="{DynamicResource GameMenu}"
+                                DataContext="{Binding DataContext.Rows.SelectedRow, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                ToolTip="{Binding Name, StringFormat={x:Static p:Strings.Detail_MoreActions}}">
+                                <ui:SymbolIcon Symbol="MoreHorizontal24" />
                             </ui:Button>
                         </StackPanel>
                     </Grid>
@@ -204,6 +221,14 @@
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,12,8" Style="{StaticResource LabelText}" Text="{x:Static p:Strings.Detail_Label_SaveFolder}" />
                         <DockPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,8">
+                            <ui:Button
+                                x:Name="DetailOpenLink"
+                                Command="{Binding DataContext.OpenSaveFolderCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                CommandParameter="{Binding DataContext.Rows.SelectedRow, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                Content="{x:Static p:Strings.Detail_Open}"
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource LinkButton}"
+                                ToolTip="{x:Static p:Strings.Menu_OpenSaveFolder}" />
                             <TextBlock
                                 x:Name="DetailSaveFolder"
                                 Style="{StaticResource BodyText}"

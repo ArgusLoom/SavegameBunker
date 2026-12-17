@@ -1,0 +1,50 @@
+using SavegameBunker.App.ViewModels;
+
+namespace SavegameBunker.App.Tests.Harness;
+
+/// <summary>Records what the window asked the platform to open and answers with a chosen result; it starts no process and opens no window.</summary>
+internal sealed class FakePlatform : IShellPlatform
+{
+    private readonly List<string> _folders = [];
+    private readonly List<string> _lists = [];
+
+    /// <summary>What <see cref="OpenFolder"/> answers.</summary>
+    public OpenResult FolderResult { get; set; } = new(OpenOutcome.Opened);
+
+    /// <summary>What <see cref="OpenInEditor"/> answers.</summary>
+    public OpenResult EditorResult { get; set; } = new(OpenOutcome.Opened);
+
+    /// <summary>What <see cref="PickFolderAsync"/> answers; null is a cancelled picker.</summary>
+    public string? PickedFolder { get; set; }
+
+    /// <summary>The folders opened, in order.</summary>
+    public IReadOnlyList<string> OpenedFolders => _folders;
+
+    /// <summary>The games lists opened, in order.</summary>
+    public IReadOnlyList<string> OpenedLists => _lists;
+
+    /// <inheritdoc />
+    public OpenResult OpenFolder(string path)
+    {
+        lock (_folders)
+        {
+            _folders.Add(path);
+        }
+
+        return FolderResult;
+    }
+
+    /// <inheritdoc />
+    public OpenResult OpenInEditor(string path)
+    {
+        lock (_lists)
+        {
+            _lists.Add(path);
+        }
+
+        return EditorResult;
+    }
+
+    /// <inheritdoc />
+    public Task<string?> PickFolderAsync(string title, string? startFolder) => Task.FromResult(PickedFolder);
+}

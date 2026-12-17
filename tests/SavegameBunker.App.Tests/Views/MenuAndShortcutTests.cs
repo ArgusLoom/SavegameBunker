@@ -1,0 +1,419 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using SavegameBunker.App.Infrastructure;
+using SavegameBunker.App.Properties;
+using SavegameBunker.App.Tests.Harness;
+using SavegameBunker.App.ViewModels;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Domain;
+
+namespace SavegameBunker.App.Tests.Views;
+
+/// <summary>
+/// APP-03 and APP-12: the menus and shortcuts of UI-SPEC section 8 over the real window. A menu is opened on the real
+/// <see cref="ContextMenu"/> and its item is clicked, because a ContextMenu is a separate visual tree where a binding up to the
+/// window can silently find nothing; the shortcut is raised as a key event with the Ctrl modifier set in the thread's key state.
+/// </summary>
+[Collection(StaFixtureDefinition.Name)]
+public sealed class MenuAndShortcutTests(StaHost host)
+{
+    private const int VkApps = 0x5D;
+    private const int VkF10 = 0x79;
+    private const int VkShift = 0x10;
+    private const int VkControl = 0x11;
+    private const int VkLeftShift = 0xA0;
+    private const int VkLeftControl = 0xA2;
+
+    private static readonly string[] CtrlBTargets = ["GameList", "DetailBackUpButton", "SearchBox"];
+
+    private static readonly string[] TabStops = ["SearchBox", "GameList", "DetailBackUpButton", "DetailMoreButton", "DetailOpenLink", "SettingsButton"];
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static FakeEngine Games(List<string> backedUp) =>
+        new(("alpha", "Alpha Quest"), ("beta", "Beta Run"))
+        {
+            // Never backed up before and after, so a second Ctrl+B in the same test is still allowed.
+            StatusResult = game => Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value),
+            DuringBackUp = (request, _) =>
+            {
+                lock (backedUp)
+                {
+                    backedUp.Add(request.Game.Value);
+                }
+            },
+        };
+
+    private static ListViewItem Row(WindowRig rig, string id) =>
+        Visuals.All(rig.Window).OfType<ListViewItem>().First(item => item.DataContext is RowViewModel row && row.Id.Value == id);
+
+    private static async Task UntilAsync(WindowRig rig, Func<bool> condition)
+    {
+        DateTime end = DateTime.UtcNow.AddSeconds(30);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < end, "The condition did not come true in 30 seconds.");
+            rig.Ui.RunPending();
+            await Task.Delay(10, Ct);
+        }
+
+        await rig.SettleAsync();
+    }
+
+    private static Task IdleAsync(WindowRig rig) => UntilAsync(rig, () => rig.Engine.Queue.Current.Kind is null);
+
+    // Opens a menu the way ContextMenuService does: placement target set, then open.
+    private static ContextMenu Open(ContextMenu menu, FrameworkElement target)
+    {
+        menu.PlacementTarget = target;
+        menu.IsOpen = true;
+        return menu;
+    }
+
+    private static MenuItem Item(ContextMenu menu, string header) =>
+        menu.Items.OfType<MenuItem>().First(item => (string?)item.Header == header);
+
+    // The route a screen reader takes: the item's own automation peer invokes it, which runs MenuItem.OnClick and so its Command with
+    // its CommandParameter. WPF does the invoke after render, so the call settles the window before it returns.
+    private static async Task ClickAsync(WindowRig rig, MenuItem item)
+    {
+        var peer = (IInvokeProvider)new MenuItemAutomationPeer(item).GetPattern(PatternInterface.Invoke)!;
+        peer.Invoke();
+        await rig.SettleAsync();
+    }
+
+    private static void RightClick(FrameworkElement target)
+    {
+        var down = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
+        {
+            RoutedEvent = Mouse.PreviewMouseDownEvent,
+            Source = target,
+        };
+        target.RaiseEvent(down);
+    }
+
+    // WPF reads Ctrl and Shift from the thread key table, left key and right key separately, so a test sets them for one key.
+    private static void WithModifiers(bool ctrl, bool shift, Action action)
+    {
+        byte[] keys = new byte[256];
+        GetKeyboardState(keys);
+        byte[] before = [.. keys];
+        keys[VkControl] = keys[VkLeftControl] = ctrl ? (byte)0x80 : (byte)0;
+        keys[VkShift] = keys[VkLeftShift] = shift ? (byte)0x80 : (byte)0;
+        SetKeyboardState(keys);
+        try
+        {
+            action();
+        }
+        finally
+        {
+            SetKeyboardState(before);
+        }
+    }
+
+    // A key as a routed event on the element: what a shortcut sees.
+    private static void Press(FrameworkElement target, Key key, bool ctrl)
+    {
+        PresentationSource source = PresentationSource.FromVisual(target)!;
+        WithModifiers(ctrl, shift: false, () =>
+        {
+            foreach (RoutedEvent routed in new[] { Keyboard.KeyDownEvent, Keyboard.KeyUpEvent })
+            {
+                target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, key) { RoutedEvent = routed, Source = target });
+            }
+        });
+    }
+
+    // A key as the window message the system sends to the focused window. The menu key is turned into a context menu by the framework
+    // from the message, not from the routed event, so only the message reaches that code.
+    private static void SendNativeKey(Window window, int virtualKey, bool system, bool shift)
+    {
+        nint hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        WithModifiers(ctrl: false, shift, () =>
+        {
+            SendMessage(hwnd, system ? 0x104 : 0x100, virtualKey, 0x00010001);
+            SendMessage(hwnd, system ? 0x105 : 0x101, virtualKey, unchecked((nint)0xC0010001));
+        });
+    }
+
+    // The Ctrl state WPF reads is the thread key table; a test sets it for the length of one key event. Only a test needs this call.
+#pragma warning disable SYSLIB1054, CA5392 // LibraryImport needs unsafe code, which this project does not allow; two calls do not justify it.
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetKeyboardState(byte[] keyState);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetKeyboardState(byte[] keyState);
+
+    [DllImport("user32.dll")]
+    private static extern nint SendMessage(nint hwnd, int message, nint wParam, nint lParam);
+#pragma warning restore SYSLIB1054, CA5392
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-144")]
+    public async Task A_right_click_on_an_unselected_row_selects_it_and_its_menu_backs_that_game_up()
+    {
+        List<string> backedUp = [];
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games(backedUp));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            ListViewItem beta = Row(rig, "beta");
+            RightClick(beta);
+            Assert.Equal(GameId.Create("beta"), rig.Shell.Rows.SelectedGameId);
+
+            ContextMenu menu = Open(beta.ContextMenu!, beta);
+            await ClickAsync(rig, Item(menu, Strings.Menu_BackUp));
+            await UntilAsync(rig, () => backedUp.Count == 1);
+            Assert.Equal(["beta"], backedUp);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-144")]
+    public async Task A_menu_acts_on_the_game_it_was_opened_for_and_Ctrl_B_on_the_selection()
+    {
+        List<string> backedUp = [];
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games(backedUp));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            ContextMenu menu = Open(Row(rig, "alpha").ContextMenu!, Row(rig, "alpha"));
+            rig.Shell.Rows.SelectOnly(GameId.Create("beta")!);
+            await rig.SettleAsync();
+
+            await ClickAsync(rig, Item(menu, Strings.Menu_BackUp));
+            await UntilAsync(rig, () => backedUp.Count == 1);
+            await IdleAsync(rig);
+
+            Press(Visuals.Get<FrameworkElement>(rig.Window, "SearchBox"), Key.B, ctrl: true);
+            await UntilAsync(rig, () => backedUp.Count == 2);
+            Assert.Equal(["alpha", "beta"], backedUp);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-145")]
+    public async Task Ctrl_B_works_with_the_focus_in_the_list_the_detail_pane_and_the_search_box()
+    {
+        List<string> backedUp = [];
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games(backedUp));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            int expected = 0;
+            foreach (string name in CtrlBTargets)
+            {
+                Press(Visuals.Get<FrameworkElement>(rig.Window, name), Key.B, ctrl: true);
+                expected++;
+                await UntilAsync(rig, () => backedUp.Count == expected);
+                await IdleAsync(rig);
+            }
+
+            // Without Ctrl the key starts nothing.
+            Press(Visuals.Get<FrameworkElement>(rig.Window, "GameList"), Key.B, ctrl: false);
+            await rig.SettleAsync();
+            Assert.Equal(3, backedUp.Count);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-145")]
+    public async Task Shift_F10_and_the_Menu_key_open_the_menu_of_the_selected_game()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]));
+            rig.Shell.Rows.SelectOnly(GameId.Create("beta")!);
+            await rig.SettleAsync();
+
+            ListViewItem beta = Row(rig, "beta");
+            Assert.True(beta.Focus());
+
+            SendNativeKey(rig.Window, VkApps, system: false, shift: false);
+            Assert.True(beta.ContextMenu!.IsOpen);
+            Assert.Same(beta, beta.ContextMenu.PlacementTarget);
+            beta.ContextMenu.IsOpen = false;
+            await rig.SettleAsync();
+            Assert.True(beta.Focus());
+
+            SendNativeKey(rig.Window, VkF10, system: true, shift: true);
+            await rig.SettleAsync();
+            Assert.True(beta.ContextMenu.IsOpen);
+            Assert.Same(beta, beta.ContextMenu.PlacementTarget);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-146")]
+    public async Task While_a_backup_runs_every_item_that_starts_something_is_disabled_also_in_an_open_menu()
+    {
+        List<string> backedUp = [];
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games(backedUp);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            ContextMenu rowMenu = Open(Row(rig, "alpha").ContextMenu!, Row(rig, "alpha"));
+            Button settings = Visuals.Get<Button>(rig.Window, "SettingsButton");
+            ContextMenu settingsMenu = Open(settings.ContextMenu!, settings);
+            Assert.True(Item(rowMenu, Strings.Menu_BackUp).IsEnabled);
+            Assert.True(Item(settingsMenu, Strings.Menu_Refresh).IsEnabled);
+
+            FakeEngine.Gate hold = engine.Hold();
+            rig.Shell.BackUpCommand.Execute(null);
+            await hold.Entered.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.SettleAsync();
+
+            Assert.False(Item(rowMenu, Strings.Menu_BackUp).IsEnabled);
+            Assert.False(Item(settingsMenu, Strings.Menu_Refresh).IsEnabled);
+
+            // Opening a folder starts no operation, so it stays available.
+            Assert.True(Item(rowMenu, Strings.Menu_OpenSaveFolder).IsEnabled);
+            hold.Release();
+            await IdleAsync(rig);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-147")]
+    public async Task Open_save_folder_passes_the_resolved_folder_and_a_missing_one_says_so()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            var platform = new FakePlatform();
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]), platform: platform);
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            ContextMenu menu = Open(Row(rig, "alpha").ContextMenu!, Row(rig, "alpha"));
+            await ClickAsync(rig, Item(menu, Strings.Menu_OpenSaveFolder));
+            await rig.Shell.OpenTask;
+            Assert.Equal(["C:/fake/saves/alpha"], platform.OpenedFolders);
+            rig.Ui.RunPending();
+            Assert.Null(rig.Shell.StatusText);
+
+            platform.FolderResult = new OpenResult(OpenOutcome.NotFound);
+            await ClickAsync(rig, Item(menu, Strings.Menu_OpenSaveFolder));
+            await rig.Shell.OpenTask;
+            rig.Ui.RunPending();
+            Assert.Equal("Can't find this game's save folder.", rig.Shell.StatusText);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-147")]
+    public async Task Open_games_list_says_what_happened_in_four_different_ways()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            var platform = new FakePlatform();
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]), platform: platform);
+            Button settings = Visuals.Get<Button>(rig.Window, "SettingsButton");
+            ContextMenu menu = Open(settings.ContextMenu!, settings);
+
+            async Task<string?> RunAsync(OpenResult result)
+            {
+                platform.EditorResult = result;
+                await ClickAsync(rig, Item(menu, Strings.Menu_OpenGamesList));
+                await rig.Shell.OpenTask;
+                rig.Ui.RunPending();
+                return rig.Shell.StatusText;
+            }
+
+            Assert.Null(await RunAsync(new OpenResult(OpenOutcome.Opened)));
+            Assert.Equal(["C:/fake/games.json"], platform.OpenedLists);
+            Assert.Equal("No editor is set up for this file type — opened C:/fake/games.json in Explorer.", await RunAsync(new OpenResult(OpenOutcome.OpenedInExplorer)));
+            Assert.Equal("That path doesn't exist.", await RunAsync(new OpenResult(OpenOutcome.NotFound)));
+            Assert.Equal("Could not open C:/fake/games.json: access denied", await RunAsync(new OpenResult(OpenOutcome.Failed, "access denied")));
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-147")]
+    public async Task Refresh_reads_the_list_again_and_keeps_the_selection()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games([]);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Shell.Rows.SelectOnly(GameId.Create("beta")!);
+            await rig.SettleAsync();
+            int before = engine.CheckCalls("alpha");
+
+            Button settings = Visuals.Get<Button>(rig.Window, "SettingsButton");
+            await ClickAsync(rig, Item(Open(settings.ContextMenu!, settings), Strings.Menu_Refresh));
+            await rig.Shell.RefreshTask;
+            await UntilAsync(rig, () => engine.CheckCalls("alpha") > before);
+            await IdleAsync(rig);
+
+            Assert.Equal(GameId.Create("beta"), rig.Shell.Rows.SelectedGameId);
+            Assert.Equal(2, rig.Shell.Rows.Rows.Count);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-145")]
+    public async Task Tab_visits_the_search_box_the_list_the_detail_pane_and_then_the_status_bar()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            // Document order is Tab order here: nothing sets a TabIndex, and the list is one stop, at its selected row.
+            string[] visited =
+            [
+                .. Visuals.All(rig.Window)
+                    .OfType<FrameworkElement>()
+                    .Where(element => element.IsVisible && element.IsEnabled && (element is ListViewItem { IsSelected: true } || element is not (ListViewItem or Control { IsTabStop: false })))
+                    .Select(element => element is ListViewItem ? "GameList" : element.Name)
+                    .Where(name => TabStops.Contains(name, StringComparer.Ordinal)),
+            ];
+            Assert.Equal(TabStops, visited);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-147")]
+    public void The_platform_opens_a_folder_and_a_json_file_and_only_shows_any_other_file()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "sgb-shell-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string json = Path.Combine(folder, "games.JSON");
+            string exe = Path.Combine(folder, "tool.exe");
+            File.WriteAllText(json, "{}");
+            File.WriteAllText(exe, "x");
+
+            Assert.Equal(ShellPlatform.PathKind.Folder, ShellPlatform.Classify(folder));
+            Assert.Equal(ShellPlatform.PathKind.JsonFile, ShellPlatform.Classify(json));
+            Assert.Equal(ShellPlatform.PathKind.OtherFile, ShellPlatform.Classify(exe));
+            Assert.Equal(ShellPlatform.PathKind.Missing, ShellPlatform.Classify(Path.Combine(folder, "none.json")));
+            Assert.Equal(ShellPlatform.PathKind.Missing, ShellPlatform.Classify(""));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+}

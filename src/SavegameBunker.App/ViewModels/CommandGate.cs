@@ -57,6 +57,17 @@ internal sealed class CommandGate
         return command;
     }
 
+    /// <summary>
+    /// Makes a command of the window that starts no operation, such as opening a folder: it stays available while an operation
+    /// runs, because it changes nothing the queue protects. It runs when <paramref name="extra"/> holds.
+    /// </summary>
+    public RelayCommand<T> MakeWindowAction<T>(Action<T?> execute, Func<T?, bool>? extra = null)
+    {
+        var command = new RelayCommand<T>(execute, parameter => extra?.Invoke(parameter) ?? true);
+        _commands.Add(command);
+        return command;
+    }
+
     /// <summary>Makes the command that cancels the running operation; it runs when <see cref="CanCancel"/> holds.</summary>
     public RelayCommand MakeCancel(Action execute)
     {

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 07, the menus and shortcuts
+
+`behaviors/ui-shell.md` gains BHV-UI-144 to 147: a menu acts on the game it was opened for and a shortcut on the selection, Ctrl+B and the menu key work from every part of the window, items that start something are disabled while an operation runs also in an open menu, and opening a folder or the games list and refreshing report what happened.
+
 ## [2026-12-17] update | phase 7 plan 07, the zones of the main window
 
 `behaviors/ui-shell.md` gains BHV-UI-140 to 143: the window of UI-SPEC sections 1 to 8 binds without an error in six states and both themes, the list is grouped, virtualised and folds by group, the Phase 8 entry points are disabled with a hint, and the first run shows the centre message.

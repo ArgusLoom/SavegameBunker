@@ -1,0 +1,45 @@
+namespace SavegameBunker.App.ViewModels;
+
+/// <summary>What opening a folder or a file in the shell came to.</summary>
+internal enum OpenOutcome
+{
+    /// <summary>The folder or file was handed to the shell and opened.</summary>
+    Opened,
+
+    /// <summary>No editor is set up for the file type, so Explorer shows the file selected instead.</summary>
+    OpenedInExplorer,
+
+    /// <summary>The path does not exist.</summary>
+    NotFound,
+
+    /// <summary>The shell could not open it; <see cref="OpenResult.Detail"/> carries the reason.</summary>
+    Failed,
+}
+
+/// <summary>The answer of <see cref="IShellPlatform"/> to an open request.</summary>
+/// <param name="Outcome">What happened.</param>
+/// <param name="Detail">The system's reason for a failure, or null.</param>
+internal sealed record OpenResult(OpenOutcome Outcome, string? Detail = null);
+
+/// <summary>
+/// The platform calls the window needs: open a folder, open the games list, ask for a folder. View models call this interface
+/// and never start a process or a window themselves, so a test records the calls instead (APP-02).
+/// </summary>
+/// <remarks>
+/// A caller passes a path the engine or the catalog service computed. The implementation hands it to Explorer or the shell as one
+/// file or folder argument and never builds a command line from text (T-07-20).
+/// </remarks>
+internal interface IShellPlatform
+{
+    /// <summary>Opens <paramref name="path"/>, a folder, in Explorer. A path that is not a folder is not opened.</summary>
+    OpenResult OpenFolder(string path);
+
+    /// <summary>
+    /// Opens the games list <paramref name="path"/> in the editor that is set up for <c>.json</c>. A file of another type, and a
+    /// <c>.json</c> file that has no editor, is shown selected in Explorer; nothing else is ever started.
+    /// </summary>
+    OpenResult OpenInEditor(string path);
+
+    /// <summary>Asks for a folder, starting at <paramref name="startFolder"/>; null when the user cancels.</summary>
+    Task<string?> PickFolderAsync(string title, string? startFolder);
+}

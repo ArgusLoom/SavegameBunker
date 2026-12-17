@@ -17,8 +17,90 @@
         the status bar. Each zone is one UserControl bound to its own view model; the window itself binds to ShellViewModel for the
         commands and the two first-run switches. With no games the first-run centre replaces the band and the two columns.
     -->
+    <ui:FluentWindow.InputBindings>
+        <!--  Shortcuts act on the selection; a menu acts on the row it was opened from (UI-SPEC section 8).  -->
+        <KeyBinding
+            Key="B"
+            Command="{Binding BackUpCommand}"
+            Modifiers="Control" />
+    </ui:FluentWindow.InputBindings>
+
     <ui:FluentWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!--
+            The menu of a game, shared by the row (right-click, Shift+F10, Menu key) and the more-actions button. A ContextMenu is a
+            separate visual tree, so nothing in it binds up to the window: the placement target carries the shell in its Tag and the row
+            in its DataContext, the menu takes the shell as DataContext, and every item passes the row as its CommandParameter.
+            x:Shared is off because each menu needs its own PlacementTarget.
+        -->
+        <ContextMenu
+            x:Key="GameMenu"
+            x:Shared="False"
+            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            <MenuItem
+                Command="{Binding BackUpRowCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_BackUp}"
+                InputGestureText="{x:Static p:Strings.Menu_Gesture_BackUp}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowUpload24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem
+                Command="{Binding OpenSaveFolderCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_OpenSaveFolder}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="FolderOpen24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_RemoveFromList}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="SubtractCircle24" />
+                </MenuItem.Icon>
+            </MenuItem>
+        </ContextMenu>
+
+        <!--  The Settings menu (UI-SPEC section 7): the entries whose flows exist in this plan; the others join with their plans.  -->
+        <ContextMenu
+            x:Key="SettingsMenu"
+            x:Shared="False"
+            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            <MenuItem Command="{Binding RefreshCommand}" Header="{x:Static p:Strings.Menu_Refresh}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowClockwise24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Command="{Binding OpenGamesListCommand}" Header="{x:Static p:Strings.Menu_OpenGamesList}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="Document24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="{x:Static p:Strings.Menu_Theme}" IsEnabled="False" />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_ThemeFollow}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True" />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_ThemeLight}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True" />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_ThemeDark}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True" />
+        </ContextMenu>
     </ui:FluentWindow.Resources>
 
     <Grid>
@@ -46,6 +128,10 @@
             x:Name="Columns"
             Grid.Row="2"
             Visibility="{Binding ShowColumns, Converter={StaticResource BoolToVisibility}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition
                     Width="1*"
@@ -69,7 +155,43 @@
                 ResizeBehavior="PreviousAndNext"
                 ResizeDirection="Columns" />
 
-            <views:DetailView Grid.Column="2" DataContext="{Binding Detail}" />
+            <views:DetailView
+                Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="2"
+                DataContext="{Binding Detail}" />
+
+            <!--
+                Add game and Find games sit under the list but come after the detail pane in the tree, so Tab visits them there
+                (UI-SPEC section 8). Both are Phase 8 entry points (PA-01).
+            -->
+            <StackPanel
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="16,8,16,16"
+                Orientation="Horizontal">
+                <ui:Button
+                    x:Name="AddGameButton"
+                    Content="{x:Static p:Strings.Shell_AddGame}"
+                    IsEnabled="False"
+                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                    ToolTipService.ShowOnDisabled="True">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="Add24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+                <ui:Button
+                    x:Name="FindGamesButton"
+                    Margin="8,0,0,0"
+                    Content="{x:Static p:Strings.Shell_FindGames}"
+                    IsEnabled="False"
+                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                    ToolTipService.ShowOnDisabled="True">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="Search24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+            </StackPanel>
         </Grid>
 
         <!--  First run (UI-SPEC section 11): no band, no columns; the two buttons are the Phase 8 entry points.  -->
