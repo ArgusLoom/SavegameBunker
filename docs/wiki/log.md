@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 03, what the new folder lacks
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-351 to 354: `ArchiveRelocator.CompareRootsAsync` says per game and file name which archives the new folder lacks, counts a same-named archive as present, answers for a missing or offline old folder without listing anything, and refuses one folder under two spellings on resolved paths, with the same rule as the copy. Pages touched: `behaviors/archive-relocation.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 03, relocation progress and a question without a game
 
 `behaviors/archive-relocation.md` gains BHV-BACKUP-349 and 350 and restates 332: relocation progress carries `ItemsDone` and `ItemsTotal`, its bytes move inside one archive through the producer's throttle and never fall, and `OperationKind.Relocation` names the operation. `behaviors/restore-recovery.md` gains BHV-RESTORE-153: `OperationContext.AwaitConfirmationAsync` accepts a null game, with no current game while the question is open. Pages touched: `behaviors/archive-relocation.md`, `behaviors/restore-recovery.md`, `log.md`.

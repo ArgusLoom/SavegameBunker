@@ -54,7 +54,7 @@ public sealed class EngineServices
         Backup = new BackupEngine(Catalog, paths, Layout, SaveFolders, Archives, fileOperations, clock, ProvenEqual);
         Status = new StatusEngine(paths, Catalog, SaveFolders, Archives, ProvenEqual, clock);
         Scanner = new KnownGamesScanner(paths, SaveFolders);
-        Relocator = new ArchiveRelocator(fileOperations, clock, Archives, new ArchiveVerifier(fileOperations, clock));
+        Relocator = new ArchiveRelocator(fileOperations, clock, Archives, new ArchiveVerifier(fileOperations, clock), bounded);
         Journals = new JournalStore(fileOperations, Path.Combine(locations.LocalDataRoot, "journals"));
         ActiveRestores = new ActiveRestores();
         Restore = new RestoreEngine(Catalog, paths, Layout, SaveFolders, Archives, Backup, Journals, ActiveRestores, fileOperations, clock);
