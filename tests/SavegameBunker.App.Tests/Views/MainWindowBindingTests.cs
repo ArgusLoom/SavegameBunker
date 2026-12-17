@@ -328,8 +328,7 @@ public sealed class MainWindowBindingTests(StaHost host)
             using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
             Assert.Equal(1000, rig.Window.MinWidth);
             Assert.Equal(500, rig.Window.MinHeight);
-            Assert.Equal(1200, rig.Window.Width);
-            Assert.Equal(760, rig.Window.Height);
+            Assert.Equal(new Size(1200, 760), rig.StartSize);
             Assert.True(Visuals.Get<FrameworkElement>(rig.Window, "ListColumn").ActualWidth is >= 340 and <= 440);
         });
     }

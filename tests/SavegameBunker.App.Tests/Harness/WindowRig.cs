@@ -1,3 +1,4 @@
+using System.Windows;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 
@@ -12,8 +13,9 @@ internal sealed class WindowRig : IDisposable
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
 
-    private WindowRig(FakeEngine engine, ManualDispatcher ui, ShellViewModel shell, MainWindow window, DialogHost dialogs)
+    private WindowRig(FakeEngine engine, ManualDispatcher ui, ShellViewModel shell, MainWindow window, DialogHost dialogs, Size startSize)
     {
+        StartSize = startSize;
         Dialogs = dialogs;
         Engine = engine;
         Ui = ui;
@@ -36,6 +38,9 @@ internal sealed class WindowRig : IDisposable
     /// <summary>The window.</summary>
     public MainWindow Window { get; }
 
+    /// <summary>The size the window asks for, read before it is shown: Windows cuts a shown window to the screen, and the CI screen is narrower than 1200.</summary>
+    public Size StartSize { get; }
+
     /// <summary>Opens the window over <paramref name="engine"/>, loads the catalog and, with <paramref name="settle"/>, waits for the first sweep.</summary>
     public static async Task<WindowRig> OpenAsync(FakeEngine engine, bool settle = true, FakePlatform? platform = null)
     {
@@ -45,8 +50,9 @@ internal sealed class WindowRig : IDisposable
         var dialogs = DialogHost.ForCurrentThread(gate);
         ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs);
         var window = new MainWindow(shell, dialogs);
+        var startSize = new Size(window.Width, window.Height);
         Visuals.ShowOffScreen(window);
-        var rig = new WindowRig(engine, ui, shell, window, dialogs);
+        var rig = new WindowRig(engine, ui, shell, window, dialogs, startSize);
         await shell.LoadAsync(TestContext.Current.CancellationToken);
         ui.RunPending();
         if (settle)
