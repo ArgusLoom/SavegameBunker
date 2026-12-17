@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-06-PLAN.md
-last_updated: "2026-12-17T09:43:49.426Z"
+stopped_at: Completed 07-07-PLAN.md
+last_updated: "2026-12-17T12:43:33.661Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: a2e305e8c528357239d461e8a11d2c8e8e7d6638
+state_head: c2727c4f558342a6ee85e6e88509836ff5db16d5
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 69
+  completed_plans: 70
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 7 of 14
+Plan: 8 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -205,6 +205,10 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: Not fully checked has urgency 3 with Changed per the section 3 amendment; a game in Checking has no group (07-06 keeps its last one)
 - [Phase 07]: The two severity brushes stay in App.xaml and ThemeTokens sets their Color on every theme switch, because a DynamicResource inside a dictionary brush is read once
 - [Phase 07]: 07-06: one queued sweep fills the rows and a pre-empted sweep skips checked games; unknown and blocked games are counted in words in the band, never in the backed-up number; progress is judged against the current operation id on the UI thread
+- [Phase 07]: The window is one UserControl per zone over its own view model; the list groups on Group only, virtualises while grouped and keeps its selection in the view model
+- [Phase 07]: Menus share one GameMenu resource whose items reach the shell through PlacementTarget.Tag and take the row as CommandParameter; a shortcut acts on the selection
+- [Phase 07]: Every dialog is a DialogRequest answered with a button id through one DialogHost; one gate flag, set before the show and cleared before the answer, makes the start rule refuse (O-01)
+- [Phase 07]: ShellPlatform is the one place that starts a process; it opens only a folder or a .json file and shows any other file in Explorer
 
 ## Pending Todos
 
@@ -433,8 +437,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-17T09:43:48.236Z
-**Stopped At:** Completed 07-06-PLAN.md
+**Last Date:** 2026-12-17T12:43:32.249Z
+**Stopped At:** Completed 07-07-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -520,3 +524,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P04 | 70min | 2 tasks | 9 files |
 | Phase 07 P05 | 55min | 3 tasks | 24 files |
 | Phase 07 P06 | not captured | 3 tasks | 29 files |
+| Phase 07 P07-07 | multi-session | 3 tasks | 47 files |
