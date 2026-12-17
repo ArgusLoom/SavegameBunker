@@ -592,15 +592,6 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to 1 day ago.
-        /// </summary>
-        public static string RelativeTime_DayAgo {
-            get {
-                return ResourceManager.GetString("RelativeTime_DayAgo", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to {0} days ago.
         /// </summary>
         public static string RelativeTime_DaysAgo {
@@ -759,6 +750,62 @@ namespace SavegameBunker.App.Properties {
         public static string Shell_OperationFaulted {
             get {
                 return ResourceManager.GetString("Shell_OperationFaulted", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to yesterday.
+        /// </summary>
+        public static string RelativeTime_Yesterday {
+            get {
+                return ResourceManager.GetString("RelativeTime_Yesterday", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 week ago.
+        /// </summary>
+        public static string RelativeTime_WeekAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_WeekAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} weeks ago.
+        /// </summary>
+        public static string RelativeTime_WeeksAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_WeeksAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 month ago.
+        /// </summary>
+        public static string RelativeTime_MonthAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_MonthAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} months ago.
+        /// </summary>
+        public static string RelativeTime_MonthsAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_MonthsAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to over a year ago.
+        /// </summary>
+        public static string RelativeTime_OverAYearAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_OverAYearAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} TB.
+        /// </summary>
+        public static string Size_Terabytes {
+            get {
+                return ResourceManager.GetString("Size_Terabytes", resourceCulture);
             }
         }
     }

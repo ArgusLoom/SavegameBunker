@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 05, times and sizes
+
+`behaviors/ui-shell.md` gains BHV-UI-110 to 112: relative times follow UI-SPEC section 12.3 (yesterday, weeks, months, over a year ago, counted on local dates), an absolute date reads in the order of the culture, and sizes run from KB to TB with one decimal below 10 and the culture's separators (G5). `behaviors/ui-main-window.md` marks the v1 time and size rules of BHV-UI-018 as superseded. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-main-window.md`, `index.md`, `log.md`.
+
 ## [2026-12-17] update | phase 7 plan 04, the file log
 
 `behaviors/settings-and-log.md` gains BHV-LOG-001 to 007: `FileLog` writes one line per entry with a UTC timestamp and level, drops entries below its level, keeps whole lines and per-thread order from many threads, rotates at 1 MB keeping five files, names two rotations of one millisecond apart by a counter, never throws for a disk problem and recovers on the next entry, and deletes only files of its own name pattern. Pages touched: `behaviors/settings-and-log.md`, `index.md`, `log.md`.

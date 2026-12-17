@@ -158,7 +158,7 @@ verdict and the per-game actions.
 - **When:** the row is shown
 - **Then:** the Files column shows the file count and the Size column the size in the app's one byte format; the Last changed column shows a relative time ("just now" below one minute, "1 minute ago" and "{0} minutes ago", hours, days up to 29 days, then the date as `yyyy-MM-dd`; a time in the future also shows the date) and the exact `yyyy-MM-dd HH:mm` on hover; the columns are empty for an unresolvable folder and Files shows "0" for an empty one; the list is not sortable by clicking a header
 - **Evidence:** `src/SavegameBunker/MainWindow.xaml#L282-L296@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L412-L439@v1.0.2`, `src/SavegameBunker/Converters/RelativeTimeConverter.cs#L22-L50@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L88-L94@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L156-L163@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** time and size rules superseded by G5 (2026-12-17): the v1 relative time (days up to 29, then `yyyy-MM-dd`) and the size always with one decimal no longer hold in v2; see [BHV-UI-110, 111 and 112](ui-shell.md#bhv-ui-110--relative-times-follow-the-section-123-table). The columns are UI acceptance script
 
 ### BHV-UI-019 — A busy row shows its progress in the status cell
 - **Given:** a game row whose backup or restore is running

@@ -260,13 +260,9 @@
     <value>{0} hours ago</value>
     <comment>Relative timestamp, 2 to 23 hours; {0} is the whole number of hours.</comment>
   </data>
-  <data name="RelativeTime_DayAgo" xml:space="preserve">
-    <value>1 day ago</value>
-    <comment>Relative timestamp, exactly one day; no arguments.</comment>
-  </data>
   <data name="RelativeTime_DaysAgo" xml:space="preserve">
     <value>{0} days ago</value>
-    <comment>Relative timestamp, 2 to 29 days; {0} is the whole number of days.</comment>
+    <comment>Relative timestamp, 2 to 6 days; {0} is the whole number of days.</comment>
   </data>
   <data name="Elapsed_LessThanMinute" xml:space="preserve">
     <value>less than a minute</value>
@@ -298,15 +294,15 @@
   </data>
   <data name="Size_Kilobytes" xml:space="preserve">
     <value>{0} KB</value>
-    <comment>Size below 1 MB; {0} is the number with one decimal, already formatted.</comment>
+    <comment>Size below 1 MB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
   </data>
   <data name="Size_Megabytes" xml:space="preserve">
     <value>{0} MB</value>
-    <comment>Size from 1 MB to below 1 GB; {0} is the number with one decimal, already formatted.</comment>
+    <comment>Size from 1 MB to below 1 GB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
   </data>
   <data name="Size_Gigabytes" xml:space="preserve">
     <value>{0} GB</value>
-    <comment>Size from 1 GB; {0} is the number with one decimal, already formatted.</comment>
+    <comment>Size from 1 GB to below 1 TB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
   </data>
   <data name="Row_NeverBackedUp" xml:space="preserve">
     <value>Never backed up</value>
@@ -323,5 +319,33 @@
   <data name="Shell_OperationFaulted" xml:space="preserve">
     <value>The operation stopped because of an unexpected error.</value>
     <comment>Draft text (PA-22), owner confirms at acceptance. Shown in the status text when the body of an operation threw; the log line and the dialog follow in plan 07-12.</comment>
+  </data>
+  <data name="RelativeTime_Yesterday" xml:space="preserve">
+    <value>yesterday</value>
+    <comment>Relative timestamp, the calendar day before today at any time; no arguments. UI-SPEC section 12.3.</comment>
+  </data>
+  <data name="RelativeTime_WeekAgo" xml:space="preserve">
+    <value>1 week ago</value>
+    <comment>Relative timestamp, 7 to 13 days; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_WeeksAgo" xml:space="preserve">
+    <value>{0} weeks ago</value>
+    <comment>Relative timestamp, 2 to 4 weeks; {0} is the whole number of weeks.</comment>
+  </data>
+  <data name="RelativeTime_MonthAgo" xml:space="preserve">
+    <value>1 month ago</value>
+    <comment>Relative timestamp, from 35 days to under two calendar months; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_MonthsAgo" xml:space="preserve">
+    <value>{0} months ago</value>
+    <comment>Relative timestamp, 2 to 11 calendar months; {0} is the whole number of months.</comment>
+  </data>
+  <data name="RelativeTime_OverAYearAgo" xml:space="preserve">
+    <value>over a year ago</value>
+    <comment>Relative timestamp, 12 calendar months or more; no arguments.</comment>
+  </data>
+  <data name="Size_Terabytes" xml:space="preserve">
+    <value>{0} TB</value>
+    <comment>Size from 1 TB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
   </data>
 </root>

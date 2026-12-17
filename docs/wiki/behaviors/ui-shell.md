@@ -8,6 +8,7 @@ sources:
   - .planning/phases/07-app-shell/07-01-PLAN.md
   - .planning/phases/06-design/06-UI-SPEC.md
   - 52fbd5a
+  - .planning/phases/07-app-shell/07-05-PLAN.md
 ---
 
 # UI shell (v2 window)
@@ -16,7 +17,7 @@ Entries for the v2 main window of Phase 7 (APP-01 to APP-03). The rule behind al
 state": whether a command may run and what a row says come from the operation queue through one observer, and
 a view model never touches a window type. The v1 window is in [ui-main-window.md](ui-main-window.md). The tests
 hold the behaviour; this page maps each ID to its test and does not restate the assertions. IDs 100 to 109 belong
-to plan 07-01; later plans of the phase take the next free ranges.
+to plan 07-01 and 110 to 119 to plan 07-05; later plans of the phase take the next free ranges.
 
 ### BHV-UI-100 — A game is backed up from the window through the queue and the real engine
 - **Test:** `ShellTracerTests.A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now` (App tests)
@@ -45,3 +46,15 @@ to plan 07-01; later plans of the phase take the next free ranges.
 ### BHV-UI-106 — A body that throws releases the gate and shows a plain status text
 - **Test:** `QueueBridgeTests.A_body_that_throws_ends_in_a_status_text_the_queue_is_idle_again_and_the_commands_are_enabled` (App tests)
 - **Why it matters:** APP-01. A fault never leaves the commands disabled and is never silent; the text carries no exception detail. The dialog and the log line follow in plan 07-12.
+
+### BHV-UI-110 — Relative times follow the section 12.3 table
+- **Test:** `RelativeTimeConverterTests.Relative_times_follow_the_section_12_3_table_at_every_boundary` (App tests, one row per boundary)
+- **Why it matters:** APP-03, G5. "just now" under a minute, minutes under an hour, hours within the same calendar day, "yesterday" for the day before at any time, days up to 6, weeks for 7 to 34 days, calendar months up to 11 and "over a year ago" after that, with a singular sentence at 1. Days, weeks and months are counted on local dates, so a backup taken at 23:00 reads "yesterday" at 01:00, not "2 hours ago". This replaces the v1 rule (days up to 29, then `yyyy-MM-dd`) from 2026-12-17.
+
+### BHV-UI-111 — An absolute date reads in the order of the culture
+- **Test:** `RelativeTimeConverterTests.A_time_in_the_future_reads_as_the_absolute_date_in_the_cultures_order` (de-DE, en-US and en-GB rows)
+- **Why it matters:** APP-03, G5. Day, abbreviated month and year take the order of the culture's short date ("25 Nov 2026, 21:14", "Nov 25, 2026, 9:14 PM"), followed by the culture's short time. A moment in the future is shown this way and never as a negative number. The converter passes the culture the binding gives it, so a view binds it with the culture it wants.
+
+### BHV-UI-112 — Sizes and counts follow the section 12.3 rule
+- **Test:** `SizeFormatTests.Describes_bytes_in_the_appropriate_unit_with_one_decimal_below_ten_and_none_above` (App tests; the de-DE decimal theory and the count theory sit beside it)
+- **Why it matters:** APP-03, G5. KB, MB, GB and TB with one decimal below 10 ("9.9 MB") and none from 10 up ("10 MB", "640 MB"); a value that rounds up to 1024 of a unit moves to the next unit ("1.0 MB"); the decimal separator and the thousands separator ("1,234" or "1.234") are the culture's.

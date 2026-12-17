@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
@@ -39,6 +40,6 @@ internal sealed partial class RowViewModel : ObservableObject
     internal void SetLastBackup(DateTime? takenAt, DateTime nowLocal)
     {
         NewestBackupAt = takenAt;
-        LastBackupText = takenAt is { } at ? RelativeTimeFormat.Describe(at, nowLocal) : Strings.Row_NeverBackedUp;
+        LastBackupText = takenAt is { } at ? RelativeTimeFormat.Describe(at, nowLocal, CultureInfo.CurrentCulture) : Strings.Row_NeverBackedUp;
     }
 }
