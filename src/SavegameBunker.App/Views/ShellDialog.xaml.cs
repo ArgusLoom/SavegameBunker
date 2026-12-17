@@ -30,6 +30,11 @@ public sealed partial class ShellDialog : UserControl
         }
 
         DialogContent.Content = request.Content;
+        if (!string.IsNullOrEmpty(request.Note))
+        {
+            DialogNote.Text = request.Note;
+            DialogNote.Visibility = Visibility.Visible;
+        }
         PreviewKeyDown += OnPreviewKeyDown;
 
         // The default button has the focus, so Enter presses it and Esc reaches this control.

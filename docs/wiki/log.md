@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 10, the ordered start
+
+`behaviors/ui-shell.md` gains BHV-UI-185 to 187: the window first and the steps in one order, the damaged-entries report, and a games list that cannot be loaded. BHV-UI-025 points at them.
+
 ## [2026-12-17] update | phase 7, first-run icon
 
 `behaviors/ui-shell.md` gains BHV-UI-251: the first-run icon is shown at 256 and shrinks in a small window.

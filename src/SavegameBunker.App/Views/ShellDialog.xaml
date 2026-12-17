@@ -201,6 +201,15 @@
 
         <ContentPresenter x:Name="DialogContent" Margin="36,12,0,0" />
 
+        <!--  A closing sentence under the list and the content, in the muted colour (the damaged-entries report).  -->
+        <TextBlock
+            x:Name="DialogNote"
+            Margin="36,12,0,0"
+            Foreground="{DynamicResource SavegameBunkerT2Brush}"
+            Style="{StaticResource BodyText}"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
+
         <ItemsControl
             x:Name="DialogButtons"
             Margin="0,20,0,0"

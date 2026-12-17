@@ -201,6 +201,7 @@ public sealed class StartupFlowTests(StaHost host)
         Assert.Equal(Strings.Dialog_OpenGamesList, open.Text);
         Assert.False(open.Closes);
         open.Run!();
+        await shell.OpenTask.WaitAsync(Timeout, Ct);
         Assert.Equal([CatalogPath], platform.OpenedLists);
 
         // The six games that loaded carry on: rows, sweep.
@@ -314,6 +315,7 @@ public sealed class StartupFlowTests(StaHost host)
         Assert.Contains(request.Buttons, button => button.Id == "open");
         Assert.True(shell.ShowListNotLoaded);
         Assert.Equal(before, await File.ReadAllBytesAsync(world.CatalogPath, Ct));
-        Assert.Empty(Directory.GetFiles(world.Root, "games.json.*"));
+        // No safety copy and no temp file beside it (a wildcard would also match the file itself).
+        Assert.Equal(["games.json"], Directory.EnumerateFiles(world.Root).Select(Path.GetFileName).Where(name => name!.StartsWith("games.json", StringComparison.Ordinal)).ToArray());
     }
 }

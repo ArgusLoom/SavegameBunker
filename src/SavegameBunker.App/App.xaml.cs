@@ -24,9 +24,9 @@ public sealed partial class App : Application
     // close cannot let the write land after the clear and leave a stale path behind.
     private Task? _recordTask;
 
-    // The first read of the catalog, started after the window is shown. It never throws for a file problem:
-    // the reason reaches the window's status text.
-    private Task? _loadTask;
+    // The ordered start (games list, recovery, reports, check, reminder), begun after the window is shown. The shell observes it:
+    // a fault reaches the window's status text, and the task itself never throws.
+    private Task? _startTask;
 
     // Owns the minute timer of the relative times; stopped in OnExit.
     private ShellViewModel? _shell;
@@ -80,7 +80,7 @@ public sealed partial class App : Application
             _shell = shell;
             MainWindow = new MainWindow(shell, dialogs);
             MainWindow.Show();
-            _loadTask = shell.LoadAsync(CancellationToken.None);
+            _startTask = shell.StartAsync();
         }
         catch (Exception ex)
         {

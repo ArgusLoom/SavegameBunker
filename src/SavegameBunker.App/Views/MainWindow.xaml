@@ -279,6 +279,74 @@
             </StackPanel>
         </Grid>
 
+        <!--
+            The window is shown before the games list is read (APP-11): until then the work area says it is checking. The band above it shows
+            the same words with its bar that has no end (UI-SPEC section 4), so no second bar is drawn here.
+        -->
+        <StackPanel
+            x:Name="LoadingPanel"
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock
+                x:Name="LoadingText"
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleText}"
+                Text="{x:Static p:Strings.Band_Checking_Title}" />
+        </StackPanel>
+
+        <!--
+            A games list that could not be used (UI-SPEC section 9, G10): the reason and Refresh in the centre, not the first-run screen. Add
+            game and Find games are in the columns, which are hidden, and stay off until Phase 8 either way.
+        -->
+        <StackPanel
+            x:Name="NotLoaded"
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            MaxWidth="480"
+            Margin="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="{Binding ShowListNotLoaded, Converter={StaticResource BoolToVisibility}}">
+            <ui:SymbolIcon
+                HorizontalAlignment="Center"
+                FontSize="40"
+                Foreground="{DynamicResource SavegameBunkerWarnBrush}"
+                Symbol="Warning24" />
+            <TextBlock
+                x:Name="NotLoadedTitle"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleText}"
+                Text="{x:Static p:Strings.Dialog_NotLoaded_Title}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="NotLoadedText"
+                Margin="0,8,0,0"
+                HorizontalAlignment="Center"
+                Style="{StaticResource BodyText}"
+                Text="{Binding ListNotLoadedText, Mode=OneWay}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+            <TextBlock
+                Margin="0,8,0,16"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                Style="{StaticResource LabelText}"
+                Text="{x:Static p:Strings.NotLoaded_Hint}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+            <ui:Button
+                x:Name="NotLoadedRefresh"
+                HorizontalAlignment="Center"
+                Appearance="Primary"
+                Command="{Binding RefreshCommand}"
+                Content="{x:Static p:Strings.Menu_Refresh}" />
+        </StackPanel>
+
         <views:StatusBarView
             x:Name="StatusBar"
             Grid.Row="3"

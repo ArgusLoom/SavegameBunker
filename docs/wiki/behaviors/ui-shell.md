@@ -10,6 +10,7 @@ sources:
   - 52fbd5a
   - .planning/phases/07-app-shell/07-05-PLAN.md
   - .planning/phases/07-app-shell/07-08-PLAN.md
+  - .planning/phases/07-app-shell/07-10-PLAN.md
 ---
 
 # UI shell (v2 window)
@@ -18,7 +19,7 @@ Entries for the v2 main window of Phase 7 (APP-01 to APP-03). The rule behind al
 state": whether a command may run and what a row says come from the operation queue through one observer, and
 a view model never touches a window type. The v1 window is in [ui-main-window.md](ui-main-window.md). The tests
 hold the behaviour; this page maps each ID to its test and does not restate the assertions. IDs 100 to 109 belong
-to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138 to 149, 235 and 240 to 244; plan 07-08 to 150 to 169; later plans of the phase take the next free ranges.
+to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138 to 149, 235 and 240 to 244; plan 07-08 to 150 to 169; plan 07-10 to 185 to 197; later plans of the phase take the next free ranges.
 
 ### BHV-UI-100 — A game is backed up from the window through the queue and the real engine
 - **Test:** `ShellTracerTests.A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now` (App tests)
@@ -379,3 +380,15 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-251 — The first-run icon is shown at 256 and shrinks before anything is cut
 - **Test:** `MainWindowBindingTests.The_first_run_icon_is_256_wide_and_gives_way_when_the_window_is_at_its_minimum_height` (App tests)
 - **Why it matters:** UI-SPEC sections 2 and 11 (owner, 2026-12-17). The icon is drawn 1:1 at 100 % scaling. At the minimum height of the window there is no room for that size, so the icon gives way and the text and buttons stay whole.
+
+### BHV-UI-185 — The window is shown first, and the start runs its steps in one order
+- **Test:** `StartupFlowTests.The_start_runs_load_then_the_list_report_then_the_sweep_and_a_held_step_holds_the_later_ones` (App tests)
+- **Why it matters:** APP-11, UI-SPEC section 12.5. The window is up and says "Checking your games…" before the games list is read, and the list is read off the UI thread. The report waits for the list, the check waits for the report to be answered, so nothing runs behind a question. A step that throws reaches the window as its status text (WR-07) and never stops the steps after it.
+
+### BHV-UI-186 — Damaged entries are listed with their reasons, and the other games carry on
+- **Test:** `StartupFlowTests.Two_damaged_entries_of_eight_are_listed_with_their_reasons_and_Continue_with_six_games_is_the_default` (App tests)
+- **Why it matters:** APP-11, UI-SPEC section 9. An entry that cannot be used is named with its line and its reason, the file stays as it is, and "Continue with N games" is the default. An unresolvable backup folder is no damaged entry and asks nothing.
+
+### BHV-UI-187 — A games list that cannot be loaded says why, offers Open only for a malformed one, and shows Refresh
+- **Test:** `StartupFlowTests.A_games_list_that_cannot_be_loaded_says_why_offers_Open_only_for_a_malformed_one_and_the_window_shows_Refresh` (App tests)
+- **Why it matters:** APP-11, UI-SPEC section 9 (G10). The window keeps its centre for the reason and a Refresh button instead of the first-run screen. A malformed file is never overwritten: its bytes are the same after the start, and no copy or temp file appears beside it.

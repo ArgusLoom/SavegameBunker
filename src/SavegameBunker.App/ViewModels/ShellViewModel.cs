@@ -34,6 +34,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly CatalogChanges _changes;
     private readonly BackupFolderChooser _chooser;
     private CatalogLoad? _catalog;
+    private readonly StartupFlow _startup;
+    private GameId[] _startGames = [];
 
     /// <summary>
     /// Creates the view model and attaches its bridge to the queue, which must happen before the first
@@ -123,12 +125,16 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             RestoreBackupCommand.NotifyCanExecuteChanged();
             BackUpGamesCommand.NotifyCanExecuteChanged();
             BackUpSelectedCommand.NotifyCanExecuteChanged();
-                RestoreSelectedGamesCommand.NotifyCanExecuteChanged();
+            RestoreSelectedGamesCommand.NotifyCanExecuteChanged();
         };
         engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, Band, text => StatusText = text));
 
         // Relative times move on without a sweep: once a minute, on the UI thread, from the injected clock.
         _minute = clock.CreateTimer(_ => ui.Post(OnMinute), null, MinuteTick, MinuteTick);
+
+        _startup = new StartupFlow(
+            new StartupSteps(LoadStepAsync, RecoverStepAsync, LeftoversStepAsync, ReportStepAsync, SweepStepAsync, RemindStepAsync),
+            OnStartupFault);
     }
 
     /// <summary>The games and the selection.</summary>
@@ -238,8 +244,24 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string? ListNotLoadedText { get; private set; }
 
-    /// <summary>Runs the ordered start (stub).</summary>
-    internal Task StartAsync() => _catalog is null ? Task.CompletedTask : Task.CompletedTask;
+    /// <summary>The start in flight, for a test to wait for; completed when none runs.</summary>
+    internal Task StartTask { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// Runs the ordered start (UI-SPEC section 12.5): the games list is read and shown, recovery looks after an interrupted restore, leftover
+    /// folders are reported, the damaged-list report is shown, the check of the games starts and the reminder asks. The window is
+    /// shown already; it says it is checking until the games list was read. The task never throws: a failure reaches the window as its
+    /// status text (WR-07), and a step that failed does not stop the ones after it.
+    /// </summary>
+    internal Task StartAsync()
+    {
+        IsLoading = true;
+        ShowColumns = false;
+        ShowFirstRun = false;
+        ShowListNotLoaded = false;
+        StartTask = ObserveAsync(() => _startup.RunAsync(CancellationToken.None));
+        return StartTask;
+    }
 
     /// <summary>A plain sentence about the last failure, or null when there is none.</summary>
     [ObservableProperty]
@@ -252,13 +274,24 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// </summary>
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
-        CatalogLoad load = await _engine.LoadCatalogAsync(_catalogPath, cancellationToken).ConfigureAwait(false);
+        CatalogLoad load = await ReadCatalogAsync(cancellationToken).ConfigureAwait(false);
         await ShowCatalogAsync(load, cancellationToken).ConfigureAwait(false);
     }
+
+    // The file is read on the thread pool: opening a games list on a share that does not answer must not hold the window.
+    private Task<CatalogLoad> ReadCatalogAsync(CancellationToken cancellationToken) =>
+        Task.Run(() => _engine.LoadCatalogAsync(_catalogPath, cancellationToken), cancellationToken);
 
     // Shows a load in the window and starts the background check of its games. A load of its own (Refresh) and the list the session
     // holds after a change both come through here, so the rows never come from two places.
     private async Task ShowCatalogAsync(CatalogLoad load, CancellationToken cancellationToken)
+    {
+        GameId[] games = await ShowRowsAsync(load, cancellationToken).ConfigureAwait(false);
+        StartSweep(load, games);
+    }
+
+    // Puts the games of a load in the window, every one as Checking until its check arrives, and returns their ids.
+    private async Task<GameId[]> ShowRowsAsync(CatalogLoad load, CancellationToken cancellationToken)
     {
         (GameId Id, string Name, DateTime? NewestBackupAt)[] games = [];
         string? backupRoot = null;
@@ -270,20 +303,73 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _ui.Post(() =>
         {
             _catalog = load;
-            StatusText = load.Fatal is { } fatal ? Messages.Describe(fatal) : null;
+            StatusText = null;
             Rows.Load(games, load.Layout);
             Detail.SetCatalog(load, backupRoot);
+            ListNotLoadedText = CatalogReport.NotLoadedText(load);
+            ShowListNotLoaded = load.Fatal is not null;
             ShowFirstRun = load.Fatal is null && games.Length == 0;
-            ShowColumns = !ShowFirstRun;
+            ShowColumns = !ShowFirstRun && !ShowListNotLoaded;
+            IsLoading = false;
             BackUpCommand.NotifyCanExecuteChanged();
         });
 
-        // The list is posted first, so no result can arrive for a row that does not exist yet.
+        return [.. games.Select(game => game.Id)];
+    }
+
+    // The list is posted first, so no result can arrive for a row that does not exist yet.
+    private void StartSweep(CatalogLoad load, GameId[] games)
+    {
         _sweep.Invalidate();
         if (load.Fatal is null)
         {
-            _sweep.Start(load, [.. games.Select(game => game.Id)]);
+            _sweep.Start(load, games);
         }
+    }
+
+    // The steps of the start. Each is a call the flow awaits; none holds the UI thread.
+    private async Task<CatalogLoad> LoadStepAsync(CancellationToken cancellationToken)
+    {
+        CatalogLoad load = await ReadCatalogAsync(cancellationToken).ConfigureAwait(false);
+        _startGames = await ShowRowsAsync(load, cancellationToken).ConfigureAwait(false);
+        return load;
+    }
+
+    // Recovery, the leftover report and the reminder are the steps of the next tasks of plan 07-10; until they exist they do nothing.
+    private Task<bool> RecoverStepAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+
+    private Task LeftoversStepAsync(CatalogLoad load, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // The report of damaged entries, or of a list that could not be loaded: one dialog, and the check waits for it to be answered.
+    private async Task<bool> ReportStepAsync(CatalogLoad load, CancellationToken cancellationToken)
+    {
+        if (CatalogReport.For(load, _catalogPath, OpenGamesList) is not { } request)
+        {
+            return false;
+        }
+
+        await Dialogs.ShowAsync(request, cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    private Task SweepStepAsync(CatalogLoad load, CancellationToken cancellationToken)
+    {
+        StartSweep(load, _startGames);
+        return Task.CompletedTask;
+    }
+
+    private Task RemindStepAsync(CatalogLoad load, bool dialogShown, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // A step of the start that threw: the window says so, and a load that failed leaves the "checking" state.
+    private void OnStartupFault(Exception exception)
+    {
+        _ = exception;
+        _ui.Post(() =>
+        {
+            IsLoading = false;
+            ShowColumns = _catalog is null || ShowColumns;
+            StatusText = Strings.Shell_OperationFaulted;
+        });
     }
 
     // The newest backup of each game seeds its row until the check arrives; the folder and the listing are read here, off the UI thread.
