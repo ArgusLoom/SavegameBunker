@@ -40,6 +40,8 @@ public sealed record RelocationReport(IReadOnlyList<GameRelocation> Games);
 public sealed class ArchiveRelocator
 {
     private const int BufferSize = 81920;
+    private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
+    private const int ProgressStepsPerPhase = 16;
 
     private readonly IFileOperations _files;
     private readonly TimeProvider _clock;
@@ -64,18 +66,48 @@ public sealed class ArchiveRelocator
 
     private readonly record struct StepResult(Step Step, OperationError? Error = null);
 
-    /// <summary>The bytes of archives handled so far against the total of every listed archive.</summary>
-    private sealed class Tally(IProgress<OperationProgress>? progress, OperationId operation, long total)
+    /// <summary>
+    /// The archives and bytes handled so far against the totals of every listed archive. The bytes of the copy
+    /// that is running count on top of the finished sum; when the archive ends the running part is replaced by its
+    /// full listed size, so the sum stays exact whatever the copy reported and never falls. Reports from inside a
+    /// copy pass through the throttle; the end of each archive and the final report always reach the caller.
+    /// </summary>
+    private sealed class Tally(ProgressThrottle throttle, OperationId operation, long totalBytes, int totalItems)
     {
-        private long _done;
+        private long _doneBytes;
+        private int _doneItems;
+        private long _running;
 
-        public void Handled(long bytes)
+        public void Start() => throttle.ReportPhaseEnd(Snapshot(isFinal: false));
+
+        /// <summary>The sink for the bytes written so far by the copy of one archive of <paramref name="size"/> bytes.</summary>
+        public IProgress<long> Copying(long size) => new CopyProgress(this, size);
+
+        public void Handled(long size)
         {
-            _done += bytes;
-            progress?.Report(new OperationProgress(operation, OperationPhase.Publishing, _done, total, false));
+            _doneBytes += size;
+            _doneItems++;
+            _running = 0;
+            throttle.ReportPhaseEnd(Snapshot(isFinal: false));
         }
 
-        public void ReportFinal() => progress?.Report(new OperationProgress(operation, OperationPhase.Publishing, _done, total, true));
+        public void ReportFinal() => throttle.Report(Snapshot(isFinal: true));
+
+        private void Running(long copied, long size)
+        {
+            // A second pass over the same archive restarts the copy at zero: the figure keeps its high-water mark.
+            _running = Math.Max(_running, Math.Min(copied, size));
+            throttle.Report(Snapshot(isFinal: false));
+        }
+
+        private OperationProgress Snapshot(bool isFinal) =>
+            new(operation, OperationPhase.Publishing, _doneBytes + _running, totalBytes, isFinal, _doneItems, totalItems);
+
+        // Synchronous on purpose: Progress<T> would post to a thread pool and let reports arrive late and out of order.
+        private sealed class CopyProgress(Tally tally, long size) : IProgress<long>
+        {
+            public void Report(long value) => tally.Running(value, size);
+        }
     }
 
     /// <summary>
@@ -84,7 +116,10 @@ public sealed class ArchiveRelocator
     /// <param name="fromRoot">The expanded old backup root.</param>
     /// <param name="toRoot">The expanded new backup root; it must not be, lie inside or contain the old one.</param>
     /// <param name="games">The games whose archives move, in the order they are reported.</param>
-    /// <param name="progress">Receives the bytes of archives handled so far against the total; the last report is final.</param>
+    /// <param name="progress">
+    /// Receives the archives and bytes handled so far against the totals, with the bytes of a running copy on top; the last
+    /// report is final. Reports from inside one archive are throttled, the end of each archive is not.
+    /// </param>
     /// <param name="operation">The id the progress reports carry.</param>
     /// <param name="ct">Cancels between two archives and inside a copy; the staging file is deleted first.</param>
     /// <returns>
@@ -146,7 +181,12 @@ public sealed class ArchiveRelocator
 
         // Every listing is read before the first write, so the progress total is known and a root that cannot be listed is named first.
         List<(GameId Game, ArchiveListing Listing)> listed = [.. games.Select(game => (game, _store.List(fromRoot, game)))];
-        Tally tally = new(progress, operation, listed.Sum(item => item.Listing.Archives.Sum(archive => archive.SizeBytes)));
+        Tally tally = new(
+            new ProgressThrottle(progress, _clock, ProgressInterval, ProgressStepsPerPhase),
+            operation,
+            listed.Sum(item => item.Listing.Archives.Sum(archive => archive.SizeBytes)),
+            listed.Sum(item => item.Listing.Archives.Count));
+        tally.Start();
         List<GameRelocation> report = [];
         foreach ((GameId game, ArchiveListing listing) in listed)
         {
@@ -196,7 +236,7 @@ public sealed class ArchiveRelocator
         foreach (StoredArchive archive in listing.Archives)
         {
             ct.ThrowIfCancellationRequested();
-            StepResult result = await RelocateArchiveAsync(archive, targetFolder, attempt, ct).ConfigureAwait(false);
+            StepResult result = await RelocateArchiveAsync(archive, targetFolder, attempt, tally.Copying(archive.SizeBytes), ct).ConfigureAwait(false);
             switch (result.Step)
             {
                 case Step.Copied:
@@ -216,7 +256,7 @@ public sealed class ArchiveRelocator
         return new GameRelocation(game, copied, present, problems);
     }
 
-    private async Task<StepResult> RelocateArchiveAsync(StoredArchive source, string targetFolder, StagingAttempt attempt, CancellationToken ct)
+    private async Task<StepResult> RelocateArchiveAsync(StoredArchive source, string targetFolder, StagingAttempt attempt, IProgress<long> copied, CancellationToken ct)
     {
         string target = Path.Combine(targetFolder, source.FileName);
 
@@ -225,7 +265,7 @@ public sealed class ArchiveRelocator
         {
             StepResult step = File.Exists(target)
                 ? await CompareAsync(source.FullPath, target, ct).ConfigureAwait(false)
-                : await CopyAsync(source, target, targetFolder, attempt, ct).ConfigureAwait(false);
+                : await CopyAsync(source, target, targetFolder, attempt, copied, ct).ConfigureAwait(false);
             if (step.Step != Step.TargetAppeared)
             {
                 return step;
@@ -254,13 +294,13 @@ public sealed class ArchiveRelocator
             : new StepResult(Step.Problem, OperationError.Of(ErrorCode.RelocationConflict, target));
     }
 
-    private async Task<StepResult> CopyAsync(StoredArchive source, string target, string targetFolder, StagingAttempt attempt, CancellationToken ct)
+    private async Task<StepResult> CopyAsync(StoredArchive source, string target, string targetFolder, StagingAttempt attempt, IProgress<long> copied, CancellationToken ct)
     {
         string staging = ArchiveStore.NewStagingPath(targetFolder);
         attempt.StagingPath = staging;
         try
         {
-            await _files.CopyNewAsync(source.FullPath, staging, progress: null, ct).ConfigureAwait(false);
+            await _files.CopyNewAsync(source.FullPath, staging, copied, ct).ConfigureAwait(false);
 
             // The copy must read back like a fresh backup, and must be the very bytes of the original.
             Result<VerifiedArchive> verified = await _verifier.VerifyAsync(staging, null, ct).ConfigureAwait(false);

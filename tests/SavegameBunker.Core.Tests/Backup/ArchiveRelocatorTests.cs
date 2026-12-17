@@ -56,6 +56,22 @@ public sealed class ArchiveRelocatorTests : IDisposable
         return [.. paths];
     }
 
+    /// <summary>Two backups of the game alpha and one of the game beta: three archives of two games.</summary>
+    private async Task SeedTwoGamesAsync()
+    {
+        CatalogLoad load = await _world.LoadAsync(Alpha, Beta);
+        EngineServices engine = _world.Engine();
+        for (int i = 0; i < 2; i++)
+        {
+            _world.WriteSave("slot.dat", "generation " + i);
+            Assert.IsType<EnsureBackupCreated>(await BackupWorld.BackupAsync(engine, load, Alpha, ct: Ct));
+            _world.Clock.Advance(TimeSpan.FromMinutes(1));
+        }
+
+        _world.WriteSave("slot.dat", "beta", Beta);
+        Assert.IsType<EnsureBackupCreated>(await BackupWorld.BackupAsync(engine, load, Beta, ct: Ct));
+    }
+
     private static Task<Result<RelocationReport>> RelocateAsync(EngineServices engine, string from, string to, params string[] games) =>
         engine.Relocator.RelocateAsync(from, to, [.. games.Select(Id)], null, new OperationId(7), Ct);
 
@@ -189,12 +205,59 @@ public sealed class ArchiveRelocatorTests : IDisposable
 
         await _world.Engine().Relocator.RelocateAsync(OldRoot, NewRoot, [Id(Alpha), Id(Beta)], reports, new OperationId(7), Ct);
 
-        Assert.Equal(4, reports.Items.Count);
         Assert.All(reports.Items, report => Assert.Equal(new OperationId(7), report.Id));
         Assert.All(reports.Items, report => Assert.Equal(total, report.BytesTotal));
         Assert.Equal(reports.Items.Select(report => report.BytesDone).Order(), reports.Items.Select(report => report.BytesDone));
         Assert.Equal(total, reports.Items[^1].BytesDone);
-        Assert.Equal([false, false, false, true], reports.Items.Select(report => report.IsFinal));
+        Assert.Single(reports.Items, report => report.IsFinal);
+        Assert.True(reports.Items[^1].IsFinal);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-349")]
+    public async Task Progress_says_how_many_archives_are_done_of_how_many_and_an_archive_already_present_counts_as_done()
+    {
+        await SeedTwoGamesAsync();
+        ReportList first = new();
+
+        await _world.Engine().Relocator.RelocateAsync(OldRoot, NewRoot, [Id(Alpha), Id(Beta)], first, new OperationId(7), Ct);
+
+        Assert.All(first.Items, report => Assert.Equal(3, report.ItemsTotal));
+        Assert.Equal([0, 1, 2, 3], first.Items.Select(report => report.ItemsDone!.Value).Distinct());
+        Assert.Equal(first.Items.Select(report => report.ItemsDone!.Value).Order(), first.Items.Select(report => report.ItemsDone!.Value));
+        Assert.Single(first.Items, report => report.IsFinal);
+        Assert.Equal(3, first.Items[^1].ItemsDone);
+
+        // The same run again finds every archive at the new folder: present counts as done and adds its size once.
+        ReportList again = new();
+        await _world.Engine().Relocator.RelocateAsync(OldRoot, NewRoot, [Id(Alpha), Id(Beta)], again, new OperationId(8), Ct);
+
+        Assert.Equal([0, 1, 2, 3], again.Items.Select(report => report.ItemsDone!.Value).Distinct());
+        Assert.Equal(again.Items[^1].BytesTotal, again.Items[^1].BytesDone);
+        Assert.Equal(first.Items[^1].BytesTotal, again.Items[^1].BytesTotal);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-350")]
+    public async Task Bytes_move_inside_one_archive_larger_than_the_copy_buffer_and_never_fall()
+    {
+        CatalogLoad load = await _world.LoadAsync(Alpha, Beta);
+        byte[] big = new byte[400_000];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(big);
+        Directory.CreateDirectory(_world.SaveFolder());
+        BackupWorld.PutBytes(Path.Combine(_world.SaveFolder(), "big.dat"), big);
+        Assert.IsType<EnsureBackupCreated>(await BackupWorld.BackupAsync(_world.Engine(), load, Alpha, ct: Ct));
+        ReportList reports = new();
+
+        await _world.Engine().Relocator.RelocateAsync(OldRoot, NewRoot, [Id(Alpha)], reports, new OperationId(7), Ct);
+
+        long total = reports.Items[0].BytesTotal;
+        long[] inside = [.. reports.Items.Where(report => report.ItemsDone == 0 && report.BytesDone > 0).Select(report => report.BytesDone)];
+        Assert.True(inside.Count(done => done < total) >= 2, "More than one report arrives before the copy has written its last byte.");
+        Assert.All(inside, done => Assert.InRange(done, 1, total));
+        Assert.Equal(reports.Items.Select(report => report.BytesDone).Order(), reports.Items.Select(report => report.BytesDone));
+        Assert.Equal(total, reports.Items[^1].BytesDone);
+        Assert.Single(reports.Items, report => report.IsFinal);
     }
 
     // ------------------------------------------------------------------ the roots

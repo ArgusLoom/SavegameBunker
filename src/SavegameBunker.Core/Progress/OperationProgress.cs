@@ -9,8 +9,12 @@ namespace SavegameBunker.Core.Progress;
 /// Set by the producer on the last report of an operation. Nothing infers finality from the byte
 /// counts: <c>0/0</c> is an unknown total and <c>n/n</c> can occur mid-phase.
 /// </param>
+/// <param name="ItemsDone">
+/// How many items (archives, for a relocation) are done, or null when the operation does not count items.
+/// </param>
+/// <param name="ItemsTotal">How many items there are in all, or null when the operation does not count items.</param>
 /// <remarks>
 /// Throughput is not part of the report: the consumer derives it from successive reports and its own
 /// clock, so Core has no UI-driven timing in its contract.
 /// </remarks>
-public sealed record OperationProgress(OperationId Id, OperationPhase Phase, long BytesDone, long BytesTotal, bool IsFinal);
+public sealed record OperationProgress(OperationId Id, OperationPhase Phase, long BytesDone, long BytesTotal, bool IsFinal, int? ItemsDone = null, int? ItemsTotal = null);

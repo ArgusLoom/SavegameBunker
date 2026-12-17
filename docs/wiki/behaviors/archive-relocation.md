@@ -70,7 +70,7 @@ One limit is accepted and recorded: the two roots are compared as absolute paths
 
 ### BHV-BACKUP-332 — Progress counts the bytes of every archive handled and ends with one final report
 - **Test:** `ArchiveRelocatorTests.Progress_counts_the_bytes_of_every_archive_handled_and_ends_with_one_final_report` (Core tests)
-- **Why it matters:** The total is every listed archive's size across all requested games; each archive adds its size (copied, already present or failed alike), and exactly the last report is final.
+- **Why it matters:** The total is every listed archive's size across all requested games; each archive adds its size (copied, already present or failed alike), no report ever shows fewer bytes than the one before, and exactly the last report is final. The test no longer pins the number of reports: reports from inside a copy (BHV-BACKUP-350) and a first report at zero (BHV-BACKUP-349) join the one per archive.
 
 ### BHV-BACKUP-333 — An old root that cannot be reached is refused instead of reporting nothing to copy
 - **Test:** `ArchiveRelocatorTests.An_old_root_that_cannot_be_reached_is_refused_instead_of_reporting_nothing_to_copy` (Core tests)
@@ -83,3 +83,11 @@ One limit is accepted and recorded: the two roots are compared as absolute paths
 ### BHV-BACKUP-348 — A copied archive is flushed to disk before it is verified and published, and its bytes are reported on the way
 - **Test:** `PhysicalFileOperationsTests.CopyNew_through_the_interface_reports_growing_byte_counts_that_end_at_the_source_length` (Core tests)
 - **Why it matters:** Review R2-IN-02. `IFileOperations.CopyNewAsync` takes an `IProgress<long>?` and flushes the target to disk before its handle closes, so the verify and publish that follow cannot bless a copy that only looked complete after a power cut (process death is not power loss: a kill leaves the bytes the OS already holds, a power cut does not). No test can observe a flush, so the test proves the progress half (more than one report for a source larger than the copy buffer, never falling, ending at the source length) and the flush is held by the call in `CopyNewAsync` itself, which the plan's source check reads.
+
+### BHV-BACKUP-349 — Progress says how many archives are done of how many
+- **Test:** `ArchiveRelocatorTests.Progress_says_how_many_archives_are_done_of_how_many_and_an_archive_already_present_counts_as_done` (Core tests)
+- **Why it matters:** G15. `OperationProgress.ItemsDone` and `ItemsTotal` let the copying dialog say "6 of 14 backups". For three archives of two games every report has `ItemsTotal` 3 and `ItemsDone` goes 0, 1, 2, 3, never falling; the report that ends an archive always reaches the caller. An archive that is already present at the new folder (a second run) or that failed counts as done and adds its size once. Reports of other operations leave both members null, and `OperationKind.Relocation` names the operation in the queue.
+
+### BHV-BACKUP-350 — Bytes move inside one archive and never fall
+- **Test:** `ArchiveRelocatorTests.Bytes_move_inside_one_archive_larger_than_the_copy_buffer_and_never_fall` (Core tests)
+- **Why it matters:** PA-18. One archive can be several gigabytes, so a figure that moves only when an archive ends would look stuck. The bytes the running copy has written count on top of the finished sum, pass through the producer's throttle, and are replaced by the archive's listed size when it ends, so the sum is exact whatever the copy reported and a second pass over the same archive cannot take it back.

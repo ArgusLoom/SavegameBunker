@@ -573,6 +573,64 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-RESTORE-153")]
+    public async Task A_question_that_belongs_to_no_game_keeps_the_queue_busy_and_has_no_current_game_while_it_is_open()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource asked = NewGate();
+        var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool? received = null;
+        queue.TryStart(new OperationRequest(OperationKind.Recovery, async (context, ct) =>
+        {
+            context.SetCurrentGame(Game("hades"));
+            received = await context.AwaitConfirmationAsync<bool>(
+                null,
+                _ =>
+                {
+                    asked.SetResult();
+                    return new ValueTask<bool>(answer.Task);
+                },
+                ct);
+        }));
+        await asked.Task;
+
+        OperationState waiting = queue.Current;
+        StartResult meanwhile = queue.TryStart(new OperationRequest(OperationKind.Backup, (_, _) => Task.CompletedTask));
+        answer.SetResult(true);
+        await queue.Drained;
+
+        Assert.Equal(QueuePhase.AwaitingConfirmation, waiting.Phase);
+        Assert.Null(waiting.CurrentGame);
+        Assert.False(meanwhile.IsStarted);
+        Assert.True(received);
+        Assert.Equal(
+            [QueuePhase.Running, QueuePhase.Running, QueuePhase.AwaitingConfirmation, QueuePhase.Running, QueuePhase.Idle],
+            observer.States.Select(state => state.Phase));
+        Assert.Empty(observer.Violations);
+    }
+
+    [Fact]
+    public async Task A_relocation_holds_the_slot_like_any_user_operation()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource entered = NewGate();
+        TaskCompletionSource release = NewGate();
+        StartResult first = queue.TryStart(Blocked(OperationKind.Relocation, entered, release));
+        await entered.Task;
+
+        StartResult second = queue.TryStart(Blocked(OperationKind.Backup, NewGate(), NewGate()));
+        StartResult sweep = queue.TryStart(Blocked(OperationKind.StatusSweep, NewGate(), NewGate()));
+
+        Assert.True(first.IsStarted);
+        Assert.Equal(OperationKind.Relocation, queue.Current.Kind);
+        Assert.False(second.IsStarted);
+        Assert.False(sweep.IsStarted);
+        release.SetResult();
+        await queue.Drained;
+        Assert.Empty(observer.Violations);
+    }
+
+    [Fact]
     public async Task AwaitConfirmationAsync_returns_to_Running_when_the_callback_throws()
     {
         (OperationQueue queue, RecordingObserver observer) = NewQueue();
@@ -808,8 +866,6 @@ public sealed class OperationQueueTests
         }));
         await queue.Drained;
 
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
-            await captured!.AwaitConfirmationAsync(null!, _ => new ValueTask<bool>(true), CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(async () =>
             await captured!.AwaitConfirmationAsync<bool>(Game("hades"), null!, CancellationToken.None));
         Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(null!, RestoreOutcome.Declined()));

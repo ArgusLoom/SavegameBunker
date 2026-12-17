@@ -537,6 +537,8 @@ public sealed class BackupEngineTests : IDisposable
         Assert.Equal(verifying.Order(), verifying);
         Assert.Equal(Size, verifying[^1]);
         Assert.All(reports, report => Assert.Equal(new OperationId(1), report.Id));
+        Assert.All(reports, report => Assert.Null(report.ItemsDone));
+        Assert.All(reports, report => Assert.Null(report.ItemsTotal));
     }
 
     // ------------------------------------------------------------------ cancellation before anything exists

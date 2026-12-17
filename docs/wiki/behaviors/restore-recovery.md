@@ -219,3 +219,7 @@ call in-process.
 ### BHV-RESTORE-152 — An interrupted restore blocks every overlapping save folder
 - **Test:** `RestoreRecoveryTests.An_interrupted_restore_blocks_a_target_that_contains_it_or_lies_inside_it` (Core tests)
 - **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): games may have nested save folders. A restore of the outer one would move the inner restore’s staging and old folders.
+
+### BHV-RESTORE-153 — A question that belongs to no game keeps the queue busy
+- **Test:** `OperationQueueTests.A_question_that_belongs_to_no_game_keeps_the_queue_busy_and_has_no_current_game_while_it_is_open` (Core tests)
+- **Why it matters:** R-01. `OperationContext.AwaitConfirmationAsync` takes a nullable game so the recovery run can ask about a restore journal that cannot be read, which names no game. While the question is open the phase is `AwaitingConfirmation` and the current game is null, also when a game was set before; afterwards the phase is `Running` and the answer is returned. A user operation that arrives meanwhile gets `Busy`.
