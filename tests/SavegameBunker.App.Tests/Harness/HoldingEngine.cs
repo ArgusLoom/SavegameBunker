@@ -1,0 +1,85 @@
+using SavegameBunker.App.ViewModels;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Progress;
+
+namespace SavegameBunker.App.Tests.Harness;
+
+/// <summary>
+/// The real engine behind <see cref="IShellEngine"/> with one addition: a backup stops inside the engine, on its own thread, at the
+/// first progress report that <c>holdAt</c> accepts, and goes on when the test releases it. A test therefore cancels "in the hashing
+/// phase" or "before the archive is published" with no sleep and no race.
+/// </summary>
+internal sealed class HoldingEngine : IShellEngine
+{
+    private readonly IShellEngine _inner;
+    private readonly Func<OperationProgress, bool> _holdAt;
+    private int _held;
+
+    /// <summary>Wraps <paramref name="inner"/>; a backup stops at the first report <paramref name="holdAt"/> accepts.</summary>
+    public HoldingEngine(IShellEngine inner, Func<OperationProgress, bool> holdAt)
+    {
+        _inner = inner;
+        _holdAt = holdAt;
+    }
+
+    /// <summary>Completed when the backup stopped at the report.</summary>
+    public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>The held backup goes on once this completes.</summary>
+    public TaskCompletionSource Released { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>The reports the engine made, in order, for a test that wants to see the phases.</summary>
+    public List<OperationProgress> Reports { get; } = [];
+
+    /// <inheritdoc />
+    public OperationQueue Queue => _inner.Queue;
+
+    /// <inheritdoc />
+    public Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken) => _inner.LoadCatalogAsync(path, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
+        _inner.BackUpAsync(request, new Hold(this, progress), cancellationToken);
+
+    /// <inheritdoc />
+    public ArchiveListing ListArchives(string? backupRoot, GameId game) => _inner.ListArchives(backupRoot, game);
+
+    /// <inheritdoc />
+    public Result<string> ResolveBackupRoot(CatalogLoad load) => _inner.ResolveBackupRoot(load);
+
+    /// <inheritdoc />
+    public BackupRootPresence ProbeRoot(string? backupRoot) => _inner.ProbeRoot(backupRoot);
+
+    /// <inheritdoc />
+    public long? FreeSpaceOf(string? backupRoot) => _inner.FreeSpaceOf(backupRoot);
+
+    /// <inheritdoc />
+    public Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken) =>
+        _inner.CheckStatusAsync(catalog, game, cancellationToken);
+
+    /// <inheritdoc />
+    public string? ResolveSaveFolder(string template) => _inner.ResolveSaveFolder(template);
+
+    private sealed class Hold(HoldingEngine owner, IProgress<OperationProgress>? next) : IProgress<OperationProgress>
+    {
+        public void Report(OperationProgress value)
+        {
+            lock (owner.Reports)
+            {
+                owner.Reports.Add(value);
+            }
+
+            if (owner._holdAt(value) && Interlocked.Exchange(ref owner._held, 1) == 0)
+            {
+                owner.Entered.TrySetResult();
+                owner.Released.Task.Wait(TimeSpan.FromSeconds(60));
+            }
+
+            next?.Report(value);
+        }
+    }
+}

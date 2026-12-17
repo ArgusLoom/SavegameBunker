@@ -1,3 +1,4 @@
+using System.Globalization;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
@@ -5,6 +6,33 @@ using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Progress;
 
 namespace SavegameBunker.App.ViewModels;
+
+/// <summary>What the window says about the end of a backup (UI-SPEC section 9): a snackbar, a dialog, or nothing.</summary>
+internal abstract record BackupPresentation;
+
+/// <summary>A snackbar with at most one follow-up.</summary>
+/// <param name="Text">The message.</param>
+/// <param name="ActionText">The label of the follow-up, or null.</param>
+/// <param name="Action">What the follow-up does.</param>
+internal sealed record SnackbarPresentation(string Text, string? ActionText = null, Action? Action = null) : BackupPresentation;
+
+/// <summary>A dialog that names the cause and, where there is one, the fix.</summary>
+/// <param name="Request">The dialog.</param>
+internal sealed record DialogPresentation(DialogRequest Request) : BackupPresentation;
+
+/// <summary>A cancel says nothing: the row keeps its state and no archive was written.</summary>
+internal sealed record NoPresentation : BackupPresentation
+{
+    /// <summary>The one value.</summary>
+    public static NoPresentation Instance { get; } = new();
+}
+
+/// <summary>What a result's follow-up buttons do; the shell supplies them.</summary>
+/// <param name="ShowInFolder">Opens the folder of an archive, given the archive's path.</param>
+/// <param name="BackUpAnyway">Writes a new archive of a game although nothing changed.</param>
+/// <param name="ChooseBackupFolder">Asks for another backup folder.</param>
+/// <param name="CheckAgain">Reads the games list and checks every game again.</param>
+internal sealed record BackupFollowUps(Action<string> ShowInFolder, Action<GameId> BackUpAnyway, Action ChooseBackupFolder, Action CheckAgain);
 
 /// <summary>
 /// Starts a backup as a queued operation. It writes no row and no status: the result goes to the queue
@@ -28,6 +56,16 @@ internal sealed class BackupActions
         _sweep = sweep;
         _progress = progress;
     }
+
+    /// <summary>Chooses what the window says about <paramref name="result"/> of the game <paramref name="name"/>.</summary>
+    public static BackupPresentation Present(
+        GameId game,
+        string name,
+        long? saveBytes,
+        EnsureBackupResult result,
+        DateTime nowLocal,
+        CultureInfo culture,
+        BackupFollowUps followUps) => NoPresentation.Instance;
 
     /// <summary>
     /// Starts a backup of <paramref name="game"/> as the Backup button does: reuse a matching archive and keep

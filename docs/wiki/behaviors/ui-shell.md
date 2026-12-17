@@ -9,6 +9,7 @@ sources:
   - .planning/phases/06-design/06-UI-SPEC.md
   - 52fbd5a
   - .planning/phases/07-app-shell/07-05-PLAN.md
+  - .planning/phases/07-app-shell/07-08-PLAN.md
 ---
 
 # UI shell (v2 window)
@@ -17,7 +18,7 @@ Entries for the v2 main window of Phase 7 (APP-01 to APP-03). The rule behind al
 state": whether a command may run and what a row says come from the operation queue through one observer, and
 a view model never touches a window type. The v1 window is in [ui-main-window.md](ui-main-window.md). The tests
 hold the behaviour; this page maps each ID to its test and does not restate the assertions. IDs 100 to 109 belong
-to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138 to 149, 235 and 240 to 244; later plans of the phase take the next free ranges.
+to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138 to 149, 235 and 240 to 244; plan 07-08 to 150 to 169; later plans of the phase take the next free ranges.
 
 ### BHV-UI-100 — A game is backed up from the window through the queue and the real engine
 - **Test:** `ShellTracerTests.A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now` (App tests)
@@ -230,3 +231,19 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-244 — The title bar names the app and its version
 - **Test:** `MainWindowBindingTests.The_title_bar_names_the_app_and_its_version` (App tests)
 - **Why it matters:** UI-SPEC section 13. The version comes from the assembly, the third number only when it is not zero; the taskbar title stays the bare name.
+
+### BHV-UI-150 — A backup ends in the text the spec gives its result: a snackbar, or a dialog that names the cause and the fix
+- **Test:** `BackupActionsTests.Every_result_case_has_a_presentation_of_the_kind_the_spec_gives_it` (App tests; the texts of each case, the failure dialog and its fix, the missing-folder case and the progress of the running game sit beside it)
+- **Why it matters:** APP-03, UI-SPEC section 9. One function chooses the text by `Match` over the six cases of `EnsureBackupResult`, so a new case cannot be added without a text. Created, Reused, Partial and Nothing-to-protect are snackbars (size and Show in folder, Already backed up with Back up anyway, the number of unreadable files, the reason there was nothing to back up); a failure is a dialog with the error icon, the cause in plain words, the unreadable files as a list and one fix button where a fix exists (Choose backup folder... for an unavailable folder, Check again for an unknown layout); a cancel says nothing. A folder that looked missing on a connected drive keeps Back up enabled, and when the engine then cannot use it the player gets the normal failure text with the path.
+
+### BHV-UI-151 — Back up anyway writes a new archive although nothing changed
+- **Test:** `BackupActionsTests.Back_up_anyway_on_unchanged_saves_writes_a_second_archive_on_the_real_engine` (App tests; `Back_up_anyway_from_the_snackbar_asks_the_engine_for_a_new_archive_without_reuse` and `MenuAndShortcutTests.The_row_menu_and_the_more_menu_both_offer_Back_up_anyway` sit beside it)
+- **Why it matters:** BAK-07, UI-SPEC sections 6 and 8. The snackbar follow-up, the row menu and the more menu all ask for the preset without reuse, and on the real engine a second archive stands beside the first.
+
+### BHV-UI-152 — Cancelling one backup leaves no new file and the row as it was
+- **Test:** `BackupActionsTests.A_cancel_inside_each_engine_phase_leaves_no_new_file_and_the_row_as_it_was` (App tests; the held-backup case and the band button sit beside it)
+- **Why it matters:** APP-04, T-07-27. The real engine is stopped inside walking, hashing, packing, verifying and just before the archive is published; the archive folder is listed before and after, staging files included, and the row, the snackbar, the dialogs and the status text are as before. After the click the cancel command reads disabled until the queue reports the end.
+
+### BHV-UI-153 — The row of a backed-up game gets its new status from the backup itself
+- **Test:** `BackupActionsTests.After_a_backup_the_row_says_just_now_from_the_backup_s_own_check_with_no_sweep` (App tests)
+- **Why it matters:** APP-03, R-04. The same operation reports the game's check as a second completion, with the id it gave `SetCurrentGame`, so the row says just now without a sweep.

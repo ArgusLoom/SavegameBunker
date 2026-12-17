@@ -892,4 +892,48 @@
     <value>Dismiss</value>
     <comment>Tooltip and automation name of the x button of the snackbar (UI-SPEC section 12.6).</comment>
   </data>
+  <data name="Result_Created" xml:space="preserve">
+    <value>Backed up {0} · {1} · {2}</value>
+    <comment>Snackbar after a backup: {0} the game, {1} the size of its save data, {2} the age (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_CreatedNoSize" xml:space="preserve">
+    <value>Backed up {0} · {1}</value>
+    <comment>Snackbar after a backup when the size is not known: {0} the game, {1} the age (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+    <comment>Follow-up of the snackbar after a backup (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Reused" xml:space="preserve">
+    <value>Already backed up · nothing in {0} changed since {1}</value>
+    <comment>Snackbar when an existing archive still matches: {0} the game, {1} the date of that archive (BHV-UI-150).</comment>
+  </data>
+  <data name="Menu_BackUpAnyway" xml:space="preserve">
+    <value>Back up anyway</value>
+    <comment>Row menu entry, more menu entry and snackbar follow-up that write a new archive even when nothing changed (BHV-UI-151).</comment>
+  </data>
+  <data name="Result_Partial_One" xml:space="preserve">
+    <value>Backed up {0}, but 1 file couldn't be read.</value>
+    <comment>Snackbar after a partial backup of one unreadable file: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Partial_Many" xml:space="preserve">
+    <value>Backed up {0}, but {1} files couldn't be read.</value>
+    <comment>Snackbar after a partial backup: {0} the game, {1} the number of unreadable files (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Nothing_Missing" xml:space="preserve">
+    <value>{0} has no save folder yet, so there was nothing to back up.</value>
+    <comment>Draft text, snackbar when the save folder does not exist: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Nothing_Empty" xml:space="preserve">
+    <value>The save folder of {0} is empty, so there was nothing to back up.</value>
+    <comment>Draft text, snackbar when the save folder holds no file: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Failed_Title" xml:space="preserve">
+    <value>{0} can't be backed up</value>
+    <comment>Title of the failure dialog of a backup: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Dialog_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>The button that only dismisses a failure dialog (UI-SPEC section 9).</comment>
+  </data>
 </root>

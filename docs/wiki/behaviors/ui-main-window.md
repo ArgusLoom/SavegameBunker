@@ -39,7 +39,7 @@ verdict and the per-game actions.
 - **When:** the user presses the row's Back up button, or presses Ctrl+B while keyboard focus is on that row (the shortcut acts on the focused row, never on the ticked games)
 - **Then:** the row turns busy at once and its Back up and Restore buttons disappear; the status line reads "Backing up {0}…"; on success the status line and a brief message read "Backed up {0}." and the row's verdict is checked again; on failure a blocking error dialog carries the failure text; the tick of the row is not changed
 - **Evidence:** `src/SavegameBunker/ViewModels/RowActionsCoordinator.cs#L61-L108@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L321-L332@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L278@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 1
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** the result texts of v2 differ: a success is a snackbar with a follow-up and a failure a dialog that names the cause and the fix, see [BHV-UI-150, 151 and 153](ui-shell.md#bhv-ui-150--a-backup-ends-in-the-text-the-spec-gives-its-result-a-snackbar-or-a-dialog-that-names-the-cause-and-the-fix); a cancel is [BHV-UI-152](ui-shell.md#bhv-ui-152--cancelling-one-backup-leaves-no-new-file-and-the-row-as-it-was). The clicks are UI acceptance script
 
 ### BHV-UI-002 — Row actions are inert while something else is running
 - **Given:** a bulk run (or its folder preparation), a Refresh, a backup-folder change, a first-backup folder pick or the same row's own operation is in flight

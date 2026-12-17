@@ -1896,5 +1896,93 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Snackbar_Dismiss", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0} · {1} · {2}.
+        /// </summary>
+        public static string Result_Created {
+            get {
+                return ResourceManager.GetString("Result_Created", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0} · {1}.
+        /// </summary>
+        public static string Result_CreatedNoSize {
+            get {
+                return ResourceManager.GetString("Result_CreatedNoSize", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Show in folder.
+        /// </summary>
+        public static string Result_ShowInFolder {
+            get {
+                return ResourceManager.GetString("Result_ShowInFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Already backed up · nothing in {0} changed since {1}.
+        /// </summary>
+        public static string Result_Reused {
+            get {
+                return ResourceManager.GetString("Result_Reused", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up anyway.
+        /// </summary>
+        public static string Menu_BackUpAnyway {
+            get {
+                return ResourceManager.GetString("Menu_BackUpAnyway", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0}, but 1 file couldn't be read..
+        /// </summary>
+        public static string Result_Partial_One {
+            get {
+                return ResourceManager.GetString("Result_Partial_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0}, but {1} files couldn't be read..
+        /// </summary>
+        public static string Result_Partial_Many {
+            get {
+                return ResourceManager.GetString("Result_Partial_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no save folder yet, so there was nothing to back up..
+        /// </summary>
+        public static string Result_Nothing_Missing {
+            get {
+                return ResourceManager.GetString("Result_Nothing_Missing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder of {0} is empty, so there was nothing to back up..
+        /// </summary>
+        public static string Result_Nothing_Empty {
+            get {
+                return ResourceManager.GetString("Result_Nothing_Empty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be backed up.
+        /// </summary>
+        public static string Result_Failed_Title {
+            get {
+                return ResourceManager.GetString("Result_Failed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Dialog_Close {
+            get {
+                return ResourceManager.GetString("Dialog_Close", resourceCulture);
+            }
+        }
     }
 }

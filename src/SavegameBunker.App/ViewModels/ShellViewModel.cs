@@ -61,6 +61,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         // The menus act on the row they were opened from and take it as the parameter; a shortcut acts on the selection (APP-12).
         BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
+        BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(_ => { }, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
         OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
         OpenGamesListCommand = Gate.MakeWindowAction<object>(_ => OpenGamesList());
@@ -112,6 +113,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Backs up the game of the row a menu was opened from; the row is the parameter.</summary>
     public RelayCommand<object> BackUpRowCommand { get; }
 
+    /// <summary>Backs up the game of the row a menu was opened from and writes a new archive although nothing changed.</summary>
+    public RelayCommand<object> BackUpAnywayRowCommand { get; }
+
     /// <summary>Reads the games list again and checks every game; the selection stays.</summary>
     public RelayCommand RefreshCommand { get; }
 
@@ -126,6 +130,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Completed while no check and no other operation runs, for a test to wait for.</summary>
     internal Task SweepSettled => _engine.Queue.Drained;
+
+    /// <summary>The presentation of the last result in flight (a dialog that is open), for a test to wait for; completed when none is.</summary>
+    internal Task ResultTask { get; private set; } = Task.CompletedTask;
 
     /// <summary>The last platform call in flight, for a test to wait for; completed when none runs.</summary>
     internal Task OpenTask { get; private set; } = Task.CompletedTask;

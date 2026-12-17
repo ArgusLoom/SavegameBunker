@@ -295,6 +295,48 @@ public sealed class MenuAndShortcutTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-151")]
+    public async Task The_row_menu_and_the_more_menu_both_offer_Back_up_anyway()
+    {
+        List<EnsureBackupOptions> options = [];
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games([]);
+            engine.DuringBackUp = (request, _) =>
+            {
+                lock (options)
+                {
+                    options.Add(request.Options);
+                }
+            };
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            ContextMenu rowMenu = Open(Row(rig, "alpha").ContextMenu!, Row(rig, "alpha"));
+            Button more = Visuals.Get<Button>(rig.Window, "DetailMoreButton");
+            ContextMenu moreMenu = Open(more.ContextMenu!, more);
+            Assert.True(Item(rowMenu, Strings.Menu_BackUpAnyway).IsEnabled);
+            Assert.True(Item(moreMenu, Strings.Menu_BackUpAnyway).IsEnabled);
+
+            await ClickAsync(rig, Item(moreMenu, Strings.Menu_BackUpAnyway));
+            await UntilAsync(rig, () => options.Count == 1);
+            await IdleAsync(rig);
+            Assert.Equal([EnsureBackupOptions.ForBackupAnyway], options);
+
+            // Like Back up, it is off while something runs, also in a menu that is already open.
+            FakeEngine.Gate hold = engine.Hold();
+            rig.Shell.BackUpCommand.Execute(null);
+            await hold.Entered.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.SettleAsync();
+            Assert.False(Item(rowMenu, Strings.Menu_BackUpAnyway).IsEnabled);
+            Assert.False(Item(moreMenu, Strings.Menu_BackUpAnyway).IsEnabled);
+            hold.Release();
+            await IdleAsync(rig);
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-235")]
     public async Task While_a_dialog_is_open_no_shortcut_and_no_menu_command_starts_anything_over_an_idle_queue()
     {
