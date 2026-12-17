@@ -29,7 +29,7 @@ public sealed class DetailViewModelTests
     private static async Task<(ShellViewModel Shell, ManualDispatcher Ui)> LoadedAsync(FakeEngine engine, bool settle = true)
     {
         var ui = new ManualDispatcher();
-        var shell = new ShellViewModel(engine, ui, TimeProvider.System, "C:/fake/games.json");
+        var shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json");
         await shell.LoadAsync(Ct);
         ui.RunPending();
         if (settle)

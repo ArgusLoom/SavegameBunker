@@ -1,5 +1,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:SavegameBunker.App.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
@@ -44,5 +46,219 @@
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
         <Setter Property="Typography.NumeralStyle" Value="Lining" />
+    </Style>
+
+    <!--
+        The shell window (plan 07-07). Colour roles come from the view models as enums and are turned into brushes here, by
+        DataTriggers on the element's own Tag, so a DynamicResource follows a theme switch and a view model never names a brush.
+        A control sets Tag to the tone and takes the style; nothing else in a view picks a status colour.
+    -->
+
+    <!--  The one verdict-band and dialog title size (20 / 28 Semibold).  -->
+    <Style
+        x:Key="TitleText"
+        BasedOn="{StaticResource BodyText}"
+        TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!--  The detail title (22 / 28 Semibold).  -->
+    <Style
+        x:Key="DetailTitleText"
+        BasedOn="{StaticResource BodyText}"
+        TargetType="TextBlock">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  Group header text (12 / 16 Semibold).  -->
+    <Style
+        x:Key="GroupHeaderText"
+        BasedOn="{StaticResource BodyText}"
+        TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!--  Text in a status colour: Tag is the GameStateTone, t2 when it is Secondary.  -->
+    <Style
+        x:Key="ToneText"
+        BasedOn="{StaticResource BodyText}"
+        TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
+        <Style.Triggers>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Accent}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerAccentBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Warn}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerWarnBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Mute}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerMuteBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Bad}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+        </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ToneIcon" TargetType="ui:SymbolIcon">
+        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
+        <Style.Triggers>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Accent}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerAccentBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Warn}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerWarnBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Mute}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerMuteBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Bad}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+        </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  The verdict band's icon tile: Tag is the BandTone.  -->
+    <Style x:Key="BandTile" TargetType="Border">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource SavegameBunkerMuteBgBrush}" />
+        <Style.Triggers>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Warn}">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerWarnBgBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Bad}">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerBadBgBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Ok}">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerOkBgBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Mute}">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMuteBgBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Accent}">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerAccBgBrush}" />
+        </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="BandTileIcon" TargetType="ui:SymbolIcon">
+        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerMuteBrush}" />
+        <Style.Triggers>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Warn}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerWarnBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Bad}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Ok}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOkBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Mute}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerMuteBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:BandTone.Accent}">
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerAccentBrush}" />
+        </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  A per-game monogram tile: eight muted hues picked by the row's HueIndex; white text on every one (UI-SPEC section 2).  -->
+    <Style x:Key="MonogramTile" TargetType="Border">
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram1Brush}" />
+        <Style.Triggers>
+        <DataTrigger Binding="{Binding HueIndex}" Value="0">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram1Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding HueIndex}" Value="1">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram2Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding HueIndex}" Value="2">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram3Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding HueIndex}" Value="3">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram4Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding HueIndex}" Value="4">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram5Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding HueIndex}" Value="5">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram6Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding HueIndex}" Value="6">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram7Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding HueIndex}" Value="7">
+            <Setter Property="Background" Value="{DynamicResource SavegameBunkerMonogram8Brush}" />
+        </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Hyperlink-looking button: the inline Open link and the dialog links.  -->
+    <Style
+        x:Key="LinkButton"
+        BasedOn="{StaticResource {x:Type ui:Button}}"
+        TargetType="{x:Type ui:Button}">
+        <Setter Property="Appearance" Value="Transparent" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerAccentBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!--
+        A game row: 40 px, a 3 px accent bar when selected, the selected tint, a quiet hover. It replaces the library template
+        so the bar and tints are the spec tokens and not the system accent. A folded group sets IsCollapsed on its rows.
+    -->
+    <Style
+        x:Key="GameRowItem"
+        BasedOn="{StaticResource {x:Type ui:ListViewItem}}"
+        TargetType="{x:Type ui:ListViewItem}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ui:ListViewItem}">
+                    <Border x:Name="Chrome" Background="Transparent" CornerRadius="4" SnapsToDevicePixels="True">
+                        <Grid>
+                            <Border
+                                x:Name="Bar"
+                                Width="3"
+                                Height="24"
+                                HorizontalAlignment="Left"
+                                Background="{DynamicResource SavegameBunkerAccentBrush}"
+                                CornerRadius="2"
+                                Visibility="Collapsed" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SavegameBunkerSelBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SavegameBunkerSelBrush}" />
+                            <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsCollapsed}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 </ResourceDictionary>

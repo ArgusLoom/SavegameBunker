@@ -1,0 +1,143 @@
+<UserControl
+    x:Class="SavegameBunker.App.Views.VerdictBandView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:conv="clr-namespace:SavegameBunker.App.Views.Converters"
+    xmlns:p="clr-namespace:SavegameBunker.App.Properties"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:SavegameBunker.App.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        The verdict band (UI-SPEC sections 1 and 4). Its DataContext is VerdictBandViewModel: the icon tile, the one-sentence
+        title (two lines, then an ellipsis with the full text as a tooltip), the caption, the progress bar and the buttons.
+        The running state tints the band with accBg. The buttons are data (BandButton); each action is bound to its command
+        here, and an action whose flow a later plan adds is disabled and says so.
+    -->
+    <UserControl.Resources>
+        <conv:SymbolNameConverter x:Key="Symbol" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <Border Padding="16,12" MinHeight="68">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="Transparent" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tone}" Value="{x:Static vm:BandTone.Accent}">
+                        <Setter Property="Background" Value="{DynamicResource SavegameBunkerAccBgBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border
+                Grid.Column="0"
+                Margin="0,0,16,0"
+                VerticalAlignment="Center"
+                Style="{StaticResource BandTile}"
+                Tag="{Binding Tone}">
+                <ui:SymbolIcon
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="24"
+                    Style="{StaticResource BandTileIcon}"
+                    Symbol="{Binding IconName, Converter={StaticResource Symbol}}"
+                    Tag="{Binding Tone}" />
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="BandTitle"
+                    MaxHeight="56"
+                    Style="{StaticResource TitleText}"
+                    Text="{Binding Title, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap"
+                    ToolTip="{Binding Title, Mode=OneWay}" />
+                <TextBlock
+                    x:Name="BandCaption"
+                    Text="{Binding Caption, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip="{Binding Caption, Mode=OneWay}">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource LabelText}" TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Caption}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ProgressBar
+                    x:Name="BandProgress"
+                    Height="4"
+                    Margin="0,8,0,0"
+                    IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}"
+                    Maximum="100"
+                    Value="{Binding Percent, Mode=OneWay, TargetNullValue=0}">
+                    <ProgressBar.Style>
+                        <Style BasedOn="{StaticResource {x:Type ProgressBar}}" TargetType="ProgressBar">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsIndeterminate}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:BandKind.Backing}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:BandKind.Restoring}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ProgressBar.Style>
+                </ProgressBar>
+            </StackPanel>
+
+            <ItemsControl
+                x:Name="BandButtons"
+                Grid.Column="2"
+                Margin="16,0,0,0"
+                VerticalAlignment="Center"
+                ItemsSource="{Binding Buttons}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:BandButton}">
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Content="{Binding Text}"
+                            ToolTipService.ShowOnDisabled="True">
+                            <ui:Button.Style>
+                                <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
+                                    <Setter Property="Appearance" Value="Secondary" />
+                                    <Setter Property="IsEnabled" Value="False" />
+                                    <Setter Property="ToolTip" Value="{x:Static p:Strings.Phase8_NotAvailable}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPrimary}" Value="True">
+                                            <Setter Property="Appearance" Value="Primary" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Action}" Value="{x:Static vm:BandAction.Cancel}">
+                                            <Setter Property="IsEnabled" Value="True" />
+                                            <Setter Property="ToolTip" Value="{x:Null}" />
+                                            <Setter Property="Command" Value="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </Border>
+</UserControl>

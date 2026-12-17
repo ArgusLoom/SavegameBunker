@@ -31,7 +31,7 @@ public sealed class QueueBridgeTests
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest"), ("beta", "Beta Run"));
         var ui = new ManualDispatcher();
-        var shell = new ShellViewModel(engine, ui, TimeProvider.System, "C:/fake/games.json");
+        var shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json");
         await shell.LoadAsync(Ct);
         ui.RunPending();
 
@@ -185,7 +185,7 @@ public sealed class QueueBridgeTests
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest"));
         var ui = new ManualDispatcher();
-        using var shell = new ShellViewModel(engine, ui, TimeProvider.System, "C:/fake/games.json");
+        using var shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json");
         await shell.LoadAsync(Ct);
         ui.RunPending();
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
@@ -233,7 +233,7 @@ public sealed class QueueBridgeTests
             Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, taken)]),
         };
         var ui = new ManualDispatcher();
-        using var shell = new ShellViewModel(engine, ui, clock, "C:/fake/games.json");
+        using var shell = ShellRig.Create(engine, ui, clock, "C:/fake/games.json");
         await shell.LoadAsync(Ct);
         ui.RunPending();
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);

@@ -49,6 +49,25 @@ public sealed class RowListViewModelTests
     private static string[] Order(RowListViewModel list) => [.. list.Rows.Select(row => row.Id.Value)];
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-141")]
+    public void The_rows_of_a_folded_group_say_so_and_stay_in_the_collection()
+    {
+        RowListViewModel list = Loaded([("a", "Alpha"), ("b", "Beta")]);
+        Status(list, "a", StatusVerdictKind.UpToDate);
+        Status(list, "b", StatusVerdictKind.NeverBackedUp);
+
+        list.SetCollapsed(GameGroup.BackedUp, collapsed: true);
+
+        Assert.True(list.Find(Id("a"))!.IsCollapsed);
+        Assert.False(list.Find(Id("b"))!.IsCollapsed);
+        Assert.Equal(2, list.Rows.Count);
+
+        // A row that changes group takes the fold of its new group.
+        Status(list, "b", StatusVerdictKind.UpToDate);
+        Assert.True(list.Find(Id("b"))!.IsCollapsed);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-120")]
     public void Groups_come_in_the_order_of_section_3_with_their_counts_and_a_group_without_games_is_absent()
     {

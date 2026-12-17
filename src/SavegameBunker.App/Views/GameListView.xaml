@@ -1,0 +1,265 @@
+<UserControl
+    x:Class="SavegameBunker.App.Views.GameListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:conv="clr-namespace:SavegameBunker.App.Views.Converters"
+    xmlns:p="clr-namespace:SavegameBunker.App.Properties"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:SavegameBunker.App.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        The list column (UI-SPEC section 5). Its DataContext is RowListViewModel. The rows are one collection that the view model
+        keeps in display order, so the view groups on Group and adds no sort and no filter: a sort here would fight the order the
+        view model owns. The source is set in code when the DataContext arrives, because a resource has no DataContext to bind to.
+        Header stickiness is not built (section 5 allows plain headers); see the plan summary.
+    -->
+    <UserControl.Resources>
+        <conv:SymbolNameConverter x:Key="Symbol" />
+        <conv:GroupSummaryConverter x:Key="GroupSummary" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <CollectionViewSource x:Key="RowsView">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+
+        <!--  The state icon of a row; a state without an icon (the relative time of a backed-up game) takes no room.  -->
+        <Style
+            x:Key="RowToneIcon"
+            BasedOn="{StaticResource ToneIcon}"
+            TargetType="ui:SymbolIcon">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IconName}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  One game: monogram or tick, name, state. No buttons in rows (UI-SPEC section 5).  -->
+        <DataTemplate x:Key="GameRowTemplate" DataType="{x:Type vm:RowViewModel}">
+            <Grid Height="40" Margin="12,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Grid.Column="0"
+                    Width="28"
+                    Height="28"
+                    Style="{StaticResource MonogramTile}">
+                    <Grid>
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Text="{Binding Monogram, Mode=OneWay}" />
+                        <Border
+                            Background="{DynamicResource SavegameBunkerAccentBrush}"
+                            CornerRadius="4"
+                            Visibility="{Binding IsChecked, Converter={StaticResource BoolToVisibility}}">
+                            <ui:SymbolIcon
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="16"
+                                Foreground="{DynamicResource SavegameBunkerOnAccBrush}"
+                                Symbol="Checkmark24" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="12,0,12,0"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource BodyText}"
+                    Text="{Binding Name, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip="{Binding Name, Mode=OneWay}" />
+
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <ui:SymbolIcon
+                        Margin="0,0,4,0"
+                        FontSize="16"
+                        Style="{StaticResource RowToneIcon}"
+                        Symbol="{Binding IconName, Converter={StaticResource Symbol}}"
+                        Tag="{Binding Tone}" />
+                    <TextBlock
+                        FontSize="12"
+                        Style="{StaticResource ToneText}"
+                        Tag="{Binding Tone}"
+                        Text="{Binding ListText, Mode=OneWay}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!--  A group header, 32 px: chevron, name, count in t2. The fold state is the view model's, so a recycled header shows the right one.  -->
+        <DataTemplate x:Key="GroupHeaderTemplate" DataType="{x:Type vm:GroupSummary}">
+            <Grid Height="32" Margin="4,0,12,0" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ui:Button
+                    x:Name="Chevron"
+                    Grid.Column="0"
+                    Width="24"
+                    Height="24"
+                    Padding="0"
+                    Appearance="Transparent"
+                    Click="OnGroupChevronClick">
+                    <ui:SymbolIcon FontSize="12" Foreground="{DynamicResource SavegameBunkerT2Brush}">
+                        <ui:SymbolIcon.Style>
+                            <Style TargetType="ui:SymbolIcon">
+                                <Setter Property="Symbol" Value="ChevronDown24" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCollapsed}" Value="True">
+                                        <Setter Property="Symbol" Value="ChevronRight24" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:SymbolIcon.Style>
+                    </ui:SymbolIcon>
+                    <ui:Button.Style>
+                        <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
+                            <Setter Property="ToolTip" Value="{Binding Name, StringFormat={x:Static p:Strings.Group_Collapse}}" />
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name, StringFormat={x:Static p:Strings.Group_Collapse}}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCollapsed}" Value="True">
+                                    <Setter Property="ToolTip" Value="{Binding Name, StringFormat={x:Static p:Strings.Group_Expand}}" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Name, StringFormat={x:Static p:Strings.Group_Expand}}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:Button.Style>
+                </ui:Button>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <TextBlock
+                        Margin="4,0,8,0"
+                        Style="{StaticResource GroupHeaderText}"
+                        Text="{Binding Name, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource LabelText}" Text="{Binding Count, Mode=OneWay}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TextBox
+            x:Name="SearchBox"
+            Grid.Row="0"
+            Margin="16,8,16,8"
+            ClearButtonEnabled="False"
+            PlaceholderText="{Binding SearchPlaceholder, Mode=OneWay}"
+            Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+            <ui:TextBox.Icon>
+                <ui:SymbolIcon Symbol="Search24" />
+            </ui:TextBox.Icon>
+        </ui:TextBox>
+
+        <Grid Grid.Row="1">
+            <ui:ListView
+                x:Name="GameList"
+                Margin="8,0,8,0"
+                Background="Transparent"
+                BorderThickness="0"
+                ItemContainerStyle="{StaticResource GameRowItem}"
+                ItemTemplate="{StaticResource GameRowTemplate}"
+                ItemsSource="{Binding Source={StaticResource RowsView}}"
+                ScrollViewer.CanContentScroll="True"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                SelectionChanged="OnSelectionChanged"
+                SelectionMode="Extended"
+                TextSearch.TextPath="Name"
+                VirtualizingPanel.IsVirtualizing="True"
+                VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                VirtualizingPanel.ScrollUnit="Pixel"
+                VirtualizingPanel.VirtualizationMode="Recycling">
+                <ui:ListView.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <ContentControl ContentTemplate="{StaticResource GroupHeaderTemplate}" Focusable="False">
+                                    <ContentControl.Content>
+                                        <MultiBinding Converter="{StaticResource GroupSummary}">
+                                            <Binding Path="Name" />
+                                            <Binding Path="DataContext.Groups" RelativeSource="{RelativeSource AncestorType=ui:ListView}" />
+                                        </MultiBinding>
+                                    </ContentControl.Content>
+                                </ContentControl>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ui:ListView.GroupStyle>
+            </ui:ListView>
+
+            <!--  No match: the message sits over the empty list (UI-SPEC section 5).  -->
+            <StackPanel
+                x:Name="NoMatch"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Visibility="{Binding HasNoMatch, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock
+                    x:Name="NoMatchText"
+                    MaxWidth="280"
+                    MaxHeight="60"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource BodyText}"
+                    Text="{Binding SearchText, Mode=OneWay, StringFormat={x:Static p:Strings.List_NoMatch}}"
+                    TextAlignment="Center"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap" />
+                <StackPanel Margin="0,16,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+                    <ui:Button Click="OnClearSearchClick" Content="{x:Static p:Strings.List_ClearSearch}" />
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Content="{x:Static p:Strings.List_AddGameEllipsis}"
+                        IsEnabled="False"
+                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                        ToolTipService.ShowOnDisabled="True" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel
+            Grid.Row="2"
+            Margin="16,8,16,16"
+            Orientation="Horizontal">
+            <ui:Button
+                x:Name="AddGameButton"
+                Content="{x:Static p:Strings.Shell_AddGame}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True">
+                <ui:Button.Icon>
+                    <ui:SymbolIcon Symbol="Add24" />
+                </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button
+                x:Name="FindGamesButton"
+                Margin="8,0,0,0"
+                Content="{x:Static p:Strings.Shell_FindGames}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True">
+                <ui:Button.Icon>
+                    <ui:SymbolIcon Symbol="Search24" />
+                </ui:Button.Icon>
+            </ui:Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

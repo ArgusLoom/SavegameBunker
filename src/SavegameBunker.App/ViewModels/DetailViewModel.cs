@@ -30,6 +30,24 @@ internal enum DetailMode
 /// <param name="SizeText">The archive's size.</param>
 internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText);
 
+/// <summary>How serious a notice in the detail pane is; the view turns it into the InfoBar's own severity.</summary>
+internal enum NoticeSeverity
+{
+    /// <summary>Something to know.</summary>
+    Info,
+
+    /// <summary>Something that may need the player, such as a leftover folder (UI-SPEC section 6).</summary>
+    Warning,
+
+    /// <summary>Something that failed or blocks the game.</summary>
+    Error,
+}
+
+/// <summary>One sentence in the InfoBar slot of the detail pane (UI-SPEC section 6). The plans that own a flow add their cases.</summary>
+/// <param name="Severity">How serious it is.</param>
+/// <param name="Message">The sentence, with the reason and the fix.</param>
+internal sealed record DetailNotice(NoticeSeverity Severity, string Message);
+
 /// <summary>One game of the multi view.</summary>
 /// <param name="Id">The game.</param>
 /// <param name="Name">Its name.</param>
@@ -79,6 +97,7 @@ internal sealed partial class DetailViewModel : ObservableObject
         FileCountText = string.Empty;
         LastChangedText = string.Empty;
         Backups = [];
+        Notices = [];
         MultiTitle = string.Empty;
         MultiCaption = string.Empty;
         MultiItems = [];
@@ -170,6 +189,10 @@ internal sealed partial class DetailViewModel : ObservableObject
     /// <summary>Why Restore is off, or null.</summary>
     [ObservableProperty]
     public partial string? RestoreDisabledReason { get; private set; }
+
+    /// <summary>The notices of the selected game, shown in the pane's InfoBar slot; none until a flow adds one.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<DetailNotice> Notices { get; private set; }
 
     /// <summary>The multi view's title, "3 games selected".</summary>
     [ObservableProperty]

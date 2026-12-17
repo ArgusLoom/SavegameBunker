@@ -94,6 +94,10 @@ internal sealed partial class RowViewModel : ObservableObject
     public partial GameStateTone Tone { get; private set; }
 
     /// <summary>True while the game is ticked for a bulk action (multi-select).</summary>
+    /// <summary>True while the row's group is folded in the list: the view hides the row, the collection keeps it (UI-SPEC section 5).</summary>
+    [ObservableProperty]
+    public partial bool IsCollapsed { get; private set; }
+
     [ObservableProperty]
     public partial bool IsChecked { get; private set; }
 
@@ -215,6 +219,9 @@ internal sealed partial class RowViewModel : ObservableObject
 
     /// <summary>Ticks or unticks the row.</summary>
     internal void SetChecked(bool isChecked) => IsChecked = isChecked;
+
+    /// <summary>Sets whether the row's group is folded; the list view model calls it whenever its groups change.</summary>
+    internal void SetCollapsed(bool collapsed) => IsCollapsed = collapsed;
 
     // Section 12.2: what each state allows. A missing backup folder on a connected drive still allows Back up (PA-14),
     // because the first backup creates it; everything that cannot be judged allows nothing.

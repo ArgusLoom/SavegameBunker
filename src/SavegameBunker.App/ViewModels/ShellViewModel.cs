@@ -44,6 +44,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _backup = new BackupActions(engine, _sweep, new ProgressSink(ui, OnProgress));
         Detail = new DetailViewModel(engine, ui, Rows, clock);
         Gate = new CommandGate();
+        ShowColumns = true;
 
         // A game that has not been checked has no Back up (UI-SPEC section 12.2); the gate adds the queue.
         BackUpCommand = Gate.MakeStart(BackUpSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanBackUp: true });
@@ -83,6 +84,14 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Cancels the running operation.</summary>
     public RelayCommand CancelCommand { get; }
 
+    /// <summary>True when the catalog loaded and holds no game: the window shows the first-run centre and no band (UI-SPEC section 11).</summary>
+    [ObservableProperty]
+    public partial bool ShowFirstRun { get; private set; }
+
+    /// <summary>True while the list and the detail pane are shown; false for the first-run centre.</summary>
+    [ObservableProperty]
+    public partial bool ShowColumns { get; private set; }
+
     /// <summary>A plain sentence about the last failure, or null when there is none.</summary>
     [ObservableProperty]
     public partial string? StatusText { get; private set; }
@@ -108,6 +117,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             StatusText = load.Fatal is { } fatal ? Messages.Describe(fatal) : null;
             Rows.Load(games, load.Layout);
             Detail.SetCatalog(load, backupRoot);
+            ShowFirstRun = load.Fatal is null && games.Length == 0;
+            ShowColumns = !ShowFirstRun;
             BackUpCommand.NotifyCanExecuteChanged();
         });
 

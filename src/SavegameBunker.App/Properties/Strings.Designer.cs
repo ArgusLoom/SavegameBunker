@@ -1568,5 +1568,197 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("StatusBar_GamesList", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Not available yet.
+        /// </summary>
+        public static string Phase8_NotAvailable {
+            get {
+                return ResourceManager.GetString("Phase8_NotAvailable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add game.
+        /// </summary>
+        public static string Shell_AddGame {
+            get {
+                return ResourceManager.GetString("Shell_AddGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Find games.
+        /// </summary>
+        public static string Shell_FindGames {
+            get {
+                return ResourceManager.GetString("Shell_FindGames", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string Shell_Settings {
+            get {
+                return ResourceManager.GetString("Shell_Settings", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up this game (Ctrl+B).
+        /// </summary>
+        public static string Detail_BackUpTooltip {
+            get {
+                return ResourceManager.GetString("Detail_BackUpTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Save folder.
+        /// </summary>
+        public static string Detail_Label_SaveFolder {
+            get {
+                return ResourceManager.GetString("Detail_Label_SaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Save data.
+        /// </summary>
+        public static string Detail_Label_SaveData {
+            get {
+                return ResourceManager.GetString("Detail_Label_SaveData", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last changed.
+        /// </summary>
+        public static string Detail_Label_LastChanged {
+            get {
+                return ResourceManager.GetString("Detail_Label_LastChanged", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Note.
+        /// </summary>
+        public static string Detail_Label_Note {
+            get {
+                return ResourceManager.GetString("Detail_Label_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups.
+        /// </summary>
+        public static string Detail_Backups_Heading {
+            get {
+                return ResourceManager.GetString("Detail_Backups_Heading", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to newest first.
+        /// </summary>
+        public static string Detail_Backups_NewestFirst {
+            get {
+                return ResourceManager.GetString("Detail_Backups_NewestFirst", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+click or Shift+click in the list to change the selection.
+        /// </summary>
+        public static string Detail_Multi_Hint {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Hint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up selected.
+        /// </summary>
+        public static string Detail_Multi_BackUp {
+            get {
+                return ResourceManager.GetString("Detail_Multi_BackUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore newest backups….
+        /// </summary>
+        public static string Detail_Multi_Restore {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No game matches “{0}”.
+        /// </summary>
+        public static string List_NoMatch {
+            get {
+                return ResourceManager.GetString("List_NoMatch", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Clear search.
+        /// </summary>
+        public static string List_ClearSearch {
+            get {
+                return ResourceManager.GetString("List_ClearSearch", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add game….
+        /// </summary>
+        public static string List_AddGameEllipsis {
+            get {
+                return ResourceManager.GetString("List_AddGameEllipsis", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Collapse {0}.
+        /// </summary>
+        public static string Group_Collapse {
+            get {
+                return ResourceManager.GetString("Group_Collapse", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Expand {0}.
+        /// </summary>
+        public static string Group_Expand {
+            get {
+                return ResourceManager.GetString("Group_Expand", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep your game saves safe.
+        /// </summary>
+        public static string FirstRun_Title {
+            get {
+                return ResourceManager.GetString("FirstRun_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker looks for the games it knows on this PC. You choose which ones to back up..
+        /// </summary>
+        public static string FirstRun_Body {
+            get {
+                return ResourceManager.GetString("FirstRun_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Find games on this PC.
+        /// </summary>
+        public static string FirstRun_Find {
+            get {
+                return ResourceManager.GetString("FirstRun_Find", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add a game manually….
+        /// </summary>
+        public static string FirstRun_Add {
+            get {
+                return ResourceManager.GetString("FirstRun_Add", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to You can also drop a save folder onto this window..
+        /// </summary>
+        public static string FirstRun_Hint {
+            get {
+                return ResourceManager.GetString("FirstRun_Hint", resourceCulture);
+            }
+        }
     }
 }

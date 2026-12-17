@@ -496,6 +496,11 @@ internal sealed class RowListViewModel : ObservableObject
             Groups = groups;
         }
 
+        foreach (RowViewModel row in Rows)
+        {
+            row.SetCollapsed(_collapsed.Contains(row.Group));
+        }
+
         OnPropertyChanged(nameof(HasNoMatch));
     }
 

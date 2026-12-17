@@ -1,21 +1,30 @@
 <ui:FluentWindow
     x:Class="SavegameBunker.App.Views.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:p="clr-namespace:SavegameBunker.App.Properties"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-    Width="900"
-    Height="600"
+    xmlns:views="clr-namespace:SavegameBunker.App.Views"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="1200"
+    Height="760"
+    MinWidth="1000"
+    MinHeight="500"
     ExtendsContentIntoTitleBar="True"
     WindowBackdropType="Mica"
     WindowStartupLocation="CenterScreen">
     <!--
-        The tracer shell: a title bar, the games, one Back up button and the status text. The bindings go
-        to ShellViewModel only; everything else of UI-SPEC is built by the plans after this one.
+        The main window (UI-SPEC sections 1 to 8): title bar, verdict band, the list beside the detail pane with a splitter, and
+        the status bar. Each zone is one UserControl bound to its own view model; the window itself binds to ShellViewModel for the
+        commands and the two first-run switches. With no games the first-run centre replaces the band and the two columns.
     -->
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </ui:FluentWindow.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="36" />
+            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -26,37 +35,97 @@
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
-        <ui:ListView
+        <views:VerdictBandView
+            x:Name="Band"
             Grid.Row="1"
-            Margin="16,8,16,8"
-            ItemsSource="{Binding Rows.Rows}"
-            SelectedItem="{Binding Rows.SelectedRow, Mode=TwoWay}"
-            SelectionMode="Single">
-            <ui:ListView.ItemTemplate>
-                <DataTemplate>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding Name, Mode=OneWay}" />
-                        <TextBlock Grid.Column="1" Text="{Binding ListText, Mode=OneWay}" />
-                    </Grid>
-                </DataTemplate>
-            </ui:ListView.ItemTemplate>
-        </ui:ListView>
+            DataContext="{Binding Band}"
+            Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}" />
 
-        <DockPanel Grid.Row="2" Margin="16,0,16,16">
-            <ui:Button
-                Margin="8,0,0,0"
-                Command="{Binding CancelCommand}"
-                Content="{x:Static p:Strings.Shell_Cancel}"
-                DockPanel.Dock="Right" />
-            <ui:Button
-                Command="{Binding BackUpCommand}"
-                Content="{x:Static p:Strings.Shell_BackUp}"
-                DockPanel.Dock="Right" />
-            <TextBlock VerticalAlignment="Center" Text="{Binding StatusText, Mode=OneWay}" TextWrapping="Wrap" />
-        </DockPanel>
+        <!--  The list beside the detail pane (UI-SPEC section 1): about a third, 340 to 440 wide, a splitter between.  -->
+        <Grid
+            x:Name="Columns"
+            Grid.Row="2"
+            Visibility="{Binding ShowColumns, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition
+                    Width="1*"
+                    MinWidth="340"
+                    MaxWidth="440" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <views:GameListView
+                x:Name="ListColumn"
+                Grid.Column="0"
+                DataContext="{Binding Rows}" />
+
+            <GridSplitter
+                Grid.Column="1"
+                Width="4"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Stretch"
+                Background="Transparent"
+                ResizeBehavior="PreviousAndNext"
+                ResizeDirection="Columns" />
+
+            <views:DetailView Grid.Column="2" DataContext="{Binding Detail}" />
+        </Grid>
+
+        <!--  First run (UI-SPEC section 11): no band, no columns; the two buttons are the Phase 8 entry points.  -->
+        <StackPanel
+            x:Name="FirstRun"
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="{Binding ShowFirstRun, Converter={StaticResource BoolToVisibility}}">
+            <Image
+                Width="88"
+                Height="88"
+                Margin="0,0,0,24"
+                Source="pack://application:,,,/SavegameBunker.App;component/empty-state-icon.png" />
+            <TextBlock
+                x:Name="FirstRunTitle"
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleText}"
+                Text="{x:Static p:Strings.FirstRun_Title}"
+                TextAlignment="Center" />
+            <TextBlock
+                MaxWidth="380"
+                Margin="0,8,0,24"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                Style="{StaticResource BodyText}"
+                Text="{x:Static p:Strings.FirstRun_Body}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                <ui:Button
+                    x:Name="FirstRunFindButton"
+                    Appearance="Primary"
+                    Content="{x:Static p:Strings.FirstRun_Find}"
+                    IsEnabled="False"
+                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                    ToolTipService.ShowOnDisabled="True" />
+                <ui:Button
+                    x:Name="FirstRunAddButton"
+                    Margin="8,0,0,0"
+                    Content="{x:Static p:Strings.FirstRun_Add}"
+                    IsEnabled="False"
+                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                    ToolTipService.ShowOnDisabled="True" />
+            </StackPanel>
+            <TextBlock
+                Margin="0,24,0,0"
+                HorizontalAlignment="Center"
+                Style="{StaticResource LabelText}"
+                Text="{x:Static p:Strings.FirstRun_Hint}" />
+        </StackPanel>
+
+        <views:StatusBarView
+            x:Name="StatusBar"
+            Grid.Row="3"
+            DataContext="{Binding StatusBar}" />
     </Grid>
 </ui:FluentWindow>

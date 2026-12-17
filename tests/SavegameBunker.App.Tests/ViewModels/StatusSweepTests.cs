@@ -26,7 +26,7 @@ public sealed class StatusSweepTests
     private static async Task<(ShellViewModel Shell, ManualDispatcher Ui)> LoadAsync(FakeEngine engine)
     {
         var ui = new ManualDispatcher();
-        var shell = new ShellViewModel(engine, ui, TimeProvider.System, "C:/fake/games.json");
+        var shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json");
         await shell.LoadAsync(Ct);
         ui.RunPending();
         return (shell, ui);
@@ -190,7 +190,7 @@ public sealed class StatusSweepTests
         using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"), ("beta", "Beta Run"));
         Directory.CreateDirectory(world.BackupRoot);
         var ui = new ManualDispatcher();
-        using var shell = new ShellViewModel(new ShellEngine(world.Engine), ui, TimeProvider.System, world.CatalogPath);
+        using var shell = ShellRig.Create(new ShellEngine(world.Engine), ui, TimeProvider.System, world.CatalogPath);
 
         await shell.LoadAsync(Ct);
         ui.RunPending();

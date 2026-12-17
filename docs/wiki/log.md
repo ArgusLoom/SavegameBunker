@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-17] update | phase 7 plan 07, the zones of the main window
+
+`behaviors/ui-shell.md` gains BHV-UI-140 to 143: the window of UI-SPEC sections 1 to 8 binds without an error in six states and both themes, the list is grouped, virtualised and folds by group, the Phase 8 entry points are disabled with a hint, and the first run shows the centre message.
+
 ## [2026-12-17] update | phase 7 plan 06, the band, the progress and the status bar
 
 `behaviors/ui-shell.md` gains BHV-UI-131 to 137: the verdict band picks its row from the queue and the rows and counts unknown and blocked games in words, never in the backed-up number; the progress meter derives percent, speed and time left from the reports and the injected clock; a late or foreign report changes nothing; the status bar reads the root probe the sweep made; one timer a minute rewords the relative times; a disconnected drive and a missing folder are different bands. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.

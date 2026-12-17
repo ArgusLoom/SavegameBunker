@@ -17,7 +17,7 @@ Entries for the v2 main window of Phase 7 (APP-01 to APP-03). The rule behind al
 state": whether a command may run and what a row says come from the operation queue through one observer, and
 a view model never touches a window type. The v1 window is in [ui-main-window.md](ui-main-window.md). The tests
 hold the behaviour; this page maps each ID to its test and does not restate the assertions. IDs 100 to 109 belong
-to plan 07-01 and 110 to 119 to plan 07-05; later plans of the phase take the next free ranges.
+to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 140 to 149 and 235; later plans of the phase take the next free ranges.
 
 ### BHV-UI-100 — A game is backed up from the window through the queue and the real engine
 - **Test:** `ShellTracerTests.A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now` (App tests)
@@ -158,3 +158,19 @@ to plan 07-01 and 110 to 119 to plan 07-05; later plans of the phase take the ne
 ### BHV-UI-137 — A disconnected drive and a missing folder are different bands
 - **Test:** `VerdictBandViewModelTests.A_folder_missing_on_a_connected_drive_uses_the_draft_text_with_its_path` (App tests; `An_offline_drive_names_a_share_by_its_root...` and `Drive_missing_names_the_drive...` sit beside it)
 - **Why it matters:** PA-14. An offline drive names the drive and asks to connect it or choose another folder; a folder that is missing on a connected drive says that a backup creates it, because the backup is still possible when there is save data.
+
+### BHV-UI-140 — The window shows its zones in every state without a binding error
+- **Test:** `MainWindowBindingTests.Every_state_of_the_window_binds_without_an_error_in_both_themes` (App tests; one case per state, no games, normal, several selected, blocked, drive offline and running, in the light and the dark theme; `The_binding_trace_catches_a_wrong_binding_in_a_sample_view` proves the trace can fail, and `The_window_has_the_minimum_size_and_the_start_size_of_the_spec` holds the size)
+- **Why it matters:** APP-03, RESEARCH pitfall 7. WPF reports a wrong binding path only in its trace and shows an empty field, so every state of the real window is opened off screen and the trace must stay empty. The zones are the title bar, the band, the list beside the detail pane and the status bar; with no games the first-run centre replaces band and columns.
+
+### BHV-UI-141 — The list is grouped, virtualised and folds by group
+- **Test:** `MainWindowBindingTests.The_list_groups_on_Group_only_and_with_250_games_realises_fewer_containers_than_rows` (App tests; `A_folded_group_hides_its_rows...`, `A_300_character_query_does_not_resize_the_search_box_or_push_the_list` and `RowListViewModelTests.The_rows_of_a_folded_group_say_so_and_stay_in_the_collection` sit beside it)
+- **Why it matters:** APP-03, UI-SPEC section 5. The view groups on Group and adds no sort, because the view model owns the order; with 250 games only the rows in view get containers; a folded group hides its rows while the view model keeps them and the fold; a long query changes neither the search box nor the list column.
+
+### BHV-UI-142 — The Phase 8 entry points are visible, disabled and say Not available yet
+- **Test:** `MainWindowBindingTests.The_Phase_8_entry_points_are_visible_disabled_and_say_not_available_yet_and_a_dropped_folder_is_refused` (App tests)
+- **Why it matters:** PA-01. Add game and Find games exist where the spec puts them but do nothing in this phase; their tooltip shows on the disabled button, and the window does not accept a dropped folder.
+
+### BHV-UI-143 — The first run shows the centre message and no band
+- **Test:** `MainWindowBindingTests.The_first_run_shows_the_centre_message_without_a_band_and_its_buttons_are_the_Phase_8_entry_points` (App tests)
+- **Why it matters:** UI-SPEC section 11. A catalog without games shows the icon, the title, one sentence, two buttons and a hint instead of an empty list.
