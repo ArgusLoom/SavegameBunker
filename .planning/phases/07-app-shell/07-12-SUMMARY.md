@@ -177,3 +177,17 @@ Reopen_NoOffer, Reopen_SameList, Reopen_Gone, About_Sentence, Crash_Hint, Settin
 ## Self-Check: PASSED
 
 All created files exist; commits `73ea445`, `815fb1e`, `bb3fcb4`, `004879e`, `0506cd0`, `1a361c8` are ancestors of HEAD.
+
+## After the plan
+
+The orchestrator ran the whole suite. One App test failed under load:
+`RestoreActionsTests.A_backup_folder_that_does_not_answer_holds_neither_the_window_nor_a_later_start`. The list selects its first game by
+itself, so the detail pane could take the listing hold that was meant for the restore. The test now clears the selection and waits for the
+pane's last read before it holds the listing (`ece431a`). It then passed in 4 of 4 runs beside the Core suite. About, the
+unexpected-error dialog and the settings snackbar were rendered in both themes, at full size and at 1000 x 500. All three are readable and
+fit. No defect was found in the product code.
+
+Open for owner acceptance (07-14):
+
+- "Show details" in the unexpected-error dialog opens the log folder; the label promises the details themselves.
+- The status bar also says "The operation stopped because of an unexpected error." while the dialog is open.
