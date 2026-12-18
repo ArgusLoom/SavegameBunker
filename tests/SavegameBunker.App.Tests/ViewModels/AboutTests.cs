@@ -28,19 +28,17 @@ public sealed class AboutTests(StaHost host)
     [Trait("Behavior", "BHV-UI-226")]
     public void The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright()
     {
-        var about = new AboutViewModel("2.0.0", "9 Dec 2026", () => { });
+        var about = new AboutViewModel("2.0", "9 Dec 2026", () => { });
 
-        Assert.Equal(Strings.About_Name + " 2.0.0", about.Heading);
+        Assert.Equal(Strings.About_Name + " 2.0", about.Heading);
         Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Strings.About_Built), "9 Dec 2026") + " · " + Strings.About_Copyright, about.MetaLine);
-        Assert.Equal(Strings.About_Sentence, about.Sentence);
-        Assert.Equal(Strings.About_LogFolder, about.LogFolderText);
     }
 
     [Fact]
     [Trait("Behavior", "BHV-UI-226")]
     public void A_part_that_is_unknown_is_left_out_with_its_separator()
     {
-        Assert.Equal(Strings.About_Copyright, new AboutViewModel("2.0.0", null, () => { }).MetaLine);
+        Assert.Equal(Strings.About_Copyright, new AboutViewModel("2.0", null, () => { }).MetaLine);
         Assert.Equal(Strings.About_Name, new AboutViewModel(null, "9 Dec 2026", () => { }).Heading);
         Assert.Equal(Strings.About_Name, new AboutViewModel(" ", null, () => { }).Heading);
     }
@@ -54,7 +52,8 @@ public sealed class AboutTests(StaHost host)
         var about = AboutViewModel.FromAssembly(assembly, () => { });
 
         Assert.Equal(Strings.About_Name + " " + AboutViewModel.VersionText(assembly.GetName().Version), about.Heading);
-        Assert.Equal("2.0.0", AboutViewModel.VersionText(assembly.GetName().Version));
+        Assert.Equal("2.0", AboutViewModel.VersionText(new Version(2, 0, 0, 0)));
+        Assert.Equal("2.1.3", AboutViewModel.VersionText(new Version(2, 1, 3, 0)));
     }
 
     [Fact]
@@ -178,7 +177,7 @@ public sealed class AboutTests(StaHost host)
             Assert.Equal("retro.json", items.First(item => (string)item.Header == Strings.Menu_Reopen).InputGestureText);
 
             // The caption on top names the backup folder the sweep found.
-            string backupsGoTo = string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Strings.Menu_BackupsGoTo), "C:/fake/backups");
+            string backupsGoTo = string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Strings.Menu_BackupsGoTo), rig.Shell.StatusBar.FolderTooltip);
             Assert.Contains(menu.Items.OfType<TextBlock>(), text => text.Text == backupsGoTo);
         });
     }

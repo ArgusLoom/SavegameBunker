@@ -1,45 +1,64 @@
-#pragma warning disable CA1822 // Red stub: the members read nothing yet.
+using System.Globalization;
 using System.Reflection;
+using System.Text;
 using CommunityToolkit.Mvvm.Input;
+using SavegameBunker.App.Formatting;
+using SavegameBunker.App.Properties;
 
 namespace SavegameBunker.App.ViewModels;
 
-/// <summary>The content of the About dialog (UI-SPEC section 9, artboard 40): the product, its version and build date, one sentence and the link to the log folder.</summary>
+/// <summary>
+/// The content of the About dialog (UI-SPEC section 9, artboard 40): the product and its version, the build date and the copyright, one
+/// sentence and the link to the log folder (APP-10). The version is the one the title bar shows, spelled by <see cref="VersionText"/>,
+/// so the two never disagree (BHV-UI-244). A part the build does not know is left out together with its separator rather than shown
+/// as a blank.
+/// </summary>
 internal sealed class AboutViewModel
 {
-    private readonly Action _openLogFolder;
+    private const string Separator = " \u00B7 ";
 
     /// <summary>Creates the content; <paramref name="version"/> and <paramref name="buildDate"/> are null when the build does not know them.</summary>
     public AboutViewModel(string? version, string? buildDate, Action openLogFolder)
     {
         ArgumentNullException.ThrowIfNull(openLogFolder);
-        _openLogFolder = openLogFolder;
-        _ = (version, buildDate);
-        OpenLogFolderCommand = new RelayCommand(() => _ = _openLogFolder);
+        Heading = string.IsNullOrWhiteSpace(version) ? Strings.About_Name : Strings.About_Name + " " + version;
+        MetaLine = string.Join(
+            Separator,
+            new[]
+            {
+                string.IsNullOrWhiteSpace(buildDate) ? null : string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.About_Built), buildDate),
+                Strings.About_Copyright,
+            }.Where(part => !string.IsNullOrEmpty(part)));
+        OpenLogFolderCommand = new RelayCommand(openLogFolder);
     }
 
     /// <summary>The product name, then the version when it is known.</summary>
-    public string Heading => string.Empty;
+    public string Heading { get; }
 
     /// <summary>The build date and the copyright, left out part by part when unknown.</summary>
-    public string MetaLine => string.Empty;
-
-    /// <summary>One sentence about what the app does.</summary>
-    public string Sentence => string.Empty;
-
-    /// <summary>The text of the link to the log folder.</summary>
-    public string LogFolderText => string.Empty;
+    public string MetaLine { get; }
 
     /// <summary>Opens the folder of the log file.</summary>
     public RelayCommand OpenLogFolderCommand { get; }
 
-    /// <summary>The version as About words it: the three numbers, or null when the build has none.</summary>
-    public static string? VersionText(Version? version) => null;
+    /// <summary>
+    /// The version as the title bar and About word it: two numbers while the third is zero, else three. Null when the build has none.
+    /// </summary>
+    public static string? VersionText(Version? version) =>
+        version is null ? null : version.ToString(version.Build > 0 ? 3 : 2);
 
-    /// <summary>The content for the running <paramref name="assembly"/>: its version and the build date its build stamped.</summary>
+    /// <summary>
+    /// The content for <paramref name="assembly"/>: its version and the build date the release build stamped into it (the same
+    /// <c>AssemblyMetadata</c> key v1 reads). A date the build wrote as an ISO date is shown in the app's own date format; any other
+    /// text is shown as it is. A build without the stamp shows no date.
+    /// </summary>
     public static AboutViewModel FromAssembly(Assembly assembly, Action openLogFolder)
     {
         ArgumentNullException.ThrowIfNull(assembly);
-        return new AboutViewModel(null, null, openLogFolder);
+        string? stamped = assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(attribute => attribute.Key == "BuildDate")?.Value;
+        string? date = DateTime.TryParse(stamped, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed)
+            ? RelativeTimeFormat.Date(parsed, CultureInfo.CurrentCulture)
+            : stamped;
+        return new AboutViewModel(VersionText(assembly.GetName().Version), date, openLogFolder);
     }
 }

@@ -50,7 +50,7 @@ public sealed partial class MainWindow : FluentWindow
 
         // Name and version (UI-SPEC section 13); the taskbar title stays the bare name.
         Version version = typeof(MainWindow).Assembly.GetName().Version!;
-        AppTitleBar.Title = $"{Strings.MainWindowTitle} {version.ToString(version.Build > 0 ? 3 : 2)}";
+        AppTitleBar.Title = $"{Strings.MainWindowTitle} {AboutViewModel.VersionText(version)}";
 
         // The window follows the Windows light or dark setting while it runs; ThemeTokens, attached at start, swaps the
         // token dictionary on each change and keeps the indigo accent, so the Windows accent is not taken over.

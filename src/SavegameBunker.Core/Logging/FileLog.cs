@@ -108,9 +108,15 @@ public sealed partial class FileLog
     /// Creates the log folder when it is not there, so About can open it before the first entry. Never throws; a folder that cannot be
     /// created is tried again by the next entry.
     /// </summary>
-#pragma warning disable CA1822 // Red stub.
-    public Task EnsureFolderAsync() => Task.CompletedTask;
-#pragma warning restore CA1822
+    public Task EnsureFolderAsync()
+    {
+        lock (_sync)
+        {
+            Task previous = _tail;
+            _tail = Task.Run(() => EnsureAfterAsync(previous));
+            return _tail;
+        }
+    }
 
     /// <summary>Completes when every entry written so far has reached the disk or been given up; never faults.</summary>
     public async Task FlushAsync()
@@ -153,6 +159,23 @@ public sealed partial class FileLog
             // whether the folder, the file and its size are as they were.
             _folderReady = false;
             _size = -1;
+        }
+    }
+
+    private async Task EnsureAfterAsync(Task previous)
+    {
+        await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        try
+        {
+            if (!_folderReady)
+            {
+                await _files.CreateDirectoryAsync(Folder, CancellationToken.None).ConfigureAwait(false);
+                _folderReady = true;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The folder is tried again by the next entry; opening it then says that it is not there.
         }
     }
 

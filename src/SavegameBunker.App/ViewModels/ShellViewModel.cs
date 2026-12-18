@@ -25,7 +25,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly IShellEngine _engine;
     private readonly IUiDispatcher _ui;
     private readonly IShellPlatform _platform;
-    private readonly string _catalogPath;
+    private string _catalogPath;
     private readonly BackupActions _backup;
     private readonly RestoreActions _restore;
     private int _restoreVersion;
@@ -44,6 +44,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private RootInfo? _rootInfo;
     private readonly FileLog? _log;
     private readonly RelayCommand _reopen;
+    private readonly StartupFlow _reopenFlow;
+    private string? _reopenPath;
     private readonly RelayCommand<object> _openLog;
     private readonly RelayCommand<object> _about;
 
@@ -114,9 +116,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
         BackUpGamesCommand = Gate.MakeStart(BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
         BackUpSelectedCommand = Gate.MakeStart(BackUpSelectedGames, () => _catalog is { Fatal: null } && SelectedTargets().Count > 0);
-        _reopen = Gate.MakeStart(() => _ = _log, () => false);
-        _openLog = Gate.MakeWindowAction<object>(_ => _ = _log);
-        _about = Gate.MakeWindowAction<object>(_ => _ = _log);
+        _reopen = Gate.MakeStart(Reopen, () => _reopenPath is not null && !IsLoading);
+        _openLog = Gate.MakeWindowAction<object>(_ => OpenLogFolder(), _ => _log is not null);
+        _about = Gate.MakeWindowAction<object>(_ => ShowAbout());
         ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => ShowBackupFolder());
         DismissRunResultCommand = Gate.MakeWindowAction<object>(_ => Band.DismissResult());
         OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
@@ -156,6 +158,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _startup = new StartupFlow(
             new StartupSteps(LoadStepAsync, RecoverStepAsync, LeftoversStepAsync, ReportStepAsync, SweepStepAsync, RemindStepAsync),
             OnStartupFault);
+
+        // Reopen goes through the same steps without the ones that belong to the launch: no recovery (it ran at the start), no settings
+        // snackbar and no reminder, which is asked once per launch (UI-SPEC section 12.5, BHV-UI-224).
+        _reopenFlow = new StartupFlow(
+            new StartupSteps(ReopenLoadStepAsync, _ => Task.FromResult(false), LeftoversStepAsync, ReportStepAsync, (load, _) => { StartSweep(load, _startGames); return Task.CompletedTask; }, (_, _, _) => Task.CompletedTask),
+            OnStartupFault);
     }
 
     /// <summary>The machine-level settings of this run (APP-09), or null when the window runs without a settings file.</summary>
@@ -190,6 +198,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Opens the games list the last run had open (Settings menu); disabled while it is the open one, unknown or gone.</summary>
     public RelayCommand ReopenCommand => _reopen;
+
+    /// <summary>The marker of the games list that is open, in flight; the exit waits for it before it clears the marker.</summary>
+    internal Task MarkerTask { get; set; } = Task.CompletedTask;
 
     /// <summary>The check of the Reopen offer in flight, for a test to wait for; completed when none runs.</summary>
     internal Task ReopenTask { get; private set; } = Task.CompletedTask;
@@ -329,6 +340,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     internal Task StartAsync()
     {
         Settings?.NoteCatalog(_catalogPath);
+        ReopenTask = CheckReopenAsync();
         IsLoading = true;
         ShowColumns = false;
         ShowFirstRun = false;
@@ -365,7 +377,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     // Puts the games of a load in the window, every one as Checking until its check arrives, and returns their ids.
-    private async Task<GameId[]> ShowRowsAsync(CatalogLoad load, CancellationToken cancellationToken, bool selectAtStart = false)
+    private async Task<GameId[]> ShowRowsAsync(CatalogLoad load, CancellationToken cancellationToken, bool selectAtStart = false, bool useLastGame = true)
     {
         (GameId Id, string Name, DateTime? NewestBackupAt)[] games = [];
         string? backupRoot = null;
@@ -389,7 +401,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             BackUpCommand.NotifyCanExecuteChanged();
             if (selectAtStart)
             {
-                SelectAtStart();
+                SelectAtStart(useLastGame);
             }
         });
 
@@ -414,11 +426,19 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         return load;
     }
 
+    // A Reopen shows the list without the game of the last run, which belongs to the list that was open then.
+    private async Task<CatalogLoad> ReopenLoadStepAsync(CancellationToken cancellationToken)
+    {
+        CatalogLoad load = await ReadCatalogAsync(cancellationToken).ConfigureAwait(false);
+        _startGames = await ShowRowsAsync(load, cancellationToken, selectAtStart: true, useLastGame: false).ConfigureAwait(false);
+        return load;
+    }
+
     // UI-SPEC 12.1: the game that was selected when the app last closed, if it is still listed; else the first game of the list, which at
     // this moment is the first of "Needs you" because every game is still being checked. With no games, nothing. UI thread.
-    private void SelectAtStart()
+    private void SelectAtStart(bool useLastGame)
     {
-        GameId? last = Settings?.LastGame is { } text ? GameId.Create(text) : null;
+        GameId? last = useLastGame && Settings?.LastGame is { } text ? GameId.Create(text) : null;
         RowViewModel? pick = last is { } id ? Rows.Find(id) : null;
         pick ??= Rows.InListOrder is [var first, ..] ? first : null;
         if (pick is not null)
@@ -1006,6 +1026,108 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
                 _ui.Post(() => Snackbar.Show(Format(Strings.ChangeSave_Saved, name)));
             }
         });
+    }
+
+    // The offer is a plain entry of the Settings menu and is never loaded by itself (OD2). Whether its file is still there is asked off the UI
+    // thread, once at the start and once after each Reopen; the entry is off while it is unknown, the open list, gone, or the list loads.
+    private async Task CheckReopenAsync()
+    {
+        string? offer = Settings?.ReopenOffer;
+        if (offer is null)
+        {
+            _ui.Post(() => SetOffer(null, string.Empty, Strings.Reopen_NoOffer));
+            return;
+        }
+
+        if (SettingsKeeper.SamePath(offer, _catalogPath))
+        {
+            _ui.Post(() => SetOffer(null, string.Empty, Strings.Reopen_SameList));
+            return;
+        }
+
+        bool exists = await Task.Run(() => _platform.FileExists(offer)).ConfigureAwait(false);
+        _ui.Post(() => SetOffer(exists ? offer : null, exists ? System.IO.Path.GetFileName(offer) : string.Empty, exists ? offer : Format(Strings.Reopen_Gone, offer)));
+    }
+
+    private void SetOffer(string? path, string name, string toolTip)
+    {
+        _reopenPath = path;
+        ReopenName = name;
+        ReopenToolTip = toolTip;
+        _reopen.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsLoadingChanged(bool value) => _reopen.NotifyCanExecuteChanged();
+
+    private void Reopen()
+    {
+        if (_reopenPath is { } path)
+        {
+            FlowTask = ObserveAsync(() => ReopenAsync(path));
+        }
+    }
+
+    private async Task ReopenAsync(string path)
+    {
+        _catalogPath = path;
+        StatusBar.SetCatalog(path);
+        _changes.SetCatalogPath(path);
+        Settings?.NoteCatalog(path);
+        _log?.Write(LogLevel.Info, $"games list reopened: {path}");
+        Task previous = MarkerTask;
+        MarkerTask = RecordMarkerAsync(previous, path);
+        SetOffer(null, string.Empty, string.Empty);
+        IsLoading = true;
+        ShowColumns = false;
+        ShowFirstRun = false;
+        ShowListNotLoaded = false;
+        await _reopenFlow.RunAsync(CancellationToken.None).ConfigureAwait(false);
+        ReopenTask = CheckReopenAsync();
+        await ReopenTask.ConfigureAwait(false);
+    }
+
+    // The marker names the open list for a second copy (CAT-06); a failure only drops the path from that notice.
+#pragma warning disable CA1031
+    private async Task RecordMarkerAsync(Task previous, string path)
+    {
+        try
+        {
+            await previous.ConfigureAwait(false);
+            await Task.Run(() => _engine.RecordOpenCatalogAsync(path, CancellationToken.None)).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // Nothing to do: the notice of a second copy then has no path.
+        }
+    }
+#pragma warning restore CA1031
+
+    // The log folder may not exist before the first entry, so it is made first; Explorer then has something to open.
+    private void OpenLogFolder() => OpenTask = OpenLogFolderAsync();
+
+    private async Task OpenLogFolderAsync()
+    {
+        if (_log is not { } log)
+        {
+            return;
+        }
+
+        await log.EnsureFolderAsync().ConfigureAwait(false);
+        string folder = log.Folder;
+        await RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: false).ConfigureAwait(false);
+    }
+
+    // About is one dialog with one default Close; its link opens the log folder and leaves the dialog open (UI-SPEC section 9).
+    private void ShowAbout()
+    {
+        var about = AboutViewModel.FromAssembly(typeof(ShellViewModel).Assembly, OpenLogFolder);
+        var request = new DialogRequest(
+            Strings.About_Title,
+            DialogSeverity.Info,
+            [],
+            [new DialogButton("close", Strings.About_Close, IsDefault: true, IsDismiss: true)],
+            Content: about);
+        FlowTask = ObserveAsync(() => Dialogs.ShowAsync(request));
     }
 
     private void OpenGamesList() => OpenTask = RunOpenAsync(() => _platform.OpenInEditor(_catalogPath), _catalogPath, isFolder: false);

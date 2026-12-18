@@ -84,6 +84,11 @@
             </StackPanel>
         </DataTemplate>
 
+        <!-- The body of the About dialog (artboard 40): the icon, the version, one sentence and the log folder link. -->
+        <DataTemplate DataType="{x:Type vm:AboutViewModel}">
+            <views:AboutView />
+        </DataTemplate>
+
         <!-- The body of the recovery dialog: the cards and the link of an interrupted restore (artboard 25). -->
         <DataTemplate DataType="{x:Type vm:RecoveryDialogViewModel}">
             <views:RecoveryDialogView />

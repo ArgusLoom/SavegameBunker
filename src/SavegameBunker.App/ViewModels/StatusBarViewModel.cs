@@ -26,13 +26,10 @@ internal sealed partial class StatusBarViewModel : ObservableObject
     // How many characters of a path the bar shows before the front is cut.
     private const int MaxPathCharacters = 48;
 
-    private readonly string _catalogPath;
-
     /// <summary>Creates the bar for the games list at <paramref name="catalogPath"/>.</summary>
     public StatusBarViewModel(string catalogPath)
     {
         ArgumentNullException.ThrowIfNull(catalogPath);
-        _catalogPath = catalogPath;
         FolderText = Strings.StatusBar_NotChosen;
         FolderTooltip = string.Empty;
         DriveIconName = "HardDrive20";
@@ -57,10 +54,24 @@ internal sealed partial class StatusBarViewModel : ObservableObject
     public partial string DriveIconName { get; private set; }
 
     /// <summary>"Games list: games.json".</summary>
-    public string GamesListText { get; }
+    [ObservableProperty]
+    public partial string GamesListText { get; private set; }
 
     /// <summary>The full path of the games list, for the tooltip.</summary>
-    public string GamesListTooltip { get; }
+    [ObservableProperty]
+    public partial string GamesListTooltip { get; private set; }
+
+    /// <summary>"Backups go to E:\SaveBackups", the caption of the Settings menu; empty while no backup folder is chosen (UI-SPEC section 7).</summary>
+    [ObservableProperty]
+    public partial string BackupsGoTo { get; private set; } = string.Empty;
+
+    /// <summary>Names the games list that is open now, after a Reopen.</summary>
+    internal void SetCatalog(string catalogPath)
+    {
+        ArgumentNullException.ThrowIfNull(catalogPath);
+        GamesListText = Format(Strings.StatusBar_GamesList, CutAtFront(System.IO.Path.GetFileName(catalogPath)));
+        GamesListTooltip = DisplayPath(catalogPath);
+    }
 
     /// <summary>Takes what the root probe found.</summary>
     internal void SetRoot(RootInfo info)
@@ -73,11 +84,13 @@ internal sealed partial class StatusBarViewModel : ObservableObject
         {
             FolderText = Strings.StatusBar_NotChosen;
             FolderTooltip = string.Empty;
+            BackupsGoTo = string.Empty;
             return;
         }
 
         string shown = CutAtFront(DisplayPath(path));
         FolderTooltip = DisplayPath(path);
+        BackupsGoTo = Format(Strings.Menu_BackupsGoTo, DisplayPath(path));
         FolderText = offline
             ? Strings.StatusBar_FolderOffline
             : info.FreeBytes is { } free

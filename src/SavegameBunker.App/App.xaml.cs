@@ -91,7 +91,8 @@ public sealed partial class App : Application
             // bridge in its constructor, before any operation can start.
             var gate = new CommandGate();
             var dialogs = DialogHost.ForCurrentThread(gate);
-            var shell = new ShellViewModel(new ShellEngine(engine, AppComposition.JournalsFolder), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs, settings);
+            var shell = new ShellViewModel(new ShellEngine(engine, AppComposition.JournalsFolder), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs, settings, services.Log);
+            shell.MarkerTask = _recordTask;
             _shell = shell;
             MainWindow = new MainWindow(shell, dialogs);
             MainWindow.Show();
@@ -120,7 +121,7 @@ public sealed partial class App : Application
         if (_guard is not null)
         {
             var engine = _engine!;
-            var recorded = _recordTask;
+            var recorded = _shell?.MarkerTask ?? _recordTask;
             SettingsKeeper? settings = _settings;
             FileLog? log = _log;
             try

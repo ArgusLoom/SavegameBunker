@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 12, Reopen, the log folder and About
+
+`behaviors/ui-shell.md` gains BHV-UI-224 to 226: Reopen last games list as a menu entry that is never a load by itself, Open log folder and the full Settings menu, and the About dialog. `behaviors/settings-and-log.md` gains BHV-LOG-010 (the log folder made before the first entry). BHV-UI-051 points at the new About.
+
 ## [2026-12-18] update | phase 7 plan 12, settings from start to close
 
 `behaviors/ui-shell.md` gains BHV-UI-220 to 223: the window place decided before the window is shown, the last selected game, a settings file that does not parse reported once and never written, and a save or a log that fails never keeping the window open.

@@ -95,3 +95,7 @@ Valid values: `left` and `top` between -100000 and 100000, `width` and `height` 
 ### BHV-LOG-007 — A file the log did not write is never deleted
 - **Test:** `FileLogTests.A_file_the_log_did_not_write_is_never_deleted` (Core tests; names that look alike but do not match the pattern, through seven rotations)
 - **Why it matters:** APP-10. The folder is the one About opens, so the user may put notes or an old log in it. Only the exact rotation pattern is pruned.
+
+### BHV-LOG-010 — The log folder can be created before the first entry
+- **Test:** `FileLogTests.The_log_folder_is_created_without_an_entry_so_it_can_be_opened_before_the_first_one` (Core tests)
+- **Why it matters:** APP-10. The folder is created with the first entry that passes the level, so at the Error level it may not exist when About or the Settings menu opens it. `EnsureFolderAsync` makes it without writing a line, never throws, and leaves the next entry to try again when the folder could not be made.

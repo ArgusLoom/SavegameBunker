@@ -502,3 +502,29 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-223 — A settings file or a log that cannot be written never keeps the window open
 - **Test:** `SettingsKeeperTests.A_settings_file_that_is_locked_at_close_gives_false_and_the_save_ends` (and `SettingsKeeperTests.A_load_that_runs_out_of_time_gives_the_defaults_and_the_start_goes_on`)
 - **Why it matters:** APP-09, APP-10, T-07-49. A save that the disk refuses is a log line and a `false`, never an exception and never a dialog. A read that takes longer than 500 ms at the start gives the defaults, and the read goes on in the background without holding the window. At exit the marker, the settings and the log flush share one 2 second bound.
+
+### BHV-UI-224 — Reopen last games list is an entry of the Settings menu, never a load by itself
+- **Test:** `ReopenTests.A_recorded_list_is_never_read_at_the_start` (the fake engine records every path it was asked to open)
+- **Test:** `ReopenTests.The_menu_offers_the_last_list_by_name_and_choosing_it_loads_it_checks_its_games_and_updates_the_marker`
+- **Test:** `ReopenTests.After_Reopen_the_list_the_player_came_from_becomes_the_offer`
+- **Test:** `ReopenTests.With_no_recorded_list_the_entry_is_disabled_and_says_why`
+- **Test:** `ReopenTests.When_the_recorded_list_is_the_open_one_the_entry_is_disabled_and_says_so`
+- **Test:** `ReopenTests.When_the_file_of_the_recorded_list_is_gone_the_entry_is_disabled_and_names_the_file`
+- **Test:** `ReopenTests.Reopen_is_disabled_while_something_runs`
+- **Test:** `ReopenTests.Reopen_runs_neither_the_recovery_nor_the_reminder`
+- **Test:** `ReopenTests.Reopen_of_a_malformed_list_shows_the_report_of_the_start_and_Refresh_works_on_that_file`
+- **Why it matters:** APP-09, OD2, T-07-45. The list the last run had open is offered by its file name and its path as a tooltip; the start never reads it, so a settings file cannot choose which list loads. The entry is off, with the reason as its tooltip, when there is no offer, when the offer is the list that is open, when its file is gone (checked off the UI thread) and while an operation or a load runs. Choosing it goes through the steps of the start without recovery, the settings snackbar and the reminder, shows the report of damaged entries, updates the marker a second copy reads and the status bar, selects the first game rather than the last game of the other list, and turns the list that was open into the offer.
+
+### BHV-UI-225 — Open log folder opens the folder even before the first entry, and the Settings menu holds every entry of the spec
+- **Test:** `AboutTests.Open_log_folder_creates_the_folder_before_the_first_entry_and_opens_it`
+- **Test:** `AboutTests.A_log_folder_that_cannot_be_opened_is_said_in_the_status_text`
+- **Test:** `AboutTests.The_Settings_menu_holds_every_entry_of_the_spec_and_only_the_theme_is_off`
+- **Why it matters:** APP-10, UI-SPEC section 7. The log creates its folder only with its first entry, and at the Error level that may be never, so the folder is made before Explorer is asked to open it ([BHV-LOG-010](settings-and-log.md#bhv-log-010--the-log-folder-can-be-created-before-the-first-entry)). A folder that cannot be opened is said in the red status text. The menu lists the caption "Backups go to {folder}", Change backup folder, Refresh, Open games list in editor, Reopen last games list, Open log folder, the theme entries and About; only the theme entries are off, with the Phase 8 hint.
+
+### BHV-UI-226 — About shows the product, the version the title bar shows, the build date and the log folder link
+- **Test:** `AboutTests.The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright`
+- **Test:** `AboutTests.A_part_that_is_unknown_is_left_out_with_its_separator`
+- **Test:** `AboutTests.The_version_is_the_assembly_version_that_the_title_bar_shows`
+- **Test:** `AboutTests.About_is_a_dialog_with_one_default_Close_button_and_its_log_link_opens_the_log_folder`
+- **Test:** `AboutTests.About_shows_the_icon_at_88_the_texts_and_the_link_and_fits_the_smallest_window_in_both_themes`
+- **Why it matters:** UI-SPEC section 9, APP-10. One dialog with the heading "SavegameBunker {version}", the line "Built {date} · © ArgusLoom", one sentence, the app icon at 88 DIP drawn with high quality scaling, the link "Open the log folder" (which leaves the dialog open) and one default Close button. The version is spelled by the helper the title bar uses, and a build date is shown only when the release build stamped one; a part that is unknown is left out with its separator. The link to the user guide is not shown until Phase 8. The dialog fits the smallest window in both themes.

@@ -42,7 +42,7 @@ internal sealed class CatalogChanges
 {
     private readonly IShellEngine _engine;
     private readonly IShellDialogs _dialogs;
-    private readonly string _catalogPath;
+    private string _catalogPath;
     private readonly Func<CatalogLoad, Task> _showCatalog;
     private readonly Action _openGamesList;
 
@@ -62,6 +62,13 @@ internal sealed class CatalogChanges
         _catalogPath = catalogPath;
         _showCatalog = showCatalog;
         _openGamesList = openGamesList;
+    }
+
+    /// <summary>Names the games list that is open now, after a Reopen, so the dialogs name its file.</summary>
+    public void SetCatalogPath(string catalogPath)
+    {
+        ArgumentNullException.ThrowIfNull(catalogPath);
+        _catalogPath = catalogPath;
     }
 
     /// <summary>

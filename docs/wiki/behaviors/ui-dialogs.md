@@ -136,7 +136,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the window opens
 - **Then:** a fixed-size window titled "About SavegameBunker" shows the app icon, "SavegameBunker", the tagline "Your save games, safely backed up.", the sentence "SavegameBunker copies your PC game saves to a folder you choose and puts them back with a couple of clicks. No account, nothing to install.", one line "Version {0}  ·  Built {1}  ·  © ArgusLoom" in which a part that is unknown (no version, no build date) is left out together with its separator, a link "Open the user guide" and a Close button that is both the default and the cancel button
 - **Evidence:** `src/SavegameBunker/ViewModels/AboutDialogViewModel.cs#L19-L47@v1.0.2`, `src/SavegameBunker/Views/AboutDialog.xaml#L1-L133@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L74-L86@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** revised by APP-10 on 2026-12-18: the v2 About is a dialog of the shell titled "About SavegameBunker" with the app icon at 88 DIP, "SavegameBunker {version}" (the version the title bar shows), "Built {date} · © ArgusLoom" with an unknown part left out, a shorter sentence, the link "Open the log folder" and one default Close button; the link to the user guide is not shown until Phase 8 ([BHV-UI-226](ui-shell.md#bhv-ui-226--about-shows-the-product-the-version-the-title-bar-shows-the-build-date-and-the-log-folder-link)). The wording is a draft for owner acceptance.
 
 ### BHV-UI-052 — The user guide link in About
 - **Given:** the About window is open

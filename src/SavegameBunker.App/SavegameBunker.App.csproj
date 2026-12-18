@@ -17,6 +17,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The release date About shows next to the version, stamped only when the build is given BuildDate (as v1 does): a clock-derived
+         value would change the generated AssemblyInfo, and so recompile the project, on every build. Without it About omits the date. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(BuildDate)' != ''">
+      <_Parameter1>BuildDate</_Parameter1>
+      <_Parameter2>$(BuildDate)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Same file as the application icon above, but that embeds it as the .exe's Win32 resource only;
          ui:TitleBar's Icon needs it reachable as a WPF pack resource too. A .png rather than the
          .ico itself: ImageSource's string TypeConverter handles .ico unreliably. -->
