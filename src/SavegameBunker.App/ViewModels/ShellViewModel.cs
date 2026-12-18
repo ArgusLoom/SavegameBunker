@@ -26,17 +26,14 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly IUiDispatcher _ui;
     private readonly IShellPlatform _platform;
     private string _catalogPath;
-    private readonly BackupActions _backup;
-    private readonly RestoreActions _restore;
-    private int _restoreVersion;
     private readonly StatusSweep _sweep;
     private readonly ITimer _minute;
     private readonly TimeProvider _clock;
-    private readonly BackupFollowUps _followUps;
     private readonly CatalogChanges _changes;
     private readonly BackupFolderChooser _chooser;
     private readonly ChangeSaveFolderFlow _changeSaveFolder;
     private readonly RootChangeFlow _rootChange;
+    private readonly ShellActions _actions;
     private CatalogLoad? _catalog;
     private readonly ShellStartup _start;
     private RootInfo? _rootInfo;
@@ -73,56 +70,52 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         Detail = new DetailViewModel(engine, ui, Rows, clock);
         _sweep = new StatusSweep(engine, ui, OnRoot);
         _clock = clock;
-        _backup = new BackupActions(engine, ui, _sweep, new ProgressSink(ui, OnProgress), OnBackupResult, (game, result) => Detail.RecordBackupResult(game, result));
-        _restore = new RestoreActions(engine, dialogs, ui, _sweep, clock, new ProgressSink(ui, OnProgress), target =>
-            {
-                Rows.BeginRestore(target.Id, target.Archive);
-                Band.SetRestore(target.Place, target.Total, target.Archive.TakenAt);
-            },
-            OnRestoreResult,
-            (target, outcome) => Detail.RecordRestoreResult(target.Id, target.Name, outcome));
         var copyYield = new CopyDialogYield();
         Closing = new CloseCoordinator(engine.Queue, new YieldingDialogs(dialogs, copyYield), clock, CloseFactsNow);
-        _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
         _changeSaveFolder = new ChangeSaveFolderFlow(engine, platform, dialogs, ui, _changes);
         _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)), copyYield, clock);
+        _actions = new ShellActions(
+            engine, ui, clock, dialogs, gate, _sweep, Rows, Band, Detail, Snackbar, _chooser, _changes, _rootChange,
+            () => _catalog, OnProgress, () => QueueMayStart, ShowArchiveFolder,
+            folder => OpenTask = RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: false),
+            Refresh, ObserveAsync, task => FlowTask = task);
         _start = new ShellStartup(
             engine, ui, platform, dialogs, settings, log, Rows, StatusBar, Snackbar, _sweep, _changes,
             new RecoveryFlow(engine, dialogs, clock, new ProgressSink(ui, OnProgress), OpenFolderAt),
             () => _catalogPath, path => _catalogPath = path, ReadCatalogAsync, ShowRowsAsync, StartSweep, () => _rootInfo,
-            () => QueueMayStart, BackUpGames, BeginLoading, EndLoadingAfterFault, ShowOffer,
+            () => QueueMayStart, _actions.BackUpGames, BeginLoading, EndLoadingAfterFault, ShowOffer,
             OpenFolderAt, OpenGamesList, ReportUnexpected, ObserveAsync, task => FlowTask = task);
         Gate = gate;
         ShowColumns = true;
 
         // A game that has not been checked has no Back up (UI-SPEC section 12.2); the gate adds the queue.
-        BackUpCommand = Gate.MakeStart(BackUpSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanBackUp: true });
+        BackUpCommand = Gate.MakeStart(_actions.BackUpSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanBackUp: true });
         CancelCommand = Gate.MakeCancel(engine.Queue.CancelCurrent);
 
         // The menus act on the row they were opened from and take it as the parameter; a shortcut acts on the selection (APP-12).
-        BackUpRowCommand = Gate.MakeStart<RowViewModel>(BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
-        BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
+        BackUpRowCommand = Gate.MakeStart<RowViewModel>(_actions.BackUpRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
+        BackUpAnywayRowCommand = Gate.MakeStart<RowViewModel>(_actions.BackUpAnywayRow, row => _catalog is { Fatal: null } && row is { CanBackUp: true });
         RefreshCommand = Gate.MakeStart(Refresh);
-        ChooseBackupFolderCommand = Gate.MakeStart(ChooseBackupFolder);
+        ChooseBackupFolderCommand = Gate.MakeStart(_actions.ChooseBackupFolder);
         ChangeSaveFolderCommand = Gate.MakeStart<RowViewModel>(ChangeSaveFolder, row => _catalog is { Fatal: null } && row is not null);
 
         // Restore: Ctrl+R on the selection, the menu on its row, the button on one backup of the pane. The lock of an open interrupted
         // restore sits in the row's CanRestore, so all three read it (R-01).
-        RestoreCommand = Gate.MakeStart(RestoreSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanRestore: true });
-        RestoreRowCommand = Gate.MakeStart<RowViewModel>(RestoreRow, row => _catalog is { Fatal: null } && row is { CanRestore: true });
-        RestoreBackupCommand = Gate.MakeStart<BackupEntry>(RestoreEntry, entry => _catalog is { Fatal: null } && entry is not null && Rows.SelectedRow is { CanRestore: true });
-        RestoreSelectedGamesCommand = Gate.MakeStart(RestoreSelectedGames, () => _catalog is { Fatal: null } && Rows.SelectedIds.Count > 0);
+        RestoreCommand = Gate.MakeStart(_actions.RestoreSelected, () => _catalog is { Fatal: null } && Rows.SelectedRow is { CanRestore: true });
+        RestoreRowCommand = Gate.MakeStart<RowViewModel>(_actions.RestoreRow, row => _catalog is { Fatal: null } && row is { CanRestore: true });
+        RestoreBackupCommand = Gate.MakeStart<BackupEntry>(_actions.RestoreEntry, entry => _catalog is { Fatal: null } && entry is not null && Rows.SelectedRow is { CanRestore: true });
+        RestoreSelectedGamesCommand = Gate.MakeStart(_actions.RestoreSelectedGames, () => _catalog is { Fatal: null } && Rows.SelectedIds.Count > 0);
         OpenFolderCommand = Gate.MakeWindowAction<string>(OpenFolderAt, path => !string.IsNullOrEmpty(path));
 
         // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
-        BackUpGamesCommand = Gate.MakeStart(BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
-        BackUpSelectedCommand = Gate.MakeStart(BackUpSelectedGames, () => _catalog is { Fatal: null } && SelectedTargets().Count > 0);
+        BackUpGamesCommand = Gate.MakeStart(_actions.BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
+        BackUpSelectedCommand = Gate.MakeStart(_actions.BackUpSelectedGames, () => _catalog is { Fatal: null } && _actions.SelectedTargets().Count > 0);
         _reopen = Gate.MakeStart(_start.Reopen, () => _start.HasOffer && !IsLoading);
         _openLog = Gate.MakeWindowAction<object>(_ => OpenLogFolder(), _ => _log is not null);
         _about = Gate.MakeWindowAction<object>(_ => ShowAbout());
-        ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => ShowBackupFolder());
+        ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => _actions.ShowBackupFolder());
         DismissRunResultCommand = Gate.MakeWindowAction<object>(_ => Band.DismissResult());
         OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
         OpenGamesListCommand = Gate.MakeWindowAction<object>(_ => OpenGamesList());
@@ -293,7 +286,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     internal Task SweepSettled => _engine.Queue.Drained;
 
     /// <summary>The presentation of the last result in flight (a dialog that is open), for a test to wait for; completed when none is.</summary>
-    internal Task ResultTask { get; private set; } = Task.CompletedTask;
+    internal Task ResultTask => _actions.ResultTask;
 
     /// <summary>The folder flow in flight: the first-backup dialog, its write and the backup that follows; completed when none runs. For a test to wait for.</summary>
     internal Task FlowTask { get; private set; } = Task.CompletedTask;
@@ -560,98 +553,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The read of the backup lists that the last Restore started with; for a test that waits for it.</summary>
-    internal Task RestoreListTask { get; private set; } = Task.CompletedTask;
-
-    private void RestoreSelected()
-    {
-        if (Rows.SelectedRow is { } row)
-        {
-            RestoreNewest(row);
-        }
-    }
-
-    // Every selected game, in list order, with its newest backup that a restore without a picker takes.
-    private void RestoreSelectedGames()
-    {
-        HashSet<GameId> selected = [.. Rows.SelectedIds];
-        ListThen([.. Rows.InListOrder.Where(row => selected.Contains(row.Id))], (catalog, plan) => _restore.StartBulk(catalog, plan, ShowRestoreLine));
-    }
-
-    // Reads the backups of the games on the thread pool, because a share that does not answer must not hold the window (T-07-19), and
-    // starts in one turn of the UI thread after that. What was asked for is dropped when a newer Restore was pressed, the games list was
-    // read again, or something else runs or asks by then; the question of a restore names its game, so a late start surprises nobody.
-    private void ListThen(IReadOnlyList<RowViewModel> rows, Action<CatalogLoad, BulkRestorePlan> start)
-    {
-        if (_catalog is not { } catalog)
-        {
-            return;
-        }
-
-        int version = ++_restoreVersion;
-        RestoreListTask = ObserveAsync(async () =>
-        {
-            ArchiveListing[] listings = await Task.Run(() =>
-            {
-                string? root = BackupRootOf(catalog);
-                return rows.Select(row => root is null ? new ArchiveListing(false, []) : _engine.ListArchives(root, row.Id)).ToArray();
-            }).ConfigureAwait(false);
-            _ui.Post(() =>
-            {
-                if (version != _restoreVersion || !ReferenceEquals(_catalog, catalog) || !Gate.CanStart)
-                {
-                    return;
-                }
-
-                BulkRestorePlan plan = RestoreActions.Plan([.. rows.Zip(listings)]);
-                if (plan.Targets.Count == 0)
-                {
-                    // Nothing to restore: no operation starts and the line says why each game was left out.
-                    ShowRestoreLine(RestoreActions.ResultText(plan, 0, [], []));
-                    return;
-                }
-
-                start(catalog, plan);
-            });
-        });
-    }
-
-    private void ShowRestoreLine(string line)
-    {
-        if (!string.IsNullOrEmpty(line))
-        {
-            Snackbar.Show(line);
-        }
-    }
-
-    private void RestoreRow(RowViewModel? row)
-    {
-        if (row is not null)
-        {
-            RestoreNewest(row);
-        }
-    }
-
-    private void RestoreEntry(BackupEntry? entry)
-    {
-        if (entry is not null && Rows.SelectedRow is { } row)
-        {
-            StartRestore(row, entry.Archive);
-        }
-    }
-
-    // The newest backup that is neither partial nor a v1 safety copy.
-    private void RestoreNewest(RowViewModel row) => ListThen([row], (_, plan) => StartRestore(row, plan.Targets[0].Archive));
-
-    private void StartRestore(RowViewModel row, StoredArchive archive)
-    {
-        if (_catalog is { } catalog)
-        {
-            _ = _restore.Start(catalog, new RestoreTarget(row.Id, row.Name, archive));
-        }
-    }
-
-    private string? BackupRootOf(CatalogLoad catalog) =>
-        _engine.ResolveBackupRoot(catalog) is { IsSuccess: true, Value: { } folder } ? folder : null;
+    internal Task RestoreListTask => _actions.RestoreListTask;
 
     private void OpenFolderAt(string? path)
     {
@@ -661,223 +563,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    // The one place a restore outcome becomes words, on the UI thread: a snackbar, a dialog, or nothing.
-    private void OnRestoreResult(RestoreTarget target, RestoreOutcome outcome) =>
-        Show(RestoreActions.Present(target, outcome, System.Globalization.CultureInfo.CurrentCulture, ShowArchiveFolder));
-
-    private void BackUpSelected()
-    {
-        if (Rows.SelectedGameId is { } game)
-        {
-            BackUp(game);
-        }
-    }
-
-    private void BackUpRow(RowViewModel? row)
-    {
-        if (row is not null)
-        {
-            BackUp(row.Id);
-        }
-    }
-
-    private void BackUpAnywayRow(RowViewModel? row)
-    {
-        if (row is not null)
-        {
-            BackUp(row.Id, anyway: true);
-        }
-    }
-
-    private void BackUp(GameId game, bool anyway = false)
-    {
-        if (_catalog is not { } catalog)
-        {
-            return;
-        }
-
-        // With no backup folder in the games list the player is asked first (the entry step of every backup, single or bulk).
-        if (!HasBackupFolder(catalog))
-        {
-            FlowTask = ObserveAsync(() => FirstBackupAsync(catalog, game, anyway));
-            return;
-        }
-
-        // A busy queue answers "not started" and nothing is shown: the gate disabled the command already.
-        _backup.Start(catalog, game, anyway);
-    }
-
-    private void BackUpGames() => BackUpMany(BackupActions.ChangedTargets(Rows.InListOrder));
-
-    private void BackUpSelectedGames() => BackUpMany(SelectedTargets());
-
-    // The ticked games (or the focused one) that are free, in list order, whatever their state.
-    private IReadOnlyList<RowViewModel> SelectedTargets() =>
-        BackupActions.SelectedTargets([.. Rows.SelectedIds.Select(Rows.Find).OfType<RowViewModel>()]);
-
-    // One bulk backup. Like a single one it starts with the first-backup question when the games list names no backup folder.
-    private void BackUpMany(IReadOnlyList<RowViewModel> rows)
-    {
-        if (_catalog is not { } catalog || rows.Count == 0)
-        {
-            return;
-        }
-
-        BulkTarget[] targets = [.. rows.Select(row => new BulkTarget(row.Id, row.Name, row.Report is { Save.State: SaveFolderState.Found } report ? report.Save.TotalBytes : null))];
-        if (!HasBackupFolder(catalog))
-        {
-            FlowTask = ObserveAsync(() => FirstBulkAsync(catalog, targets));
-            return;
-        }
-
-        StartBulk(catalog, targets);
-    }
-
-    private async Task FirstBulkAsync(CatalogLoad catalog, BulkTarget[] targets)
-    {
-        if (await EnsureBackupFolderAsync(catalog).ConfigureAwait(false) is { } withFolder)
-        {
-            await StartWhenIdleAsync(() => StartBulk(withFolder, targets)).ConfigureAwait(false);
-        }
-    }
-
-    // The band and the rows learn the games before the queue reports the start; both are posted, so this may run on any thread and
-    // the order stays the queue's: the post of the names, then the posts of the states.
-    private StartResult StartBulk(CatalogLoad catalog, BulkTarget[] targets)
-    {
-        _ui.Post(() =>
-        {
-            Band.BeginRun(targets);
-            Rows.ExpectBulk([.. targets.Select(target => target.Id)]);
-        });
-        StartResult result = _backup.StartBulk(catalog, targets);
-        if (!result.IsStarted)
-        {
-            _ui.Post(() =>
-            {
-                Band.AbandonRun();
-                Rows.ExpectBulk([]);
-            });
-        }
-
-        return result;
-    }
-
-    // The backup folder is where the run's archives are; the folder opens like any other, on the pool.
-    private void ShowBackupFolder()
-    {
-        if (_catalog is { } catalog && _engine.ResolveBackupRoot(catalog) is { IsSuccess: true, Value: { } folder })
-        {
-            OpenTask = RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: false);
-        }
-    }
-
-    private static bool HasBackupFolder(CatalogLoad catalog) => !string.IsNullOrWhiteSpace(catalog.Data.BackupRootTemplate);
-
-    // The entry step shared by single and bulk backups: the catalog to back up with, which holds a backup folder, or null when the
-    // player cancelled or the writer refused (the player has been told which).
-    private async Task<CatalogLoad?> EnsureBackupFolderAsync(CatalogLoad catalog) =>
-        HasBackupFolder(catalog) ? catalog : await ChooseFolderAsync(catalog).ConfigureAwait(false);
-
-    // Asks for the folder, writes it through the one catalog writer and returns what the session holds afterwards.
-    private async Task<CatalogLoad?> ChooseFolderAsync(CatalogLoad catalog)
-    {
-        string? folder = await _chooser.ChooseAsync(catalog, CancellationToken.None).ConfigureAwait(false);
-        if (folder is null)
-        {
-            _ui.Post(() => Snackbar.Show(Strings.Backup_NoFolderCancelled));
-            return null;
-        }
-
-        CatalogChangeResult result = await _changes
-            .ApplyAsync(data => data with { BackupRootTemplate = folder }, new CatalogEdit(CatalogEditKind.ChangeBackupFolder, null, 0))
-            .ConfigureAwait(false);
-        return result.Outcome == CatalogChangeOutcome.Saved ? _engine.CurrentCatalog : null;
-    }
-
-    private async Task FirstBackupAsync(CatalogLoad catalog, GameId game, bool anyway)
-    {
-        if (await EnsureBackupFolderAsync(catalog).ConfigureAwait(false) is { } withFolder)
-        {
-            await StartWhenIdleAsync(() => _backup.Start(withFolder, game, anyway)).ConfigureAwait(false);
-        }
-    }
-
-    // The write that stored the folder may still be ending when the dialog is gone, so one start that finds the queue busy waits for it to be idle.
-    private async Task StartWhenIdleAsync(Func<StartResult> start)
-    {
-        if (!start().IsStarted)
-        {
-            await _engine.Queue.Drained.ConfigureAwait(false);
-            start();
-        }
-    }
-
-    // A follow-up of a snackbar or of a dialog button may run while the dialog that carries it is still open, so it asks the queue, not
-    // the gate: the gate also refuses while a dialog is open.
-    private void BackUpIfIdle(GameId game, bool anyway)
-    {
-        if (QueueMayStart)
-        {
-            BackUp(game, anyway);
-        }
-    }
-
-    private void CheckAgain()
-    {
-        if (QueueMayStart)
-        {
-            Refresh();
-        }
-    }
-
-    private async Task ChooseOrChangeFolderAsync(CatalogLoad catalog)
-    {
-        if (HasBackupFolder(catalog))
-        {
-            await _rootChange.RunAsync(catalog, CancellationToken.None).ConfigureAwait(false);
-        }
-        else
-        {
-            await ChooseFolderAsync(catalog).ConfigureAwait(false);
-        }
-    }
-
     private bool QueueMayStart => CommandGate.CanStartIn(_engine.Queue.Current);
-
-    // The fix of a failure that names the backup folder: the same dialog as the first backup, then the list shows the new folder.
-    private void ChooseBackupFolder()
-    {
-        if (_catalog is { } catalog && QueueMayStart)
-        {
-            // A list that has a folder already gets the full change: compare, offer a copy, switch. The first folder is stored as before.
-            FlowTask = ObserveAsync(() => ChooseOrChangeFolderAsync(catalog));
-        }
-    }
-
-    // The one place a backup result becomes words, on the UI thread: a failure is remembered for the detail pane, then a snackbar or a dialog.
-    private void OnBackupResult(GameId game, EnsureBackupResult result)
-    {
-        Detail.RecordBackupResult(game, result);
-        RowViewModel? row = Rows.Find(game);
-        long? bytes = row?.Report is { Save.State: SaveFolderState.Found } report ? report.Save.TotalBytes : null;
-        Show(BackupActions.Present(game, row?.Name ?? game.Value, bytes, result, _clock.GetLocalNow().DateTime, System.Globalization.CultureInfo.CurrentCulture, _followUps));
-    }
-
-    private void Show(BackupPresentation presentation)
-    {
-        switch (presentation)
-        {
-            case SnackbarPresentation snackbar:
-                Snackbar.Show(snackbar.Text, snackbar.ActionText, snackbar.Action);
-                break;
-            case DialogPresentation dialog:
-                ResultTask = ObserveAsync(() => Dialogs.ShowAsync(dialog.Request));
-                break;
-            default:
-                break;
-        }
-    }
 
     private void ShowArchiveFolder(string archivePath)
     {
