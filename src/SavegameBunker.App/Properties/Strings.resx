@@ -1660,4 +1660,52 @@
     <value>The backups of {0} couldn't be read, so they can't be copied.</value>
     <comment>Paragraph of the copy offer naming the games whose old archive folder could not be listed; {0} is their names.</comment>
   </data>
+  <data name="RootChange_Copying_Title" xml:space="preserve">
+    <value>Copying backups to {0}</value>
+    <comment>Title of the dialog shown while the backups are copied to the new backup folder (UI-SPEC section 9, G12); {0} is the new folder.</comment>
+  </data>
+  <data name="RootChange_Copying_Start" xml:space="preserve">
+    <value>Getting ready to copy…</value>
+    <comment>Line of the copy dialog before the first progress report arrived.</comment>
+  </data>
+  <data name="RootChange_Copying_Items" xml:space="preserve">
+    <value>{0} of {1} backups</value>
+    <comment>Part of the progress line of the copy: the backups copied so far of all of them.</comment>
+  </data>
+  <data name="RootChange_Copying_Note" xml:space="preserve">
+    <value>If you cancel, nothing is removed from {0} and the backup folder stays as it was.</value>
+    <comment>Caption of the copy dialog (UI-SPEC section 9); {0} is the old folder.</comment>
+  </data>
+  <data name="RootChange_Copied" xml:space="preserve">
+    <value>Copied {0} to {1}. The originals are still in {2}.</value>
+    <comment>Snackbar after a clean copy and the switch to the new folder (UI-SPEC section 9); {0} is the count of backups (14 backups), {1} the new folder, {2} the old one.</comment>
+  </data>
+  <data name="RootChange_CopyCancelled" xml:space="preserve">
+    <value>Copy cancelled. Backups still go to {0}; what was already copied stays in {1}.</value>
+    <comment>Snackbar after the copy was cancelled; the backup folder did not change. {0} is the old folder, {1} the new one.</comment>
+  </data>
+  <data name="RootChange_Problems_Title" xml:space="preserve">
+    <value>Some backups weren't copied</value>
+    <comment>Title of the dialog after a copy that left backups behind (UI-SPEC section 9, G12).</comment>
+  </data>
+  <data name="RootChange_Problems_Counts" xml:space="preserve">
+    <value>{0} copied, {1} not copied.</value>
+    <comment>Body of the problems dialog: the numbers of backups copied and left behind.</comment>
+  </data>
+  <data name="RootChange_Problems_Note" xml:space="preserve">
+    <value>The originals are still in {0}.</value>
+    <comment>Caption of the problems dialog; {0} is the old folder.</comment>
+  </data>
+  <data name="RootChange_Problems_Use" xml:space="preserve">
+    <value>Use new folder</value>
+    <comment>Button of the problems dialog that switches to the new folder although some backups were not copied.</comment>
+  </data>
+  <data name="RootChange_Problems_Keep" xml:space="preserve">
+    <value>Keep current folder</value>
+    <comment>Button of the problems dialog that keeps the old folder; it is the default.</comment>
+  </data>
+  <data name="RootChange_Problems_Kept" xml:space="preserve">
+    <value>Backups still go to {0}.</value>
+    <comment>Snackbar after Keep current folder; {0} is the old folder.</comment>
+  </data>
 </root>

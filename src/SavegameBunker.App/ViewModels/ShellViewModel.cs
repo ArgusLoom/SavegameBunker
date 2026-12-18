@@ -74,12 +74,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             },
             OnRestoreResult,
             (target, outcome) => Detail.RecordRestoreResult(target.Id, target.Name, outcome));
-        Closing = new CloseCoordinator(engine.Queue, dialogs, clock, CloseFactsNow);
+        var copyYield = new CopyDialogYield();
+        Closing = new CloseCoordinator(engine.Queue, new YieldingDialogs(dialogs, copyYield), clock, CloseFactsNow);
         _followUps = new BackupFollowUps(ShowArchiveFolder, game => BackUpIfIdle(game, anyway: true), ChooseBackupFolder, CheckAgain);
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
         _changeSaveFolder = new ChangeSaveFolderFlow(engine, platform, dialogs, ui, _changes);
-        _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)));
+        _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)), copyYield);
         Gate = gate;
         ShowColumns = true;
 
@@ -547,8 +548,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         DateTime? archive = state.CurrentGame is { } restoring ? Rows.RestoringArchive(restoring)?.TakenAt : null;
         (int place, int total, int finished) = Band.RunProgress(state);
 
-        // The copy to a new backup folder is plan 07-11's; it names its folders here when it exists.
-        return new CloseFacts(row?.Name, archive, place, total, finished, null, null);
+        // The copy to a new backup folder names its folders in the question; any other operation has none.
+        (string From, string To)? copy = _rootChange.ActiveCopy;
+        return new CloseFacts(row?.Name, archive, place, total, finished, copy?.From, copy?.To);
     }
 
     /// <summary>The read of the backup lists that the last Restore started with; for a test that waits for it.</summary>

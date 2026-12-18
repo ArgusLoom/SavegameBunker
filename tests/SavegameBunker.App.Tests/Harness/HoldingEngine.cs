@@ -105,7 +105,22 @@ internal sealed class HoldingEngine : IShellEngine
         IProgress<OperationProgress>? progress,
         OperationId operation,
         CancellationToken cancellationToken) =>
-        _inner.RelocateAsync(fromRoot, toRoot, games, progress, operation, cancellationToken);
+        _inner.RelocateAsync(fromRoot, toRoot, games, new Tap(RelocationTap, progress), operation, cancellationToken);
+
+    /// <summary>
+    /// Runs inside the copy to a new backup folder, on the engine's thread, for every report it makes and before the report goes on. A test
+    /// cancels the operation from here, so the copy stops between two archives with no sleep and no race.
+    /// </summary>
+    public Action<OperationProgress>? RelocationTap { get; set; }
+
+    private sealed class Tap(Action<OperationProgress>? tap, IProgress<OperationProgress>? inner) : IProgress<OperationProgress>
+    {
+        public void Report(OperationProgress value)
+        {
+            tap?.Invoke(value);
+            inner?.Report(value);
+        }
+    }
 
     /// <inheritdoc />
     public string ToSaveTemplate(string absolutePath) => _inner.ToSaveTemplate(absolutePath);

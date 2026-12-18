@@ -12,10 +12,11 @@ internal sealed class WorldRig : IDisposable
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
 
-    private WorldRig(AppWorld world)
+    private WorldRig(AppWorld world, Func<IShellEngine, IShellEngine>? wrap)
     {
         World = world;
-        Engine = new ShellEngine(world.Engine);
+        IShellEngine real = new ShellEngine(world.Engine);
+        Engine = wrap?.Invoke(real) ?? real;
         Ui = new ManualDispatcher();
         Gate = new CommandGate();
         Dialogs = new FakeDialogs(Gate);
@@ -26,8 +27,8 @@ internal sealed class WorldRig : IDisposable
     /// <summary>The temp world: games, save folders, backup root and games list.</summary>
     public AppWorld World { get; }
 
-    /// <summary>The adapter over the real engine.</summary>
-    public ShellEngine Engine { get; }
+    /// <summary>The adapter over the real engine, or the wrapper a test put around it.</summary>
+    public IShellEngine Engine { get; }
 
     /// <summary>The dispatcher the view models post to; <see cref="UntilAsync"/> runs it.</summary>
     public ManualDispatcher Ui { get; }
@@ -47,10 +48,10 @@ internal sealed class WorldRig : IDisposable
     /// <summary>The bytes of the games list as they are on disk now.</summary>
     public byte[] CatalogBytes => File.ReadAllBytes(World.CatalogPath);
 
-    /// <summary>Opens a rig over <paramref name="world"/> and loads its games list; the rig owns the world.</summary>
-    public static async Task<WorldRig> OpenAsync(AppWorld world)
+    /// <summary>Opens a rig over <paramref name="world"/> and loads its games list; the rig owns the world. <paramref name="wrap"/> may put a decorator around the engine.</summary>
+    public static async Task<WorldRig> OpenAsync(AppWorld world, Func<IShellEngine, IShellEngine>? wrap = null)
     {
-        var rig = new WorldRig(world);
+        var rig = new WorldRig(world, wrap);
         await rig.Shell.LoadAsync(TestContext.Current.CancellationToken);
         await rig.UntilAsync(() => rig.Shell.Rows.Rows.Count > 0 && rig.Engine.Queue.Current.Phase == QueuePhase.Idle);
         return rig;
@@ -70,6 +71,19 @@ internal sealed class WorldRig : IDisposable
 
             Assert.True(DateTime.UtcNow < stop, "The condition did not become true in time.");
             await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+    }
+
+    /// <summary>Backs up every game of the list, one after the other, through the commands of the shell, and waits until each row reads as current.</summary>
+    public async Task BackUpAllAsync()
+    {
+        foreach (RowViewModel row in Shell.Rows.Rows.ToArray())
+        {
+            Shell.Rows.SelectedRow = row;
+            await UntilAsync(() => Shell.BackUpCommand.CanExecute(null));
+            Shell.BackUpCommand.Execute(null);
+            await Shell.FlowTask.WaitAsync(Timeout, TestContext.Current.CancellationToken);
+            await UntilAsync(() => Engine.Queue.Current.Phase == QueuePhase.Idle && row.State.Kind == GameStateKind.Current);
         }
     }
 

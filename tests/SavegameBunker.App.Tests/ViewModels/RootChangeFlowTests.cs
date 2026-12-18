@@ -32,7 +32,7 @@ public sealed class RootChangeFlowTests
     private static Result<RootComparison> Missing(int archives, int games, long bytes, BackupRootPresence from = BackupRootPresence.Available) =>
         Result.Ok(new RootComparison(from, archives, bytes, games, archives, bytes, []));
 
-    private static Rig Open(FakeEngine engine) => new(engine);
+    private static EngineRig Open(FakeEngine engine) => new(engine);
 
     // ---- no folder yet, and the cases that change nothing
 
@@ -41,7 +41,7 @@ public sealed class RootChangeFlowTests
     public async Task With_no_folder_chosen_yet_the_new_folder_is_stored_without_a_comparison_or_an_offer()
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest")) { BackupRootTemplate = null };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "copy");
 
@@ -59,7 +59,7 @@ public sealed class RootChangeFlowTests
     public async Task Cancelling_the_folder_dialog_changes_nothing_and_says_nothing()
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest"));
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Dialogs.Answer = request => request.DismissId;
 
@@ -76,7 +76,7 @@ public sealed class RootChangeFlowTests
     public async Task The_folder_that_is_already_in_use_is_said_and_nothing_is_compared_or_written()
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest"));
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer(@"C:\Fake\Backups\", offer: "copy");
 
@@ -96,7 +96,7 @@ public sealed class RootChangeFlowTests
         {
             Compare = (_, to, _) => Result.Fail<RootComparison>(OperationError.Of(ErrorCode.RelocationSameRoot, to)),
         };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("C:/fake/backups/inner", offer: "copy");
 
@@ -119,7 +119,7 @@ public sealed class RootChangeFlowTests
             Problems = [new CatalogProblem(CatalogProblemKind.DuplicateId, "alpha", 2, 7)],
             Compare = (_, _, _) => Missing(3, 1, 100),
         };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "copy");
 
@@ -142,7 +142,7 @@ public sealed class RootChangeFlowTests
             Compare = (_, _, _) => Missing(14, 5, 4_187_593_113),
             Free = 1_900_000_000_000,
         };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "cancel");
 
@@ -176,7 +176,7 @@ public sealed class RootChangeFlowTests
         {
             Compare = (_, _, _) => Result.Ok(new RootComparison(BackupRootPresence.Available, 1, 2048, 1, 1, 2048, [Id("beta")])),
         };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "cancel");
 
@@ -193,7 +193,7 @@ public sealed class RootChangeFlowTests
     public async Task Start_empty_switches_to_the_new_folder_without_a_copy_and_says_where_the_earlier_backups_are()
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest")) { Compare = (_, _, _) => Missing(3, 1, 9000) };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "empty");
 
@@ -216,7 +216,7 @@ public sealed class RootChangeFlowTests
         {
             Compare = (_, _, _) => Result.Ok(new RootComparison(from, 0, 0, 0, 0, 0, [])),
         };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "copy");
 
@@ -238,7 +238,7 @@ public sealed class RootChangeFlowTests
         {
             Compare = (_, _, _) => Result.Ok(new RootComparison(BackupRootPresence.Available, 4, 8000, 1, 0, 0, [])),
         };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "copy");
 
@@ -256,7 +256,7 @@ public sealed class RootChangeFlowTests
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest")) { Compare = (_, _, _) => Missing(2, 1, 100) };
         FakeEngine.Gate gate = engine.HoldCompare();
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "cancel");
 
@@ -286,7 +286,7 @@ public sealed class RootChangeFlowTests
     public async Task On_the_real_engine_Start_empty_leaves_every_byte_of_the_old_folder_and_switching_back_finds_the_old_backups()
     {
         using WorldRig rig = await WorldRig.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest"), ("beta", "Beta Run")));
-        await BackUpAllAsync(rig);
+        await rig.BackUpAllAsync();
         string oldRoot = rig.World.BackupRoot;
         string newRoot = Path.Combine(rig.World.Root, "newroot");
         Dictionary<string, string> before = Fingerprint(oldRoot);
@@ -315,18 +315,6 @@ public sealed class RootChangeFlowTests
         await rig.UntilAsync(() => rig.Shell.Rows.Rows.All(row => row.State.Kind == GameStateKind.Current));
     }
 
-    private static async Task BackUpAllAsync(WorldRig rig)
-    {
-        foreach (RowViewModel row in rig.Shell.Rows.Rows.ToArray())
-        {
-            rig.Shell.Rows.SelectedRow = row;
-            await rig.UntilAsync(() => rig.Shell.BackUpCommand.CanExecute(null));
-            rig.Shell.BackUpCommand.Execute(null);
-            await rig.Shell.FlowTask.WaitAsync(Timeout, Ct);
-            await rig.UntilAsync(() => rig.Engine.Queue.Current.Phase == QueuePhase.Idle && row.State.Kind == GameStateKind.Current);
-        }
-    }
-
     private static string Answer(WorldRig rig, DialogRequest request, string folder, string offerAnswer, Action<CopyOfferViewModel> seeOffer)
     {
         switch (request.Content)
@@ -351,7 +339,7 @@ public sealed class RootChangeFlowTests
     public async Task The_Settings_menu_the_band_and_the_failure_fix_all_run_the_one_command_of_the_shell()
     {
         var engine = new FakeEngine(("alpha", "Alpha Quest")) { Compare = (_, _, _) => Missing(2, 1, 100) };
-        using Rig rig = Open(engine);
+        using EngineRig rig = Open(engine);
         await rig.StartAsync();
         rig.Answer("F:/GameBackups", offer: "cancel");
 
@@ -360,76 +348,5 @@ public sealed class RootChangeFlowTests
 
         // The offer came from this command, so the Settings menu item, the link of the overlap notice and the fix of a failed backup, which are bound to it, reach it.
         Assert.Contains(rig.Dialogs.Requests, request => request.Title == Strings.RootChange_Offer_Title);
-    }
-
-    private sealed class Rig : IDisposable
-    {
-        public Rig(FakeEngine engine)
-        {
-            Engine = engine;
-            Ui = new ManualDispatcher();
-            Gate = new CommandGate();
-            Dialogs = new FakeDialogs(Gate);
-            Shell = ShellRig.Create(engine, Ui, TimeProvider.System, "C:/fake/games.json", new FakePlatform(), Gate, Dialogs);
-        }
-
-        public FakeEngine Engine { get; }
-
-        public ManualDispatcher Ui { get; }
-
-        public CommandGate Gate { get; }
-
-        public FakeDialogs Dialogs { get; }
-
-        public ShellViewModel Shell { get; }
-
-        public async Task StartAsync()
-        {
-            await Shell.LoadAsync(Ct);
-            await UntilAsync(() => Shell.Rows.Rows.Count > 0 && Engine.Queue.Current.Phase == QueuePhase.Idle);
-        }
-
-        // Types the folder into the dialog and presses Use; the offer gets the button with the id of <paramref name="offer"/>.
-        public void Answer(string folder, string offer) =>
-            Dialogs.Answer = request =>
-            {
-                switch (request.Content)
-                {
-                    case FolderChoiceViewModel choice:
-                        choice.Folder = folder;
-                        choice.Settled.GetAwaiter().GetResult();
-                        Ui.RunPending();
-                        return choice.UseState.IsEnabled ? "use" : "cancel";
-                    case CopyOfferViewModel:
-                        return offer;
-                    default:
-                        return request.DefaultId ?? request.DismissId;
-                }
-            };
-
-        public async Task ChooseAsync()
-        {
-            Shell.ChooseBackupFolderCommand.Execute(null);
-            await Shell.FlowTask.WaitAsync(Timeout, Ct);
-            Ui.RunPending();
-        }
-
-        public async Task UntilAsync(Func<bool> condition)
-        {
-            DateTime stop = DateTime.UtcNow + Timeout;
-            while (true)
-            {
-                Ui.RunPending();
-                if (condition())
-                {
-                    return;
-                }
-
-                Assert.True(DateTime.UtcNow < stop, "The condition did not become true in time.");
-                await Task.Delay(10, Ct);
-            }
-        }
-
-        public void Dispose() => Shell.Dispose();
     }
 }

@@ -366,6 +366,9 @@ internal sealed class FakeEngine : IShellEngine
     /// <summary>What a save of the catalog does; by default it takes the data and answers Saved.</summary>
     public Func<CatalogData, CatalogEdit, CatalogSaveResult>? SaveResult { get; set; }
 
+    /// <summary>Runs at the start of every save, so a test can look at the window (is a dialog still open?) at the moment the list is written.</summary>
+    public Action? BeforeSave { get; set; }
+
     /// <summary>The edits the shell asked to save, in order.</summary>
     public List<CatalogEdit> Saves { get; } = [];
 
@@ -373,6 +376,8 @@ internal sealed class FakeEngine : IShellEngine
     public Task<CatalogSaveResult> SaveCatalogAsync(CatalogData data, CatalogEdit edit, CancellationToken cancellationToken)
     {
         Saves.Add(edit);
+        Events.Enqueue("save");
+        BeforeSave?.Invoke();
         if (SaveResult is { } scripted)
         {
             return Task.FromResult(scripted(data, edit));

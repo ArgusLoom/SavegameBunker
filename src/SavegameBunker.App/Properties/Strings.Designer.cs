@@ -3432,5 +3432,101 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("RootChange_Offer_Unreadable", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Copying backups to {0}.
+        /// </summary>
+        public static string RootChange_Copying_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Getting ready to copy….
+        /// </summary>
+        public static string RootChange_Copying_Start {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Start", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} backups.
+        /// </summary>
+        public static string RootChange_Copying_Items {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Items", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to If you cancel, nothing is removed from {0} and the backup folder stays as it was..
+        /// </summary>
+        public static string RootChange_Copying_Note {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copied {0} to {1}. The originals are still in {2}..
+        /// </summary>
+        public static string RootChange_Copied {
+            get {
+                return ResourceManager.GetString("RootChange_Copied", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copy cancelled. Backups still go to {0}; what was already copied stays in {1}..
+        /// </summary>
+        public static string RootChange_CopyCancelled {
+            get {
+                return ResourceManager.GetString("RootChange_CopyCancelled", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Some backups weren't copied.
+        /// </summary>
+        public static string RootChange_Problems_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} copied, {1} not copied..
+        /// </summary>
+        public static string RootChange_Problems_Counts {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Counts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The originals are still in {0}..
+        /// </summary>
+        public static string RootChange_Problems_Note {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Use new folder.
+        /// </summary>
+        public static string RootChange_Problems_Use {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Use", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep current folder.
+        /// </summary>
+        public static string RootChange_Problems_Keep {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Keep", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups still go to {0}..
+        /// </summary>
+        public static string RootChange_Problems_Kept {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Kept", resourceCulture);
+            }
+        }
     }
 }

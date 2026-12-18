@@ -29,9 +29,10 @@ internal sealed class RootChangeFlow
     private readonly IShellDialogs _dialogs;
     private readonly IUiDispatcher _ui;
     private readonly Action<string> _say;
+    private readonly CopyDialogYield _yield;
 
     /// <summary>Creates the flow. <paramref name="say"/> shows a line in the snackbar and may be called from any thread.</summary>
-    public RootChangeFlow(IShellEngine engine, BackupFolderChooser chooser, CatalogChanges changes, IShellDialogs dialogs, IUiDispatcher ui, Action<string> say)
+    public RootChangeFlow(IShellEngine engine, BackupFolderChooser chooser, CatalogChanges changes, IShellDialogs dialogs, IUiDispatcher ui, Action<string> say, CopyDialogYield copyYield)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(chooser);
@@ -39,12 +40,14 @@ internal sealed class RootChangeFlow
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(ui);
         ArgumentNullException.ThrowIfNull(say);
+        ArgumentNullException.ThrowIfNull(copyYield);
         _engine = engine;
         _chooser = chooser;
         _changes = changes;
         _dialogs = dialogs;
         _ui = ui;
         _say = say;
+        _yield = copyYield;
     }
 
     /// <summary>
@@ -68,6 +71,23 @@ internal sealed class RootChangeFlow
             Content: content,
             Note: Format(Strings.RootChange_Offer_Note, currentFolder));
     }
+
+    /// <summary>The dialog of a running copy: the progress, a Cancel button and nothing else.</summary>
+    internal static DialogRequest CopyRequest(CopyProgressViewModel content, string newFolder)
+    {
+        _ = (content, newFolder);
+        return new DialogRequest(string.Empty, DialogSeverity.Info, [], [new DialogButton(CancelId, Strings.Shell_Cancel, IsDismiss: true)]);
+    }
+
+    /// <summary>The dialog after a copy that left backups behind: the counts, each backup with its reason, and the two ways on.</summary>
+    internal static DialogRequest ProblemsRequest(int copied, IReadOnlyList<string> lines, string oldFolder)
+    {
+        _ = (copied, lines, oldFolder);
+        return new DialogRequest(string.Empty, DialogSeverity.Warning, [], [new DialogButton(CancelId, Strings.Shell_Cancel, IsDismiss: true)]);
+    }
+
+    /// <summary>The old and the new folder of the copy that runs now, or null when none runs; the close question names them.</summary>
+    internal (string From, string To)? ActiveCopy => _yield is null ? null : null;
 
     /// <summary>Asks for a new backup folder and carries the change through; returns when everything it started has ended.</summary>
     public async Task RunAsync(CatalogLoad catalog, CancellationToken cancellationToken)
@@ -142,7 +162,11 @@ internal sealed class RootChangeFlow
         }
 
         string answer = await _dialogs.ShowAsync(await OfferAsync(catalog, comparison, old, target).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
-        if (answer == EmptyId)
+        if (answer == CopyId)
+        {
+            _ = _yield;
+        }
+        else if (answer == EmptyId)
         {
             if (await SwitchAsync(chosen, cancellationToken).ConfigureAwait(false))
             {
