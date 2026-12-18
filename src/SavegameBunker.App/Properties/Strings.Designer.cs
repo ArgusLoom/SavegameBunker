@@ -3656,5 +3656,69 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("About_Close", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong.
+        /// </summary>
+        public static string Crash_Title {
+            get {
+                return ResourceManager.GetString("Crash_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong while carrying out that action..
+        /// </summary>
+        public static string Crash_WhileAction {
+            get {
+                return ResourceManager.GetString("Crash_WhileAction", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong while finishing something in the background..
+        /// </summary>
+        public static string Crash_WhileBackground {
+            get {
+                return ResourceManager.GetString("Crash_WhileBackground", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No further detail was given..
+        /// </summary>
+        public static string Crash_NoDetail {
+            get {
+                return ResourceManager.GetString("Crash_NoDetail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is still running. Check that the last thing you did came out the way you expected before carrying on..
+        /// </summary>
+        public static string Crash_Reassurance {
+            get {
+                return ResourceManager.GetString("Crash_Reassurance", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The log has the details. If it happens again, include it when you report the problem..
+        /// </summary>
+        public static string Crash_Hint {
+            get {
+                return ResourceManager.GetString("Crash_Hint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Show details.
+        /// </summary>
+        public static string Crash_ShowDetails {
+            get {
+                return ResourceManager.GetString("Crash_ShowDetails", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Crash_Close {
+            get {
+                return ResourceManager.GetString("Crash_Close", resourceCulture);
+            }
+        }
     }
 }

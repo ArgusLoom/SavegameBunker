@@ -102,6 +102,8 @@ internal sealed class AppWorld : IDisposable
     /// <summary>Deletes the temp folder.</summary>
     public void Dispose()
     {
+        // The log writes behind the test, so its last entries land before the folder goes and none recreates it afterwards.
+        Log.FlushAsync().GetAwaiter().GetResult();
         try
         {
             Directory.Delete(Root, recursive: true);

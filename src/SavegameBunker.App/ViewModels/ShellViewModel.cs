@@ -566,6 +566,17 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         return done.Task;
     }
 
+    /// <summary>The last report of an unexpected error in flight, for a test to wait for; completed when none runs.</summary>
+    internal Task ReportTask { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Reports a failure nobody expected: to the log, to the window as a dialog, never by closing the app. Callable from any thread.</summary>
+    internal void ReportUnexpected(Exception exception, CrashActivity activity)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        _ = activity;
+        _ui.Post(() => StatusText = Strings.Shell_OperationFaulted);
+    }
+
     // A step of the start that threw: the window says so, and a load that failed leaves the "checking" state.
     private void OnStartupFault(Exception exception)
     {

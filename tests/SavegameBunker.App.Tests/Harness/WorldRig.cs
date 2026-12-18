@@ -21,7 +21,7 @@ internal sealed class WorldRig : IDisposable
         Gate = new CommandGate();
         Dialogs = new FakeDialogs(Gate);
         Platform = new FakePlatform();
-        Shell = ShellRig.Create(Engine, Ui, TimeProvider.System, world.CatalogPath, Platform, Gate, Dialogs);
+        Shell = ShellRig.Create(Engine, Ui, TimeProvider.System, world.CatalogPath, Platform, Gate, Dialogs, null, world.Log);
     }
 
     /// <summary>The temp world: games, save folders, backup root and games list.</summary>

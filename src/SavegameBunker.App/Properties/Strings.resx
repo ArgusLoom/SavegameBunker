@@ -1772,4 +1772,36 @@
     <value>Close</value>
     <comment>The one button of the About dialog; it only dismisses and is the default (UI-SPEC section 9).</comment>
   </data>
+  <data name="Crash_Title" xml:space="preserve">
+    <value>Something went wrong</value>
+    <comment>Title of the dialog that reports an unexpected error (UI-SPEC section 9, artboard 39).</comment>
+  </data>
+  <data name="Crash_WhileAction" xml:space="preserve">
+    <value>Something went wrong while carrying out that action.</value>
+    <comment>First line of the unexpected-error dialog when the failure reached the window's message loop (v1 wording).</comment>
+  </data>
+  <data name="Crash_WhileBackground" xml:space="preserve">
+    <value>Something went wrong while finishing something in the background.</value>
+    <comment>First line of the unexpected-error dialog when a background task or an operation failed (v1 wording).</comment>
+  </data>
+  <data name="Crash_NoDetail" xml:space="preserve">
+    <value>No further detail was given.</value>
+    <comment>Second line of the unexpected-error dialog when the failure carries no message (v1 wording).</comment>
+  </data>
+  <data name="Crash_Reassurance" xml:space="preserve">
+    <value>SavegameBunker is still running. Check that the last thing you did came out the way you expected before carrying on.</value>
+    <comment>Third line of the unexpected-error dialog: the app did not close (v1 wording).</comment>
+  </data>
+  <data name="Crash_Hint" xml:space="preserve">
+    <value>The log has the details. If it happens again, include it when you report the problem.</value>
+    <comment>Muted closing sentence of the unexpected-error dialog (UI-SPEC artboard 39). Phase 7 draft.</comment>
+  </data>
+  <data name="Crash_ShowDetails" xml:space="preserve">
+    <value>Show details</value>
+    <comment>Button of the unexpected-error dialog that opens the log folder and leaves the dialog open.</comment>
+  </data>
+  <data name="Crash_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>The default button of the unexpected-error dialog; it only dismisses.</comment>
+  </data>
 </root>
