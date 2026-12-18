@@ -110,8 +110,8 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [x] **APP-06**: User who closes the window during an operation is asked what to do, and a bulk run ends with one count per outcome kind (backed up, already up to date, blocked, failed, cancelled)
 - [x] **APP-07**: User with an overlapping layout sees the affected rows explain why in plain language, naming both paths, with one guided fix (OD1)
 - [ ] **APP-08**: User who picks a new backup root while the old one holds archives is offered a copy per game; declining says where the old archives remain and how to switch back (F4; the copy offer is first in the cut order)
-- [ ] **APP-09**: User's window state and last catalog (as a "Reopen" offer only) persist in `%LOCALAPPDATA%\SavegameBunker\settings.json`; every entry is optional, invalid values fall back and are logged, an unparsable file is reported and left untouched, unknown entries survive a save, and the file is comment-free (OD2, OD23)
-- [ ] **APP-10**: User can open the log folder from About; a hand-written, rotated file log in `%LOCALAPPDATA%\SavegameBunker\logs` writes at the `logLevel` from settings (default `info`) with no personal data beyond paths
+- [x] **APP-09**: User's window state and last catalog (as a "Reopen" offer only) persist in `%LOCALAPPDATA%\SavegameBunker\settings.json`; every entry is optional, invalid values fall back and are logged, an unparsable file is reported and left untouched, unknown entries survive a save, and the file is comment-free (OD2, OD23)
+- [x] **APP-10**: User can open the log folder from About; a hand-written, rotated file log in `%LOCALAPPDATA%\SavegameBunker\logs` writes at the `logLevel` from settings (default `info`) with no personal data beyond paths
 - [ ] **APP-11**: Startup shows the reminder for games with unbacked-up changes and the backup-destination health check, and the window is usable within 1 second with 100 games while the status sweep continues in the background
 - [ ] **APP-12**: App tests cover the order-sensitive behaviour: actions blocked mid-bulk, per-game confirmation in order, cancel, window close during an operation, rescan with selection kept, partial failure in a bulk run, late progress ignored, menu target versus selection; every UI pitfall in the wiki has an App test or a dated deferral
 - [ ] **APP-13**: User can add a game (known-games type-ahead, PCGamingWiki search, drag and drop), scan, use the restore picker with delete, change a save folder, open About and switch theme, as in v1
@@ -231,8 +231,8 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | APP-06 | Phase 7 | Complete |
 | APP-07 | Phase 7 | Complete |
 | APP-08 | Phase 7 | Pending |
-| APP-09 | Phase 7 | Pending |
-| APP-10 | Phase 7 | Pending |
+| APP-09 | Phase 7 | Complete |
+| APP-10 | Phase 7 | Complete |
 | APP-11 | Phase 7 | Pending |
 | APP-12 | Phase 7 | Pending |
 | APP-13 | Phase 8 | Pending |

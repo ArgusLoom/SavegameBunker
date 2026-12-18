@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-11-PLAN.md
-last_updated: "2026-12-18T00:40:26.185Z"
+stopped_at: Completed 07-12-PLAN.md
+last_updated: "2026-12-18T03:30:35.650Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: 312ee7a6ed2e7de651fd7c1aa50c2b7d3604929c
+state_head: b64c4b9734ddfc7c604921a97d78e290a06314d5
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 74
+  completed_plans: 75
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 12 of 14
+Plan: 13 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -217,6 +217,10 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: The reminder waits on StatusSweep.WhenSettledAsync and is skipped after any earlier dialog of the start or with an unreachable backup folder
 - [Phase 07]: A journal that names a game without a row locks that game for a later list; a journal that names no game locks no row
 - [Phase 07]: 07-11: the copy to a new backup folder switches the list only after its dialog is gone and the report has no problem; Keep current folder is the default of the problems dialog; nothing in the old folder is ever deleted
+- [Phase 07]: 07-12: window state and settings are read at start with a 500 ms bound and saved at exit within the one 2 s bound; a setting never chooses which list loads
+- [Phase 07]: 07-12: Reopen runs a second StartupFlow without recovery, settings snackbar and reminder; the start never reads the offer
+- [Phase 07]: 07-12: FileLog.EnsureFolderAsync added to Core so Open log folder works before the first entry
+- [Phase 07]: 07-12: every unexpected failure becomes one report dialog with the whole exception in the log at Error
 
 ## Pending Todos
 
@@ -445,8 +449,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-18T00:40:24.408Z
-**Stopped At:** Completed 07-11-PLAN.md
+**Last Date:** 2026-12-18T03:30:33.467Z
+**Stopped At:** Completed 07-12-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -537,3 +541,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P09 | 4 sessions | 3 tasks | 29 files |
 | Phase 07 P10 | two sessions | 3 tasks | 39 files |
 | Phase 07 P11 | n/a | 3 tasks | 31 files |
+| Phase 07 P12 | long-running (3 sessions) | 3 tasks | 43 files |
