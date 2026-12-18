@@ -270,3 +270,17 @@ None new. The concurrent leftover scan is the edge named under Assumptions. T-07
 
 - Created files exist: `UpgradeDrillTests.cs`, `StartupTimeTests.cs`, `MultiSelectStateTests.cs`, `UiPitfallTests.cs` (checked with `[ -f ]`).
 - Commits are ancestors of HEAD: f36cce6, 249f73f, 51fa2ac, d43bcfa, f866351.
+
+## After the plan
+
+The orchestrator ran the whole suite. Two tests failed once under load and passed alone and in three further loaded runs:
+
+- `UiPitfallTests.An_exception_in_any_flow_leaves_no_command_disabled_afterwards(flow: "refresh")`. Refresh runs as `RefreshTask`, but
+  the test waited only for `FlowTask`, so a load still running on the thread pool was asserted on too early. A load held for 300 ms made
+  it fail every time (no unexpected-error dialog reported yet). The test now waits for `RefreshTask` too (`a7d2547`).
+- `RestoreContract_V2.A_restore_that_needs_no_safety_backup_still_reports_all_three_steps` (Acceptance, from 02-15, not changed here).
+  The message was not kept and it did not come back. It is recorded in STATE as seen once.
+
+The leftover notice the executor named (a restore started during the scan might see its own staging folder reported as left behind)
+was checked: the notice only offers Open folder and deletes nothing, so the worst case is a wrong hint until the next start. It goes to
+owner acceptance, not to a fix.

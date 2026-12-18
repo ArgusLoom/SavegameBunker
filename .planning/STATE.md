@@ -431,6 +431,7 @@ From the Phase 4 deep review (decided 2026-12-11 on the owner's delegation, ledg
   an archive from the user.
 
 ## Blockers
+- Seen once under load (2026-12-18, after 07-13): `RestoreContract_V2.A_restore_that_needs_no_safety_backup_still_reports_all_three_steps` failed, message not kept, not reproduced in 4 loaded runs.
 
 **Not pursued in v1 (owner, 2026-12-07):** two suspected defects found while planning v2.0 (an
 unreadable subfolder can make a save folder look empty, so restore skips the safety backup; a
