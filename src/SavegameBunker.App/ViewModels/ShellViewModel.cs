@@ -43,6 +43,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private GameId[] _startGames = [];
     private RootInfo? _rootInfo;
     private readonly FileLog? _log;
+    private bool _usableLogged;
     private readonly RelayCommand _reopen;
     private readonly StartupFlow _reopenFlow;
     private string? _reopenPath;
@@ -358,7 +359,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <param name="startedAt">The <see cref="TimeProvider.GetTimestamp"/> value taken at the first line of the start.</param>
     internal void NoteWindowUsable(long startedAt)
     {
-        _ = (_clock, startedAt);
+        if (_usableLogged)
+        {
+            return;
+        }
+
+        _usableLogged = true;
+        _log?.Write(LogLevel.Info, $"window usable after {(long)_clock.GetElapsedTime(startedAt).TotalMilliseconds} ms");
     }
 
     /// <summary>A plain sentence about the last failure, or null when there is none.</summary>

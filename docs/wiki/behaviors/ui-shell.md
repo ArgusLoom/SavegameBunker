@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "What the v2 main window does through the operation queue: a backup from the window, the view-model boundary, when a command may start or cancel, one writer of row state, and a faulted body"
-last_verified: 2026-12-17
+last_verified: 2026-12-18
 status: stable
 applies_to: v2
 sources:
@@ -385,7 +385,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-185 — The window is shown first, and the start runs its steps in one order
 - **Test:** `StartupFlowTests.The_start_runs_load_then_the_list_report_then_the_sweep_and_a_held_step_holds_the_later_ones` (App tests)
-- **Why it matters:** APP-11, UI-SPEC section 12.5. The window is up and says "Checking your games…" before the games list is read, and the list is read off the UI thread. The report waits for the list, the check waits for the report to be answered, so nothing runs behind a question. A step that throws reaches the window as its status text (WR-07) and never stops the steps after it.
+- **Why it matters:** APP-11, UI-SPEC section 12.5. The window is up and says "Checking your games…" before the games list is read, and the list is read off the UI thread. The report waits for the list, the check waits for the report to be answered, so nothing runs behind a question. The scan for left-behind folders starts with the check and runs beside it (BHV-UI-230). A step that throws reaches the window as its status text (WR-07) and never stops the steps after it.
 
 ### BHV-UI-186 — Damaged entries are listed with their reasons, and the other games carry on
 - **Test:** `StartupFlowTests.Two_damaged_entries_of_eight_are_listed_with_their_reasons_and_Continue_with_six_games_is_the_default` (App tests)
@@ -417,7 +417,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-193 — Folders that earlier restores left behind are warnings in the pane of their game, with no dialog
 - **Test:** `RecoveryFlowTests.Leftover_folders_of_three_games_show_as_warnings_in_their_panes_with_no_dialog`
-- **Why it matters:** RST-10, table F. The step runs after recovery, so a folder that recovery kept or cleaned is judged by the disk as it is then. A recovery step that throws is reported and the check of the games still runs.
+- **Why it matters:** RST-10, table F. The scan runs after recovery, so a folder that recovery kept or cleaned is judged by the disk as it is then. It starts together with the check of the games and runs beside it, not before it (BHV-UI-230). A recovery step that throws is reported and the check of the games still runs.
 
 ### BHV-UI-196 — All questions of a start are one operation of the queue, and the band says what it waits for
 - **Test:** `RecoveryFlowTests.All_questions_of_a_start_are_one_operation_the_older_first_and_every_start_command_is_off_meanwhile` (and `RecoveryFlowTests.While_a_question_is_open_the_window_cannot_start_anything_and_the_band_says_what_it_waits_for`)
@@ -428,7 +428,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Why it matters:** R-01, RST-08. Not now, a failed action and three changes in a row each leave Restore of that game off, in the row menu, the pane, Ctrl+R and the bulk restore, with the reason as its tooltip. Finish restore, Put old saves back and Keep the folders lift it. A game is locked unless every journal naming it was completed, and a journal that names no game locks no row.
 
 ### BHV-UI-194 — The startup reminder asks once, last, and only about games that are still open
-- **Test:** `StartupFlowTests.Three_games_that_need_a_backup_get_one_reminder_with_names_sizes_and_free_space_and_Back_up_runs_the_bulk_run` (and `StartupFlowTests.Not_now_backs_nothing_up_and_the_start_ends`, `StartupFlowTests.One_game_that_needs_a_backup_is_named_in_the_singular`, `StartupFlowTests.No_reminder_when_nothing_needs_a_backup_there_are_no_games_or_the_drive_is_offline`, `StartupFlowTests.A_dialog_of_this_start_means_no_reminder`, `StartupFlowTests.A_backup_the_player_started_before_the_check_settled_comes_first_and_the_reminder_names_only_the_games_still_open`, `StartupFlowTests.A_refresh_after_the_reminder_does_not_ask_again_in_this_launch`, `StartupFlowTests.The_whole_start_runs_load_then_recovery_then_leftovers_then_the_check_then_the_reminder`, `StartupFlowTests.Forty_games_that_need_a_backup_are_all_in_the_reminder_which_shows_about_six_rows_and_scrolls`)
+- **Test:** `StartupFlowTests.Three_games_that_need_a_backup_get_one_reminder_with_names_sizes_and_free_space_and_Back_up_runs_the_bulk_run` (and `StartupFlowTests.Not_now_backs_nothing_up_and_the_start_ends`, `StartupFlowTests.One_game_that_needs_a_backup_is_named_in_the_singular`, `StartupFlowTests.No_reminder_when_nothing_needs_a_backup_there_are_no_games_or_the_drive_is_offline`, `StartupFlowTests.A_dialog_of_this_start_means_no_reminder`, `StartupFlowTests.A_backup_the_player_started_before_the_check_settled_comes_first_and_the_reminder_names_only_the_games_still_open`, `StartupFlowTests.A_refresh_after_the_reminder_does_not_ask_again_in_this_launch`, `StartupFlowTests.The_whole_start_runs_load_then_recovery_then_the_check_with_the_leftover_scan_beside_it_then_the_reminder`, `StartupFlowTests.Forty_games_that_need_a_backup_are_all_in_the_reminder_which_shows_about_six_rows_and_scrolls`)
 - **Why it matters:** APP-11, UI-SPEC 12.5. The reminder is the last step of the start: it waits until every game has a result, is skipped when a recovery question or the games-list report was shown, when the backup folder cannot be reached, when no game needs a backup and when there are no games. Back up runs what the band's button runs, after the dialog is closed, so the gate and the first-backup folder question apply; Not now does nothing. Nothing is stored, so the next launch asks again, and a Refresh does not.
 
 ### BHV-UI-195 — When the backup folder cannot be reached the band offers Check again and Choose backup folder
@@ -542,3 +542,13 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `CrashReportTests.A_step_of_the_start_that_throws_ends_the_checking_state_and_shows_the_dialog`
 - **Test:** `CrashReportTests.A_failure_while_the_dialog_is_shown_is_swallowed_after_it_was_logged`
 - **Why it matters:** APP-10, BHV-UI-057. A faulted operation of the queue, a step of the start that threw and an action of the window all go through one report: the whole exception to the log at the Error level first, then the dialog, and the red status text stays as before. A failure while the dialog is shown is swallowed, since it was logged already. The message loop and an unobserved faulted task reach the same report through two hooks that exist once the window does; before that the start has its own error box.
+
+### BHV-UI-230 — With 100 games the window is usable while the check runs and while the scan for left-behind folders waits
+- **Test:** `StartupTimeTests.With_100_games_and_a_check_that_is_held_open_the_window_is_shown_filled_and_usable`
+- **Test:** `StartupTimeTests.With_100_games_and_save_folders_that_do_not_answer_the_check_runs_beside_the_scan_for_left_behind_folders`
+- **Test:** `StartupTimeTests.The_report_dialog_still_comes_before_the_check_and_the_scan_and_no_reminder_asks_behind_it`
+- **Why it matters:** APP-11, 07-13 (decided with the owner 2026-12-18). The scan resolves every save folder, and a save folder that does not answer waits out the 3 second path limit, once per volume; a scan that ran before the check held the first result back by that much for every such volume. The scan now starts with the check and runs beside it, and the reminder, which comes last, waits for it. With 100 games, a check held at the second game and a scan held open, the list shows 100 games, the first game has its result, a search filters, a game can be selected and a checked game can be backed up. The order of the dialogs is unchanged: recovery, report, reminder, and a start that showed a dialog asks no reminder. The tests wait on states and write the measured times to the output only: the 1-second target is read on the reference machine at acceptance (07-14).
+
+### BHV-UI-231 — The log has one line per start with the time from the first line of the start to the first rendered frame
+- **Test:** `StartupTimeTests.The_window_logs_one_usable_line_per_start_with_the_time_from_a_clock_timestamp`
+- **Why it matters:** APP-11. `window usable after N ms` at Info, written once, when the window's first frame is rendered; the figure is taken with `TimeProvider.GetTimestamp` at the first line of `OnStartup`, so the owner can read the 1-second figure on the reference machine from the log of a start. A second call for the same start writes nothing.

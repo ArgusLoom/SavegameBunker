@@ -45,6 +45,8 @@ public sealed partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
+        // The first line of the start: the one figure the log keeps for the 1-second target is measured from here (APP-11, BHV-UI-231).
+        long startedAt = TimeProvider.System.GetTimestamp();
         try
         {
             base.OnStartup(e);
@@ -94,7 +96,9 @@ public sealed partial class App : Application
             var shell = new ShellViewModel(new ShellEngine(engine, AppComposition.JournalsFolder), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs, settings, services.Log);
             shell.MarkerTask = _recordTask;
             _shell = shell;
-            MainWindow = new MainWindow(shell, dialogs);
+            var window = new MainWindow(shell, dialogs);
+            window.NoteStart(startedAt);
+            MainWindow = window;
             MainWindow.Show();
 
             // From here an unexpected failure is a dialog, not the end of the app (BHV-UI-057): one that reaches the message loop and one

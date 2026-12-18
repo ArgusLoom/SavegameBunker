@@ -82,7 +82,7 @@ public sealed class StartupFlowTests(StaHost host)
         await UntilAsync(ui, () => dialogs.Requests.Count == 1);
 
         // The report is open and holds the sweep: the rows are there and say Checking, nothing was checked, the start is not over.
-        Assert.Equal(["load", "scan", "leftovers", "dialog:" + Strings.Dialog_Damaged_Title], engine.Events.ToArray());
+        Assert.Equal(["load", "scan", "dialog:" + Strings.Dialog_Damaged_Title], engine.Events.ToArray());
         Assert.Equal(0, engine.CheckCalls("alpha"));
         Assert.False(start.IsCompleted);
         Assert.False(shell.IsLoading);
@@ -90,7 +90,11 @@ public sealed class StartupFlowTests(StaHost host)
 
         release.SetResult();
         await FinishAsync(start, ui, engine);
-        Assert.Equal(["load", "scan", "leftovers", "dialog:" + Strings.Dialog_Damaged_Title, "check"], engine.Events.ToArray());
+
+        // The scan for left-behind folders runs beside the check, so which of the two is recorded first is not fixed (07-13).
+        string[] events = engine.Events.ToArray();
+        Assert.Equal(["load", "scan", "dialog:" + Strings.Dialog_Damaged_Title], events[..3]);
+        Assert.Equal(["check", "leftovers"], events[3..].Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -536,7 +540,7 @@ public sealed class StartupFlowTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-194")]
-    public async Task The_whole_start_runs_load_then_recovery_then_leftovers_then_the_check_then_the_reminder()
+    public async Task The_whole_start_runs_load_then_recovery_then_the_check_with_the_leftover_scan_beside_it_then_the_reminder()
     {
         FakeEngine engine = NeedingBackup("alpha", "beta", "gamma");
         (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
@@ -545,7 +549,11 @@ public sealed class StartupFlowTests(StaHost host)
 
         await FinishAsync(shell.StartAsync(), ui, engine);
 
-        Assert.Equal(["load", "scan", "leftovers", "check", "check", "check", "dialog:" + Fmt(Strings.Band_Needs_Many, "3")], engine.Events.ToArray());
+        // The scan for left-behind folders runs beside the check; the reminder waits for both, so it is last (07-13).
+        string[] events = engine.Events.ToArray();
+        Assert.Equal(["load", "scan"], events[..2]);
+        Assert.Equal(["check", "check", "check", "leftovers"], events[2..^1].Order(StringComparer.Ordinal));
+        Assert.Equal("dialog:" + Fmt(Strings.Band_Needs_Many, "3"), events[^1]);
     }
 
     [Fact]

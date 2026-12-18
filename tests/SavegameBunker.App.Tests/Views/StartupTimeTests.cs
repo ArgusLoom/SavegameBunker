@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Controls;
 using SavegameBunker.App.Properties;
@@ -144,12 +143,12 @@ public sealed partial class StartupTimeTests(StaHost host, ITestOutputHelper out
 
     [Fact]
     [Trait("Behavior", "BHV-UI-230")]
-    public async Task The_dialogs_of_the_start_keep_their_order_with_the_scan_running_beside_the_check()
+    public async Task The_report_dialog_still_comes_before_the_check_and_the_scan_and_no_reminder_asks_behind_it()
     {
         await host.InvokeAsync(async () =>
         {
-            // One damaged entry in the games list, and games that need a backup: the report comes first and holds the check, the reminder
-            // comes last, after the check and after the scan.
+            // One damaged entry in the games list: the report comes first and holds the check and the scan. A start that showed a dialog
+            // asks no reminder (G1); the order of the reminder behind the scan is in StartupFlowTests.
             var engine = new FakeEngine(("alpha", "Alpha Quest"), ("beta", "Beta Run"))
             {
                 Problems = [new CatalogProblem(CatalogProblemKind.MissingSaveDir, "Gamma", 3, 20)],
@@ -161,7 +160,7 @@ public sealed partial class StartupTimeTests(StaHost host, ITestOutputHelper out
             dialogs.WhileOpen = (_, token) => answered.Task.WaitAsync(token);
 
             Task start = shell.StartAsync();
-            await UntilAsync(ui, () => dialogs.Requests.Count == 1);
+            await UntilAsync(ui, () => dialogs.Requests.Count == 1, "the report is open");
 
             // The report is open and holds everything behind it: no check and no scan yet.
             Assert.Equal(Strings.Dialog_Damaged_Title, dialogs.Requests[0].Title);
@@ -170,16 +169,15 @@ public sealed partial class StartupTimeTests(StaHost host, ITestOutputHelper out
 
             // Answered, the check and the scan start together; the scan waits and the check does not wait for it, and no reminder asks yet.
             answered.SetResult();
-            await UntilAsync(ui, () => engine.CheckCalls("beta") > 0 && scan.Entered.Task.IsCompleted);
+            await UntilAsync(ui, () => engine.CheckCalls("beta") > 0 && scan.Entered.Task.IsCompleted, "the check and the scan run beside each other");
             Assert.Single(dialogs.Requests);
             Assert.False(start.IsCompleted);
 
-            // The reminder comes last: after the check and after the scan.
+            // The start ends when the scan has ended, and nothing more was asked.
             scan.Release();
-            await UntilAsync(ui, () => dialogs.Requests.Count == 2);
-            Assert.Equal(string.Format(CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Strings.Band_Needs_Many), 2), dialogs.Requests[1].Title);
-            await UntilAsync(ui, () => start.IsCompleted);
+            await UntilAsync(ui, () => start.IsCompleted, "the start ends");
             await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+            Assert.Single(dialogs.Requests);
         });
     }
 
@@ -250,12 +248,12 @@ public sealed partial class StartupTimeTests(StaHost host, ITestOutputHelper out
         return (ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", new FakePlatform(), gate, dialogs), ui, dialogs);
     }
 
-    private static async Task UntilAsync(ManualDispatcher ui, Func<bool> condition)
+    private static async Task UntilAsync(ManualDispatcher ui, Func<bool> condition, string what)
     {
         DateTime end = DateTime.UtcNow + Timeout;
         while (!condition())
         {
-            Assert.True(DateTime.UtcNow < end, "The condition did not come true in a minute.");
+            Assert.True(DateTime.UtcNow < end, "Not in a minute: " + what);
             ui.RunPending();
             await Task.Delay(1, Ct);
         }

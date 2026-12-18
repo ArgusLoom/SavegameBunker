@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 13, usable window and the usable line
+
+`behaviors/ui-shell.md` gains BHV-UI-230 and 231: the scan for left-behind folders runs beside the check of the games and no longer before it, so a save folder that does not answer holds nothing back; the window logs one `window usable` line per start. BHV-UI-185 and 193 point at them.
+
 ## [2026-12-18] update | phase 7 plan 13, the upgrade drill
 
 `behaviors/archive-relocation.md` gains BHV-BACKUP-355: a v1 backup folder with two games and a renamed archive is listed and restored by the real engine, copied to a new folder, listed and restored again from there. It also records what the drill found: a restored v1 archive reads as Changed afterwards.
