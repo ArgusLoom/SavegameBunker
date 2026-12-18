@@ -197,8 +197,14 @@ public sealed class RestoreActionsTests(StaHost host)
         (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
         await SettleAsync(shell, ui, engine);
 
-        // No game is selected: the detail pane would read the folder too, and could take the hold meant for the restore.
+        // The list selects its first game by itself, and the detail pane reads that game's folder too: it could take the hold meant for the
+        // restore. The selection is cleared and the pane's last read waited for, so the restore is the only reader left.
         RowViewModel row = shell.Rows.Rows[0];
+        shell.Rows.SelectedRow = null;
+        ui.RunPending();
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        Assert.Null(shell.Rows.SelectedRow);
         FakeEngine.Gate held = engine.HoldListing();
 
         Task press = Task.Run(() => shell.RestoreRowCommand.Execute(row), Ct);
