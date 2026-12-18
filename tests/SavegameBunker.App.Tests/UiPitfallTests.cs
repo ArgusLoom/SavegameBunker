@@ -95,7 +95,10 @@ public sealed class UiPitfallTests
 
     private static async Task SettleAsync(ShellViewModel shell, ManualDispatcher ui, FakeEngine engine)
     {
+        // Refresh runs as RefreshTask, the others as FlowTask: both are awaited, or a refresh still loading is asserted on too early.
         await shell.FlowTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        await shell.RefreshTask.WaitAsync(Timeout, Ct);
         ui.RunPending();
         await engine.Queue.Drained.WaitAsync(Timeout, Ct);
         ui.RunPending();
