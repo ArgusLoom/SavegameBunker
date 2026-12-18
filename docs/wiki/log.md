@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 11, the copy of the backups
+
+`behaviors/ui-shell.md` gains BHV-UI-209 to 212: the copy as one queued Relocation operation with its progress dialog and Cancel, the problems dialog with Keep current folder as the default, the close question during a copy with both folders named and the copy dialog stepping aside, and the real-folder guarantees (nothing deleted or rewritten, a same-named archive left alone, a cancelled copy that can be run again).
+
 ## [2026-12-18] update | phase 7 plan 11, the blocked-game notice and Change save folder
 
 `behaviors/ui-shell.md` gains BHV-UI-200 to 208: the overlap, path-error and can't-check notices with one notice per game, the Change save folder dialog with its live check, the one write that stores the new folder, and the change of the backup folder with its comparison, copy offer and Start empty. BHV-UI-007, BHV-UI-027 and BHV-UI-047 point at them.

@@ -501,10 +501,10 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         return string.Join(" \u00B7 ", parts);
     }
 
-    private static string Rate(double bytesPerSecond, CultureInfo culture) =>
+    internal static string Rate(double bytesPerSecond, CultureInfo culture) =>
         Format(Strings.Progress_Rate, SizeFormat.Describe((long)bytesPerSecond, culture));
 
-    private static string TimeLeft(TimeSpan left, CultureInfo culture)
+    internal static string TimeLeft(TimeSpan left, CultureInfo culture)
     {
         if (left < TimeSpan.FromMinutes(1))
         {

@@ -170,6 +170,33 @@
             The content of the copy offer (artboard 31): the new folder and the current folder as two label rows, each with its facts
             under the path. A long path wraps inside the dialog and never pushes the buttons out of the window.
         -->
+        <!--
+            The content of the copy dialog (artboard 32): the progress line over a determinate bar and the caption that says nothing is
+            removed. The line and the caption wrap, so a long path never pushes the Cancel button out of the window.
+        -->
+        <DataTemplate DataType="{x:Type vm:CopyProgressViewModel}">
+            <StackPanel>
+                <TextBlock
+                    x:Name="CopyProgressLine"
+                    Style="{StaticResource BodyText}"
+                    Text="{Binding Line, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+                <ProgressBar
+                    x:Name="CopyProgressBar"
+                    Height="4"
+                    Margin="0,8,0,8"
+                    Foreground="{DynamicResource SavegameBunkerAccentBrush}"
+                    IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}"
+                    Maximum="100"
+                    Value="{Binding Percent, Mode=OneWay}" />
+                <TextBlock
+                    Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                    Style="{StaticResource BodyText}"
+                    Text="{Binding Note, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:CopyOfferViewModel}">
             <Grid>
                 <Grid.ColumnDefinitions>

@@ -385,6 +385,7 @@ public sealed class CopyBackupsTests
         Dictionary<string, string> before = Fingerprint(oldRoot);
         Assert.Equal(2, before.Count);
         rig.Dialogs.Answer = Typing(rig, newRoot, "copy");
+        rig.Dialogs.WhileOpen = WhileCopying;
 
         await RunChooseAsync(rig);
 
@@ -412,6 +413,7 @@ public sealed class CopyBackupsTests
         Dictionary<string, string> oldBefore = Fingerprint(oldRoot);
         byte[] clashBefore = await File.ReadAllBytesAsync(clash, Ct);
         rig.Dialogs.Answer = Typing(rig, newRoot, "copy");
+        rig.Dialogs.WhileOpen = WhileCopying;
 
         await RunChooseAsync(rig);
 
@@ -449,6 +451,7 @@ public sealed class CopyBackupsTests
             }
         };
         rig.Dialogs.Answer = Typing(rig, newRoot, "copy");
+        rig.Dialogs.WhileOpen = WhileCopying;
 
         await RunChooseAsync(rig);
 

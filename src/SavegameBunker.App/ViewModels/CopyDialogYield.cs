@@ -58,10 +58,16 @@ internal sealed class CopyDialogYield
 internal sealed class YieldingDialogs(IShellDialogs inner, CopyDialogYield copy) : IShellDialogs
 {
     /// <inheritdoc />
-    public Task<string> ShowAsync(DialogRequest request, CancellationToken cancellationToken = default)
+    public async Task<string> ShowAsync(DialogRequest request, CancellationToken cancellationToken = default)
     {
-        _ = copy;
-        return inner.ShowAsync(request, cancellationToken);
+        copy.Yield();
+        try
+        {
+            return await inner.ShowAsync(request, cancellationToken).ConfigureAwait(true);
+        }
+        finally
+        {
+            copy.Resume();
+        }
     }
-
 }

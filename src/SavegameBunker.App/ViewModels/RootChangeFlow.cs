@@ -22,6 +22,8 @@ internal sealed class RootChangeFlow
     private const string CopyId = "copy";
     private const string EmptyId = "empty";
     private const string CancelId = "cancel";
+    private const string UseId = "use";
+    private const string KeepId = "keep";
 
     private readonly IShellEngine _engine;
     private readonly BackupFolderChooser _chooser;
@@ -30,9 +32,11 @@ internal sealed class RootChangeFlow
     private readonly IUiDispatcher _ui;
     private readonly Action<string> _say;
     private readonly CopyDialogYield _yield;
+    private readonly TimeProvider _clock;
+    private volatile CopyFolders? _active;
 
     /// <summary>Creates the flow. <paramref name="say"/> shows a line in the snackbar and may be called from any thread.</summary>
-    public RootChangeFlow(IShellEngine engine, BackupFolderChooser chooser, CatalogChanges changes, IShellDialogs dialogs, IUiDispatcher ui, Action<string> say, CopyDialogYield copyYield)
+    public RootChangeFlow(IShellEngine engine, BackupFolderChooser chooser, CatalogChanges changes, IShellDialogs dialogs, IUiDispatcher ui, Action<string> say, CopyDialogYield copyYield, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(chooser);
@@ -41,6 +45,7 @@ internal sealed class RootChangeFlow
         ArgumentNullException.ThrowIfNull(ui);
         ArgumentNullException.ThrowIfNull(say);
         ArgumentNullException.ThrowIfNull(copyYield);
+        ArgumentNullException.ThrowIfNull(clock);
         _engine = engine;
         _chooser = chooser;
         _changes = changes;
@@ -48,6 +53,7 @@ internal sealed class RootChangeFlow
         _ui = ui;
         _say = say;
         _yield = copyYield;
+        _clock = clock;
     }
 
     /// <summary>
@@ -72,22 +78,41 @@ internal sealed class RootChangeFlow
             Note: Format(Strings.RootChange_Offer_Note, currentFolder));
     }
 
-    /// <summary>The dialog of a running copy: the progress, a Cancel button and nothing else.</summary>
+    /// <summary>The dialog of a running copy (UI-SPEC section 9, G12): the progress, a Cancel button and nothing else.</summary>
     internal static DialogRequest CopyRequest(CopyProgressViewModel content, string newFolder)
     {
-        _ = (content, newFolder);
-        return new DialogRequest(string.Empty, DialogSeverity.Info, [], [new DialogButton(CancelId, Strings.Shell_Cancel, IsDismiss: true)]);
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(newFolder);
+        return new DialogRequest(
+            Format(Strings.RootChange_Copying_Title, newFolder),
+            DialogSeverity.Info,
+            [],
+            [new DialogButton(CancelId, Strings.Shell_Cancel, IsDismiss: true)],
+            Content: content);
     }
 
-    /// <summary>The dialog after a copy that left backups behind: the counts, each backup with its reason, and the two ways on.</summary>
+    /// <summary>
+    /// The dialog after a copy that left backups behind: the counts, each backup with its reason, and the two ways on. Keep current
+    /// folder is the default and the way out, because switching to a folder that lacks backups is the choice that has to be made on purpose.
+    /// </summary>
     internal static DialogRequest ProblemsRequest(int copied, IReadOnlyList<string> lines, string oldFolder)
     {
-        _ = (copied, lines, oldFolder);
-        return new DialogRequest(string.Empty, DialogSeverity.Warning, [], [new DialogButton(CancelId, Strings.Shell_Cancel, IsDismiss: true)]);
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(oldFolder);
+        return new DialogRequest(
+            Strings.RootChange_Problems_Title,
+            DialogSeverity.Warning,
+            [Format(Strings.RootChange_Problems_Counts, SizeFormat.Count(copied, CultureInfo.CurrentCulture), SizeFormat.Count(lines.Count, CultureInfo.CurrentCulture))],
+            [
+                new DialogButton(UseId, Strings.RootChange_Problems_Use),
+                new DialogButton(KeepId, Strings.RootChange_Problems_Keep, IsDefault: true, IsDismiss: true),
+            ],
+            Entries: lines,
+            Note: Format(Strings.RootChange_Problems_Note, oldFolder));
     }
 
     /// <summary>The old and the new folder of the copy that runs now, or null when none runs; the close question names them.</summary>
-    internal (string From, string To)? ActiveCopy => _yield is null ? null : null;
+    internal (string From, string To)? ActiveCopy => _active is { } copy ? (copy.From, copy.To) : null;
 
     /// <summary>Asks for a new backup folder and carries the change through; returns when everything it started has ended.</summary>
     public async Task RunAsync(CatalogLoad catalog, CancellationToken cancellationToken)
@@ -164,7 +189,7 @@ internal sealed class RootChangeFlow
         string answer = await _dialogs.ShowAsync(await OfferAsync(catalog, comparison, old, target).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         if (answer == CopyId)
         {
-            _ = _yield;
+            await CopyAsync(chosen, old, target, games, cancellationToken).ConfigureAwait(false);
         }
         else if (answer == EmptyId)
         {
@@ -174,6 +199,198 @@ internal sealed class RootChangeFlow
             }
         }
     }
+
+    // The copy is one queued Relocation operation over every game, with its own dialog for the progress and for Cancel. The dialog stays
+    // open until the operation has ended, so the list is switched only after it is gone; nothing in the old folder is touched.
+    private async Task CopyAsync(string chosen, string old, string target, IReadOnlyList<GameId> games, CancellationToken cancellationToken)
+    {
+        var content = new CopyProgressViewModel(_clock, Format(Strings.RootChange_Copying_Note, old));
+        var done = new TaskCompletionSource<Result<RelocationReport>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _active = new CopyFolders(old, target);
+        try
+        {
+            StartResult start = _engine.Queue.TryStart(new OperationRequest(
+                OperationKind.Relocation,
+                async (context, token) =>
+                {
+                    var sink = new ProgressSink(_ui, progress =>
+                    {
+                        if (progress.Id == context.Id)
+                        {
+                            content.Report(progress);
+                        }
+                    });
+                    try
+                    {
+                        done.TrySetResult(await _engine.RelocateAsync(old, target, games, sink, context.Id, token).ConfigureAwait(false));
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        done.TrySetResult(Result.Cancelled<RelocationReport>());
+                    }
+#pragma warning disable CA1031 // Rethrown below; the waiting caller has to be released first.
+                    catch (Exception exception)
+#pragma warning restore CA1031
+                    {
+                        done.TrySetException(exception);
+                        throw;
+                    }
+                }));
+            if (!start.IsStarted)
+            {
+                _say(Strings.RootChange_Busy);
+                return;
+            }
+
+            await ShowWhileRunningAsync(CopyRequest(content, target), done.Task).ConfigureAwait(false);
+            Result<RelocationReport> result = await done.Task.ConfigureAwait(false);
+
+            // The operation is over for the caller when its result is set; the writer starts its own, so it waits for the queue to go idle.
+            await _engine.Queue.Drained.ConfigureAwait(false);
+            await FinishCopyAsync(result, chosen, old, target, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _active = null;
+            _yield.Clear();
+        }
+    }
+
+    private async Task FinishCopyAsync(Result<RelocationReport> result, string chosen, string old, string target, CancellationToken cancellationToken)
+    {
+        if (result.IsCancelled)
+        {
+            _say(Format(Strings.RootChange_CopyCancelled, old, target));
+            return;
+        }
+
+        if (!result.IsSuccess)
+        {
+            await _dialogs.ShowAsync(RefusalRequest(result.Error!), cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        IReadOnlyList<GameRelocation> games = result.Value!.Games;
+        int copied = games.Sum(game => game.Copied + game.AlreadyPresent);
+        OperationError[] problems = [.. games.SelectMany(game => game.Problems)];
+        if (problems.Length == 0)
+        {
+            if (await SwitchAsync(chosen, cancellationToken).ConfigureAwait(false))
+            {
+                _say(Format(Strings.RootChange_Copied, BackupsText(copied), target, old));
+            }
+
+            return;
+        }
+
+        string answer = await _dialogs.ShowAsync(ProblemsRequest(copied, [.. problems.Select(Messages.Describe)], old), cancellationToken).ConfigureAwait(false);
+        if (answer == UseId)
+        {
+            if (await SwitchAsync(chosen, cancellationToken).ConfigureAwait(false))
+            {
+                _say(Format(Strings.RootChange_Switched, target));
+            }
+
+            return;
+        }
+
+        _say(Format(Strings.RootChange_Problems_Kept, old));
+    }
+
+    // Shows the dialog of the copy until the operation ends. A question of another flow (the close question) makes it step aside, so that
+    // question is not queued behind a dialog that waits for the copy; it comes back when the question has been answered. Any other
+    // way out of the dialog is the player's Cancel, which stops the operation, and the method returns when it has ended.
+    private async Task ShowWhileRunningAsync(DialogRequest request, Task running)
+    {
+        var gate = new object();
+        int yielding = 0;
+        var resumed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationTokenSource? shown = null;
+        _yield.Register(
+            () =>
+            {
+                lock (gate)
+                {
+                    if (yielding++ == 0)
+                    {
+                        resumed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    }
+
+                    shown?.Cancel();
+                }
+            },
+            () =>
+            {
+                lock (gate)
+                {
+                    if (yielding > 0 && --yielding == 0)
+                    {
+                        resumed.TrySetResult();
+                    }
+                }
+            });
+
+        while (!running.IsCompleted)
+        {
+            Task? waiting = null;
+            lock (gate)
+            {
+                if (yielding > 0)
+                {
+                    waiting = resumed.Task;
+                }
+            }
+
+            if (waiting is not null)
+            {
+                _ = await Task.WhenAny(waiting, running).ConfigureAwait(false);
+                continue;
+            }
+
+            using var source = new CancellationTokenSource();
+            lock (gate)
+            {
+                shown = source;
+            }
+
+            try
+            {
+                Task<string> dialog = _dialogs.ShowAsync(request, source.Token);
+                if (await Task.WhenAny(dialog, running).ConfigureAwait(false) == running)
+                {
+                    await source.CancelAsync().ConfigureAwait(false);
+                    _ = await dialog.ConfigureAwait(false);
+                    return;
+                }
+
+                _ = await dialog.ConfigureAwait(false);
+                bool stepped;
+                lock (gate)
+                {
+                    stepped = yielding > 0 || source.IsCancellationRequested;
+                }
+
+                if (!stepped)
+                {
+                    _engine.Queue.CancelCurrent();
+                    await running.ConfigureAwait(false);
+                    return;
+                }
+            }
+            finally
+            {
+                lock (gate)
+                {
+                    shown = null;
+                }
+            }
+        }
+    }
+
+    private static string BackupsText(int count) =>
+        count == 1 ? Strings.RootChange_Backups_One : Format(Strings.RootChange_Backups_Many, SizeFormat.Count(count, CultureInfo.CurrentCulture));
+
+    private sealed record CopyFolders(string From, string To);
 
     // The comparison is one queued operation, so every other command is off while it reads the two folders. A busy queue answers null.
     private async Task<Result<RootComparison>?> CompareAsync(string from, string to, IReadOnlyList<GameId> games, CancellationToken cancellationToken)
