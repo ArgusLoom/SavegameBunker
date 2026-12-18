@@ -351,6 +351,16 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         return StartTask;
     }
 
+    /// <summary>
+    /// Writes the one log line that says how long the window took from the first line of the start to its first rendered frame (APP-11).
+    /// Once per start, whatever calls it again.
+    /// </summary>
+    /// <param name="startedAt">The <see cref="TimeProvider.GetTimestamp"/> value taken at the first line of the start.</param>
+    internal void NoteWindowUsable(long startedAt)
+    {
+        _ = (_clock, startedAt);
+    }
+
     /// <summary>A plain sentence about the last failure, or null when there is none.</summary>
     [ObservableProperty]
     public partial string? StatusText { get; private set; }

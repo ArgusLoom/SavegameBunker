@@ -58,6 +58,22 @@ public sealed partial class MainWindow : FluentWindow
     }
 
     /// <summary>
+    /// Asks the window to tell the log, at its first rendered frame, how long it took since <paramref name="startedAt"/>: the one figure the
+    /// owner reads against the 1-second target (APP-11). Call it before the window is shown.
+    /// </summary>
+    /// <param name="startedAt">The <see cref="TimeProvider.GetTimestamp"/> value taken at the first line of the start.</param>
+    internal void NoteStart(long startedAt)
+    {
+        void OnRendered(object? sender, EventArgs e)
+        {
+            ContentRendered -= OnRendered;
+            _shell.NoteWindowUsable(startedAt);
+        }
+
+        ContentRendered += OnRendered;
+    }
+
+    /// <summary>
     /// Closes the window without the close flow, for a test that tears a window down while work is held. The shipped window never calls it:
     /// every close of the player goes through <see cref="OnClosing"/> (APP-06).
     /// </summary>

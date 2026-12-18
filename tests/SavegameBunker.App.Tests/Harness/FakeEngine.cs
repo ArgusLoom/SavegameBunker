@@ -32,6 +32,7 @@ internal sealed class FakeEngine : IShellEngine
     private Gate? _hold;
     private Gate? _listHold;
     private Gate? _loadHold;
+    private Gate? _leftoverHold;
     private Gate? _compareHold;
     private int _backUpCalls;
     private int _probeCalls;
@@ -477,11 +478,20 @@ internal sealed class FakeEngine : IShellEngine
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<GameLeftover>> FindLeftoversAsync(CatalogLoad catalog, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<GameLeftover>> FindLeftoversAsync(CatalogLoad catalog, CancellationToken cancellationToken)
     {
         Events.Enqueue("leftovers");
-        return Task.FromResult<IReadOnlyList<GameLeftover>>([.. Leftovers]);
+        if (_leftoverHold is { } hold)
+        {
+            hold.Entered.TrySetResult();
+            await hold.Released.Task.WaitAsync(cancellationToken);
+        }
+
+        return [.. Leftovers];
     }
+
+    /// <summary>Holds the scan for left-behind folders, as a save folder that does not answer would, until the gate is released; <see cref="Gate.Entered"/> says the scan began.</summary>
+    public Gate HoldLeftovers() => _leftoverHold = new Gate();
 
     /// <summary>A point a held backup waits at.</summary>
     internal sealed class Gate
