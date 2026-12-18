@@ -306,6 +306,37 @@ public sealed class BackupFolderChooserTests
         Assert.Null(await chooser.ChooseAsync(engine.Catalog, Ct));
     }
 
+    // ---- an empty games list, over the real engine on a temp folder
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-252")]
+    public async Task With_no_games_the_status_bar_still_names_the_backup_folder_of_the_list()
+    {
+        using var rig = new Rig(AppWorld.Create());
+        await rig.Shell.LoadAsync(Ct);
+
+        await rig.UntilAsync(() => rig.Shell.StatusBar.FolderText.Contains(Path.GetFileName(rig.World.BackupRoot), StringComparison.Ordinal));
+        Assert.NotEqual(Strings.StatusBar_NotChosen, rig.Shell.StatusBar.FolderText);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-252")]
+    public async Task With_no_games_a_changed_backup_folder_shows_in_the_status_bar()
+    {
+        using var rig = new Rig(AppWorld.Create());
+        await rig.Shell.LoadAsync(Ct);
+        await rig.UntilAsync(() => rig.Engine.Queue.Current.Phase == QueuePhase.Idle);
+        string chosen = Path.Combine(rig.World.Root, "new backups");
+        Directory.CreateDirectory(chosen);
+        rig.ChooseFolder(chosen);
+
+        rig.Shell.ChooseBackupFolderCommand.Execute(null);
+
+        await rig.UntilAsync(() => rig.Shell.StatusBar.FolderText.Contains("new backups", StringComparison.Ordinal));
+        using JsonDocument catalog = JsonDocument.Parse(rig.CatalogText);
+        Assert.Equal(chosen.Replace('\\', '/'), catalog.RootElement.GetProperty("backupRoot").GetString());
+    }
+
     // ---- the first backup of the window, over the real engine on a temp folder
 
     [Fact]
@@ -486,7 +517,7 @@ public sealed class BackupFolderChooserTests
 
     private sealed class Rig : IDisposable
     {
-        private Rig(AppWorld world)
+        public Rig(AppWorld world)
         {
             World = world;
             Engine = new ShellEngine(world.Engine);

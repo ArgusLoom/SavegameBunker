@@ -383,6 +383,10 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `MainWindowBindingTests.The_first_run_icon_is_256_wide_and_gives_way_when_the_window_is_at_its_minimum_height` (App tests)
 - **Why it matters:** UI-SPEC sections 2 and 11 (owner, 2026-12-17). The icon is drawn 1:1 at 100 % scaling. At the minimum height of the window there is no room for that size, so the icon gives way and the text and buttons stay whole.
 
+### BHV-UI-252 — With no games the status bar still names the backup folder
+- **Test:** `BackupFolderChooserTests.With_no_games_the_status_bar_still_names_the_backup_folder_of_the_list`, `BackupFolderChooserTests.With_no_games_a_changed_backup_folder_shows_in_the_status_bar` (App tests)
+- **Why it matters:** found by the owner in the real app, 2026-12-18. The check probed the backup folder only before its first game, so an empty list never told the status bar which folder it holds, and a changed folder did not show. The check now probes it once when there is no game.
+
 ### BHV-UI-185 — The window is shown first, and the start runs its steps in one order
 - **Test:** `StartupFlowTests.The_start_runs_load_then_the_list_report_then_the_sweep_and_a_held_step_holds_the_later_ones` (App tests)
 - **Why it matters:** APP-11, UI-SPEC section 12.5. The window is up and says "Checking your games…" before the games list is read, and the list is read off the UI thread. The report waits for the list, the check waits for the report to be answered, so nothing runs behind a question. The scan for left-behind folders starts with the check and runs beside it (BHV-UI-230). A step that throws reaches the window as its status text (WR-07) and never stops the steps after it.
