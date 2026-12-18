@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-12-PLAN.md
-last_updated: "2026-12-18T03:30:35.650Z"
+stopped_at: Completed 07-13-PLAN.md
+last_updated: "2026-12-18T04:47:20.300Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 07 execution started
-state_head: b64c4b9734ddfc7c604921a97d78e290a06314d5
+state_head: 8dcfd3854d242edf82be6318087f294a5ebfdb15
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 77
-  completed_plans: 75
+  completed_plans: 76
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 07 (App shell) — EXECUTING
-Plan: 13 of 14
+Plan: 14 of 14
 Status: Ready to execute
 Last activity: 2026-12-17 — Phase 07 execution started
 
@@ -221,6 +221,9 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: 07-12: Reopen runs a second StartupFlow without recovery, settings snackbar and reminder; the start never reads the offer
 - [Phase 07]: 07-12: FileLog.EnsureFolderAsync added to Core so Open log folder works before the first entry
 - [Phase 07]: 07-12: every unexpected failure becomes one report dialog with the whole exception in the log at Error
+- [Phase 07]: 07-13: the leftover scan runs beside the check of the games; the reminder still waits for both
+- [Phase 07]: 07-13: a restore of a v1 archive reads Changed (known limit, BHV-STATUS-146); the drill pins it and the owner decides whether the upgrade path should say otherwise
+- [Phase 07]: 07-13: items of the acceptance script for surfaces Phase 8 builds stay in the script with a Status line
 
 ## Pending Todos
 
@@ -449,8 +452,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-18T03:30:33.467Z
-**Stopped At:** Completed 07-12-PLAN.md
+**Last Date:** 2026-12-18T04:47:18.596Z
+**Stopped At:** Completed 07-13-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -542,3 +545,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P10 | two sessions | 3 tasks | 39 files |
 | Phase 07 P11 | n/a | 3 tasks | 31 files |
 | Phase 07 P12 | long-running (3 sessions) | 3 tasks | 43 files |
+| Phase 07 P13 | 1h | 3 tasks | 26 files |

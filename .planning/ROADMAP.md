@@ -400,7 +400,7 @@ Plans:
   3. The user can cancel a running bulk operation and a single-row backup while it hashes or writes (finished games stay finished), sees phase, bytes and an MB/s figure so hashing is never mistaken for a hang, is asked what to do when closing during an operation, and gets one count per outcome kind at the end of a bulk run (APP-04, APP-05, APP-06)
   4. A user whose restore was interrupted sees a plain-language prompt offering only the actions the state allows; startup runs recovery before the leftover-folder report, so the silent actions the state table allows run without a prompt and every other interrupted restore reaches the prompt, including a journal that cannot be read; a user with an overlapping layout sees the affected rows explain why, naming both paths, with one guided fix; a user who picks a new backup root while the old one holds archives is offered a copy per game, and declining says where the old archives remain and how to switch back; the upgrade drill passes against the real engine (a v1 backup folder with two games and a renamed archive is listed and restored, including after a change of backup root) (RST-08, APP-07, APP-08)
   5. Window state and the last catalog (as a "Reopen" offer only) persist in `%LOCALAPPDATA%\SavegameBunker\settings.json` (every entry optional, invalid values fall back and are logged, an unparsable file is reported and left untouched, unknown entries survive a save, no comments), and a rotated file log in `%LOCALAPPDATA%\SavegameBunker\logs` writes at the `logLevel` from settings and opens from About (APP-09, APP-10)
-**Plans**: 12/14 plans executed in 14 waves, run in sequence on `dev/refactoring` (07-01 leads with the tracer task; the plans share the wiki log and the string resources, so no two can run side by side; 07-14 needs the owner)
+**Plans**: 13/14 plans executed in 14 waves, run in sequence on `dev/refactoring` (07-01 leads with the tracer task; the plans share the wiki log and the string resources, so no two can run side by side; 07-14 needs the owner)
 
 Plans:
 **Wave 1**
@@ -440,7 +440,7 @@ Plans:
 - [x] 07-12-PLAN.md — Window state, Reopen offer, log, About, unexpected errors (APP-09, APP-10, APP-03)
 
 **Wave 13** *(blocked on Wave 12 completion)*
-- [ ] 07-13-PLAN.md — Upgrade drill on the real engine, usable-window test with 100 games, UI pitfall checklist, SPEC, decisions and wiki (APP-08, APP-11, APP-12)
+- [x] 07-13-PLAN.md — Upgrade drill on the real engine, usable-window test with 100 games, UI pitfall checklist, SPEC, decisions and wiki (APP-08, APP-11, APP-12)
 
 **Wave 14** *(blocked on Wave 13 completion)*
 - [ ] 07-14-PLAN.md — Owner steps: restore cases 9, 10 and 7 with test data, window acceptance, start time on the reference machine, assumptions (APP-03, APP-08, APP-11, RST-08)
@@ -497,7 +497,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 4. Backup and status | 10/10 | Complete    | 2026-12-11 |
 | 5. Restore | 11/11 | Complete    | 2026-12-16 |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
-| 7. App shell | 12/14 | In Progress | - |
+| 7. App shell | 13/14 | In Progress | - |
 | 8. Remaining UI | 0/0 | Not started | - |
 | 9. Cutover | 0/0 | Not started | - |
 
