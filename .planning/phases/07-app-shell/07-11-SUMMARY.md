@@ -204,3 +204,16 @@ None. The copy reads and writes only through the relocator behind `IFileOperatio
 ## After the plan
 
 07-13 confirms the draft texts; the Settings caption "Backups go to (path)" can ride along there.
+
+## After the plan
+
+The orchestrator ran the whole suite (0 failed) and rendered the new dialogs and notices in both themes, the backup-folder change also
+at 1000 x 500. The change ran end to end in a real window: folder chosen, offer, Copy backups, the copy dialog with its progress, the
+window closed during the copy (the copy dialog stepped aside for "Stop copying and close?"), Keep waiting (the copy dialog came back),
+the copy finished and the list switched. No defect was found.
+
+Open for owner acceptance (07-14):
+
+- Changing a backup folder that is already set shows the first-run chooser ("Where should backups go? … You can change it later in
+  Settings") and does not name the current folder.
+- Sizes follow the Windows culture ("2,2 GB" on a German Windows) beside English texts, as the dates do (07-10).
