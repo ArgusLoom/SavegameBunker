@@ -387,6 +387,10 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `BackupFolderChooserTests.With_no_games_the_status_bar_still_names_the_backup_folder_of_the_list`, `BackupFolderChooserTests.With_no_games_a_changed_backup_folder_shows_in_the_status_bar` (App tests)
 - **Why it matters:** found by the owner in the real app, 2026-12-18. The check probed the backup folder only before its first game, so an empty list never told the status bar which folder it holds, and a changed folder did not show. The check now probes it once when there is no game.
 
+### BHV-UI-253 — The test host lends the app's resources and never runs its start
+- **Test:** `StaHostTests.The_host_has_the_resources_of_the_app_but_never_ran_its_start` (App tests)
+- **Why it matters:** found 2026-12-18. WPF raises Startup from the Application constructor once the dispatcher runs, so the test host ran the real start: it wrote the machine's own log, settings file and open-games-list marker, and with the player's copy open the single-instance guard shut the host down, which failed every later window test of the run (37 and 85 failures). `App.ResourcesOnly` skips the start; only the host sets it.
+
 ### BHV-UI-185 — The window is shown first, and the start runs its steps in one order
 - **Test:** `StartupFlowTests.The_start_runs_load_then_the_list_report_then_the_sweep_and_a_held_step_holds_the_later_ones` (App tests)
 - **Why it matters:** APP-11, UI-SPEC section 12.5. The window is up and says "Checking your games…" before the games list is read, and the list is read off the UI thread. The report waits for the list, the check waits for the report to be answered, so nothing runs behind a question. The scan for left-behind folders starts with the check and runs beside it (BHV-UI-230). A step that throws reaches the window as its status text (WR-07) and never stops the steps after it.

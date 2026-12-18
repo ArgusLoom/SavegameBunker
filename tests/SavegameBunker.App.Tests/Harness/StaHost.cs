@@ -24,7 +24,7 @@ public sealed class StaHost : IAsyncLifetime
             try
             {
                 // The App's own class: its App.xaml carries the theme, the controls and the styles the window needs.
-                var application = new global::SavegameBunker.App.App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                var application = new global::SavegameBunker.App.App { ShutdownMode = ShutdownMode.OnExplicitShutdown, ResourcesOnly = true };
                 application.InitializeComponent();
                 Binding = BindingErrorTrace.Attach();
                 ready.SetResult(application);

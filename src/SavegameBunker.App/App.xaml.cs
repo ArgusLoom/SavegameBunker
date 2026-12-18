@@ -36,6 +36,13 @@ public sealed partial class App : Application
     // Owns the minute timer of the relative times; stopped in OnExit.
     private ShellViewModel? _shell;
 
+    /// <summary>
+    /// True for an App that only lends its resources (the theme, the controls, the styles) to a host that shows single windows,
+    /// such as the test host. WPF raises Startup from the Application constructor as soon as the dispatcher runs, so without this
+    /// the host would run the whole start: the per-user log, settings and single-instance guard of the machine.
+    /// </summary>
+    internal bool ResourcesOnly { get; init; }
+
     /// <inheritdoc />
     /// <remarks>
     /// The try/catch is a last resort for genuinely unexpected failures, not the normal error route:
@@ -45,6 +52,11 @@ public sealed partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
+        if (ResourcesOnly)
+        {
+            return;
+        }
+
         // The first line of the start: the one figure the log keeps for the 1-second target is measured from here (APP-11, BHV-UI-231).
         long startedAt = TimeProvider.System.GetTimestamp();
         try
