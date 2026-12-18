@@ -431,6 +431,7 @@ From the Phase 4 deep review (decided 2026-12-11 on the owner's delegation, ledg
   an archive from the user.
 
 ## Blockers
+- Owner decision 2026-12-18: 07-14 (owner acceptance) waits until after Phase 8. v2 cannot add games before Phase 8, so an empty catalog allows nothing to try. 07-14 Task 1 (07-UAT.md) is done; Tasks 2 and 3 stay pending.
 - Seen once under load (2026-12-18, after 07-13): `RestoreContract_V2.A_restore_that_needs_no_safety_backup_still_reports_all_three_steps` failed, message not kept, not reproduced in 4 loaded runs.
 
 **Not pursued in v1 (owner, 2026-12-07):** two suspected defects found while planning v2.0 (an
