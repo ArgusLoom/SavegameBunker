@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why a missing DynamicResource key shows no error, and why a lazily loaded string dictionary breaks when first read from several worker threads"
-last_verified: 2026-12-08
+last_verified: 2026-12-18
 status: stable
 applies_to: both
 sources:
@@ -13,6 +13,7 @@ sources:
 verified_by:
   - BHV-UI-016
   - BHV-UI-017
+  - BHV-UI-234
 ---
 
 # Resource lookups that fail quietly
@@ -40,6 +41,14 @@ Trusting that a resource reference which compiles also resolves, and that a stri
 
 - [ ] A build-time check fails on a referenced owned resource key that no dictionary defines.
 - [ ] Text lookups fail loudly on an unknown key and are safe to call from any thread from the first call.
+
+## v2 coverage
+
+The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
+
+- Line 1, a build-time check fails on a referenced owned resource key that no dictionary defines: `ResourceKeyTests.Every_SavegameBunker_owned_palette_resource_referenced_in_XAML_is_also_defined` and `ResourceKeyTests.Both_severity_colours_have_a_brush_to_go_with_them`, and the owned keys carry the `SavegameBunker` prefix.
+- Line 2, text lookups fail loudly on an unknown key and are safe from any thread from the first call: the strings are a compiled `.resx` class, so an unknown key is a compile error; `ResxCoverageTests.The_designer_exposes_exactly_the_resx_keys` and `MessagesTests.A_code_without_a_resx_text_throws_naming_the_code` hold the two lookups, and `UiPitfallTests.Every_string_read_from_eight_threads_at_once_gives_the_text_one_read_gives` (BHV-UI-234) reads every string from eight threads.
+- The singular line of the page: `UiPitfallTests.Every_counted_sentence_has_a_singular_and_a_plural_that_differ` (BHV-UI-234) pairs every `_One` sentence with its plural and fails when the two are equal.
 
 ## Distilled from
 

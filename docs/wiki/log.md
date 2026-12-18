@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 13, multi-select, locked commands and strings from threads
+
+`behaviors/ui-shell.md` gains BHV-UI-232 to 234: the ticks survive a search, a clear, a check result and a reload, and the window shows the ticks of the view model; no command stays disabled after an exception in a backup, a bulk backup, a restore or a refresh; every string read from eight threads at once gives the text one read gives, and every counted sentence has a singular and a plural that differ. The five `pitfalls/ui-*` pages gain a "v2 coverage" section that names the tests; the modal child window with its own dialog host is deferred to Phase 8 (2026-12-16), and the read-only DataGrid write-back does not apply because the list is a ListView.
+
 ## [2026-12-18] update | phase 7 plan 13, usable window and the usable line
 
 `behaviors/ui-shell.md` gains BHV-UI-230 and 231: the scan for left-behind folders runs beside the check of the games and no longer before it, so a save folder that does not answer holds nothing back; the window logs one `window usable` line per start. BHV-UI-185 and 193 point at them.

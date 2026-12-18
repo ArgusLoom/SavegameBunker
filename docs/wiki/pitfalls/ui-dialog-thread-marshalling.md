@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why dialogs and message surfaces are called from background threads, why only one WPF-aware dialog service may marshal them, and why a blocking confirmation must never run on the UI thread"
-last_verified: 2026-12-08
+last_verified: 2026-12-18
 status: stable
 applies_to: both
 sources:
@@ -19,6 +19,7 @@ verified_by:
   - BHV-UI-053
   - BHV-UI-054
   - BHV-UI-055
+  - BHV-UI-233
 ---
 
 # Dialog thread marshalling
@@ -51,6 +52,14 @@ WPF objects belong to the thread that created them. A modal window owns input fo
 - [ ] No view model references a window, a picker or a message box; an architecture test or a ban list enforces it.
 - [ ] Every call of the dialog service is safe from any thread, and a blocking question is never waited on from the UI thread.
 - [ ] Each modal window has its own dialog host, and a test or UAT step answers the question with a real click while the modal window is open (BHV-UI-049).
+
+## v2 coverage
+
+The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
+
+- Line 1, no view model references a window, a picker or a message box: `ViewModelBoundaryTests.No_view_model_type_references_a_window_type_other_than_ICommand` scans the view models, and the ban lists of `build/BannedSymbols.*.txt` (checked by `UiBanListGuardTests.Every_entry_of_the_Ui_list_resolves`) keep `MessageBox` out of everything but the start error box.
+- Line 2, every call of the dialog service is safe from any thread and no blocking question waits on the UI thread: `DialogHostTests.A_dialog_asked_from_a_pool_thread_shows_on_the_UI_thread_and_a_real_click_gives_that_button` and `DialogHostTests.Two_requests_at_once_are_shown_one_after_the_other_in_order_and_a_failing_show_does_not_block_the_next`. The v2 dialogs are asynchronous and awaited, so nothing blocks a thread for the answer.
+- Line 3, a modal window with its own dialog host and a real click while it is open: deferred (2026-12-16) to Phase 8, which builds the restore picker as a modal child window; until then v2 has no modal child window and every question is asked in the main window's one host.
 
 ## Distilled from
 

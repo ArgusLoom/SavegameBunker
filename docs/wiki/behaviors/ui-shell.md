@@ -552,3 +552,17 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-231 — The log has one line per start with the time from the first line of the start to the first rendered frame
 - **Test:** `StartupTimeTests.The_window_logs_one_usable_line_per_start_with_the_time_from_a_clock_timestamp`
 - **Why it matters:** APP-11. `window usable after N ms` at Info, written once, when the window's first frame is rendered; the figure is taken with `TimeProvider.GetTimestamp` at the first line of `OnStartup`, so the owner can read the 1-second figure on the reference machine from the log of a start. A second call for the same start writes nothing.
+
+### BHV-UI-232 — The ticks of a multi-selection live in the view model by game id and survive search, clear, check results and reload
+- **Test:** `MultiSelectStateTests.Ticks_survive_a_search_a_clear_the_results_of_a_check_and_a_reload`
+- **Test:** `MultiSelectStateTests.The_ticks_the_window_shows_are_the_ticks_of_the_view_model_after_a_search_and_a_clear`
+- **Why it matters:** APP-12, the UI pitfall "read-only grid bindings". A tick is a property of the row that only the view model writes, so a container the list recycles or drops cannot lose it. A search that hides ticked games, the clear, the results of a check that regroup the rows and a reload of the games list leave the ticks of the games that stay; a game that left the list takes its tick with it and a new one has none. The window shows exactly the ticks the view model holds.
+
+### BHV-UI-233 — An exception in any flow leaves no command disabled afterwards
+- **Test:** `UiPitfallTests.An_exception_in_any_flow_leaves_no_command_disabled_afterwards`
+- **Why it matters:** APP-12, the UI pitfall "busy gating". A backup, a bulk backup, a restore and a refresh each throw inside the engine: the failure is reported in the one dialog, the queue is idle, no row is busy, no dialog stays open and every command answers as it did before the flow.
+
+### BHV-UI-234 — Strings read from several threads give one text, and every counted sentence has a singular and a plural
+- **Test:** `UiPitfallTests.Every_string_read_from_eight_threads_at_once_gives_the_text_one_read_gives`
+- **Test:** `UiPitfallTests.Every_counted_sentence_has_a_singular_and_a_plural_that_differ`
+- **Why it matters:** APP-12, the UI pitfall "silent resource failures". Every string of the app read from eight threads at once is the text a single read gives. Each `_One` sentence has a plural (`_Many`, or the unmarked key for `Band_Cap_Counts`) that differs from it, and each `_Many` has a singular, so "1 games" and "1 minutes ago" cannot ship.

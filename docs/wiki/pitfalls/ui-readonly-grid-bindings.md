@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why a CheckBox inside a read-only DataGrid cell template never writes its TwoWay binding back to the view model on its own, and the flush that fixes it"
-last_verified: 2026-12-08
+last_verified: 2026-12-18
 status: stable
 applies_to: both
 sources:
@@ -11,6 +11,7 @@ sources:
   - .planning/RETROSPECTIVE.md@v1.0.2
 verified_by:
   - BHV-UI-013
+  - BHV-UI-232
 ---
 
 # Read-only grid bindings
@@ -36,6 +37,13 @@ A `DataGrid` commits the bindings of a cell-template control only on incidental 
 
 - [ ] No control in a read-only grid's cell template relies on the grid to commit a TwoWay binding; each flushes its own source.
 - [ ] A test ticks a game under a search filter, clears the filter, and asserts the tick is still there (BHV-UI-013).
+
+## v2 coverage
+
+The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
+
+- Line 1, no control in a read-only grid's cell template relies on the grid to commit: dismissed (2026-12-16, PA-20). The v2 list is a `ListView` with no edit mode and no `DataGrid` is in the app, so there is no cell template whose binding a grid has to commit; the tick is drawn from `RowViewModel.IsChecked`, which only the view model writes.
+- Line 2, a tick under a search filter survives the clear: `RowListViewModelTests.Tick_state_is_kept_per_game_id_hidden_ticked_games_stay_ticked_and_count_and_a_plain_click_ends_it`, and for a check result and a reload as well `MultiSelectStateTests.Ticks_survive_a_search_a_clear_the_results_of_a_check_and_a_reload` and, in a window, `MultiSelectStateTests.The_ticks_the_window_shows_are_the_ticks_of_the_view_model_after_a_search_and_a_clear` (BHV-UI-232).
 
 ## Distilled from
 
