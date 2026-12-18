@@ -32,7 +32,9 @@ public sealed partial class V2Driver : IEngineDriver
                 Folders.UserProfile),
             new AppLocations(
                 Path.Combine(Path.GetTempPath(), "SavegameBunker.V2Engine", "App"),
-                Path.Combine(Folders.LocalAppData, "SavegameBunker")),
+                // Each driver keeps its own journals: tests run side by side, and one engine's restore journals are no business of
+                // another's. A shared folder let one restore read a journal the other was writing or deleting (SwapFailed in CI).
+                Path.Combine(Path.GetTempPath(), "SavegameBunker.V2Engine", "Local", Guid.NewGuid().ToString("N"))),
             new PhysicalFileOperations(TimeProvider.System),
             new SavegameBunker.Core.Paths.PortablePathCanonicalizer(),
             TimeProvider.System);

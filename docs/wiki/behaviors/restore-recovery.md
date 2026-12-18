@@ -223,3 +223,7 @@ call in-process.
 ### BHV-RESTORE-153 — A question that belongs to no game keeps the queue busy
 - **Test:** `OperationQueueTests.A_question_that_belongs_to_no_game_keeps_the_queue_busy_and_has_no_current_game_while_it_is_open` (Core tests)
 - **Why it matters:** R-01. `OperationContext.AwaitConfirmationAsync` takes a nullable game so the recovery run can ask about a restore journal that cannot be read, which names no game. While the question is open the phase is `AwaitingConfirmation` and the current game is null, also when a game was set before; afterwards the phase is `Running` and the answer is returned. A user operation that arrives meanwhile gets `Busy`.
+
+### BHV-RESTORE-154 — Restores in separate engines running side by side all succeed
+- **Test:** `RestoreContract.Restores_in_separate_engines_running_side_by_side_all_succeed` (Acceptance, V1 and V2)
+- **Why it matters:** CI finding, 2026-12-18. The tests run side by side, each with its own engine, but every V2 driver kept its restore journals in one shared folder. One restore then read a journal another was writing or deleting and ended `SwapFailed` or `JournalFolderUnavailable`. Each driver now has its own journals folder. The app is unaffected: one copy runs per user and its queue runs one restore at a time.
