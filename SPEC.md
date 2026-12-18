@@ -142,6 +142,13 @@ The loaded path is always visible in the UI, so it is never ambiguous which cata
 or backed up. One executable therefore drives any number of independent catalogs, each with its own
 `backupRoot` and its own backups.
 
+> **v2.0: Reopen, never an automatic load (OD2, APP-09, Phase 7).** The order above does not change. The previous
+> run's catalog is kept in `settings.json` only to be offered: the Settings menu has "Reopen last games list",
+> which names the file and is off when there is no offer, when the offer is the list that is open, when its
+> file is gone and while something runs. A start never reads the offer, so a settings file can never choose
+> which catalog loads. Choosing it loads that list through the steps of the start (the report of damaged
+> entries included, no recovery, no reminder) and turns the list that was open into the offer.
+
 ### Why there is no settings.json
 Separating settings from data is right as soon as settings exist. In v1 the only configurable value
 is `backupRoot`, and that belongs to the catalog rather than to the machine: pointing the app at a
@@ -150,6 +157,27 @@ machine-level candidate — "remember the last catalog opened" — does not exis
 stateless by design. A `settings.json` in v1 would be a file with nothing correct to put in it.
 It earns its existence in v2, when machine-level preferences (window state, logging, a remembered
 catalog) actually appear.
+
+> **v2.0: `settings.json` and the log (OD2, OD23, APP-09, APP-10, Phase 7).** The machine-level preferences now
+> exist, so v2 adds `%LOCALAPPDATA%\SavegameBunker\settings.json`. It holds `windowState` (`left`, `top`, `width`,
+> `height`, `maximized`, `lastGame`), `lastCatalog` and `logLevel` (`error`, `warning`, `info` or `debug`, default
+> `info`), and nothing else. `backupRoot` stays in the catalog, because it belongs to the catalog and not to the
+> machine, and no setting chooses which catalog loads.
+>
+> - Every entry is optional, so a first start, a hand-trimmed file and a file written by a later version load without a message.
+> - An invalid value falls back to the default of that entry alone, and the log names the entry, never its value.
+> - An entry the app does not know survives a save with its value and its place. A save that changes nothing changes no byte, and the file is replaced atomically, so a crash leaves the old file or the new one.
+> - **No comments (OD23).** The file is documented as comment-free: it is read strictly and written back
+>   through a JSON object that cannot keep a comment, so a comment would be lost without a word at the next save. A file with a comment or a
+>   trailing comma therefore counts as a file that cannot be read. Such a file is reported once ("The settings file
+>   couldn't be read, so default settings are used. The file was left as it is."), the defaults are used, and the file is never written, because
+>   the player may have it open in an editor.
+> - A settings file or a log that cannot be written never keeps the window open and never stops a backup.
+>
+> The log is `%LOCALAPPDATA%\SavegameBunker\logs\savegamebunker.log`, written by hand without a logging library, rotated at 1 MB with the newest five files kept, one whole line per entry
+> even from many threads, at the level `logLevel` names. It holds no personal data beyond paths. "Open log folder" in the Settings menu and the link in About open
+> the folder, also before the first entry. The log also holds one `window usable` line per start with the milliseconds from the first line of the start to the first
+> rendered frame.
 
 ### Catalog bootstrap
 Three cases, deliberately distinct:
@@ -399,6 +427,25 @@ comment: it never warns, never silently redirects and never blocks.
 > could not check. Same-volume layouts stay fine: the rule above is unchanged, and volume type is still
 > never a rule.
 
+> **v2.0: changing the backup folder (APP-08, OD1, G11, G17, PA-14, Phase 7).** The first backup of a catalog with no folder asks
+> "Where should backups go?" and stores the answer with forward slashes; the Settings menu, the verdict band, the notice of an
+> overlap and the fix of a failed backup offer "Change backup folder…" as one command. A folder that overlaps a save folder is
+> refused with a text that names both paths, and the notice of the blocked game offers "Change save folder…" as the guided
+> fix and "Choose another backup folder…" as a link. A folder on the save data's own volume is accepted without a word.
+>
+> When the folder changes, the app compares the old and the new folder. **The copy is offered whenever the new folder lacks at least one
+> archive of the old one**, compared by game and file name, so a cancelled or incomplete copy is resumed by choosing the folder again. A
+> same-named archive with other contents counts as present: it is never overwritten and does not bring the offer back every time. Nothing is offered when the
+> old folder is gone, offline or already covered. The offer has "Copy backups" (the default), "Start empty" and "Cancel"; Cancel changes
+> nothing, "Start empty" switches without copying and says where the earlier backups stay, and switching back finds them. The copy is one operation of the queue
+> with a dialog that shows its progress and cancels; it only adds archives, never deletes, moves or rewrites one in the old folder, and a cancelled copy leaves what it
+> copied. Archives that were not copied are listed with their reasons, and "Keep current folder" is the default. Closing the window during a copy asks "Stop copying and
+> close?" and names both folders.
+>
+> A backup folder that does not exist on a connected drive is told apart from a disconnected drive (PA-14): the first says "The backup folder {0} isn't there. A backup
+> creates it, or choose another backup folder." and Back up stays available, because the engine creates the folder; the second says "Backup drive {0} isn't connected" and
+> disables Back up and Restore until the drive is back. Nothing is offered for copying in either case.
+
 `DriveType.Removable` is deliberately not a rule anywhere: external USB SSDs and HDDs report as
 `DriveType.Fixed`, so it would reject the most common backup medium. Volume type is used only to
 pick a sensible starting folder in the picker.
@@ -483,8 +530,8 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   reported and never swept.
 >
 > **Interrupted restore (RST-07, RST-09).** Recovery decides from the journal and the folders on disk
-> only; it never resolves the catalog again. The prompt itself is a later v2.0 phase (RST-08). Until it is
-> settled, no restore runs into the same save folder, a folder containing it or a folder inside it.
+> only; it never resolves the catalog again. The prompt is asked at the next start (RST-08, Phase 7), see
+> below. Until it is settled, no restore runs into the same save folder, a folder containing it or a folder inside it.
 >
 > - Cleanup without asking happens only where nothing can be lost: an unused staging folder, a journal
 >   with nothing left to do, or an old or trash folder beside the restored save folder that the verified
@@ -500,6 +547,19 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   their folder. Recovery checks the folder again right before it deletes it.
 > - An unreadable journal, two journals for one folder, a folder that cannot be observed and a
 >   combination the swap never produces are preserved and reported.
+>
+> **The recovery prompt and the lock (RST-08, R-01, Phase 7).** The prompt is the first dialog of a start, one for each
+> interrupted restore, the older one first. It states what was interrupted and, only when the safety archive is proven, that the saves from before the
+> restore are safe. It draws exactly the choices the state allows as cards, with no default card, and the link "Keep the folders and stop asking" at every prompt. Only a
+> pressed choice runs, with the assessment just shown; when the folders changed while the dialog was open the prompt says so and shows what it finds now. "Not now", Cancel and
+> closing the window change nothing, and the question is asked again at the next start. An unreadable journal, a journals folder that cannot be listed and
+> folders that keep changing are said in plain words and change nothing. **An open interrupted restore disables only Restore of its game**, on every route (the pane, the row
+> menu, Ctrl+R and the several-games restore, which leaves the game out and names it), with the reason as the tooltip; Back up of that game, and every other game, stays enabled,
+> because a backup does not change the saves (owner, 2026-12-17). The reminder and the other dialogs of the start follow the order of the UI section below.
+>
+> **Restore in the window.** The question comes first and defaults to Cancel; it leads with what is lost, names the backup and the folder that is replaced and says whether a safety copy is made. Cancel is offered
+> until the final step, which says "This step takes a few seconds and can't be stopped." and in which the window does not close. A folder that an earlier restore left behind is a warning in the pane of its game with "Open folder", never a startup dialog,
+> so a player who chose "stop asking" is not asked again at every start.
 >
 > **Status after a restore.** Restored saves read "up to date" and name the restored archive, even though
 > the safety copy is newer. The search covers complete v2 archives no more than 1 h 1 s older than the
@@ -530,10 +590,34 @@ backup destination. The safety backup is what makes "exactly the archive content
   message and the user waits rather than the process being torn down mid-write
 - No onboarding, no settings screen in v1
 
+### UI (v2.0, Phase 7)
+> **The window of `src/` (APP-01 to APP-12, UI-SPEC `06-UI-SPEC.md`).** The list above describes the shipped v1 app. v2 is one window in three zones: a verdict band that answers
+> "is everything safe?" and carries the one main action ("Back up n games", Cancel while it runs), a middle with the grouped game list (Needs you, Can't check right now,
+> No save data yet, Backed up) with search on the left and the detail pane of the selected game on the right, and a status bar with the backup folder and its free space, the games list file and the Settings menu. A row has no buttons.
+> Back up and Restore are in the detail pane and the menus, and Ctrl+B backs up and Ctrl+R restores the newest backup of the selected game. Ctrl or Shift selects several games;
+> the pane then offers "Back up selected" and "Restore newest backups…", and the restore asks before each game. The Settings menu holds the backup folder caption and Change backup folder…, Refresh,
+> Open games list in editor, Reopen last games list, Open log folder, the theme entries and About.
+>
+> - **The window is usable first.** It is shown before the games are checked; the list is filled and can be searched and selected while the check runs. The scan for left-behind restore folders runs beside the check, so a save folder that does not answer holds nothing back. The log records the time to the first rendered frame.
+> - **Order of the start's questions:** recovery of an interrupted restore, then the report of the games list (damaged entries, or "The games list couldn't be loaded"), then the reminder. The reminder asks once per launch, last, after every game has a result, lists the games that changed or were never backed up and
+>   offers "Back up n games" and "Not now"; it is skipped when an earlier dialog appeared, when the backup folder cannot be reached and when nothing needs a backup, and nothing about it is stored.
+> - **A dialog is the only thing in play.** While one is open, no shortcut and no menu command of the window starts anything, also over an idle queue (O-01, owner rule, 2026-12-17).
+> - **Closing.** With nothing running, or only a background check, the window closes at once. Work that can be stopped (a backup, a restore before its final step, a run of several games, a copy to a new backup folder) asks "Stop … and close?" with "Cancel and close" and "Keep waiting" (the default),
+>   and the wait after "Cancel and close" ends after ten seconds at the latest, never inside the final step, where a dialog says the app can't close yet.
+> - **Place.** The window opens where and as large as it was closed, and the game selected at close is selected again; a place that is gone gives the default size, centred.
+> - **Theme.** The window follows Windows, also while it runs. Switching theme for the session, Add game, Find games, dropping a folder, Remove from list and deleting one backup are visible and disabled with "Not available yet" until Phase 8.
+> - **Status words** come from one function per game (Checking, Never backed up, Changed, Last backup incomplete, Not fully checked, No saves yet, Can't check, Blocked, Backed up), and unknown or blocked games are never folded into the backed-up number.
+> - **A catalog is never overwritten** by the window when it was changed outside while open, or has damaged entries: the change is refused, the dialog names what was refused ("Please … again.") and the window shows the reloaded list.
+
 ## Error Handling
 - All filesystem operations: guarded, errors shown as MessageBox or status line, app must never crash
 - No silent failures – every failed action must give visible feedback
 - Every operation that touches the filesystem runs off the UI thread, with a visible busy state
+
+> **v2.0 (APP-03, APP-10, APP-12, Phase 7).** Services return typed results and error codes with parameters; the words come from the App's `Strings.resx` only. A success is a snackbar (six seconds, stopped by the pointer or the focus); a failure is a blocking dialog drawn inside the window that names the
+> cause and, where one exists, offers one fix; a cancelled action says nothing. An action that failed never leaves a command disabled. An unexpected failure on any thread
+> becomes the dialog "Something went wrong" (what was being done, the innermost message, that the app is still running, and "Show details", which opens the log folder), in the order it came, and the app stays up; the full
+> exception goes to the log, whose entry may name a path. A step of the start that throws is reported and the later steps still run.
 
 ## Non-Goals (explicitly out of scope)
 - **Launching games** — the Steam library, the Start menu and the desktop already do this. Keeping it

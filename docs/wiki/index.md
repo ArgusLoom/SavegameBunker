@@ -1,7 +1,7 @@
 ---
 type: index
 description: "Map of every wiki page, one line each, grouped by folder; read first on every query"
-last_verified: 2026-12-11
+last_verified: 2026-12-18
 status: stable
 applies_to: both
 ---
@@ -51,10 +51,10 @@ applies_to: both
 - [Single instance](behaviors/single-instance.md): one copy of the app per Windows user, turned away by a per-user Global mutex, with the marker that names the games list the first copy has open (BHV-INSTANCE-001 to 007).
 - [Status diff and need rules](behaviors/status-diff.md): the v2 status rules over snapshots: `Diff.Compare`, the pure "needs a backup" rule with newest-partial and not-fully-checked, bulk targets and outcomes (a bulk run claims all only when every target was covered, BHV-STATUS-142), and the oversize limit, with the recorded owner assumptions A1, A8 and A11 (BHV-STATUS-101 to 117), and the `StatusEngine` verdict precedence with its baseline choice and session cache (BHV-STATUS-120 to 141), and the older-archive match after a restore (BHV-STATUS-143 to 147).
 - [Status comparison](behaviors/status-comparison.md): how a save folder's state is compared with the newest backup to give the status verdict, including partial archives and the hint after a restore (BHV-STATUS-001 to 018).
-- [UI acceptance script](behaviors/ui-acceptance-script.md): the manual script for the v2 UI, one item per active function of the feature inventory, with its precondition, steps by function and the v1 strings as expected text (UIA-001 to 053).
+- [UI acceptance script](behaviors/ui-acceptance-script.md): the manual script for the v2 window as built in Phase 7, one item per active function of the feature inventory and one per v2 addition, with its precondition, steps by function and the texts of `Strings.resx` as expected text; the items of surfaces that Phase 8 builds are marked (UIA-001 to 066).
 - [UI behaviour of the dialogs](behaviors/ui-dialogs.md): what the v1 dialogs, startup prompt and message surfaces do that no engine test can hold, from Add Game and Scan to the restore picker, About and error reports (BHV-UI-037 to 057).
 - [UI behaviour of the main window](behaviors/ui-main-window.md): what the v1 main window does that no engine test can hold, from row actions and bulk runs to the status line, startup reminder, drag and drop, theme and scaling (BHV-UI-001 to 036).
-- [UI shell (v2 window)](behaviors/ui-shell.md): what the v2 main window does through the operation queue: a backup from the window, the view-model boundary, the start and cancel rules, one writer of row state and a faulted body (BHV-UI-100 to 106, 110 to 137).
+- [UI shell (v2 window)](behaviors/ui-shell.md): what the v2 main window does through the operation queue: a backup from the window, the view-model boundary, the start and cancel rules, one writer of row state and a faulted body (BHV-UI-100 to 106, 110 to 251, with the start, the recovery, the backup-folder change, settings and log, the usable window and the pitfall checklist).
 - [Unmapped v1 tests](behaviors/unmapped-v1-tests.md): every v1.0.2 test that was not ported, one section per test class, with the reason and where its knowledge now lives.
 - [v1.0.2 test baseline](behaviors/v1-baseline.md): every v1.0.2 test method with its recorded result count and outcome from a real run at the tag.
 

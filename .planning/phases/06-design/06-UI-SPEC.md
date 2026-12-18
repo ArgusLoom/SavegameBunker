@@ -780,6 +780,218 @@ it in its SUMMARY, and plan 07-13 adds it here.
 | Running line while the files are read (PA-09) | "Checking what changed… · ‹bytes› · ‹MB/s›" over an indeterminate bar |
 | Sort of "Not fully checked" (§3) | Sorts with "changed" inside "Needs you" |
 
+### Drafts of plans 07-05 to 07-12 (added by plan 07-13)
+
+Every row is a text of `Strings.resx` that neither this spec nor a decision worded. They are drafts (PA-22): the owner confirms or rewords them at acceptance. ‹0›, ‹1› mark a value filled in at run time. A row that is also in the table above is the same draft, kept with its plan.
+
+**Plan 07-05**
+
+| Key | Draft |
+|-----|-------|
+| `State_Unknown_List` | "Last ‹0›" |
+| `State_Unknown_ListNoTime` | "Can't check" |
+| `State_Current_Restored` | "Backed up · restored the ‹0› backup" |
+| `State_NoSaves_Detail` | "No save data yet · the save folder doesn't exist yet" |
+| `Note_UnusuallyLarge` | "This folder is unusually large — make sure it's the right one" |
+| `Note_UnreadablePath` | "1 path could not be read and is not counted here or backed up: ‹0›" |
+| `Note_UnreadablePaths` | "‹0› paths could not be read and are not counted here or backed up: ‹1›" |
+| `Note_NamesAndMore` | "‹0›, and ‹1› more" |
+
+**Plan 07-06**
+
+| Key | Draft |
+|-----|-------|
+| `Band_Checking_Title` | "Checking your games…" |
+| `Band_Running_CheckingBytes` | "Checking what changed… · ‹0›" |
+| `Band_Running_CheckingRate` | "Checking what changed… · ‹0› · ‹1›" |
+| `Progress_TimeLeftSeconds` | "about ‹0› s left" |
+| `Progress_TimeLeftMinutes` | "about ‹0› min left" |
+| `Progress_TimeLeftHours` | "about ‹0› h left" |
+| `Band_Unknown_One` | "‹0› can't be checked right now" |
+| `Band_Unknown_Many` | "‹0› games can't be checked right now" |
+| `Band_NoSaves_Title` | "No game has save data yet" |
+| `Band_AllBackedUp_One` | "Your game is backed up" |
+| `Band_Cap_Counts` | "‹0› of ‹1› games backed up" |
+| `Band_Cap_Counts_One` | "‹0› of 1 game backed up" |
+| `Band_Cap_Attention_One` | "1 needs attention" |
+| `Band_Cap_Attention_Many` | "‹0› need attention" |
+| `Band_Cap_Unknown_One` | "1 can't be checked" |
+| `Band_Cap_Unknown_Many` | "‹0› can't be checked" |
+| `Band_Cap_NoSaves_One` | "‹0› has no save data yet" |
+| `Band_Cap_NoSaves_Many` | "‹0› games have no save data yet" |
+| `Band_Blocked_One` | "‹0› is blocked" |
+| `Band_Blocked_Many` | "‹0› games are blocked" |
+| `Band_AndNeed_One` | ", and 1 game needs a backup" |
+| `Band_AndNeed_Many` | ", and ‹0› games need a backup" |
+| `Band_Drive_Missing` | "The backup folder ‹0› isn't there. A backup creates it, or choose another backup folder." |
+| `Detail_Empty` | "Select a game to see its backups and restore them." |
+| `Detail_NoBackups_Save` | "No backups yet. The first one is made when you back up ‹0›." |
+| `Detail_NoBackups_Blocked` | "No backups yet. The first one can run once the folders no longer overlap." |
+| `Detail_NoBackups_NoSaves` | "No backups yet. The first one can be made once ‹0› has save data." |
+| `Detail_NoBackups_Drive` | "No backups to show while the backup drive is disconnected. Connect it to see them." |
+| `Detail_Multi_Title` | "‹0› games selected" |
+| `Detail_Multi_Caption` | "About ‹0› to back up. Restore asks about each game first." |
+| `Detail_Multi_CaptionOne` | "About ‹0› to back up. Restore asks about each game first; ‹1› has no backup yet." |
+| `Detail_Multi_CaptionMany` | "About ‹0› to back up. Restore asks about each game first; ‹1› games have no backup yet." |
+| `Reason_Checking` | "Still checking this game." |
+| `Reason_NoSaves` | "There's no save data to back up yet." |
+| `Reason_Blocked` | "This game is blocked. Fix what's blocking it first." |
+| `Reason_CantCheck` | "This game can't be checked right now." |
+| `Reason_DriveOffline` | "Connect the backup drive first." |
+| `Reason_NoBackup` | "This game has no backup to restore." |
+| `Row_Waiting` | "Waiting" |
+| `Row_Restoring` | "Restoring" |
+| `Row_NoChanges` | "No changes" |
+| `Group_NeedsYou` | "Needs you" |
+| `Group_CantCheck` | "Can't check right now" |
+| `Group_NoSaveData` | "No save data yet" |
+| `Group_BackedUp` | "Backed up" |
+| `List_SearchPlaceholder` | "Search ‹0› games" |
+| `StatusBar_Folder` | "Backups: ‹0›" |
+| `StatusBar_FolderFree` | "Backups: ‹0› · ‹1› free" |
+| `StatusBar_NotChosen` | "Backups: not chosen yet · the first backup asks for a folder" |
+| `StatusBar_FolderOffline` | "Drive not connected" |
+| `StatusBar_GamesList` | "Games list: ‹0›" |
+
+**Plan 07-08**
+
+| Key | Draft |
+|-----|-------|
+| `FolderChoice_Invalid` | "This isn't a folder path SavegameBunker can use." |
+| `FolderChoice_CannotCheck` | "SavegameBunker couldn't check this folder." |
+| `FolderChoice_OverlapInside` | "‹0› is the save folder of ‹1› or lies inside it, so a backup would copy your backups into themselves. Choose another folder." |
+| `FolderChoice_OverlapContains` | "‹0› contains the save folder of ‹1›, so a backup would copy your backups into themselves. Choose another folder." |
+| `Dialog_CatalogNotSaved_Title` | "The games list wasn't changed" |
+| `Dialog_BackupFolderOverlap` | "The folder ‹0› overlaps the save folder of a game, so a backup would copy your backups into themselves. The backup folder wasn't changed. Choose another folder." |
+| `CatalogDamagedLine_Unknown` | "line unknown" |
+| `Result_Nothing_Missing` | "‹0› has no save folder yet, so there was nothing to back up." |
+| `Result_Nothing_Empty` | "The save folder of ‹0› is empty, so there was nothing to back up." |
+| `Bulk_Summary_Incomplete` | " · ‹0› incomplete" |
+| `Bulk_Summary_Failed` | " · Failed: ‹0›" |
+| `Band_Dismiss_Tooltip` | "Dismiss" |
+
+**Plan 07-09**
+
+| Key | Draft |
+|-----|-------|
+| `Restore_Prompt_Incomplete` | "This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore." |
+| `Restore_Stopped_ReasonPartial` | "Some of the current saves could not be read." |
+| `Restore_Stopped_ReasonCancelled` | "The backup of the current saves was cancelled." |
+| `Restore_Cancelled_Title` | "The restore of ‹0› was cancelled" |
+| `Restore_Pending` | "The restore of ‹0› didn't finish. SavegameBunker will ask what to do at the next start." |
+| `Reason_RestoreOpen` | "A restore of this game didn't finish. SavegameBunker will ask what to do at the next start; until then it can't be restored." |
+| `Band_Cancel_FinalStep` | "This step takes a few seconds and can't be stopped." |
+| `Restore_Bulk_Single` | "Restored ‹0›." |
+| `Restore_Bulk_All` | "Restored all ‹0› games." |
+| `Restore_Bulk_Partial` | "Restored ‹0› of ‹1› games." |
+| `Restore_Bulk_Failed` | "Failed: ‹0›." |
+| `Restore_Bulk_Skipped` | "Skipped: ‹0›." |
+| `Restore_Bulk_NoBackup_One` | "‹0› has no backup to restore." |
+| `Restore_Bulk_NoBackup_Many` | "‹0› games have no backup to restore." |
+| `Restore_Bulk_Unavailable_One` | "‹0› can't be restored right now." |
+| `Restore_Bulk_Unavailable_Many` | "‹0› games can't be restored right now." |
+| `Restore_Bulk_Locked_One` | "‹0› has an unfinished restore." |
+| `Restore_Bulk_Locked_Many` | "‹0› games have an unfinished restore." |
+| `Band_BulkRestoring_Title` | "Restoring ‹0› of ‹1› · ‹2›" |
+| `Band_Restoring_From` | "Putting back the backup from ‹0›" |
+| `Close_BulkRestore_Body` | "Restoring ‹0› (‹1› of ‹2›) from ‹3› is under way. Closing now cancels it; your current saves stay as they are, and the games already restored stay restored." |
+| `Close_Relocation_BodyNoFolders` | "Your backups are being copied to the new folder. Closing now cancels the copy; nothing is removed from the old one." |
+| `Close_Final_BodyNoGame` | "It is putting the restored saves in place. This takes a few seconds; closing now could leave the folder half-written." |
+| `Close_Recovery_Body` | "It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written." |
+
+**Plan 07-10**
+
+| Key | Draft |
+|-----|-------|
+| `NotLoaded_Hint` | "Fix the problem, then choose Refresh. SavegameBunker has not changed the file." |
+| `Damaged_Loaded_None` | "No other game could be loaded." |
+| `Damaged_Reason_DuplicateId` | "its id is used by an earlier entry" |
+| `Damaged_Reason_UnsafeId` | "its id isn't a valid folder name" |
+| `Damaged_Reason_MissingId` | "the id is missing" |
+| `Damaged_Reason_MissingDisplayName` | "the name is missing" |
+| `Damaged_Continue_None` | "Continue with no games" |
+| `Recovery_Changed` | "The folders changed while this was open. This is what SavegameBunker found now." |
+| `Recovery_Unreadable_Body` | "The record of an interrupted restore can't be read, so SavegameBunker can't tell which game it belongs to. Nothing was changed." |
+| `Recovery_ListFailed_Title` | "Interrupted restores couldn't be checked" |
+| `Recovery_ListFailed_Body` | "SavegameBunker couldn't check ‹0› for interrupted restores. Nothing was changed." |
+| `Recovery_Failed_Title` | "The interrupted restore of ‹0› couldn't be dealt with" |
+| `Recovery_Failed_TitleNoGame` | "An interrupted restore couldn't be dealt with" |
+| `Recovery_Failed_Next` | "SavegameBunker will ask again at the next start." |
+| `Recovery_Unsettled_Title` | "Nothing was changed" |
+| `Recovery_Unsettled_Body` | "The folders of ‹0› kept changing while SavegameBunker looked at them, so it left them alone. It will ask again at the next start." |
+| `Band_Recovery_Title` | "Looking after an interrupted restore" |
+| `Band_Recovery_Waiting` | "Waiting for your answer" |
+| `Reminder_Body_One` | "This game changed since its last backup, or was never backed up." |
+| `Reminder_Body_Many` | "These games changed since their last backup, or were never backed up." |
+| `Reminder_Entry` | "‹0› · ‹1›" |
+| `Reminder_Note` | "About ‹0›" |
+| `Reminder_NoteFree` | "About ‹0› · ‹1› free on ‹2›" |
+| `Reminder_NotNow` | "Not now" |
+
+**Plan 07-11**
+
+| Key | Draft |
+|-----|-------|
+| `Notice_Overlap_Contains` | "‹0›'s save folder ‹1› contains your backup folder ‹2›, so a backup would copy your backups into themselves." |
+| `Notice_Overlap_Inside` | "‹0›'s save folder ‹1› is inside your backup folder ‹2›, so a backup would copy your backups into themselves." |
+| `Notice_PathError` | "Can't find this game's save folder. Its path doesn't work on this PC." |
+| `Notice_ChooseOtherBackupFolder` | "Choose another backup folder…" |
+| `ChangeSave_Title` | "Change save folder for ‹0›" |
+| `ChangeSave_Current` | "Current save folder" |
+| `ChangeSave_New` | "New save folder" |
+| `ChangeSave_PickTitle` | "Choose the save folder of ‹0›" |
+| `SaveFolder_FoundOne` | "Folder found · 1 file, ‹0›" |
+| `SaveFolder_FoundMany` | "Folder found · ‹0› files, ‹1›" |
+| `SaveFolder_FoundEmpty` | "Folder found · no files in it yet" |
+| `SaveFolder_Missing` | "This folder isn't there." |
+| `SaveFolder_Unreadable` | "SavegameBunker can't read this folder." |
+| `ChangeSave_Saved` | "Save folder of ‹0› changed." |
+| `RootChange_Switched` | "Backups now go to ‹0›." |
+| `RootChange_StartedEmpty` | "Backups now go to ‹0›. Your earlier backups are still in ‹1›; switch back to restore from them." |
+| `RootChange_Offline` | "Backups now go to ‹0›. Earlier backups stay in ‹1›, which isn't connected right now." |
+| `RootChange_Same` | "‹0› is already your backup folder." |
+| `RootChange_Busy` | "SavegameBunker is busy. Choose the backup folder again when it has finished." |
+| `RootChange_Refused_Title` | "Backup folder not changed" |
+| `RootChange_Offer_Title` | "Copy your backups to the new folder?" |
+| `RootChange_Offer_New` | "New folder" |
+| `RootChange_Offer_Current` | "Current folder" |
+| `RootChange_Offer_Copy` | "Copy backups" |
+| `RootChange_Offer_Empty` | "Start empty" |
+| `RootChange_Offer_Facts` | "‹0› of ‹1› · ‹2›" |
+| `RootChange_Backups_One` | "1 backup" |
+| `RootChange_Backups_Many` | "‹0› backups" |
+| `RootChange_Games_One` | "1 game" |
+| `RootChange_Games_Many` | "‹0› games" |
+| `RootChange_Offer_Note` | "If you start empty, the old backups stay in ‹0›. You can still restore from them by switching back." |
+| `RootChange_Offer_Unreadable` | "The backups of ‹0› couldn't be read, so they can't be copied." |
+| `RootChange_Copying_Title` | "Copying backups to ‹0›" |
+| `RootChange_Copying_Start` | "Getting ready to copy…" |
+| `RootChange_Copying_Items` | "‹0› of ‹1› backups" |
+| `RootChange_Copying_Note` | "If you cancel, nothing is removed from ‹0› and the backup folder stays as it was." |
+| `RootChange_Copied` | "Copied ‹0› to ‹1›. The originals are still in ‹2›." |
+| `RootChange_CopyCancelled` | "Copy cancelled. Backups still go to ‹0›; what was already copied stays in ‹1›." |
+| `RootChange_Problems_Title` | "Some backups weren't copied" |
+| `RootChange_Problems_Counts` | "‹0› copied, ‹1› not copied." |
+| `RootChange_Problems_Note` | "The originals are still in ‹0›." |
+| `RootChange_Problems_Use` | "Use new folder" |
+| `RootChange_Problems_Keep` | "Keep current folder" |
+| `RootChange_Problems_Kept` | "Backups still go to ‹0›." |
+| `Menu_ChangeSaveFolder` | "Change save folder…" |
+| `Menu_ChangeBackupFolder` | "Change backup folder…" |
+
+**Plan 07-12**
+
+| Key | Draft |
+|-----|-------|
+| `Reopen_NoOffer` | "No earlier games list is known." |
+| `Reopen_SameList` | "That is the games list that is open now." |
+| `Reopen_Gone` | "The file ‹0› is not there any more." |
+| `About_Sentence` | "Copies your game saves to a folder you choose and puts them back when you ask. No account, nothing to install." |
+| `Crash_Hint` | "The log has the details. If it happens again, include it when you report the problem." |
+| `Settings_Unparsable` | "The settings file couldn't be read, so default settings are used. The file was left as it is." |
+| `Settings_OpenFolder` | "Open folder" |
+| `Menu_BackupsGoTo` | "Backups go to ‹0›" |
+
 Not applied here: the "This folder contains links" text of the restore prompt (PA-11), and the scan hit
 time and scan progress of Find games with the dropped administrator-rights reason (G14, §10), which go
 with the Find games dialog in Phase 8.

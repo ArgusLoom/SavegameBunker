@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 13, acceptance script, spec and decisions
+
+`behaviors/ui-acceptance-script.md` is rewritten to the v2 window as built (UIA-001 to 066): the items of the main window carry the texts of `Strings.resx`, the items of surfaces that Phase 8 builds (UIA-010, 035 to 043, 049, 051, 053) are marked with their reason, and UIA-054 to 066 are new (start order, copy offer, recovery, leftover notice, Back up anyway, cancel, games list changed outside, Reopen, window place and settings, the close question, Ctrl+B behind a dialog, keyboard). `ui-main-window.md` and `ui-dialogs.md` give every entry built in this phase its test or script item, "superseded" or "deferred (Phase 8)". `SPEC.md` and `docs/DECISIONS.md` carry the v2 settings file and log, the recovery prompt and the Restore lock, the backup-folder change with the copy rule, the start and close rules, and the error dialogs; `06-UI-SPEC.md` section 16 collects the draft texts of plans 07-05 to 07-12.
+
 ## [2026-12-18] update | phase 7 plan 13, multi-select, locked commands and strings from threads
 
 `behaviors/ui-shell.md` gains BHV-UI-232 to 234: the ticks survive a search, a clear, a check result and a reload, and the window shows the ticks of the view model; no command stays disabled after an exception in a backup, a bulk backup, a restore or a refresh; every string read from eight threads at once gives the text one read gives, and every counted sentence has a singular and a plural that differ. The five `pitfalls/ui-*` pages gain a "v2 coverage" section that names the tests; the modal child window with its own dialog host is deferred to Phase 8 (2026-12-16), and the read-only DataGrid write-back does not apply because the list is a ListView.

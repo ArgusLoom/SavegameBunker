@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "What the v1 dialogs, startup prompts and message surfaces do that no engine test can hold: Add Game, Scan, Change Save Folder, Restore picker, About, confirmations and error reports"
-last_verified: 2026-12-08
+last_verified: 2026-12-18
 status: stable
 applies_to: v1
 sources:
@@ -38,35 +38,35 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the user fills in a name and a save folder and presses Add, or presses Cancel or Escape
 - **Then:** the dialog has a Name field, a Save Folder field with Browse…, a button that looks the name up on PCGamingWiki, and the buttons Add (default) and Cancel; Add is enabled only when the name yields a usable, unused id and the save folder is not blank (BHV-UI-039); Add writes the games list, the new row appears in name order (not at the end), the status reads "Added {0}." and the new row's checks run; Cancel writes nothing and reads "Add game cancelled."; a failed write or an id that was taken meanwhile is reported ("Nothing was added — already in your list under the same save-folder name: {0}.") and no row appears; the window behind the dialog is not usable while it is open
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L977-L1046@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L300-L312@v1.0.2`, `src/SavegameBunker/Views/AddGameDialog.xaml#L1-L155@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L69@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L240-L246@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** deferred (Phase 8: Add game is visible and disabled, BHV-UI-142; UIA-036 is marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-038 — Name suggestions from the known-games table
 - **Given:** the Add Game dialog is open
 - **When:** the user types in the Name field
 - **Then:** a list of up to 8 suggestions opens for the field: the table entries whose display name or alias contains the text (ignoring case), the earliest match first and then by name; a blank field shows none; Down and Up move the highlight (stopping at the ends), Enter takes the highlighted suggestion and Escape closes the list; taking a suggestion fills the Name with the table's display name, the Save Folder with the table's template and the id with the table's stored id, and closes the list; a name that equals one table entry's display name or alias exactly fills the Save Folder by itself while the folder is empty or still the previous suggestion, but never replaces a folder the user typed or browsed to; two entries sharing an alias are not an exact match; the id of the new game is the table entry's stored id while the suggestion stands, and is derived from the display name again as soon as the Name is edited afterwards (an entry with a blank stored id gets one derived from its display name); a stored id that is unsafe or already in the list, ignoring case, keeps Add disabled with the messages of BHV-UI-039
 - **Evidence:** `tests/SavegameBunker.Tests/AddGameDialogViewModelTests.cs#L204-L295@v1.0.2`, `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L81-L117@v1.0.2`, `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L170-L272@v1.0.2`, `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L292-L345@v1.0.2`, `src/SavegameBunker/Services/KnownGamesCatalog.cs#L28-L95@v1.0.2`, `src/SavegameBunker/Views/AddGameDialog.xaml#L57-L104@v1.0.2`
-- **v2 coverage:** view-model test
+- **v2 coverage:** deferred (Phase 8: part of the Add game dialog; UIA-037 is marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-039 — The name and the id are validated as the user types
 - **Given:** the Add Game dialog is open
 - **When:** the user edits the Name or the Save Folder
 - **Then:** nothing is said while the name is empty; a name that cannot be turned into a safe save-folder name reads "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it."; a name whose id equals an id already in the list, ignoring case, reads "A game with a very similar name is already in your list. Try a slightly different name."; Add stays disabled while either message shows, while the name or the folder is blank; the id is never shown or edited (how it is derived is held by the game-id behaviours in [game-ids.md](game-ids.md))
 - **Evidence:** `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L346-L372@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L244-L245@v1.0.2`
-- **v2 coverage:** view-model test
+- **v2 coverage:** deferred (Phase 8: part of the Add game dialog, plan 07-13, 2026-12-18)
 
 ### BHV-UI-040 — The chosen save folder is checked as the user types
 - **Given:** the Add Game or Change Save Folder dialog is open
 - **When:** the save-folder text changes
 - **Then:** a status line for the field reads "Checking…" at once and then settles to one of: the problem text when the template cannot be resolved; "Folder does not exist yet" (not an error: the dialog still accepts it); "1 file, {size}" or "{0} files, {size}"; the check runs off the UI thread and only the newest edit's result is shown, so fast typing never leaves a stale line
 - **Evidence:** `src/SavegameBunker/Services/SaveFolderPreview.cs#L15-L30@v1.0.2`, `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L373-L388@v1.0.2`, `src/SavegameBunker/ViewModels/ChangeSaveFolderDialogViewModel.cs#L58-L86@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L173-L175@v1.0.2`
-- **v2 coverage:** view-model test
+- **v2 coverage:** the live check of a folder is built for Change save folder (BHV-UI-203); the Add game part is deferred (Phase 8, plan 07-13, 2026-12-18); UI acceptance script UIA-009.
 
 ### BHV-UI-041 — Browse for a save folder
 - **Given:** the Add Game or Change Save Folder dialog is open
 - **When:** the user presses Browse…
 - **Then:** a folder picker titled "Select the game's save folder" opens (starting in Documents); choosing a folder writes it into the Save Folder field converted to a path template (the template forms are held by [path-resolution.md](path-resolution.md)); cancelling leaves the field as it was
 - **Evidence:** `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L183-L192@v1.0.2`, `src/SavegameBunker/ViewModels/ChangeSaveFolderDialogViewModel.cs#L58-L66@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L160-L171@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L176@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** Browse… of Change save folder is built (BHV-UI-203); UI acceptance script UIA-009. The Add game part is deferred (Phase 8, plan 07-13, 2026-12-18).
 
 ### BHV-UI-042 — A shared save folder is named but not blocked
 - **Given:** the user took a suggestion whose save folder template is also used by other table entries
@@ -80,28 +80,28 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the user presses the PCGamingWiki button next to the name
 - **Then:** when the name is an exact table match the form is filled as in BHV-UI-038 and no browser opens (unlike typing, the button also replaces a save folder the user typed or browsed to); otherwise the default browser opens a PCGamingWiki search for the trimmed name; any address outside that site is refused; the button is disabled while the name is blank and its tooltip reads "Find game on PCGamingWiki". v1 discards the outcome of the call, so no message appears whether the browser opened or not, although the wording "Opened PCGamingWiki." and "Could not open PCGamingWiki: {0}" exists in the string table
 - **Evidence:** `tests/SavegameBunker.Tests/AddGameDialogViewModelTests.cs#L150-L161@v1.0.2`, `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L143-L182@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L309-L325@v1.0.2`, `src/SavegameBunker/Services/WikiUrl.cs#L11-L24@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L247-L252@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** deferred (Phase 8: part of the Add game dialog; UIA-038 is marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-044 — The Find games window lists what the scan found
 - **Given:** the user pressed Scan and the scan finished
 - **When:** the Find games window opens
 - **Then:** the header reads "No known games with save data found on this machine." (and the list area shows the same sentence), "1 folder with save data found" or "{0} folders with save data found"; each hit shows the game name, its resolved folder (full path on hover), "1 file" or "{0} files" and the size, with a tick box that starts ticked, because the user unticks what they do not want; All ticks every hit and None clears them; the confirm button reads "Add ({n})" with the count of ticked hits and is disabled at zero; Cancel closes without adding; the window can be resized, and the lines outside the hit list wrap instead of running past the edge
 - **Evidence:** `src/SavegameBunker/ViewModels/ScanWindowViewModel.cs#L19-L72@v1.0.2`, `src/SavegameBunker/ViewModels/ScanHitRowViewModel.cs#L17-L41@v1.0.2`, `src/SavegameBunker/Views/ScanWindow.xaml#L1-L159@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L254-L262@v1.0.2`, [known-games-scan.md](known-games-scan.md)
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** deferred (Phase 8: Find games is visible and disabled, BHV-UI-142; UIA-040 is marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-045 — The Find games window says what it left out
 - **Given:** the scan skipped titles because their folder is shared, or because they are already in the games list
 - **When:** the Find games window opens
 - **Then:** a line reads "1 title skipped: shared folder" or "{0} titles skipped: shared folder", and a line reads "{0} already in your games list"; each line appears only when its count is above zero; the Details button, enabled only while shared titles were skipped, opens and closes a list of the skipped titles' names
 - **Evidence:** `src/SavegameBunker/ViewModels/ScanWindowViewModel.cs#L73-L119@v1.0.2`, `src/SavegameBunker/Views/ScanWindow.xaml#L31-L63@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L263-L266@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** deferred (Phase 8: part of the Find games window; UIA-042 is marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-046 — What the status line says around a scan
 - **Given:** the user pressed Scan
 - **When:** the scan runs and the window closes
 - **Then:** the status line reads "Scanning…" while the folders are probed (the window stays usable and no second scan can start); Cancel gives "Scan cancelled."; confirming with nothing ticked gives "Nothing selected — nothing added."; the ticked games are added in one write and appear in name order with the status "Added {0}." (one game) or "Added {0} games."; a pick whose id was taken meanwhile (Refresh or Add game ran during the scan; the comparison ignores letter case and the entry already in the list stays unchanged) is refused by name: "Nothing added — already in your list: {0}." when all are refused, otherwise "{0} Already in your list: {1}." after the added message; a catalog update that started meanwhile gives "The games list is being updated — try again in a moment."; a failed write reports the failure and leaves no half-added rows
 - **Evidence:** `tests/SavegameBunker.Tests/MainViewModelTests.cs#L399-L550@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1048-L1131@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L267-L272@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L71@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** deferred (Phase 8: the status line is gone and the scan belongs to Find games; UIA-040 and UIA-041 are marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-047 — Change a game's save folder in a dialog
 - **Given:** the user chose Change save folder in a row's More actions menu
@@ -115,14 +115,14 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the picker opens
 - **Then:** the title reads "Restore — {0}" with the game's name; the header reads "1 backup available" or "{0} backups available, newest first"; each row shows a delete button, the archive's size, its time as `yyyy-MM-dd HH:mm` with the relative time after "  ·  ", and the tag "· safety backup" on a safety copy; the Restore button is enabled only while a row is selected and no delete is pending; Cancel or Escape closes the picker without a restore. v2 has no archive kind (OD15), so the safety tag has no source there and the UI script must not expect it
 - **Evidence:** `src/SavegameBunker/ViewModels/RestorePickerViewModel.cs#L36-L97@v1.0.2`, `src/SavegameBunker/Views/RestorePickerWindow.xaml#L1-L138@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L305-L312@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** superseded: v2 has no picker window. The Backups card of the detail pane lists the backups newest first, each with a Restore… button (BHV-UI-128, BHV-UI-170); UI acceptance script UIA-032 and UIA-031.
 
 ### BHV-UI-049 — Delete one backup from the restore picker
 - **Given:** the restore picker is open with two or more backups
 - **When:** the user presses a row's delete button
 - **Then:** a confirmation reads "Delete this archive permanently? This deletes the ZIP file on disk." with the buttons Delete and Cancel and appears inside the picker window, answerable with a real click while the picker is open (in v1 it first appeared hidden behind the modal picker, a defect fixed by giving the picker its own dialog host); Cancel keeps the archive; Delete removes exactly that file and exactly that row, updates the header count and clears the selection when the deleted row was selected; a failed delete shows the failure in an error dialog and keeps the row (an archive that has vanished since the list was built is a failure, "Archive not found: {path}", never a reported success; an archive held open by another program fails with "The archive could not be deleted — it may be open in another program: {path} ({reason})"; neither crashes the picker, and afterwards Restore and every delete button work again); while a delete is pending every delete button and the Restore button are disabled
 - **Evidence:** `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` items 6 and 8, `tests/SavegameBunker.Tests/RestorePickerViewModelTests.cs#L186-L400@v1.0.2`, `src/SavegameBunker/Services/BackupService.cs#L480-L508@v1.0.2`, `src/SavegameBunker/ViewModels/RestorePickerViewModel.cs#L83-L140@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L191-L213@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L310-L312@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** deferred (Phase 8: the Backups card has no delete button yet; UIA-035 is marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-050 — The restore confirmation
 - **Given:** a restore has a picked archive and the safety backup step has finished (v1 asks after it; OD13 moves the question ahead of any write in v2)
@@ -143,28 +143,28 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the user presses "Open the user guide"
 - **Then:** the offline guide next to the executable opens in the browser in the language Windows runs in (English or German) with a brief message "Opened the user guide."; when no offline copy exists the same guide on the project's web page opens and the message reads "Opened the online user guide — no offline copy was found next to the SavegameBunker executable."; a failure reads "Could not open the user guide: {0}" in an error dialog; the message and the dialog appear inside the About window, because the window is modal and one in the main window would sit out of reach
 - **Evidence:** `src/SavegameBunker/ViewModels/AboutDialogViewModel.cs#L49-L65@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L213-L233@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L291-L307@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L66-L72@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** deferred (Phase 8: the v2 About has no user guide link until then, BHV-UI-226; UIA-049 is marked Phase 8, plan 07-13, 2026-12-18)
 
 ### BHV-UI-053 — A success is a brief message, not a dialog
 - **Given:** an action finished successfully, or a bulk run succeeded with warnings
 - **When:** the outcome is reported
 - **Then:** the status line takes the text and a brief message titled "SavegameBunker" in the success style shows it for about four seconds and disappears by itself; it needs no click and never blocks the window; when a bulk run carries per-game details, they follow the message as "- " lines; a cancelled action (a cancelled folder picker, a declined restore) writes the status line only and shows no message
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1802-L1829@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L28-L52@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 1
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** superseded by the snackbar of BHV-UI-149 and BHV-UI-150: six seconds, stopped by the pointer and the focus, dismissed by its button or Esc; UI acceptance script UIA-044.
 
 ### BHV-UI-054 — A failure is a blocking dialog
 - **Given:** an action failed
 - **When:** the failure is reported
 - **Then:** the status line takes the text and a dialog titled "SavegameBunker" shows it with one OK button; the dialog is drawn inside the window that raised it (the main window, the restore picker and About each have their own host) and never as a system message box; several failures queue and show one after another, and a dialog that failed to show does not block the ones behind it; a bulk failure lists one "- " line per game; every failed action gives visible feedback, never silence
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1802-L1829@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L54-L116@v1.0.2`, `SPEC.md#error-handling@v1.0.2`, [no silent failure](../invariants/no-silent-failure.md)
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** BHV-UI-148 and BHV-UI-150: a dialog of the shell, drawn inside the window, with the cause and one fix button; UI acceptance script UIA-045.
 
 ### BHV-UI-055 — A confirmation asks for one specific act
 - **Given:** an action needs the user's agreement
 - **When:** the confirmation shows
 - **Then:** a dialog titled "SavegameBunker" shows the question with two buttons: one named for the act ("Back up now", "Remove", "Restore", "Delete") and "Cancel"; only the first button agrees; any other way of closing the dialog counts as no; the question is asked in the window that raised it, and the restore picker's own question is not held behind a dialog still waiting in the main window
 - **Evidence:** `src/SavegameBunker/Services/DialogService.cs#L118-L158@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L191-L213@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L124@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L187@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L311@v1.0.2`
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** BHV-UI-249 and BHV-UI-148: the button named for the act agrees, Esc, the close button and the default Cancel do not; UI acceptance script UIA-046.
 
 ### BHV-UI-056 — The wording of the startup reminder
 - **Given:** the conditions of BHV-UI-024 are met
