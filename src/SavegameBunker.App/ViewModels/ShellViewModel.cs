@@ -45,7 +45,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// Creates the view model and attaches its bridge to the queue, which must happen before the first
     /// operation starts. <paramref name="catalogPath"/> is the catalog the window shows.
     /// </summary>
-    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath, IShellPlatform platform, CommandGate gate, IShellDialogs dialogs)
+    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath, IShellPlatform platform, CommandGate gate, IShellDialogs dialogs, SettingsKeeper? settings = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(ui);
@@ -57,6 +57,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _engine = engine;
         _ui = ui;
         _platform = platform;
+        Settings = settings;
         Dialogs = dialogs;
         Snackbar = new SnackbarViewModel(clock, ui);
         _catalogPath = catalogPath;
@@ -146,6 +147,14 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             new StartupSteps(LoadStepAsync, RecoverStepAsync, LeftoversStepAsync, ReportStepAsync, SweepStepAsync, RemindStepAsync),
             OnStartupFault);
     }
+
+    /// <summary>The machine-level settings of this run (APP-09), or null when the window runs without a settings file.</summary>
+    internal SettingsKeeper? Settings { get; }
+
+    /// <summary>Records what the settings keep of this run when the close is allowed: the window and the selected game.</summary>
+#pragma warning disable CA1822 // Red stub.
+    internal void NoteClosing(SavegameBunker.Core.Settings.WindowPlacement? placement) => _ = placement;
+#pragma warning restore CA1822
 
     /// <summary>The games and the selection.</summary>
     public RowListViewModel Rows { get; }

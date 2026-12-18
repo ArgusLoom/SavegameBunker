@@ -3528,5 +3528,21 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("RootChange_Problems_Kept", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to The settings file couldn't be read, so default settings are used. The file was left as it is..
+        /// </summary>
+        public static string Settings_Unparsable {
+            get {
+                return ResourceManager.GetString("Settings_Unparsable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Settings_OpenFolder {
+            get {
+                return ResourceManager.GetString("Settings_OpenFolder", resourceCulture);
+            }
+        }
     }
 }

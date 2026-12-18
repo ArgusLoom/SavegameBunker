@@ -1,6 +1,8 @@
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.Core;
+using SavegameBunker.Core.Logging;
 using SavegameBunker.Core.Paths;
+using SavegameBunker.Core.Settings;
 
 namespace SavegameBunker.App.Tests.Harness;
 
@@ -11,10 +13,10 @@ namespace SavegameBunker.App.Tests.Harness;
 /// </summary>
 internal sealed class AppWorld : IDisposable
 {
-    private AppWorld(string root, EngineServices engine)
+    private AppWorld(string root, AppServices services)
     {
         Root = root;
-        Engine = engine;
+        Services = services;
         CatalogPath = Path.Combine(root, "games.json");
         BackupRoot = Path.Combine(root, "backups");
     }
@@ -22,8 +24,20 @@ internal sealed class AppWorld : IDisposable
     /// <summary>The temp folder everything lives in.</summary>
     public string Root { get; }
 
+    /// <summary>The engine, the settings store and the log, built by the one composition over this world.</summary>
+    public AppServices Services { get; }
+
     /// <summary>The real engine over this world.</summary>
-    public EngineServices Engine { get; }
+    public EngineServices Engine => Services.Engine;
+
+    /// <summary>The settings store over this world, never the real <c>%LOCALAPPDATA%</c> one.</summary>
+    public SettingsStore Settings => Services.Settings;
+
+    /// <summary>The file log over this world.</summary>
+    public FileLog Log => Services.Log;
+
+    /// <summary>Where <c>settings.json</c> is in this world.</summary>
+    public string SettingsFile => Services.Settings.FilePath;
 
     /// <summary>The catalog file the world wrote.</summary>
     public string CatalogPath { get; }
@@ -68,7 +82,7 @@ internal sealed class AppWorld : IDisposable
             LocalAppData: Path.Combine(profile, "AppData", "Local"),
             UserProfile: profile);
         var locations = new AppLocations(Path.Combine(root, "exe"), Path.Combine(root, "localdata"));
-        var world = new AppWorld(root, AppComposition.CreateEngine(folders, locations, TimeProvider.System));
+        var world = new AppWorld(root, AppComposition.CreateServices(folders, locations, TimeProvider.System, LogLevel.Info));
 
         var entries = new List<string>();
         foreach ((string id, string name) in games)

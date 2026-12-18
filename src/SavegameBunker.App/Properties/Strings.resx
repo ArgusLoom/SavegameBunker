@@ -1708,4 +1708,12 @@
     <value>Backups still go to {0}.</value>
     <comment>Snackbar after Keep current folder; {0} is the old folder.</comment>
   </data>
+  <data name="Settings_Unparsable" xml:space="preserve">
+    <value>The settings file couldn't be read, so default settings are used. The file was left as it is.</value>
+    <comment>Snackbar at the start when settings.json does not parse (UI-SPEC section 9, G11, APP-09). Phase 7 draft wording for owner acceptance.</comment>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+    <comment>Follow-up button of the settings-file snackbar; opens the folder that holds settings.json (UI-SPEC section 9, G11).</comment>
+  </data>
 </root>

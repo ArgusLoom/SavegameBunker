@@ -14,9 +14,10 @@ internal static class ShellRig
         string catalogPath,
         IShellPlatform? platform = null,
         CommandGate? gate = null,
-        IShellDialogs? dialogs = null)
+        IShellDialogs? dialogs = null,
+        SettingsKeeper? settings = null)
     {
         CommandGate shared = gate ?? new CommandGate();
-        return new ShellViewModel(engine, ui, clock, catalogPath, platform ?? new FakePlatform(), shared, dialogs ?? new FakeDialogs(shared));
+        return new ShellViewModel(engine, ui, clock, catalogPath, platform ?? new FakePlatform(), shared, dialogs ?? new FakeDialogs(shared), settings);
     }
 }
