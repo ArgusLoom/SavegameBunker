@@ -149,7 +149,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             BackUpSelectedCommand.NotifyCanExecuteChanged();
             RestoreSelectedGamesCommand.NotifyCanExecuteChanged();
         };
-        engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, Band, text => StatusText = text));
+        engine.Queue.AttachObserver(new QueueBridge(ui, Rows, Gate, Band, text => StatusText = text, exception => ReportUnexpected(exception, CrashActivity.Background), log, clock));
 
         // Relative times move on without a sweep: once a minute, on the UI thread, from the injected clock.
         _minute = clock.CreateTimer(_ => ui.Post(OnMinute), null, MinuteTick, MinuteTick);
@@ -176,6 +176,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// </summary>
     internal void NoteClosing(WindowPlacement? placement)
     {
+        _log?.Write(LogLevel.Info, "window closing");
         if (Settings is null)
         {
             return;
@@ -340,6 +341,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     internal Task StartAsync()
     {
         Settings?.NoteCatalog(_catalogPath);
+        _log?.Write(LogLevel.Info, $"start {AboutViewModel.VersionText(typeof(ShellViewModel).Assembly.GetName().Version)}, games list {_catalogPath}");
         ReopenTask = CheckReopenAsync();
         IsLoading = true;
         ShowColumns = false;
@@ -384,6 +386,15 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (load.Fatal is null)
         {
             (games, backupRoot) = await Task.Run(() => ReadGames(load), cancellationToken).ConfigureAwait(false);
+        }
+
+        if (load.Fatal is { } fatal)
+        {
+            _log?.Write(LogLevel.Warning, $"games list not loaded: {fatal.Code}");
+        }
+        else
+        {
+            _log?.Write(LogLevel.Info, $"games list loaded: {games.Length} games, {load.Problems.Count} problems");
         }
 
         _ui.Post(() =>
@@ -448,7 +459,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     // An interrupted restore is looked after before anything else is checked, in one operation of the queue; true when it asked something.
-    private Task<bool> RecoverStepAsync(CancellationToken cancellationToken) => _recovery.RunAsync(cancellationToken);
+    private async Task<bool> RecoverStepAsync(CancellationToken cancellationToken)
+    {
+        bool asked = await _recovery.RunAsync(cancellationToken).ConfigureAwait(false);
+        _log?.Write(LogLevel.Info, $"recovery ended, a question was asked: {asked}");
+        return asked;
+    }
 
     // The folders earlier restores left behind are shown as a warning in the detail pane of their game, with no dialog (RST-10).
     private async Task LeftoversStepAsync(CatalogLoad load, CancellationToken cancellationToken)
@@ -573,20 +589,40 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     internal void ReportUnexpected(Exception exception, CrashActivity activity)
     {
         ArgumentNullException.ThrowIfNull(exception);
-        _ = activity;
-        _ui.Post(() => StatusText = Strings.Shell_OperationFaulted);
+
+        // The whole exception goes to the log, which is where the details belong; the dialog shows only the report.
+        _log?.Write(LogLevel.Error, $"unexpected error ({activity}): {exception}");
+        _ui.Post(() =>
+        {
+            StatusText = Strings.Shell_OperationFaulted;
+            ReportTask = Task.WhenAll(ReportTask, ShowReportAsync(exception, activity));
+        });
     }
+
+    // A failure while the report is shown is swallowed: it was logged already, and a report must never fail in turn.
+#pragma warning disable CA1031
+    private async Task ShowReportAsync(Exception exception, CrashActivity activity)
+    {
+        try
+        {
+            await Dialogs.ShowAsync(CrashReport.Request(exception, activity, OpenLogFolder)).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // Nothing more to say to the player.
+        }
+    }
+#pragma warning restore CA1031
 
     // A step of the start that threw: the window says so, and a load that failed leaves the "checking" state.
     private void OnStartupFault(Exception exception)
     {
-        _ = exception;
         _ui.Post(() =>
         {
             IsLoading = false;
             ShowColumns = _catalog is null || ShowColumns;
-            StatusText = Strings.Shell_OperationFaulted;
         });
+        ReportUnexpected(exception, CrashActivity.Background);
     }
 
     // The newest backup of each game seeds its row until the check arrives; the folder and the listing are read here, off the UI thread.
@@ -1178,9 +1214,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         {
             await work().ConfigureAwait(false);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            _ui.Post(() => StatusText = Strings.Shell_OperationFaulted);
+            ReportUnexpected(exception, CrashActivity.Action);
         }
     }
 #pragma warning restore CA1031

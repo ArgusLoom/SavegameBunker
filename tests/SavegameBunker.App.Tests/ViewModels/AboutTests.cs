@@ -229,4 +229,39 @@ public sealed class AboutTests(StaHost host)
             await rig.SettleAsync();
         }));
     }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-227")]
+    public async Task The_unexpected_error_dialog_fits_the_smallest_window_in_both_themes_with_its_buttons_in_view(ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        using AppWorld world = AppWorld.Create();
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")), log: world.Log);
+            rig.Window.Width = rig.Window.MinWidth;
+            rig.Window.Height = rig.Window.MinHeight;
+            await rig.SettleAsync();
+
+            rig.Shell.ReportUnexpected(new InvalidOperationException("The disk is full."), CrashActivity.Background);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            Wpf.Ui.Controls.Button close = Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "DialogButton:close");
+            Wpf.Ui.Controls.Button details = Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "DialogButton:details");
+            Assert.Equal(Wpf.Ui.Controls.ControlAppearance.Primary, close.Appearance);
+            Point topLeft = dialog.TranslatePoint(default, rig.Window);
+            Assert.True(topLeft.Y >= 0, "The dialog starts above the window.");
+            Assert.True(topLeft.Y + dialog.ActualHeight <= rig.Window.ActualHeight, "The dialog runs past the bottom of the window.");
+            Assert.True(topLeft.X + dialog.ActualWidth <= rig.Window.ActualWidth, "The dialog runs past the right edge of the window.");
+            Assert.True(details.TranslatePoint(default, rig.Window).Y + details.ActualHeight <= rig.Window.ActualHeight, "Show details runs past the bottom of the window.");
+            Assert.Contains(Strings.Crash_Hint, Visuals.All(dialog).OfType<TextBlock>().Select(text => text.Text));
+            Assert.Empty(host.Binding.Errors);
+
+            close.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await rig.SettleAsync();
+        }));
+    }
 }

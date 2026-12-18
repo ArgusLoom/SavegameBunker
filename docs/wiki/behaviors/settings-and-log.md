@@ -99,3 +99,12 @@ Valid values: `left` and `top` between -100000 and 100000, `width` and `height` 
 ### BHV-LOG-010 — The log folder can be created before the first entry
 - **Test:** `FileLogTests.The_log_folder_is_created_without_an_entry_so_it_can_be_opened_before_the_first_one` (Core tests)
 - **Why it matters:** APP-10. The folder is created with the first entry that passes the level, so at the Error level it may not exist when About or the Settings menu opens it. `EnsureFolderAsync` makes it without writing a line, never throws, and leaves the next entry to try again when the folder could not be made.
+
+### BHV-LOG-008 — The log holds ids, paths, counts and codes, never content or a sentence of the app
+- **Test:** `CrashReportTests.The_start_names_the_version_and_the_games_list_and_counts_what_it_loaded` (App tests)
+- **Test:** `CrashReportTests.One_backup_and_one_failure_on_the_real_engine_leave_lines_with_ids_paths_and_codes_and_no_content_and_no_sentence` (App tests; reads the log file back)
+- **Why it matters:** APP-10. A run leaves a line for the start (version and games list), the load (counts), the recovery step, each operation (kind, number, how long) and each game (id, the type of the outcome and, for a failure, its error code, its arguments and the code beneath). A file's content, a user's name beyond what a path holds and any sentence of Strings.resx never reach it; the details of an unexpected exception are the one place a message of the failure is written, at the Error level.
+
+### BHV-LOG-009 — The level decides what is kept
+- **Test:** `CrashReportTests.The_level_decides_what_is_kept_Debug_adds_the_phases_and_Error_keeps_the_failure_only` (App tests)
+- **Why it matters:** APP-10. At Debug the phases of an operation and the check of every game appear too; at Error only the failure is left. The check of every game is Debug as a whole, so a quiet run is not a log of sweeps.

@@ -528,3 +528,17 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `AboutTests.About_is_a_dialog_with_one_default_Close_button_and_its_log_link_opens_the_log_folder`
 - **Test:** `AboutTests.About_shows_the_icon_at_88_the_texts_and_the_link_and_fits_the_smallest_window_in_both_themes`
 - **Why it matters:** UI-SPEC section 9, APP-10. One dialog with the heading "SavegameBunker {version}", the line "Built {date} · © ArgusLoom", one sentence, the app icon at 88 DIP drawn with high quality scaling, the link "Open the log folder" (which leaves the dialog open) and one default Close button. The version is spelled by the helper the title bar uses, and a build date is shown only when the release build stamped one; a part that is unknown is left out with its separator. The link to the user guide is not shown until Phase 8. The dialog fits the smallest window in both themes.
+
+### BHV-UI-227 — The unexpected-error dialog is worded for the player and its details are in the log
+- **Test:** `CrashReportTests.The_report_holds_the_activity_the_innermost_message_and_the_reassurance_and_nothing_a_developer_wrote`
+- **Test:** `CrashReportTests.A_failure_without_a_message_says_so_and_a_missing_failure_is_refused`
+- **Test:** `CrashReportTests.The_dialog_offers_Show_details_that_leaves_it_open_and_a_default_Close`
+- **Test:** `AboutTests.The_unexpected_error_dialog_fits_the_smallest_window_in_both_themes_with_its_buttons_in_view`
+- **Why it matters:** APP-10, UI-SPEC section 9. The dialog "Something went wrong" says what was going on ("carrying out that action" or "finishing something in the background"), the innermost message of the failure (or that there is none), and that SavegameBunker is still running; a muted sentence points at the log. No stack frame, no type name and no outer message reach it. Show details opens the log folder and leaves the dialog open; Close is the default and dismisses.
+
+### BHV-UI-228 — Every unexpected failure becomes this dialog, in the order it came, and never closes the app
+- **Test:** `CrashReportTests.A_fault_of_an_operation_shows_the_dialog_keeps_the_status_text_and_writes_the_exception_to_the_log`
+- **Test:** `CrashReportTests.Two_faults_show_two_dialogs_in_the_order_they_came_and_Show_details_opens_the_log_folder_without_closing_the_dialog`
+- **Test:** `CrashReportTests.A_step_of_the_start_that_throws_ends_the_checking_state_and_shows_the_dialog`
+- **Test:** `CrashReportTests.A_failure_while_the_dialog_is_shown_is_swallowed_after_it_was_logged`
+- **Why it matters:** APP-10, BHV-UI-057. A faulted operation of the queue, a step of the start that threw and an action of the window all go through one report: the whole exception to the log at the Error level first, then the dialog, and the red status text stays as before. A failure while the dialog is shown is swallowed, since it was logged already. The message loop and an unobserved faulted task reach the same report through two hooks that exist once the window does; before that the start has its own error box.

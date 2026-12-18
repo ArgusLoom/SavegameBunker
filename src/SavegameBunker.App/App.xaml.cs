@@ -96,6 +96,10 @@ public sealed partial class App : Application
             _shell = shell;
             MainWindow = new MainWindow(shell, dialogs);
             MainWindow.Show();
+
+            // From here an unexpected failure is a dialog, not the end of the app (BHV-UI-057): one that reaches the message loop and one
+            // that a task faulted with and nobody awaited. Before this point the start has its own error box below.
+            UnexpectedErrorHooks.Attach(this, shell.ReportUnexpected);
             _startTask = shell.StartAsync();
         }
         catch (Exception ex)

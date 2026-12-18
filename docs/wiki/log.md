@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 12, the log and the unexpected error
+
+`behaviors/ui-shell.md` gains BHV-UI-227 and 228: the player's report of an unexpected error with Show details, and every failure (a faulted operation, a step of the start, an action of the window) going through it in order. `behaviors/settings-and-log.md` gains BHV-LOG-008 and 009: what a run writes (ids, paths, counts, codes only) and what each level keeps. BHV-UI-057 and 061 point at the new report.
+
 ## [2026-12-18] update | phase 7 plan 12, Reopen, the log folder and About
 
 `behaviors/ui-shell.md` gains BHV-UI-224 to 226: Reopen last games list as a menu entry that is never a load by itself, Open log folder and the full Settings menu, and the About dialog. `behaviors/settings-and-log.md` gains BHV-LOG-010 (the log folder made before the first entry). BHV-UI-051 points at the new About.

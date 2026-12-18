@@ -212,7 +212,16 @@ public sealed partial class CrashReportTests
         ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", null, null, null, null, world.Log);
 #pragma warning restore CA2000
 
-        await shell.StartAsync().WaitAsync(Timeout, Ct);
+        Task start = shell.StartAsync();
+        DateTime stop = DateTime.UtcNow + Timeout;
+        while (!start.IsCompleted)
+        {
+            Assert.True(DateTime.UtcNow < stop, "The start did not end in time.");
+            ui.RunPending();
+            await Task.Delay(1, Ct);
+        }
+
+        await start;
         await SettleAsync(ui, engine, shell);
 
         string[] lines = await LinesAsync(world);
@@ -238,7 +247,7 @@ public sealed partial class CrashReportTests
         await rig.Shell.FlowTask.WaitAsync(Timeout, Ct);
         await rig.IdleAsync();
 
-        // A file where the archive folder of the second game belongs stops its backup.
+        // A file where the archive folder of the second game belongs makes its backup fail on the real engine.
         await File.WriteAllTextAsync(Path.Combine(world.BackupRoot, "beta"), "in the way", Ct);
         rig.Shell.Rows.SelectedRow = rig.Shell.Rows.Rows.Single(row => row.Id.Value == "beta");
         await rig.UntilAsync(() => rig.Shell.BackUpCommand.CanExecute(null));
