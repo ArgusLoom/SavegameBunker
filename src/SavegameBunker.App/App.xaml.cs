@@ -6,6 +6,7 @@ using SavegameBunker.App.Properties;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 using SavegameBunker.Core;
+using SavegameBunker.Core.Logging;
 
 namespace SavegameBunker.App;
 
@@ -19,6 +20,10 @@ public sealed partial class App : Application
     // closes it. Null in a copy that was turned away.
     private SingleInstanceGuard? _guard;
     private EngineServices? _engine;
+
+    // The settings of this run and the log; null in a copy that was turned away, which writes neither (CAT-06).
+    private SettingsKeeper? _settings;
+    private FileLog? _log;
 
     // The marker write started at startup. OnExit waits for it before clearing the marker, so a fast
     // close cannot let the write land after the clear and leave a stale path behind.
@@ -44,7 +49,8 @@ public sealed partial class App : Application
         {
             base.OnStartup(e);
 
-            var engine = AppComposition.CreateEngine();
+            AppServices services = AppComposition.CreateServices();
+            EngineServices engine = services.Engine;
             var catalogPath = engine.Catalog.ResolveCatalogPath(e.Args);
 
             // CAT-06: before any window exists, so a second copy never flashes one. The notice names the
@@ -64,6 +70,15 @@ public sealed partial class App : Application
 
             _guard = guard;
             _engine = engine;
+            _log = services.Log;
+
+            // The place of the window must be known before it appears, so the file is read here, after the guard and before any window,
+            // and the start goes on with the defaults when the disk takes longer than the bound (T-07-49). It never chooses which
+            // games list loads (OD2).
+            SettingsKeeper settings = Task.Run(() => SettingsKeeper.LoadAsync(services.Settings, services.Log, SettingsKeeper.LoadBound, TimeProvider.System, CancellationToken.None))
+                .GetAwaiter()
+                .GetResult();
+            _settings = settings;
 
             // The indigo tokens of the Windows light or dark setting, in place before the first window is created.
             ThemeTokens.Attach(this);
@@ -76,7 +91,7 @@ public sealed partial class App : Application
             // bridge in its constructor, before any operation can start.
             var gate = new CommandGate();
             var dialogs = DialogHost.ForCurrentThread(gate);
-            var shell = new ShellViewModel(new ShellEngine(engine, AppComposition.JournalsFolder), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs);
+            var shell = new ShellViewModel(new ShellEngine(engine, AppComposition.JournalsFolder), WpfDispatcher.ForCurrentThread(), TimeProvider.System, catalogPath, new ShellPlatform(), gate, dialogs, settings);
             _shell = shell;
             MainWindow = new MainWindow(shell, dialogs);
             MainWindow.Show();
@@ -93,11 +108,11 @@ public sealed partial class App : Application
 
     /// <inheritdoc />
     /// <remarks>
-    /// Clears the open-catalog marker first, so a later second copy does not name this run's catalog,
-    /// then closes the guard. The clear waits for the startup write to finish, runs on the pool so the UI
-    /// synchronization context cannot deadlock it, and is bounded so exit never hangs on a stuck disk.
-    /// The guard is closed whatever the clear does. A copy that was turned away holds no guard and never
-    /// touches the marker.
+    /// Clears the open-catalog marker, so a later second copy does not name this run's catalog, saves the settings and flushes the log,
+    /// then closes the guard. The marker clear waits for the startup write to finish. All of it runs on the pool so the UI
+    /// synchronization context cannot deadlock it, and it is bounded by one 2 second wait, so exit never hangs on a stuck disk and a
+    /// failed save or a slow log never keeps the window open. The guard is closed whatever any of it does. A copy that was turned away
+    /// holds no guard and never touches the marker, the settings or the log.
     /// </remarks>
     protected override void OnExit(ExitEventArgs e)
     {
@@ -106,16 +121,17 @@ public sealed partial class App : Application
         {
             var engine = _engine!;
             var recorded = _recordTask;
+            SettingsKeeper? settings = _settings;
+            FileLog? log = _log;
             try
             {
                 Task.Run(async () =>
                     {
-                        if (recorded is not null)
+                        await Task.WhenAll(ClearMarkerAsync(engine, recorded), SaveSettingsAsync(settings)).ConfigureAwait(false);
+                        if (log is not null)
                         {
-                            await recorded.ConfigureAwait(false);
+                            await log.FlushAsync().ConfigureAwait(false);
                         }
-
-                        await engine.Catalog.ClearOpenCatalogMarkerAsync(CancellationToken.None).ConfigureAwait(false);
                     })
                     .WaitAsync(TimeSpan.FromSeconds(2), TimeProvider.System)
                     .GetAwaiter()
@@ -138,4 +154,41 @@ public sealed partial class App : Application
 
         base.OnExit(e);
     }
+
+    // Each part of the exit ends alone: the failure of one is a stale marker or an unsaved window, never a reason to skip the rest.
+#pragma warning disable CA1031
+    private static async Task ClearMarkerAsync(EngineServices engine, Task? recorded)
+    {
+        try
+        {
+            if (recorded is not null)
+            {
+                await recorded.ConfigureAwait(false);
+            }
+
+            await engine.Catalog.ClearOpenCatalogMarkerAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // A marker that could not be cleared only names a stale path in a later notice.
+        }
+    }
+
+    private static async Task SaveSettingsAsync(SettingsKeeper? settings)
+    {
+        if (settings is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await settings.SaveAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // SaveAsync names its own failures in the log; one that escapes it is not worth more than an unsaved window.
+        }
+    }
+#pragma warning restore CA1031
 }

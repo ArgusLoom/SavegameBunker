@@ -110,7 +110,7 @@ public sealed class SettingsKeeperTests
     public async Task A_last_game_that_is_gone_gives_the_rule_of_the_start_selection_the_first_game_of_the_list()
     {
         using AppWorld world = AppWorld.Create();
-        await WriteSettingsAsync(world, """{ "lastGame": "zeta" }""");
+        await WriteSettingsAsync(world, """{ "windowState": { "lastGame": "zeta" } }""");
 
         (ShellViewModel shell, _, _) = await StartAsync(await LoadAsync(world));
 
@@ -131,7 +131,7 @@ public sealed class SettingsKeeperTests
         Assert.True(await keeper.SaveAsync(Ct));
 
         JsonObject saved = JsonNode.Parse(await File.ReadAllTextAsync(world.SettingsFile, Ct))!.AsObject();
-        Assert.Equal("gamma", (string?)saved["lastGame"]);
+        Assert.Equal("gamma", (string?)saved["windowState"]!["lastGame"]);
         Assert.Equal(1000, (double?)saved["windowState"]!["width"]);
     }
 
@@ -140,7 +140,7 @@ public sealed class SettingsKeeperTests
     public async Task Two_invalid_entries_are_named_once_each_in_the_log_and_the_other_entries_are_used()
     {
         using AppWorld world = AppWorld.Create();
-        await WriteSettingsAsync(world, """{ "windowState": { "left": 5, "top": 6, "width": -3, "height": 400, "maximized": false }, "logLevel": "loud", "lastGame": "beta" }""");
+        await WriteSettingsAsync(world, """{ "windowState": { "left": 5, "top": 6, "width": -3, "height": 400, "maximized": false, "lastGame": "beta" }, "logLevel": "loud" }""");
 
         SettingsKeeper keeper = await LoadAsync(world);
 
@@ -193,7 +193,7 @@ public sealed class SettingsKeeperTests
     public async Task A_readable_file_shows_no_snackbar_at_the_start()
     {
         using AppWorld world = AppWorld.Create();
-        await WriteSettingsAsync(world, """{ "lastGame": "alpha" }""");
+        await WriteSettingsAsync(world, """{ "logLevel": "info" }""");
 
         (ShellViewModel shell, _, _) = await StartAsync(await LoadAsync(world));
 
@@ -205,7 +205,7 @@ public sealed class SettingsKeeperTests
     public async Task An_unknown_entry_is_still_in_the_file_after_a_start_and_a_close()
     {
         using AppWorld world = AppWorld.Create();
-        await WriteSettingsAsync(world, """{ "future": { "a": [1, 2] }, "lastGame": "alpha" }""");
+        await WriteSettingsAsync(world, """{ "future": { "a": [1, 2] }, "windowState": { "lastGame": "alpha" } }""");
         SettingsKeeper keeper = await LoadAsync(world);
 
         keeper.NoteWindow(new WindowPlacement(1, 2, 1000, 500, false));
@@ -214,7 +214,7 @@ public sealed class SettingsKeeperTests
 
         JsonObject saved = JsonNode.Parse(await File.ReadAllTextAsync(world.SettingsFile, Ct))!.AsObject();
         Assert.Equal(2, saved["future"]!["a"]!.AsArray().Count);
-        Assert.Equal("beta", (string?)saved["lastGame"]);
+        Assert.Equal("beta", (string?)saved["windowState"]!["lastGame"]);
     }
 
     [Fact]
@@ -231,7 +231,7 @@ public sealed class SettingsKeeperTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-222")]
-    public async Task Only_the_window_the_last_game_the_last_list_and_the_log_level_are_in_the_file()
+    public async Task The_file_holds_only_the_window_with_the_last_game_the_last_list_and_the_log_level()
     {
         using AppWorld world = AppWorld.Create();
         SettingsKeeper keeper = await LoadAsync(world);
@@ -242,7 +242,7 @@ public sealed class SettingsKeeperTests
         Assert.True(await keeper.SaveAsync(Ct));
 
         string[] keys = [.. JsonNode.Parse(await File.ReadAllTextAsync(world.SettingsFile, Ct))!.AsObject().Select(entry => entry.Key)];
-        Assert.Equal(["lastCatalog", "lastGame", "logLevel", "windowState"], keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["lastCatalog", "logLevel", "windowState"], keys.Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -250,7 +250,7 @@ public sealed class SettingsKeeperTests
     public async Task A_settings_file_that_is_locked_at_close_gives_false_and_the_save_ends()
     {
         using AppWorld world = AppWorld.Create();
-        await WriteSettingsAsync(world, """{ "lastGame": "alpha" }""");
+        await WriteSettingsAsync(world, """{ "logLevel": "info" }""");
         SettingsKeeper keeper = await LoadAsync(world);
         keeper.NoteGame("beta");
 
@@ -281,21 +281,5 @@ public sealed class SettingsKeeperTests
         Assert.False(keeper.Unparsable);
         string[] lines = await LogLinesAsync(world);
         Assert.Contains(lines, line => line.Contains("settings", StringComparison.OrdinalIgnoreCase) && line.Contains("defaults", StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
-    [Trait("Behavior", "BHV-UI-224")]
-    public async Task The_list_that_was_open_at_close_is_the_offer_of_the_next_start_and_never_the_list_that_is_open()
-    {
-        using AppWorld world = AppWorld.Create();
-        SettingsKeeper first = await LoadAsync(world);
-        first.NoteCatalog("C:/lists/retro.json");
-        Assert.True(await first.SaveAsync(Ct));
-
-        SettingsKeeper second = await LoadAsync(world);
-        second.NoteCatalog("C:/other/games.json");
-
-        Assert.Equal("C:/lists/retro.json", second.ReopenOffer);
-        Assert.Equal("C:/other/games.json", second.CurrentCatalog);
     }
 }

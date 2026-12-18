@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using System.Windows;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.ViewModels;
+using SavegameBunker.Core.Settings;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
@@ -39,6 +41,13 @@ public sealed partial class MainWindow : FluentWindow
         };
         Title = Strings.MainWindowTitle;
 
+        // Where and how large the window was left, decided before it is shown (APP-09). A window without settings keeps the place and
+        // the size of its XAML.
+        if (shell.Settings is { } settings)
+        {
+            ApplyPlacement(settings.Window);
+        }
+
         // Name and version (UI-SPEC section 13); the taskbar title stays the bare name.
         Version version = typeof(MainWindow).Assembly.GetName().Version!;
         AppTitleBar.Title = $"{Strings.MainWindowTitle} {version.ToString(version.Build > 0 ? 3 : 2)}";
@@ -74,6 +83,7 @@ public sealed partial class MainWindow : FluentWindow
 
         if (_closeAllowed && !_shell.Closing.IsInFinalStep)
         {
+            _shell.NoteClosing(CurrentPlacement());
             return;
         }
 
@@ -83,6 +93,30 @@ public sealed partial class MainWindow : FluentWindow
         {
             _ = DecideAsync();
         }
+    }
+
+    private void ApplyPlacement(WindowPlacement? saved)
+    {
+        var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        WindowPlacement placed = WindowPlacer.Place(saved, screen, SystemParameters.WorkArea, new Size(MinWidth, MinHeight), new Size(Width, Height));
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = placed.Left;
+        Top = placed.Top;
+        Width = placed.Width;
+        Height = placed.Height;
+        if (placed.Maximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
+    }
+
+    // The restored bounds are the bounds a maximized window returns to, so the same four numbers serve both states.
+    private WindowPlacement? CurrentPlacement()
+    {
+        Rect bounds = RestoreBounds;
+        return bounds.IsEmpty || !double.IsFinite(bounds.Left) || !double.IsFinite(bounds.Top) || !double.IsFinite(bounds.Width) || !double.IsFinite(bounds.Height)
+            ? null
+            : new WindowPlacement(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == WindowState.Maximized);
     }
 
     private async Task DecideAsync()

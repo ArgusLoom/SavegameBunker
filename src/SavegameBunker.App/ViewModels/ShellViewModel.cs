@@ -8,6 +8,7 @@ using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Settings;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -151,10 +152,24 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The machine-level settings of this run (APP-09), or null when the window runs without a settings file.</summary>
     internal SettingsKeeper? Settings { get; }
 
-    /// <summary>Records what the settings keep of this run when the close is allowed: the window and the selected game.</summary>
-#pragma warning disable CA1822 // Red stub.
-    internal void NoteClosing(SavegameBunker.Core.Settings.WindowPlacement? placement) => _ = placement;
-#pragma warning restore CA1822
+    /// <summary>
+    /// Records what the settings keep of this run once the window may close: where it stands and which game is selected. The game is
+    /// only recorded when a list was shown, so a close during the start does not forget it. Nothing is read or written here; the save
+    /// is made at exit, within its bound.
+    /// </summary>
+    internal void NoteClosing(WindowPlacement? placement)
+    {
+        if (Settings is null)
+        {
+            return;
+        }
+
+        Settings.NoteWindow(placement);
+        if (_catalog is not null && Rows.TotalCount > 0)
+        {
+            Settings.NoteGame(Rows.SelectedGameId?.Value);
+        }
+    }
 
     /// <summary>The games and the selection.</summary>
     public RowListViewModel Rows { get; }
@@ -284,6 +299,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// </summary>
     internal Task StartAsync()
     {
+        Settings?.NoteCatalog(_catalogPath);
         IsLoading = true;
         ShowColumns = false;
         ShowFirstRun = false;
@@ -320,7 +336,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     // Puts the games of a load in the window, every one as Checking until its check arrives, and returns their ids.
-    private async Task<GameId[]> ShowRowsAsync(CatalogLoad load, CancellationToken cancellationToken)
+    private async Task<GameId[]> ShowRowsAsync(CatalogLoad load, CancellationToken cancellationToken, bool selectAtStart = false)
     {
         (GameId Id, string Name, DateTime? NewestBackupAt)[] games = [];
         string? backupRoot = null;
@@ -342,6 +358,10 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             ShowColumns = !ShowFirstRun && !ShowListNotLoaded;
             IsLoading = false;
             BackUpCommand.NotifyCanExecuteChanged();
+            if (selectAtStart)
+            {
+                SelectAtStart();
+            }
         });
 
         return [.. games.Select(game => game.Id)];
@@ -361,8 +381,21 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private async Task<CatalogLoad> LoadStepAsync(CancellationToken cancellationToken)
     {
         CatalogLoad load = await ReadCatalogAsync(cancellationToken).ConfigureAwait(false);
-        _startGames = await ShowRowsAsync(load, cancellationToken).ConfigureAwait(false);
+        _startGames = await ShowRowsAsync(load, cancellationToken, selectAtStart: Settings is not null).ConfigureAwait(false);
         return load;
+    }
+
+    // UI-SPEC 12.1: the game that was selected when the app last closed, if it is still listed; else the first game of the list, which at
+    // this moment is the first of "Needs you" because every game is still being checked. With no games, nothing. UI thread.
+    private void SelectAtStart()
+    {
+        GameId? last = Settings?.LastGame is { } text ? GameId.Create(text) : null;
+        RowViewModel? pick = last is { } id ? Rows.Find(id) : null;
+        pick ??= Rows.InListOrder is [var first, ..] ? first : null;
+        if (pick is not null)
+        {
+            Rows.SelectOnly(pick.Id);
+        }
     }
 
     // An interrupted restore is looked after before anything else is checked, in one operation of the queue; true when it asked something.
@@ -397,9 +430,16 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         return true;
     }
 
+    // The check of the games starts after the dialogs that hold it. A settings file that does not parse is reported here, once, as a
+    // snackbar with the folder that holds it (G11): it is no reason to stop anything, and the file is left as it is.
     private Task SweepStepAsync(CatalogLoad load, CancellationToken cancellationToken)
     {
         StartSweep(load, _startGames);
+        if (Settings is { Unparsable: true } settings)
+        {
+            _ui.Post(() => Snackbar.Show(Strings.Settings_Unparsable, Strings.Settings_OpenFolder, () => OpenFolderAt(settings.Folder)));
+        }
+
         return Task.CompletedTask;
     }
 

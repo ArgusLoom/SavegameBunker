@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 12, settings from start to close
+
+`behaviors/ui-shell.md` gains BHV-UI-220 to 223: the window place decided before the window is shown, the last selected game, a settings file that does not parse reported once and never written, and a save or a log that fails never keeping the window open.
+
 ## [2026-12-18] update | phase 7 plan 11, the copy of the backups
 
 `behaviors/ui-shell.md` gains BHV-UI-209 to 212: the copy as one queued Relocation operation with its progress dialog and Cancel, the problems dialog with Keep current folder as the default, the close question during a copy with both folders named and the copy dialog stepping aside, and the real-folder guarantees (nothing deleted or rewritten, a same-named archive left alone, a cancelled copy that can be run again).
