@@ -94,6 +94,20 @@ internal sealed class HoldingEngine : IShellEngine
         _inner.ProbeSaveFolderAsync(catalog, game, folderText, cancellationToken);
 
     /// <inheritdoc />
+    public Task<Result<RootComparison>> CompareRootsAsync(string fromRoot, string toRoot, IReadOnlyList<GameId> games, CancellationToken cancellationToken) =>
+        _inner.CompareRootsAsync(fromRoot, toRoot, games, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Result<RelocationReport>> RelocateAsync(
+        string fromRoot,
+        string toRoot,
+        IReadOnlyList<GameId> games,
+        IProgress<OperationProgress>? progress,
+        OperationId operation,
+        CancellationToken cancellationToken) =>
+        _inner.RelocateAsync(fromRoot, toRoot, games, progress, operation, cancellationToken);
+
+    /// <inheritdoc />
     public string ToSaveTemplate(string absolutePath) => _inner.ToSaveTemplate(absolutePath);
 
     /// <inheritdoc />

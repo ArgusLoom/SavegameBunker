@@ -203,6 +203,20 @@ internal sealed class ShellEngine : IShellEngine
     }
 
     /// <inheritdoc />
+    public Task<Result<RootComparison>> CompareRootsAsync(string fromRoot, string toRoot, IReadOnlyList<GameId> games, CancellationToken cancellationToken) =>
+        _engine.Relocator.CompareRootsAsync(fromRoot, toRoot, games, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Result<RelocationReport>> RelocateAsync(
+        string fromRoot,
+        string toRoot,
+        IReadOnlyList<GameId> games,
+        IProgress<OperationProgress>? progress,
+        OperationId operation,
+        CancellationToken cancellationToken) =>
+        _engine.Relocator.RelocateAsync(fromRoot, toRoot, games, progress, operation, cancellationToken);
+
+    /// <inheritdoc />
     public string ToSaveTemplate(string absolutePath) => _engine.Paths.ToTemplate(absolutePath);
 
     /// <inheritdoc />

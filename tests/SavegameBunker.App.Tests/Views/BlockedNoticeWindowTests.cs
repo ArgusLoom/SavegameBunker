@@ -124,4 +124,67 @@ public sealed class BlockedNoticeWindowTests(StaHost host)
             Assert.True(rig.Shell.ChangeSaveFolderCommand.CanExecute(rig.Shell.Rows.Rows.First(row => row.Id.Value == "beta")));
         });
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-205")]
+    public async Task The_Settings_menu_offers_Change_backup_folder_and_the_link_of_the_overlap_notice_opens_the_folder_dialog()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Blocked());
+            var menu = (ContextMenu)rig.Window.FindResource("SettingsMenu");
+            MenuItem item = Assert.Single(menu.Items.OfType<MenuItem>(), candidate => Equals(candidate.Header, Strings.Menu_ChangeBackupFolder));
+            Assert.NotNull(item.GetBindingExpression(MenuItem.CommandProperty));
+
+            rig.Shell.Rows.SelectOnly(Id("beta"));
+            await rig.SettleAsync();
+            await InvokeAsync(rig, Named(Visuals.Get<ItemsControl>(rig.Window, "DetailNotices"), "NoticeLink"));
+            await rig.UntilAsync(() => Open(rig) is not null);
+            ShellDialog dialog = Open(rig)!;
+
+            Assert.Equal(Strings.FolderChoice_Title, Visuals.Get<TextBlock>(dialog, "DialogTitle").Text);
+            await InvokeAsync(rig, Named(dialog, "DialogButton:cancel"));
+            await rig.UntilAsync(() => Open(rig) is null);
+            await rig.Shell.FlowTask.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        });
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-206")]
+    public async Task The_copy_offer_with_a_long_path_fits_the_smallest_window_in_both_themes_and_binds_without_an_error(ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Blocked());
+            rig.Window.Width = rig.Window.MinWidth;
+            rig.Window.Height = rig.Window.MinHeight;
+            await rig.SettleAsync();
+            const string newFolder = @"F:\Games\Retro Collection\Savegame Backups\Second Drive\A very long folder name that goes on";
+            DialogRequest request = RootChangeFlow.OfferRequest(
+                new CopyOfferViewModel(newFolder, "1.8 TB free", @"E:\SaveBackups", "14 backups of 5 games · 3.9 GB"),
+                @"E:\SaveBackups",
+                ["The backups of Beta Run couldn't be read, so they can't be copied."]);
+            Task<string> answer = rig.Dialogs.ShowAsync(request, Ct);
+            await rig.UntilAsync(() => Open(rig) is not null);
+            ShellDialog dialog = Open(rig)!;
+            await rig.SettleAsync();
+
+            Assert.Equal(Strings.RootChange_Offer_Title, Visuals.Get<TextBlock>(dialog, "DialogTitle").Text);
+            Point topLeft = dialog.TranslatePoint(new Point(0, 0), rig.Window);
+            Assert.True(topLeft.Y >= 0 && topLeft.Y + dialog.ActualHeight <= rig.Window.ActualHeight, "The dialog runs past the window.");
+            Assert.True(topLeft.X >= 0 && topLeft.X + dialog.ActualWidth <= rig.Window.ActualWidth, "The dialog runs past the window's side.");
+            Button copy = Named(dialog, "DialogButton:copy");
+            Button cancel = Named(dialog, "DialogButton:cancel");
+            Assert.True(copy.TranslatePoint(default, rig.Window).Y + copy.ActualHeight <= rig.Window.ActualHeight, "Copy backups runs past the bottom of the window.");
+            Assert.True(cancel.TranslatePoint(default, rig.Window).Y + cancel.ActualHeight <= rig.Window.ActualHeight, "Cancel runs past the bottom of the window.");
+            Assert.Contains(Visuals.All(dialog).OfType<TextBlock>(), block => block.Text == newFolder);
+            Assert.Empty(host.Binding.Errors);
+
+            await InvokeAsync(rig, cancel);
+            Assert.Equal("cancel", await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct));
+        }));
+    }
 }

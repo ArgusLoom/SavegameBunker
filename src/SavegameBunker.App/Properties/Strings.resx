@@ -1584,4 +1584,80 @@
     <value>Save folder of {0} changed.</value>
     <comment>Snackbar after Use this folder stored a new save folder; {0} is the game. Phase 7 draft wording, 07-13 confirms it.</comment>
   </data>
+  <data name="Menu_ChangeBackupFolder" xml:space="preserve">
+    <value>Change backup folder…</value>
+    <comment>Item of the Settings menu that opens the backup folder dialog and, for a folder with backups already, the copy offer (UI-SPEC section 8, APP-08).</comment>
+  </data>
+  <data name="RootChange_Switched" xml:space="preserve">
+    <value>Backups now go to {0}.</value>
+    <comment>Snackbar after the backup folder changed and nothing had to be copied (UI-SPEC section 16 draft); {0} is the new folder. 07-13 confirms the wording.</comment>
+  </data>
+  <data name="RootChange_StartedEmpty" xml:space="preserve">
+    <value>Backups now go to {0}. Your earlier backups are still in {1}; switch back to restore from them.</value>
+    <comment>Snackbar after the backup folder changed and the player declined the copy (UI-SPEC section 16 draft); {0} is the new folder, {1} the old one.</comment>
+  </data>
+  <data name="RootChange_Offline" xml:space="preserve">
+    <value>Backups now go to {0}. Earlier backups stay in {1}, which isn't connected right now.</value>
+    <comment>Snackbar after the backup folder changed while the old folder's drive is not connected (UI-SPEC section 16 draft); {0} is the new folder, {1} the old one.</comment>
+  </data>
+  <data name="RootChange_Same" xml:space="preserve">
+    <value>{0} is already your backup folder.</value>
+    <comment>Snackbar when the chosen backup folder is the one in use; nothing changes. {0} is the folder.</comment>
+  </data>
+  <data name="RootChange_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Choose the backup folder again when it has finished.</value>
+    <comment>Snackbar when the backup folder could not be changed because another operation started meanwhile.</comment>
+  </data>
+  <data name="RootChange_Refused_Title" xml:space="preserve">
+    <value>Backup folder not changed</value>
+    <comment>Title of the dialog that says why a chosen backup folder cannot be used with the old one (the folders overlap, one is not usable).</comment>
+  </data>
+  <data name="RootChange_Offer_Title" xml:space="preserve">
+    <value>Copy your backups to the new folder?</value>
+    <comment>Title of the copy offer (UI-SPEC section 9, G11).</comment>
+  </data>
+  <data name="RootChange_Offer_New" xml:space="preserve">
+    <value>New folder</value>
+    <comment>Label of the new backup folder in the copy offer.</comment>
+  </data>
+  <data name="RootChange_Offer_Current" xml:space="preserve">
+    <value>Current folder</value>
+    <comment>Label of the old backup folder in the copy offer.</comment>
+  </data>
+  <data name="RootChange_Offer_Copy" xml:space="preserve">
+    <value>Copy backups</value>
+    <comment>Button of the copy offer that copies the earlier backups to the new folder and is the default.</comment>
+  </data>
+  <data name="RootChange_Offer_Empty" xml:space="preserve">
+    <value>Start empty</value>
+    <comment>Button of the copy offer that switches to the new folder without copying.</comment>
+  </data>
+  <data name="RootChange_Offer_Facts" xml:space="preserve">
+    <value>{0} of {1} · {2}</value>
+    <comment>What the old folder holds in the copy offer: {0} the backups (1 backup, 14 backups), {1} the games (1 game, 5 games), {2} their size.</comment>
+  </data>
+  <data name="RootChange_Backups_One" xml:space="preserve">
+    <value>1 backup</value>
+    <comment>Count of backups in the copy offer, singular.</comment>
+  </data>
+  <data name="RootChange_Backups_Many" xml:space="preserve">
+    <value>{0} backups</value>
+    <comment>Count of backups in the copy offer, plural; {0} is the number.</comment>
+  </data>
+  <data name="RootChange_Games_One" xml:space="preserve">
+    <value>1 game</value>
+    <comment>Count of games in the copy offer, singular.</comment>
+  </data>
+  <data name="RootChange_Games_Many" xml:space="preserve">
+    <value>{0} games</value>
+    <comment>Count of games in the copy offer, plural; {0} is the number.</comment>
+  </data>
+  <data name="RootChange_Offer_Note" xml:space="preserve">
+    <value>If you start empty, the old backups stay in {0}. You can still restore from them by switching back.</value>
+    <comment>Caption under the copy offer (UI-SPEC section 9); {0} is the old folder.</comment>
+  </data>
+  <data name="RootChange_Offer_Unreadable" xml:space="preserve">
+    <value>The backups of {0} couldn't be read, so they can't be copied.</value>
+    <comment>Paragraph of the copy offer naming the games whose old archive folder could not be listed; {0} is their names.</comment>
+  </data>
 </root>

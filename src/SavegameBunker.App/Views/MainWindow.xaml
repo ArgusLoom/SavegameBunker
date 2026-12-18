@@ -113,6 +113,11 @@
                     <ui:SymbolIcon Symbol="Document24" />
                 </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Command="{Binding ChooseBackupFolderCommand}" Header="{x:Static p:Strings.Menu_ChangeBackupFolder}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="FolderArrowRight24" />
+                </MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem Header="{x:Static p:Strings.Menu_Theme}" IsEnabled="False" />
             <MenuItem

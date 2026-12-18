@@ -3280,5 +3280,157 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("ChangeSave_Saved", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Change backup folder….
+        /// </summary>
+        public static string Menu_ChangeBackupFolder {
+            get {
+                return ResourceManager.GetString("Menu_ChangeBackupFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups now go to {0}..
+        /// </summary>
+        public static string RootChange_Switched {
+            get {
+                return ResourceManager.GetString("RootChange_Switched", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups now go to {0}. Your earlier backups are still in {1}; switch back to restore from them..
+        /// </summary>
+        public static string RootChange_StartedEmpty {
+            get {
+                return ResourceManager.GetString("RootChange_StartedEmpty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups now go to {0}. Earlier backups stay in {1}, which isn't connected right now..
+        /// </summary>
+        public static string RootChange_Offline {
+            get {
+                return ResourceManager.GetString("RootChange_Offline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already your backup folder..
+        /// </summary>
+        public static string RootChange_Same {
+            get {
+                return ResourceManager.GetString("RootChange_Same", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is busy. Choose the backup folder again when it has finished..
+        /// </summary>
+        public static string RootChange_Busy {
+            get {
+                return ResourceManager.GetString("RootChange_Busy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup folder not changed.
+        /// </summary>
+        public static string RootChange_Refused_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Refused_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copy your backups to the new folder?.
+        /// </summary>
+        public static string RootChange_Offer_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to New folder.
+        /// </summary>
+        public static string RootChange_Offer_New {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_New", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current folder.
+        /// </summary>
+        public static string RootChange_Offer_Current {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Current", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copy backups.
+        /// </summary>
+        public static string RootChange_Offer_Copy {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Copy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Start empty.
+        /// </summary>
+        public static string RootChange_Offer_Empty {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Empty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} · {2}.
+        /// </summary>
+        public static string RootChange_Offer_Facts {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Facts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 backup.
+        /// </summary>
+        public static string RootChange_Backups_One {
+            get {
+                return ResourceManager.GetString("RootChange_Backups_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} backups.
+        /// </summary>
+        public static string RootChange_Backups_Many {
+            get {
+                return ResourceManager.GetString("RootChange_Backups_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 game.
+        /// </summary>
+        public static string RootChange_Games_One {
+            get {
+                return ResourceManager.GetString("RootChange_Games_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games.
+        /// </summary>
+        public static string RootChange_Games_Many {
+            get {
+                return ResourceManager.GetString("RootChange_Games_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to If you start empty, the old backups stay in {0}. You can still restore from them by switching back..
+        /// </summary>
+        public static string RootChange_Offer_Note {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The backups of {0} couldn't be read, so they can't be copied..
+        /// </summary>
+        public static string RootChange_Offer_Unreadable {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Unreadable", resourceCulture);
+            }
+        }
     }
 }

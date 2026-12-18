@@ -123,6 +123,25 @@ internal interface IShellEngine
     /// </summary>
     Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// What the new backup folder lacks of the archives the old one holds for <paramref name="games"/>, on resolved paths, and what the old
+    /// folder is like (G17). It reads and creates nothing; a failed result names why no copy may be offered. Call it inside a queued operation.
+    /// </summary>
+    Task<Result<RootComparison>> CompareRootsAsync(string fromRoot, string toRoot, IReadOnlyList<GameId> games, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Copies the archives of <paramref name="games"/> from <paramref name="fromRoot"/> to <paramref name="toRoot"/>. It only adds files to the
+    /// new folder and never replaces one; a cancel deletes the staging file of the archive that was running. Call it inside a queued
+    /// operation of kind <see cref="OperationKind.Relocation"/> and give it that operation's id.
+    /// </summary>
+    Task<Result<RelocationReport>> RelocateAsync(
+        string fromRoot,
+        string toRoot,
+        IReadOnlyList<GameId> games,
+        IProgress<OperationProgress>? progress,
+        OperationId operation,
+        CancellationToken cancellationToken);
+
     /// <summary>The portable form of an expanded save folder, with forward slashes and path variables where they apply.</summary>
     string ToSaveTemplate(string absolutePath);
 

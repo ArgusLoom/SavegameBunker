@@ -34,6 +34,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly CatalogChanges _changes;
     private readonly BackupFolderChooser _chooser;
     private readonly ChangeSaveFolderFlow _changeSaveFolder;
+    private readonly RootChangeFlow _rootChange;
     private CatalogLoad? _catalog;
     private readonly StartupFlow _startup;
     private readonly RecoveryFlow _recovery;
@@ -78,6 +79,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
         _changeSaveFolder = new ChangeSaveFolderFlow(engine, platform, dialogs, ui, _changes);
+        _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)));
         Gate = gate;
         ShowColumns = true;
 

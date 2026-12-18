@@ -32,6 +32,7 @@ internal sealed class FakeEngine : IShellEngine
     private Gate? _hold;
     private Gate? _listHold;
     private Gate? _loadHold;
+    private Gate? _compareHold;
     private int _backUpCalls;
     private int _probeCalls;
 
@@ -298,7 +299,66 @@ internal sealed class FakeEngine : IShellEngine
     public string? ResolveSaveFolder(string template) => template;
 
     /// <inheritdoc />
-    public Result<string> ResolveBackupRoot(CatalogLoad load) => Result.Ok("C:/fake/backups");
+    public Result<string> ResolveBackupRoot(CatalogLoad load) => Result.Ok(load.Data.BackupRootTemplate ?? "C:/fake/backups");
+
+    /// <summary>The backup folder the games list names; null is a list with no folder chosen yet.</summary>
+    public string? BackupRootTemplate
+    {
+        get => _data.BackupRootTemplate;
+        set => _data = _data with { BackupRootTemplate = value };
+    }
+
+    /// <summary>What a comparison of two backup folders answers; by default the old folder is there and nothing is missing at the new one.</summary>
+    public Func<string, string, IReadOnlyList<GameId>, Result<RootComparison>>? Compare { get; set; }
+
+    /// <summary>The comparisons made, in order, as "from|to".</summary>
+    public ConcurrentQueue<string> Comparisons { get; } = new();
+
+    /// <summary>Holds the next comparison open after it has started, until <see cref="Gate.Release"/> is called.</summary>
+    public Gate HoldCompare() => _compareHold = new Gate();
+
+    /// <inheritdoc />
+    public async Task<Result<RootComparison>> CompareRootsAsync(string fromRoot, string toRoot, IReadOnlyList<GameId> games, CancellationToken cancellationToken)
+    {
+        Comparisons.Enqueue(fromRoot + "|" + toRoot);
+        Events.Enqueue("compare");
+        if (_compareHold is { } hold)
+        {
+            _compareHold = null;
+            hold.Entered.TrySetResult();
+            await hold.Released.Task.WaitAsync(cancellationToken);
+        }
+
+        return Compare?.Invoke(fromRoot, toRoot, games) ?? Result.Ok(new RootComparison(BackupRootPresence.Available, 0, 0, 0, 0, 0, []));
+    }
+
+    /// <summary>
+    /// What a copy answers while it runs: the games it was asked for, the progress sink and the operation id. By default every game ends with
+    /// nothing copied and no problem.
+    /// </summary>
+    public Func<IReadOnlyList<GameId>, IProgress<OperationProgress>?, OperationId, CancellationToken, Task<Result<RelocationReport>>>? Relocate { get; set; }
+
+    /// <summary>The copies started, in order, as "from|to".</summary>
+    public ConcurrentQueue<string> Relocations { get; } = new();
+
+    /// <inheritdoc />
+    public async Task<Result<RelocationReport>> RelocateAsync(
+        string fromRoot,
+        string toRoot,
+        IReadOnlyList<GameId> games,
+        IProgress<OperationProgress>? progress,
+        OperationId operation,
+        CancellationToken cancellationToken)
+    {
+        Relocations.Enqueue(fromRoot + "|" + toRoot);
+        Events.Enqueue("relocate");
+        if (Relocate is { } scripted)
+        {
+            return await scripted(games, progress, operation, cancellationToken);
+        }
+
+        return Result.Ok(new RelocationReport([.. games.Select(game => new GameRelocation(game, 0, 0, []))]));
+    }
 
     /// <inheritdoc />
     public CatalogLoad CurrentCatalog => Catalog;
