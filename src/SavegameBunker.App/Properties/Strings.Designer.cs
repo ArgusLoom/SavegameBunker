@@ -3544,5 +3544,117 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Settings_OpenFolder", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Reopen last games list.
+        /// </summary>
+        public static string Menu_Reopen {
+            get {
+                return ResourceManager.GetString("Menu_Reopen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open log folder.
+        /// </summary>
+        public static string Menu_OpenLogFolder {
+            get {
+                return ResourceManager.GetString("Menu_OpenLogFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About SavegameBunker.
+        /// </summary>
+        public static string Menu_About {
+            get {
+                return ResourceManager.GetString("Menu_About", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups go to {0}.
+        /// </summary>
+        public static string Menu_BackupsGoTo {
+            get {
+                return ResourceManager.GetString("Menu_BackupsGoTo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No earlier games list is known..
+        /// </summary>
+        public static string Reopen_NoOffer {
+            get {
+                return ResourceManager.GetString("Reopen_NoOffer", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to That is the games list that is open now..
+        /// </summary>
+        public static string Reopen_SameList {
+            get {
+                return ResourceManager.GetString("Reopen_SameList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The file {0} is not there any more..
+        /// </summary>
+        public static string Reopen_Gone {
+            get {
+                return ResourceManager.GetString("Reopen_Gone", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About SavegameBunker.
+        /// </summary>
+        public static string About_Title {
+            get {
+                return ResourceManager.GetString("About_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker.
+        /// </summary>
+        public static string About_Name {
+            get {
+                return ResourceManager.GetString("About_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copies your game saves to a folder you choose and puts them back when you ask. No account, nothing to install..
+        /// </summary>
+        public static string About_Sentence {
+            get {
+                return ResourceManager.GetString("About_Sentence", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Built {0}.
+        /// </summary>
+        public static string About_Built {
+            get {
+                return ResourceManager.GetString("About_Built", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to © ArgusLoom.
+        /// </summary>
+        public static string About_Copyright {
+            get {
+                return ResourceManager.GetString("About_Copyright", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open the log folder.
+        /// </summary>
+        public static string About_LogFolder {
+            get {
+                return ResourceManager.GetString("About_LogFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string About_Close {
+            get {
+                return ResourceManager.GetString("About_Close", resourceCulture);
+            }
+        }
     }
 }

@@ -1716,4 +1716,60 @@
     <value>Open folder</value>
     <comment>Follow-up button of the settings-file snackbar; opens the folder that holds settings.json (UI-SPEC section 9, G11).</comment>
   </data>
+  <data name="Menu_Reopen" xml:space="preserve">
+    <value>Reopen last games list</value>
+    <comment>Settings menu item: opens the games list that was open the last time, or the one before the current one after a Reopen (UI-SPEC section 7, APP-09). The file name of the list is shown beside it. Phase 7 draft.</comment>
+  </data>
+  <data name="Menu_OpenLogFolder" xml:space="preserve">
+    <value>Open log folder</value>
+    <comment>Settings menu item that opens the folder of the log file (UI-SPEC section 7, APP-10).</comment>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>About SavegameBunker</value>
+    <comment>Settings menu item that opens the About dialog (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_BackupsGoTo" xml:space="preserve">
+    <value>Backups go to {0}</value>
+    <comment>Caption on top of the Settings menu; {0} is the backup folder (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Reopen_NoOffer" xml:space="preserve">
+    <value>No earlier games list is known.</value>
+    <comment>Tooltip of the disabled Reopen entry when no games list was recorded. Phase 7 draft wording.</comment>
+  </data>
+  <data name="Reopen_SameList" xml:space="preserve">
+    <value>That is the games list that is open now.</value>
+    <comment>Tooltip of the disabled Reopen entry when the recorded games list is the open one. Phase 7 draft wording.</comment>
+  </data>
+  <data name="Reopen_Gone" xml:space="preserve">
+    <value>The file {0} is not there any more.</value>
+    <comment>Tooltip of the disabled Reopen entry when the recorded file is gone; {0} is its path. Phase 7 draft wording.</comment>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>About SavegameBunker</value>
+    <comment>Title of the About dialog (UI-SPEC section 9).</comment>
+  </data>
+  <data name="About_Name" xml:space="preserve">
+    <value>SavegameBunker</value>
+    <comment>The product name, first in the heading of the About dialog.</comment>
+  </data>
+  <data name="About_Sentence" xml:space="preserve">
+    <value>Copies your game saves to a folder you choose and puts them back when you ask. No account, nothing to install.</value>
+    <comment>One-sentence description in the About dialog (UI-SPEC section 9, artboard 40).</comment>
+  </data>
+  <data name="About_Built" xml:space="preserve">
+    <value>Built {0}</value>
+    <comment>Build date in the About dialog; {0} is the date as the release build stamped it. Left out when the build has none.</comment>
+  </data>
+  <data name="About_Copyright" xml:space="preserve">
+    <value>© ArgusLoom</value>
+    <comment>Copyright part of the About dialog's second line.</comment>
+  </data>
+  <data name="About_LogFolder" xml:space="preserve">
+    <value>Open the log folder</value>
+    <comment>Link in the About dialog that opens the folder of the log file (UI-SPEC section 9, APP-10).</comment>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>The one button of the About dialog; it only dismisses and is the default (UI-SPEC section 9).</comment>
+  </data>
 </root>

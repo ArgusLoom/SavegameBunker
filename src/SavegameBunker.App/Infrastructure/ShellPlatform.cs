@@ -60,6 +60,9 @@ internal sealed class ShellPlatform : IShellPlatform
     }
 
     /// <inheritdoc />
+    public bool FileExists(string path) => Classify(path) is PathKind.JsonFile or PathKind.OtherFile;
+
+    /// <inheritdoc />
     public OpenResult OpenFolder(string path)
     {
         ArgumentNullException.ThrowIfNull(path);

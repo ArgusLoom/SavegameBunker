@@ -1,0 +1,233 @@
+using System.Reflection;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using SavegameBunker.App.Properties;
+using SavegameBunker.App.Tests.Harness;
+using SavegameBunker.App.ViewModels;
+using SavegameBunker.App.Views;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Logging;
+using Wpf.Ui.Appearance;
+
+namespace SavegameBunker.App.Tests.ViewModels;
+
+/// <summary>
+/// APP-10, UI-SPEC sections 7 and 9: About and the log folder. About names the product, the assembly version the title bar shows, the build
+/// date and the sentence, and opens the log folder; the Settings menu holds every entry of section 7 and only the theme entries are off.
+/// </summary>
+[Collection(StaFixtureDefinition.Name)]
+public sealed class AboutTests(StaHost host)
+{
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-226")]
+    public void The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright()
+    {
+        var about = new AboutViewModel("2.0.0", "9 Dec 2026", () => { });
+
+        Assert.Equal(Strings.About_Name + " 2.0.0", about.Heading);
+        Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Strings.About_Built), "9 Dec 2026") + " · " + Strings.About_Copyright, about.MetaLine);
+        Assert.Equal(Strings.About_Sentence, about.Sentence);
+        Assert.Equal(Strings.About_LogFolder, about.LogFolderText);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-226")]
+    public void A_part_that_is_unknown_is_left_out_with_its_separator()
+    {
+        Assert.Equal(Strings.About_Copyright, new AboutViewModel("2.0.0", null, () => { }).MetaLine);
+        Assert.Equal(Strings.About_Name, new AboutViewModel(null, "9 Dec 2026", () => { }).Heading);
+        Assert.Equal(Strings.About_Name, new AboutViewModel(" ", null, () => { }).Heading);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-226")]
+    public void The_version_is_the_assembly_version_that_the_title_bar_shows()
+    {
+        Assembly assembly = typeof(AboutViewModel).Assembly;
+
+        var about = AboutViewModel.FromAssembly(assembly, () => { });
+
+        Assert.Equal(Strings.About_Name + " " + AboutViewModel.VersionText(assembly.GetName().Version), about.Heading);
+        Assert.Equal("2.0.0", AboutViewModel.VersionText(assembly.GetName().Version));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-226")]
+    public async Task About_is_a_dialog_with_one_default_Close_button_and_its_log_link_opens_the_log_folder()
+    {
+        using AppWorld world = AppWorld.Create();
+        var ui = new ManualDispatcher();
+        var gate = new CommandGate();
+        var dialogs = new FakeDialogs(gate);
+        var platform = new FakePlatform();
+        using ShellViewModel shell = ShellRig.Create(new FakeEngine(), ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs, null, world.Log);
+        dialogs.WhileOpen = async (request, _) =>
+        {
+            ((AboutViewModel)request.Content!).OpenLogFolderCommand.Execute(null);
+            await shell.OpenTask;
+        };
+
+        shell.AboutCommand.Execute(null);
+        await shell.FlowTask.WaitAsync(Timeout, Ct);
+
+        DialogRequest request = Assert.Single(dialogs.Requests);
+        Assert.Equal(Strings.About_Title, request.Title);
+        Assert.IsType<AboutViewModel>(request.Content);
+        DialogButton close = Assert.Single(request.Buttons);
+        Assert.Equal(Strings.About_Close, close.Text);
+        Assert.True(close.IsDefault);
+        Assert.True(close.IsDismiss);
+        Assert.Equal([world.Log.Folder], platform.OpenedFolders);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-225")]
+    public async Task Open_log_folder_creates_the_folder_before_the_first_entry_and_opens_it()
+    {
+        using AppWorld world = AppWorld.Create();
+        world.Log.Level = LogLevel.Error;
+        var ui = new ManualDispatcher();
+        var platform = new FakePlatform();
+        using ShellViewModel shell = ShellRig.Create(new FakeEngine(), ui, TimeProvider.System, "C:/fake/games.json", platform, null, null, null, world.Log);
+        Assert.False(Directory.Exists(world.Log.Folder));
+
+        shell.OpenLogFolderCommand.Execute(null);
+        await shell.OpenTask.WaitAsync(Timeout, Ct);
+
+        Assert.True(Directory.Exists(world.Log.Folder));
+        Assert.Equal([world.Log.Folder], platform.OpenedFolders);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-225")]
+    public async Task A_log_folder_that_cannot_be_opened_is_said_in_the_status_text()
+    {
+        using AppWorld world = AppWorld.Create();
+        var ui = new ManualDispatcher();
+        var platform = new FakePlatform { FolderResult = new OpenResult(OpenOutcome.NotFound) };
+        using ShellViewModel shell = ShellRig.Create(new FakeEngine(), ui, TimeProvider.System, "C:/fake/games.json", platform, null, null, null, world.Log);
+
+        shell.OpenLogFolderCommand.Execute(null);
+        await shell.OpenTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.Equal(Strings.Open_NotFound, shell.StatusText);
+    }
+
+    private static ContextMenu Open(ContextMenu menu, FrameworkElement target)
+    {
+        menu.PlacementTarget = target;
+        menu.IsOpen = true;
+        return menu;
+    }
+
+    private static async Task InThemeAsync(ApplicationTheme theme, Func<Task> work)
+    {
+        SavegameBunker.App.Infrastructure.ThemeTokens.Attach(Application.Current);
+        ApplicationTheme before = ApplicationThemeManager.GetAppTheme();
+        ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+        try
+        {
+            await work();
+        }
+        finally
+        {
+            ApplicationThemeManager.Apply(before, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+        }
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-225")]
+    public async Task The_Settings_menu_holds_every_entry_of_the_spec_and_only_the_theme_is_off()
+    {
+        using AppWorld world = AppWorld.Create();
+        Directory.CreateDirectory(Path.GetDirectoryName(world.SettingsFile)!);
+        await File.WriteAllTextAsync(world.SettingsFile, """{ "lastCatalog": "C:/lists/retro.json" }""", Ct);
+        SettingsKeeper keeper = await SettingsKeeper.LoadAsync(world.Settings, world.Log, SettingsKeeper.LoadBound, TimeProvider.System, Ct);
+        await host.InvokeAsync(async () =>
+        {
+            var engine = new FakeEngine(("alpha", "Alpha Quest"))
+            {
+                StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: TimeProvider.System.GetLocalNow().DateTime, game: game.Value),
+            };
+            using WindowRig rig = WindowRig.OpenUnstarted(engine, settings: keeper, log: world.Log);
+            Task start = rig.Shell.StartAsync();
+            await rig.UntilAsync(() => start.IsCompleted);
+            await rig.Shell.ReopenTask;
+            await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+            await rig.SettleAsync();
+
+            Wpf.Ui.Controls.Button settings = Visuals.Get<Wpf.Ui.Controls.Button>(rig.Window, "SettingsButton");
+            ContextMenu menu = Open(settings.ContextMenu!, settings);
+            string[] expected =
+            [
+                Strings.Menu_ChangeBackupFolder, Strings.Menu_Refresh, Strings.Menu_OpenGamesList, Strings.Menu_Reopen, Strings.Menu_OpenLogFolder,
+                Strings.Menu_Theme, Strings.Menu_ThemeFollow, Strings.Menu_ThemeLight, Strings.Menu_ThemeDark, Strings.Menu_About,
+            ];
+            MenuItem[] items = [.. menu.Items.OfType<MenuItem>()];
+            Assert.Equal(expected, items.Select(item => (string)item.Header));
+            Assert.Equal(
+                [Strings.Menu_Theme, Strings.Menu_ThemeFollow, Strings.Menu_ThemeLight, Strings.Menu_ThemeDark],
+                items.Where(item => !item.IsEnabled).Select(item => (string)item.Header));
+            Assert.Equal("retro.json", items.First(item => (string)item.Header == Strings.Menu_Reopen).InputGestureText);
+
+            // The caption on top names the backup folder the sweep found.
+            string backupsGoTo = string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Strings.Menu_BackupsGoTo), "C:/fake/backups");
+            Assert.Contains(menu.Items.OfType<TextBlock>(), text => text.Text == backupsGoTo);
+        });
+    }
+
+    private static async Task<ShellDialog> ShownAsync(WindowRig rig)
+    {
+        await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any());
+        return Visuals.All(rig.Window).OfType<ShellDialog>().First();
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-226")]
+    public async Task About_shows_the_icon_at_88_the_texts_and_the_link_and_fits_the_smallest_window_in_both_themes(ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        using AppWorld world = AppWorld.Create();
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")), log: world.Log);
+            rig.Window.Width = rig.Window.MinWidth;
+            rig.Window.Height = rig.Window.MinHeight;
+            await rig.SettleAsync();
+
+            rig.Shell.AboutCommand.Execute(null);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            Image icon = Visuals.Get<Image>(dialog, "AboutIcon");
+            Assert.Equal(88, icon.ActualWidth);
+            Assert.Equal(88, icon.ActualHeight);
+            Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(icon));
+            string[] texts = [.. Visuals.All(dialog).OfType<TextBlock>().Select(text => text.Text)];
+            Assert.Contains(Strings.About_Title, texts);
+            Assert.Contains(Strings.About_Sentence, texts);
+            Assert.Contains(texts, text => text.StartsWith(Strings.About_Name + " ", StringComparison.Ordinal));
+            Assert.Contains(Strings.About_LogFolder, texts);
+            Wpf.Ui.Controls.Button close = Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "DialogButton:close");
+            Assert.Equal(Wpf.Ui.Controls.ControlAppearance.Primary, close.Appearance);
+
+            Point topLeft = dialog.TranslatePoint(default, rig.Window);
+            Assert.True(topLeft.Y >= 0, "The dialog starts above the window.");
+            Assert.True(topLeft.Y + dialog.ActualHeight <= rig.Window.ActualHeight, "The dialog runs past the bottom of the window.");
+            Assert.True(topLeft.X + dialog.ActualWidth <= rig.Window.ActualWidth, "The dialog runs past the right edge of the window.");
+            Assert.Empty(host.Binding.Errors);
+
+            close.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await rig.SettleAsync();
+        }));
+    }
+}

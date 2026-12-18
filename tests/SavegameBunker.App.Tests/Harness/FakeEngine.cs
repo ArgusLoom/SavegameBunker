@@ -124,9 +124,26 @@ internal sealed class FakeEngine : IShellEngine
             ArchiveName.ForBackup(_clock.GetLocalNow(), ArchiveKind.Complete),
             "C:/fake/backups/" + game.Value + "/archive.zip"));
 
+    /// <summary>Every path <see cref="LoadCatalogAsync"/> was asked to open, in order: a test proves a list was, or was never, read.</summary>
+    public ConcurrentQueue<string> LoadPaths { get; } = new();
+
+    /// <summary>When it returns a load for a path, <see cref="LoadCatalogAsync"/> gives that load instead of <see cref="Catalog"/>.</summary>
+    public Func<string, CatalogLoad?>? LoadOverride { get; set; }
+
+    /// <summary>The paths written as the open games list through <see cref="RecordOpenCatalogAsync"/>, in order.</summary>
+    public ConcurrentQueue<string> Recorded { get; } = new();
+
+    /// <inheritdoc />
+    public Task RecordOpenCatalogAsync(string path, CancellationToken cancellationToken)
+    {
+        Recorded.Enqueue(path);
+        return Task.CompletedTask;
+    }
+
     /// <inheritdoc />
     public async Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken)
     {
+        LoadPaths.Enqueue(path);
         Events.Enqueue("load");
         if (_loadHold is { } hold)
         {
@@ -135,7 +152,7 @@ internal sealed class FakeEngine : IShellEngine
             await hold.Released.Task.WaitAsync(cancellationToken);
         }
 
-        return LoadThrows is { } failure ? throw failure : Catalog;
+        return LoadThrows is { } failure ? throw failure : LoadOverride?.Invoke(path) ?? Catalog;
     }
 
     /// <inheritdoc />

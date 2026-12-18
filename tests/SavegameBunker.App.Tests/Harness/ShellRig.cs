@@ -15,9 +15,10 @@ internal static class ShellRig
         IShellPlatform? platform = null,
         CommandGate? gate = null,
         IShellDialogs? dialogs = null,
-        SettingsKeeper? settings = null)
+        SettingsKeeper? settings = null,
+        SavegameBunker.Core.Logging.FileLog? log = null)
     {
         CommandGate shared = gate ?? new CommandGate();
-        return new ShellViewModel(engine, ui, clock, catalogPath, platform ?? new FakePlatform(), shared, dialogs ?? new FakeDialogs(shared), settings);
+        return new ShellViewModel(engine, ui, clock, catalogPath, platform ?? new FakePlatform(), shared, dialogs ?? new FakeDialogs(shared), settings, log);
     }
 }

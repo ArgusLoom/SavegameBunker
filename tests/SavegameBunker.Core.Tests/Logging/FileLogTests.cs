@@ -67,6 +67,22 @@ public sealed partial class FileLogTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-LOG-010")]
+    public async Task The_log_folder_is_created_without_an_entry_so_it_can_be_opened_before_the_first_one()
+    {
+        var log = Log(LogLevel.Error);
+        Assert.False(Directory.Exists(Folder));
+
+        await log.EnsureFolderAsync();
+
+        Assert.True(Directory.Exists(Folder));
+        Assert.False(File.Exists(Active));
+        log.Write(LogLevel.Error, "after");
+        await log.FlushAsync();
+        Assert.Single(await File.ReadAllLinesAsync(Active, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-LOG-002")]
     public async Task A_level_lets_through_itself_and_the_levels_above_and_a_change_applies_to_the_next_entry()
     {

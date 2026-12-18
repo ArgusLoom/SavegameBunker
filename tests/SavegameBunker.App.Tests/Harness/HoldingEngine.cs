@@ -43,6 +43,9 @@ internal sealed class HoldingEngine : IShellEngine
     public Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken) => _inner.LoadCatalogAsync(path, cancellationToken);
 
     /// <inheritdoc />
+    public Task RecordOpenCatalogAsync(string path, CancellationToken cancellationToken) => _inner.RecordOpenCatalogAsync(path, cancellationToken);
+
+    /// <inheritdoc />
     public Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
         _inner.BackUpAsync(request, new Hold(this, progress), cancellationToken);
 

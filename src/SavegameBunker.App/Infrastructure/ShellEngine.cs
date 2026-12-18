@@ -61,6 +61,10 @@ internal sealed class ShellEngine : IShellEngine
     }
 
     /// <inheritdoc />
+    public async Task RecordOpenCatalogAsync(string path, CancellationToken cancellationToken) =>
+        _ = await _engine.Catalog.RecordOpenCatalogAsync(path, cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
     public Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
         _engine.Backup.EnsureBackupAsync(request, progress, cancellationToken);
 

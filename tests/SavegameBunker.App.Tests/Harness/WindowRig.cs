@@ -1,6 +1,7 @@
 using System.Windows;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
+using SavegameBunker.Core.Logging;
 
 namespace SavegameBunker.App.Tests.Harness;
 
@@ -42,13 +43,13 @@ internal sealed class WindowRig : IDisposable
     public Size StartSize { get; }
 
     /// <summary>Opens the window over <paramref name="engine"/>, loads the catalog and, with <paramref name="settle"/>, waits for the first sweep.</summary>
-    public static async Task<WindowRig> OpenAsync(FakeEngine engine, bool settle = true, FakePlatform? platform = null)
+    public static async Task<WindowRig> OpenAsync(FakeEngine engine, bool settle = true, FakePlatform? platform = null, SettingsKeeper? settings = null, FileLog? log = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         var ui = new ManualDispatcher();
         var gate = new CommandGate();
         var dialogs = DialogHost.ForCurrentThread(gate);
-        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs);
+        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs, settings, log);
         var window = new MainWindow(shell, dialogs);
         var startSize = new Size(window.Width, window.Height);
         Visuals.ShowOffScreen(window);
@@ -68,13 +69,13 @@ internal sealed class WindowRig : IDisposable
     /// Opens the window like <see cref="OpenAsync"/> but starts nothing: no load, no sweep. A test of the start calls
     /// <c>Shell.StartAsync()</c> itself and looks at the window while a step is held.
     /// </summary>
-    public static WindowRig OpenUnstarted(FakeEngine engine, FakePlatform? platform = null)
+    public static WindowRig OpenUnstarted(FakeEngine engine, FakePlatform? platform = null, SettingsKeeper? settings = null, FileLog? log = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         var ui = new ManualDispatcher();
         var gate = new CommandGate();
         var dialogs = DialogHost.ForCurrentThread(gate);
-        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs);
+        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs, settings, log);
         var window = new MainWindow(shell, dialogs);
         var startSize = new Size(window.Width, window.Height);
         Visuals.ShowOffScreen(window);

@@ -63,6 +63,9 @@ internal interface IShellEngine
     /// <summary>Opens the catalog at <paramref name="path"/> and returns what the load produced; never throws for a file problem.</summary>
     Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken);
 
+    /// <summary>Writes the marker a second copy reads to name the games list that is open (CAT-06); a failure only drops the path from that notice.</summary>
+    Task RecordOpenCatalogAsync(string path, CancellationToken cancellationToken);
+
     /// <summary>Runs <c>EnsureBackup</c> for one game; the result carries every failure, nothing is thrown across.</summary>
     Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken);
 

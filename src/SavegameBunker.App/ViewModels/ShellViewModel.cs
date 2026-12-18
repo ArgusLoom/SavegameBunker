@@ -5,6 +5,7 @@ using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Logging;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
@@ -41,12 +42,16 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly RecoveryFlow _recovery;
     private GameId[] _startGames = [];
     private RootInfo? _rootInfo;
+    private readonly FileLog? _log;
+    private readonly RelayCommand _reopen;
+    private readonly RelayCommand<object> _openLog;
+    private readonly RelayCommand<object> _about;
 
     /// <summary>
     /// Creates the view model and attaches its bridge to the queue, which must happen before the first
     /// operation starts. <paramref name="catalogPath"/> is the catalog the window shows.
     /// </summary>
-    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath, IShellPlatform platform, CommandGate gate, IShellDialogs dialogs, SettingsKeeper? settings = null)
+    public ShellViewModel(IShellEngine engine, IUiDispatcher ui, TimeProvider clock, string catalogPath, IShellPlatform platform, CommandGate gate, IShellDialogs dialogs, SettingsKeeper? settings = null, FileLog? log = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(ui);
@@ -59,6 +64,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _ui = ui;
         _platform = platform;
         Settings = settings;
+        _log = log;
         Dialogs = dialogs;
         Snackbar = new SnackbarViewModel(clock, ui);
         _catalogPath = catalogPath;
@@ -108,6 +114,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
         BackUpGamesCommand = Gate.MakeStart(BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
         BackUpSelectedCommand = Gate.MakeStart(BackUpSelectedGames, () => _catalog is { Fatal: null } && SelectedTargets().Count > 0);
+        _reopen = Gate.MakeStart(() => _ = _log, () => false);
+        _openLog = Gate.MakeWindowAction<object>(_ => _ = _log);
+        _about = Gate.MakeWindowAction<object>(_ => _ = _log);
         ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => ShowBackupFolder());
         DismissRunResultCommand = Gate.MakeWindowAction<object>(_ => Band.DismissResult());
         OpenSaveFolderCommand = Gate.MakeWindowAction<RowViewModel>(OpenSaveFolder, row => row is not null);
@@ -170,6 +179,26 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             Settings.NoteGame(Rows.SelectedGameId?.Value);
         }
     }
+
+    /// <summary>The file name of the games list the Settings menu offers to reopen; empty when there is none or it cannot be used.</summary>
+    [ObservableProperty]
+    public partial string ReopenName { get; private set; } = string.Empty;
+
+    /// <summary>The path of the offered list, or why it is not offered.</summary>
+    [ObservableProperty]
+    public partial string ReopenToolTip { get; private set; } = string.Empty;
+
+    /// <summary>Opens the games list the last run had open (Settings menu); disabled while it is the open one, unknown or gone.</summary>
+    public RelayCommand ReopenCommand => _reopen;
+
+    /// <summary>The check of the Reopen offer in flight, for a test to wait for; completed when none runs.</summary>
+    internal Task ReopenTask { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Opens the folder of the log file (Settings menu and About).</summary>
+    public RelayCommand<object> OpenLogFolderCommand => _openLog;
+
+    /// <summary>Shows the About dialog.</summary>
+    public RelayCommand<object> AboutCommand => _about;
 
     /// <summary>The games and the selection.</summary>
     public RowListViewModel Rows { get; }

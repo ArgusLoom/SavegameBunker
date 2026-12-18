@@ -61,6 +61,9 @@ internal interface IShellPlatform
     /// </summary>
     OpenResult OpenInEditor(string path);
 
+    /// <summary>True when <paramref name="path"/> is a file that exists now. Reads the disk, so a caller asks it off the UI thread.</summary>
+    bool FileExists(string path);
+
     /// <summary>Asks for a folder, starting at <paramref name="startFolder"/>; null when the user cancels.</summary>
     Task<string?> PickFolderAsync(string title, string? startFolder);
 

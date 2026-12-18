@@ -17,6 +17,9 @@ internal sealed class FakePlatform : IShellPlatform
     /// <summary>What <see cref="PickFolderAsync"/> answers; null is a cancelled picker.</summary>
     public string? PickedFolder { get; set; }
 
+    /// <summary>The files <see cref="FileExists"/> says are gone; every other file exists.</summary>
+    public HashSet<string> MissingFiles { get; } = [];
+
     /// <summary>What <see cref="InspectDrive"/> answers; null by default, which the dialog shows as no drive information.</summary>
     public DriveFacts? Drive { get; set; }
 
@@ -47,6 +50,9 @@ internal sealed class FakePlatform : IShellPlatform
 
         return EditorResult;
     }
+
+    /// <inheritdoc />
+    public bool FileExists(string path) => !MissingFiles.Contains(path);
 
     /// <inheritdoc />
     public Task<string?> PickFolderAsync(string title, string? startFolder) => Task.FromResult(PickedFolder);
