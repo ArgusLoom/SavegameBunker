@@ -41,6 +41,12 @@ public sealed partial class V2Driver : IEngineDriver
     public DriverKind Kind => DriverKind.V2;
 
     /// <summary>
+    /// The engine this driver built, for a test that tells a story across several services (the upgrade drill) and so cannot
+    /// go through the neutral driver interfaces. Internal on purpose: contracts never see a Core type.
+    /// </summary>
+    internal EngineServices Engine => _engine;
+
+    /// <summary>
     /// A synthetic, deterministic set of known folders under the temp directory: absolute and
     /// host-shaped on every OS, and never the real machine's, because v2 takes its folders as input.
     /// </summary>

@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "The v2 archive relocator: copying each game's archives to a new backup folder through staging, verifying every copy, never overwriting, idempotent, with its fault rows; the engine half of 'change backup folder'"
-last_verified: 2026-12-11
+last_verified: 2026-12-18
 status: stable
 applies_to: v2
 sources:
@@ -12,7 +12,7 @@ sources:
 
 # Archive relocation
 
-Entries for `ArchiveRelocator` (BAK-15, reached as `EngineServices.Relocator`): the engine half of "change backup folder". Phase 7 wires it to the UI; until then only tests call it. The tests hold the behaviour and this page maps each ID to its test. The relocator has no acceptance driver member and no acceptance test: it exists only in v2, so the Core tests are its proof.
+Entries for `ArchiveRelocator` (BAK-15, reached as `EngineServices.Relocator`): the engine half of "change backup folder". Phase 7 wires it to the UI; until then only tests call it. The tests hold the behaviour and this page maps each ID to its test. The relocator has no acceptance driver member and no contract: it exists only in v2, so the Core tests are its proof. The one acceptance test that uses it is the upgrade drill (BHV-BACKUP-355), which tells a story across the engine and so takes the engine from the driver.
 
 The relocator only adds files to the new folder. For each game it lists the source archives; a game with none stops there and creates nothing. Otherwise it creates the game's folder at the new root, sweeps the engine's stale staging files (`.<32 hex>.zip.tmp`, BHV-BACKUP-343) there, and handles each archive in listing order. When the name is free it copies to a hidden `.<guid>.zip.tmp`, verifies the copy like a fresh backup (the same verifier), compares the copy's whole-file SHA-256 with its original's, and only then publishes without replacing. When the name is taken, the same hash comparison decides between "already present" and a conflict. The originals are never passed to a mutating call, and an existing archive is never replaced. An old root that does not exist (an unplugged drive, an offline share) is refused with `BackupRootUnavailable` before any write, because it would otherwise list as "no archives" and end as an empty success. A problem with one archive or game is in the report (`GameRelocation.Problems`) and the rest still run.
 
@@ -107,3 +107,7 @@ The two roots are compared on resolved paths (BHV-BACKUP-354), so a link or a ju
 ### BHV-BACKUP-354 — One folder under two spellings is refused as the same root, by the comparison and the copy
 - **Test:** `RootComparisonTests.One_folder_under_two_spellings_is_refused_as_the_same_root_by_the_comparison_and_the_copy` (a symlink to the old root, a symlink to a folder inside it, a junction to it on Windows, and a trailing separator) and `RootComparisonTests.A_root_that_does_not_resolve_in_time_is_unknown_and_names_that_root` (Core tests)
 - **Why it matters:** T-07-08, T-07-09. Both roots are resolved through the bounded canonicalizer before any read or write, in one private rule that `CompareRootsAsync` and `RelocateAsync` share, so the offer and the copy cannot disagree. Equal or nested resolved roots fail with `RelocationSameRoot` and the file seam sees no counted call. A root that does not resolve within the 3 second limit fails with `LayoutUnknown` naming it and never as a pass. A root that does not exist yet resolves through its nearest existing parent. An old root that is missing or offline is not resolved: it holds nothing to copy and keeps its own answers (BHV-BACKUP-333, BHV-BACKUP-353).
+
+### BHV-BACKUP-355 — A v1 backup folder is listed and restored in v2, and stays usable after a move to a new folder
+- **Test:** `UpgradeDrillTests.A_v1_backup_folder_is_listed_and_restored_and_stays_usable_after_a_move_to_a_new_folder`, `UpgradeDrillTests.An_archive_the_player_renamed_in_v1_is_listed_without_a_v1_name_and_restores` and `UpgradeDrillTests.Copying_to_a_new_folder_leaves_the_v1_folder_byte_identical_and_a_second_copy_copies_nothing` (acceptance tests, both legs)
+- **Why it matters:** APP-08, criterion 4, T-07-52. Two games, three archives written by v1 (one renamed by the player, listed with no v1 name and restorable) are opened by the real engine, listed newest first, restored with a yes (the saves become the two fixture files and the earlier saves are in a new v2 archive), compared with an empty new folder (every archive missing), copied (all copied, the old folder byte-identical by SHA-256), switched through the one catalog writer, listed from the new folder in the same order and restored again. The fixtures are only read; the drill works on copies. **Known, found by the drill:** after a restore of a v1 archive the status check reads Changed, because the safety copy is the first archive with a manifest and a v1 archive has no manifest to match the saves against; one Back up press settles it and nothing is at risk. The drill pins this as found, and the owner decides whether the upgrade path should say otherwise.

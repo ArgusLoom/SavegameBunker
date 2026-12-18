@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-18] update | phase 7 plan 13, the upgrade drill
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-355: a v1 backup folder with two games and a renamed archive is listed and restored by the real engine, copied to a new folder, listed and restored again from there. It also records what the drill found: a restored v1 archive reads as Changed afterwards.
+
 ## [2026-12-18] update | phase 7 plan 12, the log and the unexpected error
 
 `behaviors/ui-shell.md` gains BHV-UI-227 and 228: the player's report of an unexpected error with Show details, and every failure (a faulted operation, a step of the start, an action of the window) going through it in order. `behaviors/settings-and-log.md` gains BHV-LOG-008 and 009: what a run writes (ids, paths, counts, codes only) and what each level keeps. BHV-UI-057 and 061 point at the new report.
