@@ -1078,6 +1078,34 @@ public abstract class RestoreContract : AcceptanceContract
     }
 
     /// <summary>A game whose save folder holds one file.</summary>
+    // Every test makes its own engine over its own world, and xUnit runs the test classes side by side. Restores in two such
+    // engines must not see each other's bookkeeping: a journal one restore writes and deletes is no reason for the other to fail.
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-154")]
+    [Trait("Slice", "Restore")]
+    public async Task Restores_in_separate_engines_running_side_by_side_all_succeed()
+    {
+        async Task<RestoreOutcome> OneAsync()
+        {
+            var driver = CreateDriver();
+            using var world = TestWorld.Create();
+            var game = WithSaveFile(world);
+            var archive = await BackUpAsync(driver, game);
+            File.WriteAllText(Path.Combine(game.SaveDir, "save.dat"), "mutated");
+            RestoreOutcome last = await RestoreAsync(driver, game, archive);
+            for (int round = 0; round < 4 && last.Kind == OutcomeKind.Restored; round++)
+            {
+                last = await RestoreAsync(driver, game, archive);
+            }
+
+            return last;
+        }
+
+        RestoreOutcome[] outcomes = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Task.Run(OneAsync, TestContext.Current.CancellationToken)));
+
+        Assert.All(outcomes, AssertRestored);
+    }
+
     private static Setup WithSaveFile(TestWorld world)
     {
         var game = NewGame(world);
