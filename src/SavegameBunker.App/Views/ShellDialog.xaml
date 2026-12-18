@@ -165,6 +165,50 @@
                 <ContentControl Content="{Binding Choice}" ContentTemplate="{StaticResource FolderFieldTemplate}" />
             </StackPanel>
         </DataTemplate>
+
+        <!--
+            The content of the copy offer (artboard 31): the new folder and the current folder as two label rows, each with its facts
+            under the path. A long path wraps inside the dialog and never pushes the buttons out of the window.
+        -->
+        <DataTemplate DataType="{x:Type vm:CopyOfferViewModel}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    Margin="0,0,16,12"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.RootChange_Offer_New}" />
+                <StackPanel Grid.Column="1" Margin="0,0,0,12">
+                    <TextBlock
+                        x:Name="OfferNewFolder"
+                        Style="{StaticResource BodyText}"
+                        Text="{Binding NewFolder}"
+                        TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource LabelText}" Text="{Binding NewFacts}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <TextBlock
+                    Grid.Row="1"
+                    Margin="0,0,16,0"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.RootChange_Offer_Current}" />
+                <StackPanel Grid.Row="1" Grid.Column="1">
+                    <TextBlock
+                        x:Name="OfferCurrentFolder"
+                        Style="{StaticResource BodyText}"
+                        Text="{Binding CurrentFolder}"
+                        TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource LabelText}" Text="{Binding CurrentFacts}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
     </UserControl.Resources>
 
     <!--

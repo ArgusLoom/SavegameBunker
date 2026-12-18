@@ -823,6 +823,18 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
+    private async Task ChooseOrChangeFolderAsync(CatalogLoad catalog)
+    {
+        if (HasBackupFolder(catalog))
+        {
+            await _rootChange.RunAsync(catalog, CancellationToken.None).ConfigureAwait(false);
+        }
+        else
+        {
+            await ChooseFolderAsync(catalog).ConfigureAwait(false);
+        }
+    }
+
     private bool QueueMayStart => CommandGate.CanStartIn(_engine.Queue.Current);
 
     // The fix of a failure that names the backup folder: the same dialog as the first backup, then the list shows the new folder.
@@ -830,7 +842,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         if (_catalog is { } catalog && QueueMayStart)
         {
-            FlowTask = ObserveAsync(() => ChooseFolderAsync(catalog));
+            // A list that has a folder already gets the full change: compare, offer a copy, switch. The first folder is stored as before.
+            FlowTask = ObserveAsync(() => ChooseOrChangeFolderAsync(catalog));
         }
     }
 

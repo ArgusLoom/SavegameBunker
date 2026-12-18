@@ -221,7 +221,7 @@ verdict and the per-game actions.
 - **When:** the user presses Backup folder
 - **Then:** a folder picker titled "Select the folder SavegameBunker writes backups to" opens on the current backup folder; cancelling writes nothing and shows no message; choosing a folder stores it exactly as picked, on whatever volume it is, and reports "Backup folder updated. Older backups stay in {0}." or, when none was set, "Backup folder set to {0}."; nothing already backed up is moved; the free-space hint and every row's verdict are recomputed against the new folder
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1181-L1217@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L276-L277@v1.0.2`, [destination is the user's choice](../invariants/destination-is-the-users-choice.md)
-- **v2 coverage:** UI acceptance script
+- **v2 coverage:** revised by APP-08 on 2026-12-18: v2 offers Change backup folder in the Settings menu and the band, compares the new folder with the old one, and offers to copy what it lacks or to start empty ([BHV-UI-205](ui-shell.md#bhv-ui-205--change-backup-folder-is-one-command-from-the-settings-menu-the-band-the-overlap-notice-and-the-fix-of-a-failed-backup), [BHV-UI-206](ui-shell.md#bhv-ui-206--a-new-backup-folder-that-lacks-backups-is-offered-a-copy-and-cancel-changes-nothing), [BHV-UI-207](ui-shell.md#bhv-ui-207--the-comparison-is-one-queued-operation-and-an-old-folder-that-is-offline-gone-or-already-covered-switches-with-no-offer), [BHV-UI-208](ui-shell.md#bhv-ui-208--start-empty-never-touches-the-old-folder-and-switching-back-finds-the-old-backups))
 
 ### BHV-UI-028 — Open the games list in the editor
 - **Given:** the games list file exists
