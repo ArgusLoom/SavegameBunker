@@ -168,6 +168,12 @@ internal sealed class StatusSweep
             }
         }
 
+        // A list without games has no game to probe the root for, but the status bar still names the folder the list holds.
+        if (probed is null && CurrentWork() is { } empty)
+        {
+            PostRoot(empty.Catalog);
+        }
+
         context.SetCurrentGame(null);
         fault?.Throw();
     }
