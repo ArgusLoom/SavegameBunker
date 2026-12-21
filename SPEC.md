@@ -172,6 +172,8 @@ catalog) actually appear.
 >   trailing comma therefore counts as a file that cannot be read. Such a file is reported once ("The settings file
 >   couldn't be read, so default settings are used. The file was left as it is."), the defaults are used, and the file is never written, because
 >   the player may have it open in an editor.
+> - A settings file that takes longer than 500 ms to read does not hold the start: the run uses the defaults. The save at exit then reads the
+>   file again and changes only what the run noted, so those defaults never replace an entry.
 > - A settings file or a log that cannot be written never keeps the window open and never stops a backup.
 >
 > The log is `%LOCALAPPDATA%\SavegameBunker\logs\savegamebunker.log`, written by hand without a logging library, rotated at 1 MB with the newest five files kept, one whole line per entry

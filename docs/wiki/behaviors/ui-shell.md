@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "What the v2 main window does through the operation queue: a backup from the window, the view-model boundary, when a command may start or cancel, one writer of row state, and a faulted body"
-last_verified: 2026-12-18
+last_verified: 2026-12-21
 status: stable
 applies_to: v2
 sources:
@@ -13,6 +13,7 @@ sources:
   - .planning/phases/07-app-shell/07-10-PLAN.md
   - .planning/phases/07-app-shell/07-11-PLAN.md
   - .planning/phases/07-app-shell/07-12-PLAN.md
+  - 11887e8
 ---
 
 # UI shell (v2 window)

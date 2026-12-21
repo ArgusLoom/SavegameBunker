@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-21] update | phase 7 interim review, folder switch, close and settings
+
+`behaviors/ui-shell.md` updates three entries after the interim review (fix `11887e8`). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.
+
 ## [2026-12-18] update | phase 7 plan 13, acceptance script, spec and decisions
 
 `behaviors/ui-acceptance-script.md` is rewritten to the v2 window as built (UIA-001 to 066): the items of the main window carry the texts of `Strings.resx`, the items of surfaces that Phase 8 builds (UIA-010, 035 to 043, 049, 051, 053) are marked with their reason, and UIA-054 to 066 are new (start order, copy offer, recovery, leftover notice, Back up anyway, cancel, games list changed outside, Reopen, window place and settings, the close question, Ctrl+B behind a dialog, keyboard). `ui-main-window.md` and `ui-dialogs.md` give every entry built in this phase its test or script item, "superseded" or "deferred (Phase 8)". `SPEC.md` and `docs/DECISIONS.md` carry the v2 settings file and log, the recovery prompt and the Restore lock, the backup-folder change with the copy rule, the start and close rules, and the error dialogs; `06-UI-SPEC.md` section 16 collects the draft texts of plans 07-05 to 07-12.
