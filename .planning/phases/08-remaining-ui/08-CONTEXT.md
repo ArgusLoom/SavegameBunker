@@ -28,6 +28,18 @@ after filtering, 125-150 % text scaling. Scope and success criteria are in ROADM
   so the rule belongs to the delete flow. Simplest safe form: the refusal covers every archive of that game,
   not only the one the journal names.
 
+### D-03 to D-06: research open questions, decided by Claude on the recommendation (owner 2026-12-21: "follow your recommendations"); the owner may revise them at acceptance
+- **D-03 Add game and a missing save folder:** the same rule as Change save folder (BHV-UI-203/204): a folder
+  that does not exist is refused, except when it comes from a known-game suggestion, where the game may not
+  have written its first save yet.
+- **D-04 Stale selection:** Ctrl+B and Ctrl+R act only on a visible, focused game. A game the filter hides is
+  never the target, even when it was selected or ticked before.
+- **D-05 Deleting a backup is a queue operation:** a new `OperationKind.Delete` in Core, so the delete is
+  gated, cancellable before it starts and shown like every other operation (no flow-owned busy flag).
+- **D-06 Find games, games already in the list:** a count only ("‹n› already in your list"), plus the names of
+  left-out shared games.
+- UIA-047 (the diagnostic hook) stays an open owner question from Phase 7.
+
 ### Claude's Discretion
 - Everything else follows v1 behaviour and `06-UI-SPEC.md`. New flows are their own classes in
   `App/ViewModels/` and do not widen `ShellStartup` or `ShellActions` (interim review, 2026-12-21).
