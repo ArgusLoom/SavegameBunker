@@ -120,7 +120,7 @@ internal static class CloseFlow
 
 /// <summary>
 /// Runs the close flow for the window: it asks <see cref="CloseFlow.Decide"/>, shows what the decision says, cancels what may be
-/// cancelled and waits for the queue. It answers whether the window may close now; it never closes anything itself.
+/// cancelled and waits for that work to end. It answers whether the window may close now; it never closes anything itself.
 /// </summary>
 internal sealed class CloseCoordinator
 {
@@ -213,13 +213,13 @@ internal sealed class CloseCoordinator
         }
     }
 
-    // Waits for the queue to go idle. After the bound the phase is read again: in the final step the wait goes on without limit, because
+    // Waits for the work to end, not for a background check that starts again after it: that one never holds the window. After the bound the phase is read again: in the final step the wait goes on without limit, because
     // ending the process there could leave the folder half-written; anywhere else the work is abandoned to the process exit.
     private async Task<bool> WaitAsync()
     {
         while (true)
         {
-            Task waiting = _queue.Drained.WaitAsync(Bound, _clock);
+            Task waiting = _queue.UserWorkEnded.WaitAsync(Bound, _clock);
             IsWaiting = true;
             try
             {

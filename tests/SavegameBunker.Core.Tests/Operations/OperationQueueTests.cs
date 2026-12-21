@@ -469,6 +469,33 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    public async Task UserWorkEnded_waits_for_the_user_operation_and_not_for_the_sweep_that_starts_again()
+    {
+        (OperationQueue queue, _) = NewQueue();
+        Assert.True(queue.UserWorkEnded.IsCompleted);
+        TaskCompletionSource sweepEntered = NewGate();
+        queue.TryStart(UntilCancelled(OperationKind.StatusSweep, sweepEntered));
+        await sweepEntered.Task;
+        Assert.True(queue.UserWorkEnded.IsCompleted);
+        TaskCompletionSource entered = NewGate();
+        TaskCompletionSource release = NewGate();
+
+        queue.TryStart(Blocked(OperationKind.Backup, entered, release));
+
+        // Pending from the moment it is accepted, also while the sweep still makes way for it.
+        Assert.False(queue.UserWorkEnded.IsCompleted);
+        await entered.Task;
+        Assert.False(queue.UserWorkEnded.IsCompleted);
+        release.SetResult();
+        await queue.UserWorkEnded;
+
+        Assert.Equal(OperationKind.StatusSweep, queue.Current.Kind);
+        Assert.False(queue.Drained.IsCompleted);
+        queue.CancelCurrent();
+        await queue.Drained;
+    }
+
+    [Fact]
     public async Task StartedAtUtc_is_the_injected_clock_at_the_start_and_cleared_when_idle()
     {
         _clock.SetUtcNow(new DateTimeOffset(2030, 5, 6, 7, 8, 9, TimeSpan.Zero));

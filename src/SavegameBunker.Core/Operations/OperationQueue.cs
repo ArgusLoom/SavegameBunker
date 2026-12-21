@@ -35,6 +35,7 @@ public sealed class OperationQueue
     private readonly TimeProvider _clock;
     private readonly Queue<Action<IOperationObserver>> _outbox = new();
     private TaskCompletionSource _drained = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private TaskCompletionSource _userWorkEnded = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IOperationObserver? _observer;
     private OperationState _current = new(0, null, null, QueuePhase.Idle, null, false, null);
     private Slot? _running;
@@ -50,6 +51,7 @@ public sealed class OperationQueue
         ArgumentNullException.ThrowIfNull(timeProvider);
         _clock = timeProvider;
         _drained.SetResult();
+        _userWorkEnded.SetResult();
     }
 
     /// <summary>The latest state. It starts as idle with Version 0, which no observer is told about.</summary>
@@ -66,6 +68,22 @@ public sealed class OperationQueue
             lock (_gate)
             {
                 return _drained.Task;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A task that is completed while no operation but the background status sweep runs or waits to start, so
+    /// <see cref="TryStart"/> accepts a user operation again. Unlike <see cref="Drained"/> it does not wait for a sweep
+    /// that starts again after the operation that pre-empted it, and the observer may not have been told of the end yet.
+    /// </summary>
+    public Task UserWorkEnded
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _userWorkEnded.Task;
             }
         }
     }
@@ -178,9 +196,14 @@ public sealed class OperationQueue
         Deliver();
     }
 
-    // Under the lock: numbers an operation; it holds no slot until Run.
+    // Under the lock: numbers an accepted operation; it holds no slot until Run.
     private Slot NewSlot(OperationRequest request)
     {
+        if (request.Kind != OperationKind.StatusSweep && _userWorkEnded.Task.IsCompleted)
+        {
+            _userWorkEnded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
         var id = new OperationId(++_lastId);
         return new Slot(id, request, new OperationContext(this, id));
     }
@@ -266,6 +289,12 @@ public sealed class OperationQueue
             else
             {
                 Run(next);
+            }
+
+            // After the new state is in place, so a waiter never reads the operation that has ended.
+            if (next is null || next.Request.Kind == OperationKind.StatusSweep)
+            {
+                _userWorkEnded.TrySetResult();
             }
 
             return next;

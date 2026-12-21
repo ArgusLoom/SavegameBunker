@@ -21,6 +21,7 @@ internal sealed class SettingsKeeper
     private readonly SettingsStore _store;
     private readonly FileLog _log;
     private readonly SettingsData _loaded;
+    private bool _timedOut;
     private WindowPlacement? _window;
     private string? _game;
     private string? _current;
@@ -99,6 +100,7 @@ internal sealed class SettingsKeeper
         Task<SettingsLoad> task = Task.Run(() => read(reading.Token), CancellationToken.None);
         _ = ReleaseAsync(task, reading);
         SettingsLoad load;
+        bool timedOut = false;
         try
         {
             load = await task.WaitAsync(bound, clock, cancellationToken).ConfigureAwait(false);
@@ -108,9 +110,10 @@ internal sealed class SettingsKeeper
             await reading.CancelAsync().ConfigureAwait(false);
             log.Write(LogLevel.Warning, $"settings file {store.FilePath} did not answer in {(int)bound.TotalMilliseconds} ms, defaults are used");
             load = new SettingsLoad(SettingsData.Default, false, []);
+            timedOut = true;
         }
 
-        return new SettingsKeeper(store, log, load);
+        return new SettingsKeeper(store, log, load) { _timedOut = timedOut };
     }
 
     /// <summary>Remembers where the window stands.</summary>
@@ -150,14 +153,26 @@ internal sealed class SettingsKeeper
             return false;
         }
 
-        SettingsData wanted = _loaded with { Window = _window, LastGame = _game, LastCatalog = _current ?? _loaded.LastCatalog };
-        if (wanted == _loaded)
-        {
-            return false;
-        }
-
         try
         {
+            SettingsData loaded = _loaded;
+            WindowPlacement? window = _window;
+            string? game = _game;
+            if (_timedOut)
+            {
+                // The run went on with defaults the file never held, so the file is read now and only what the run noted replaces its entries.
+                SettingsLoad late = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
+                loaded = late.Data;
+                window ??= loaded.Window;
+                game ??= loaded.LastGame;
+            }
+
+            SettingsData wanted = loaded with { Window = window, LastGame = game, LastCatalog = _current ?? loaded.LastCatalog };
+            if (wanted == loaded)
+            {
+                return false;
+            }
+
             if (await _store.SaveAsync(wanted, cancellationToken).ConfigureAwait(false))
             {
                 _log.Write(LogLevel.Info, $"settings saved to {_store.FilePath}");

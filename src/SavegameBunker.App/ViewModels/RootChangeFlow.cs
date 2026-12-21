@@ -424,7 +424,11 @@ internal sealed class RootChangeFlow
 
         try
         {
-            return await done.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            Result<RootComparison> result = await done.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+            // The result is set inside the operation, so the switch that may follow at once would find the queue busy with it.
+            await _engine.Queue.UserWorkEnded.WaitAsync(cancellationToken).ConfigureAwait(false);
+            return result;
         }
         catch (OperationCanceledException)
         {
@@ -469,6 +473,11 @@ internal sealed class RootChangeFlow
         CatalogChangeResult result = await _changes
             .ApplyAsync(data => data with { BackupRootTemplate = folderText }, new CatalogEdit(CatalogEditKind.ChangeBackupFolder, null, 0), cancellationToken)
             .ConfigureAwait(false);
+        if (result.Outcome == CatalogChangeOutcome.Busy)
+        {
+            _say(Strings.RootChange_Busy);
+        }
+
         return result.Outcome == CatalogChangeOutcome.Saved;
     }
 
