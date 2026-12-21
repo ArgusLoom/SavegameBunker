@@ -463,7 +463,61 @@ Plans:
   3. Every dialog and menu popup is usable at 125-150 % text scaling (APP-14)
   4. Ctrl+B and Ctrl+R act on the selection with a focused search box and after filtering, never on a stale selection (APP-14)
   5. The UI acceptance script passes completely against the current approved copy and the wiki's UI pitfalls for these dialogs each have an App test or a dated deferral, closing the checklist APP-12 opened (APP-13, APP-14)
-**Plans**: TBD
+**Plans**: 18 plans, run one after another
+Plans:
+**Wave 1**
+- [ ] 08-01-PLAN.md — tracer: Add a game end to end, ShellContext, the save-folder probe for a new game
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 08-02-PLAN.md — Add a game rules and entry points, the scaling spike with its transform-free fallback
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 08-03-PLAN.md — Core: known-games ranking, scan progress and last played
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 08-04-PLAN.md — known-games type-ahead in Add a game, the known-game exception of D-03
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 08-05-PLAN.md — PCGamingWiki in Add a game and Change save folder
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 08-06-PLAN.md — drop a save folder onto the window
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 08-07-PLAN.md — Remove from list
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 08-08-PLAN.md — Find games end to end
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 08-09-PLAN.md — Find games gating, cancel and a second scan
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 08-10-PLAN.md — Find games results: order, select all, left out (D-06), nothing found, taken meanwhile
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 08-11-PLAN.md — OperationKind.Delete (D-05) and a delete that only takes a listed archive
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [ ] 08-12-PLAN.md — delete one backup: the flow, the refusal while a restore is unfinished (D-02), the button
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [ ] 08-13-PLAN.md — session theme (D-01)
+
+**Wave 14** *(blocked on Wave 13 completion)*
+- [ ] 08-14-PLAN.md — user guide link in About
+
+**Wave 15** *(blocked on Wave 14 completion)*
+- [ ] 08-15-PLAN.md — Ctrl+B and Ctrl+R on the visible focused game (D-04), every dialog and popup at 125 and 150 percent
+
+**Wave 16** *(blocked on Wave 15 completion)*
+- [ ] 08-16-PLAN.md — last placeholder, SPEC, DECISIONS, wishlist
+
+**Wave 17** *(blocked on Wave 16 completion)*
+- [ ] 08-17-PLAN.md — wiki deferrals, pitfall checklist, acceptance script
+
+**Wave 18** *(blocked on Wave 17 completion)*
+- [ ] 08-18-PLAN.md — whole-solution gate, real app, UI review, owner acceptance (blocking)
 **Process**:
   - Standard patterns. Keyboard shortcut tests (Ctrl+B and Ctrl+R with a focused search box and a stale selection after filtering) and menu-popup scaling checks come from P-21. `/gsd-ui-review` against `UI-SPEC.md` closes the phase.
   - XAML copied from `legacy/` only after its view model exists. Wiki marks High Contrast, screen-reader support and Alt access keys as deferred; SPEC says so.

@@ -64,7 +64,7 @@ Use Release: a Debug build fails while the owner has the app open.
 ## Wave 0 Requirements
 
 - [ ] New App test files above, each with `[Trait("Behavior", "BHV-UI-...")]` and its wiki entry in the same commit
-- [ ] `FakeEngine` and `HoldingEngine`: members for the new `IShellEngine` methods (known games, scan with progress, delete archive, new-folder probe)
+- [ ] `FakeEngine` and `HoldingEngine`: members for the new `IShellEngine` methods (known games, scan with progress, delete archive)
 - [ ] `FakePlatform`: `OpenHttps` / `OpenGuide` recorders
 - [ ] Core: scan progress, last-played and ranking tests
 - [ ] Scaling spike test that decides the technique before later plans rely on it

@@ -50,9 +50,9 @@
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 7 of 9 · 67% · executing"
+    "command": "/gsd-debug",
+    "label": "Debug the blocker",
+    "reason": "Blocked · 2 blocker(s) — resolve before continuing"
   },
-  "updated_at": "2026-12-18T04:47:07.730Z"
+  "updated_at": "2026-12-21T22:37:20.896Z"
 }

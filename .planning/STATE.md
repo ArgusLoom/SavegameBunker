@@ -6,14 +6,14 @@ current_phase: 07
 current_phase_name: App shell
 status: executing
 stopped_at: Phase 7 interim review fixed; 07-14 Tasks 2-3 wait until after Phase 8
-last_updated: "2026-12-21T12:00:00.000Z"
+last_updated: "2026-12-21T22:37:20.839Z"
 last_activity: 2026-12-21
 last_activity_desc: Phase 7 interim review, its three fixes, docs refreshed
-state_head: 8dcfd3854d242edf82be6318087f294a5ebfdb15
+state_head: df61c4969e8f4ff4b6368370740b6fd5517be653
 progress:
   total_phases: 9
   completed_phases: 6
-  total_plans: 77
+  total_plans: 95
   completed_plans: 76
   percent: 67
 ---
@@ -39,6 +39,7 @@ Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e76
 
 Progress: [███████░░░] 67% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
+Also planned: Phase 08 (Remaining UI) — 18 plans
 
 ## Decisions Made
 
@@ -462,7 +463,7 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Operator Next Steps
 
-- Next: `/gsd-plan-phase 8` (owner skipped discuss-phase 2026-12-21; decisions in `08-CONTEXT.md`). Phase 7's owner acceptance (07-14 Tasks 2–3, with restore cases 9, 10 and 7) runs after Phase 8, when the window can add games.
+- Next: `/gsd-execute-phase 8` (18 plans, strictly sequential; planned 2026-12-21, plan check passed with 2 advisories; owner skipped discuss-phase, decisions in `08-CONTEXT.md`). Phase 7's owner acceptance (07-14 Tasks 2–3, with restore cases 9, 10 and 7) runs after Phase 8, when the window can add games.
 - Open from the interim review (2026-12-21): a formal code review of 07-08 to 07-13 (`07-REVIEW-INTERIM.md` covers 07-01 to 07-07); Phase 8 adds its flows as their own classes instead of widening `ShellStartup` (28 constructor parameters) and `ShellActions` (21).
 - Phase 5 is complete (2026-12-16): verification passed 12/12, UAT 10 of 10. UAT tests 7, 9 and 10 were accepted without a test run and move to the Phase 7 UAT.
 - Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
