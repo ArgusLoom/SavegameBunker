@@ -282,4 +282,45 @@ public sealed class SettingsKeeperTests
         string[] lines = await LogLinesAsync(world);
         Assert.Contains(lines, line => line.Contains("settings", StringComparison.OrdinalIgnoreCase) && line.Contains("defaults", StringComparison.OrdinalIgnoreCase));
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-223")]
+    public async Task A_load_that_ran_out_of_time_does_not_write_its_defaults_over_the_file_at_close()
+    {
+        using AppWorld world = AppWorld.Create();
+        await WriteSettingsAsync(world, """{ "logLevel": "error", "windowState": { "left": 1, "top": 2, "width": 1000, "height": 500, "maximized": false, "lastGame": "alpha" } }""");
+        SettingsKeeper keeper = await TimedOutAsync(world);
+        keeper.NoteCatalog("C:/lists/retro.json");
+
+        Assert.True(await keeper.SaveAsync(Ct));
+
+        SettingsLoad saved = await world.Settings.LoadAsync(Ct);
+        Assert.Equal(new SettingsData(new WindowPlacement(1, 2, 1000, 500, false), "alpha", "C:/lists/retro.json", LogLevel.Error), saved.Data);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-223")]
+    public async Task What_a_run_noted_after_a_load_that_ran_out_of_time_is_still_saved()
+    {
+        using AppWorld world = AppWorld.Create();
+        await WriteSettingsAsync(world, """{ "logLevel": "error", "windowState": { "lastGame": "alpha" } }""");
+        SettingsKeeper keeper = await TimedOutAsync(world);
+        keeper.NoteWindow(new WindowPlacement(5, 6, 1100, 600, true));
+        keeper.NoteGame("beta");
+
+        Assert.True(await keeper.SaveAsync(Ct));
+
+        SettingsLoad saved = await world.Settings.LoadAsync(Ct);
+        Assert.Equal(new SettingsData(new WindowPlacement(5, 6, 1100, 600, true), "beta", null, LogLevel.Error), saved.Data);
+    }
+
+    // A keeper whose read of the file did not end within the bound, so it runs on the defaults.
+    private static async Task<SettingsKeeper> TimedOutAsync(AppWorld world)
+    {
+        var clock = new FakeTimeProvider();
+        var never = new TaskCompletionSource<SettingsLoad>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<SettingsKeeper> loading = SettingsKeeper.LoadAsync(_ => never.Task, world.Settings, world.Log, SettingsKeeper.LoadBound, clock, Ct);
+        clock.Advance(SettingsKeeper.LoadBound + TimeSpan.FromMilliseconds(1));
+        return await loading.WaitAsync(Timeout, Ct);
+    }
 }

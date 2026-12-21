@@ -349,4 +349,35 @@ public sealed class RootChangeFlowTests
         // The offer came from this command, so the Settings menu item, the link of the overlap notice and the fix of a failed backup, which are bound to it, reach it.
         Assert.Contains(rig.Dialogs.Requests, request => request.Title == Strings.RootChange_Offer_Title);
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-207")]
+    public async Task A_switch_that_finds_the_queue_busy_is_said_and_writes_nothing()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest")) { Compare = (_, _, _) => Missing(3, 1, 100) };
+        using EngineRig rig = Open(engine);
+        await rig.StartAsync();
+        rig.Answer("F:/GameBackups", offer: "empty");
+        Func<DialogRequest, string> answer = rig.Dialogs.Answer!;
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        rig.Dialogs.Answer = request =>
+        {
+            if (request.Content is CopyOfferViewModel)
+            {
+                // Another operation takes the queue while the offer is open.
+                engine.Queue.Drained.Wait(Timeout, Ct);
+                Assert.True(engine.Queue.TryStart(new OperationRequest(OperationKind.Backup, (_, _) => release.Task)).IsStarted);
+            }
+
+            return answer(request);
+        };
+
+        await rig.ChooseAsync();
+
+        Assert.True(rig.Shell.Snackbar.IsVisible);
+        Assert.Equal(Strings.RootChange_Busy, rig.Shell.Snackbar.Text);
+        Assert.Empty(engine.Saves);
+        release.TrySetResult();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+    }
 }

@@ -456,4 +456,30 @@ public sealed class CloseFlowTests
         Assert.True(await shell.Closing.RunAsync().WaitAsync(Timeout, Ct));
         Assert.Null(engine.Queue.Current.Kind);
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-182")]
+    public async Task Cancel_and_close_does_not_wait_for_the_background_check_that_starts_again_after_the_work()
+    {
+        (ShellViewModel shell, FakeEngine engine, FakeDialogs dialogs, _) = Create();
+        int sweeps = 0;
+        StartResult sweep = engine.Queue.TryStart(new OperationRequest(
+            OperationKind.StatusSweep,
+            async (_, token) =>
+            {
+                Interlocked.Increment(ref sweeps);
+                await Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, token);
+            }));
+        Assert.True(sweep.IsStarted);
+        await UntilAsync(() => Volatile.Read(ref sweeps) == 1);
+        await StartAsync(engine.Queue, OperationKind.Backup);
+        dialogs.Answer = _ => CloseFlow.CancelAndCloseId;
+
+        // The clock of the shell stands still, so only the end of the backup can end this wait, never the ten-second bound.
+        Assert.True(await shell.Closing.RunAsync().WaitAsync(TimeSpan.FromSeconds(10), Ct));
+
+        Assert.Equal(OperationKind.StatusSweep, engine.Queue.Current.Kind);
+        engine.Queue.CancelCurrent();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+    }
 }
