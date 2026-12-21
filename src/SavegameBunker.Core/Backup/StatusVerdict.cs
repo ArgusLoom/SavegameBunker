@@ -43,4 +43,14 @@ public enum StatusVerdictKind
 /// archive leaves behind (D-04). The verdict is then <see cref="StatusVerdictKind.UpToDate"/> and a view can name the
 /// archive; <see cref="NewestTakenAt"/> still names the newest one, so the backup-needed rule is unchanged.
 /// </param>
-public sealed record StatusVerdict(StatusVerdictKind Kind, DateTime? NewestTakenAt, TimeSpan? Elapsed, StoredArchive? MatchedArchive = null);
+/// <param name="SkippedCount">
+/// Set only for <see cref="StatusVerdictKind.LastBackupPartial"/> when the newest archive is a v2 archive whose manifest
+/// could be read: how many paths that backup missed (G16). A v1 partial archive has no manifest and so no number, and
+/// neither has one whose manifest could not be read; a view then words the verdict without a count.
+/// </param>
+public sealed record StatusVerdict(
+    StatusVerdictKind Kind,
+    DateTime? NewestTakenAt,
+    TimeSpan? Elapsed,
+    StoredArchive? MatchedArchive = null,
+    int? SkippedCount = null);

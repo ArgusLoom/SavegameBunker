@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why Progress<T> reports and row writes from background work arrive late or on the wrong thread without a UI synchronization context, and how tests and view models cope"
-last_verified: 2026-12-08
+last_verified: 2026-12-18
 status: stable
 applies_to: both
 sources:
@@ -17,6 +17,7 @@ verified_by:
   - BHV-UI-019
   - BHV-UI-020
   - BHV-UI-026
+  - BHV-UI-233
 ---
 
 # Progress on the thread pool
@@ -46,6 +47,13 @@ Assuming that a progress report, or the write that applies a background result t
 
 - [ ] Every property write that raises a change notification for a bound object goes through the one UI-thread hop; a test with a recording hop asserts the count of hops for a bulk run.
 - [ ] Tests assert settled state with a wait, and service tests use a synchronous progress sink.
+
+## v2 coverage
+
+The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
+
+- Line 1, every property write that raises a change goes through the one UI-thread hop and a test counts the hops: `QueueBridgeTests.Two_state_changes_from_two_threads_make_one_post_each_and_reach_the_gate_in_order_after_RunPending` and `QueueBridgeTests.A_running_backup_disables_the_commands_only_after_the_dispatcher_ran_and_the_result_reaches_the_row`, over `ManualDispatcher`, which counts what was posted.
+- Line 2, tests assert settled state with a wait and service tests use a synchronous sink: every App test waits on a task or a state (`Queue.Drained`, `UntilAsync`, `ListingTask`), never on a time, and `StartupTimeTests` writes its measured times to the output only; `QueueBridgeTests.Progress_moves_the_band_and_the_row_of_the_running_backup_and_a_report_after_its_end_changes_nothing` holds the late report. The acceptance suite's `RecordingProgress` is the synchronous sink of the service tests.
 
 ## Distilled from
 

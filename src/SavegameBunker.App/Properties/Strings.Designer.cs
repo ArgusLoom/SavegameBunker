@@ -592,15 +592,6 @@ namespace SavegameBunker.App.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to 1 day ago.
-        /// </summary>
-        public static string RelativeTime_DayAgo {
-            get {
-                return ResourceManager.GetString("RelativeTime_DayAgo", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to {0} days ago.
         /// </summary>
         public static string RelativeTime_DaysAgo {
@@ -723,6 +714,3010 @@ namespace SavegameBunker.App.Properties {
         public static string StartupFailedText {
             get {
                 return ResourceManager.GetString("StartupFailedText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Never backed up.
+        /// </summary>
+        public static string Row_NeverBackedUp {
+            get {
+                return ResourceManager.GetString("Row_NeverBackedUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Back up.
+        /// </summary>
+        public static string Shell_BackUp {
+            get {
+                return ResourceManager.GetString("Shell_BackUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Shell_Cancel {
+            get {
+                return ResourceManager.GetString("Shell_Cancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The operation stopped because of an unexpected error..
+        /// </summary>
+        public static string Shell_OperationFaulted {
+            get {
+                return ResourceManager.GetString("Shell_OperationFaulted", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to yesterday.
+        /// </summary>
+        public static string RelativeTime_Yesterday {
+            get {
+                return ResourceManager.GetString("RelativeTime_Yesterday", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 week ago.
+        /// </summary>
+        public static string RelativeTime_WeekAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_WeekAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} weeks ago.
+        /// </summary>
+        public static string RelativeTime_WeeksAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_WeeksAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 month ago.
+        /// </summary>
+        public static string RelativeTime_MonthAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_MonthAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} months ago.
+        /// </summary>
+        public static string RelativeTime_MonthsAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_MonthsAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to over a year ago.
+        /// </summary>
+        public static string RelativeTime_OverAYearAgo {
+            get {
+                return ResourceManager.GetString("RelativeTime_OverAYearAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} TB.
+        /// </summary>
+        public static string Size_Terabytes {
+            get {
+                return ResourceManager.GetString("Size_Terabytes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking….
+        /// </summary>
+        public static string State_Checking {
+            get {
+                return ResourceManager.GetString("State_Checking", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up · {0}.
+        /// </summary>
+        public static string State_Current_Detail {
+            get {
+                return ResourceManager.GetString("State_Current_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up.
+        /// </summary>
+        public static string State_Current_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_Current_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up · restored the {0} backup.
+        /// </summary>
+        public static string State_Current_Restored {
+            get {
+                return ResourceManager.GetString("State_Current_Restored", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Changed.
+        /// </summary>
+        public static string State_Changed_List {
+            get {
+                return ResourceManager.GetString("State_Changed_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Changed since last backup · last backup {0}.
+        /// </summary>
+        public static string State_Changed_Detail {
+            get {
+                return ResourceManager.GetString("State_Changed_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Changed since last backup.
+        /// </summary>
+        public static string State_Changed_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_Changed_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup incomplete.
+        /// </summary>
+        public static string State_Partial_List {
+            get {
+                return ResourceManager.GetString("State_Partial_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup was incomplete.
+        /// </summary>
+        public static string State_Partial_Detail {
+            get {
+                return ResourceManager.GetString("State_Partial_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup was incomplete · 1 file couldn't be read.
+        /// </summary>
+        public static string State_Partial_DetailFile {
+            get {
+                return ResourceManager.GetString("State_Partial_DetailFile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last backup was incomplete · {0} files couldn't be read.
+        /// </summary>
+        public static string State_Partial_DetailFiles {
+            get {
+                return ResourceManager.GetString("State_Partial_DetailFiles", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not fully checked.
+        /// </summary>
+        public static string State_NotFullyChecked_List {
+            get {
+                return ResourceManager.GetString("State_NotFullyChecked_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not fully checked · last backup {0}.
+        /// </summary>
+        public static string State_NotFullyChecked_Detail {
+            get {
+                return ResourceManager.GetString("State_NotFullyChecked_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not fully checked.
+        /// </summary>
+        public static string State_NotFullyChecked_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_NotFullyChecked_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No saves yet.
+        /// </summary>
+        public static string State_NoSaves_List {
+            get {
+                return ResourceManager.GetString("State_NoSaves_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No save data yet · the save folder doesn't exist yet.
+        /// </summary>
+        public static string State_NoSaves_Detail {
+            get {
+                return ResourceManager.GetString("State_NoSaves_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last {0}.
+        /// </summary>
+        public static string State_Unknown_List {
+            get {
+                return ResourceManager.GetString("State_Unknown_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check.
+        /// </summary>
+        public static string State_Unknown_ListNoTime {
+            get {
+                return ResourceManager.GetString("State_Unknown_ListNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check right now · last backup {0}.
+        /// </summary>
+        public static string State_Unknown_Detail {
+            get {
+                return ResourceManager.GetString("State_Unknown_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check right now.
+        /// </summary>
+        public static string State_Unknown_DetailNoTime {
+            get {
+                return ResourceManager.GetString("State_Unknown_DetailNoTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string State_Attention_List {
+            get {
+                return ResourceManager.GetString("State_Attention_List", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Needs attention.
+        /// </summary>
+        public static string State_Attention_Detail {
+            get {
+                return ResourceManager.GetString("State_Attention_Detail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This folder is unusually large — make sure it's the right one.
+        /// </summary>
+        public static string Note_UnusuallyLarge {
+            get {
+                return ResourceManager.GetString("Note_UnusuallyLarge", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 path could not be read and is not counted here or backed up: {0}.
+        /// </summary>
+        public static string Note_UnreadablePath {
+            get {
+                return ResourceManager.GetString("Note_UnreadablePath", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} paths could not be read and are not counted here or backed up: {1}.
+        /// </summary>
+        public static string Note_UnreadablePaths {
+            get {
+                return ResourceManager.GetString("Note_UnreadablePaths", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, and {1} more.
+        /// </summary>
+        public static string Note_NamesAndMore {
+            get {
+                return ResourceManager.GetString("Note_NamesAndMore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Needs you.
+        /// </summary>
+        public static string Group_NeedsYou {
+            get {
+                return ResourceManager.GetString("Group_NeedsYou", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check right now.
+        /// </summary>
+        public static string Group_CantCheck {
+            get {
+                return ResourceManager.GetString("Group_CantCheck", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No save data yet.
+        /// </summary>
+        public static string Group_NoSaveData {
+            get {
+                return ResourceManager.GetString("Group_NoSaveData", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up.
+        /// </summary>
+        public static string Group_BackedUp {
+            get {
+                return ResourceManager.GetString("Group_BackedUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Search {0} games.
+        /// </summary>
+        public static string List_SearchPlaceholder {
+            get {
+                return ResourceManager.GetString("List_SearchPlaceholder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting.
+        /// </summary>
+        public static string Row_Waiting {
+            get {
+                return ResourceManager.GetString("Row_Waiting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring.
+        /// </summary>
+        public static string Row_Restoring {
+            get {
+                return ResourceManager.GetString("Row_Restoring", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No changes.
+        /// </summary>
+        public static string Row_NoChanges {
+            get {
+                return ResourceManager.GetString("Row_NoChanges", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} %.
+        /// </summary>
+        public static string Row_Percent {
+            get {
+                return ResourceManager.GetString("Row_Percent", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Still checking this game..
+        /// </summary>
+        public static string Reason_Checking {
+            get {
+                return ResourceManager.GetString("Reason_Checking", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to There's no save data to back up yet..
+        /// </summary>
+        public static string Reason_NoSaves {
+            get {
+                return ResourceManager.GetString("Reason_NoSaves", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game is blocked. Fix what's blocking it first..
+        /// </summary>
+        public static string Reason_Blocked {
+            get {
+                return ResourceManager.GetString("Reason_Blocked", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game can't be checked right now..
+        /// </summary>
+        public static string Reason_CantCheck {
+            get {
+                return ResourceManager.GetString("Reason_CantCheck", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Connect the backup drive first..
+        /// </summary>
+        public static string Reason_DriveOffline {
+            get {
+                return ResourceManager.GetString("Reason_DriveOffline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game has no backup to restore..
+        /// </summary>
+        public static string Reason_NoBackup {
+            get {
+                return ResourceManager.GetString("Reason_NoBackup", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Select a game to see its backups and restore them..
+        /// </summary>
+        public static string Detail_Empty {
+            get {
+                return ResourceManager.GetString("Detail_Empty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups yet. The first one is made when you back up {0}..
+        /// </summary>
+        public static string Detail_NoBackups_Save {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_Save", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups yet. The first one can run once the folders no longer overlap..
+        /// </summary>
+        public static string Detail_NoBackups_Blocked {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_Blocked", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups yet. The first one can be made once {0} has save data..
+        /// </summary>
+        public static string Detail_NoBackups_NoSaves {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_NoSaves", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No backups to show while the backup drive is disconnected. Connect it to see them..
+        /// </summary>
+        public static string Detail_NoBackups_Drive {
+            get {
+                return ResourceManager.GetString("Detail_NoBackups_Drive", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games selected.
+        /// </summary>
+        public static string Detail_Multi_Title {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} to back up. Restore asks about each game first..
+        /// </summary>
+        public static string Detail_Multi_Caption {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Caption", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} to back up. Restore asks about each game first; {1} has no backup yet..
+        /// </summary>
+        public static string Detail_Multi_CaptionOne {
+            get {
+                return ResourceManager.GetString("Detail_Multi_CaptionOne", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} to back up. Restore asks about each game first; {1} games have no backup yet..
+        /// </summary>
+        public static string Detail_Multi_CaptionMany {
+            get {
+                return ResourceManager.GetString("Detail_Multi_CaptionMany", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 file.
+        /// </summary>
+        public static string Detail_Files_One {
+            get {
+                return ResourceManager.GetString("Detail_Files_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} files.
+        /// </summary>
+        public static string Detail_Files_Many {
+            get {
+                return ResourceManager.GetString("Detail_Files_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to —.
+        /// </summary>
+        public static string Detail_NoValue {
+            get {
+                return ResourceManager.GetString("Detail_NoValue", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking your games….
+        /// </summary>
+        public static string Band_Checking_Title {
+            get {
+                return ResourceManager.GetString("Band_Checking_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking what changed….
+        /// </summary>
+        public static string Band_Running_Checking {
+            get {
+                return ResourceManager.GetString("Band_Running_Checking", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking what changed… · {0}.
+        /// </summary>
+        public static string Band_Running_CheckingBytes {
+            get {
+                return ResourceManager.GetString("Band_Running_CheckingBytes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking what changed… · {0} · {1}.
+        /// </summary>
+        public static string Band_Running_CheckingRate {
+            get {
+                return ResourceManager.GetString("Band_Running_CheckingRate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backing up {0}.
+        /// </summary>
+        public static string Band_Backing_Title {
+            get {
+                return ResourceManager.GetString("Band_Backing_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Putting back the backup from {0}.
+        /// </summary>
+        public static string Band_Restoring_From {
+            get {
+                return ResourceManager.GetString("Band_Restoring_From", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to putting back the backup from {0}.
+        /// </summary>
+        public static string Band_Restoring_FromMid {
+            get {
+                return ResourceManager.GetString("Band_Restoring_FromMid", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0}.
+        /// </summary>
+        public static string Band_Restoring_Title {
+            get {
+                return ResourceManager.GetString("Band_Restoring_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string Progress_Of {
+            get {
+                return ResourceManager.GetString("Progress_Of", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}/s.
+        /// </summary>
+        public static string Progress_Rate {
+            get {
+                return ResourceManager.GetString("Progress_Rate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to about {0} s left.
+        /// </summary>
+        public static string Progress_TimeLeftSeconds {
+            get {
+                return ResourceManager.GetString("Progress_TimeLeftSeconds", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to about {0} min left.
+        /// </summary>
+        public static string Progress_TimeLeftMinutes {
+            get {
+                return ResourceManager.GetString("Progress_TimeLeftMinutes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to about {0} h left.
+        /// </summary>
+        public static string Progress_TimeLeftHours {
+            get {
+                return ResourceManager.GetString("Progress_TimeLeftHours", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't check your games right now.
+        /// </summary>
+        public static string Band_Drive_Title {
+            get {
+                return ResourceManager.GetString("Band_Drive_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup drive {0} isn't connected. Connect it, or choose another backup folder..
+        /// </summary>
+        public static string Band_Drive_Offline {
+            get {
+                return ResourceManager.GetString("Band_Drive_Offline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The backup folder {0} isn't there. A backup creates it, or choose another backup folder..
+        /// </summary>
+        public static string Band_Drive_Missing {
+            get {
+                return ResourceManager.GetString("Band_Drive_Missing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose backup folder….
+        /// </summary>
+        public static string Band_ChooseFolder {
+            get {
+                return ResourceManager.GetString("Band_ChooseFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Check again.
+        /// </summary>
+        public static string Band_CheckAgain {
+            get {
+                return ResourceManager.GetString("Band_CheckAgain", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up 1 game.
+        /// </summary>
+        public static string Band_BackUp_One {
+            get {
+                return ResourceManager.GetString("Band_BackUp_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up {0} games.
+        /// </summary>
+        public static string Band_BackUp_Many {
+            get {
+                return ResourceManager.GetString("Band_BackUp_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of 1 game backed up.
+        /// </summary>
+        public static string Band_Cap_Counts_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_Counts_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} games backed up.
+        /// </summary>
+        public static string Band_Cap_Counts {
+            get {
+                return ResourceManager.GetString("Band_Cap_Counts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 needs attention.
+        /// </summary>
+        public static string Band_Cap_Attention_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_Attention_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} need attention.
+        /// </summary>
+        public static string Band_Cap_Attention_Many {
+            get {
+                return ResourceManager.GetString("Band_Cap_Attention_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 can't be checked.
+        /// </summary>
+        public static string Band_Cap_Unknown_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_Unknown_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be checked.
+        /// </summary>
+        public static string Band_Cap_Unknown_Many {
+            get {
+                return ResourceManager.GetString("Band_Cap_Unknown_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no save data yet.
+        /// </summary>
+        public static string Band_Cap_NoSaves_One {
+            get {
+                return ResourceManager.GetString("Band_Cap_NoSaves_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have no save data yet.
+        /// </summary>
+        public static string Band_Cap_NoSaves_Many {
+            get {
+                return ResourceManager.GetString("Band_Cap_NoSaves_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is blocked.
+        /// </summary>
+        public static string Band_Blocked_One {
+            get {
+                return ResourceManager.GetString("Band_Blocked_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games are blocked.
+        /// </summary>
+        public static string Band_Blocked_Many {
+            get {
+                return ResourceManager.GetString("Band_Blocked_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to , and 1 game needs a backup.
+        /// </summary>
+        public static string Band_AndNeed_One {
+            get {
+                return ResourceManager.GetString("Band_AndNeed_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to , and {0} games need a backup.
+        /// </summary>
+        public static string Band_AndNeed_Many {
+            get {
+                return ResourceManager.GetString("Band_AndNeed_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 game has play that isn't backed up.
+        /// </summary>
+        public static string Band_Needs_One {
+            get {
+                return ResourceManager.GetString("Band_Needs_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have play that isn't backed up.
+        /// </summary>
+        public static string Band_Needs_Many {
+            get {
+                return ResourceManager.GetString("Band_Needs_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be checked right now.
+        /// </summary>
+        public static string Band_Unknown_One {
+            get {
+                return ResourceManager.GetString("Band_Unknown_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games can't be checked right now.
+        /// </summary>
+        public static string Band_Unknown_Many {
+            get {
+                return ResourceManager.GetString("Band_Unknown_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your game is backed up.
+        /// </summary>
+        public static string Band_AllBackedUp_One {
+            get {
+                return ResourceManager.GetString("Band_AllBackedUp_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to All {0} games are backed up.
+        /// </summary>
+        public static string Band_AllBackedUp_Many {
+            get {
+                return ResourceManager.GetString("Band_AllBackedUp_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No game has save data yet.
+        /// </summary>
+        public static string Band_NoSaves_Title {
+            get {
+                return ResourceManager.GetString("Band_NoSaves_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups: not chosen yet · the first backup asks for a folder.
+        /// </summary>
+        public static string StatusBar_NotChosen {
+            get {
+                return ResourceManager.GetString("StatusBar_NotChosen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups: {0}.
+        /// </summary>
+        public static string StatusBar_Folder {
+            get {
+                return ResourceManager.GetString("StatusBar_Folder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups: {0} · {1} free.
+        /// </summary>
+        public static string StatusBar_FolderFree {
+            get {
+                return ResourceManager.GetString("StatusBar_FolderFree", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Drive not connected.
+        /// </summary>
+        public static string StatusBar_FolderOffline {
+            get {
+                return ResourceManager.GetString("StatusBar_FolderOffline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Games list: {0}.
+        /// </summary>
+        public static string StatusBar_GamesList {
+            get {
+                return ResourceManager.GetString("StatusBar_GamesList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not available yet.
+        /// </summary>
+        public static string Phase8_NotAvailable {
+            get {
+                return ResourceManager.GetString("Phase8_NotAvailable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add game.
+        /// </summary>
+        public static string Shell_AddGame {
+            get {
+                return ResourceManager.GetString("Shell_AddGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Find games.
+        /// </summary>
+        public static string Shell_FindGames {
+            get {
+                return ResourceManager.GetString("Shell_FindGames", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string Shell_Settings {
+            get {
+                return ResourceManager.GetString("Shell_Settings", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up this game (Ctrl+B).
+        /// </summary>
+        public static string Detail_BackUpTooltip {
+            get {
+                return ResourceManager.GetString("Detail_BackUpTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Save folder.
+        /// </summary>
+        public static string Detail_Label_SaveFolder {
+            get {
+                return ResourceManager.GetString("Detail_Label_SaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Save data.
+        /// </summary>
+        public static string Detail_Label_SaveData {
+            get {
+                return ResourceManager.GetString("Detail_Label_SaveData", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Last changed.
+        /// </summary>
+        public static string Detail_Label_LastChanged {
+            get {
+                return ResourceManager.GetString("Detail_Label_LastChanged", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Note.
+        /// </summary>
+        public static string Detail_Label_Note {
+            get {
+                return ResourceManager.GetString("Detail_Label_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups.
+        /// </summary>
+        public static string Detail_Backups_Heading {
+            get {
+                return ResourceManager.GetString("Detail_Backups_Heading", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to newest first.
+        /// </summary>
+        public static string Detail_Backups_NewestFirst {
+            get {
+                return ResourceManager.GetString("Detail_Backups_NewestFirst", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+click or Shift+click in the list to change the selection.
+        /// </summary>
+        public static string Detail_Multi_Hint {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Hint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up selected.
+        /// </summary>
+        public static string Detail_Multi_BackUp {
+            get {
+                return ResourceManager.GetString("Detail_Multi_BackUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore newest backups….
+        /// </summary>
+        public static string Detail_Multi_Restore {
+            get {
+                return ResourceManager.GetString("Detail_Multi_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No game matches “{0}”.
+        /// </summary>
+        public static string List_NoMatch {
+            get {
+                return ResourceManager.GetString("List_NoMatch", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Clear search.
+        /// </summary>
+        public static string List_ClearSearch {
+            get {
+                return ResourceManager.GetString("List_ClearSearch", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add game….
+        /// </summary>
+        public static string List_AddGameEllipsis {
+            get {
+                return ResourceManager.GetString("List_AddGameEllipsis", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Collapse {0}.
+        /// </summary>
+        public static string Group_Collapse {
+            get {
+                return ResourceManager.GetString("Group_Collapse", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Expand {0}.
+        /// </summary>
+        public static string Group_Expand {
+            get {
+                return ResourceManager.GetString("Group_Expand", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep your game saves safe.
+        /// </summary>
+        public static string FirstRun_Title {
+            get {
+                return ResourceManager.GetString("FirstRun_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker looks for the games it knows on this PC. You choose which ones to back up..
+        /// </summary>
+        public static string FirstRun_Body {
+            get {
+                return ResourceManager.GetString("FirstRun_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Find games on this PC.
+        /// </summary>
+        public static string FirstRun_Find {
+            get {
+                return ResourceManager.GetString("FirstRun_Find", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add a game manually….
+        /// </summary>
+        public static string FirstRun_Add {
+            get {
+                return ResourceManager.GetString("FirstRun_Add", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to You can also drop a save folder onto this window..
+        /// </summary>
+        public static string FirstRun_Hint {
+            get {
+                return ResourceManager.GetString("FirstRun_Hint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up.
+        /// </summary>
+        public static string Menu_BackUp {
+            get {
+                return ResourceManager.GetString("Menu_BackUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+B.
+        /// </summary>
+        public static string Menu_Gesture_BackUp {
+            get {
+                return ResourceManager.GetString("Menu_Gesture_BackUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open save folder.
+        /// </summary>
+        public static string Menu_OpenSaveFolder {
+            get {
+                return ResourceManager.GetString("Menu_OpenSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from list….
+        /// </summary>
+        public static string Menu_RemoveFromList {
+            get {
+                return ResourceManager.GetString("Menu_RemoveFromList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        public static string Menu_Refresh {
+            get {
+                return ResourceManager.GetString("Menu_Refresh", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open games list in editor.
+        /// </summary>
+        public static string Menu_OpenGamesList {
+            get {
+                return ResourceManager.GetString("Menu_OpenGamesList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string Menu_Theme {
+            get {
+                return ResourceManager.GetString("Menu_Theme", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Follow Windows.
+        /// </summary>
+        public static string Menu_ThemeFollow {
+            get {
+                return ResourceManager.GetString("Menu_ThemeFollow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string Menu_ThemeLight {
+            get {
+                return ResourceManager.GetString("Menu_ThemeLight", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string Menu_ThemeDark {
+            get {
+                return ResourceManager.GetString("Menu_ThemeDark", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open.
+        /// </summary>
+        public static string Detail_Open {
+            get {
+                return ResourceManager.GetString("Detail_Open", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to More actions for {0}.
+        /// </summary>
+        public static string Detail_MoreActions {
+            get {
+                return ResourceManager.GetString("Detail_MoreActions", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't find this game's save folder..
+        /// </summary>
+        public static string Open_NoSaveFolder {
+            get {
+                return ResourceManager.GetString("Open_NoSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to That path doesn't exist..
+        /// </summary>
+        public static string Open_NotFound {
+            get {
+                return ResourceManager.GetString("Open_NotFound", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No editor is set up for this file type — opened {0} in Explorer..
+        /// </summary>
+        public static string Open_OpenedInExplorer {
+            get {
+                return ResourceManager.GetString("Open_OpenedInExplorer", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open {0}: {1}.
+        /// </summary>
+        public static string Open_Failed {
+            get {
+                return ResourceManager.GetString("Open_Failed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Dismiss.
+        /// </summary>
+        public static string Snackbar_Dismiss {
+            get {
+                return ResourceManager.GetString("Snackbar_Dismiss", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0} · {1} · {2}.
+        /// </summary>
+        public static string Result_Created {
+            get {
+                return ResourceManager.GetString("Result_Created", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0} · {1}.
+        /// </summary>
+        public static string Result_CreatedNoSize {
+            get {
+                return ResourceManager.GetString("Result_CreatedNoSize", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Show in folder.
+        /// </summary>
+        public static string Result_ShowInFolder {
+            get {
+                return ResourceManager.GetString("Result_ShowInFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Already backed up · nothing in {0} changed since {1}.
+        /// </summary>
+        public static string Result_Reused {
+            get {
+                return ResourceManager.GetString("Result_Reused", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Back up anyway.
+        /// </summary>
+        public static string Menu_BackUpAnyway {
+            get {
+                return ResourceManager.GetString("Menu_BackUpAnyway", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0}, but 1 file couldn't be read..
+        /// </summary>
+        public static string Result_Partial_One {
+            get {
+                return ResourceManager.GetString("Result_Partial_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0}, but {1} files couldn't be read..
+        /// </summary>
+        public static string Result_Partial_Many {
+            get {
+                return ResourceManager.GetString("Result_Partial_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no save folder yet, so there was nothing to back up..
+        /// </summary>
+        public static string Result_Nothing_Missing {
+            get {
+                return ResourceManager.GetString("Result_Nothing_Missing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder of {0} is empty, so there was nothing to back up..
+        /// </summary>
+        public static string Result_Nothing_Empty {
+            get {
+                return ResourceManager.GetString("Result_Nothing_Empty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be backed up.
+        /// </summary>
+        public static string Result_Failed_Title {
+            get {
+                return ResourceManager.GetString("Result_Failed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Dialog_Close {
+            get {
+                return ResourceManager.GetString("Dialog_Close", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Where should backups go?.
+        /// </summary>
+        public static string FolderChoice_Title {
+            get {
+                return ResourceManager.GetString("FolderChoice_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker keeps a copy of every game's saves in this folder. You can change it later in Settings..
+        /// </summary>
+        public static string FolderChoice_Body {
+            get {
+                return ResourceManager.GetString("FolderChoice_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A second drive is the better place: an external or USB drive keeps your backups if this PC's drive fails..
+        /// </summary>
+        public static string FolderChoice_Note {
+            get {
+                return ResourceManager.GetString("FolderChoice_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup folder.
+        /// </summary>
+        public static string FolderChoice_Label {
+            get {
+                return ResourceManager.GetString("FolderChoice_Label", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Browse….
+        /// </summary>
+        public static string FolderChoice_Browse {
+            get {
+                return ResourceManager.GetString("FolderChoice_Browse", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Use this folder.
+        /// </summary>
+        public static string FolderChoice_Use {
+            get {
+                return ResourceManager.GetString("FolderChoice_Use", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the backup folder.
+        /// </summary>
+        public static string FolderChoice_PickTitle {
+            get {
+                return ResourceManager.GetString("FolderChoice_PickTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This isn't a folder path SavegameBunker can use..
+        /// </summary>
+        public static string FolderChoice_Invalid {
+            get {
+                return ResourceManager.GetString("FolderChoice_Invalid", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't check this folder..
+        /// </summary>
+        public static string FolderChoice_CannotCheck {
+            get {
+                return ResourceManager.GetString("FolderChoice_CannotCheck", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is the save folder of {1} or lies inside it, so a backup would copy your backups into themselves. Choose another folder..
+        /// </summary>
+        public static string FolderChoice_OverlapInside {
+            get {
+                return ResourceManager.GetString("FolderChoice_OverlapInside", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contains the save folder of {1}, so a backup would copy your backups into themselves. Choose another folder..
+        /// </summary>
+        public static string FolderChoice_OverlapContains {
+            get {
+                return ResourceManager.GetString("FolderChoice_OverlapContains", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} free.
+        /// </summary>
+        public static string FolderChoice_Free {
+            get {
+                return ResourceManager.GetString("FolderChoice_Free", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to USB drive.
+        /// </summary>
+        public static string Drive_Removable {
+            get {
+                return ResourceManager.GetString("Drive_Removable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Local disk.
+        /// </summary>
+        public static string Drive_Fixed {
+            get {
+                return ResourceManager.GetString("Drive_Fixed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Network share.
+        /// </summary>
+        public static string Drive_Network {
+            get {
+                return ResourceManager.GetString("Drive_Network", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup cancelled — no backup folder chosen..
+        /// </summary>
+        public static string Backup_NoFolderCancelled {
+            get {
+                return ResourceManager.GetString("Backup_NoFolderCancelled", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open games list.
+        /// </summary>
+        public static string Dialog_OpenGamesList {
+            get {
+                return ResourceManager.GetString("Dialog_OpenGamesList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list was changed outside SavegameBunker.
+        /// </summary>
+        public static string Dialog_ChangedOutside_Title {
+            get {
+                return ResourceManager.GetString("Dialog_ChangedOutside_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list can't be changed right now.
+        /// </summary>
+        public static string Dialog_DamagedEntries_Title {
+            get {
+                return ResourceManager.GetString("Dialog_DamagedEntries_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list wasn't changed.
+        /// </summary>
+        public static string Dialog_CatalogNotSaved_Title {
+            get {
+                return ResourceManager.GetString("Dialog_CatalogNotSaved_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The folder {0} overlaps the save folder of a game, so a backup would copy your backups into themselves. The backup folder wasn't changed. Choose another folder..
+        /// </summary>
+        public static string Dialog_BackupFolderOverlap {
+            get {
+                return ResourceManager.GetString("Dialog_BackupFolderOverlap", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please add {0} again..
+        /// </summary>
+        public static string Edit_Again_AddGame {
+            get {
+                return ResourceManager.GetString("Edit_Again_AddGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please add the {0} games again..
+        /// </summary>
+        public static string Edit_Again_AddGames {
+            get {
+                return ResourceManager.GetString("Edit_Again_AddGames", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please change the save folder of {0} again..
+        /// </summary>
+        public static string Edit_Again_ChangeSaveFolder {
+            get {
+                return ResourceManager.GetString("Edit_Again_ChangeSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please remove {0} from the list again..
+        /// </summary>
+        public static string Edit_Again_RemoveGame {
+            get {
+                return ResourceManager.GetString("Edit_Again_RemoveGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Please choose the backup folder again..
+        /// </summary>
+        public static string Edit_Again_ChangeBackupFolder {
+            get {
+                return ResourceManager.GetString("Edit_Again_ChangeBackupFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to line unknown.
+        /// </summary>
+        public static string CatalogDamagedLine_Unknown {
+            get {
+                return ResourceManager.GetString("CatalogDamagedLine_Unknown", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backing up {0} of {1} · {2}.
+        /// </summary>
+        public static string Band_Bulk_Title {
+            get {
+                return ResourceManager.GetString("Band_Bulk_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This run: {0} backed up · {1} already up to date · {2} blocked · {3} failed · {4} cancelled.
+        /// </summary>
+        public static string Bulk_Summary {
+            get {
+                return ResourceManager.GetString("Bulk_Summary", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to  · {0} incomplete.
+        /// </summary>
+        public static string Bulk_Summary_Incomplete {
+            get {
+                return ResourceManager.GetString("Bulk_Summary_Incomplete", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to  · Failed: {0}.
+        /// </summary>
+        public static string Bulk_Summary_Failed {
+            get {
+                return ResourceManager.GetString("Bulk_Summary_Failed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to ×.
+        /// </summary>
+        public static string Band_Dismiss {
+            get {
+                return ResourceManager.GetString("Band_Dismiss", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Dismiss.
+        /// </summary>
+        public static string Band_Dismiss_Tooltip {
+            get {
+                return ResourceManager.GetString("Band_Dismiss_Tooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore {0}?.
+        /// </summary>
+        public static string Restore_Prompt_Title {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore {0}? {1} of {2}.
+        /// </summary>
+        public static string Restore_Prompt_TitleBulk {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_TitleBulk", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring undoes everything you played since {0} ({1})..
+        /// </summary>
+        public static string Restore_Prompt_Newer {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Newer", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup from {0} · {1} · {2}..
+        /// </summary>
+        public static string Restore_Prompt_Backup {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Backup", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This replaces everything in {0}..
+        /// </summary>
+        public static string Restore_Prompt_Replaces {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Replaces", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The save folder {0} is a link, so the folder it points to, {1}, is replaced..
+        /// </summary>
+        public static string Restore_Prompt_ReplacesLink {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_ReplacesLink", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore..
+        /// </summary>
+        public static string Restore_Prompt_Incomplete {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Incomplete", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your current saves are backed up first. If that fails, nothing changes..
+        /// </summary>
+        public static string Restore_Prompt_SafetyCopy {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_SafetyCopy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to There are no current saves to back up first..
+        /// </summary>
+        public static string Restore_Prompt_NoSaves {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_NoSaves", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Next: {0}..
+        /// </summary>
+        public static string Restore_Prompt_Next {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_Next", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore backup.
+        /// </summary>
+        public static string Restore_Button_Restore {
+            get {
+                return ResourceManager.GetString("Restore_Button_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Skip this game.
+        /// </summary>
+        public static string Restore_Button_Skip {
+            get {
+                return ResourceManager.GetString("Restore_Button_Skip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel all.
+        /// </summary>
+        public static string Restore_Button_CancelAll {
+            get {
+                return ResourceManager.GetString("Restore_Button_CancelAll", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0} from {1}. Your saves from before the restore are kept as the newest backup..
+        /// </summary>
+        public static string Restore_Result_Done {
+            get {
+                return ResourceManager.GetString("Restore_Result_Done", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0} from {1}..
+        /// </summary>
+        public static string Restore_Result_DoneNoCopy {
+            get {
+                return ResourceManager.GetString("Restore_Result_DoneNoCopy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wasn't restored.
+        /// </summary>
+        public static string Restore_Stopped_Title {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your current saves couldn't be backed up first, so nothing was changed..
+        /// </summary>
+        public static string Restore_Stopped_Body {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Some of the current saves could not be read..
+        /// </summary>
+        public static string Restore_Stopped_ReasonPartial {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_ReasonPartial", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The backup of the current saves was cancelled..
+        /// </summary>
+        public static string Restore_Stopped_ReasonCancelled {
+            get {
+                return ResourceManager.GetString("Restore_Stopped_ReasonCancelled", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be restored.
+        /// </summary>
+        public static string Restore_Failed_Title {
+            get {
+                return ResourceManager.GetString("Restore_Failed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The restore of {0} didn't finish. SavegameBunker will ask what to do at the next start..
+        /// </summary>
+        public static string Restore_Pending {
+            get {
+                return ResourceManager.GetString("Restore_Pending", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The restore of {0} was cancelled.
+        /// </summary>
+        public static string Restore_Cancelled_Title {
+            get {
+                return ResourceManager.GetString("Restore_Cancelled_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was restored. A folder from this restore is still at {1}. It may hold saves that are in no backup, so check it before you delete it..
+        /// </summary>
+        public static string Restore_Leftover_Restored {
+            get {
+                return ResourceManager.GetString("Restore_Leftover_Restored", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A folder from an earlier restore of {0} is still at {1}. SavegameBunker left it as it is. It may hold saves that are in no backup, so check it before you delete it..
+        /// </summary>
+        public static string Restore_Leftover_Earlier {
+            get {
+                return ResourceManager.GetString("Restore_Leftover_Earlier", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Restore_OpenFolder {
+            get {
+                return ResourceManager.GetString("Restore_OpenFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to your saves from before the restore.
+        /// </summary>
+        public static string Detail_Backup_SafetyNote {
+            get {
+                return ResourceManager.GetString("Detail_Backup_SafetyNote", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore….
+        /// </summary>
+        public static string Detail_Backup_Restore {
+            get {
+                return ResourceManager.GetString("Detail_Backup_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore this backup.
+        /// </summary>
+        public static string Detail_Backup_RestoreTip {
+            get {
+                return ResourceManager.GetString("Detail_Backup_RestoreTip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore this backup (Ctrl+R restores the newest).
+        /// </summary>
+        public static string Detail_Backup_RestoreTipNewest {
+            get {
+                return ResourceManager.GetString("Detail_Backup_RestoreTipNewest", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore newest backup….
+        /// </summary>
+        public static string Menu_RestoreNewest {
+            get {
+                return ResourceManager.GetString("Menu_RestoreNewest", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+R.
+        /// </summary>
+        public static string Menu_Gesture_Restore {
+            get {
+                return ResourceManager.GetString("Menu_Gesture_Restore", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A restore of this game didn't finish. SavegameBunker will ask what to do at the next start; until then it can't be restored..
+        /// </summary>
+        public static string Reason_RestoreOpen {
+            get {
+                return ResourceManager.GetString("Reason_RestoreOpen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This step takes a few seconds and can't be stopped..
+        /// </summary>
+        public static string Band_Cancel_FinalStep {
+            get {
+                return ResourceManager.GetString("Band_Cancel_FinalStep", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up · restored the {0} backup {1}.
+        /// </summary>
+        public static string State_Current_RestoredNow {
+            get {
+                return ResourceManager.GetString("State_Current_RestoredNow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0}..
+        /// </summary>
+        public static string Restore_Bulk_Single {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Single", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored all {0} games..
+        /// </summary>
+        public static string Restore_Bulk_All {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_All", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restored {0} of {1} games..
+        /// </summary>
+        public static string Restore_Bulk_Partial {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Partial", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Failed: {0}..
+        /// </summary>
+        public static string Restore_Bulk_Failed {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Failed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped: {0}..
+        /// </summary>
+        public static string Restore_Bulk_Skipped {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Skipped", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no backup to restore..
+        /// </summary>
+        public static string Restore_Bulk_NoBackup_One {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_NoBackup_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have no backup to restore..
+        /// </summary>
+        public static string Restore_Bulk_NoBackup_Many {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_NoBackup_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be restored right now..
+        /// </summary>
+        public static string Restore_Bulk_Unavailable_One {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Unavailable_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games can't be restored right now..
+        /// </summary>
+        public static string Restore_Bulk_Unavailable_Many {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Unavailable_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has an unfinished restore..
+        /// </summary>
+        public static string Restore_Bulk_Locked_One {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Locked_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games have an unfinished restore..
+        /// </summary>
+        public static string Restore_Bulk_Locked_Many {
+            get {
+                return ResourceManager.GetString("Restore_Bulk_Locked_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0} of {1} · {2}.
+        /// </summary>
+        public static string Band_BulkRestoring_Title {
+            get {
+                return ResourceManager.GetString("Band_BulkRestoring_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the backup and close?.
+        /// </summary>
+        public static string Close_Backup_Title {
+            get {
+                return ResourceManager.GetString("Close_Backup_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up. Closing now cancels this backup..
+        /// </summary>
+        public static string Close_Backup_Body {
+            get {
+                return ResourceManager.GetString("Close_Backup_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up ({1} of {2}). Closing now cancels this backup..
+        /// </summary>
+        public static string Close_BulkBackup_Body {
+            get {
+                return ResourceManager.GetString("Close_BulkBackup_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up ({1} of {2}). Closing now cancels this backup; the one already finished is kept..
+        /// </summary>
+        public static string Close_BulkBackup_Body_One {
+            get {
+                return ResourceManager.GetString("Close_BulkBackup_Body_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is being backed up ({1} of {2}). Closing now cancels this backup; the ones already finished are kept..
+        /// </summary>
+        public static string Close_BulkBackup_Body_Many {
+            get {
+                return ResourceManager.GetString("Close_BulkBackup_Body_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the restore and close?.
+        /// </summary>
+        public static string Close_Restore_Title {
+            get {
+                return ResourceManager.GetString("Close_Restore_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0} from {1} is under way. Closing now cancels it; your current saves stay as they are..
+        /// </summary>
+        public static string Close_Restore_Body {
+            get {
+                return ResourceManager.GetString("Close_Restore_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0} ({1} of {2}) from {3} is under way. Closing now cancels it; your current saves stay as they are, and the games already restored stay restored..
+        /// </summary>
+        public static string Close_BulkRestore_Body {
+            get {
+                return ResourceManager.GetString("Close_BulkRestore_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Stop copying and close?.
+        /// </summary>
+        public static string Close_Relocation_Title {
+            get {
+                return ResourceManager.GetString("Close_Relocation_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your backups are being copied to {0}. Closing now cancels the copy; nothing is removed from {1}..
+        /// </summary>
+        public static string Close_Relocation_Body {
+            get {
+                return ResourceManager.GetString("Close_Relocation_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your backups are being copied to the new folder. Closing now cancels the copy; nothing is removed from the old one..
+        /// </summary>
+        public static string Close_Relocation_BodyNoFolders {
+            get {
+                return ResourceManager.GetString("Close_Relocation_BodyNoFolders", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel and close.
+        /// </summary>
+        public static string Close_CancelAndClose {
+            get {
+                return ResourceManager.GetString("Close_CancelAndClose", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep waiting.
+        /// </summary>
+        public static string Close_KeepWaiting {
+            get {
+                return ResourceManager.GetString("Close_KeepWaiting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker can't close yet.
+        /// </summary>
+        public static string Close_Final_Title {
+            get {
+                return ResourceManager.GetString("Close_Final_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to It is putting the restored saves of {0} in place. This takes a few seconds; closing now could leave the folder half-written..
+        /// </summary>
+        public static string Close_Final_Body {
+            get {
+                return ResourceManager.GetString("Close_Final_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to It is putting the restored saves in place. This takes a few seconds; closing now could leave the folder half-written..
+        /// </summary>
+        public static string Close_Final_BodyNoGame {
+            get {
+                return ResourceManager.GetString("Close_Final_BodyNoGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written..
+        /// </summary>
+        public static string Close_Recovery_Body {
+            get {
+                return ResourceManager.GetString("Close_Recovery_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The games list couldn't be loaded.
+        /// </summary>
+        public static string Dialog_NotLoaded_Title {
+            get {
+                return ResourceManager.GetString("Dialog_NotLoaded_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Fix the problem, then choose Refresh. SavegameBunker has not changed the file..
+        /// </summary>
+        public static string NotLoaded_Hint {
+            get {
+                return ResourceManager.GetString("NotLoaded_Hint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Some games couldn't be loaded.
+        /// </summary>
+        public static string Dialog_Damaged_Title {
+            get {
+                return ResourceManager.GetString("Dialog_Damaged_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 entry in {0} is damaged and was skipped:.
+        /// </summary>
+        public static string Damaged_Intro_One {
+            get {
+                return ResourceManager.GetString("Damaged_Intro_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {1} entries in {0} are damaged and were skipped:.
+        /// </summary>
+        public static string Damaged_Intro_Many {
+            get {
+                return ResourceManager.GetString("Damaged_Intro_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No other game could be loaded..
+        /// </summary>
+        public static string Damaged_Loaded_None {
+            get {
+                return ResourceManager.GetString("Damaged_Loaded_None", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The other game loaded normally..
+        /// </summary>
+        public static string Damaged_Loaded_One {
+            get {
+                return ResourceManager.GetString("Damaged_Loaded_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The other {0} games loaded normally..
+        /// </summary>
+        public static string Damaged_Loaded_Many {
+            get {
+                return ResourceManager.GetString("Damaged_Loaded_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was left as it is, and SavegameBunker won't change it until the damaged entries are fixed..
+        /// </summary>
+        public static string Damaged_LeftAsIs {
+            get {
+                return ResourceManager.GetString("Damaged_LeftAsIs", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} — {1}.
+        /// </summary>
+        public static string Damaged_Entry {
+            get {
+                return ResourceManager.GetString("Damaged_Entry", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string Damaged_EntryNamed {
+            get {
+                return ResourceManager.GetString("Damaged_EntryNamed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to its id is used by an earlier entry.
+        /// </summary>
+        public static string Damaged_Reason_DuplicateId {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_DuplicateId", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to its id isn't a valid folder name.
+        /// </summary>
+        public static string Damaged_Reason_UnsafeId {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_UnsafeId", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the id is missing.
+        /// </summary>
+        public static string Damaged_Reason_MissingId {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_MissingId", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the name is missing.
+        /// </summary>
+        public static string Damaged_Reason_MissingDisplayName {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_MissingDisplayName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the save folder is missing.
+        /// </summary>
+        public static string Damaged_Reason_MissingSaveDir {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_MissingSaveDir", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to the entry can't be read.
+        /// </summary>
+        public static string Damaged_Reason_NullEntry {
+            get {
+                return ResourceManager.GetString("Damaged_Reason_NullEntry", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Continue with no games.
+        /// </summary>
+        public static string Damaged_Continue_None {
+            get {
+                return ResourceManager.GetString("Damaged_Continue_None", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Continue with 1 game.
+        /// </summary>
+        public static string Damaged_Continue_One {
+            get {
+                return ResourceManager.GetString("Damaged_Continue_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Continue with {0} games.
+        /// </summary>
+        public static string Damaged_Continue_Many {
+            get {
+                return ResourceManager.GetString("Damaged_Continue_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A restore was interrupted.
+        /// </summary>
+        public static string Recovery_Title {
+            get {
+                return ResourceManager.GetString("Recovery_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker closed while it was restoring {0} from the {1} backup ({2})..
+        /// </summary>
+        public static string Recovery_What {
+            get {
+                return ResourceManager.GetString("Recovery_What", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your saves from before the restore are safe: they were backed up just before it started..
+        /// </summary>
+        public static string Recovery_Safe {
+            get {
+                return ResourceManager.GetString("Recovery_Safe", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The folders changed while this was open. This is what SavegameBunker found now..
+        /// </summary>
+        public static string Recovery_Changed {
+            get {
+                return ResourceManager.GetString("Recovery_Changed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Finish restore.
+        /// </summary>
+        public static string Recovery_Finish_Name {
+            get {
+                return ResourceManager.GetString("Recovery_Finish_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Puts the {0} backup in place, as you asked..
+        /// </summary>
+        public static string Recovery_Finish_Desc {
+            get {
+                return ResourceManager.GetString("Recovery_Finish_Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Puts the {0} backup in place. Your old saves stay in a separate folder..
+        /// </summary>
+        public static string Recovery_Finish_DescKeepOld {
+            get {
+                return ResourceManager.GetString("Recovery_Finish_DescKeepOld", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Put old saves back.
+        /// </summary>
+        public static string Recovery_PutBack_Name {
+            get {
+                return ResourceManager.GetString("Recovery_PutBack_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Returns to the saves you had before the restore..
+        /// </summary>
+        public static string Recovery_PutBack_Desc {
+            get {
+                return ResourceManager.GetString("Recovery_PutBack_Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep the folders and stop asking.
+        /// </summary>
+        public static string Recovery_Keep_Name {
+            get {
+                return ResourceManager.GetString("Recovery_Keep_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Leaves every folder where it is..
+        /// </summary>
+        public static string Recovery_Keep_Desc {
+            get {
+                return ResourceManager.GetString("Recovery_Keep_Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Recovery_OpenFolder {
+            get {
+                return ResourceManager.GetString("Recovery_OpenFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string Recovery_NotNow {
+            get {
+                return ResourceManager.GetString("Recovery_NotNow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The record of an interrupted restore can't be read, so SavegameBunker can't tell which game it belongs to. Nothing was changed..
+        /// </summary>
+        public static string Recovery_Unreadable_Body {
+            get {
+                return ResourceManager.GetString("Recovery_Unreadable_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Interrupted restores couldn't be checked.
+        /// </summary>
+        public static string Recovery_ListFailed_Title {
+            get {
+                return ResourceManager.GetString("Recovery_ListFailed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't check {0} for interrupted restores. Nothing was changed..
+        /// </summary>
+        public static string Recovery_ListFailed_Body {
+            get {
+                return ResourceManager.GetString("Recovery_ListFailed_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The interrupted restore of {0} couldn't be dealt with.
+        /// </summary>
+        public static string Recovery_Failed_Title {
+            get {
+                return ResourceManager.GetString("Recovery_Failed_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to An interrupted restore couldn't be dealt with.
+        /// </summary>
+        public static string Recovery_Failed_TitleNoGame {
+            get {
+                return ResourceManager.GetString("Recovery_Failed_TitleNoGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker will ask again at the next start..
+        /// </summary>
+        public static string Recovery_Failed_Next {
+            get {
+                return ResourceManager.GetString("Recovery_Failed_Next", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was changed.
+        /// </summary>
+        public static string Recovery_Unsettled_Title {
+            get {
+                return ResourceManager.GetString("Recovery_Unsettled_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The folders of {0} kept changing while SavegameBunker looked at them, so it left them alone. It will ask again at the next start..
+        /// </summary>
+        public static string Recovery_Unsettled_Body {
+            get {
+                return ResourceManager.GetString("Recovery_Unsettled_Body", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Looking after an interrupted restore.
+        /// </summary>
+        public static string Band_Recovery_Title {
+            get {
+                return ResourceManager.GetString("Band_Recovery_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for your answer.
+        /// </summary>
+        public static string Band_Recovery_Waiting {
+            get {
+                return ResourceManager.GetString("Band_Recovery_Waiting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game changed since its last backup, or was never backed up..
+        /// </summary>
+        public static string Reminder_Body_One {
+            get {
+                return ResourceManager.GetString("Reminder_Body_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to These games changed since their last backup, or were never backed up..
+        /// </summary>
+        public static string Reminder_Body_Many {
+            get {
+                return ResourceManager.GetString("Reminder_Body_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · {1}.
+        /// </summary>
+        public static string Reminder_Entry {
+            get {
+                return ResourceManager.GetString("Reminder_Entry", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0}.
+        /// </summary>
+        public static string Reminder_Note {
+            get {
+                return ResourceManager.GetString("Reminder_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} · {1} free on {2}.
+        /// </summary>
+        public static string Reminder_NoteFree {
+            get {
+                return ResourceManager.GetString("Reminder_NoteFree", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string Reminder_NotNow {
+            get {
+                return ResourceManager.GetString("Reminder_NotNow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s save folder {1} contains your backup folder {2}, so a backup would copy your backups into themselves..
+        /// </summary>
+        public static string Notice_Overlap_Contains {
+            get {
+                return ResourceManager.GetString("Notice_Overlap_Contains", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s save folder {1} is inside your backup folder {2}, so a backup would copy your backups into themselves..
+        /// </summary>
+        public static string Notice_Overlap_Inside {
+            get {
+                return ResourceManager.GetString("Notice_Overlap_Inside", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Can't find this game's save folder. Its path doesn't work on this PC..
+        /// </summary>
+        public static string Notice_PathError {
+            get {
+                return ResourceManager.GetString("Notice_PathError", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another backup folder….
+        /// </summary>
+        public static string Notice_ChooseOtherBackupFolder {
+            get {
+                return ResourceManager.GetString("Notice_ChooseOtherBackupFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Change save folder….
+        /// </summary>
+        public static string Menu_ChangeSaveFolder {
+            get {
+                return ResourceManager.GetString("Menu_ChangeSaveFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Change save folder for {0}.
+        /// </summary>
+        public static string ChangeSave_Title {
+            get {
+                return ResourceManager.GetString("ChangeSave_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current save folder.
+        /// </summary>
+        public static string ChangeSave_Current {
+            get {
+                return ResourceManager.GetString("ChangeSave_Current", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to New save folder.
+        /// </summary>
+        public static string ChangeSave_New {
+            get {
+                return ResourceManager.GetString("ChangeSave_New", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the save folder of {0}.
+        /// </summary>
+        public static string ChangeSave_PickTitle {
+            get {
+                return ResourceManager.GetString("ChangeSave_PickTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Folder found · 1 file, {0}.
+        /// </summary>
+        public static string SaveFolder_FoundOne {
+            get {
+                return ResourceManager.GetString("SaveFolder_FoundOne", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Folder found · {0} files, {1}.
+        /// </summary>
+        public static string SaveFolder_FoundMany {
+            get {
+                return ResourceManager.GetString("SaveFolder_FoundMany", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Folder found · no files in it yet.
+        /// </summary>
+        public static string SaveFolder_FoundEmpty {
+            get {
+                return ResourceManager.GetString("SaveFolder_FoundEmpty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This folder isn't there..
+        /// </summary>
+        public static string SaveFolder_Missing {
+            get {
+                return ResourceManager.GetString("SaveFolder_Missing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker can't read this folder..
+        /// </summary>
+        public static string SaveFolder_Unreadable {
+            get {
+                return ResourceManager.GetString("SaveFolder_Unreadable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Save folder of {0} changed..
+        /// </summary>
+        public static string ChangeSave_Saved {
+            get {
+                return ResourceManager.GetString("ChangeSave_Saved", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Change backup folder….
+        /// </summary>
+        public static string Menu_ChangeBackupFolder {
+            get {
+                return ResourceManager.GetString("Menu_ChangeBackupFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups now go to {0}..
+        /// </summary>
+        public static string RootChange_Switched {
+            get {
+                return ResourceManager.GetString("RootChange_Switched", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups now go to {0}. Your earlier backups are still in {1}; switch back to restore from them..
+        /// </summary>
+        public static string RootChange_StartedEmpty {
+            get {
+                return ResourceManager.GetString("RootChange_StartedEmpty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups now go to {0}. Earlier backups stay in {1}, which isn't connected right now..
+        /// </summary>
+        public static string RootChange_Offline {
+            get {
+                return ResourceManager.GetString("RootChange_Offline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already your backup folder..
+        /// </summary>
+        public static string RootChange_Same {
+            get {
+                return ResourceManager.GetString("RootChange_Same", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is busy. Choose the backup folder again when it has finished..
+        /// </summary>
+        public static string RootChange_Busy {
+            get {
+                return ResourceManager.GetString("RootChange_Busy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backup folder not changed.
+        /// </summary>
+        public static string RootChange_Refused_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Refused_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copy your backups to the new folder?.
+        /// </summary>
+        public static string RootChange_Offer_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to New folder.
+        /// </summary>
+        public static string RootChange_Offer_New {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_New", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current folder.
+        /// </summary>
+        public static string RootChange_Offer_Current {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Current", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copy backups.
+        /// </summary>
+        public static string RootChange_Offer_Copy {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Copy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Start empty.
+        /// </summary>
+        public static string RootChange_Offer_Empty {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Empty", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} · {2}.
+        /// </summary>
+        public static string RootChange_Offer_Facts {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Facts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 backup.
+        /// </summary>
+        public static string RootChange_Backups_One {
+            get {
+                return ResourceManager.GetString("RootChange_Backups_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} backups.
+        /// </summary>
+        public static string RootChange_Backups_Many {
+            get {
+                return ResourceManager.GetString("RootChange_Backups_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to 1 game.
+        /// </summary>
+        public static string RootChange_Games_One {
+            get {
+                return ResourceManager.GetString("RootChange_Games_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games.
+        /// </summary>
+        public static string RootChange_Games_Many {
+            get {
+                return ResourceManager.GetString("RootChange_Games_Many", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to If you start empty, the old backups stay in {0}. You can still restore from them by switching back..
+        /// </summary>
+        public static string RootChange_Offer_Note {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The backups of {0} couldn't be read, so they can't be copied..
+        /// </summary>
+        public static string RootChange_Offer_Unreadable {
+            get {
+                return ResourceManager.GetString("RootChange_Offer_Unreadable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copying backups to {0}.
+        /// </summary>
+        public static string RootChange_Copying_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Getting ready to copy….
+        /// </summary>
+        public static string RootChange_Copying_Start {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Start", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} backups.
+        /// </summary>
+        public static string RootChange_Copying_Items {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Items", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to If you cancel, nothing is removed from {0} and the backup folder stays as it was..
+        /// </summary>
+        public static string RootChange_Copying_Note {
+            get {
+                return ResourceManager.GetString("RootChange_Copying_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copied {0} to {1}. The originals are still in {2}..
+        /// </summary>
+        public static string RootChange_Copied {
+            get {
+                return ResourceManager.GetString("RootChange_Copied", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copy cancelled. Backups still go to {0}; what was already copied stays in {1}..
+        /// </summary>
+        public static string RootChange_CopyCancelled {
+            get {
+                return ResourceManager.GetString("RootChange_CopyCancelled", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Some backups weren't copied.
+        /// </summary>
+        public static string RootChange_Problems_Title {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} copied, {1} not copied..
+        /// </summary>
+        public static string RootChange_Problems_Counts {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Counts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The originals are still in {0}..
+        /// </summary>
+        public static string RootChange_Problems_Note {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Note", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Use new folder.
+        /// </summary>
+        public static string RootChange_Problems_Use {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Use", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Keep current folder.
+        /// </summary>
+        public static string RootChange_Problems_Keep {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Keep", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups still go to {0}..
+        /// </summary>
+        public static string RootChange_Problems_Kept {
+            get {
+                return ResourceManager.GetString("RootChange_Problems_Kept", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The settings file couldn't be read, so default settings are used. The file was left as it is..
+        /// </summary>
+        public static string Settings_Unparsable {
+            get {
+                return ResourceManager.GetString("Settings_Unparsable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Settings_OpenFolder {
+            get {
+                return ResourceManager.GetString("Settings_OpenFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Reopen last games list.
+        /// </summary>
+        public static string Menu_Reopen {
+            get {
+                return ResourceManager.GetString("Menu_Reopen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open log folder.
+        /// </summary>
+        public static string Menu_OpenLogFolder {
+            get {
+                return ResourceManager.GetString("Menu_OpenLogFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About SavegameBunker.
+        /// </summary>
+        public static string Menu_About {
+            get {
+                return ResourceManager.GetString("Menu_About", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backups go to {0}.
+        /// </summary>
+        public static string Menu_BackupsGoTo {
+            get {
+                return ResourceManager.GetString("Menu_BackupsGoTo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No earlier games list is known..
+        /// </summary>
+        public static string Reopen_NoOffer {
+            get {
+                return ResourceManager.GetString("Reopen_NoOffer", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to That is the games list that is open now..
+        /// </summary>
+        public static string Reopen_SameList {
+            get {
+                return ResourceManager.GetString("Reopen_SameList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The file {0} is not there any more..
+        /// </summary>
+        public static string Reopen_Gone {
+            get {
+                return ResourceManager.GetString("Reopen_Gone", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to About SavegameBunker.
+        /// </summary>
+        public static string About_Title {
+            get {
+                return ResourceManager.GetString("About_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker.
+        /// </summary>
+        public static string About_Name {
+            get {
+                return ResourceManager.GetString("About_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copies your game saves to a folder you choose and puts them back when you ask. No account, nothing to install..
+        /// </summary>
+        public static string About_Sentence {
+            get {
+                return ResourceManager.GetString("About_Sentence", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Built {0}.
+        /// </summary>
+        public static string About_Built {
+            get {
+                return ResourceManager.GetString("About_Built", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to © ArgusLoom.
+        /// </summary>
+        public static string About_Copyright {
+            get {
+                return ResourceManager.GetString("About_Copyright", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open the log folder.
+        /// </summary>
+        public static string About_LogFolder {
+            get {
+                return ResourceManager.GetString("About_LogFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string About_Close {
+            get {
+                return ResourceManager.GetString("About_Close", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong.
+        /// </summary>
+        public static string Crash_Title {
+            get {
+                return ResourceManager.GetString("Crash_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong while carrying out that action..
+        /// </summary>
+        public static string Crash_WhileAction {
+            get {
+                return ResourceManager.GetString("Crash_WhileAction", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong while finishing something in the background..
+        /// </summary>
+        public static string Crash_WhileBackground {
+            get {
+                return ResourceManager.GetString("Crash_WhileBackground", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No further detail was given..
+        /// </summary>
+        public static string Crash_NoDetail {
+            get {
+                return ResourceManager.GetString("Crash_NoDetail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is still running. Check that the last thing you did came out the way you expected before carrying on..
+        /// </summary>
+        public static string Crash_Reassurance {
+            get {
+                return ResourceManager.GetString("Crash_Reassurance", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to The log has the details. If it happens again, include it when you report the problem..
+        /// </summary>
+        public static string Crash_Hint {
+            get {
+                return ResourceManager.GetString("Crash_Hint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Show details.
+        /// </summary>
+        public static string Crash_ShowDetails {
+            get {
+                return ResourceManager.GetString("Crash_ShowDetails", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Crash_Close {
+            get {
+                return ResourceManager.GetString("Crash_Close", resourceCulture);
             }
         }
     }

@@ -186,29 +186,58 @@ public sealed class ArchiveStore
     }
 
     /// <summary>
-    /// Whether a directory exists at <paramref name="backupRoot"/>. A bare existence probe: it creates
-    /// nothing, so drawing a status row never makes a folder for every game (BHV-BACKUP-104). Any failure
-    /// answers false.
+    /// Whether a directory exists at <paramref name="backupRoot"/>: true exactly when <see cref="ProbeRoot"/> says
+    /// <see cref="BackupRootPresence.Available"/>, so the two cannot disagree. A bare existence probe: it creates
+    /// nothing, so drawing a status row never makes a folder for every game (BHV-BACKUP-104). Any failure answers false.
     /// </summary>
+    /// <param name="backupRoot">The expanded backup root, or null when none is configured.</param>
+    public bool IsRootReachable(string? backupRoot) => ProbeRoot(backupRoot) == BackupRootPresence.Available;
+
+    /// <summary>
+    /// Tells a backup root that is not configured, one that is there, a folder that is missing on a volume that is
+    /// connected, and a volume that is not connected apart (R2-IN-04, PA-14). It creates nothing and throws for no path
+    /// text, so a status row can ask it for every game.
+    /// </summary>
+    /// <remarks>
+    /// The rule is two existence checks: the folder, and when it is absent, the root of its path (the drive, the share or
+    /// <c>/</c>). A path without a root, and any failure of the checks that <c>Directory.Exists</c> can raise, count as the
+    /// volume being offline.
+    /// <para>
+    /// Two limits. Access denied has no answer of its own, because <c>Directory.Exists</c> does not throw for it: a folder
+    /// that denies access is available while its parent can be listed, and a folder below one that cannot be read counts as
+    /// missing (measured on Windows, 2026-12-17). And another disk mounted under the same drive letter looks like a missing
+    /// folder, not like an offline volume, which is why the status verdict stays
+    /// <see cref="StatusVerdictKind.BackupFolderNotAvailable"/> and only the App's wording and its Back up button use the
+    /// difference.
+    /// </para>
+    /// </remarks>
     /// <param name="backupRoot">The expanded backup root, or null when none is configured.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Performance",
         "CA1822:Mark members as static",
         Justification = "A public service member, kept on the instance so every caller reaches the engine through EngineServices.Archives like every other service.")]
-    public bool IsRootReachable(string? backupRoot)
+    public BackupRootPresence ProbeRoot(string? backupRoot)
     {
         if (string.IsNullOrWhiteSpace(backupRoot))
         {
-            return false;
+            return BackupRootPresence.NotConfigured;
         }
 
         try
         {
-            return Directory.Exists(backupRoot);
+            if (Directory.Exists(backupRoot))
+            {
+                return BackupRootPresence.Available;
+            }
+
+            string? volume = Path.GetPathRoot(backupRoot);
+            return !string.IsNullOrEmpty(volume) && Directory.Exists(volume)
+                ? BackupRootPresence.FolderMissing
+                : BackupRootPresence.VolumeOffline;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            return false;
+            return BackupRootPresence.VolumeOffline;
         }
     }
 

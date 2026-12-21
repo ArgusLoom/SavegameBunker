@@ -145,8 +145,8 @@ implementations of small Core interfaces (`WindowsPathCanonicalizer`, `KnownFold
   The swap runs at the resolved target of a linked save folder. A write-once journal is flushed
   after `EnsureBackup` and before the first restore mutation. The order stays load-bearing.
 
-Slices are built in phases 3–5; `V2Driver` reports a slice "not implemented" (a `pending:` skip)
-until it lands.
+The engine slices were built in phases 3–5 and have all landed (2026-12-16): `V2Driver` reports no
+slice "not implemented" any more, and `scripts/skip-allowance.json` allows no `pending:` skip.
 
 ## Architecture (v1, `legacy/`)
 

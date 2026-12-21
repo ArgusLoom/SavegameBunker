@@ -1,6 +1,428 @@
-<Window
+<ui:FluentWindow
     x:Class="SavegameBunker.App.Views.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:p="clr-namespace:SavegameBunker.App.Properties"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:SavegameBunker.App.Views"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Width="900"
-    Height="600" />
+    Width="1200"
+    Height="760"
+    MinWidth="1000"
+    MinHeight="500"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowStartupLocation="CenterScreen">
+    <!--
+        The main window (UI-SPEC sections 1 to 8): title bar, verdict band, the list beside the detail pane with a splitter, and
+        the status bar. Each zone is one UserControl bound to its own view model; the window itself binds to ShellViewModel for the
+        commands and the two first-run switches. With no games the first-run centre replaces the band and the two columns.
+    -->
+    <ui:FluentWindow.InputBindings>
+        <!--  Shortcuts act on the selection; a menu acts on the row it was opened from (UI-SPEC section 8).  -->
+        <KeyBinding
+            Key="B"
+            Command="{Binding BackUpCommand}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="R"
+            Command="{Binding RestoreCommand}"
+            Modifiers="Control" />
+    </ui:FluentWindow.InputBindings>
+
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!--
+            The menu of a game, shared by the row (right-click, Shift+F10, Menu key) and the more-actions button. A ContextMenu is a
+            separate visual tree, so nothing in it binds up to the window: the placement target carries the shell in its Tag and the row
+            in its DataContext, the menu takes the shell as DataContext, and every item passes the row as its CommandParameter.
+            x:Shared is off because each menu needs its own PlacementTarget.
+        -->
+        <ContextMenu
+            x:Key="GameMenu"
+            x:Shared="False"
+            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            <MenuItem
+                Command="{Binding BackUpRowCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_BackUp}"
+                InputGestureText="{x:Static p:Strings.Menu_Gesture_BackUp}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowUpload24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem
+                Command="{Binding BackUpAnywayRowCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_BackUpAnyway}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowUpload24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem
+                Command="{Binding RestoreRowCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_RestoreNewest}"
+                InputGestureText="{x:Static p:Strings.Menu_Gesture_Restore}"
+                ToolTipService.ShowOnDisabled="True">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowCounterclockwise24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem
+                Command="{Binding OpenSaveFolderCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_OpenSaveFolder}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="FolderOpen24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem
+                Command="{Binding ChangeSaveFolderCommand}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_ChangeSaveFolder}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="FolderArrowRight24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_RemoveFromList}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="SubtractCircle24" />
+                </MenuItem.Icon>
+            </MenuItem>
+        </ContextMenu>
+
+        <!--  The Settings menu (UI-SPEC section 7): the entries whose flows exist in this plan; the others join with their plans.  -->
+        <ContextMenu
+            x:Key="SettingsMenu"
+            x:Shared="False"
+            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            <!--  The caption on top names the folder the backups go to; it is no entry, and it is absent while none is chosen.  -->
+            <TextBlock
+                x:Name="BackupsGoToCaption"
+                Margin="12,6,12,6"
+                Text="{Binding StatusBar.BackupsGoTo, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding StatusBar.FolderTooltip, Mode=OneWay}">
+                <TextBlock.Style>
+                    <Style BasedOn="{StaticResource LabelText}" TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusBar.BackupsGoTo}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <MenuItem Command="{Binding ChooseBackupFolderCommand}" Header="{x:Static p:Strings.Menu_ChangeBackupFolder}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="FolderArrowRight24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Command="{Binding RefreshCommand}" Header="{x:Static p:Strings.Menu_Refresh}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="ArrowClockwise24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Command="{Binding OpenGamesListCommand}" Header="{x:Static p:Strings.Menu_OpenGamesList}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="Document24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem
+                Command="{Binding ReopenCommand}"
+                Header="{x:Static p:Strings.Menu_Reopen}"
+                InputGestureText="{Binding ReopenName, Mode=OneWay}"
+                ToolTip="{Binding ReopenToolTip, Mode=OneWay}"
+                ToolTipService.ShowOnDisabled="True">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="History24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Command="{Binding OpenLogFolderCommand}" Header="{x:Static p:Strings.Menu_OpenLogFolder}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="FolderOpen24" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="{x:Static p:Strings.Menu_Theme}" IsEnabled="False" />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_ThemeFollow}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True" />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_ThemeLight}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True" />
+            <MenuItem
+                Header="{x:Static p:Strings.Menu_ThemeDark}"
+                IsEnabled="False"
+                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                ToolTipService.ShowOnDisabled="True" />
+            <Separator />
+            <MenuItem Command="{Binding AboutCommand}" Header="{x:Static p:Strings.Menu_About}">
+                <MenuItem.Icon>
+                    <ui:SymbolIcon Symbol="Info24" />
+                </MenuItem.Icon>
+            </MenuItem>
+        </ContextMenu>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/SavegameBunker.App;component/titlebar-icon.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <views:VerdictBandView
+            x:Name="Band"
+            Grid.Row="1"
+            DataContext="{Binding Band}"
+            Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}" />
+
+        <!--  The list beside the detail pane (UI-SPEC section 1): about a third, 340 to 440 wide, a splitter between.  -->
+        <Grid
+            x:Name="Columns"
+            Grid.Row="2"
+            Visibility="{Binding ShowColumns, Converter={StaticResource BoolToVisibility}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition
+                    Width="1*"
+                    MinWidth="340"
+                    MaxWidth="440" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <views:GameListView
+                x:Name="ListColumn"
+                Grid.Column="0"
+                DataContext="{Binding Rows}" />
+
+            <GridSplitter
+                Grid.Column="1"
+                Width="4"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Stretch"
+                Background="Transparent"
+                ResizeBehavior="PreviousAndNext"
+                ResizeDirection="Columns" />
+
+            <views:DetailView
+                Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="2"
+                DataContext="{Binding Detail}" />
+
+            <!--
+                Add game and Find games sit under the list but come after the detail pane in the tree, so Tab visits them there
+                (UI-SPEC section 8). Both are Phase 8 entry points (PA-01).
+            -->
+            <StackPanel
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="16,8,16,16"
+                Orientation="Horizontal">
+                <ui:Button
+                    x:Name="AddGameButton"
+                    Content="{x:Static p:Strings.Shell_AddGame}"
+                    IsEnabled="False"
+                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                    ToolTipService.ShowOnDisabled="True">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="Add24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+                <ui:Button
+                    x:Name="FindGamesButton"
+                    Margin="8,0,0,0"
+                    Content="{x:Static p:Strings.Shell_FindGames}"
+                    IsEnabled="False"
+                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                    ToolTipService.ShowOnDisabled="True">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="Search24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+            </StackPanel>
+        </Grid>
+
+        <!--  First run (UI-SPEC section 11): no band, no columns; the two buttons are the Phase 8 entry points.  -->
+        <Grid
+            x:Name="FirstRun"
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            Margin="0,24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="{Binding ShowFirstRun, Converter={StaticResource BoolToVisibility}}">
+            <!--  The icon takes the height the text leaves, up to its own size, so a small window cuts neither.  -->
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Image
+                x:Name="FirstRunIcon"
+                Grid.Row="0"
+                MaxWidth="256"
+                MaxHeight="256"
+                Margin="0,0,0,24"
+                RenderOptions.BitmapScalingMode="HighQuality"
+                Source="pack://application:,,,/SavegameBunker.App;component/empty-state-icon.png" />
+            <StackPanel Grid.Row="1">
+                <TextBlock
+                    x:Name="FirstRunTitle"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource TitleText}"
+                    Text="{x:Static p:Strings.FirstRun_Title}"
+                    TextAlignment="Center" />
+                <TextBlock
+                    MaxWidth="380"
+                    Margin="0,8,0,24"
+                    HorizontalAlignment="Center"
+                    Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                    Style="{StaticResource BodyText}"
+                    Text="{x:Static p:Strings.FirstRun_Body}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                    <ui:Button
+                        x:Name="FirstRunFindButton"
+                        Appearance="Primary"
+                        Content="{x:Static p:Strings.FirstRun_Find}"
+                        IsEnabled="False"
+                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                        ToolTipService.ShowOnDisabled="True" />
+                    <ui:Button
+                        x:Name="FirstRunAddButton"
+                        Margin="8,0,0,0"
+                        Content="{x:Static p:Strings.FirstRun_Add}"
+                        IsEnabled="False"
+                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
+                        ToolTipService.ShowOnDisabled="True" />
+                </StackPanel>
+                <TextBlock
+                    x:Name="FirstRunHint"
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.FirstRun_Hint}" />
+            </StackPanel>
+        </Grid>
+
+        <!--
+            The window is shown before the games list is read (APP-11): until then the work area says it is checking. The band above it shows
+            the same words with its bar that has no end (UI-SPEC section 4), so no second bar is drawn here.
+        -->
+        <StackPanel
+            x:Name="LoadingPanel"
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock
+                x:Name="LoadingText"
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleText}"
+                Text="{x:Static p:Strings.Band_Checking_Title}" />
+        </StackPanel>
+
+        <!--
+            A games list that could not be used (UI-SPEC section 9, G10): the reason and Refresh in the centre, not the first-run screen. Add
+            game and Find games are in the columns, which are hidden, and stay off until Phase 8 either way.
+        -->
+        <StackPanel
+            x:Name="NotLoaded"
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            MaxWidth="480"
+            Margin="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="{Binding ShowListNotLoaded, Converter={StaticResource BoolToVisibility}}">
+            <ui:SymbolIcon
+                HorizontalAlignment="Center"
+                FontSize="40"
+                Foreground="{DynamicResource SavegameBunkerWarnBrush}"
+                Symbol="Warning24" />
+            <TextBlock
+                x:Name="NotLoadedTitle"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleText}"
+                Text="{x:Static p:Strings.Dialog_NotLoaded_Title}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="NotLoadedText"
+                Margin="0,8,0,0"
+                HorizontalAlignment="Center"
+                Style="{StaticResource BodyText}"
+                Text="{Binding ListNotLoadedText, Mode=OneWay}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+            <TextBlock
+                Margin="0,8,0,0"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                Text="{Binding ListNotLoadedHint, Mode=OneWay}"
+                TextAlignment="Center"
+                TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style BasedOn="{StaticResource LabelText}" TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ListNotLoadedHint}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <ui:Button
+                x:Name="NotLoadedRefresh"
+                Margin="0,16,0,0"
+                HorizontalAlignment="Center"
+                Appearance="Primary"
+                Command="{Binding RefreshCommand}"
+                Content="{x:Static p:Strings.Menu_Refresh}" />
+        </StackPanel>
+
+        <views:StatusBarView
+            x:Name="StatusBar"
+            Grid.Row="3"
+            DataContext="{Binding StatusBar}" />
+
+        <!--  The snackbar floats above the bottom of the work area, in the middle (UI-SPEC section 12.6).  -->
+        <views:SnackbarView
+            x:Name="Snackbar"
+            Grid.Row="2"
+            Margin="0,0,0,16"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            DataContext="{Binding Snackbar}" />
+
+        <!--  The one dialog host: last in the tree, so it is on top of everything, the title bar included (UI-SPEC section 9).  -->
+        <ui:ContentDialogHost x:Name="DialogHostElement" Grid.RowSpan="4" />
+    </Grid>
+</ui:FluentWindow>

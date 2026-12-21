@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why one row's action, a bulk run, a Refresh and a folder pick must gate each other through counted state that every command reads, and why a busy flag must be released on every exit path"
-last_verified: 2026-12-08
+last_verified: 2026-12-18
 status: stable
 applies_to: both
 sources:
@@ -20,6 +20,7 @@ verified_by:
   - BHV-UI-012
   - BHV-UI-019
   - BHV-UI-020
+  - BHV-UI-233
 ---
 
 # Busy gating
@@ -51,6 +52,14 @@ Each command has its own enabled rule, and WPF re-reads it only when the command
 - [ ] Every command that starts work reads the same gate set; none has a private rule that omits a running bulk run, Refresh, a folder pick or its own row.
 - [ ] A state change that flips any gate raises a re-query for every command that reads it, and the test host asserts the raise.
 - [ ] Every busy flag and progress counter is cleared on every exit path, including an exception, and a test forces the exception.
+
+## v2 coverage
+
+The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
+
+- Line 1, every command reads the same gate set: `CommandGateTests.Start_and_cancel_follow_the_table_for_every_kind_and_phase` writes the whole table out, and `CommandGateTests.An_open_dialog_refuses_every_start_over_an_idle_queue_and_a_running_sweep_and_leaves_cancel_alone` holds the dialog rule. Every start command is made by the one `CommandGate`; none has a rule of its own.
+- Line 2, a flipped gate raises a re-query for every command: `CommandGateTests.Every_refresh_raises_CanExecuteChanged_once_on_every_command_also_when_nothing_changed` and `CommandGateTests.A_change_of_the_open_flag_raises_every_command_and_the_same_value_raises_nothing`.
+- Line 3, a busy flag is cleared on every exit path and a test forces the exception: `UiPitfallTests.An_exception_in_any_flow_leaves_no_command_disabled_afterwards` (BHV-UI-233) throws inside a backup, a bulk backup, a restore and a refresh and compares every command with its state before; `QueueBridgeTests.A_body_that_throws_ends_in_a_status_text_the_queue_is_idle_again_and_the_commands_are_enabled` holds the queue side.
 
 ## Distilled from
 

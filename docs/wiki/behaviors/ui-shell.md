@@ -1,0 +1,577 @@
+---
+type: behavior
+description: "What the v2 main window does through the operation queue: a backup from the window, the view-model boundary, when a command may start or cancel, one writer of row state, and a faulted body"
+last_verified: 2026-12-21
+status: stable
+applies_to: v2
+sources:
+  - .planning/phases/07-app-shell/07-01-PLAN.md
+  - .planning/phases/06-design/06-UI-SPEC.md
+  - 52fbd5a
+  - .planning/phases/07-app-shell/07-05-PLAN.md
+  - .planning/phases/07-app-shell/07-08-PLAN.md
+  - .planning/phases/07-app-shell/07-10-PLAN.md
+  - .planning/phases/07-app-shell/07-11-PLAN.md
+  - .planning/phases/07-app-shell/07-12-PLAN.md
+  - 11887e8
+---
+
+# UI shell (v2 window)
+
+Entries for the v2 main window of Phase 7 (APP-01 to APP-03). The rule behind all of them is "the queue is the
+state": whether a command may run and what a row says come from the operation queue through one observer, and
+a view model never touches a window type. The v1 window is in [ui-main-window.md](ui-main-window.md). The tests
+hold the behaviour; this page maps each ID to its test and does not restate the assertions. IDs 100 to 109 belong
+to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 07-07 to 138 to 149, 235 and 240 to 244; plan 07-08 to 150 to 169; plan 07-10 to 185 to 197; plan 07-11 to 200 to 212; plan 07-12 to 220 to 228; later plans of the phase take the next free ranges.
+
+### BHV-UI-100 — A game is backed up from the window through the queue and the real engine
+- **Test:** `ShellTracerTests.A_game_is_backed_up_from_the_window_and_its_row_changes_from_never_to_just_now` (App tests)
+- **Why it matters:** APP-03. One real path through window, view model, command gate, queue, engine, observer and row, with a real archive on disk and no binding error in the trace, so a fault in the architecture shows after one slice and not after twelve plans.
+
+### BHV-UI-101 — No view model references a window type other than ICommand
+- **Test:** `ViewModelBoundaryTests.No_view_model_type_references_a_window_type_other_than_ICommand` (App tests)
+- **Why it matters:** APP-02. A view model that names a `System.Windows` or `Wpf.Ui` type needs a UI thread to be tested and lets a window decision leak into logic. The scan reads signatures and method bodies, and its own sample violations prove it can fail.
+
+### BHV-UI-102 — A start command is enabled when the queue is idle or sweeping, and in no other state
+- **Test:** `CommandGateTests.Start_and_cancel_follow_the_table_for_every_kind_and_phase` (App tests)
+- **Why it matters:** APP-01, PA-13. Enablement comes from the queue state alone. A running status sweep that nobody cancelled does not lock the commands, because the queue pre-empts it; every other running, waiting or finishing operation does. A start the queue refuses as busy changes no row and throws nothing.
+
+### BHV-UI-103 — Cancel is enabled for a running user operation until it is asked to stop or finishes
+- **Test:** `CommandGateTests.Start_and_cancel_follow_the_table_for_every_kind_and_phase` (App tests)
+- **Why it matters:** APP-01. A sweep stops by itself when a start pre-empts it, a restore past its point of no return only finishes, and a second cancel request has nothing to add.
+
+### BHV-UI-104 — Every queue state change is raised to every command the gate made
+- **Test:** `CommandGateTests.Every_refresh_raises_CanExecuteChanged_once_on_every_command_also_when_nothing_changed` (App tests)
+- **Why it matters:** APP-01, T-07-01. `RelayCommand` does not requery by itself, so a missed raise leaves a menu item enabled during a run, the failure class of v1.
+
+### BHV-UI-105 — Row state is written only from queue callbacks, one post each, in version order
+- **Test:** `QueueBridgeTests.Two_state_changes_from_two_threads_make_one_post_each_and_reach_the_gate_in_order_after_RunPending` (App tests)
+- **Why it matters:** APP-01, T-07-02. The observer is called from engine threads, so the bridge posts and returns; nothing changes before the dispatcher runs, and the posts keep the order the queue delivered.
+
+### BHV-UI-106 — A body that throws releases the gate and shows a plain status text
+- **Test:** `QueueBridgeTests.A_body_that_throws_ends_in_a_status_text_the_queue_is_idle_again_and_the_commands_are_enabled` (App tests)
+- **Why it matters:** APP-01. A fault never leaves the commands disabled and is never silent; the text carries no exception detail. The dialog and the log line follow in plan 07-12.
+
+### BHV-UI-110 — Relative times follow the section 12.3 table
+- **Test:** `RelativeTimeConverterTests.Relative_times_follow_the_section_12_3_table_at_every_boundary` (App tests, one row per boundary)
+- **Why it matters:** APP-03, G5. "just now" under a minute, minutes under an hour, hours within the same calendar day, "yesterday" for the day before at any time, days up to 6, weeks for 7 to 34 days, calendar months up to 11 and "over a year ago" after that, with a singular sentence at 1. Days, weeks and months are counted on local dates, so a backup taken at 23:00 reads "yesterday" at 01:00, not "2 hours ago". This replaces the v1 rule (days up to 29, then `yyyy-MM-dd`) from 2026-12-17.
+
+### BHV-UI-111 — An absolute date reads in the order of the culture
+- **Test:** `RelativeTimeConverterTests.A_time_in_the_future_reads_as_the_absolute_date_in_the_cultures_order` (de-DE, en-US and en-GB rows)
+- **Why it matters:** APP-03, G5. Day, abbreviated month and year take the order of the culture's short date ("25 Nov 2026, 21:14", "Nov 25, 2026, 9:14 PM"), followed by the culture's short time. A moment in the future is shown this way and never as a negative number. The converter passes the culture the binding gives it, so a view binds it with the culture it wants.
+
+### BHV-UI-112 — Sizes and counts follow the section 12.3 rule
+- **Test:** `SizeFormatTests.Describes_bytes_in_the_appropriate_unit_with_one_decimal_below_ten_and_none_above` (App tests; the de-DE decimal theory and the count theory sit beside it)
+- **Why it matters:** APP-03, G5. KB, MB, GB and TB with one decimal below 10 ("9.9 MB") and none from 10 up ("10 MB", "640 MB"); a value that rounds up to 1024 of a unit moves to the next unit ("1.0 MB"); the decimal separator and the thousands separator ("1,234" or "1.234") are the culture's.
+
+### BHV-UI-113 — The window follows the Windows light or dark setting with the indigo tokens
+- **Test:** `ThemeTokensTests.Switching_the_app_theme_changes_the_window_background_the_accent_and_the_severity_brushes` (App tests, through `StaHost`; `Attaching_follows_the_windows_setting_at_start` covers the start)
+- **Why it matters:** APP-03. `ThemeTokens.Attach` applies the Windows theme at start, and every change WPF-UI reports swaps the merged token dictionary and gives the controls the indigo accent of the new theme, so the window background, the accent and the two severity brushes of `App.xaml` all resolve to the new column of the UI-SPEC section 2 table. There is no theme choice in a menu; that is Phase 8 (PA-01). The Windows accent colour is not taken over.
+
+### BHV-UI-114 — Both themes define the same keys, and every text and background pair reads at 4.5 to 1
+- **Test:** `ThemeTokensTests.Both_themes_define_the_same_keys_and_every_colour_has_its_brush` (App tests; the contrast theory runs for Light and Dark)
+- **Why it matters:** APP-03, T-07-16. A key that exists in one theme only renders as the default in the other and warns nowhere, so the key sets are compared. Text, secondary text, accent, the status colours on their tints and on the window surfaces, and white on the eight monogram hues are all measured against 4.5 to 1.
+
+### BHV-UI-115 — One state per game, from one function, with its group, urgency and words
+- **Test:** `GameStateTests.Every_verdict_with_every_root_presence_and_save_state_has_exactly_one_state` (App tests; `Only_Current_counts_as_backed_up_and_each_state_has_its_group_and_urgency`, `Every_state_has_its_list_text_detail_text_and_icon_of_section_3_and_12_7` and `A_game_that_could_not_be_fully_read_is_in_Needs_you_and_is_not_counted_as_backed_up` sit beside it)
+- **Why it matters:** APP-03, T-07-15. `GameState.From` is total over every verdict, root presence and save folder state, so the list, the detail pane, the band and the counts cannot disagree, and a value Core adds later fails the theory. Current is the only state that counts as backed up; Unknown and Attention are counted in words. A game that was not fully read reads "Not fully checked", sits in "Needs you" with the changed games and is not counted (G6). A game that cannot be checked sits in "Can't check right now", not in "Needs you". Nothing says "verified" or "protected" (OD16).
+
+### BHV-UI-116 — A path error and a layout verdict come before the root and the verdict
+- **Test:** `GameStateTests.A_path_error_is_Attention_with_every_verdict_every_layout_and_every_root` (App tests; the overlap, unchecked-layout and offline-root theories sit beside it)
+- **Why it matters:** APP-03, G7, G8, T-07-15. The order is path error, overlap, layout unknown, root offline or missing, root not chosen, then the verdict. A save folder whose path does not work on this PC reads "Needs attention", never "No saves yet", and wins over a layout that could not be checked; an overlap names its relation and both paths; an offline or missing backup folder keeps the last backup time seen in this session.
+
+### BHV-UI-117 — A partial backup names the number of files it missed when the archive says it
+- **Test:** `GameStateTests.A_partial_backup_names_the_number_of_files_it_missed_only_when_the_archive_says_it` (App tests)
+- **Why it matters:** APP-03, G16. "Last backup was incomplete · 3 files couldn't be read", the singular for one file, and no number for a v1 archive or an archive whose manifest could not be read, because a number the archive does not hold would be invented.
+
+### BHV-UI-118 — Before a backup folder is chosen a game with save data reads Never backed up
+- **Test:** `GameStateTests.Before_a_backup_folder_is_chosen_a_game_with_save_data_reads_Never_backed_up` (App tests)
+- **Why it matters:** APP-03, PA-16. With no backup folder configured nothing can be compared; a game with saves reads "Never backed up" and a game without reads "No saves yet", not "Can't check right now". A save folder that could not be read is not "No saves yet" either: it reads as "Never backed up" and Back up stays possible (`GameStateTests.A_save_folder_that_cannot_be_read_is_never_worded_as_no_saves_and_Back_up_stays_possible`).
+
+### BHV-UI-119 — The detail pane shows one computed note, and unreadable paths win
+- **Test:** `GameStateTests.The_note_about_unreadable_paths_wins_over_unusually_large_and_names_five_then_counts_the_rest` (App tests)
+- **Why it matters:** APP-03, G9, G13, BHV-UI-058. Paths that could not be read replace "unusually large", at most five are named ("a, b, c, d, e, and 2 more"), names outside ASCII stay intact and a single path has its own sentence. The note the player typed is cut from v2.0 (G13).
+
+### BHV-UI-120 — The list is grouped in the order of section 1 and ordered inside the groups
+- **Test:** `RowListViewModelTests.Groups_come_in_the_order_of_section_1_with_their_counts_and_a_group_without_games_is_absent` (App tests; `Inside_Needs_you_the_order_is_blocked_incomplete_changed_never_and_then_A_to_Z`, `A_row_that_has_not_been_checked_stays_in_its_last_known_group_and_its_buttons_are_off_with_a_reason` and `A_change_of_the_backup_root_recomputes_every_checked_row` sit beside it)
+- **Why it matters:** APP-02, APP-03. "Needs you", "Can't check right now", "Backed up", "No save data yet", with the row count of each and no header for a group without a visible game; inside "Needs you" blocked, incomplete, changed (with not fully checked) and never come first, every other group sorts A to Z. A game that has not been checked yet stays in its last known group, so the list does not jump while the sweep fills it. The view adds only the headers over a ready `Group` value and sorts and filters nothing.
+
+### BHV-UI-121 — Search filters across the groups at once and clearing it restores everything
+- **Test:** `RowListViewModelTests.Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything` (App tests; the no-match and the hidden-selection cases sit beside it)
+- **Why it matters:** APP-02, BHV-UI-014. A part of the name in any case is enough, there is no delay, and a group fold state is not touched by a search. No match gives no rows, no headers and the no-match state, an empty catalog gives the first-run state instead. A selected game the search hides leaves nothing selected, and clearing the search does not choose another game.
+
+### BHV-UI-122 — The selection is the game id and survives a search, a reload and a change of group
+- **Test:** `RowListViewModelTests.The_selection_is_the_game_id_and_survives_a_search_that_still_matches_a_reload_and_a_move_to_another_group` (App tests; `A_selected_game_that_changes_group_stays_selected_and_one_bring_into_view_request_is_raised` and the first-selection cases sit beside it)
+- **Why it matters:** APP-12, UI-SPEC section 12.1. A row object is never the identity, so a reload keeps the selection. A selected game that moves to another group is still selected and one request to bring it into view is raised. The first selection is the game of the last session, else the first game in "Needs you", else the first game.
+
+### BHV-UI-123 — A removed game hands the selection to the next game of its group, else the previous one
+- **Test:** `RowListViewModelTests.A_removed_game_hands_the_selection_to_the_next_game_of_its_group_else_the_previous_one` (App tests; `A_reload_with_one_game_removed_one_renamed_and_one_added_keeps_the_rows_of_the_unchanged_games` sits beside it)
+- **Why it matters:** APP-12. A reload with one game gone, one renamed and one new changes only those rows: the others keep their instances, state and selection. The only game of a group leaves nothing selected rather than a game of another group. When the first load had no games, the next load with games selects one (`RowListViewModelTests.The_first_load_with_games_selects_one_also_after_an_empty_load`).
+
+### BHV-UI-124 — Tick state belongs to the game id and hidden ticked games stay part of the selection
+- **Test:** `RowListViewModelTests.Tick_state_is_kept_per_game_id_hidden_ticked_games_stay_ticked_and_count_and_a_plain_click_ends_it` (App tests; `Ending_the_multi_selection_with_Escape_unticks_every_game_and_keeps_the_focused_one` sits beside it)
+- **Why it matters:** APP-12, BHV-UI-010, BHV-UI-013. Two or more selected games are ticked; a search that hides a ticked game does not untick it and the game still counts for "Back up selected". A plain click or Esc ends the multi-select. That holds for ticked games a search hides too; a Ctrl or Shift gesture adds to them (`A_plain_click_unticks_the_games_a_search_hides_and_a_Ctrl_click_adds_to_them`). Select all and a Shift range leave the games of a folded group out, because the player does not see them (`MainWindowBindingTests.Select_all_leaves_the_games_of_a_folded_group_out`).
+
+### BHV-UI-125 — The list changes in place, in an order that does not depend on the order of the results
+- **Test:** `RowListViewModelTests.After_the_first_fill_no_search_reload_or_status_change_raises_a_Reset_and_one_status_change_is_one_move_at_most` (App tests; `The_order_never_depends_on_the_order_the_sweep_results_arrive_in_and_ties_go_by_id`, `Two_rows_next_to_each_other_that_swap_after_a_status_change_keep_their_own_state_and_the_selection` and `The_monogram_is_two_letters_and_the_hue_is_a_hash_of_the_name_that_is_the_same_on_every_run` sit beside it)
+- **Why it matters:** APP-02, APP-12. One status change among 250 games is one move or none and no reset, so a view keeps scroll position, selection and recycled containers. Equal urgency sorts A to Z by the culture's rule and equal names by id, whatever order the sweep delivers its results in. The tile colour is a hash of the name that is the same on every run, not `string.GetHashCode`.
+
+### BHV-UI-127 — Back up and Restore of a row follow its state, and are off until its first check is done
+- **Test:** `RowListViewModelTests.Back_up_and_Restore_follow_the_state_of_section_12_2_for_a_checked_game` (App tests; `A_blocked_game_and_one_that_cannot_be_checked_have_neither_button_and_a_missing_folder_still_allows_Back_up` and `A_row_shows_waiting_a_percent_restoring_or_no_changes_over_its_state_and_goes_back_when_the_activity_ends` sit beside it)
+- **Why it matters:** APP-03, T-07-18. A row that shows "Checking…" has neither button and a tooltip that says why. No save data, a blocked game and a game that cannot be checked cannot be backed up; a game without an archive cannot be restored; a backup folder that is missing on a connected drive still allows Back up, because the first backup creates it (PA-14). Waiting, a percent, Restoring and No changes replace the state text while they last.
+
+### BHV-UI-126 — A sweep fills the rows one by one and goes on with the unchecked games after a backup pre-empted it
+- **Test:** `StatusSweepTests.A_sweep_over_five_games_fills_the_rows_one_by_one_while_the_others_show_Checking` (App tests; `A_backup_started_during_the_sweep_pre_empts_it_and_the_sweep_goes_on_with_the_unchecked_games_only` counts the checks per game, `A_sweep_skips_the_games_it_has_a_result_for_until_the_results_are_invalidated`, `An_offline_backup_root_is_probed_once_and_every_checked_game_reads_Unknown`, `A_failed_backup_keeps_its_words_when_the_check_after_it_arrives` and the real-engine case `On_the_real_engine_the_sweep_gives_each_game_its_state_from_the_files_and_a_backup_gives_its_row_the_new_one` sit beside it)
+- **Why it matters:** APP-03, APP-12, PA-12, PA-13. The status of every game is one queued sweep: each result reaches its row through the queue bridge while the other rows still say "Checking…". A backup that starts during the sweep pre-empts it; the queue runs the sweep again and the body skips the games it already has a result for, so each game is checked once by the sweep and once more by the backup that owes its own row a new state. The backup root is probed once at the start of each run and posted ahead of the first result, and the probe and the checks run inside the operation, never on the UI thread. A status check that follows a failed backup does not wipe the failure's words. A check that throws marks its own game "Can't check" and the others are still checked (`A_check_that_throws_marks_its_game_and_the_sweep_goes_on_with_the_others`). The load probes the root once more before it lists archives and lists none while the root is out of reach (`While_the_backup_drive_is_offline_the_load_does_not_list_the_archives_of_any_game`).
+
+### BHV-UI-128 — The detail pane of one game shows its facts, its backups newest first and the sentence that says why there are none
+- **Test:** `DetailViewModelTests.The_detail_of_one_game_shows_its_name_status_folder_facts_and_its_backups_newest_first` (App tests; `While_the_save_data_is_being_read_the_facts_say_Checking_and_not_a_stale_or_zero_value`, the four no-backups cases (`A_game_with_save_data_and_no_backup...`, `A_game_blocked_by_an_overlap...`, `A_game_without_save_data...`, `While_the_backup_drive_is_disconnected...`), `An_unreadable_archive_folder_shows_no_sentence...`, `Unreadable_paths_are_named_five_at_most_and_then_counted` and `With_no_selection_the_pane_says_to_select_a_game...` sit beside it)
+- **Why it matters:** APP-03, UI-SPEC section 6. The pane is plain values: name, status line, save folder, size, file count, last change, the computed note, and the backups with age, date and size. Until the row has a report the facts read "Checking…", never a stale or zero value. An empty box says one of four sentences (save data and no backup, blocked by an overlap, no save data yet, backup drive disconnected), and an archive folder that could not be read says nothing rather than claim that there are no backups. At most five unreadable paths are named, then "and n more".
+
+### BHV-UI-129 — Several selected games show each game's state and size and what would be backed up
+- **Test:** `DetailViewModelTests.Several_games_show_the_multi_view_with_each_games_state_and_size_and_the_total_to_back_up` (App tests; `With_one_game_that_has_no_backup_the_caption_names_it` sits beside it)
+- **Why it matters:** APP-12, UI-SPEC section 6. The title counts the games, each game shows its short state and its size, and the caption gives the size of the games that can be backed up and says how many have no backup yet (naming the game when it is one).
+
+### BHV-UI-130 — Archives are listed off the UI thread and a list for a game that is no longer shown is dropped
+- **Test:** `DetailViewModelTests.A_list_of_archives_that_arrives_after_the_selection_moved_on_is_dropped` (App tests; `A_backup_brings_its_archive_into_the_pane_without_a_refresh` sits beside it)
+- **Why it matters:** T-07-17, T-07-19. A slow share cannot freeze the window, and a late list never shows the backups of another game. A new status of the shown game lists its archives again, so a backup appears in the pane without a refresh.
+
+### BHV-UI-131 — The verdict band picks its row from the queue and the rows, and says what to do about it
+- **Test:** `VerdictBandViewModelTests.Some_need_a_backup_says_how_many_names_the_games_without_save_data_and_offers_the_primary_button` (App tests; one case per row of the table in UI-SPEC section 4 sits beside it: `A_game_is_blocked...`, `All_backed_up...`, `Drive_missing...`, `One_game_running...`, `Restoring...`, and the first checks and the hidden band)
+- **Why it matters:** APP-05, T-07-18. A running backup or restore is the band's row while it runs; otherwise it is the first checks, the backup folder's drive, or the verdict of the rows. Each row gives its title, caption, icon, colour role and buttons, and the primary button appears only where there is something to back up. The bulk rows of the table come with the bulk run and are not here yet. The two-line limit and the tooltip of a long title belong to the view.
+
+### BHV-UI-132 — Games that cannot be told apart by name are counted, and unknown or blocked games never join the backed-up number
+- **Test:** `VerdictBandViewModelTests.A_game_that_cannot_be_checked_is_counted_in_words_and_never_in_the_backed_up_number` (App tests; `Several_blocked_games_are_counted_not_named...` and `When_no_game_has_save_data...` sit beside it)
+- **Why it matters:** APP-05, T-07-18. One blocked game or one game without save data is named; several are counted. A game that cannot be checked or is blocked is counted in words ("1 can't be checked", "1 needs attention") and the "n of m backed up" figure counts only games that are backed up, so a green number can never hide a game nobody could look at.
+
+### BHV-UI-133 — Progress is a percent, bytes, a speed and a time left, or an indeterminate bar while the files are read
+- **Test:** `ProgressMeterTests.Reports_at_zero_and_half_a_second_give_no_rate_and_one_second_gives_one` (App tests; the pause, backwards count, zero total, first report at 100 %, phase change and window cases sit beside it, and `VerdictBandViewModelTests.While_the_files_are_read...` and `Other_phases_show_the_percent...` word them)
+- **Why it matters:** APP-05, PA-09. The engine reports no speed, so the meter derives it from the reports and the injected clock: bytes moved over the last ten seconds, once two reports at least a second apart exist. A pause makes it fall; it is never negative or infinite; a total of zero has no percent and no division; a new phase starts over because hashing and packing each count the whole set. While the files are walked or hashed the bar is indeterminate and the line shows the bytes and the speed.
+
+### BHV-UI-134 — A progress report of another operation, or after its operation ended, changes nothing
+- **Test:** `VerdictBandViewModelTests.A_report_of_another_operation_or_after_the_end_changes_nothing` (App tests; `QueueBridgeTests.Progress_moves_the_band_and_the_row_of_the_running_backup...` runs it through the shell)
+- **Why it matters:** APP-12, T-07-17. Reports reach the UI thread through one post each and are judged there against the operation that runs now, so a report that is late or foreign cannot move a bar or write a percent on a row.
+
+### BHV-UI-135 — The status bar names the backup folder with its free space, or says why there is none
+- **Test:** `StatusBarViewModelTests.The_folder_is_shown_with_its_free_space_and_the_full_path_as_the_tooltip` (App tests; not chosen yet, drive not connected, the games list, and the long path cut at the front sit beside it)
+- **Why it matters:** APP-05, UI-SPEC section 7. The bar reads what the root probe found inside the queued sweep and probes nothing itself, so a dead share cannot freeze the window. A path too long for the bar is cut at its front, because the end tells two folders apart, and the full path is the tooltip.
+
+### BHV-UI-136 — Relative times move on once a minute without a new check
+- **Test:** `QueueBridgeTests.A_minute_on_the_clock_rewords_the_relative_times_of_the_list_and_the_pane_without_a_sweep` (App tests)
+- **Why it matters:** APP-12. "3 minutes ago" is wrong after a quiet hour. A timer on the injected clock posts one refresh a minute to the UI thread, which rewords the list and the pane from the times they already hold; it checks no game and reads no disk.
+
+### BHV-UI-137 — A disconnected drive and a missing folder are different bands
+- **Test:** `VerdictBandViewModelTests.A_folder_missing_on_a_connected_drive_uses_the_draft_text_with_its_path` (App tests; `An_offline_drive_names_a_share_by_its_root...` and `Drive_missing_names_the_drive...` sit beside it)
+- **Why it matters:** PA-14. An offline drive names the drive and asks to connect it or choose another folder; a folder that is missing on a connected drive says that a backup creates it, because the backup is still possible when there is save data.
+
+### BHV-UI-138 — Refresh during a sweep checks every game of the new list again
+- **Test:** `StatusSweepTests.Refresh_during_the_sweep_checks_every_game_of_the_new_list_again` (App tests; `A_check_that_was_running_at_the_refresh_does_not_report_its_old_result` sits beside it)
+- **Why it matters:** APP-03, PA-12. The queue answers a second sweep with Busy, so the running one takes over the new list: games checked before are checked again, a game new to the list gets its state instead of staying on "Checking…", a removed game is not checked, and the result of the check that ran during the refresh is dropped.
+
+### BHV-UI-139 — When the backup folder appears or goes, every game is checked again
+- **Test:** `StatusSweepTests.The_first_backup_creates_the_backup_folder_and_every_other_game_is_checked_again` (App tests)
+- **Why it matters:** PA-14. The first backup creates a missing backup folder. What the sweep found without the folder says nothing once it is there, so the other rows go back to "Checking…" and a new sweep follows the backup; else every other game would read "Can't check" with Back up off until a manual Refresh.
+
+### BHV-UI-140 — The window shows its zones in every state without a binding error
+- **Test:** `MainWindowBindingTests.Every_state_of_the_window_binds_without_an_error_in_both_themes` (App tests; one case per state, no games, normal, several selected, blocked, drive offline and running, in the light and the dark theme; `The_binding_trace_catches_a_wrong_binding_in_a_sample_view` proves the trace can fail, and `The_window_has_the_minimum_size_and_the_start_size_of_the_spec` holds the size)
+- **Why it matters:** APP-03, RESEARCH pitfall 7. WPF reports a wrong binding path only in its trace and shows an empty field, so every state of the real window is opened off screen and the trace must stay empty. The zones are the title bar, the band, the list beside the detail pane and the status bar; with no games the first-run centre replaces band and columns.
+
+### BHV-UI-141 — The list is grouped, virtualised and folds by group
+- **Test:** `MainWindowBindingTests.The_list_groups_on_Group_only_and_with_250_games_realises_fewer_containers_than_rows` (App tests; `A_folded_group_hides_its_rows...`, `A_300_character_query_does_not_resize_the_search_box_or_push_the_list` and `RowListViewModelTests.The_rows_of_a_folded_group_say_so_and_stay_in_the_collection` sit beside it)
+- **Why it matters:** APP-03, UI-SPEC section 5. The view groups on Group and adds no sort, because the view model owns the order; with 250 games only the rows in view get containers; a folded group hides its rows while the view model keeps them and the fold; a long query changes neither the search box nor the list column.
+
+### BHV-UI-142 — The Phase 8 entry points are visible, disabled and say Not available yet
+- **Test:** `MainWindowBindingTests.The_Phase_8_entry_points_are_visible_disabled_and_say_not_available_yet_and_a_dropped_folder_is_refused` (App tests)
+- **Why it matters:** PA-01. Add game and Find games exist where the spec puts them but do nothing in this phase; their tooltip shows on the disabled button, and the window does not accept a dropped folder.
+
+### BHV-UI-143 — The first run shows the centre message and no band
+- **Test:** `MainWindowBindingTests.The_first_run_shows_the_centre_message_without_a_band_and_its_buttons_are_the_Phase_8_entry_points` (App tests)
+- **Why it matters:** UI-SPEC section 11. A catalog without games shows the icon, the title, one sentence, two buttons and a hint instead of an empty list.
+
+### BHV-UI-144 — A menu acts on the game it was opened for; a shortcut acts on the selection
+- **Test:** `MenuAndShortcutTests.A_right_click_on_an_unselected_row_selects_it_and_its_menu_backs_that_game_up` (App tests; `A_menu_acts_on_the_game_it_was_opened_for_and_Ctrl_B_on_the_selection` sits beside it)
+- **Why it matters:** APP-03, APP-12, UI-SPEC section 8. A right-click on a game that is not selected selects it first. A menu left open on game A while the selection moves to B backs up A, and Ctrl+B backs up B. The tests open the real `ContextMenu` and invoke its item through the automation peer, because a ContextMenu is a separate visual tree where a binding up to the window finds nothing without an error that shows. A menu whose row left the list gets a placeholder of WPF as its parameter; the command is disabled then instead of throwing (`CommandGateTests.The_placeholder_WPF_gives_a_menu_whose_row_is_gone_disables_the_command_and_throws_nothing`).
+
+### BHV-UI-145 — Ctrl+B works from the list, the detail pane and the search box; the menu key opens the menu of the focused game
+- **Test:** `MenuAndShortcutTests.Ctrl_B_works_with_the_focus_in_the_list_the_detail_pane_and_the_search_box` (App tests; `Shift_F10_and_the_Menu_key_open_the_menu_of_the_selected_game` and `Tab_visits_the_search_box_the_list_the_detail_pane_and_then_the_status_bar` sit beside it)
+- **Why it matters:** APP-03, UI-SPEC sections 8 and 12.8. The shortcut is a window input binding, so it does not depend on which control has the focus; the key table of the thread carries the Ctrl state, because WPF reads the modifiers from the system. The menu key arrives as a window message, as it does from the keyboard. Ctrl+R belongs to the restore flow of plan 07-09.
+
+### BHV-UI-146 — While an operation runs, every menu item that starts something is disabled, also in a menu that is already open
+- **Test:** `MenuAndShortcutTests.While_a_backup_runs_every_item_that_starts_something_is_disabled_also_in_an_open_menu` (App tests)
+- **Why it matters:** APP-12. The items are bound to the commands of the one command gate, so the next state of the queue disables them through `CanExecuteChanged` without the menu being opened again. Opening a folder starts no operation and stays enabled. The run in the test is a backup; the bulk run does not exist yet.
+
+### BHV-UI-147 — Open save folder, Open games list and Refresh report what happened and never fail in silence
+- **Test:** `MenuAndShortcutTests.Open_save_folder_passes_the_resolved_folder_and_a_missing_one_says_so` (App tests; `Open_games_list_says_what_happened_in_four_different_ways`, `Refresh_reads_the_list_again_and_keeps_the_selection` and `The_platform_opens_a_folder_and_a_json_file_and_only_shows_any_other_file` sit beside it)
+- **Why it matters:** APP-03, T-07-20, BHV-UI-006, BHV-UI-028. The folder the engine resolved is the only argument to Explorer. A missing folder, a missing games list, a games list without an editor and a failed start each give their own sentence in the status bar. Only a folder and a `.json` file are ever handed to the shell to open; any other file is shown selected in Explorer and never started. Only a failure uses the red text of the status bar; a list opened in Explorer for want of an editor is a snackbar message.
+
+### BHV-UI-148 — Every dialog goes through one host: on the UI thread, in order, and a real click gives its button
+- **Test:** `DialogHostTests.A_dialog_asked_from_a_pool_thread_shows_on_the_UI_thread_and_a_real_click_gives_that_button` (App tests; `Enter_gives_the_default_button_and_Esc_the_dismissing_one`, `Two_requests_at_once_are_shown_one_after_the_other_in_order_and_a_failing_show_does_not_block_the_next`, `A_cancelled_token_closes_the_open_dialog_and_gives_the_dismissing_result`, `A_button_that_does_not_close_does_its_work_and_leaves_the_dialog_open` and `A_list_of_forty_entries_shows_about_six_rows_and_scrolls...` sit beside it)
+- **Why it matters:** APP-12, UI-SPEC section 9. A flow asks from any thread and gets the id of the button that ended the dialog. The tests click through the automation peer of the real button and send Enter and Esc as key events. Two requests at once are shown one after the other in the order they came, and a request that fails to show fails its own caller only. A cancelled token closes the open dialog and gives the dismissing result. A button that does not close does its work and leaves the dialog open (opening a folder). A long list scrolls in a box of about six rows and a long title takes two lines with the full text as its tooltip.
+
+### BHV-UI-149 — The snackbar stays six seconds, stops while it is pointed at or focused, and a new message starts it again
+- **Test:** `SnackbarViewModelTests.A_message_closes_after_six_seconds_and_not_before` (App tests; the hover, focus, replace, action and stale-timer cases sit beside it)
+- **Why it matters:** APP-12, UI-SPEC section 12.6. The time runs on the injected clock, not on the library's own timeout, which cannot pause: a hover at the fifth second and a leave at the twentieth close the bar one second later. A new message replaces the old one with a full six seconds, and the end of the old timer cannot close the new message. The bar closes with its button or Esc.
+
+### BHV-UI-235 — While a dialog is open, nothing starts behind it
+- **Test:** `MenuAndShortcutTests.While_a_dialog_is_open_no_shortcut_and_no_menu_command_starts_anything_over_an_idle_queue` (App tests; `CommandGateTests.An_open_dialog_refuses_every_start_over_an_idle_queue_and_a_running_sweep_and_leaves_cancel_alone` and `A_change_of_the_open_flag_raises_every_command_and_the_same_value_raises_nothing` hold the rule)
+- **Why it matters:** O-01 (owner rule, 2026-12-17). The dialog host sets one flag on the command gate before it shows and clears it in every case before the answer is returned. Only the start rule reads it, so Ctrl+B and every menu item that starts something are refused over an idle queue as well, and a flow that starts a backup right after the answer gets it started. Cancel is not affected.
+
+### BHV-UI-240 — Every row stands under the header of its group, also after its state changed
+- **Test:** `MainWindowBindingTests.Every_row_stands_under_the_header_of_its_group_after_the_checks_and_after_a_backup` (App tests; `Rows_that_change_their_group_in_any_order_keep_the_order_of_the_view_model` sits beside it)
+- **Why it matters:** APP-03. A check changes the group of a row that often keeps its place in the collection, and a view without live grouping leaves it under the old header, so a changed game would read as backed up. The test compares the groups the list shows with the view model, through several rounds of changed states, and the selection stays.
+
+### BHV-UI-241 — The selected row wears the tint and the bar of the tokens
+- **Test:** `MainWindowBindingTests.The_selected_row_wears_the_tint_and_the_bar_of_the_tokens` (App tests)
+- **Why it matters:** UI-SPEC sections 2 and 5. The library style sets its row template in a trigger that wins over a derived style, so the selection would show the library's grey.
+
+### BHV-UI-242 — The row of a running backup shows a 40 px bar with its percent
+- **Test:** `MainWindowBindingTests.The_row_of_a_running_backup_shows_a_bar_with_its_percent` (App tests)
+- **Why it matters:** UI-SPEC section 3. The bar stands in place of the state icon and goes when the backup ends.
+
+### BHV-UI-243 — The multi view stacks the tiles of the first three games and colours each state
+- **Test:** `MainWindowBindingTests.The_multi_view_shows_the_tiles_of_the_games_and_their_state_in_its_colour` (App tests)
+- **Why it matters:** UI-SPEC section 6. The title counts the games, so more than three tiles would add nothing.
+
+### BHV-UI-244 — The title bar names the app and its version
+- **Test:** `MainWindowBindingTests.The_title_bar_names_the_app_and_its_version` (App tests)
+- **Why it matters:** UI-SPEC section 13. The version comes from the assembly, the third number only when it is not zero; the taskbar title stays the bare name.
+
+### BHV-UI-150 — A backup ends in the text the spec gives its result: a snackbar, or a dialog that names the cause and the fix
+- **Test:** `BackupActionsTests.Every_result_case_has_a_presentation_of_the_kind_the_spec_gives_it` (App tests; the texts of each case, the failure dialog and its fix, the missing-folder case and the progress of the running game sit beside it)
+- **Why it matters:** APP-03, UI-SPEC section 9. One function chooses the text by `Match` over the six cases of `EnsureBackupResult`, so a new case cannot be added without a text. Created, Reused, Partial and Nothing-to-protect are snackbars (size and Show in folder, Already backed up with Back up anyway, the number of unreadable files, the reason there was nothing to back up); a failure is a dialog with the error icon, the cause in plain words, the unreadable files as a list and one fix button where a fix exists (Choose backup folder... for an unavailable folder, Check again for an unknown layout); a cancel says nothing. A folder that looked missing on a connected drive keeps Back up enabled, and when the engine then cannot use it the player gets the normal failure text with the path.
+
+### BHV-UI-151 — Back up anyway writes a new archive although nothing changed
+- **Test:** `BackupActionsTests.Back_up_anyway_on_unchanged_saves_writes_a_second_archive_on_the_real_engine` (App tests; `Back_up_anyway_from_the_snackbar_asks_the_engine_for_a_new_archive_without_reuse` and `MenuAndShortcutTests.The_row_menu_and_the_more_menu_both_offer_Back_up_anyway` sit beside it)
+- **Why it matters:** BAK-07, UI-SPEC sections 6 and 8. The snackbar follow-up, the row menu and the more menu all ask for the preset without reuse, and on the real engine a second archive stands beside the first.
+
+### BHV-UI-152 — Cancelling one backup leaves no new file and the row as it was
+- **Test:** `BackupActionsTests.A_cancel_inside_each_engine_phase_leaves_no_new_file_and_the_row_as_it_was` (App tests; the held-backup case and the band button sit beside it)
+- **Why it matters:** APP-04, T-07-27. The real engine is stopped inside walking, hashing, packing, verifying and just before the archive is published; the archive folder is listed before and after, staging files included, and the row, the snackbar, the dialogs and the status text are as before. After the click the cancel command reads disabled until the queue reports the end.
+
+### BHV-UI-153 — The row of a backed-up game gets its new status from the backup itself
+- **Test:** `BackupActionsTests.After_a_backup_the_row_says_just_now_from_the_backup_s_own_check_with_no_sweep` (App tests)
+- **Why it matters:** APP-03, R-04. The same operation reports the game's check as a second completion, with the id it gave `SetCurrentGame`, so the row says just now without a sweep.
+
+### BHV-UI-154 — The first backup asks where backups should go, stores the answer with forward slashes and then backs up
+- **Test:** `BackupFolderChooserTests.The_first_backup_asks_for_a_folder_stores_it_with_forward_slashes_and_then_backs_up_and_checks_the_other_rows_again` (App tests; the dialog texts, the drive line, Browse, Cancel, the failure fix that opens the same dialog, the refused save while another operation runs and the window test of the dialog in `DialogHostTests` sit beside it)
+- **Why it matters:** APP-05, UI-SPEC section 9 and artboard 42. With no backup folder in the games list, Back up opens "Where should backups go?" with the folder, its drive kind and free space. Use this folder writes the folder through the one catalog writer (an operation of kind CatalogWrite), then the backup runs, then the other rows are checked again against the new folder. Cancel changes no file and says "Backup cancelled — no backup folder chosen." A folder on the same drive as the saves is accepted without a remark: only a drive line is shown, and nothing compares volumes (SPEC, Backup destination).
+
+### BHV-UI-155 — A backup folder that overlaps a save folder cannot be used, and the text names both
+- **Test:** `BackupFolderChooserTests.On_the_real_engine_a_folder_holding_a_save_folder_or_lying_in_one_is_an_overlap_and_a_sibling_is_not` (App tests; the status line over the live check, the stale answer that is dropped, the check off the typing thread, the writer's own refusal in `CatalogChangesTests` sit beside it)
+- **Why it matters:** CAT-03, T-07-26. The live check compares the typed folder with every save folder on resolved paths while the player types, off the UI thread, and an answer for older text is dropped. An overlap shows in the error colour, names the folder and the game, and turns Use this folder off; an unknown layout does not refuse, because the writer does not (CAT-04).
+
+### BHV-UI-156 — A games list changed outside is never overwritten, and the dialog names the refused act
+- **Test:** `CatalogChangesTests.A_file_changed_outside_is_not_overwritten_names_the_refused_act_and_shows_the_reloaded_list` (App tests; the table of the "Please ... again" sentences over every kind of change and the flow through the first-backup dialog sit beside it)
+- **Why it matters:** APP-05, T-07-24, UI-SPEC section 9. The bytes of the file after the refusal are the bytes the other editor left; the dialog says what was refused ("Please add Ember Hollow again."), the window shows the reloaded list, and no backup runs.
+
+### BHV-UI-157 — Damaged entries and a failed write refuse the change and leave the file untouched
+- **Test:** `CatalogChangesTests.Damaged_entries_refuse_the_change_list_their_lines_and_leave_the_file_alone` (App tests; a read-only file and the first-backup flow with damaged entries sit beside it)
+- **Why it matters:** APP-05, T-07-24, D-06. The dialog lists the damaged lines as "line 14, line 22", offers Open games list first, and the file is byte for byte as before, without a safety copy. A read-only file or a failed write gets the failure text with the path.
+
+### BHV-UI-158 — A bulk run ends in five counts that add up to its games, and every error code lands in exactly one of them
+- **Test:** `BulkSummaryTests.Every_error_code_of_a_failure_adds_exactly_one_count_and_only_the_layout_codes_and_a_missing_backup_folder_block` (App tests; the other cases, the line "This run: 2 backed up · 1 already up to date · 0 blocked · 0 failed · 0 cancelled", the overall bytes and `BulkBackupTests.Unchanged_games_show_No_changes_on_their_row_and_count_as_already_up_to_date` sit beside it)
+- **Why it matters:** APP-06, T-07-25, PA-05. One pure function counts the results: a new archive and a partial one are backed up (a partial one adds "· 1 incomplete" on top, never a sixth count), a reused archive and nothing to protect are already up to date, a layout code or an unavailable backup folder is blocked, any other failure is failed, a cancel is cancelled. The test walks every value of `ErrorCode`, so a code added later cannot go uncounted. The overall bytes of the run are the known save sizes; a game of unknown size counts when its first report names it.
+
+### BHV-UI-159 — While a bulk run goes on every command that starts something is disabled, and was told so
+- **Test:** `BulkBackupTests.Mid_run_every_command_that_starts_something_is_disabled_and_was_told_so_while_search_and_selection_keep_working` (App tests; a game that turns out blocked in the middle of a run sits beside it)
+- **Why it matters:** APP-01, UI-SPEC section 12.2. The test walks `CommandGate.StartCommands`, so a command added later is covered without a line of its own: each reads disabled, with and without a row as parameter, and each raised `CanExecuteChanged` when the run began. Cancel stays available; search, scrolling and selection keep working. A game that the engine finds blocked in the middle of the run (a layout overlap that appeared after the list was read) is counted blocked, the run goes on, and no dialog opens per game.
+
+### BHV-UI-160 — One failed game and one blocked game do not stop a run, and the failed one is named with its reason
+- **Test:** `BulkBackupTests.A_full_run_on_the_real_engine_backs_up_three_games_fails_one_and_blocks_one` (App tests; `The_second_game_fails_and_the_fourth_is_blocked_the_other_three_are_backed_up_and_the_failed_one_is_named_with_its_reason_until_its_next_backup` sits beside it)
+- **Why it matters:** APP-06, UI-SPEC section 12.4, T-07-26. On the real engine over a temp folder: five games ticked, one whose only save file another program holds, one whose saves lie inside the backup folder. Three archives exist, the band names the failed game after the counts, no dialog opened, and the failed game keeps its state and shows its reason in the detail pane until its next backup.
+
+### BHV-UI-161 — A cancel keeps the games that finished and counts the rest as cancelled
+- **Test:** `BulkBackupTests.A_cancel_during_game_two_of_four_keeps_game_one_with_its_archive_and_state_and_counts_the_other_three_as_cancelled` (App tests; a cancel inside the first game sits beside it)
+- **Why it matters:** APP-04, T-07-27. After a cancel the loop stops and the games it never reached are reported as cancelled, so the five counts still add up to the games of the run. The finished game keeps its archive and its new state; the running game and the waiting ones keep the state they had; nothing is said per game.
+
+### BHV-UI-162 — A run takes its games in list order, the band says which one runs, and the several-games view takes the same games
+- **Test:** `BulkBackupTests.Back_up_games_takes_the_games_that_need_it_in_list_order_and_hidden_games_too` (App tests; Back up selected whatever the state, the band's "2 of 4" with the overall bytes, the waiting rows and the percent of the running row, the singular texts and the window's several-games view sit beside it)
+- **Why it matters:** APP-06, BAK-14. "Back up n games" takes the games that need a backup, hidden by a search or not, in the order the list shows them; "Back up selected" takes the ticked games whatever their state, hidden ones included. While it runs, the band reads "Backing up 2 of 4 · name" with the bar over the overall bytes, the rows to come read Waiting and the running row shows its percent. The size under the several-games view counts the games the button takes.
+
+### BHV-UI-163 — The run result stays until it is dismissed or the next action starts, and Show in folder opens the backup folder
+- **Test:** `BulkBackupTests.The_run_result_stays_until_it_is_dismissed_and_the_next_action_clears_it_and_Show_in_folder_opens_the_backup_folder` (App tests; the window's band with its two buttons sits beside it)
+- **Why it matters:** UI-SPEC sections 4 and 12.4. The band keeps the counts and the failed names after the run, with Show in folder and a close button; a search or a later check does not clear it, the close button does, and so does the start of the next operation.
+
+### BHV-UI-245 — The reason of a failed game can be read in its detail pane
+- **Test:** `MainWindowBindingTests.The_reason_of_a_failed_game_can_be_read_in_its_detail_pane` (App tests)
+- **Why it matters:** APP-12, UI-SPEC section 6. A bulk run shows no dialog for a failed game, so the info bar is the only place that says why. A style that is not based on the library's gives an info bar without a template: it takes room and shows nothing, which only a test on the window sees.
+
+### BHV-UI-246 — The library's buttons and bars wear the accent of the tokens unchanged
+- **Test:** `MainWindowBindingTests.The_controls_of_the_library_wear_the_accent_of_the_tokens_unchanged` (App tests)
+- **Why it matters:** UI-SPEC section 2. The library derives its own shades from one accent colour and would fill the main button and the progress bars with white in the dark theme.
+
+### BHV-UI-170 — The restore question leads with what is lost, names the backup and the folder, and Enter presses Cancel
+- **Test:** `RestoreActionsTests.The_question_leads_with_what_is_lost_then_names_the_backup_and_the_folder_and_the_safety_copy_and_defaults_to_Cancel` (App tests; the cases without newer saves, without any saves, with a linked save folder and with an incomplete backup, Ctrl+R on the real engine and the newest-backup rule sit beside it; `RestoreWindowTests.Ctrl_R_shows_the_question_with_Cancel_as_the_button_Enter_presses_and_Enter_restores_nothing` presses Enter and Esc in a real window)
+- **Why it matters:** APP-03, UI-SPEC section 9, OD13. One function over the engine's prompt words the question, so its order is fixed: the warning "Restoring undoes everything you played since {date} ({elapsed})" first when the saves are newer than the backup, then the backup's date, age and size, the folder that is replaced (the folder the swap acts on, when the save folder is a link), the sentence that the current saves are backed up first, or that there are none, and last a line for a backup that is incomplete. The buttons are Restore backup (primary, never the default) and Cancel (the default and the dismiss button), so Enter and Esc on a question nobody read change nothing. Ctrl+R and the menu take the newest backup that is neither partial nor a v1 `-pre-restore` copy ([BHV-UI-011](ui-main-window.md#bhv-ui-011--restore-the-ticked-games-from-their-newest-backups)); the Restore button of one backup in the detail pane takes exactly that backup. While the question is open every other command is disabled, and Ctrl+R works again once it has closed.
+
+### BHV-UI-171 — A declined question writes nothing and says nothing
+- **Test:** `RestoreActionsTests.A_declined_question_writes_nothing_and_says_nothing_and_checks_nothing` (App tests; `Accepted_declined_and_cancelled_restores_each_run_once_on_the_real_engine_over_test_files` runs the declined, the accepted and the cancelled end once each on the real engine)
+- **Why it matters:** APP-04, OD13. The engine asks before it makes any copy, so Cancel leaves the save folder, the backup folder, the row, the detail pane and the status line as they were: no snackbar, no dialog, no new status check.
+
+### BHV-UI-172 — After a restore the window says which backup the saves equal, and claims a safety copy only when one exists
+- **Test:** `RestoreActionsTests.After_a_restore_with_a_safety_copy_the_snackbar_says_so_and_the_row_and_the_detail_say_which_backup_the_saves_equal` (App tests; `A_restore_that_had_no_saves_to_protect_does_not_claim_the_current_saves_were_backed_up` and `The_backup_a_restore_took_of_the_current_saves_is_marked_in_the_list_for_this_session` sit beside it)
+- **Why it matters:** APP-03, UI-SPEC sections 6 and 9, D-04, D-06, table F. The snackbar reads "Restored {game} from {date}. Your saves from before the restore are kept as the newest backup." with Show in folder only when the outcome carries a safety copy; with none it reads "Restored {game} from {date}." and says nothing about a backup. The game is checked at once with the restored backup's time, so the row reads Backed up and the detail pane "Backed up · restored the {date} backup just now" without a sweep; the safety copy is marked "your saves from before the restore" in the backup list until the process ends.
+
+### BHV-UI-173 — A folder a restore left behind is a warning in the detail pane with a button that opens it
+- **Test:** `RestoreActionsTests.A_folder_a_restore_left_behind_is_a_warning_in_the_detail_pane_with_the_folder_to_open` (App tests; `Leftover_folders_found_before_the_restore_get_their_own_warning_each` sits beside it; `RestoreWindowTests.A_leftover_folder_shows_as_a_visible_warning_bar_with_its_text_and_an_Open_folder_button_that_opens_it` reads the realised bar and its button in the window)
+- **Why it matters:** APP-03, table F (RST-10, RST-12). The folder may hold saves that are in no backup, so the restore says "{game} was restored. A folder from this restore is still at {path}. It may hold saves that are in no backup, so check it before you delete it." as a warning bar with Open folder, and a folder of an earlier restore gets its own bar. The test reads the bar the window shows, text and button: a style without the library's template would show neither.
+
+### BHV-UI-174 — Every way a restore can stop is said in a dialog with its own title and its reason
+- **Test:** `RestoreActionsTests.Every_way_a_restore_can_stop_is_said_in_a_dialog_with_its_own_title_and_the_reason` (App tests, one row per case; `A_restore_cancelled_with_nothing_left_open_says_nothing` sits beside it)
+- **Why it matters:** APP-03, table F. A safety copy that failed, was partial or was cancelled stops the restore with "{game} wasn't restored" and says nothing was changed; a failed restore says "{game} couldn't be restored" with the error's own sentence; a restore that failed or was cancelled with its journal left open adds that SavegameBunker will ask what to do at the next start. A cancel with nothing open, and a declined question, say nothing.
+
+### BHV-UI-175 — A restore can be cancelled until the final step, and the final step says why it cannot
+- **Test:** `RestoreActionsTests.A_cancel_while_the_question_is_open_or_before_the_swap_changes_nothing_and_the_final_step_cannot_be_cancelled` (App tests; `The_band_names_the_game_while_it_is_restored_and_the_cancel_button_has_no_reason_before_the_final_step` sits beside it; `RestoreWindowTests.In_the_final_step_the_Cancel_button_of_the_band_is_disabled_and_its_tooltip_says_why` reads the realised button)
+- **Why it matters:** APP-04, RST-13, UI-SPEC section 4. The band reads "Restoring {game}" and "putting back the backup from {date}" while it runs; Cancel works while the question is open and while the backup is extracted, and the game keeps its state. Once the swap has begun the queue is in its final step: Cancel is disabled and its tooltip says "This step takes a few seconds and can't be stopped.", because a cancel there could leave the folder half-written.
+
+### BHV-UI-236 — An open interrupted restore disables Restore of that game and never Back up
+- **Test:** `RestoreActionsTests.An_open_interrupted_restore_disables_Restore_of_that_game_and_never_Back_up` (App tests: a failed and a cancelled restore, each with the recovery journal left open and not, Back up and Restore of the same row side by side; `The_tooltip_of_a_locked_Restore_says_what_to_do` sits beside it)
+- **Why it matters:** APP-03, PA-26, owner decision 2026-12-17. A restore whose journal stayed open must be settled by the next start, so until then Restore of that game reads disabled with "A restore of this game didn't finish. SavegameBunker will ask what to do at the next start; until then it can't be restored." in the row, the detail pane and the menus. Back up stays open: it changes no saves, and a player who keeps playing must be able to protect them. The lock survives a status check and a refresh, and a restore that ended without an open journal locks nothing.
+
+### BHV-UI-176 — A restore of several games asks before each game, one at a time, in list order, with the place and the next game named
+- **Test:** `BulkRestoreTests.The_questions_come_one_game_at_a_time_in_list_order_with_the_place_and_the_next_game_named_and_nothing_else_can_start_meanwhile` (App tests; `The_band_says_which_game_of_the_run_is_restored_and_clears_when_the_run_ends` sits beside it; `RestoreWindowTests.The_several_games_view_offers_Restore_newest_backups_and_its_button_starts_the_run_with_the_first_game` presses the button of the several-games view and Enter in a real window)
+- **Why it matters:** APP-06, UI-SPEC sections 6 and 9. The run is one operation over a list that is fixed when it starts, in the order the list shows. Each question reads "Restore {game}? {n} of {total}", names the next game last, and offers Restore backup, Skip this game and Cancel all, with Cancel all as the default and the dismiss button. While a question is open every command that starts something is disabled and Cancel stays available. The band reads "Restoring {n} of {total} · {game}" and goes back to the verdict when the run ends.
+
+### BHV-UI-177 — Skip leaves one game and goes on, Cancel all stops the run, and a failed game does not stop it
+- **Test:** `BulkRestoreTests.Skip_leaves_one_game_and_goes_on_and_Cancel_all_ends_the_run_and_the_line_names_the_skipped_game_only` (App tests; `A_cancel_in_the_first_question_ends_the_run_without_a_word_and_a_failed_game_does_not_stop_the_run` and `One_bulk_run_of_three_games_with_a_skip_runs_on_the_real_engine_over_test_files` sit beside it)
+- **Why it matters:** APP-04, APP-06. A skipped game keeps its saves and is named in the closing line; Cancel all stops where it was pressed, so the games it never reached count as not restored; a cancel before the first game says nothing; a game that failed is named with its reason in its detail pane, with no dialog per game, and the run goes on. The same operation leaves the final step after each game (`OperationContext.LeaveFinishing`), so the next question can be answered and cancelled again. The real-engine test runs three games with a skip: the first and the last are restored and keep a safety copy, the skipped one is untouched.
+
+### BHV-UI-178 — A game with no restorable backup or with an open interrupted restore is left out and named
+- **Test:** `BulkRestoreTests.A_game_without_a_restorable_backup_or_with_an_open_interrupted_restore_is_left_out_and_named` (App tests; `More_than_one_game_left_out_for_one_reason_is_counted_and_a_run_with_no_game_left_starts_nothing` sits beside it)
+- **Why it matters:** APP-06, UI-SPEC sections 9 and 16 (R-01), owner 2026-12-10. The newest backup a run takes is the one Ctrl+R takes: neither partial nor a v1 `-pre-restore` copy ([BHV-UI-011](ui-main-window.md#bhv-ui-011--restore-the-ticked-games-from-their-newest-backups)). A game without one, and a game with an open interrupted restore ([BHV-UI-236](#bhv-ui-236--an-open-interrupted-restore-disables-restore-of-that-game-and-never-back-up)), are not asked about; the closing line names a single such game ("{game} has an unfinished restore.") and counts several ("2 games have no backup to restore."). When no game is left, no operation starts and the line says why.
+
+### BHV-UI-179 — The closing line follows the core's rules, and two runs in a row do not mix
+- **Test:** `BulkRestoreTests.The_closing_line_follows_the_rules_of_the_core_and_never_claims_all_for_a_run_with_a_skip_or_a_failure` (App tests; `Two_runs_in_a_row_do_not_mix_their_counts_places_or_skips` sits beside it)
+- **Why it matters:** APP-06, T-07-25. One function words `BulkRunRules.RestoreOutcome`: "Restored all 3 games." only when every game was restored, otherwise "Restored 2 of 3 games." with the skipped games or, when one failed, the failed games (a failure wins over a skip). Every callback of a game carries the id of its operation and is dropped when another operation is current, so a late report of one run cannot change the band, a row or the line of the next.
+
+### BHV-UI-180 — Closing the window asks what the queue's kind and phase call for, and every pair has exactly one answer
+- **Test:** `CloseFlowTests.Every_kind_and_phase_has_exactly_one_answer_and_it_is_the_one_of_the_spec` (App tests, one row per kind and phase; `The_question_of_each_kind_has_the_title_and_body_of_the_spec_and_Keep_waiting_as_its_default` and `Keep_waiting_leaves_the_window_open_and_the_work_running_and_the_question_comes_again` sit beside it; `MainWindowCloseTests.With_nothing_running_closing_the_window_closes_it_and_asks_nothing` and `While_a_restore_runs_closing_asks_and_Keep_waiting_leaves_the_window_open_and_the_restore_running` close a real window)
+- **Why it matters:** APP-06, UI-SPEC section 9, PA-23. One pure function decides: nothing running, a background check or a scan closes the window at once; work that can be stopped (a backup, a restore before its final step, a run of several games, a copy to a new backup folder) asks "Stop the backup and close?", "Stop the restore and close?" or "Stop copying and close?" with Cancel and close and Keep waiting, and Keep waiting is the default, so Enter and Esc leave the window open. A run of several games counts its place and names how many games are kept. A cancel that was asked for already is waited for without a second question. Asking again after Keep waiting asks again.
+
+### BHV-UI-181 — In the final step of a restore, and while a recovery works, the window cannot be closed
+- **Test:** `CloseFlowTests.The_final_step_and_the_recovery_refuse_with_one_button_and_never_offer_a_cancel` (App tests; `In_the_final_step_the_notice_is_shown_and_the_window_stays` sits beside it; `MainWindowCloseTests.In_the_final_step_the_window_cannot_be_closed_and_closes_once_the_step_has_ended` closes a real window)
+- **Why it matters:** APP-06, PA-23, RST-13. The notice reads "SavegameBunker can't close yet" and says that the saves are being put in place or that an interrupted restore is being finished; its one button is Keep waiting. Nothing offers a cancel, because a stop there could leave the folder half-written. The window closes by itself only after the step has ended, and the window's own closing event refuses while the queue is in the final step, whatever asked.
+
+### BHV-UI-182 — Cancel and close cancels once, waits for the end, and a second close asks nothing
+- **Test:** `CloseFlowTests.Cancel_and_close_cancels_once_waits_for_the_end_and_then_the_window_may_close` (App tests; `While_the_wait_after_Cancel_and_close_goes_on_a_second_close_asks_nothing` sits beside it; `MainWindowCloseTests.Cancel_and_close_stops_the_restore_before_its_final_step_and_closes_the_window_once` closes a real window; `Cancel_and_close_does_not_wait_for_the_background_check_that_starts_again_after_the_work` sits beside it)
+- **Why it matters:** APP-06. Cancel and close asks the queue to cancel the running operation once and keeps the window open until the operation has ended; while it waits, another click on the close button changes nothing and shows no second question. If the final step of a restore began while the question was open, the answer still counts: the window waits for the end of that step, without a limit, and then closes (`Cancel_and_close_given_when_the_final_step_has_just_begun_waits_for_its_end_and_then_closes`). A restore cancelled this way keeps the saves as they were and writes no status. A background check that the work interrupted starts again when the work ends; the window does not wait for it.
+
+### BHV-UI-183 — A background check or scan, an open question and a catalog write each close in their own way
+- **Test:** `CloseFlowTests.A_background_check_or_a_scan_does_not_hold_the_window_back` (App tests; `A_question_that_is_open_is_cancelled_and_nothing_is_written_and_the_window_closes_without_a_question_of_its_own`, `A_catalog_write_is_waited_for_with_no_question_and_no_cancel`, `While_the_start_up_recovery_works_the_window_cannot_be_closed` and `When_the_work_ends_while_the_question_is_open_either_answer_is_valid` sit beside it)
+- **Why it matters:** APP-06, PA-23. A status sweep and a scan only read, so they never hold the window. A restore or recovery question that is open is cancelled, which writes nothing, and the window closes after the operation has ended with no question of its own; for a recovery question that is the same as Not now. A write of the games list is short and atomic, so the window waits for it with no question and no cancel. If the work ends while the question is open, either answer is valid.
+
+### BHV-UI-184 — The wait after Cancel and close ends after ten seconds, and never in the final step
+- **Test:** `CloseFlowTests.The_wait_ends_after_ten_seconds_for_work_that_does_not_stop` (App tests, over a fake clock; `The_bound_never_applies_in_the_final_step_and_the_window_stays_until_that_step_has_ended` sits beside it)
+- **Why it matters:** APP-06, UI-SPEC section 9. Work that ignores its cancel must not hold the window forever, so the wait is bounded by the injected clock. When the bound has passed the phase is read again: in the final step the wait goes on without limit, because ending the process there could leave the folder half-written. The test advances the clock far past the bound inside the final step and the window still has not closed until the step ends.
+
+### BHV-UI-247 — A backup folder that does not answer does not hold the window when a restore is asked for
+- **Test:** `RestoreActionsTests.A_backup_folder_that_does_not_answer_holds_neither_the_window_nor_a_later_start` (App tests)
+- **Why it matters:** T-07-19, APP-01. Ctrl+R, the row menu and the restore of several games read the list of backups first, and a dead network share can take many seconds. The read runs on the thread pool; the restore starts after it, and only when the games list is still the same and nothing else runs or asks.
+
+### BHV-UI-248 — A game that cannot be restored now is left out, and the window never claims it has no backup
+- **Test:** `BulkRestoreTests.A_game_that_cannot_be_restored_now_is_left_out_and_never_said_to_have_no_backup` (App tests; `RestoreActionsTests.Ctrl_R_on_a_game_with_only_incomplete_backups_or_an_unreadable_folder_says_why_nothing_starts` sits beside it)
+- **Why it matters:** APP-12, BHV-BACKUP-033. A blocked game, a disconnected drive and a backup folder that cannot be read are no proof that there is no backup, so the line says "can't be restored right now". A game whose own Restore is off is not restored by a run of several games either, and Ctrl+R says why nothing starts instead of doing nothing.
+
+### BHV-UI-249 — The accent button of a dialog is the one Enter presses
+- **Test:** `DialogHostTests.The_button_Enter_presses_is_the_one_accent_button_of_a_dialog` (App tests)
+- **Why it matters:** UI-SPEC section 9, T-07-30. In the questions that replace or stop something the default is Cancel or Keep waiting. An accent on "Restore backup" would point at the button that Enter does not press.
+
+### BHV-UI-250 — A long snackbar shows its whole text and keeps its buttons
+- **Test:** `RestoreWindowTests.The_longest_snackbar_shows_its_whole_text_and_keeps_both_buttons_inside_the_bar` (App tests)
+- **Why it matters:** UI-SPEC sections 9 and 12.6. The sentence after a restore is wider than the bar. The text wraps, so "Show in folder" and the dismiss button stay reachable.
+
+### BHV-UI-251 — The first-run icon is shown at 256 and shrinks before anything is cut
+- **Test:** `MainWindowBindingTests.The_first_run_icon_is_256_wide_and_gives_way_when_the_window_is_at_its_minimum_height` (App tests)
+- **Why it matters:** UI-SPEC sections 2 and 11 (owner, 2026-12-17). The icon is drawn 1:1 at 100 % scaling. At the minimum height of the window there is no room for that size, so the icon gives way and the text and buttons stay whole.
+
+### BHV-UI-252 — With no games the status bar still names the backup folder
+- **Test:** `BackupFolderChooserTests.With_no_games_the_status_bar_still_names_the_backup_folder_of_the_list`, `BackupFolderChooserTests.With_no_games_a_changed_backup_folder_shows_in_the_status_bar` (App tests)
+- **Why it matters:** found by the owner in the real app, 2026-12-18. The check probed the backup folder only before its first game, so an empty list never told the status bar which folder it holds, and a changed folder did not show. The check now probes it once when there is no game.
+
+### BHV-UI-253 — The test host lends the app's resources and never runs its start
+- **Test:** `StaHostTests.The_host_has_the_resources_of_the_app_but_never_ran_its_start` (App tests)
+- **Why it matters:** found 2026-12-18. WPF raises Startup from the Application constructor once the dispatcher runs, so the test host ran the real start: it wrote the machine's own log, settings file and open-games-list marker, and with the player's copy open the single-instance guard shut the host down, which failed every later window test of the run (37 and 85 failures). `App.ResourcesOnly` skips the start; only the host sets it.
+
+### BHV-UI-185 — The window is shown first, and the start runs its steps in one order
+- **Test:** `StartupFlowTests.The_start_runs_load_then_the_list_report_then_the_sweep_and_a_held_step_holds_the_later_ones` (App tests)
+- **Why it matters:** APP-11, UI-SPEC section 12.5. The window is up and says "Checking your games…" before the games list is read, and the list is read off the UI thread. The report waits for the list, the check waits for the report to be answered, so nothing runs behind a question. The scan for left-behind folders starts with the check and runs beside it (BHV-UI-230). A step that throws reaches the window as its status text (WR-07) and never stops the steps after it.
+
+### BHV-UI-186 — Damaged entries are listed with their reasons, and the other games carry on
+- **Test:** `StartupFlowTests.Two_damaged_entries_of_eight_are_listed_with_their_reasons_and_Continue_with_six_games_is_the_default` (App tests)
+- **Why it matters:** APP-11, UI-SPEC section 9. An entry that cannot be used is named with its line and its reason, the file stays as it is, and "Continue with N games" is the default. An unresolvable backup folder is no damaged entry and asks nothing.
+
+### BHV-UI-187 — A games list that cannot be loaded says why, offers Open only for a malformed one, and shows Refresh
+- **Test:** `StartupFlowTests.A_games_list_that_cannot_be_loaded_says_why_offers_Open_only_for_a_malformed_one_and_the_window_shows_Refresh` (App tests)
+- **Why it matters:** APP-11, UI-SPEC section 9 (G10). The window keeps its centre for the reason and a Refresh button instead of the first-run screen. A malformed file is never overwritten: its bytes are the same after the start, and no copy or temp file appears beside it.
+
+### BHV-UI-188 — Recovery draws exactly the choices of the Phase 5 table, as cards, and the dialog never decides for the player
+- **Test:** `RecoveryFlowTests.Each_row_of_the_table_runs_its_silent_action_without_a_dialog_or_draws_exactly_the_choices_of_its_decision` (App tests; `RecoveryEngineTests` run rows R3, R8 and R10 on the real engine; `RecoveryDialogTests` show the dialog in a real window, Tab to every card and Enter gives Not now)
+- **Why it matters:** RST-07, RST-08, APP-03, D2. A silent action runs without a dialog; every other state asks, and only the choices the table allows are drawn: Finish restore and Put old saves back as command cards, Keep the folders as a link. No card is the default and none has the focus, Not now is the accent button, so Enter alone changes nothing. Every `RecoveryChoice` has a place in the dialog or its test fails.
+
+### BHV-UI-189 — "Your saves from before the restore are safe" appears only when the safety archive was proven
+- **Test:** `RecoveryFlowTests.The_sentence_that_the_old_saves_are_safe_is_shown_only_when_the_decision_says_so_and_nothing_else_differs`
+- **Why it matters:** RST-08. The sentence follows `PreviousSavesAreSafe` alone: two assessments that differ only in that value give the sentence and no sentence, and the same cards.
+
+### BHV-UI-190 — Only a pressed choice runs, with the assessment just shown, and a changed folder is read again
+- **Test:** `RecoveryFlowTests.Only_the_pressed_choice_runs_and_it_runs_with_the_assessment_that_was_just_shown` (and `RecoveryFlowTests.A_folder_that_changed_while_the_question_was_open_is_read_again_and_asked_again_in_the_same_operation`, `RecoveryFlowTests.After_three_changes_in_a_row_it_stops_asking_leaves_the_entry_and_says_so`, `RecoveryFlowTests.A_failed_action_gets_its_own_dialog_with_the_cause_then_the_next_journal_then_the_start_goes_on`)
+- **Why it matters:** RST-08, the riskiest plan for player data. The engine gets the choice the player pressed and the very assessment that was shown, so a disk that moved under the question returns StateChanged with nothing written. It is asked again in the same operation, at most three times in a row, then the entry is left for the next start. A failed action says why in its own dialog and the next journal is still asked.
+
+### BHV-UI-191 — Not now, Cancel and closing the window change nothing, and Keep the folders only removes the journal
+- **Test:** `RecoveryFlowTests.Not_now_changes_nothing_and_the_next_journal_is_still_asked` (and `RecoveryFlowTests.Cancel_in_the_band_while_a_question_is_open_is_Not_now_and_nothing_more_is_asked_or_run`, `RecoveryFlowTests.Closing_the_window_while_a_question_is_open_is_Not_now_and_the_window_may_close`, `RecoveryFlowTests.Keep_the_folders_runs_only_that_choice_and_the_game_can_be_restored_again`, `RecoveryEngineTests.Not_now_leaves_the_disk_alone_and_a_backup_of_the_game_still_leaves_its_Restore_off`)
+- **Why it matters:** RST-08, PA-23, PA-26. Nothing was decided, so the next start asks again. A cancelled question ends as Not now and nothing more is asked or run; closing the window while a question is open is the same and the window closes.
+
+### BHV-UI-192 — An unreadable journal and a journals folder that cannot be listed are said in plain words and change nothing
+- **Test:** `RecoveryFlowTests.An_unreadable_journal_says_so_names_no_game_and_opens_the_journals_folder` (and `RecoveryFlowTests.A_journals_folder_that_cannot_be_listed_gets_one_notice_with_its_path_and_the_start_goes_on`, `RecoveryEngineTests.An_unreadable_journal_is_reported_with_the_draft_text_and_left_untouched_and_Open_folder_opens_the_journals_folder`)
+- **Why it matters:** RST-07, D-07. A journal that cannot be read names no game: the queue has no current game while it is asked, Open folder opens the journals folder and no row is disabled. A folder that cannot be listed gets one notice that names it, with no question per entry, and the start goes on.
+
+### BHV-UI-193 — Folders that earlier restores left behind are warnings in the pane of their game, with no dialog
+- **Test:** `RecoveryFlowTests.Leftover_folders_of_three_games_show_as_warnings_in_their_panes_with_no_dialog`
+- **Why it matters:** RST-10, table F. The scan runs after recovery, so a folder that recovery kept or cleaned is judged by the disk as it is then. It starts together with the check of the games and runs beside it, not before it (BHV-UI-230). A recovery step that throws is reported and the check of the games still runs.
+
+### BHV-UI-196 — All questions of a start are one operation of the queue, and the band says what it waits for
+- **Test:** `RecoveryFlowTests.All_questions_of_a_start_are_one_operation_the_older_first_and_every_start_command_is_off_meanwhile` (and `RecoveryFlowTests.While_a_question_is_open_the_window_cannot_start_anything_and_the_band_says_what_it_waits_for`)
+- **Why it matters:** R-01, APP-03. One operation of kind Recovery runs from the first journal to the last answer, the older restore first and a journal without a plan last, with no idle state between two questions, so no start command is enabled between them. The band shows "Looking after an interrupted restore" with the bytes read, or "Waiting for your answer".
+
+### BHV-UI-197 — Restore of a game stays disabled while an interrupted restore of it is open, and Back up stays enabled
+- **Test:** `RecoveryFlowTests.While_an_interrupted_restore_is_open_Restore_is_off_with_the_reason_and_Back_up_stays_on_and_Finish_restore_lifts_it` (and `RecoveryFlowTests.Two_journals_of_one_game_the_first_left_with_Not_now_and_the_second_completed_keep_Restore_off`, `RecoveryFlowTests.A_game_that_is_not_in_the_list_is_named_changes_no_row_and_is_locked_once_a_later_list_holds_it`, `RecoveryFlowTests.A_journal_that_names_no_game_locks_no_row`)
+- **Why it matters:** R-01, RST-08. Not now, a failed action and three changes in a row each leave Restore of that game off, in the row menu, the pane, Ctrl+R and the bulk restore, with the reason as its tooltip. Finish restore, Put old saves back and Keep the folders lift it. A game is locked unless every journal naming it was completed, and a journal that names no game locks no row.
+
+### BHV-UI-194 — The startup reminder asks once, last, and only about games that are still open
+- **Test:** `StartupFlowTests.Three_games_that_need_a_backup_get_one_reminder_with_names_sizes_and_free_space_and_Back_up_runs_the_bulk_run` (and `StartupFlowTests.Not_now_backs_nothing_up_and_the_start_ends`, `StartupFlowTests.One_game_that_needs_a_backup_is_named_in_the_singular`, `StartupFlowTests.No_reminder_when_nothing_needs_a_backup_there_are_no_games_or_the_drive_is_offline`, `StartupFlowTests.A_dialog_of_this_start_means_no_reminder`, `StartupFlowTests.A_backup_the_player_started_before_the_check_settled_comes_first_and_the_reminder_names_only_the_games_still_open`, `StartupFlowTests.A_refresh_after_the_reminder_does_not_ask_again_in_this_launch`, `StartupFlowTests.The_whole_start_runs_load_then_recovery_then_the_check_with_the_leftover_scan_beside_it_then_the_reminder`, `StartupFlowTests.Forty_games_that_need_a_backup_are_all_in_the_reminder_which_shows_about_six_rows_and_scrolls`)
+- **Why it matters:** APP-11, UI-SPEC 12.5. The reminder is the last step of the start: it waits until every game has a result, is skipped when a recovery question or the games-list report was shown, when the backup folder cannot be reached, when no game needs a backup and when there are no games. Back up runs what the band's button runs, after the dialog is closed, so the gate and the first-backup folder question apply; Not now does nothing. Nothing is stored, so the next launch asks again, and a Refresh does not.
+
+### BHV-UI-195 — When the backup folder cannot be reached the band offers Check again and Choose backup folder
+- **Test:** `StartupFlowTests.While_the_drive_is_offline_the_band_and_the_status_bar_say_so_and_Check_again_probes_and_checks_again_and_clears_it` (and `StartupFlowTests.Choose_backup_folder_in_the_band_opens_the_folder_dialog_of_the_first_backup`, `StartupFlowTests.The_band_buttons_of_a_missing_drive_are_enabled_and_run_the_commands_of_the_shell`)
+- **Why it matters:** APP-11, UI-SPEC 4. An offline drive is said in the band and the status bar. Check again reads the list, probes the folder again and checks every game again, and the message goes when the drive is back. Choose backup folder opens the folder dialog of the first backup (07-11 adds the copy offer to the same command). Both buttons are enabled in the real window.
+
+### BHV-UI-200 — A game whose save folder and backup folder overlap shows one notice with the fix beside it
+- **Test:** `OverlapNoticeTests.A_save_folder_that_holds_the_backup_folder_says_so_names_both_paths_and_offers_Change_save_folder_with_a_link` (and `OverlapNoticeTests.A_save_folder_inside_the_backup_folder_says_it_is_inside`, `OverlapNoticeTests.A_game_that_is_not_blocked_has_no_notice_whatever_its_verdict`, `OverlapNoticeTests.A_save_folder_that_only_shares_a_name_prefix_with_the_backup_folder_is_not_an_overlap_but_equal_inside_and_containing_are`, `OverlapNoticeTests.Without_a_backup_folder_no_game_is_called_overlapping`, `BlockedNoticeWindowTests.The_notice_of_a_blocked_game_shows_its_sentence_the_button_and_the_link_and_the_button_opens_the_dialog_inside_the_smallest_window`, `BlockedNoticeWindowTests.The_game_menu_and_the_pane_menu_offer_Change_save_folder_for_every_game`)
+- **Why it matters:** APP-07, UI-SPEC 6 (G2). The pane says which folder contains which, names both paths, and offers Change save folder and the link Choose another backup folder. The comparison is on resolved paths, so a folder that only shares a name prefix is not an overlap and an equal one is. Change save folder is also in the row menu and the pane menu of every game.
+
+### BHV-UI-201 — A save folder path that does not work, or an overlap check that could not finish, says so with its own button
+- **Test:** `OverlapNoticeTests.A_save_folder_path_that_does_not_work_offers_the_same_fix_without_the_link` (and `OverlapNoticeTests.A_folder_that_could_not_be_checked_offers_Check_again`)
+- **Why it matters:** APP-07, UI-SPEC 6 (G7, G8). A path that does not expand on this PC reads "Can't find this game's save folder" with Change save folder, and a check that could not finish is worded by its error with Check again, which reads the list and checks the games again. Neither is ever shown as a game with nothing to back up.
+
+### BHV-UI-202 — One game shows one blocked notice, whatever order the results arrived in
+- **Test:** `OverlapNoticeTests.One_game_shows_one_notice_path_error_before_overlap_before_cant_check` (and `OverlapNoticeTests.In_the_pane_the_blocked_notice_comes_first_and_a_leftover_warning_stands_beside_it`)
+- **Why it matters:** APP-07, T-07-15. The notice comes from the one state of the game, which decides the path error first, the overlap second and the check that could not finish third, so the layout result and the status result cannot tell two stories. In the pane the blocked notice is first and a leftover warning may stand beside it.
+
+### BHV-UI-203 — Change save folder shows what a folder holds and refuses one that cannot be used
+- **Test:** `ChangeSaveFolderFlowTests.A_folder_with_files_says_how_many_and_how_big_and_one_file_is_said_in_the_singular` (and `ChangeSaveFolderFlowTests.A_folder_that_is_not_there_cannot_be_read_or_is_no_path_is_refused_with_its_own_line_and_the_check_asks_for_the_typed_game`, `ChangeSaveFolderFlowTests.A_folder_that_overlaps_the_backup_folder_is_refused_with_the_words_of_the_error_and_the_backup_folder_it_names`, `ChangeSaveFolderFlowTests.A_check_that_could_not_finish_never_offers_the_folder`, `ChangeSaveFolderFlowTests.The_dialog_names_the_game_shows_the_current_folder_and_its_problem_and_has_Use_this_folder_and_Cancel`, `ChangeSaveFolderFlowTests.Use_this_folder_with_a_folder_that_is_not_checked_yet_or_refused_stores_nothing`, `ChangeSaveFolderFlowTests.The_real_engine_counts_the_files_of_a_folder_and_tells_missing_from_found_and_overlap_from_neither`)
+- **Why it matters:** APP-07, UI-SPEC 9, T-07-39. The dialog shows the present folder and its problem, and the live line of the new folder reads "Folder found" with the file count and size, or the reason it cannot be used. A folder that is not there, cannot be read, overlaps the backup folder or could not be checked leaves Use this folder off, and the check runs on resolved paths off the UI thread. A folder that does not exist yet is refused here (a decision of this plan, listed for the owner).
+
+### BHV-UI-204 — Use this folder changes only that game's save folder and the game is backed up again
+- **Test:** `ChangeSaveFolderFlowTests.A_game_blocked_by_an_overlap_is_fixed_by_a_new_save_folder_and_then_backs_up_with_the_other_games_untouched` (and `ChangeSaveFolderFlowTests.Cancel_writes_nothing_and_a_folder_that_overlaps_the_backup_folder_cannot_be_used`, `ChangeSaveFolderFlowTests.Change_save_folder_is_off_while_an_operation_runs_and_on_when_the_queue_is_idle`)
+- **Why it matters:** APP-07, APP-05, T-07-39. The one writer stores the new folder in portable form and nothing else of the games list changes: the game keeps its id and name, so its archives stay with it. Cancel writes nothing, the byte content of the games list is unchanged, and the command is off while an operation runs.
+
+### BHV-UI-205 — Change backup folder is one command from the Settings menu, the band, the overlap notice and the fix of a failed backup
+- **Test:** `RootChangeFlowTests.With_no_folder_chosen_yet_the_new_folder_is_stored_without_a_comparison_or_an_offer` (and `RootChangeFlowTests.Cancelling_the_folder_dialog_changes_nothing_and_says_nothing`, `RootChangeFlowTests.The_folder_that_is_already_in_use_is_said_and_nothing_is_compared_or_written`, `RootChangeFlowTests.A_new_folder_that_overlaps_the_old_one_is_refused_with_the_reason_and_nothing_is_written`, `RootChangeFlowTests.A_damaged_games_list_is_refused_by_the_writer_before_anything_is_compared_or_copied`, `RootChangeFlowTests.The_Settings_menu_the_band_and_the_failure_fix_all_run_the_one_command_of_the_shell`, `BlockedNoticeWindowTests.The_Settings_menu_offers_Change_backup_folder_and_the_link_of_the_overlap_notice_opens_the_folder_dialog`)
+- **Why it matters:** APP-08, UI-SPEC 8. The Settings menu item, the band button, the link of the overlap notice and the fix of a failed backup are one command. A list with no folder stores the first one as before; a list that has one gets the full change. Cancel writes nothing and says nothing, the folder that is already in use is said and never compared, and a damaged list is refused by the one writer before any comparison or copy.
+
+### BHV-UI-206 — A new backup folder that lacks backups is offered a copy, and Cancel changes nothing
+- **Test:** `RootChangeFlowTests.A_new_folder_that_lacks_backups_is_offered_a_copy_with_both_folders_and_the_counts_and_Cancel_changes_nothing` (and `RootChangeFlowTests.One_backup_of_one_game_is_said_in_the_singular_and_a_game_that_cannot_be_read_is_named`, `RootChangeFlowTests.Start_empty_switches_to_the_new_folder_without_a_copy_and_says_where_the_earlier_backups_are`, `BlockedNoticeWindowTests.The_copy_offer_with_a_long_path_fits_the_smallest_window_in_both_themes_and_binds_without_an_error`)
+- **Why it matters:** APP-08, UI-SPEC 9 (G11, G17). The offer shows the new folder with its free space and the current folder with its backups, games and size, with Copy backups as the default, Start empty and Cancel. A game whose old folder could not be listed is named and not counted as empty. Start empty switches and says where the earlier backups stay. The offer fits the window at its smallest size in both themes with a long path.
+
+### BHV-UI-207 — The comparison is one queued operation, and an old folder that is offline, gone or already covered switches with no offer
+- **Test:** `RootChangeFlowTests.The_comparison_is_one_queued_Relocation_operation_that_switches_every_other_command_off` (and `RootChangeFlowTests.An_old_folder_that_is_offline_or_gone_switches_at_once_with_no_offer_and_the_words_for_it`, `RootChangeFlowTests.A_new_folder_that_holds_everything_already_switches_with_no_offer`, `RootChangeFlowTests.A_switch_that_finds_the_queue_busy_is_said_and_writes_nothing`)
+- **Why it matters:** APP-08, UI-SPEC 16. Reading two folders is a Relocation operation of the queue, so every other command is off meanwhile and a busy queue refuses the change with a line. An old folder that is not connected switches with the words that say so, one that is gone or already held by the new folder switches with the short line, and no offer is shown. The switch waits until the comparison has left the queue, and a switch that finds another operation running writes nothing and says so.
+
+### BHV-UI-208 — Start empty never touches the old folder, and switching back finds the old backups
+- **Test:** `RootChangeFlowTests.On_the_real_engine_Start_empty_leaves_every_byte_of_the_old_folder_and_switching_back_finds_the_old_backups`
+- **Why it matters:** APP-08, T-07-40, T-07-41. On the real engine and real folders, every file of the old folder has the same bytes before and after the change, the games list names the new folder, and choosing the old folder again lists the earlier backups of each game and checks the games as current. The relative path of a backup folder is resolved the way the games list resolves it before it is probed.
+
+### BHV-UI-209 — The copy is one queued operation with a dialog that shows the progress and cancels, and the list switches only after the dialog is gone
+- **Test:** `CopyBackupsTests.The_copy_is_one_Relocation_operation_over_every_game_shows_its_progress_and_switches_after_its_dialog_is_gone` (and `CopyBackupsTests.Cancel_in_the_copy_dialog_cancels_the_operation_changes_no_list_and_says_what_stays`, `CopyBackupsTests.A_copy_that_cannot_start_names_the_reason_and_changes_nothing`, `CopyDialogWindowTests.The_copy_dialog_shows_the_line_and_a_determinate_bar_and_fits_the_smallest_window_in_both_themes`)
+- **Why it matters:** APP-08, T-07-42, UI-SPEC 9 (G12). Copy backups starts one Relocation operation over every game of the list, so every other command is off meanwhile and only Cancel is on. The dialog says "Copying backups to the new folder", shows the backups and bytes done, the rate and the time left with a determinate bar, and says that nothing is removed from the old folder. Cancel stops the operation, closes the dialog, changes nothing in the list and says so in the snackbar. A clean report switches the list after the dialog is gone and says how many backups were copied and that the originals are still in the old folder. The dialog fits the smallest window in both themes.
+
+### BHV-UI-210 — A copy that left backups behind lists each with its reason, and Keep current folder is the default
+- **Test:** `CopyBackupsTests.A_copy_that_left_backups_behind_lists_each_with_its_reason_and_Keep_current_folder_is_the_default` (and `CopyBackupsTests.A_switch_the_writer_refuses_after_a_clean_copy_is_explained_and_says_nothing_of_a_success`, `CopyDialogWindowTests.The_problems_dialog_scrolls_a_long_list_and_fits_the_smallest_window_in_both_themes`)
+- **Why it matters:** APP-08, UI-SPEC 9 (G12). "Some backups weren't copied" gives the counts, one line per backup with the reason the engine named, and says the originals are still in the old folder. Keep current folder is the default and the way out; Use new folder switches the list on purpose. A switch the one writer refuses (the list changed outside) is explained by the writer and says nothing of a success. The long list scrolls and the dialog fits the smallest window in both themes.
+
+### BHV-UI-211 — Closing the window during the copy names both folders, and the copy dialog steps aside for the question
+- **Test:** `CopyBackupsTests.Closing_during_the_copy_asks_with_both_folders_the_copy_dialog_steps_aside_and_comes_back_and_Cancel_and_close_ends_the_copy`
+- **Why it matters:** APP-07, T-07-43. The close question of a running copy says that the backups are being copied to the new folder and that nothing is removed from the old one. The dialog host shows one dialog at a time, so the copy dialog steps aside while the question is open, and comes back when the player keeps waiting; otherwise the question would wait behind a dialog that waits for the copy and the window could not be closed. Cancel and close ends the copy and leaves the list as it was.
+
+### BHV-UI-212 — On real folders the copy never deletes or rewrites an archive, leaves a same-named archive alone, and a cancelled copy can be run again
+- **Test:** `CopyBackupsTests.On_the_real_engine_the_copy_publishes_every_archive_byte_for_byte_leaves_the_old_folder_as_it_was_and_then_switches` (and `CopyBackupsTests.On_the_real_engine_a_same_named_archive_with_other_bytes_is_reported_and_left_alone_and_the_folder_is_kept`, `CopyBackupsTests.On_the_real_engine_a_copy_cancelled_between_two_archives_keeps_what_it_copied_and_a_second_copy_finishes_without_losing_or_rewriting_one`)
+- **Why it matters:** APP-08, T-07-42, T-07-44. Every file of the old folder has the same bytes before and after, every copied archive has the same bytes as its original and no temporary file is left behind. A same-named archive with other bytes in the new folder is reported with its reason and not touched, and the list keeps the old folder. A copy cancelled between two archives keeps what it copied; running the same copy again finishes it without rewriting an archive that is already there, and then switches.
+
+### BHV-UI-220 — The window opens where and as large as it was closed, and a place that is gone gives the default
+- **Test:** `WindowPlacerTests.A_place_on_the_screen_is_kept_as_it_is` (and `WindowPlacerTests.A_maximized_window_keeps_its_normal_bounds_and_its_state`, `WindowPlacerTests.No_saved_place_gives_the_default_size_centred`, `WindowPlacerTests.A_place_that_is_on_no_screen_gives_the_default_size_centred`, `WindowPlacerTests.A_place_on_a_second_screen_left_of_the_first_is_kept_while_that_screen_is_there_and_dropped_when_it_is_gone`, `WindowPlacerTests.A_window_larger_than_the_screen_gives_the_default_size_centred`, `WindowPlacerTests.A_size_below_the_minimum_becomes_the_minimum_at_the_same_corner`, `WindowPlacerTests.A_maximized_window_whose_normal_place_is_gone_still_opens_maximized_at_the_default_size`, `WindowPlacerTests.The_default_size_never_exceeds_a_small_screen_and_is_never_below_the_minimum`, `WindowPlacerTests.The_window_is_created_at_the_saved_place_before_it_is_shown`, `WindowPlacerTests.A_saved_maximized_state_is_applied_before_the_window_is_shown`, `WindowPlacerTests.A_window_without_settings_keeps_its_own_size_and_place`, `WindowPlacerTests.Closing_the_window_hands_its_restored_place_and_the_selected_game_to_the_settings`, `SettingsKeeperTests.A_window_closed_at_a_place_comes_back_at_that_place_in_that_size_and_state`)
+- **Why it matters:** APP-09, T-07-46. The place is decided before the window is shown, by one pure function of the saved place and the screen (`WindowPlacer`, `MainWindow` its only caller). A place that shows less than a corner of 100 by 40 units on every screen, or a size larger than the screens, gives the default size centred on the primary screen; a size below the minimum becomes the minimum. A maximized window keeps its normal bounds for later and stays maximized. The bounds written at close are the restored bounds, so a maximized window comes back to the size it had. The window is placed from the file read at the start (500 ms bound) and the file is written at exit within the one 2 second bound, so a slow disk holds nothing open.
+
+### BHV-UI-221 — The game selected at close is selected again, and a game that is gone gives the first game of the list
+- **Test:** `SettingsKeeperTests.The_game_selected_at_close_is_selected_again_at_the_next_start` (and `SettingsKeeperTests.A_last_game_that_is_gone_gives_the_rule_of_the_start_selection_the_first_game_of_the_list`, `SettingsKeeperTests.Closing_records_the_selected_game_and_the_window_and_a_save_writes_them`)
+- **Why it matters:** APP-09, UI-SPEC 12.1. The last selected game is window state: it is part of `windowState` in the file, read at the start, applied to the list the moment the games are shown, and written at close only when a list was shown, so a close during the start does not forget it. When it is no longer listed, the first game of the list is selected, which at that moment is the first game of "Needs you" because every game is still being checked. The selection stays through a Refresh; only the start applies the rule.
+
+### BHV-UI-222 — A settings file that does not parse is reported once and left as it is, and a damaged entry never stops the start
+- **Test:** `SettingsKeeperTests.A_file_that_does_not_parse_is_reported_once_with_Open_folder_and_a_close_leaves_its_bytes_alone` (and `SettingsKeeperTests.A_readable_file_shows_no_snackbar_at_the_start`, `SettingsKeeperTests.Two_invalid_entries_are_named_once_each_in_the_log_and_the_other_entries_are_used`, `SettingsKeeperTests.The_log_level_of_the_file_is_the_level_of_the_log`, `SettingsKeeperTests.An_unknown_entry_is_still_in_the_file_after_a_start_and_a_close`, `SettingsKeeperTests.Nothing_is_written_when_nothing_the_keeper_owns_changed`, `SettingsKeeperTests.The_file_holds_only_the_window_with_the_last_game_the_last_list_and_the_log_level`)
+- **Why it matters:** APP-09, G11, T-07-45. An entry that is invalid is used at its default and named in the log, one line each; its value is never written to the log. A file that does not parse shows one snackbar after the startup dialogs, with Open folder, and nothing is written at close, so a file the player is editing is never replaced. Nothing is written when nothing the app owns changed, an unknown entry keeps its place, and the splitter width, the search text, the theme and the collapsed groups are never in the file.
+
+### BHV-UI-223 — A settings file or a log that cannot be written never keeps the window open
+- **Test:** `SettingsKeeperTests.A_settings_file_that_is_locked_at_close_gives_false_and_the_save_ends` (and `SettingsKeeperTests.A_load_that_runs_out_of_time_gives_the_defaults_and_the_start_goes_on`, `SettingsKeeperTests.A_load_that_ran_out_of_time_does_not_write_its_defaults_over_the_file_at_close`, `SettingsKeeperTests.What_a_run_noted_after_a_load_that_ran_out_of_time_is_still_saved`)
+- **Why it matters:** APP-09, APP-10, T-07-49. A save that the disk refuses is a log line and a `false`, never an exception and never a dialog. A read that takes longer than 500 ms at the start gives the defaults, and the read goes on in the background without holding the window. The save at close then reads the file again and changes only what the run noted, so those defaults never replace the player's entries. At exit the marker, the settings and the log flush share one 2 second bound.
+
+### BHV-UI-224 — Reopen last games list is an entry of the Settings menu, never a load by itself
+- **Test:** `ReopenTests.A_recorded_list_is_never_read_at_the_start` (the fake engine records every path it was asked to open)
+- **Test:** `ReopenTests.The_menu_offers_the_last_list_by_name_and_choosing_it_loads_it_checks_its_games_and_updates_the_marker`
+- **Test:** `ReopenTests.After_Reopen_the_list_the_player_came_from_becomes_the_offer`
+- **Test:** `ReopenTests.With_no_recorded_list_the_entry_is_disabled_and_says_why`
+- **Test:** `ReopenTests.When_the_recorded_list_is_the_open_one_the_entry_is_disabled_and_says_so`
+- **Test:** `ReopenTests.When_the_file_of_the_recorded_list_is_gone_the_entry_is_disabled_and_names_the_file`
+- **Test:** `ReopenTests.Reopen_is_disabled_while_something_runs`
+- **Test:** `ReopenTests.Reopen_runs_neither_the_recovery_nor_the_reminder`
+- **Test:** `ReopenTests.Reopen_of_a_malformed_list_shows_the_report_of_the_start_and_Refresh_works_on_that_file`
+- **Why it matters:** APP-09, OD2, T-07-45. The list the last run had open is offered by its file name and its path as a tooltip; the start never reads it, so a settings file cannot choose which list loads. The entry is off, with the reason as its tooltip, when there is no offer, when the offer is the list that is open, when its file is gone (checked off the UI thread) and while an operation or a load runs. Choosing it goes through the steps of the start without recovery, the settings snackbar and the reminder, shows the report of damaged entries, updates the marker a second copy reads and the status bar, selects the first game rather than the last game of the other list, and turns the list that was open into the offer.
+
+### BHV-UI-225 — Open log folder opens the folder even before the first entry, and the Settings menu holds every entry of the spec
+- **Test:** `AboutTests.Open_log_folder_creates_the_folder_before_the_first_entry_and_opens_it`
+- **Test:** `AboutTests.A_log_folder_that_cannot_be_opened_is_said_in_the_status_text`
+- **Test:** `AboutTests.The_Settings_menu_holds_every_entry_of_the_spec_and_only_the_theme_is_off`
+- **Why it matters:** APP-10, UI-SPEC section 7. The log creates its folder only with its first entry, and at the Error level that may be never, so the folder is made before Explorer is asked to open it ([BHV-LOG-010](settings-and-log.md#bhv-log-010--the-log-folder-can-be-created-before-the-first-entry)). A folder that cannot be opened is said in the red status text. The menu lists the caption "Backups go to {folder}", Change backup folder, Refresh, Open games list in editor, Reopen last games list, Open log folder, the theme entries and About; only the theme entries are off, with the Phase 8 hint.
+
+### BHV-UI-226 — About shows the product, the version the title bar shows, the build date and the log folder link
+- **Test:** `AboutTests.The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright`
+- **Test:** `AboutTests.A_part_that_is_unknown_is_left_out_with_its_separator`
+- **Test:** `AboutTests.The_version_is_the_assembly_version_that_the_title_bar_shows`
+- **Test:** `AboutTests.About_is_a_dialog_with_one_default_Close_button_and_its_log_link_opens_the_log_folder`
+- **Test:** `AboutTests.About_shows_the_icon_at_88_the_texts_and_the_link_and_fits_the_smallest_window_in_both_themes`
+- **Why it matters:** UI-SPEC section 9, APP-10. One dialog with the heading "SavegameBunker {version}", the line "Built {date} · © ArgusLoom", one sentence, the app icon at 88 DIP drawn with high quality scaling, the link "Open the log folder" (which leaves the dialog open) and one default Close button. The version is spelled by the helper the title bar uses, and a build date is shown only when the release build stamped one; a part that is unknown is left out with its separator. The link to the user guide is not shown until Phase 8. The dialog fits the smallest window in both themes.
+
+### BHV-UI-227 — The unexpected-error dialog is worded for the player and its details are in the log
+- **Test:** `CrashReportTests.The_report_holds_the_activity_the_innermost_message_and_the_reassurance_and_nothing_a_developer_wrote`
+- **Test:** `CrashReportTests.A_failure_without_a_message_says_so_and_a_missing_failure_is_refused`
+- **Test:** `CrashReportTests.The_dialog_offers_Show_details_that_leaves_it_open_and_a_default_Close`
+- **Test:** `AboutTests.The_unexpected_error_dialog_fits_the_smallest_window_in_both_themes_with_its_buttons_in_view`
+- **Why it matters:** APP-10, UI-SPEC section 9. The dialog "Something went wrong" says what was going on ("carrying out that action" or "finishing something in the background"), the innermost message of the failure (or that there is none), and that SavegameBunker is still running; a muted sentence points at the log. No stack frame, no type name and no outer message reach it. Show details opens the log folder and leaves the dialog open; Close is the default and dismisses.
+
+### BHV-UI-228 — Every unexpected failure becomes this dialog, in the order it came, and never closes the app
+- **Test:** `CrashReportTests.A_fault_of_an_operation_shows_the_dialog_keeps_the_status_text_and_writes_the_exception_to_the_log`
+- **Test:** `CrashReportTests.Two_faults_show_two_dialogs_in_the_order_they_came_and_Show_details_opens_the_log_folder_without_closing_the_dialog`
+- **Test:** `CrashReportTests.A_step_of_the_start_that_throws_ends_the_checking_state_and_shows_the_dialog`
+- **Test:** `CrashReportTests.A_failure_while_the_dialog_is_shown_is_swallowed_after_it_was_logged`
+- **Why it matters:** APP-10, BHV-UI-057. A faulted operation of the queue, a step of the start that threw and an action of the window all go through one report: the whole exception to the log at the Error level first, then the dialog, and the red status text stays as before. A failure while the dialog is shown is swallowed, since it was logged already. The message loop and an unobserved faulted task reach the same report through two hooks that exist once the window does; before that the start has its own error box.
+
+### BHV-UI-230 — With 100 games the window is usable while the check runs and while the scan for left-behind folders waits
+- **Test:** `StartupTimeTests.With_100_games_and_a_check_that_is_held_open_the_window_is_shown_filled_and_usable`
+- **Test:** `StartupTimeTests.With_100_games_and_save_folders_that_do_not_answer_the_check_runs_beside_the_scan_for_left_behind_folders`
+- **Test:** `StartupTimeTests.The_report_dialog_still_comes_before_the_check_and_the_scan_and_no_reminder_asks_behind_it`
+- **Why it matters:** APP-11, 07-13 (decided with the owner 2026-12-18). The scan resolves every save folder, and a save folder that does not answer waits out the 3 second path limit, once per volume; a scan that ran before the check held the first result back by that much for every such volume. The scan now starts with the check and runs beside it, and the reminder, which comes last, waits for it. With 100 games, a check held at the second game and a scan held open, the list shows 100 games, the first game has its result, a search filters, a game can be selected and a checked game can be backed up. The order of the dialogs is unchanged: recovery, report, reminder, and a start that showed a dialog asks no reminder. The tests wait on states and write the measured times to the output only: the 1-second target is read on the reference machine at acceptance (07-14).
+
+### BHV-UI-231 — The log has one line per start with the time from the first line of the start to the first rendered frame
+- **Test:** `StartupTimeTests.The_window_logs_one_usable_line_per_start_with_the_time_from_a_clock_timestamp`
+- **Why it matters:** APP-11. `window usable after N ms` at Info, written once, when the window's first frame is rendered; the figure is taken with `TimeProvider.GetTimestamp` at the first line of `OnStartup`, so the owner can read the 1-second figure on the reference machine from the log of a start. A second call for the same start writes nothing.
+
+### BHV-UI-232 — The ticks of a multi-selection live in the view model by game id and survive search, clear, check results and reload
+- **Test:** `MultiSelectStateTests.Ticks_survive_a_search_a_clear_the_results_of_a_check_and_a_reload`
+- **Test:** `MultiSelectStateTests.The_ticks_the_window_shows_are_the_ticks_of_the_view_model_after_a_search_and_a_clear`
+- **Why it matters:** APP-12, the UI pitfall "read-only grid bindings". A tick is a property of the row that only the view model writes, so a container the list recycles or drops cannot lose it. A search that hides ticked games, the clear, the results of a check that regroup the rows and a reload of the games list leave the ticks of the games that stay; a game that left the list takes its tick with it and a new one has none. The window shows exactly the ticks the view model holds.
+
+### BHV-UI-233 — An exception in any flow leaves no command disabled afterwards
+- **Test:** `UiPitfallTests.An_exception_in_any_flow_leaves_no_command_disabled_afterwards`
+- **Why it matters:** APP-12, the UI pitfall "busy gating". A backup, a bulk backup, a restore and a refresh each throw inside the engine: the failure is reported in the one dialog, the queue is idle, no row is busy, no dialog stays open and every command answers as it did before the flow.
+
+### BHV-UI-234 — Strings read from several threads give one text, and every counted sentence has a singular and a plural
+- **Test:** `UiPitfallTests.Every_string_read_from_eight_threads_at_once_gives_the_text_one_read_gives`
+- **Test:** `UiPitfallTests.Every_counted_sentence_has_a_singular_and_a_plural_that_differ`
+- **Why it matters:** APP-12, the UI pitfall "silent resource failures". Every string of the app read from eight threads at once is the text a single read gives. Each `_One` sentence has a plural (`_Many`, or the unmarked key for `Band_Cap_Counts`) that differs from it, and each `_Many` has a singular, so "1 games" and "1 minutes ago" cannot ship.

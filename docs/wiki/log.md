@@ -2,6 +2,174 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-21] update | phase 7 interim review, folder switch, close and settings
+
+`behaviors/ui-shell.md` updates three entries after the interim review (fix `11887e8`). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.
+
+## [2026-12-18] update | phase 7 plan 13, acceptance script, spec and decisions
+
+`behaviors/ui-acceptance-script.md` is rewritten to the v2 window as built (UIA-001 to 066): the items of the main window carry the texts of `Strings.resx`, the items of surfaces that Phase 8 builds (UIA-010, 035 to 043, 049, 051, 053) are marked with their reason, and UIA-054 to 066 are new (start order, copy offer, recovery, leftover notice, Back up anyway, cancel, games list changed outside, Reopen, window place and settings, the close question, Ctrl+B behind a dialog, keyboard). `ui-main-window.md` and `ui-dialogs.md` give every entry built in this phase its test or script item, "superseded" or "deferred (Phase 8)". `SPEC.md` and `docs/DECISIONS.md` carry the v2 settings file and log, the recovery prompt and the Restore lock, the backup-folder change with the copy rule, the start and close rules, and the error dialogs; `06-UI-SPEC.md` section 16 collects the draft texts of plans 07-05 to 07-12.
+
+## [2026-12-18] update | phase 7 plan 13, multi-select, locked commands and strings from threads
+
+`behaviors/ui-shell.md` gains BHV-UI-232 to 234: the ticks survive a search, a clear, a check result and a reload, and the window shows the ticks of the view model; no command stays disabled after an exception in a backup, a bulk backup, a restore or a refresh; every string read from eight threads at once gives the text one read gives, and every counted sentence has a singular and a plural that differ. The five `pitfalls/ui-*` pages gain a "v2 coverage" section that names the tests; the modal child window with its own dialog host is deferred to Phase 8 (2026-12-16), and the read-only DataGrid write-back does not apply because the list is a ListView.
+
+## [2026-12-18] update | phase 7 plan 13, usable window and the usable line
+
+`behaviors/ui-shell.md` gains BHV-UI-230 and 231: the scan for left-behind folders runs beside the check of the games and no longer before it, so a save folder that does not answer holds nothing back; the window logs one `window usable` line per start. BHV-UI-185 and 193 point at them.
+
+## [2026-12-18] update | phase 7 plan 13, the upgrade drill
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-355: a v1 backup folder with two games and a renamed archive is listed and restored by the real engine, copied to a new folder, listed and restored again from there. It also records what the drill found: a restored v1 archive reads as Changed afterwards.
+
+## [2026-12-18] update | phase 7 plan 12, the log and the unexpected error
+
+`behaviors/ui-shell.md` gains BHV-UI-227 and 228: the player's report of an unexpected error with Show details, and every failure (a faulted operation, a step of the start, an action of the window) going through it in order. `behaviors/settings-and-log.md` gains BHV-LOG-008 and 009: what a run writes (ids, paths, counts, codes only) and what each level keeps. BHV-UI-057 and 061 point at the new report.
+
+## [2026-12-18] update | phase 7 plan 12, Reopen, the log folder and About
+
+`behaviors/ui-shell.md` gains BHV-UI-224 to 226: Reopen last games list as a menu entry that is never a load by itself, Open log folder and the full Settings menu, and the About dialog. `behaviors/settings-and-log.md` gains BHV-LOG-010 (the log folder made before the first entry). BHV-UI-051 points at the new About.
+
+## [2026-12-18] update | phase 7 plan 12, settings from start to close
+
+`behaviors/ui-shell.md` gains BHV-UI-220 to 223: the window place decided before the window is shown, the last selected game, a settings file that does not parse reported once and never written, and a save or a log that fails never keeping the window open.
+
+## [2026-12-18] update | phase 7 plan 11, the copy of the backups
+
+`behaviors/ui-shell.md` gains BHV-UI-209 to 212: the copy as one queued Relocation operation with its progress dialog and Cancel, the problems dialog with Keep current folder as the default, the close question during a copy with both folders named and the copy dialog stepping aside, and the real-folder guarantees (nothing deleted or rewritten, a same-named archive left alone, a cancelled copy that can be run again).
+
+## [2026-12-18] update | phase 7 plan 11, the blocked-game notice and Change save folder
+
+`behaviors/ui-shell.md` gains BHV-UI-200 to 208: the overlap, path-error and can't-check notices with one notice per game, the Change save folder dialog with its live check, the one write that stores the new folder, and the change of the backup folder with its comparison, copy offer and Start empty. BHV-UI-007, BHV-UI-027 and BHV-UI-047 point at them.
+
+## [2026-12-17] update | phase 7 plan 10, the reminder and the health check
+
+`behaviors/ui-shell.md` gains BHV-UI-194 and 195: the startup reminder (once, last, only open games, nothing stored) and the band buttons Check again and Choose backup folder. BHV-UI-024 and BHV-UI-056 point at them.
+
+## [2026-12-17] update | phase 7 plan 10, recovery
+
+`behaviors/ui-shell.md` gains BHV-UI-188 to 193, 196 and 197: the choices of the recovery table as cards, the sentence that the old saves are safe, only a pressed choice with the shown assessment, Not now and cancel, the unreadable journal, leftover warnings, one operation over all questions, and the lock of Restore.
+
+## [2026-12-17] update | phase 7 plan 10, the ordered start
+
+`behaviors/ui-shell.md` gains BHV-UI-185 to 187: the window first and the steps in one order, the damaged-entries report, and a games list that cannot be loaded. BHV-UI-025 points at them.
+
+## [2026-12-17] update | phase 7, first-run icon
+
+`behaviors/ui-shell.md` gains BHV-UI-251: the first-run icon is shown at 256 and shrinks in a small window.
+
+## [2026-12-17] update | phase 7, fixes after plan 09
+
+`behaviors/ui-shell.md` gains BHV-UI-247 and 248 and extends BHV-UI-182: a restore reads the list of backups off the UI thread, a game that cannot be restored now is never said to have no backup, and Cancel and close given at the final step waits for its end. BHV-UI-249 and 250 are new from the comparison with the artboards: the accent marks the default button of a dialog, and a long snackbar wraps. BHV-UI-175 names the date of the backup in the band.
+
+## [2026-12-17] update | phase 7 plan 09, closing the window
+
+`behaviors/ui-shell.md` gains BHV-UI-180 to 184: one answer for every kind and phase of the queue, the notice that the final step of a restore and the recovery cannot be closed, Cancel and close that cancels once and waits, the cases that close in their own way, and the ten-second bound that never applies in the final step. `ui-main-window.md` BHV-UI-023 is marked superseded by APP-06.
+
+## [2026-12-17] update | phase 7 plan 09, restore of several games
+
+`behaviors/ui-shell.md` gains BHV-UI-176 to 179: one question per game in list order with the place and the next game named, skip and Cancel all, games left out and named, and a closing line that follows the core rules with no leak between two runs. `ui-main-window.md` BHV-UI-011 gains a v2 coverage line.
+
+## [2026-12-17] update | phase 7 plan 09, restore of one game
+
+`behaviors/ui-shell.md` gains BHV-UI-170 to 175 and 236: the restore question and its default button, a declined question that writes nothing, the words after a restore, the warning of a leftover folder, the dialogs of a restore that stopped, the cancel that ends at the final step, and the lock after an open interrupted restore that disables Restore and never Back up. `ui-main-window.md` BHV-UI-004 and 005 and `ui-dialogs.md` BHV-UI-050 gain a v2 coverage line.
+
+## [2026-12-17] update | phase 7 plan 08, bulk backup
+
+`behaviors/ui-shell.md` gains BHV-UI-158 to 163: a bulk run ends in five counts that add up to its games (every error code lands in one), every start command is disabled mid-run and was told so, a failed and a blocked game do not stop the run, a cancel keeps the games that finished, a run takes its games in list order, and the run result stays until it is dismissed or the next action starts. BHV-UI-009, 010, 012 and 020 point to them.
+
+## [2026-12-17] update | phase 7 plan 08, the first backup folder and refused changes
+
+`behaviors/ui-shell.md` gains BHV-UI-154 to 157: the first backup asks where backups should go and stores the answer through the catalog writer, a backup folder that overlaps a save folder cannot be used, a games list changed outside is never overwritten, and damaged entries or a failed write refuse a change and leave the file untouched. BHV-UI-003 points to them.
+
+## [2026-12-17] update | phase 7 plan 08, one game
+
+`behaviors/ui-shell.md` gains BHV-UI-150 to 153: the text of every result of a backup, Back up anyway, a cancel inside each engine phase that leaves no new file and the row as it was, and the row status that comes from the backup itself.
+
+## [2026-12-17] update | phase 7, fixes after plan 08
+
+`behaviors/ui-shell.md` gains BHV-UI-245 and 246: the reason of a failed game is visible in its detail pane, and the library's controls wear the token accent unchanged in both themes.
+
+## [2026-12-17] update | phase 7, findings of the interim review
+
+`behaviors/ui-shell.md` gains BHV-UI-139 (a backup folder that appears or goes has every game checked again) and extends BHV-UI-118, 123, 124, 126, 144 and 147 with the cases of the interim review.
+
+## [2026-12-17] update | phase 7, fixes after plan 07
+
+`behaviors/ui-shell.md` gains BHV-UI-138 and 240 to 244: a refresh during a sweep checks the new list, every row stands under the header of its group after a change of state, the selected row wears the token tint, the row of a running backup shows its percent as a bar, the multi view stacks tiles, and the title bar names the version. BHV-UI-120 changes: "Backed up" comes before "No save data yet", as UI-SPEC section 1 orders them.
+
+## [2026-12-17] update | phase 7 plan 07, the dialog host and the snackbar
+
+`behaviors/ui-shell.md` gains BHV-UI-148, 149 and 235: every dialog goes through one host and one template (UI thread, request order, a real click, Enter and Esc, a cancelled token, a button that does not close), the snackbar keeps six seconds on the injected clock and stops while pointed at or focused, and an open dialog refuses every start through one flag of the command gate.
+
+## [2026-12-17] update | phase 7 plan 07, the menus and shortcuts
+
+`behaviors/ui-shell.md` gains BHV-UI-144 to 147: a menu acts on the game it was opened for and a shortcut on the selection, Ctrl+B and the menu key work from every part of the window, items that start something are disabled while an operation runs also in an open menu, and opening a folder or the games list and refreshing report what happened.
+
+## [2026-12-17] update | phase 7 plan 07, the zones of the main window
+
+`behaviors/ui-shell.md` gains BHV-UI-140 to 143: the window of UI-SPEC sections 1 to 8 binds without an error in six states and both themes, the list is grouped, virtualised and folds by group, the Phase 8 entry points are disabled with a hint, and the first run shows the centre message.
+
+## [2026-12-17] update | phase 7 plan 06, the band, the progress and the status bar
+
+`behaviors/ui-shell.md` gains BHV-UI-131 to 137: the verdict band picks its row from the queue and the rows and counts unknown and blocked games in words, never in the backed-up number; the progress meter derives percent, speed and time left from the reports and the injected clock; a late or foreign report changes nothing; the status bar reads the root probe the sweep made; one timer a minute rewords the relative times; a disconnected drive and a missing folder are different bands. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 06, the sweep and the detail pane
+
+`behaviors/ui-shell.md` gains BHV-UI-126, 128, 129 and 130: the status of every game is one queued sweep that fills the rows one by one and continues with the unchecked games after a backup pre-empted it, each game being checked once by the sweep and once by the backup that owes its row a new state; the detail pane of one game shows its facts, its backups newest first and one of four sentences when there are none; several selected games show the multi view; archives are listed off the UI thread and a late list is dropped. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 06, the list
+
+`behaviors/ui-shell.md` gains BHV-UI-120 to 125 and 127: the list is grouped in the order of UI-SPEC section 3 with counts and no empty group, ordered by urgency, culture name and id whatever order the results arrive in, filtered by search across groups, selected by game id (survives a search, a reload and a change of group; a removed game hands it to the next game of its group, else the previous one), ticked per game id with hidden ticked games kept, and changed in place with no reset; Back up and Restore of a row follow its state and are off until its first check. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 05, one state per game
+
+`behaviors/ui-shell.md` gains BHV-UI-115 to 119: `GameState.From` turns a status report, a layout verdict and the backup root presence into one of nine states with its group, urgency and counted flag, in the order path error, overlap, layout unknown, root offline or missing, root not chosen, verdict; a partial backup names its missed files only when the archive says it; a game with save data and no backup folder reads Never backed up; the detail pane note puts unreadable paths before "unusually large". Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 05, indigo tokens
+
+`behaviors/ui-shell.md` gains BHV-UI-113 and 114: the window follows the Windows light or dark setting through `ThemeTokens` and the indigo token dictionaries of UI-SPEC section 2, both dictionaries hold the same keys, and every text and background pair of the table reads at 4.5 to 1. Pages touched: `behaviors/ui-shell.md`, `index.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 05, times and sizes
+
+`behaviors/ui-shell.md` gains BHV-UI-110 to 112: relative times follow UI-SPEC section 12.3 (yesterday, weeks, months, over a year ago, counted on local dates), an absolute date reads in the order of the culture, and sizes run from KB to TB with one decimal below 10 and the culture's separators (G5). `behaviors/ui-main-window.md` marks the v1 time and size rules of BHV-UI-018 as superseded. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-main-window.md`, `index.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 04, the file log
+
+`behaviors/settings-and-log.md` gains BHV-LOG-001 to 007: `FileLog` writes one line per entry with a UTC timestamp and level, drops entries below its level, keeps whole lines and per-thread order from many threads, rotates at 1 MB keeping five files, names two rotations of one millisecond apart by a counter, never throws for a disk problem and recovers on the next entry, and deletes only files of its own name pattern. Pages touched: `behaviors/settings-and-log.md`, `index.md`, `log.md`.
+
+## [2026-12-17] create | phase 7 plan 04, settings.json
+
+New page `behaviors/settings-and-log.md` with BHV-SETTINGS-001 to 009: `SettingsStore` reads every entry as optional, lets an invalid entry fall back alone and names it, reports an unparsable file (comments and trailing commas included) and never writes it, keeps unknown entries with their values and order on a save, and writes through a hidden sibling so a crash leaves the old or the new file. Pages touched: `behaviors/settings-and-log.md` (new), `index.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 03, what the new folder lacks
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-351 to 354: `ArchiveRelocator.CompareRootsAsync` says per game and file name which archives the new folder lacks, counts a same-named archive as present, answers for a missing or offline old folder without listing anything, and refuses one folder under two spellings on resolved paths, with the same rule as the copy. Pages touched: `behaviors/archive-relocation.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 03, relocation progress and a question without a game
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-349 and 350 and restates 332: relocation progress carries `ItemsDone` and `ItemsTotal`, its bytes move inside one archive through the producer's throttle and never fall, and `OperationKind.Relocation` names the operation. `behaviors/restore-recovery.md` gains BHV-RESTORE-153: `OperationContext.AwaitConfirmationAsync` accepts a null game, with no current game while the question is open. Pages touched: `behaviors/archive-relocation.md`, `behaviors/restore-recovery.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 03, a copy is flushed before it counts
+
+`behaviors/archive-relocation.md` gains BHV-BACKUP-348: `IFileOperations.CopyNewAsync` reports bytes through an `IProgress<long>?` and flushes the target to disk before its handle closes, so the verify and publish of a relocated archive cannot follow a copy that a power cut would lose. Pages touched: `behaviors/archive-relocation.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 02, four answers about a backup root
+
+`behaviors/backup-listing.md` gains BHV-BACKUP-346 and 347: `ArchiveStore.ProbeRoot` tells a root that is not configured, available, a missing folder on a connected volume and an offline volume apart, creates nothing and throws for no path text; `IsRootReachable` is now `ProbeRoot == Available`. Pages touched: `behaviors/backup-listing.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 02, the number of files a partial backup missed
+
+`behaviors/status-diff.md` gains BHV-STATUS-150 and 151: `StatusVerdict.SkippedCount` is the length of the newest v2 partial archive's skipped list, on the baseline path and the legacy-rule path, and is null for a v1 archive, an unreadable manifest and every other verdict. Pages touched: `behaviors/status-diff.md`, `log.md`.
+
+## [2026-12-17] update | phase 7 plan 02, a sweep result as an outcome
+
+`behaviors/status-diff.md` gains BHV-STATUS-148 and 149: a status sweep delivers one `StatusChecked` per game through the queue's observer in catalog order, and a sweep that a user operation pre-empts keeps its delivered results and runs again with no idle state in between. Pages touched: `behaviors/status-diff.md`, `log.md`.
+
+## [2026-12-17] create | v2 window behaviours of phase 7 plan 01
+
+Created `behaviors/ui-shell.md` with BHV-UI-100 to 106: a backup from the window through the queue and the real engine, the view-model boundary, the start and cancel rules of the command gate, the raise to every command, one writer of row state and a faulted body. Pages touched: `behaviors/ui-shell.md` (new), `index.md`, `log.md`.
+
 ## [2026-12-16] update | phase 5 exit, the v2 restore order and the swap HResults
 
 `invariants/restore-ordering.md` states the v2 order as built: the old folder is deleted only after a content proof and a trash rename. `pitfalls/folder-swap-on-windows.md` gains the `windows-latest` HResults and the folder-move retry set. The index lines of the restore pages name the new behaviour ranges. Pages touched: `invariants/restore-ordering.md`, `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.

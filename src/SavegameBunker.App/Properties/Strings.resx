@@ -260,13 +260,9 @@
     <value>{0} hours ago</value>
     <comment>Relative timestamp, 2 to 23 hours; {0} is the whole number of hours.</comment>
   </data>
-  <data name="RelativeTime_DayAgo" xml:space="preserve">
-    <value>1 day ago</value>
-    <comment>Relative timestamp, exactly one day; no arguments.</comment>
-  </data>
   <data name="RelativeTime_DaysAgo" xml:space="preserve">
     <value>{0} days ago</value>
-    <comment>Relative timestamp, 2 to 29 days; {0} is the whole number of days.</comment>
+    <comment>Relative timestamp, 2 to 6 days; {0} is the whole number of days.</comment>
   </data>
   <data name="Elapsed_LessThanMinute" xml:space="preserve">
     <value>less than a minute</value>
@@ -298,14 +294,1514 @@
   </data>
   <data name="Size_Kilobytes" xml:space="preserve">
     <value>{0} KB</value>
-    <comment>Size below 1 MB; {0} is the number with one decimal, already formatted.</comment>
+    <comment>Size below 1 MB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
   </data>
   <data name="Size_Megabytes" xml:space="preserve">
     <value>{0} MB</value>
-    <comment>Size from 1 MB to below 1 GB; {0} is the number with one decimal, already formatted.</comment>
+    <comment>Size from 1 MB to below 1 GB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
   </data>
   <data name="Size_Gigabytes" xml:space="preserve">
     <value>{0} GB</value>
-    <comment>Size from 1 GB; {0} is the number with one decimal, already formatted.</comment>
+    <comment>Size from 1 GB to below 1 TB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
+  </data>
+  <data name="Row_NeverBackedUp" xml:space="preserve">
+    <value>Never backed up</value>
+    <comment>A game row with no backup yet. UI-SPEC section 3, row Never.</comment>
+  </data>
+  <data name="Shell_BackUp" xml:space="preserve">
+    <value>Back up</value>
+    <comment>The Back up button of the window. UI-SPEC section 5.</comment>
+  </data>
+  <data name="Shell_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>The Cancel button that stops the running operation.</comment>
+  </data>
+  <data name="Shell_OperationFaulted" xml:space="preserve">
+    <value>The operation stopped because of an unexpected error.</value>
+    <comment>Draft text (PA-22), owner confirms at acceptance. Shown in the status text when the body of an operation threw; the log line and the dialog follow in plan 07-12.</comment>
+  </data>
+  <data name="RelativeTime_Yesterday" xml:space="preserve">
+    <value>yesterday</value>
+    <comment>Relative timestamp, the calendar day before today at any time; no arguments. UI-SPEC section 12.3.</comment>
+  </data>
+  <data name="RelativeTime_WeekAgo" xml:space="preserve">
+    <value>1 week ago</value>
+    <comment>Relative timestamp, 7 to 13 days; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_WeeksAgo" xml:space="preserve">
+    <value>{0} weeks ago</value>
+    <comment>Relative timestamp, 2 to 4 weeks; {0} is the whole number of weeks.</comment>
+  </data>
+  <data name="RelativeTime_MonthAgo" xml:space="preserve">
+    <value>1 month ago</value>
+    <comment>Relative timestamp, from 35 days to under two calendar months; no arguments.</comment>
+  </data>
+  <data name="RelativeTime_MonthsAgo" xml:space="preserve">
+    <value>{0} months ago</value>
+    <comment>Relative timestamp, 2 to 11 calendar months; {0} is the whole number of months.</comment>
+  </data>
+  <data name="RelativeTime_OverAYearAgo" xml:space="preserve">
+    <value>over a year ago</value>
+    <comment>Relative timestamp, 12 calendar months or more; no arguments.</comment>
+  </data>
+  <data name="Size_Terabytes" xml:space="preserve">
+    <value>{0} TB</value>
+    <comment>Size from 1 TB; {0} is the number, already formatted (one decimal below 10, none above).</comment>
+  </data>
+  <data name="State_Checking" xml:space="preserve">
+    <value>Checking…</value>
+    <comment>List and detail text while no status has arrived for the game yet. UI-SPEC section 3, transient states.</comment>
+  </data>
+  <data name="State_Current_Detail" xml:space="preserve">
+    <value>Backed up · {0}</value>
+    <comment>Detail line of a backed-up game; {0} is the relative time of the newest backup.</comment>
+  </data>
+  <data name="State_Current_DetailNoTime" xml:space="preserve">
+    <value>Backed up</value>
+    <comment>Detail line of a backed-up game when no backup time is known.</comment>
+  </data>
+  <data name="State_Current_Restored" xml:space="preserve">
+    <value>Backed up · restored the {0} backup</value>
+    <comment>Detail line after a restore (D-04); {0} is the date of the backup the saves equal.</comment>
+  </data>
+  <data name="State_Changed_List" xml:space="preserve">
+    <value>Changed</value>
+    <comment>List text of a game whose saves changed since the last backup.</comment>
+  </data>
+  <data name="State_Changed_Detail" xml:space="preserve">
+    <value>Changed since last backup · last backup {0}</value>
+    <comment>Detail line of a changed game; {0} is the relative time of the newest backup.</comment>
+  </data>
+  <data name="State_Changed_DetailNoTime" xml:space="preserve">
+    <value>Changed since last backup</value>
+    <comment>Detail line of a changed game when no backup time is known.</comment>
+  </data>
+  <data name="State_Partial_List" xml:space="preserve">
+    <value>Last backup incomplete</value>
+    <comment>List text of a game whose newest backup is missing files.</comment>
+  </data>
+  <data name="State_Partial_Detail" xml:space="preserve">
+    <value>Last backup was incomplete</value>
+    <comment>Detail line of an incomplete backup whose archive does not say how many files it missed (G16).</comment>
+  </data>
+  <data name="State_Partial_DetailFile" xml:space="preserve">
+    <value>Last backup was incomplete · 1 file couldn't be read</value>
+    <comment>Detail line of an incomplete backup that missed exactly one file (G16); no arguments.</comment>
+  </data>
+  <data name="State_Partial_DetailFiles" xml:space="preserve">
+    <value>Last backup was incomplete · {0} files couldn't be read</value>
+    <comment>Detail line of an incomplete backup that missed 2 or more files (G16); {0} is the count with the culture's thousands separator.</comment>
+  </data>
+  <data name="State_NotFullyChecked_List" xml:space="preserve">
+    <value>Not fully checked</value>
+    <comment>List text of a game whose save folder could not be read completely (G6).</comment>
+  </data>
+  <data name="State_NotFullyChecked_Detail" xml:space="preserve">
+    <value>Not fully checked · last backup {0}</value>
+    <comment>Detail line of a game that was not fully checked; {0} is the relative time of the newest backup.</comment>
+  </data>
+  <data name="State_NotFullyChecked_DetailNoTime" xml:space="preserve">
+    <value>Not fully checked</value>
+    <comment>Detail line of a game that was not fully checked when no backup time is known.</comment>
+  </data>
+  <data name="State_NoSaves_List" xml:space="preserve">
+    <value>No saves yet</value>
+    <comment>List text of a game with nothing to back up.</comment>
+  </data>
+  <data name="State_NoSaves_Detail" xml:space="preserve">
+    <value>No save data yet · the save folder doesn't exist yet</value>
+    <comment>Detail line of a game with nothing to back up. UI-SPEC section 3.</comment>
+  </data>
+  <data name="State_Unknown_List" xml:space="preserve">
+    <value>Last {0}</value>
+    <comment>List text of a game that cannot be checked right now; {0} is the relative time of the last known backup ("Last 2 days ago"). Draft wording of the spec table.</comment>
+  </data>
+  <data name="State_Unknown_ListNoTime" xml:space="preserve">
+    <value>Can't check</value>
+    <comment>List text of a game that cannot be checked right now when no backup time is known. Draft (PA-22).</comment>
+  </data>
+  <data name="State_Unknown_Detail" xml:space="preserve">
+    <value>Can't check right now · last backup {0}</value>
+    <comment>Detail line of a game that cannot be checked right now; {0} is the relative time of the last known backup.</comment>
+  </data>
+  <data name="State_Unknown_DetailNoTime" xml:space="preserve">
+    <value>Can't check right now</value>
+    <comment>Detail line of a game that cannot be checked right now when no backup time is known.</comment>
+  </data>
+  <data name="State_Attention_List" xml:space="preserve">
+    <value>Blocked</value>
+    <comment>List text of a game that needs the player to change something (G7, APP-07).</comment>
+  </data>
+  <data name="State_Attention_Detail" xml:space="preserve">
+    <value>Needs attention</value>
+    <comment>Detail line of a game that needs attention; an InfoBar names the reason and the fix.</comment>
+  </data>
+  <data name="Note_UnusuallyLarge" xml:space="preserve">
+    <value>This folder is unusually large — make sure it's the right one</value>
+    <comment>Computed note of the detail pane (G13, BHV-UI-058) for an oversized save folder; v1 wording.</comment>
+  </data>
+  <data name="Note_UnreadablePath" xml:space="preserve">
+    <value>1 path could not be read and is not counted here or backed up: {0}</value>
+    <comment>Computed note for exactly one unreadable path; {0} is its name.</comment>
+  </data>
+  <data name="Note_UnreadablePaths" xml:space="preserve">
+    <value>{0} paths could not be read and are not counted here or backed up: {1}</value>
+    <comment>Computed note for 2 or more unreadable paths; {0} is the count, {1} the names (G9).</comment>
+  </data>
+  <data name="Note_NamesAndMore" xml:space="preserve">
+    <value>{0}, and {1} more</value>
+    <comment>The first five names of unreadable paths followed by the rest (G9); {0} is the comma-separated names, {1} the count of the others.</comment>
+  </data>
+  <data name="Group_NeedsYou" xml:space="preserve">
+    <value>Needs you</value>
+    <comment>Group header of the game list: attention, incomplete, changed, not fully checked and never backed up games (UI-SPEC section 3).</comment>
+  </data>
+  <data name="Group_CantCheck" xml:space="preserve">
+    <value>Can't check right now</value>
+    <comment>Group header of games whose state cannot be checked right now (UI-SPEC section 3, G8, PA-14).</comment>
+  </data>
+  <data name="Group_NoSaveData" xml:space="preserve">
+    <value>No save data yet</value>
+    <comment>Group header of games with nothing to back up yet (UI-SPEC section 3).</comment>
+  </data>
+  <data name="Group_BackedUp" xml:space="preserve">
+    <value>Backed up</value>
+    <comment>Group header of the only group that counts as backed up (UI-SPEC section 3).</comment>
+  </data>
+  <data name="List_SearchPlaceholder" xml:space="preserve">
+    <value>Search {0} games</value>
+    <comment>Placeholder of the search box; {0} is the number of games (UI-SPEC section 5).</comment>
+  </data>
+  <data name="Row_Waiting" xml:space="preserve">
+    <value>Waiting</value>
+    <comment>List text of a game in a bulk run whose turn has not come (UI-SPEC section 3, transient states).</comment>
+  </data>
+  <data name="Row_Restoring" xml:space="preserve">
+    <value>Restoring</value>
+    <comment>List text of a game that is being restored (UI-SPEC section 3, transient states).</comment>
+  </data>
+  <data name="Row_NoChanges" xml:space="preserve">
+    <value>No changes</value>
+    <comment>List text of a game that a bulk run found unchanged (UI-SPEC section 3, transient states).</comment>
+  </data>
+  <data name="Row_Percent" xml:space="preserve">
+    <value>{0} %</value>
+    <comment>List text of a game whose backup runs; {0} is the percent done (UI-SPEC section 3).</comment>
+  </data>
+  <data name="Reason_Checking" xml:space="preserve">
+    <value>Still checking this game.</value>
+    <comment>Tooltip of a disabled Back up or Restore while the game's first check has not arrived (UI-SPEC section 12.2, 12.8).</comment>
+  </data>
+  <data name="Reason_NoSaves" xml:space="preserve">
+    <value>There's no save data to back up yet.</value>
+    <comment>Tooltip of a disabled Back up for a game without save data (UI-SPEC section 12.2). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_Blocked" xml:space="preserve">
+    <value>This game is blocked. Fix what's blocking it first.</value>
+    <comment>Tooltip of a disabled Back up or Restore for a blocked game (UI-SPEC section 12.2). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_CantCheck" xml:space="preserve">
+    <value>This game can't be checked right now.</value>
+    <comment>Tooltip of a disabled Back up or Restore for a game whose state is unknown (UI-SPEC section 12.2, G8). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_DriveOffline" xml:space="preserve">
+    <value>Connect the backup drive first.</value>
+    <comment>Tooltip of a disabled Back up or Restore while the backup drive is not connected (UI-SPEC section 12.2, 12.8). Phase 7 draft.</comment>
+  </data>
+  <data name="Reason_NoBackup" xml:space="preserve">
+    <value>This game has no backup to restore.</value>
+    <comment>Tooltip of a disabled Restore for a game without a backup (UI-SPEC section 12.2). Phase 7 draft.</comment>
+  </data>
+  <data name="Detail_Empty" xml:space="preserve">
+    <value>Select a game to see its backups and restore them.</value>
+    <comment>Detail pane with no game selected, and with a search that hides the selection (UI-SPEC section 5).</comment>
+  </data>
+  <data name="Detail_NoBackups_Save" xml:space="preserve">
+    <value>No backups yet. The first one is made when you back up {0}.</value>
+    <comment>Backups box of a game with save data that is not blocked; {0} is the game's name (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_NoBackups_Blocked" xml:space="preserve">
+    <value>No backups yet. The first one can run once the folders no longer overlap.</value>
+    <comment>Backups box of a game blocked by an overlap (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_NoBackups_NoSaves" xml:space="preserve">
+    <value>No backups yet. The first one can be made once {0} has save data.</value>
+    <comment>Backups box of a game without save data; {0} is the game's name (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_NoBackups_Drive" xml:space="preserve">
+    <value>No backups to show while the backup drive is disconnected. Connect it to see them.</value>
+    <comment>Backups box while the backup drive is not connected (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_Title" xml:space="preserve">
+    <value>{0} games selected</value>
+    <comment>Title of the multi view; {0} is the number of selected games (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_Caption" xml:space="preserve">
+    <value>About {0} to back up. Restore asks about each game first.</value>
+    <comment>Caption of the multi view when every selected game has a backup; {0} is the size to back up (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_CaptionOne" xml:space="preserve">
+    <value>About {0} to back up. Restore asks about each game first; {1} has no backup yet.</value>
+    <comment>Caption of the multi view with one game that has no backup; {0} is the size, {1} the game's name (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_CaptionMany" xml:space="preserve">
+    <value>About {0} to back up. Restore asks about each game first; {1} games have no backup yet.</value>
+    <comment>Caption of the multi view with several games that have no backup; {0} is the size, {1} the count. Phase 7 draft.</comment>
+  </data>
+  <data name="Detail_Files_One" xml:space="preserve">
+    <value>1 file</value>
+    <comment>Facts row of the detail pane for a save folder with exactly one file.</comment>
+  </data>
+  <data name="Detail_Files_Many" xml:space="preserve">
+    <value>{0} files</value>
+    <comment>Facts row of the detail pane; {0} is the number of files, formatted for the culture.</comment>
+  </data>
+  <data name="Detail_NoValue" xml:space="preserve">
+    <value>—</value>
+    <comment>Facts row value when the save folder has no data to count: a dash.</comment>
+  </data>
+  <data name="Band_Checking_Title" xml:space="preserve">
+    <value>Checking your games…</value>
+    <comment>Verdict band while the first checks run (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Running_Checking" xml:space="preserve">
+    <value>Checking what changed…</value>
+    <comment>Band caption while a backup reads the files (PA-09).</comment>
+  </data>
+  <data name="Band_Running_CheckingBytes" xml:space="preserve">
+    <value>Checking what changed… · {0}</value>
+    <comment>Band caption while the files are read; {0} is the bytes read so far (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Running_CheckingRate" xml:space="preserve">
+    <value>Checking what changed… · {0} · {1}</value>
+    <comment>Band caption while the files are read; {0} is the bytes read, {1} the speed (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Backing_Title" xml:space="preserve">
+    <value>Backing up {0}</value>
+    <comment>Band title of a running backup; {0} is the game's name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Restoring_From" xml:space="preserve">
+    <value>Putting back the backup from {0}</value>
+    <comment>Caption of the verdict band while a restore runs and its percent is not known yet; {0} is the date of the backup (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Restoring_FromMid" xml:space="preserve">
+    <value>putting back the backup from {0}</value>
+    <comment>The same part of the caption after the percent, so in lower case: "62 % · putting back the backup from 25 Nov 2026 · 380 of 612 MB".</comment>
+  </data>
+  <data name="Band_Restoring_Title" xml:space="preserve">
+    <value>Restoring {0}</value>
+    <comment>Band title of a running restore; {0} is the game's name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_Of" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>Bytes done of bytes total, e.g. 412 MB of 640 MB; both are sizes (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_Rate" xml:space="preserve">
+    <value>{0}/s</value>
+    <comment>Speed of a running operation; {0} is a size per second (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_TimeLeftSeconds" xml:space="preserve">
+    <value>about {0} s left</value>
+    <comment>Time left under a minute; {0} is the seconds (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Progress_TimeLeftMinutes" xml:space="preserve">
+    <value>about {0} min left</value>
+    <comment>Time left under an hour; {0} is the minutes (PA-22 draft).</comment>
+  </data>
+  <data name="Progress_TimeLeftHours" xml:space="preserve">
+    <value>about {0} h left</value>
+    <comment>Time left of an hour or more; {0} is the hours (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Drive_Title" xml:space="preserve">
+    <value>Can't check your games right now</value>
+    <comment>Band title when the backup folder cannot be reached (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Drive_Offline" xml:space="preserve">
+    <value>Backup drive {0} isn't connected. Connect it, or choose another backup folder.</value>
+    <comment>Band caption of a disconnected backup drive; {0} is the drive, e.g. E: (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Drive_Missing" xml:space="preserve">
+    <value>The backup folder {0} isn't there. A backup creates it, or choose another backup folder.</value>
+    <comment>Band caption of a backup folder that is missing on a connected drive; {0} is its path (UI-SPEC section 16, PA-14).</comment>
+  </data>
+  <data name="Band_ChooseFolder" xml:space="preserve">
+    <value>Choose backup folder…</value>
+    <comment>Band button that opens the folder choice (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_CheckAgain" xml:space="preserve">
+    <value>Check again</value>
+    <comment>Band button that checks the backup folder again (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_BackUp_One" xml:space="preserve">
+    <value>Back up 1 game</value>
+    <comment>Band primary button for one game (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_BackUp_Many" xml:space="preserve">
+    <value>Back up {0} games</value>
+    <comment>Band primary button; {0} is the number of games (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Counts_One" xml:space="preserve">
+    <value>{0} of 1 game backed up</value>
+    <comment>Band caption count when one game can be checked; {0} is how many of it are backed up (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Counts" xml:space="preserve">
+    <value>{0} of {1} games backed up</value>
+    <comment>Band caption count; {0} are backed up of {1} that can be checked (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Attention_One" xml:space="preserve">
+    <value>1 needs attention</value>
+    <comment>Band caption part for one blocked game (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Attention_Many" xml:space="preserve">
+    <value>{0} need attention</value>
+    <comment>Band caption part for several blocked games; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Unknown_One" xml:space="preserve">
+    <value>1 can't be checked</value>
+    <comment>Band caption part for one game that cannot be checked (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_Unknown_Many" xml:space="preserve">
+    <value>{0} can't be checked</value>
+    <comment>Band caption part for several games that cannot be checked; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_NoSaves_One" xml:space="preserve">
+    <value>{0} has no save data yet</value>
+    <comment>Band caption part for one game without save data; {0} is its name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Cap_NoSaves_Many" xml:space="preserve">
+    <value>{0} games have no save data yet</value>
+    <comment>Band caption part for several games without save data; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Blocked_One" xml:space="preserve">
+    <value>{0} is blocked</value>
+    <comment>Band title for one blocked game; {0} is its name (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Blocked_Many" xml:space="preserve">
+    <value>{0} games are blocked</value>
+    <comment>Band title for several blocked games; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_AndNeed_One" xml:space="preserve">
+    <value>, and 1 game needs a backup</value>
+    <comment>Added to the blocked band title when one more game needs a backup (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_AndNeed_Many" xml:space="preserve">
+    <value>, and {0} games need a backup</value>
+    <comment>Added to the blocked band title when more games need a backup; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Needs_One" xml:space="preserve">
+    <value>1 game has play that isn't backed up</value>
+    <comment>Band title when one game needs a backup (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Needs_Many" xml:space="preserve">
+    <value>{0} games have play that isn't backed up</value>
+    <comment>Band title when several games need a backup; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_Unknown_One" xml:space="preserve">
+    <value>{0} can't be checked right now</value>
+    <comment>Band title when one game cannot be checked and nothing else needs the player; {0} is its name (PA-22 draft).</comment>
+  </data>
+  <data name="Band_Unknown_Many" xml:space="preserve">
+    <value>{0} games can't be checked right now</value>
+    <comment>Band title when several games cannot be checked; {0} is the count (PA-22 draft).</comment>
+  </data>
+  <data name="Band_AllBackedUp_One" xml:space="preserve">
+    <value>Your game is backed up</value>
+    <comment>Band title when the one game that can be checked is backed up (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_AllBackedUp_Many" xml:space="preserve">
+    <value>All {0} games are backed up</value>
+    <comment>Band title when every game that can be checked is backed up; {0} is the count (UI-SPEC section 4).</comment>
+  </data>
+  <data name="Band_NoSaves_Title" xml:space="preserve">
+    <value>No game has save data yet</value>
+    <comment>Band title when no game has save data to back up (PA-22 draft).</comment>
+  </data>
+  <data name="StatusBar_NotChosen" xml:space="preserve">
+    <value>Backups: not chosen yet · the first backup asks for a folder</value>
+    <comment>Status bar text before a backup folder is chosen (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_Folder" xml:space="preserve">
+    <value>Backups: {0}</value>
+    <comment>Status bar text of the backup folder when the free space is not known; {0} is the path, cut at the front when long (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_FolderFree" xml:space="preserve">
+    <value>Backups: {0} · {1} free</value>
+    <comment>Status bar text of the backup folder; {0} is the path, {1} the free space (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_FolderOffline" xml:space="preserve">
+    <value>Drive not connected</value>
+    <comment>Status bar text when the backup folder's drive is not connected (UI-SPEC section 7).</comment>
+  </data>
+  <data name="StatusBar_GamesList" xml:space="preserve">
+    <value>Games list: {0}</value>
+    <comment>Status bar text of the games list; {0} is the file name (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Phase8_NotAvailable" xml:space="preserve">
+    <value>Not available yet</value>
+    <comment>Tooltip and hint of an entry point that a later phase builds (Add game, Find games, Remove from list, Theme) and of a button whose flow a later plan of this phase adds (PA-01).</comment>
+  </data>
+  <data name="Shell_AddGame" xml:space="preserve">
+    <value>Add game</value>
+    <comment>List footer button (UI-SPEC section 5). Disabled until Phase 8.</comment>
+  </data>
+  <data name="Shell_FindGames" xml:space="preserve">
+    <value>Find games</value>
+    <comment>List footer button (UI-SPEC section 5). Disabled until Phase 8.</comment>
+  </data>
+  <data name="Shell_Settings" xml:space="preserve">
+    <value>Settings</value>
+    <comment>Status bar button that opens the Settings menu (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Detail_BackUpTooltip" xml:space="preserve">
+    <value>Back up this game (Ctrl+B)</value>
+    <comment>Tooltip and automation name of the detail pane's Back up button (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Detail_Label_SaveFolder" xml:space="preserve">
+    <value>Save folder</value>
+    <comment>Label of the facts grid (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Label_SaveData" xml:space="preserve">
+    <value>Save data</value>
+    <comment>Label of the facts grid: size and file count (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Label_LastChanged" xml:space="preserve">
+    <value>Last changed</value>
+    <comment>Label of the facts grid: when the save data last changed (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Label_Note" xml:space="preserve">
+    <value>Note</value>
+    <comment>Label of the facts grid: the computed note, shown only when there is one (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Backups_Heading" xml:space="preserve">
+    <value>Backups</value>
+    <comment>Section heading of the backups card (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Backups_NewestFirst" xml:space="preserve">
+    <value>newest first</value>
+    <comment>Caption next to the Backups heading (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_Hint" xml:space="preserve">
+    <value>Ctrl+click or Shift+click in the list to change the selection</value>
+    <comment>Hint of the multi view (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_BackUp" xml:space="preserve">
+    <value>Back up selected</value>
+    <comment>Multi view button; its flow is the bulk run of plan 07-08 (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_Multi_Restore" xml:space="preserve">
+    <value>Restore newest backups…</value>
+    <comment>Multi view button; its flow is the bulk restore of plan 07-10 (UI-SPEC section 6).</comment>
+  </data>
+  <data name="List_NoMatch" xml:space="preserve">
+    <value>No game matches “{0}”</value>
+    <comment>Centre message of the list when the search finds nothing; {0} is the query (UI-SPEC section 5).</comment>
+  </data>
+  <data name="List_ClearSearch" xml:space="preserve">
+    <value>Clear search</value>
+    <comment>Button of the no-match message (UI-SPEC section 5).</comment>
+  </data>
+  <data name="List_AddGameEllipsis" xml:space="preserve">
+    <value>Add game…</value>
+    <comment>Second button of the no-match message; opens Add a game in Phase 8 (UI-SPEC section 5).</comment>
+  </data>
+  <data name="Group_Collapse" xml:space="preserve">
+    <value>Collapse {0}</value>
+    <comment>Tooltip and automation name of a group chevron that folds the group; {0} is the group name (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Group_Expand" xml:space="preserve">
+    <value>Expand {0}</value>
+    <comment>Tooltip and automation name of a group chevron that unfolds the group; {0} is the group name (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="FirstRun_Title" xml:space="preserve">
+    <value>Keep your game saves safe</value>
+    <comment>Title of the first-run centre (UI-SPEC section 11).</comment>
+  </data>
+  <data name="FirstRun_Body" xml:space="preserve">
+    <value>SavegameBunker looks for the games it knows on this PC. You choose which ones to back up.</value>
+    <comment>Sentence of the first-run centre (UI-SPEC section 11).</comment>
+  </data>
+  <data name="FirstRun_Find" xml:space="preserve">
+    <value>Find games on this PC</value>
+    <comment>Primary button of the first-run centre; its flow is Phase 8 (UI-SPEC section 11).</comment>
+  </data>
+  <data name="FirstRun_Add" xml:space="preserve">
+    <value>Add a game manually…</value>
+    <comment>Second button of the first-run centre; its flow is Phase 8 (UI-SPEC section 11).</comment>
+  </data>
+  <data name="FirstRun_Hint" xml:space="preserve">
+    <value>You can also drop a save folder onto this window.</value>
+    <comment>Hint of the first-run centre (UI-SPEC section 11).</comment>
+  </data>
+  <data name="Menu_BackUp" xml:space="preserve">
+    <value>Back up</value>
+    <comment>Row menu and more-actions menu item (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_Gesture_BackUp" xml:space="preserve">
+    <value>Ctrl+B</value>
+    <comment>Shortcut text next to Back up in a menu (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_OpenSaveFolder" xml:space="preserve">
+    <value>Open save folder</value>
+    <comment>Row menu and more-actions menu item, and the tooltip of the inline Open link (UI-SPEC sections 6 and 8).</comment>
+  </data>
+  <data name="Menu_RemoveFromList" xml:space="preserve">
+    <value>Remove from list…</value>
+    <comment>Row menu item; its flow is Phase 8 (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+    <comment>Settings menu item: reads the games list again (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_OpenGamesList" xml:space="preserve">
+    <value>Open games list in editor</value>
+    <comment>Settings menu item (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>Theme</value>
+    <comment>Caption of the theme entries of the Settings menu; the switch is Phase 8 (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_ThemeFollow" xml:space="preserve">
+    <value>Follow Windows</value>
+    <comment>Theme entry (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+    <comment>Theme entry (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+    <comment>Theme entry (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Detail_Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>Inline link next to the save folder in the detail pane (UI-SPEC section 6).</comment>
+  </data>
+  <data name="Detail_MoreActions" xml:space="preserve">
+    <value>More actions for {0}</value>
+    <comment>Tooltip and automation name of the more-actions button; {0} is the game (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Open_NoSaveFolder" xml:space="preserve">
+    <value>Can't find this game's save folder.</value>
+    <comment>Opening a save folder failed because its template does not expand or the folder does not exist (BHV-UI-006).</comment>
+  </data>
+  <data name="Open_NotFound" xml:space="preserve">
+    <value>That path doesn't exist.</value>
+    <comment>Opening the games list failed because the file is not there (BHV-UI-028).</comment>
+  </data>
+  <data name="Open_OpenedInExplorer" xml:space="preserve">
+    <value>No editor is set up for this file type — opened {0} in Explorer.</value>
+    <comment>The games list has no editor; {0} is the path (BHV-UI-028).</comment>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>Could not open {0}: {1}</value>
+    <comment>The shell could not open a path; {0} is the path, {1} the system's reason (BHV-UI-028).</comment>
+  </data>
+  <data name="Snackbar_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+    <comment>Tooltip and automation name of the x button of the snackbar (UI-SPEC section 12.6).</comment>
+  </data>
+  <data name="Result_Created" xml:space="preserve">
+    <value>Backed up {0} · {1} · {2}</value>
+    <comment>Snackbar after a backup: {0} the game, {1} the size of its save data, {2} the age (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_CreatedNoSize" xml:space="preserve">
+    <value>Backed up {0} · {1}</value>
+    <comment>Snackbar after a backup when the size is not known: {0} the game, {1} the age (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+    <comment>Follow-up of the snackbar after a backup (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Reused" xml:space="preserve">
+    <value>Already backed up · nothing in {0} changed since {1}</value>
+    <comment>Snackbar when an existing archive still matches: {0} the game, {1} the date of that archive (BHV-UI-150).</comment>
+  </data>
+  <data name="Menu_BackUpAnyway" xml:space="preserve">
+    <value>Back up anyway</value>
+    <comment>Row menu entry, more menu entry and snackbar follow-up that write a new archive even when nothing changed (BHV-UI-151).</comment>
+  </data>
+  <data name="Result_Partial_One" xml:space="preserve">
+    <value>Backed up {0}, but 1 file couldn't be read.</value>
+    <comment>Snackbar after a partial backup of one unreadable file: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Partial_Many" xml:space="preserve">
+    <value>Backed up {0}, but {1} files couldn't be read.</value>
+    <comment>Snackbar after a partial backup: {0} the game, {1} the number of unreadable files (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Nothing_Missing" xml:space="preserve">
+    <value>{0} has no save folder yet, so there was nothing to back up.</value>
+    <comment>Draft text, snackbar when the save folder does not exist: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Nothing_Empty" xml:space="preserve">
+    <value>The save folder of {0} is empty, so there was nothing to back up.</value>
+    <comment>Draft text, snackbar when the save folder holds no file: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Result_Failed_Title" xml:space="preserve">
+    <value>{0} can't be backed up</value>
+    <comment>Title of the failure dialog of a backup: {0} the game (BHV-UI-150).</comment>
+  </data>
+  <data name="Dialog_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>The button that only dismisses a failure dialog (UI-SPEC section 9).</comment>
+  </data>
+  <data name="FolderChoice_Title" xml:space="preserve">
+    <value>Where should backups go?</value>
+    <comment>Title of the first-backup dialog (UI-SPEC section 9, artboard 42).</comment>
+  </data>
+  <data name="FolderChoice_Body" xml:space="preserve">
+    <value>SavegameBunker keeps a copy of every game's saves in this folder. You can change it later in Settings.</value>
+    <comment>Body of the first-backup dialog (artboard 42). Draft wording taken from the artboard; 07-13 confirms it.</comment>
+  </data>
+  <data name="FolderChoice_Note" xml:space="preserve">
+    <value>A second drive is the better place: an external or USB drive keeps your backups if this PC's drive fails.</value>
+    <comment>Information note of the first-backup dialog (artboard 42). Never a rule: the folder the player picks is used as it is.</comment>
+  </data>
+  <data name="FolderChoice_Label" xml:space="preserve">
+    <value>Backup folder</value>
+    <comment>Label of the folder field in the first-backup dialog.</comment>
+  </data>
+  <data name="FolderChoice_Browse" xml:space="preserve">
+    <value>Browse…</value>
+    <comment>Button next to the folder field of the first-backup dialog.</comment>
+  </data>
+  <data name="FolderChoice_Use" xml:space="preserve">
+    <value>Use this folder</value>
+    <comment>Primary button of the first-backup dialog; disabled while the folder is empty or refused.</comment>
+  </data>
+  <data name="FolderChoice_PickTitle" xml:space="preserve">
+    <value>Choose the backup folder</value>
+    <comment>Title of the folder picker opened from the first-backup dialog.</comment>
+  </data>
+  <data name="FolderChoice_Invalid" xml:space="preserve">
+    <value>This isn't a folder path SavegameBunker can use.</value>
+    <comment>Status line when the typed text does not expand to a folder path. Draft wording for 07-13.</comment>
+  </data>
+  <data name="FolderChoice_CannotCheck" xml:space="preserve">
+    <value>SavegameBunker couldn't check this folder.</value>
+    <comment>Status line when the live check of the typed folder failed. Draft wording for 07-13.</comment>
+  </data>
+  <data name="FolderChoice_OverlapInside" xml:space="preserve">
+    <value>{0} is the save folder of {1} or lies inside it, so a backup would copy your backups into themselves. Choose another folder.</value>
+    <comment>Status line, error colour; {0} is the chosen folder, {1} the game whose save folder holds it. Draft wording for 07-13, in the style of the overlap explanation of UI-SPEC section 9.</comment>
+  </data>
+  <data name="FolderChoice_OverlapContains" xml:space="preserve">
+    <value>{0} contains the save folder of {1}, so a backup would copy your backups into themselves. Choose another folder.</value>
+    <comment>Status line, error colour; {0} is the chosen folder, {1} the game whose save folder lies inside it. Draft wording for 07-13.</comment>
+  </data>
+  <data name="FolderChoice_Free" xml:space="preserve">
+    <value>{0} free</value>
+    <comment>Free space of the chosen folder's volume in the status line of the first-backup dialog; {0} is a size such as 1.1 TB.</comment>
+  </data>
+  <data name="Drive_Removable" xml:space="preserve">
+    <value>USB drive</value>
+    <comment>Kind of a removable drive in the status line of the first-backup dialog. Display only: nothing decides on it.</comment>
+  </data>
+  <data name="Drive_Fixed" xml:space="preserve">
+    <value>Local disk</value>
+    <comment>Kind of a fixed drive in the status line of the first-backup dialog. Display only: nothing decides on it.</comment>
+  </data>
+  <data name="Drive_Network" xml:space="preserve">
+    <value>Network share</value>
+    <comment>Kind of a network drive or share in the status line of the first-backup dialog. Display only: nothing decides on it.</comment>
+  </data>
+  <data name="Backup_NoFolderCancelled" xml:space="preserve">
+    <value>Backup cancelled — no backup folder chosen.</value>
+    <comment>Snackbar after the first-backup dialog was cancelled (the text of v1).</comment>
+  </data>
+  <data name="Dialog_OpenGamesList" xml:space="preserve">
+    <value>Open games list</value>
+    <comment>Button of the save-refusal dialogs; opens the games list in the editor and leaves the dialog open.</comment>
+  </data>
+  <data name="Dialog_ChangedOutside_Title" xml:space="preserve">
+    <value>The games list was changed outside SavegameBunker</value>
+    <comment>Title of the refusal when the file changed after it was loaded (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Dialog_DamagedEntries_Title" xml:space="preserve">
+    <value>The games list can't be changed right now</value>
+    <comment>Title of the refusal when the games list has damaged entries (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Dialog_CatalogNotSaved_Title" xml:space="preserve">
+    <value>The games list wasn't changed</value>
+    <comment>Title of the refusal for any other reason a save failed (read-only file, write failure). Draft wording for 07-13.</comment>
+  </data>
+  <data name="Dialog_BackupFolderOverlap" xml:space="preserve">
+    <value>The folder {0} overlaps the save folder of a game, so a backup would copy your backups into themselves. The backup folder wasn't changed. Choose another folder.</value>
+    <comment>Body of the refusal when the writer finds an overlap after the live check passed; {0} is the folder. Draft wording for 07-13.</comment>
+  </data>
+  <data name="Edit_Again_AddGame" xml:space="preserve">
+    <value>Please add {0} again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the game.</comment>
+  </data>
+  <data name="Edit_Again_AddGames" xml:space="preserve">
+    <value>Please add the {0} games again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the number of games.</comment>
+  </data>
+  <data name="Edit_Again_ChangeSaveFolder" xml:space="preserve">
+    <value>Please change the save folder of {0} again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the game.</comment>
+  </data>
+  <data name="Edit_Again_RemoveGame" xml:space="preserve">
+    <value>Please remove {0} from the list again.</value>
+    <comment>Appended to the changed-outside refusal; {0} is the game.</comment>
+  </data>
+  <data name="Edit_Again_ChangeBackupFolder" xml:space="preserve">
+    <value>Please choose the backup folder again.</value>
+    <comment>Appended to the changed-outside refusal; no argument.</comment>
+  </data>
+  <data name="CatalogDamagedLine_Unknown" xml:space="preserve">
+    <value>line unknown</value>
+    <comment>A damaged games-list entry whose line number is not known; stands in the list of Error_CatalogHasDamagedEntries.</comment>
+  </data>
+  <data name="Band_Bulk_Title" xml:space="preserve">
+    <value>Backing up {0} of {1} · {2}</value>
+    <comment>Verdict band while several games are backed up in one run: the place of the running game, how many games the run has, and its name.</comment>
+  </data>
+  <data name="Bulk_Summary" xml:space="preserve">
+    <value>This run: {0} backed up · {1} already up to date · {2} blocked · {3} failed · {4} cancelled</value>
+    <comment>Caption of the verdict band after a bulk backup: the five counts, which add up to the games of the run.</comment>
+  </data>
+  <data name="Bulk_Summary_Incomplete" xml:space="preserve">
+    <value> · {0} incomplete</value>
+    <comment>Added to the run's counts when a game ended with a partial archive. Draft text to confirm in the spec.</comment>
+  </data>
+  <data name="Bulk_Summary_Failed" xml:space="preserve">
+    <value> · Failed: {0}</value>
+    <comment>Added to the run's counts: the names of the games that failed, so the player knows which. Draft text to confirm in the spec.</comment>
+  </data>
+  <data name="Band_Dismiss" xml:space="preserve">
+    <value>×</value>
+    <comment>Button that closes the run result of the verdict band.</comment>
+  </data>
+  <data name="Band_Dismiss_Tooltip" xml:space="preserve">
+    <value>Dismiss</value>
+    <comment>Tooltip and automation name of the button that closes the run result.</comment>
+  </data>
+  <data name="Restore_Prompt_Title" xml:space="preserve">
+    <value>Restore {0}?</value>
+    <comment>Title of the restore question; {0} is the game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_TitleBulk" xml:space="preserve">
+    <value>Restore {0}? {1} of {2}</value>
+    <comment>Title of the restore question inside a restore of several games; {0} is the game, {1} its place, {2} the number of games (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_Newer" xml:space="preserve">
+    <value>Restoring undoes everything you played since {0} ({1}).</value>
+    <comment>First line of the restore question when the current saves are newer than the backup; {0} is the date of the backup, {1} the time played since, worded by ElapsedFormat (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_Backup" xml:space="preserve">
+    <value>Backup from {0} · {1} · {2}.</value>
+    <comment>Line of the restore question that names the backup; {0} is its date, {1} its age, {2} its size.</comment>
+  </data>
+  <data name="Restore_Prompt_Replaces" xml:space="preserve">
+    <value>This replaces everything in {0}.</value>
+    <comment>Line of the restore question that names the folder that is replaced; {0} is the save folder.</comment>
+  </data>
+  <data name="Restore_Prompt_ReplacesLink" xml:space="preserve">
+    <value>The save folder {0} is a link, so the folder it points to, {1}, is replaced.</value>
+    <comment>Line of the restore question when the save folder is a link; {0} is the save folder, {1} the folder the swap acts on. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Prompt_Incomplete" xml:space="preserve">
+    <value>This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore.</value>
+    <comment>Line of the restore question when the backup records skipped files. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Prompt_SafetyCopy" xml:space="preserve">
+    <value>Your current saves are backed up first. If that fails, nothing changes.</value>
+    <comment>Line of the restore question when there are current saves (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Prompt_NoSaves" xml:space="preserve">
+    <value>There are no current saves to back up first.</value>
+    <comment>Line of the restore question when there is nothing to protect (UI-SPEC section 9, G4).</comment>
+  </data>
+  <data name="Restore_Prompt_Next" xml:space="preserve">
+    <value>Next: {0}.</value>
+    <comment>Last line of a question inside a restore of several games; {0} is the next game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Button_Restore" xml:space="preserve">
+    <value>Restore backup</value>
+    <comment>The button that confirms a restore (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Button_Skip" xml:space="preserve">
+    <value>Skip this game</value>
+    <comment>The button that leaves one game out of a restore of several games (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Button_CancelAll" xml:space="preserve">
+    <value>Cancel all</value>
+    <comment>The default button of the question inside a restore of several games: it stops the run (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Result_Done" xml:space="preserve">
+    <value>Restored {0} from {1}. Your saves from before the restore are kept as the newest backup.</value>
+    <comment>Snackbar after a restore that protected the current saves; {0} is the game, {1} the date of the backup (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Result_DoneNoCopy" xml:space="preserve">
+    <value>Restored {0} from {1}.</value>
+    <comment>Snackbar after a restore that had no current saves to protect (UI-SPEC section 9, G4).</comment>
+  </data>
+  <data name="Restore_Stopped_Title" xml:space="preserve">
+    <value>{0} wasn't restored</value>
+    <comment>Title of the dialog when the safety copy stopped a restore; {0} is the game (UI-SPEC section 9, table F).</comment>
+  </data>
+  <data name="Restore_Stopped_Body" xml:space="preserve">
+    <value>Your current saves couldn't be backed up first, so nothing was changed.</value>
+    <comment>First paragraph of the dialog when the safety copy stopped a restore (table F).</comment>
+  </data>
+  <data name="Restore_Stopped_ReasonPartial" xml:space="preserve">
+    <value>Some of the current saves could not be read.</value>
+    <comment>Second paragraph when the safety copy was partial. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Stopped_ReasonCancelled" xml:space="preserve">
+    <value>The backup of the current saves was cancelled.</value>
+    <comment>Second paragraph when the safety copy was cancelled. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Failed_Title" xml:space="preserve">
+    <value>{0} couldn't be restored</value>
+    <comment>Title of the dialog when a restore failed; {0} is the game (table F).</comment>
+  </data>
+  <data name="Restore_Pending" xml:space="preserve">
+    <value>The restore of {0} didn't finish. SavegameBunker will ask what to do at the next start.</value>
+    <comment>Body of the dialog when a restore failed or was cancelled and left its journal for the start-up recovery (table F, PA-26); {0} is the game.</comment>
+  </data>
+  <data name="Restore_Cancelled_Title" xml:space="preserve">
+    <value>The restore of {0} was cancelled</value>
+    <comment>Title of the dialog when a cancelled restore left its journal for the start-up recovery; {0} is the game. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Leftover_Restored" xml:space="preserve">
+    <value>{0} was restored. A folder from this restore is still at {1}. It may hold saves that are in no backup, so check it before you delete it.</value>
+    <comment>Warning in the detail pane after a restore that could not remove a folder; {0} is the game, {1} the folder (table F, RST-12).</comment>
+  </data>
+  <data name="Restore_Leftover_Earlier" xml:space="preserve">
+    <value>A folder from an earlier restore of {0} is still at {1}. SavegameBunker left it as it is. It may hold saves that are in no backup, so check it before you delete it.</value>
+    <comment>Warning in the detail pane for a leftover folder of an earlier restore; {0} is the game, {1} the folder (table F, RST-10).</comment>
+  </data>
+  <data name="Restore_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+    <comment>Button of a leftover-folder warning: it opens the folder in Explorer (table F).</comment>
+  </data>
+  <data name="Detail_Backup_SafetyNote" xml:space="preserve">
+    <value>your saves from before the restore</value>
+    <comment>Note on the backup that a restore took of the current saves; shown for this session only (UI-SPEC section 6, D-06).</comment>
+  </data>
+  <data name="Detail_Backup_Restore" xml:space="preserve">
+    <value>Restore…</value>
+    <comment>Button of one backup in the detail pane (UI-SPEC section 12.7).</comment>
+  </data>
+  <data name="Detail_Backup_RestoreTip" xml:space="preserve">
+    <value>Restore this backup</value>
+    <comment>Tooltip of the restore button of a backup (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Detail_Backup_RestoreTipNewest" xml:space="preserve">
+    <value>Restore this backup (Ctrl+R restores the newest)</value>
+    <comment>Tooltip of the restore button of the newest backup (UI-SPEC section 12.8).</comment>
+  </data>
+  <data name="Menu_RestoreNewest" xml:space="preserve">
+    <value>Restore newest backup…</value>
+    <comment>Item of the game menu (UI-SPEC section 8).</comment>
+  </data>
+  <data name="Menu_Gesture_Restore" xml:space="preserve">
+    <value>Ctrl+R</value>
+    <comment>Shortcut text of the restore item of the game menu.</comment>
+  </data>
+  <data name="Reason_RestoreOpen" xml:space="preserve">
+    <value>A restore of this game didn't finish. SavegameBunker will ask what to do at the next start; until then it can't be restored.</value>
+    <comment>Tooltip of a Restore that is disabled because an interrupted restore of the game is still open (UI-SPEC section 16, R-01). Phase 7 draft.</comment>
+  </data>
+  <data name="Band_Cancel_FinalStep" xml:space="preserve">
+    <value>This step takes a few seconds and can't be stopped.</value>
+    <comment>Tooltip of the disabled Cancel button of the band in the final step of a restore (RST-13). Phase 7 draft.</comment>
+  </data>
+  <data name="State_Current_RestoredNow" xml:space="preserve">
+    <value>Backed up · restored the {0} backup {1}</value>
+    <comment>Detail line after a restore in this session (D-04); {0} is the date of the backup the saves equal, {1} says when it was restored, relative.</comment>
+  </data>
+  <data name="Restore_Bulk_Single" xml:space="preserve">
+    <value>Restored {0}.</value>
+    <comment>Result of a restore of several games that ended with one game restored; {0} is the game.</comment>
+  </data>
+  <data name="Restore_Bulk_All" xml:space="preserve">
+    <value>Restored all {0} games.</value>
+    <comment>Result of a restore of several games when every game was restored; {0} is how many.</comment>
+  </data>
+  <data name="Restore_Bulk_Partial" xml:space="preserve">
+    <value>Restored {0} of {1} games.</value>
+    <comment>Result of a restore of several games when some were not restored; {0} is how many were, {1} how many the run covered.</comment>
+  </data>
+  <data name="Restore_Bulk_Failed" xml:space="preserve">
+    <value>Failed: {0}.</value>
+    <comment>Added to the result of a restore of several games: the names of the games that failed. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Bulk_Skipped" xml:space="preserve">
+    <value>Skipped: {0}.</value>
+    <comment>Added to the result of a restore of several games: the names of the games the player skipped. Phase 7 draft.</comment>
+  </data>
+  <data name="Restore_Bulk_NoBackup_One" xml:space="preserve">
+    <value>{0} has no backup to restore.</value>
+    <comment>Caption of a restore of several games for one game that was left out because no backup can be restored; {0} is the game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Bulk_NoBackup_Many" xml:space="preserve">
+    <value>{0} games have no backup to restore.</value>
+    <comment>Caption of a restore of several games when more than one game was left out for want of a backup; the band counts instead of naming (owner, 2026-12-10).</comment>
+  </data>
+  <data name="Restore_Bulk_Unavailable_One" xml:space="preserve">
+    <value>{0} can't be restored right now.</value>
+    <comment>Caption of a restore for one game that was left out because its Restore is off or its backups could not be read; {0} is the game (UI-SPEC section 16, draft).</comment>
+  </data>
+  <data name="Restore_Bulk_Unavailable_Many" xml:space="preserve">
+    <value>{0} games can't be restored right now.</value>
+    <comment>Caption of a restore of several games when more than one game was left out because its Restore is off or its backups could not be read.</comment>
+  </data>
+  <data name="Restore_Bulk_Locked_One" xml:space="preserve">
+    <value>{0} has an unfinished restore.</value>
+    <comment>Caption of a restore of several games for one game that was left out because an interrupted restore of it is still open (UI-SPEC section 16, R-01); {0} is the game.</comment>
+  </data>
+  <data name="Restore_Bulk_Locked_Many" xml:space="preserve">
+    <value>{0} games have an unfinished restore.</value>
+    <comment>Caption of a restore of several games when more than one game was left out for an open interrupted restore; the band counts instead of naming.</comment>
+  </data>
+  <data name="Band_BulkRestoring_Title" xml:space="preserve">
+    <value>Restoring {0} of {1} · {2}</value>
+    <comment>Title of the verdict band during a restore of several games; {0} is the place of the running game, {1} how many games the run covers, {2} the game.</comment>
+  </data>
+  <data name="Close_Backup_Title" xml:space="preserve">
+    <value>Stop the backup and close?</value>
+    <comment>Title of the question when the window is closed while one game is backed up (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Backup_Body" xml:space="preserve">
+    <value>{0} is being backed up. Closing now cancels this backup.</value>
+    <comment>Body of the close question while one game is backed up; {0} is the game.</comment>
+  </data>
+  <data name="Close_BulkBackup_Body" xml:space="preserve">
+    <value>{0} is being backed up ({1} of {2}). Closing now cancels this backup.</value>
+    <comment>Body of the close question during a backup of several games when no game has finished yet; {0} is the game, {1} its place, {2} the number of games.</comment>
+  </data>
+  <data name="Close_BulkBackup_Body_One" xml:space="preserve">
+    <value>{0} is being backed up ({1} of {2}). Closing now cancels this backup; the one already finished is kept.</value>
+    <comment>Body of the close question during a backup of several games when one game has finished (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_BulkBackup_Body_Many" xml:space="preserve">
+    <value>{0} is being backed up ({1} of {2}). Closing now cancels this backup; the ones already finished are kept.</value>
+    <comment>Body of the close question during a backup of several games when more than one game has finished (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Restore_Title" xml:space="preserve">
+    <value>Stop the restore and close?</value>
+    <comment>Title of the question when the window is closed while a restore is before its final step (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Restore_Body" xml:space="preserve">
+    <value>Restoring {0} from {1} is under way. Closing now cancels it; your current saves stay as they are.</value>
+    <comment>Body of the close question during a restore of one game; {0} is the game, {1} the date of the backup (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_BulkRestore_Body" xml:space="preserve">
+    <value>Restoring {0} ({1} of {2}) from {3} is under way. Closing now cancels it; your current saves stay as they are, and the games already restored stay restored.</value>
+    <comment>Body of the close question during a restore of several games; {0} is the game, {1} its place, {2} the number of games, {3} the date of the backup. Phase 7 draft.</comment>
+  </data>
+  <data name="Close_Relocation_Title" xml:space="preserve">
+    <value>Stop copying and close?</value>
+    <comment>Title of the question when the window is closed while the backups are copied to a new folder (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Relocation_Body" xml:space="preserve">
+    <value>Your backups are being copied to {0}. Closing now cancels the copy; nothing is removed from {1}.</value>
+    <comment>Body of the close question during the copy to a new backup folder; {0} is the new folder, {1} the old one (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Relocation_BodyNoFolders" xml:space="preserve">
+    <value>Your backups are being copied to the new folder. Closing now cancels the copy; nothing is removed from the old one.</value>
+    <comment>Body of the close question during the copy when the folders are not known. Phase 7 draft.</comment>
+  </data>
+  <data name="Close_CancelAndClose" xml:space="preserve">
+    <value>Cancel and close</value>
+    <comment>Button of the close question that stops the running work and closes the window (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_KeepWaiting" xml:space="preserve">
+    <value>Keep waiting</value>
+    <comment>Default button of the close questions: the window stays open (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Final_Title" xml:space="preserve">
+    <value>SavegameBunker can't close yet</value>
+    <comment>Title of the notice when the window is closed in the final step of a restore or while an interrupted restore is finished (UI-SPEC section 9, PA-23).</comment>
+  </data>
+  <data name="Close_Final_Body" xml:space="preserve">
+    <value>It is putting the restored saves of {0} in place. This takes a few seconds; closing now could leave the folder half-written.</value>
+    <comment>Body of the notice when the window is closed in the final step of a restore; {0} is the game (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Close_Final_BodyNoGame" xml:space="preserve">
+    <value>It is putting the restored saves in place. This takes a few seconds; closing now could leave the folder half-written.</value>
+    <comment>Body of the same notice when the game is not known. Phase 7 draft.</comment>
+  </data>
+  <data name="Close_Recovery_Body" xml:space="preserve">
+    <value>It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written.</value>
+    <comment>Body of the notice when the window is closed while the start-up recovery works (UI-SPEC section 16, PA-23).</comment>
+  </data>
+  <data name="Dialog_NotLoaded_Title" xml:space="preserve">
+    <value>The games list couldn't be loaded</value>
+    <comment>Title of the report and of the window message when the games list cannot be used at all (UI-SPEC section 9, G10).</comment>
+  </data>
+  <data name="NotLoaded_Hint" xml:space="preserve">
+    <value>Fix the problem, then choose Refresh. SavegameBunker has not changed the file.</value>
+    <comment>Line under the reason in the window message of a games list that could not be loaded. Phase 7 draft.</comment>
+  </data>
+  <data name="Dialog_Damaged_Title" xml:space="preserve">
+    <value>Some games couldn't be loaded</value>
+    <comment>Title of the report of damaged games-list entries (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Damaged_Intro_One" xml:space="preserve">
+    <value>1 entry in {0} is damaged and was skipped:</value>
+    <comment>{0} is the games list file name. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Intro_Many" xml:space="preserve">
+    <value>{1} entries in {0} are damaged and were skipped:</value>
+    <comment>{0} is the games list file name, {1} the number of damaged entries. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Loaded_None" xml:space="preserve">
+    <value>No other game could be loaded.</value>
+    <comment>First sentence under the damaged entries when no game loaded. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Loaded_One" xml:space="preserve">
+    <value>The other game loaded normally.</value>
+    <comment>First sentence under the damaged entries when one game loaded.</comment>
+  </data>
+  <data name="Damaged_Loaded_Many" xml:space="preserve">
+    <value>The other {0} games loaded normally.</value>
+    <comment>First sentence under the damaged entries; {0} is the number of games that loaded. UI-SPEC section 9.</comment>
+  </data>
+  <data name="Damaged_LeftAsIs" xml:space="preserve">
+    <value>{0} was left as it is, and SavegameBunker won't change it until the damaged entries are fixed.</value>
+    <comment>Second sentence under the damaged entries; {0} is the games list file name. UI-SPEC section 9 literal copy.</comment>
+  </data>
+  <data name="Damaged_Entry" xml:space="preserve">
+    <value>{0} — {1}</value>
+    <comment>One damaged entry: {0} is the line (CatalogDamagedLine, capitalised), {1} the reason.</comment>
+  </data>
+  <data name="Damaged_EntryNamed" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>The reason of a damaged entry that has a name: {0} is the name, {1} the reason.</comment>
+  </data>
+  <data name="Damaged_Reason_DuplicateId" xml:space="preserve">
+    <value>its id is used by an earlier entry</value>
+    <comment>Reason of a damaged entry, kind DuplicateId. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_UnsafeId" xml:space="preserve">
+    <value>its id isn't a valid folder name</value>
+    <comment>Reason of a damaged entry, kind UnsafeId. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_MissingId" xml:space="preserve">
+    <value>the id is missing</value>
+    <comment>Reason of a damaged entry, kind MissingId. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_MissingDisplayName" xml:space="preserve">
+    <value>the name is missing</value>
+    <comment>Reason of a damaged entry, kind MissingDisplayName. Phase 7 draft.</comment>
+  </data>
+  <data name="Damaged_Reason_MissingSaveDir" xml:space="preserve">
+    <value>the save folder is missing</value>
+    <comment>Reason of a damaged entry, kind MissingSaveDir. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Reason_NullEntry" xml:space="preserve">
+    <value>the entry can't be read</value>
+    <comment>Reason of a damaged entry, kind NullEntry. Artboard 37.</comment>
+  </data>
+  <data name="Damaged_Continue_None" xml:space="preserve">
+    <value>Continue with no games</value>
+    <comment>Default button of the damaged-entries report when no game loaded.</comment>
+  </data>
+  <data name="Damaged_Continue_One" xml:space="preserve">
+    <value>Continue with 1 game</value>
+    <comment>Default button of the damaged-entries report when one game loaded.</comment>
+  </data>
+  <data name="Damaged_Continue_Many" xml:space="preserve">
+    <value>Continue with {0} games</value>
+    <comment>Default button of the damaged-entries report; {0} is the number of games that loaded. UI-SPEC section 9.</comment>
+  </data>
+  <data name="Recovery_Title" xml:space="preserve">
+    <value>A restore was interrupted</value>
+    <comment>Title of the recovery dialog (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Recovery_What" xml:space="preserve">
+    <value>SavegameBunker closed while it was restoring {0} from the {1} backup ({2}).</value>
+    <comment>{0} game, {1} date of the backup, {2} date and time the restore began.</comment>
+  </data>
+  <data name="Recovery_Safe" xml:space="preserve">
+    <value>Your saves from before the restore are safe: they were backed up just before it started.</value>
+    <comment>Only shown when the safety archive was fully verified (RST-08).</comment>
+  </data>
+  <data name="Recovery_Changed" xml:space="preserve">
+    <value>The folders changed while this was open. This is what SavegameBunker found now.</value>
+    <comment>DRAFT. First line of a recovery dialog asked again after the disk changed.</comment>
+  </data>
+  <data name="Recovery_Finish_Name" xml:space="preserve">
+    <value>Finish restore</value>
+    <comment>Name of the command card.</comment>
+  </data>
+  <data name="Recovery_Finish_Desc" xml:space="preserve">
+    <value>Puts the {0} backup in place, as you asked.</value>
+    <comment>{0} date of the backup.</comment>
+  </data>
+  <data name="Recovery_Finish_DescKeepOld" xml:space="preserve">
+    <value>Puts the {0} backup in place. Your old saves stay in a separate folder.</value>
+    <comment>Used when the old folder is not proven covered and stays.</comment>
+  </data>
+  <data name="Recovery_PutBack_Name" xml:space="preserve">
+    <value>Put old saves back</value>
+    <comment>Name of the command card.</comment>
+  </data>
+  <data name="Recovery_PutBack_Desc" xml:space="preserve">
+    <value>Returns to the saves you had before the restore.</value>
+    <comment>Description of the card.</comment>
+  </data>
+  <data name="Recovery_Keep_Name" xml:space="preserve">
+    <value>Keep the folders and stop asking</value>
+    <comment>The link under the cards.</comment>
+  </data>
+  <data name="Recovery_Keep_Desc" xml:space="preserve">
+    <value>Leaves every folder where it is.</value>
+    <comment>Caption of the link.</comment>
+  </data>
+  <data name="Recovery_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+    <comment>Footer button of the recovery dialog.</comment>
+  </data>
+  <data name="Recovery_NotNow" xml:space="preserve">
+    <value>Not now</value>
+    <comment>Footer button of the recovery dialog; Enter presses it.</comment>
+  </data>
+  <data name="Recovery_Unreadable_Body" xml:space="preserve">
+    <value>The record of an interrupted restore can't be read, so SavegameBunker can't tell which game it belongs to. Nothing was changed.</value>
+    <comment>DRAFT (UI-SPEC section 16).</comment>
+  </data>
+  <data name="Recovery_ListFailed_Title" xml:space="preserve">
+    <value>Interrupted restores couldn't be checked</value>
+    <comment>DRAFT. Title of the notice when the journals folder cannot be listed.</comment>
+  </data>
+  <data name="Recovery_ListFailed_Body" xml:space="preserve">
+    <value>SavegameBunker couldn't check {0} for interrupted restores. Nothing was changed.</value>
+    <comment>DRAFT (UI-SPEC section 16). {0} the journals folder.</comment>
+  </data>
+  <data name="Recovery_Failed_Title" xml:space="preserve">
+    <value>The interrupted restore of {0} couldn't be dealt with</value>
+    <comment>DRAFT. {0} game.</comment>
+  </data>
+  <data name="Recovery_Failed_TitleNoGame" xml:space="preserve">
+    <value>An interrupted restore couldn't be dealt with</value>
+    <comment>DRAFT. Journal that names no game.</comment>
+  </data>
+  <data name="Recovery_Failed_Next" xml:space="preserve">
+    <value>SavegameBunker will ask again at the next start.</value>
+    <comment>DRAFT. Closing sentence of the failure dialog.</comment>
+  </data>
+  <data name="Recovery_Unsettled_Title" xml:space="preserve">
+    <value>Nothing was changed</value>
+    <comment>DRAFT. Title of the notice after three changes in a row.</comment>
+  </data>
+  <data name="Recovery_Unsettled_Body" xml:space="preserve">
+    <value>The folders of {0} kept changing while SavegameBunker looked at them, so it left them alone. It will ask again at the next start.</value>
+    <comment>DRAFT. {0} game.</comment>
+  </data>
+  <data name="Band_Recovery_Title" xml:space="preserve">
+    <value>Looking after an interrupted restore</value>
+    <comment>DRAFT. Band title while recovery runs.</comment>
+  </data>
+  <data name="Band_Recovery_Waiting" xml:space="preserve">
+    <value>Waiting for your answer</value>
+    <comment>DRAFT. Band caption while a recovery question is open.</comment>
+  </data>
+  <data name="Reminder_Body_One" xml:space="preserve">
+    <value>This game changed since its last backup, or was never backed up.</value>
+    <comment>DRAFT. Body of the startup reminder for one game (UI-SPEC 12.5, artboard 36).</comment>
+  </data>
+  <data name="Reminder_Body_Many" xml:space="preserve">
+    <value>These games changed since their last backup, or were never backed up.</value>
+    <comment>DRAFT. Body of the startup reminder for several games.</comment>
+  </data>
+  <data name="Reminder_Entry" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>DRAFT. One line of the reminder list: {0} game name, {1} size of its save data.</comment>
+  </data>
+  <data name="Reminder_Note" xml:space="preserve">
+    <value>About {0}</value>
+    <comment>DRAFT. Note of the startup reminder when the free space is not known: {0} total size of the save data.</comment>
+  </data>
+  <data name="Reminder_NoteFree" xml:space="preserve">
+    <value>About {0} · {1} free on {2}</value>
+    <comment>DRAFT. Note of the startup reminder: {0} total size, {1} free space, {2} drive of the backup folder.</comment>
+  </data>
+  <data name="Reminder_NotNow" xml:space="preserve">
+    <value>Not now</value>
+    <comment>DRAFT. Dismissing button of the startup reminder.</comment>
+  </data>
+  <data name="Notice_Overlap_Contains" xml:space="preserve">
+    <value>{0}'s save folder {1} contains your backup folder {2}, so a backup would copy your backups into themselves.</value>
+    <comment>InfoBar of a game whose save folder holds the backup folder (UI-SPEC section 6, G2, APP-07); {0} is the game, {1} its save folder, {2} the backup-side folder. Phase 7 draft wording, 07-13 confirms it.</comment>
+  </data>
+  <data name="Notice_Overlap_Inside" xml:space="preserve">
+    <value>{0}'s save folder {1} is inside your backup folder {2}, so a backup would copy your backups into themselves.</value>
+    <comment>InfoBar of a game whose save folder lies inside the backup folder (UI-SPEC section 6, G2, APP-07); {0} is the game, {1} its save folder, {2} the backup-side folder.</comment>
+  </data>
+  <data name="Notice_PathError" xml:space="preserve">
+    <value>Can't find this game's save folder. Its path doesn't work on this PC.</value>
+    <comment>InfoBar of a game whose save folder path does not expand on this PC (UI-SPEC section 6, G7).</comment>
+  </data>
+  <data name="Notice_ChooseOtherBackupFolder" xml:space="preserve">
+    <value>Choose another backup folder…</value>
+    <comment>The link of the overlap InfoBar that moves the backups out of the way (UI-SPEC section 6, G2).</comment>
+  </data>
+  <data name="Menu_ChangeSaveFolder" xml:space="preserve">
+    <value>Change save folder…</value>
+    <comment>Menu item of a game and the button of its blocked-game InfoBar; opens the Change save folder dialog (UI-SPEC sections 6 and 8).</comment>
+  </data>
+  <data name="ChangeSave_Title" xml:space="preserve">
+    <value>Change save folder for {0}</value>
+    <comment>Title of the Change save folder dialog (UI-SPEC section 9); {0} is the game.</comment>
+  </data>
+  <data name="ChangeSave_Current" xml:space="preserve">
+    <value>Current save folder</value>
+    <comment>Label of the game's present save folder in the Change save folder dialog.</comment>
+  </data>
+  <data name="ChangeSave_New" xml:space="preserve">
+    <value>New save folder</value>
+    <comment>Label of the folder field of the Change save folder dialog.</comment>
+  </data>
+  <data name="ChangeSave_PickTitle" xml:space="preserve">
+    <value>Choose the save folder of {0}</value>
+    <comment>Title of the folder picker opened from the Change save folder dialog; {0} is the game.</comment>
+  </data>
+  <data name="SaveFolder_FoundOne" xml:space="preserve">
+    <value>Folder found · 1 file, {0}</value>
+    <comment>Live check of a save folder with one file (UI-SPEC section 9); {0} is its size.</comment>
+  </data>
+  <data name="SaveFolder_FoundMany" xml:space="preserve">
+    <value>Folder found · {0} files, {1}</value>
+    <comment>Live check of a save folder with several files (UI-SPEC section 9); {0} is the count, {1} the size.</comment>
+  </data>
+  <data name="SaveFolder_FoundEmpty" xml:space="preserve">
+    <value>Folder found · no files in it yet</value>
+    <comment>Live check of a save folder that exists and holds no file. Phase 7 draft.</comment>
+  </data>
+  <data name="SaveFolder_Missing" xml:space="preserve">
+    <value>This folder isn't there.</value>
+    <comment>Live check of a save folder that does not exist. Phase 7 draft.</comment>
+  </data>
+  <data name="SaveFolder_Unreadable" xml:space="preserve">
+    <value>SavegameBunker can't read this folder.</value>
+    <comment>Live check of a save folder that exists and cannot be listed. Phase 7 draft.</comment>
+  </data>
+  <data name="ChangeSave_Saved" xml:space="preserve">
+    <value>Save folder of {0} changed.</value>
+    <comment>Snackbar after Use this folder stored a new save folder; {0} is the game. Phase 7 draft wording, 07-13 confirms it.</comment>
+  </data>
+  <data name="Menu_ChangeBackupFolder" xml:space="preserve">
+    <value>Change backup folder…</value>
+    <comment>Item of the Settings menu that opens the backup folder dialog and, for a folder with backups already, the copy offer (UI-SPEC section 8, APP-08).</comment>
+  </data>
+  <data name="RootChange_Switched" xml:space="preserve">
+    <value>Backups now go to {0}.</value>
+    <comment>Snackbar after the backup folder changed and nothing had to be copied (UI-SPEC section 16 draft); {0} is the new folder. 07-13 confirms the wording.</comment>
+  </data>
+  <data name="RootChange_StartedEmpty" xml:space="preserve">
+    <value>Backups now go to {0}. Your earlier backups are still in {1}; switch back to restore from them.</value>
+    <comment>Snackbar after the backup folder changed and the player declined the copy (UI-SPEC section 16 draft); {0} is the new folder, {1} the old one.</comment>
+  </data>
+  <data name="RootChange_Offline" xml:space="preserve">
+    <value>Backups now go to {0}. Earlier backups stay in {1}, which isn't connected right now.</value>
+    <comment>Snackbar after the backup folder changed while the old folder's drive is not connected (UI-SPEC section 16 draft); {0} is the new folder, {1} the old one.</comment>
+  </data>
+  <data name="RootChange_Same" xml:space="preserve">
+    <value>{0} is already your backup folder.</value>
+    <comment>Snackbar when the chosen backup folder is the one in use; nothing changes. {0} is the folder.</comment>
+  </data>
+  <data name="RootChange_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Choose the backup folder again when it has finished.</value>
+    <comment>Snackbar when the backup folder could not be changed because another operation started meanwhile.</comment>
+  </data>
+  <data name="RootChange_Refused_Title" xml:space="preserve">
+    <value>Backup folder not changed</value>
+    <comment>Title of the dialog that says why a chosen backup folder cannot be used with the old one (the folders overlap, one is not usable).</comment>
+  </data>
+  <data name="RootChange_Offer_Title" xml:space="preserve">
+    <value>Copy your backups to the new folder?</value>
+    <comment>Title of the copy offer (UI-SPEC section 9, G11).</comment>
+  </data>
+  <data name="RootChange_Offer_New" xml:space="preserve">
+    <value>New folder</value>
+    <comment>Label of the new backup folder in the copy offer.</comment>
+  </data>
+  <data name="RootChange_Offer_Current" xml:space="preserve">
+    <value>Current folder</value>
+    <comment>Label of the old backup folder in the copy offer.</comment>
+  </data>
+  <data name="RootChange_Offer_Copy" xml:space="preserve">
+    <value>Copy backups</value>
+    <comment>Button of the copy offer that copies the earlier backups to the new folder and is the default.</comment>
+  </data>
+  <data name="RootChange_Offer_Empty" xml:space="preserve">
+    <value>Start empty</value>
+    <comment>Button of the copy offer that switches to the new folder without copying.</comment>
+  </data>
+  <data name="RootChange_Offer_Facts" xml:space="preserve">
+    <value>{0} of {1} · {2}</value>
+    <comment>What the old folder holds in the copy offer: {0} the backups (1 backup, 14 backups), {1} the games (1 game, 5 games), {2} their size.</comment>
+  </data>
+  <data name="RootChange_Backups_One" xml:space="preserve">
+    <value>1 backup</value>
+    <comment>Count of backups in the copy offer, singular.</comment>
+  </data>
+  <data name="RootChange_Backups_Many" xml:space="preserve">
+    <value>{0} backups</value>
+    <comment>Count of backups in the copy offer, plural; {0} is the number.</comment>
+  </data>
+  <data name="RootChange_Games_One" xml:space="preserve">
+    <value>1 game</value>
+    <comment>Count of games in the copy offer, singular.</comment>
+  </data>
+  <data name="RootChange_Games_Many" xml:space="preserve">
+    <value>{0} games</value>
+    <comment>Count of games in the copy offer, plural; {0} is the number.</comment>
+  </data>
+  <data name="RootChange_Offer_Note" xml:space="preserve">
+    <value>If you start empty, the old backups stay in {0}. You can still restore from them by switching back.</value>
+    <comment>Caption under the copy offer (UI-SPEC section 9); {0} is the old folder.</comment>
+  </data>
+  <data name="RootChange_Offer_Unreadable" xml:space="preserve">
+    <value>The backups of {0} couldn't be read, so they can't be copied.</value>
+    <comment>Paragraph of the copy offer naming the games whose old archive folder could not be listed; {0} is their names.</comment>
+  </data>
+  <data name="RootChange_Copying_Title" xml:space="preserve">
+    <value>Copying backups to {0}</value>
+    <comment>Title of the dialog shown while the backups are copied to the new backup folder (UI-SPEC section 9, G12); {0} is the new folder.</comment>
+  </data>
+  <data name="RootChange_Copying_Start" xml:space="preserve">
+    <value>Getting ready to copy…</value>
+    <comment>Line of the copy dialog before the first progress report arrived.</comment>
+  </data>
+  <data name="RootChange_Copying_Items" xml:space="preserve">
+    <value>{0} of {1} backups</value>
+    <comment>Part of the progress line of the copy: the backups copied so far of all of them.</comment>
+  </data>
+  <data name="RootChange_Copying_Note" xml:space="preserve">
+    <value>If you cancel, nothing is removed from {0} and the backup folder stays as it was.</value>
+    <comment>Caption of the copy dialog (UI-SPEC section 9); {0} is the old folder.</comment>
+  </data>
+  <data name="RootChange_Copied" xml:space="preserve">
+    <value>Copied {0} to {1}. The originals are still in {2}.</value>
+    <comment>Snackbar after a clean copy and the switch to the new folder (UI-SPEC section 9); {0} is the count of backups (14 backups), {1} the new folder, {2} the old one.</comment>
+  </data>
+  <data name="RootChange_CopyCancelled" xml:space="preserve">
+    <value>Copy cancelled. Backups still go to {0}; what was already copied stays in {1}.</value>
+    <comment>Snackbar after the copy was cancelled; the backup folder did not change. {0} is the old folder, {1} the new one.</comment>
+  </data>
+  <data name="RootChange_Problems_Title" xml:space="preserve">
+    <value>Some backups weren't copied</value>
+    <comment>Title of the dialog after a copy that left backups behind (UI-SPEC section 9, G12).</comment>
+  </data>
+  <data name="RootChange_Problems_Counts" xml:space="preserve">
+    <value>{0} copied, {1} not copied.</value>
+    <comment>Body of the problems dialog: the numbers of backups copied and left behind.</comment>
+  </data>
+  <data name="RootChange_Problems_Note" xml:space="preserve">
+    <value>The originals are still in {0}.</value>
+    <comment>Caption of the problems dialog; {0} is the old folder.</comment>
+  </data>
+  <data name="RootChange_Problems_Use" xml:space="preserve">
+    <value>Use new folder</value>
+    <comment>Button of the problems dialog that switches to the new folder although some backups were not copied.</comment>
+  </data>
+  <data name="RootChange_Problems_Keep" xml:space="preserve">
+    <value>Keep current folder</value>
+    <comment>Button of the problems dialog that keeps the old folder; it is the default.</comment>
+  </data>
+  <data name="RootChange_Problems_Kept" xml:space="preserve">
+    <value>Backups still go to {0}.</value>
+    <comment>Snackbar after Keep current folder; {0} is the old folder.</comment>
+  </data>
+  <data name="Settings_Unparsable" xml:space="preserve">
+    <value>The settings file couldn't be read, so default settings are used. The file was left as it is.</value>
+    <comment>Snackbar at the start when settings.json does not parse (UI-SPEC section 9, G11, APP-09). Phase 7 draft wording for owner acceptance.</comment>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+    <comment>Follow-up button of the settings-file snackbar; opens the folder that holds settings.json (UI-SPEC section 9, G11).</comment>
+  </data>
+  <data name="Menu_Reopen" xml:space="preserve">
+    <value>Reopen last games list</value>
+    <comment>Settings menu item: opens the games list that was open the last time, or the one before the current one after a Reopen (UI-SPEC section 7, APP-09). The file name of the list is shown beside it. Phase 7 draft.</comment>
+  </data>
+  <data name="Menu_OpenLogFolder" xml:space="preserve">
+    <value>Open log folder</value>
+    <comment>Settings menu item that opens the folder of the log file (UI-SPEC section 7, APP-10).</comment>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>About SavegameBunker</value>
+    <comment>Settings menu item that opens the About dialog (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Menu_BackupsGoTo" xml:space="preserve">
+    <value>Backups go to {0}</value>
+    <comment>Caption on top of the Settings menu; {0} is the backup folder (UI-SPEC section 7).</comment>
+  </data>
+  <data name="Reopen_NoOffer" xml:space="preserve">
+    <value>No earlier games list is known.</value>
+    <comment>Tooltip of the disabled Reopen entry when no games list was recorded. Phase 7 draft wording.</comment>
+  </data>
+  <data name="Reopen_SameList" xml:space="preserve">
+    <value>That is the games list that is open now.</value>
+    <comment>Tooltip of the disabled Reopen entry when the recorded games list is the open one. Phase 7 draft wording.</comment>
+  </data>
+  <data name="Reopen_Gone" xml:space="preserve">
+    <value>The file {0} is not there any more.</value>
+    <comment>Tooltip of the disabled Reopen entry when the recorded file is gone; {0} is its path. Phase 7 draft wording.</comment>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>About SavegameBunker</value>
+    <comment>Title of the About dialog (UI-SPEC section 9).</comment>
+  </data>
+  <data name="About_Name" xml:space="preserve">
+    <value>SavegameBunker</value>
+    <comment>The product name, first in the heading of the About dialog.</comment>
+  </data>
+  <data name="About_Sentence" xml:space="preserve">
+    <value>Copies your game saves to a folder you choose and puts them back when you ask. No account, nothing to install.</value>
+    <comment>One-sentence description in the About dialog (UI-SPEC section 9, artboard 40).</comment>
+  </data>
+  <data name="About_Built" xml:space="preserve">
+    <value>Built {0}</value>
+    <comment>Build date in the About dialog; {0} is the date as the release build stamped it. Left out when the build has none.</comment>
+  </data>
+  <data name="About_Copyright" xml:space="preserve">
+    <value>© ArgusLoom</value>
+    <comment>Copyright part of the About dialog's second line.</comment>
+  </data>
+  <data name="About_LogFolder" xml:space="preserve">
+    <value>Open the log folder</value>
+    <comment>Link in the About dialog that opens the folder of the log file (UI-SPEC section 9, APP-10).</comment>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>The one button of the About dialog; it only dismisses and is the default (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Crash_Title" xml:space="preserve">
+    <value>Something went wrong</value>
+    <comment>Title of the dialog that reports an unexpected error (UI-SPEC section 9, artboard 39).</comment>
+  </data>
+  <data name="Crash_WhileAction" xml:space="preserve">
+    <value>Something went wrong while carrying out that action.</value>
+    <comment>First line of the unexpected-error dialog when the failure reached the window's message loop (v1 wording).</comment>
+  </data>
+  <data name="Crash_WhileBackground" xml:space="preserve">
+    <value>Something went wrong while finishing something in the background.</value>
+    <comment>First line of the unexpected-error dialog when a background task or an operation failed (v1 wording).</comment>
+  </data>
+  <data name="Crash_NoDetail" xml:space="preserve">
+    <value>No further detail was given.</value>
+    <comment>Second line of the unexpected-error dialog when the failure carries no message (v1 wording).</comment>
+  </data>
+  <data name="Crash_Reassurance" xml:space="preserve">
+    <value>SavegameBunker is still running. Check that the last thing you did came out the way you expected before carrying on.</value>
+    <comment>Third line of the unexpected-error dialog: the app did not close (v1 wording).</comment>
+  </data>
+  <data name="Crash_Hint" xml:space="preserve">
+    <value>The log has the details. If it happens again, include it when you report the problem.</value>
+    <comment>Muted closing sentence of the unexpected-error dialog (UI-SPEC artboard 39). Phase 7 draft.</comment>
+  </data>
+  <data name="Crash_ShowDetails" xml:space="preserve">
+    <value>Show details</value>
+    <comment>Button of the unexpected-error dialog that opens the log folder and leaves the dialog open.</comment>
+  </data>
+  <data name="Crash_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>The default button of the unexpected-error dialog; it only dismisses.</comment>
   </data>
 </root>

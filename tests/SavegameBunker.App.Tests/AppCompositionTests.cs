@@ -1,7 +1,9 @@
 using System.IO;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.Core;
+using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.Core.IO;
+using SavegameBunker.Core.Logging;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.Tests;
@@ -47,5 +49,27 @@ public sealed class AppCompositionTests
         Assert.Equal(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SavegameBunker", "journals"),
             engine.Journals.Folder);
+    }
+
+    [Fact]
+    public void The_settings_file_and_the_log_are_built_over_the_locations_and_the_file_operations_of_the_engine()
+    {
+        using AppWorld world = AppWorld.Create();
+
+        Assert.Equal(Path.Combine(world.Engine.Locations.LocalDataRoot, "settings.json"), world.SettingsFile);
+        Assert.Equal(Path.Combine(world.Engine.Locations.LocalDataRoot, "logs"), world.Log.Folder);
+        Assert.StartsWith(world.Root, world.SettingsFile, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void The_shipped_composition_puts_the_settings_and_the_log_in_the_per_user_data_folder_and_starts_at_info()
+    {
+        AppServices services = AppComposition.CreateServices();
+
+        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SavegameBunker");
+        Assert.Equal(Path.Combine(root, "settings.json"), services.Settings.FilePath);
+        Assert.Equal(Path.Combine(root, "logs"), services.Log.Folder);
+        Assert.Equal(LogLevel.Info, services.Log.Level);
+
     }
 }

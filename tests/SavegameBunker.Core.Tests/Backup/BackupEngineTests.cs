@@ -537,6 +537,8 @@ public sealed class BackupEngineTests : IDisposable
         Assert.Equal(verifying.Order(), verifying);
         Assert.Equal(Size, verifying[^1]);
         Assert.All(reports, report => Assert.Equal(new OperationId(1), report.Id));
+        Assert.All(reports, report => Assert.Null(report.ItemsDone));
+        Assert.All(reports, report => Assert.Null(report.ItemsTotal));
     }
 
     // ------------------------------------------------------------------ cancellation before anything exists
@@ -693,7 +695,7 @@ public sealed class BackupEngineTests : IDisposable
         public Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken) =>
             inner.ExtractArchiveAsync(archivePath, destinationDirectory, plan, progress, cancellationToken);
 
-        public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) => inner.CopyNewAsync(sourcePath, targetPath, cancellationToken);
+        public Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken) => inner.CopyNewAsync(sourcePath, targetPath, progress, cancellationToken);
 
         public Task AppendLineAsync(string path, string line, CancellationToken cancellationToken) => inner.AppendLineAsync(path, line, cancellationToken);
 

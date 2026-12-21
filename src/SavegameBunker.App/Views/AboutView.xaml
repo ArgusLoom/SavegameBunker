@@ -1,0 +1,58 @@
+<UserControl
+    x:Class="SavegameBunker.App.Views.AboutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="clr-namespace:SavegameBunker.App.Properties"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!--
+        The body of the About dialog (UI-SPEC section 9, artboard 40): the app icon at 88 DIP beside the name with its version and the
+        build line, one sentence, and the link to the log folder. The icon is the 256 px file scaled down, so it is drawn with high
+        quality scaling; the dialog's own title, icon row and Close button come from the one dialog template.
+    -->
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Image
+                x:Name="AboutIcon"
+                Width="88"
+                Height="88"
+                Margin="0,0,16,0"
+                VerticalAlignment="Top"
+                RenderOptions.BitmapScalingMode="HighQuality"
+                Source="pack://application:,,,/SavegameBunker.App;component/empty-state-icon.png" />
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="AboutHeading"
+                    Style="{StaticResource TitleText}"
+                    Text="{Binding Heading, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="AboutMeta"
+                    Margin="0,4,0,0"
+                    Style="{StaticResource LabelText}"
+                    Text="{Binding MetaLine, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock
+            Margin="0,16,0,0"
+            Style="{StaticResource BodyText}"
+            Text="{x:Static p:Strings.About_Sentence}"
+            TextWrapping="Wrap" />
+
+        <ui:Button
+            Margin="0,12,0,0"
+            HorizontalAlignment="Left"
+            AutomationProperties.AutomationId="AboutOpenLogFolder"
+            Command="{Binding OpenLogFolderCommand}"
+            Content="{x:Static p:Strings.About_LogFolder}"
+            Style="{StaticResource LinkButton}" />
+    </StackPanel>
+</UserControl>

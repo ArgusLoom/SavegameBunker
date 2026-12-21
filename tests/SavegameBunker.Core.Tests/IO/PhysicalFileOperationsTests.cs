@@ -142,7 +142,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         await File.WriteAllBytesAsync(source, Alpha, TestContext.Current.CancellationToken);
 
         FileStream hold = new(source, FileMode.Open, FileAccess.Read, FileShare.None);
-        Task copy = ops.CopyNewAsync(source, target, CancellationToken.None);
+        Task copy = ops.CopyNewAsync(source, target, progress: null, CancellationToken.None);
         await WaitForAsync(() => clock.TimersCreated == 1);
 
         Assert.False(copy.IsCompleted);
@@ -319,7 +319,7 @@ public sealed class PhysicalFileOperationsTests : IDisposable
 
         await Assert.ThrowsAsync<IOException>(() => ops.WriteNewAsync(existing, Beta, CancellationToken.None));
         await Assert.ThrowsAsync<IOException>(() => ops.PublishNewAsync(other, existing, CancellationToken.None));
-        await Assert.ThrowsAsync<IOException>(() => ops.CopyNewAsync(other, existing, CancellationToken.None));
+        await Assert.ThrowsAsync<IOException>(() => ops.CopyNewAsync(other, existing, progress: null, CancellationToken.None));
 
         Assert.Equal(Alpha, await File.ReadAllBytesAsync(existing, TestContext.Current.CancellationToken));
         Assert.True(File.Exists(other));
@@ -335,10 +335,28 @@ public sealed class PhysicalFileOperationsTests : IDisposable
         DateTime stamp = new(2021, 3, 4, 5, 6, 8, DateTimeKind.Utc);
         File.SetLastWriteTimeUtc(source, stamp);
 
-        await ops.CopyNewAsync(source, target, CancellationToken.None);
+        await ops.CopyNewAsync(source, target, progress: null, CancellationToken.None);
 
         Assert.Equal(Beta, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
         Assert.Equal(stamp, File.GetLastWriteTimeUtc(target));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-348")]
+    public async Task CopyNew_through_the_interface_reports_growing_byte_counts_that_end_at_the_source_length()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string source = _temp.Combine("big.zip");
+        string target = _temp.Combine("big-copy.zip");
+        await File.WriteAllBytesAsync(source, Beta, TestContext.Current.CancellationToken);
+        RecordingProgress progress = new();
+
+        await ops.CopyNewAsync(source, target, progress, CancellationToken.None);
+
+        Assert.True(progress.Values.Count > 1, "A source larger than the copy buffer reports more than once.");
+        Assert.Equal(progress.Values.Order().ToList(), progress.Values);
+        Assert.Equal(Beta.Length, progress.Values[^1]);
+        Assert.Equal(Beta, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -1179,6 +1197,13 @@ public sealed class PhysicalFileOperationsTests : IDisposable
             Interlocked.Increment(ref _timersCreated);
             return base.CreateTimer(callback, state, dueTime, period);
         }
+    }
+
+    private sealed class RecordingProgress : IProgress<long>
+    {
+        public List<long> Values { get; } = [];
+
+        public void Report(long value) => Values.Add(value);
     }
 
     private sealed class CancelingProgress(CancellationTokenSource source, long afterBytes) : IProgress<long>

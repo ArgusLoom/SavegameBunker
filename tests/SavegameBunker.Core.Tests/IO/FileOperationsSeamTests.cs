@@ -155,7 +155,7 @@ public sealed class FileOperationsSeamTests
 
         public Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken) => Record(nameof(ExtractArchiveAsync));
 
-        public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) => Record(nameof(CopyNewAsync));
+        public Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken) => Record(nameof(CopyNewAsync));
 
         public Task AppendLineAsync(string path, string line, CancellationToken cancellationToken) => Record(nameof(AppendLineAsync));
 

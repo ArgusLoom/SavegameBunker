@@ -5,41 +5,54 @@ using SavegameBunker.App.Properties;
 namespace SavegameBunker.App.Formatting;
 
 /// <summary>
-/// The one byte-count-to-human-readable rule, shared by the Add Game dialog's resolve-and-report
-/// line and the main window's Size column so both describe a given byte total identically.
+/// The one byte-count-to-human-readable rule and the one count rule (UI-SPEC section 12.3, G5), shared by
+/// every size and count on screen so two surfaces describe a given total identically.
 /// </summary>
 internal static class SizeFormat
 {
-    private const long Kb = 1024;
-    private const long Mb = Kb * 1024;
-    private const long Gb = Mb * 1024;
-    private static readonly long[] Divisors = [Kb, Mb, Gb];
+    private const double Step = 1024;
 
     /// <summary>
-    /// Below 1 MB reports KB, below 1 GB reports MB, at or above 1 GB reports GB: always one decimal
-    /// place, rounded away from zero, formatted with the invariant culture so the reported size does
-    /// not change with the machine's locale. A value that rounds up to 1024 of a unit is reported in the
-    /// next one, so 1,048,575 bytes reads "1.0 MB", not "1024.0 KB". The unit texts come from
-    /// <c>Strings.resx</c>.
+    /// KB below 1 MB, MB below 1 GB, GB below 1 TB and TB from there: one decimal below 10 ("4.7 MB"), none from
+    /// 10 up ("640 MB"), rounded away from zero. A value that rounds up to 1024 of a unit is reported in the
+    /// next one, so 1,048,575 bytes reads "1.0 MB", not "1024 KB". The decimal separator is the one of
+    /// <paramref name="culture"/>; the unit texts come from <c>Strings.resx</c>.
     /// </summary>
-    internal static string Describe(long bytes)
+    /// <param name="bytes">The size.</param>
+    /// <param name="culture">The caller's culture; a size does not change with the machine's locale unless the caller says so.</param>
+    internal static string Describe(long bytes, CultureInfo culture)
     {
+        ArgumentNullException.ThrowIfNull(culture);
+
         // The unit is chosen as a number, not by comparing unit texts, so two units that share a text in
         // some translation cannot pick the wrong branch (re-review IN-02).
-        int unit = bytes >= Gb ? 2 : bytes >= Mb ? 1 : 0;
-        double rounded = Math.Round(bytes / (double)Divisors[unit], 1, MidpointRounding.AwayFromZero);
-        if (rounded >= Kb && unit < 2)
+        int unit = 0;
+        double value = bytes / Step;
+        while (unit < 3 && Math.Round(value, MidpointRounding.AwayFromZero) >= Step)
         {
+            value /= Step;
             unit++;
-            rounded = 1.0;
         }
+
+        double oneDecimal = Math.Round(value, 1, MidpointRounding.AwayFromZero);
+        string number = oneDecimal < 10
+            ? oneDecimal.ToString("0.0", culture)
+            : Math.Round(value, MidpointRounding.AwayFromZero).ToString("0", culture);
 
         string template = unit switch
         {
             0 => Strings.Size_Kilobytes,
             1 => Strings.Size_Megabytes,
-            _ => Strings.Size_Gigabytes,
+            2 => Strings.Size_Gigabytes,
+            _ => Strings.Size_Terabytes,
         };
-        return string.Format(CultureInfo.InvariantCulture, CompositeFormat.Parse(template), rounded.ToString("0.0", CultureInfo.InvariantCulture));
+        return string.Format(culture, CompositeFormat.Parse(template), number);
+    }
+
+    /// <summary>A count with the thousands separator of <paramref name="culture"/>: "1,234" or "1.234".</summary>
+    internal static string Count(long count, CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        return count.ToString("N0", culture);
     }
 }

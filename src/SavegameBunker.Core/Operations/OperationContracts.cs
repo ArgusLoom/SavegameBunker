@@ -33,6 +33,9 @@ public enum OperationKind
 
     /// <summary>A change to the catalog file.</summary>
     CatalogWrite,
+
+    /// <summary>Copying every game's archives from the old backup folder to a new one.</summary>
+    Relocation,
 }
 
 /// <summary>Where the running operation stands, as far as the UI has to tell.</summary>
@@ -159,15 +162,17 @@ public sealed class OperationContext
     /// the callback is pending and <see cref="QueuePhase.Running"/> after it, so the UI shows the question
     /// from one source of state (E1) and no worker thread blocks on an answer.
     /// </summary>
-    /// <param name="game">The game the question is about.</param>
+    /// <param name="game">
+    /// The game the question is about, or null for a question that belongs to no game (such as one about a restore
+    /// journal that cannot be read): the current game is then null while the question is open, even when one was set before.
+    /// </param>
     /// <param name="confirm">Shows the question and completes with the answer; it receives <paramref name="cancellationToken"/>.</param>
     /// <param name="cancellationToken">The operation's token.</param>
     public async ValueTask<T> AwaitConfirmationAsync<T>(
-        GameId game,
+        GameId? game,
         Func<CancellationToken, ValueTask<T>> confirm,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(confirm);
         _queue.ChangeState(
             Id,
@@ -195,6 +200,13 @@ public sealed class OperationContext
     /// </summary>
     public void EnterFinishing() =>
         _queue.ChangeState(Id, state => state with { Phase = QueuePhase.Finishing });
+
+    /// <summary>
+    /// Ends the final step that <see cref="EnterFinishing"/> began: the phase returns to <see cref="QueuePhase.Running"/>, and a
+    /// cancel that was recorded meanwhile now reaches the body's token. A bulk restore calls it after each game's swap, so the
+    /// next game's question and extraction can be answered and cancelled again. It changes nothing outside Finishing.
+    /// </summary>
+    public void LeaveFinishing() => _queue.LeaveFinishing(Id);
 
     /// <summary>Tells the observer that <paramref name="game"/> finished with <paramref name="outcome"/>.</summary>
     public void ReportGameCompleted(GameId game, GameOutcome outcome)

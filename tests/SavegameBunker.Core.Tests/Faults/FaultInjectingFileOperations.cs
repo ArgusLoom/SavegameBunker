@@ -241,8 +241,8 @@ public sealed class FaultInjectingFileOperations : IFileOperations
     public Task ExtractArchiveAsync(string archivePath, string destinationDirectory, ExtractionPlan plan, IProgress<long>? progress, CancellationToken cancellationToken) =>
         InvokeAsync(nameof(ExtractArchiveAsync), [archivePath, destinationDirectory], () => _inner.ExtractArchiveAsync(archivePath, destinationDirectory, plan, progress, cancellationToken), () => DeleteEverySecondFile(destinationDirectory));
 
-    public Task CopyNewAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        InvokeAsync(nameof(CopyNewAsync), [sourcePath, targetPath], () => _inner.CopyNewAsync(sourcePath, targetPath, cancellationToken), () => TruncateToHalf(targetPath));
+    public Task CopyNewAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken) =>
+        InvokeAsync(nameof(CopyNewAsync), [sourcePath, targetPath], () => _inner.CopyNewAsync(sourcePath, targetPath, progress, cancellationToken), () => TruncateToHalf(targetPath));
 
     public Task AppendLineAsync(string path, string line, CancellationToken cancellationToken) =>
         InvokeAsync(nameof(AppendLineAsync), [path], () => _inner.AppendLineAsync(path, line, cancellationToken), () => TruncateToHalf(path));

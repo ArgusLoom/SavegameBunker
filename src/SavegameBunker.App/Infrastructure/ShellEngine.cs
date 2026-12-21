@@ -1,0 +1,232 @@
+using SavegameBunker.App.ViewModels;
+using SavegameBunker.Core;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Layout;
+using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Progress;
+using SavegameBunker.Core.Restore;
+
+namespace SavegameBunker.App.Infrastructure;
+
+/// <summary>
+/// <see cref="IShellEngine"/> over the one <see cref="EngineServices"/> instance the composition root built.
+/// It keeps the <see cref="CatalogSession"/>, because the session is the one catalog writer (CAT-05).
+/// </summary>
+internal sealed class ShellEngine : IShellEngine
+{
+    private readonly EngineServices _engine;
+    private CatalogSession? _session;
+
+    /// <summary>
+    /// Creates the adapter over <paramref name="engine"/>. <paramref name="journalsFolder"/> is where the restore journals live (the local
+    /// data root and "journals"); only the notice that it cannot be listed names it.
+    /// </summary>
+    public ShellEngine(EngineServices engine, string journalsFolder = "")
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(journalsFolder);
+        _engine = engine;
+        JournalsFolder = journalsFolder;
+    }
+
+    /// <inheritdoc />
+    public string JournalsFolder { get; }
+
+    /// <inheritdoc />
+    public Task<RecoveryScan> ScanRecoveryAsync(CancellationToken cancellationToken) => _engine.Recovery.ScanAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RecoveryAssessment> AssessRecoveryAsync(JournalEntry entry, IProgress<long>? bytes, CancellationToken cancellationToken) =>
+        _engine.Recovery.AssessAsync(entry, bytes, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RecoveryOutcome> ExecuteRecoveryAsync(RecoveryAssessment shown, RecoveryChoice? choice, IProgress<long>? bytes, CancellationToken cancellationToken) =>
+        _engine.Recovery.ExecuteAsync(shown, choice, bytes, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<GameLeftover>> FindLeftoversAsync(CatalogLoad catalog, CancellationToken cancellationToken) =>
+        _engine.Leftovers.FindAsync(catalog, cancellationToken);
+
+    /// <inheritdoc />
+    public OperationQueue Queue => _engine.Queue;
+
+    /// <inheritdoc />
+    public async Task<CatalogLoad> LoadCatalogAsync(string path, CancellationToken cancellationToken)
+    {
+        _session = await _engine.Catalog.OpenAsync(path, cancellationToken).ConfigureAwait(false);
+        return _session.Current;
+    }
+
+    /// <inheritdoc />
+    public async Task RecordOpenCatalogAsync(string path, CancellationToken cancellationToken) =>
+        _ = await _engine.Catalog.RecordOpenCatalogAsync(path, cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public Task<EnsureBackupResult> BackUpAsync(EnsureBackupRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
+        _engine.Backup.EnsureBackupAsync(request, progress, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RestoreOutcome> RestoreAsync(
+        RestoreRequest request,
+        Func<RestorePrompt, CancellationToken, ValueTask<bool>> confirm,
+        Action? onSwapBegin,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken) =>
+        _engine.Restore.RestoreAsync(request, confirm, onSwapBegin, progress, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<StatusReport> CheckStatusAfterRestoreAsync(CatalogLoad catalog, GameId game, DateTime restoredArchiveTakenAt, CancellationToken cancellationToken) =>
+        _engine.Status.CheckAsync(catalog, game, restoredArchiveTakenAt, cancellationToken);
+
+    /// <inheritdoc />
+    public ArchiveListing ListArchives(string? backupRoot, GameId game) => _engine.Archives.List(backupRoot, game);
+
+    /// <inheritdoc />
+    public BackupRootPresence ProbeRoot(string? backupRoot) => _engine.Archives.ProbeRoot(backupRoot);
+
+    /// <inheritdoc />
+    public long? FreeSpaceOf(string? backupRoot) => FreeSpace.TryGet(backupRoot);
+
+    /// <inheritdoc />
+    public Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken) =>
+        _engine.Status.CheckAsync(catalog, game, null, cancellationToken);
+
+    /// <inheritdoc />
+    public string? ResolveSaveFolder(string template)
+    {
+        Result<string> resolved = _engine.Paths.Resolve(template, null);
+        return resolved.IsSuccess ? resolved.Value : null;
+    }
+
+    /// <inheritdoc />
+    public CatalogLoad CurrentCatalog => (_session ?? throw new InvalidOperationException("No catalog was opened.")).Current;
+
+    /// <inheritdoc />
+    public Task<CatalogSaveResult> SaveCatalogAsync(CatalogData data, CatalogEdit edit, CancellationToken cancellationToken) =>
+        (_session ?? throw new InvalidOperationException("No catalog was opened.")).SaveAsync(data, edit, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<FolderProbe> ProbeFolderAsync(CatalogLoad catalog, string folderText, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(folderText);
+        Result<string> resolved = _engine.Catalog.ResolveBackupRoot(folderText, catalog.Path);
+        if (!resolved.IsSuccess)
+        {
+            return new FolderProbe(null, null);
+        }
+
+        // The same comparison the writer makes before it accepts a new backup folder: every save folder against the folder
+        // and every archive folder under it, on resolved paths. Only an overlap refuses; an unknown layout does not (CAT-04).
+        List<LayoutGame> games = [];
+        foreach (CatalogGame game in catalog.Data.Games)
+        {
+            if (GameId.Create(game.Id) is { } id)
+            {
+                Result<string> save = _engine.Paths.Resolve(game.SaveDirTemplate, null);
+                games.Add(new LayoutGame(id, save.IsSuccess ? save.Value : null));
+            }
+        }
+
+        IReadOnlyList<GameLayout> layouts = await _engine.Layout.CheckAsync(resolved.Value, games, cancellationToken).ConfigureAwait(false);
+        foreach (GameLayout layout in layouts)
+        {
+            if (layout.Verdict is LayoutOverlap overlap)
+            {
+                string name = catalog.Data.Games.FirstOrDefault(game => game.Id == layout.Id.Value)?.DisplayName ?? layout.Id.Value;
+                return new FolderProbe(resolved.Value, new FolderOverlap(name, overlap.Relation));
+            }
+        }
+
+        return new FolderProbe(resolved.Value, null);
+    }
+
+    /// <inheritdoc />
+    public async Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(folderText);
+        Result<string> candidate = _engine.Paths.Resolve(folderText.Trim(), null);
+        if (!candidate.IsSuccess)
+        {
+            return new SaveFolderProbe(null, SaveFolderKind.Missing, 0, 0, null, null, false);
+        }
+
+        // The same comparison the writer makes before it accepts the change: this game's save folder is the candidate, every other game
+        // keeps its own, and the backup folder is the one the games list names, resolved the way the catalog resolves it.
+        string? backupRoot = null;
+        if (catalog.Data.BackupRootTemplate is { } template)
+        {
+            Result<string> root = _engine.Catalog.ResolveBackupRoot(template, catalog.Path);
+            backupRoot = root.IsSuccess ? root.Value : null;
+        }
+
+        List<LayoutGame> games = [];
+        foreach (CatalogGame entry in catalog.Data.Games)
+        {
+            if (GameId.Create(entry.Id) is not { } id)
+            {
+                continue;
+            }
+
+            if (id == game)
+            {
+                games.Add(new LayoutGame(id, candidate.Value));
+                continue;
+            }
+
+            Result<string> save = _engine.Paths.Resolve(entry.SaveDirTemplate, null);
+            games.Add(new LayoutGame(id, save.IsSuccess ? save.Value : null));
+        }
+
+        IReadOnlyList<GameLayout> layouts = await _engine.Layout.CheckAsync(backupRoot, games, cancellationToken).ConfigureAwait(false);
+        LayoutVerdict? verdict = layouts.FirstOrDefault(layout => layout.Id == game)?.Verdict;
+        FolderOverlap? overlap = null;
+        string? backupFolder = null;
+        bool cannotCheck = false;
+        if (verdict is LayoutOverlap found)
+        {
+            string name = catalog.Data.Games.FirstOrDefault(entry => entry.Id == game.Value)?.DisplayName ?? game.Value;
+            overlap = new FolderOverlap(name, found.Relation);
+            backupFolder = found.BackupFolder;
+        }
+        else if (verdict is LayoutUnknown)
+        {
+            cannotCheck = true;
+        }
+
+        WalkResult walk = await _engine.SaveFolders.WalkAsync(candidate.Value!, cancellationToken).ConfigureAwait(false);
+        Snapshot snapshot = walk.Snapshot;
+        SaveFolderKind kind = snapshot.Presence == Presence.Missing
+            ? SaveFolderKind.Missing
+            : snapshot.Unreadable.Any(path => path.RelativePath == ".") ? SaveFolderKind.Unreadable : SaveFolderKind.Found;
+        return new SaveFolderProbe(candidate.Value, kind, snapshot.Files.Count, snapshot.Files.Sum(file => file.Length), overlap, backupFolder, cannotCheck);
+    }
+
+    /// <inheritdoc />
+    public Task<Result<RootComparison>> CompareRootsAsync(string fromRoot, string toRoot, IReadOnlyList<GameId> games, CancellationToken cancellationToken) =>
+        _engine.Relocator.CompareRootsAsync(fromRoot, toRoot, games, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Result<RelocationReport>> RelocateAsync(
+        string fromRoot,
+        string toRoot,
+        IReadOnlyList<GameId> games,
+        IProgress<OperationProgress>? progress,
+        OperationId operation,
+        CancellationToken cancellationToken) =>
+        _engine.Relocator.RelocateAsync(fromRoot, toRoot, games, progress, operation, cancellationToken);
+
+    /// <inheritdoc />
+    public string ToSaveTemplate(string absolutePath) => _engine.Paths.ToTemplate(absolutePath);
+
+    /// <inheritdoc />
+    public Result<string> ResolveBackupRoot(CatalogLoad load)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        return _engine.Catalog.ResolveBackupRoot(load.Data.BackupRootTemplate, load.Path);
+    }
+}

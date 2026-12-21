@@ -32,13 +32,21 @@ public sealed partial class V2Driver : IEngineDriver
                 Folders.UserProfile),
             new AppLocations(
                 Path.Combine(Path.GetTempPath(), "SavegameBunker.V2Engine", "App"),
-                Path.Combine(Folders.LocalAppData, "SavegameBunker")),
+                // Each driver keeps its own journals: tests run side by side, and one engine's restore journals are no business of
+                // another's. A shared folder let one restore read a journal the other was writing or deleting (SwapFailed in CI).
+                Path.Combine(Path.GetTempPath(), "SavegameBunker.V2Engine", "Local", Guid.NewGuid().ToString("N"))),
             new PhysicalFileOperations(TimeProvider.System),
             new SavegameBunker.Core.Paths.PortablePathCanonicalizer(),
             TimeProvider.System);
     }
 
     public DriverKind Kind => DriverKind.V2;
+
+    /// <summary>
+    /// The engine this driver built, for a test that tells a story across several services (the upgrade drill) and so cannot
+    /// go through the neutral driver interfaces. Internal on purpose: contracts never see a Core type.
+    /// </summary>
+    internal EngineServices Engine => _engine;
 
     /// <summary>
     /// A synthetic, deterministic set of known folders under the temp directory: absolute and

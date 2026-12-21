@@ -469,6 +469,33 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    public async Task UserWorkEnded_waits_for_the_user_operation_and_not_for_the_sweep_that_starts_again()
+    {
+        (OperationQueue queue, _) = NewQueue();
+        Assert.True(queue.UserWorkEnded.IsCompleted);
+        TaskCompletionSource sweepEntered = NewGate();
+        queue.TryStart(UntilCancelled(OperationKind.StatusSweep, sweepEntered));
+        await sweepEntered.Task;
+        Assert.True(queue.UserWorkEnded.IsCompleted);
+        TaskCompletionSource entered = NewGate();
+        TaskCompletionSource release = NewGate();
+
+        queue.TryStart(Blocked(OperationKind.Backup, entered, release));
+
+        // Pending from the moment it is accepted, also while the sweep still makes way for it.
+        Assert.False(queue.UserWorkEnded.IsCompleted);
+        await entered.Task;
+        Assert.False(queue.UserWorkEnded.IsCompleted);
+        release.SetResult();
+        await queue.UserWorkEnded;
+
+        Assert.Equal(OperationKind.StatusSweep, queue.Current.Kind);
+        Assert.False(queue.Drained.IsCompleted);
+        queue.CancelCurrent();
+        await queue.Drained;
+    }
+
+    [Fact]
     public async Task StartedAtUtc_is_the_injected_clock_at_the_start_and_cleared_when_idle()
     {
         _clock.SetUtcNow(new DateTimeOffset(2030, 5, 6, 7, 8, 9, TimeSpan.Zero));
@@ -573,6 +600,64 @@ public sealed class OperationQueueTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-RESTORE-153")]
+    public async Task A_question_that_belongs_to_no_game_keeps_the_queue_busy_and_has_no_current_game_while_it_is_open()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource asked = NewGate();
+        var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool? received = null;
+        queue.TryStart(new OperationRequest(OperationKind.Recovery, async (context, ct) =>
+        {
+            context.SetCurrentGame(Game("hades"));
+            received = await context.AwaitConfirmationAsync<bool>(
+                null,
+                _ =>
+                {
+                    asked.SetResult();
+                    return new ValueTask<bool>(answer.Task);
+                },
+                ct);
+        }));
+        await asked.Task;
+
+        OperationState waiting = queue.Current;
+        StartResult meanwhile = queue.TryStart(new OperationRequest(OperationKind.Backup, (_, _) => Task.CompletedTask));
+        answer.SetResult(true);
+        await queue.Drained;
+
+        Assert.Equal(QueuePhase.AwaitingConfirmation, waiting.Phase);
+        Assert.Null(waiting.CurrentGame);
+        Assert.False(meanwhile.IsStarted);
+        Assert.True(received);
+        Assert.Equal(
+            [QueuePhase.Running, QueuePhase.Running, QueuePhase.AwaitingConfirmation, QueuePhase.Running, QueuePhase.Idle],
+            observer.States.Select(state => state.Phase));
+        Assert.Empty(observer.Violations);
+    }
+
+    [Fact]
+    public async Task A_relocation_holds_the_slot_like_any_user_operation()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource entered = NewGate();
+        TaskCompletionSource release = NewGate();
+        StartResult first = queue.TryStart(Blocked(OperationKind.Relocation, entered, release));
+        await entered.Task;
+
+        StartResult second = queue.TryStart(Blocked(OperationKind.Backup, NewGate(), NewGate()));
+        StartResult sweep = queue.TryStart(Blocked(OperationKind.StatusSweep, NewGate(), NewGate()));
+
+        Assert.True(first.IsStarted);
+        Assert.Equal(OperationKind.Relocation, queue.Current.Kind);
+        Assert.False(second.IsStarted);
+        Assert.False(sweep.IsStarted);
+        release.SetResult();
+        await queue.Drained;
+        Assert.Empty(observer.Violations);
+    }
+
+    [Fact]
     public async Task AwaitConfirmationAsync_returns_to_Running_when_the_callback_throws()
     {
         (OperationQueue queue, RecordingObserver observer) = NewQueue();
@@ -638,6 +723,55 @@ public sealed class OperationQueueTests
         await queue.Drained;
 
         Assert.False(cancelledWhileFinishing);
+    }
+
+    [Fact]
+    public async Task LeaveFinishing_returns_to_Running_and_a_cancel_made_in_Finishing_now_reaches_the_token()
+    {
+        // A bulk restore leaves the final step after each game; a cancel asked for during the swap must not be lost for the next game.
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        TaskCompletionSource finishing = NewGate();
+        TaskCompletionSource left = NewGate();
+        TaskCompletionSource<bool> tokenCancelled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        queue.TryStart(new OperationRequest(OperationKind.BulkRestore, async (context, token) =>
+        {
+            context.EnterFinishing();
+            finishing.SetResult();
+            await left.Task;
+            context.LeaveFinishing();
+            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(30));
+            try
+            {
+                await Task.Delay(Timeout.Infinite, CancellationTokenSource.CreateLinkedTokenSource(token, timeout.Token).Token);
+            }
+            catch (OperationCanceledException)
+            {
+                tokenCancelled.SetResult(token.IsCancellationRequested);
+            }
+        }));
+        await finishing.Task;
+        queue.CancelCurrent();
+        Assert.Equal(QueuePhase.Finishing, queue.Current.Phase);
+
+        left.SetResult();
+
+        Assert.True(await tokenCancelled.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+        await queue.Drained;
+        Assert.Contains(observer.States, state => state.Phase == QueuePhase.Running && state.CancelRequested);
+    }
+
+    [Fact]
+    public async Task LeaveFinishing_outside_Finishing_changes_nothing()
+    {
+        (OperationQueue queue, RecordingObserver observer) = NewQueue();
+        queue.TryStart(new OperationRequest(OperationKind.BulkRestore, (context, _) =>
+        {
+            context.LeaveFinishing();
+            return Task.CompletedTask;
+        }));
+        await queue.Drained;
+
+        Assert.Equal([QueuePhase.Running, QueuePhase.Idle], observer.States.Select(state => state.Phase));
     }
 
     [Fact]
@@ -808,8 +942,6 @@ public sealed class OperationQueueTests
         }));
         await queue.Drained;
 
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
-            await captured!.AwaitConfirmationAsync(null!, _ => new ValueTask<bool>(true), CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(async () =>
             await captured!.AwaitConfirmationAsync<bool>(Game("hades"), null!, CancellationToken.None));
         Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(null!, RestoreOutcome.Declined()));

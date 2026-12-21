@@ -31,7 +31,8 @@ public sealed class RelativeTimeConverter : IValueConverter
         value is DateTime then
             ? RelativeTimeFormat.Describe(
                 then.Kind == DateTimeKind.Utc ? TimeZoneInfo.ConvertTimeFromUtc(then, Clock.LocalTimeZone) : then,
-                Clock.GetLocalNow().DateTime)
+                Clock.GetLocalNow().DateTime,
+                culture)
             : string.Empty;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

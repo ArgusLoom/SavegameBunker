@@ -7,55 +7,19 @@
     <Application.Resources>
         <ResourceDictionary>
             <!--
-                The brushes and colours below are the keys Themes/Styles.xaml refers to, so they are
-                defined here, ahead of the merged dictionaries. They are copied from v1's App.xaml
-                with the same values; the v1 code that swaps them per theme returns with the shell.
-            -->
-            <!--  The fixed accent and the brushes derived from it.  -->
-            <Color x:Key="SavegameBunkerAccentColor">#FF4DD300</Color>
-            <SolidColorBrush x:Key="SavegameBunkerAccentBrush" Color="{StaticResource SavegameBunkerAccentColor}" />
-            <!--
-                The Light-theme accent: the full-brightness accent is too light against white
-                (toolbar hover, the empty-state link), so Light uses this darker green. Unused on Dark.
-            -->
-            <Color x:Key="SavegameBunkerAccentLightColor">#FF2E8B00</Color>
-            <SolidColorBrush x:Key="SavegameBunkerAccentLightBrush" Color="{StaticResource SavegameBunkerAccentLightColor}" />
-            <!--
-                Fixed dark text for content sitting on an accent-green ground (selected-row text):
-                legible against the accent in either theme, so it needs no Light/Dark pair.
-            -->
-            <Color x:Key="SavegameBunkerOnAccentTextColor">#FF101010</Color>
-            <SolidColorBrush x:Key="SavegameBunkerOnAccentTextBrush" Color="{StaticResource SavegameBunkerOnAccentTextColor}" />
-            <!--
-                Tinted grounds for the accent-driven hover and press chrome of the toolbar buttons
-                and the per-row Back up button. Kept low so the accent stays the 10% role it is
-                declared as, rather than flooding the window.
-            -->
-            <SolidColorBrush
-                x:Key="SavegameBunkerAccentHoverBrush"
-                Opacity="0.16"
-                Color="{StaticResource SavegameBunkerAccentColor}" />
-            <SolidColorBrush
-                x:Key="SavegameBunkerAccentPressedBrush"
-                Opacity="0.28"
-                Color="{StaticResource SavegameBunkerAccentColor}" />
-            <!--  What sits ON the hover ground. Normally the accent itself; High Contrast swaps it for the system's HighlightText.  -->
-            <SolidColorBrush x:Key="SavegameBunkerAccentContrastBrush" Color="{StaticResource SavegameBunkerAccentColor}" />
-            <!--  The empty-state "Add a game manually" link's text colour.  -->
-            <SolidColorBrush x:Key="SavegameBunkerLinkBrush" Color="{StaticResource SavegameBunkerAccentColor}" />
+                The colours live in Themes/Tokens.Light.xaml and Themes/Tokens.Dark.xaml, one dictionary per theme with the
+                same keys (UI-SPEC section 2). ThemeTokens swaps the merged one when WPF-UI reports a theme change.
 
-            <!--
-                Severity colours, contrast-corrected to meet WCAG AA. App-prefixed names, not
-                WPF-UI's own identically-named danger-red keys: an unprefixed name of that shape
-                shadows the library's own resource app-wide, so its Danger-appearance buttons,
-                badges, snackbars and the title bar's close-button hover were silently repainted
-                too. Owning the name keeps the contrast-corrected red for the app's own error
-                text and icons while giving WPF-UI controls their own red back.
+                The two severity brushes below take the bad and warn token colours. A DynamicResource inside a brush that
+                sits in a dictionary is read once and does not follow a swap (ThemeTokensTests shows it), so ThemeTokens
+                sets their Color again on every switch; the references only give the start value.
+
+                The names are App-prefixed, not WPF-UI's own identically-named danger-red keys: an unprefixed name of that
+                shape shadows the library's own resource app-wide, so its Danger-appearance buttons, badges, snackbars and
+                the title bar's close-button hover were silently repainted too (see ResourceKeyTests).
             -->
-            <Color x:Key="SavegameBunkerDangerColor">#FFDC6C64</Color>
-            <SolidColorBrush x:Key="SavegameBunkerDangerBrush" Color="{StaticResource SavegameBunkerDangerColor}" />
-            <Color x:Key="SavegameBunkerCautionColor">#FFDFAD49</Color>
-            <SolidColorBrush x:Key="SavegameBunkerCautionBrush" Color="{StaticResource SavegameBunkerCautionColor}" />
+            <SolidColorBrush x:Key="SavegameBunkerDangerBrush" Color="{DynamicResource SavegameBunkerBadColor}" />
+            <SolidColorBrush x:Key="SavegameBunkerCautionBrush" Color="{DynamicResource SavegameBunkerWarnColor}" />
 
             <!--  Every timestamp on screen renders through this one instance.  -->
             <conv:RelativeTimeConverter x:Key="RelTime" />
@@ -63,6 +27,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
+                <!--  The dark column until ThemeTokens.Attach applies the Windows setting at start.  -->
+                <ResourceDictionary Source="Themes/Tokens.Dark.xaml" />
                 <ResourceDictionary Source="Themes/Styles.xaml" />
                 <ResourceDictionary Source="Icons/SavegameBunkerIcons.xaml" />
             </ResourceDictionary.MergedDictionaries>
