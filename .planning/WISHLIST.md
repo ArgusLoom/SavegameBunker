@@ -32,11 +32,15 @@ within a tier, order is rough preference, not a schedule.
   (never mid-swap). *In v2.0 scope (D4): Phase 2 plan 02-05 fixes the Cancelled outcome and the
   cancellation helper; the Cancel button lands in phase 7*
 - **File logging / diagnostics** (DIAG-01..02) — unglamorous, but the first thing that turns
-  "it doesn't work" bug reports into actionable ones once real users exist
+  "it doesn't work" bug reports into actionable ones once real users exist. *Built in v2.0
+  (APP-10, Phase 7): a rotated log in `%LOCALAPPDATA%\SavegameBunker\logs`; ships with the
+  Phase 9 cutover. Still open in v1*
 - **`settings.json` for machine-level preferences** — window state, a remembered
   catalog, a theme choice. Deliberately absent in v1 (the catalog is the entire configuration);
   promoted to Tier 2 *because* Tier 1's auto-backup trigger needs somewhere to persist its
-  settings. Currently listed there as its prerequisite
+  settings. Currently listed there as its prerequisite. *Built in v2.0 (APP-09, OD23, Phase 7)
+  for window state, the last catalog as a "Reopen" offer and `logLevel`; a theme choice and the
+  auto-backup settings are not in it yet*
 - **Steam integration** — detect installed Steam games directly (instead of guessing from the
   known-games table) and optionally read Steam playtime, which would ground the
   "N hours not backed up yet" figure in real playtime rather than save mtimes. Highest single

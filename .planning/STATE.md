@@ -5,10 +5,10 @@ milestone_name: Architecture rebuild
 current_phase: 07
 current_phase_name: App shell
 status: executing
-stopped_at: Completed 07-13-PLAN.md
-last_updated: "2026-12-18T04:47:20.300Z"
-last_activity: 2026-12-17
-last_activity_desc: Phase 07 execution started
+stopped_at: Phase 7 interim review fixed; 07-14 Tasks 2-3 wait until after Phase 8
+last_updated: "2026-12-21T12:00:00.000Z"
+last_activity: 2026-12-21
+last_activity_desc: Phase 7 interim review, its three fixes, docs refreshed
 state_head: 8dcfd3854d242edf82be6318087f294a5ebfdb15
 progress:
   total_phases: 9
@@ -29,13 +29,13 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 ## Current Position
 
-Phase: 07 (App shell) — EXECUTING
-Plan: 14 of 14
-Status: Ready to execute
-Last activity: 2026-12-17 — Phase 07 execution started
-
-Wave order: 1 `02-01` (tracer) · 2 `02-14`, `02-15` · 3 `02-02` · 4 `02-16` · 5 `02-03` · 6 `02-04` ·
-7 `02-05`, `02-06` · 8 `02-07` · 9 `02-08`, `02-09`, `02-10` · 10 `02-11` · 11 `02-12` · 12 `02-13`.
+Phase: 07 (App shell) — EXECUTING, waits for the owner acceptance after Phase 8
+Plan: 07-01 to 07-13 done; 07-14 Task 1 done (`b0b76f3`), Tasks 2–3 (owner steps) moved after Phase 8 by the owner (2026-12-18)
+Status: Ready to plan Phase 8
+Last activity: 2026-12-21 — interim review of the refactoring so far; three defects fixed red-first
+(`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
+settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
+Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
 Progress: [███████░░░] 67% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
@@ -454,14 +454,15 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-18T04:47:18.596Z
-**Stopped At:** Completed 07-13-PLAN.md
+**Last Date:** 2026-12-21
+**Stopped At:** Phase 7 interim review fixed and pushed; docs refreshed
 **Resume File:** None
 
 ## Operator Next Steps
 
+- Next: `/gsd-discuss-phase 8`, then `/gsd-plan-phase 8`. Phase 7's owner acceptance (07-14 Tasks 2–3, with restore cases 9, 10 and 7) runs after Phase 8, when the window can add games.
+- Open from the interim review (2026-12-21): a formal code review of 07-08 to 07-13 (`07-REVIEW-INTERIM.md` covers 07-01 to 07-07); Phase 8 adds its flows as their own classes instead of widening `ShellStartup` (28 constructor parameters) and `ShellActions` (21).
 - Phase 5 is complete (2026-12-16): verification passed 12/12, UAT 10 of 10. UAT tests 7, 9 and 10 were accepted without a test run and move to the Phase 7 UAT.
-- Next: `/gsd-discuss-phase 7`.
 - Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
 - Phases 1 to 6 are complete. Phase 7 runs against the real engine; acceptance needs the owner's Windows run.
 
