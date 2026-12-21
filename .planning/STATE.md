@@ -224,6 +224,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 07]: 07-13: the leftover scan runs beside the check of the games; the reminder still waits for both
 - [Phase 07]: 07-13: a restore of a v1 archive reads Changed (known limit, BHV-STATUS-146); the drill pins it and the owner decides whether the upgrade path should say otherwise
 - [Phase 07]: 07-13: items of the acceptance script for surfaces Phase 8 builds stay in the script with a Status line
+- [Phase 08]: owner 2026-12-21: the theme choice stays session-only, as in v1 (08-CONTEXT D-01)
+- [Phase 08]: owner 2026-12-21: the restore picker refuses to delete an archive while the game has an open restore journal (08-CONTEXT D-02)
 
 ## Pending Todos
 
@@ -460,7 +462,7 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Operator Next Steps
 
-- Next: `/gsd-discuss-phase 8`, then `/gsd-plan-phase 8`. Phase 7's owner acceptance (07-14 Tasks 2–3, with restore cases 9, 10 and 7) runs after Phase 8, when the window can add games.
+- Next: `/gsd-plan-phase 8` (owner skipped discuss-phase 2026-12-21; decisions in `08-CONTEXT.md`). Phase 7's owner acceptance (07-14 Tasks 2–3, with restore cases 9, 10 and 7) runs after Phase 8, when the window can add games.
 - Open from the interim review (2026-12-21): a formal code review of 07-08 to 07-13 (`07-REVIEW-INTERIM.md` covers 07-01 to 07-07); Phase 8 adds its flows as their own classes instead of widening `ShellStartup` (28 constructor parameters) and `ShellActions` (21).
 - Phase 5 is complete (2026-12-16): verification passed 12/12, UAT 10 of 10. UAT tests 7, 9 and 10 were accepted without a test run and move to the Phase 7 UAT.
 - Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
