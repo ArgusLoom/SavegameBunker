@@ -41,7 +41,7 @@
     {
       "number": "8",
       "name": "Remaining UI",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "9",
@@ -54,5 +54,5 @@
     "label": "Debug the blocker",
     "reason": "Blocked · 2 blocker(s) — resolve before continuing"
   },
-  "updated_at": "2026-12-22T22:17:30.383Z"
+  "updated_at": "2026-12-22T22:40:04.166Z"
 }
