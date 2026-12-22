@@ -245,10 +245,8 @@
                 Orientation="Horizontal">
                 <ui:Button
                     x:Name="AddGameButton"
-                    Content="{x:Static p:Strings.Shell_AddGame}"
-                    IsEnabled="False"
-                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                    ToolTipService.ShowOnDisabled="True">
+                    Command="{Binding AddGame.Command}"
+                    Content="{x:Static p:Strings.Shell_AddGame}">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Add24" />
                     </ui:Button.Icon>

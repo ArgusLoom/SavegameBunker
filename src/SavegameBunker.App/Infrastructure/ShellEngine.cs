@@ -165,6 +165,7 @@ internal sealed class ShellEngine : IShellEngine
         }
 
         List<LayoutGame> games = [];
+        bool inList = false;
         foreach (CatalogGame entry in catalog.Data.Games)
         {
             if (GameId.Create(entry.Id) is not { } id)
@@ -174,12 +175,19 @@ internal sealed class ShellEngine : IShellEngine
 
             if (id == game)
             {
+                inList = true;
                 games.Add(new LayoutGame(id, candidate.Value));
                 continue;
             }
 
             Result<string> save = _engine.Paths.Resolve(entry.SaveDirTemplate, null);
             games.Add(new LayoutGame(id, save.IsSuccess ? save.Value : null));
+        }
+
+        // A game that is not in the list yet (Add a game) is checked as the writer will see it: one more game beside the others.
+        if (!inList)
+        {
+            games.Add(new LayoutGame(game, candidate.Value));
         }
 
         IReadOnlyList<GameLayout> layouts = await _engine.Layout.CheckAsync(backupRoot, games, cancellationToken).ConfigureAwait(false);

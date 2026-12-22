@@ -172,6 +172,44 @@
         </DataTemplate>
 
         <!--
+            The content of the Add a game dialog (artboard 29): the name, the line that says why a name cannot be used, then the save
+            folder's field with its live check. The words come from the view model or from Strings.resx, never from here.
+        -->
+        <DataTemplate DataType="{x:Type vm:AddGameViewModel}">
+            <StackPanel>
+                <TextBlock
+                    Margin="0,0,0,4"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.AddGame_NameLabel}" />
+                <ui:TextBox
+                    x:Name="AddGameName"
+                    AutomationProperties.AutomationId="AddGameName"
+                    Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock
+                    x:Name="AddGameIdMessage"
+                    Margin="0,6,0,0"
+                    Text="{Binding IdMessage}"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IdMessage}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock
+                    Margin="0,16,0,4"
+                    Style="{StaticResource LabelText}"
+                    Text="{x:Static p:Strings.AddGame_FolderLabel}" />
+                <ContentControl Content="{Binding Choice}" ContentTemplate="{StaticResource FolderFieldTemplate}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!--
             The content of the copy offer (artboard 31): the new folder and the current folder as two label rows, each with its facts
             under the path. A long path wraps inside the dialog and never pushes the buttons out of the window.
         -->

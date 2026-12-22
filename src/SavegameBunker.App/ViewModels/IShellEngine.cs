@@ -122,7 +122,8 @@ internal interface IShellEngine
     /// <summary>
     /// Looks at <paramref name="folderText"/> as the new save folder of <paramref name="game"/>: expands it, walks it for the count and
     /// size, and checks it against the backup folder of <paramref name="catalog"/> with the candidate in place of the game's own folder,
-    /// as the writer does before it accepts the change. Reads only; call it off the UI thread.
+    /// as the writer does before it accepts the change. A <paramref name="game"/> the list does not hold is checked as one more game,
+    /// which is how Add a game asks before the game exists. Reads only; call it off the UI thread.
     /// </summary>
     Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken);
 

@@ -75,6 +75,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
         _changeSaveFolder = new ChangeSaveFolderFlow(engine, platform, dialogs, ui, _changes);
+        var context = new ShellContext(
+            engine, ui, dialogs, platform, gate, _changes, Rows, Detail, _sweep, Snackbar, () => _catalog, ObserveAsync, task => FlowTask = task);
+        AddGame = new AddGameFlow(context);
         _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)), copyYield, clock);
         _actions = new ShellActions(
             engine, ui, clock, dialogs, gate, _sweep, Rows, Band, Detail, Snackbar, _chooser, _changes, _rootChange,
@@ -273,6 +276,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Opens the Change save folder dialog of the game of the row a menu or a notice was used on; the row is the parameter (UI-SPEC section 9).</summary>
     public RelayCommand<object> ChangeSaveFolderCommand { get; }
 
+    /// <summary>Add a game: its command opens the dialog (APP-13).</summary>
+    public AddGameFlow AddGame { get; }
+
     /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
     public RelayCommand<object> OpenSaveFolderCommand { get; }
 
@@ -427,6 +433,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             ShowColumns = !ShowFirstRun && !ShowListNotLoaded;
             IsLoading = false;
             BackUpCommand.NotifyCanExecuteChanged();
+            AddGame.Command.NotifyCanExecuteChanged();
             if (selectAtStart)
             {
                 _start.SelectAtStart(useLastGame);

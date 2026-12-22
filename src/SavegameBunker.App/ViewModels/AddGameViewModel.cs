@@ -1,16 +1,50 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using SavegameBunker.Core.Domain;
 
 namespace SavegameBunker.App.ViewModels;
 
-/// <summary>The content of the Add a game dialog. Stub: the flow is not built yet.</summary>
+/// <summary>
+/// The content of the Add a game dialog (UI-SPEC section 9, artboard 29): the name, the save folder with its live check, and whether Add
+/// game may be pressed. The name has to give an id the list does not hold, because the id names the game's folder under the backup
+/// folder (CONT-01).
+/// </summary>
 internal sealed partial class AddGameViewModel : ObservableObject
 {
-    public AddGameViewModel(FolderChoiceViewModel choice) => Choice = choice;
+    private readonly HashSet<string> _takenIds;
+
+    /// <summary>Creates the content.</summary>
+    /// <param name="takenIds">The ids of the games in the list; they are compared without regard to case.</param>
+    /// <param name="choice">The folder field, Browse and the live check.</param>
+    public AddGameViewModel(IEnumerable<string> takenIds, FolderChoiceViewModel choice)
+    {
+        ArgumentNullException.ThrowIfNull(takenIds);
+        ArgumentNullException.ThrowIfNull(choice);
+        _takenIds = new HashSet<string>(takenIds, StringComparer.OrdinalIgnoreCase);
+        Choice = choice;
+        AddState = new DialogButtonState { IsEnabled = false };
+        choice.UseState.PropertyChanged += (_, _) => UpdateAddState();
+    }
 
     /// <summary>The typed name.</summary>
     [ObservableProperty]
     public partial string Name { get; set; } = string.Empty;
 
-    /// <summary>The folder field with its live check.</summary>
+    /// <summary>Why the name cannot be used, worded; null while there is nothing to say.</summary>
+    [ObservableProperty]
+    public partial string? IdMessage { get; private set; }
+
+    /// <summary>The folder field, Browse and the live check of the save folder.</summary>
     public FolderChoiceViewModel Choice { get; }
+
+    /// <summary>Whether Add game may be pressed; the dialog's button follows it.</summary>
+    public DialogButtonState AddState { get; }
+
+    partial void OnNameChanged(string value) => UpdateAddState();
+
+    private void UpdateAddState()
+    {
+        // A blank name derives an empty id, which is not valid.
+        string id = GameId.Derive(Name);
+        AddState.IsEnabled = GameId.IsValid(id) && !_takenIds.Contains(id) && Choice.UseState.IsEnabled;
+    }
 }

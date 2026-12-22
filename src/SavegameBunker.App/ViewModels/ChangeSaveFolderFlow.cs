@@ -2,13 +2,10 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
-using SavegameBunker.Core.Layout;
-using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -68,13 +65,13 @@ internal sealed class ChangeSaveFolderFlow
         ConcurrentDictionary<string, string> usable = new(StringComparer.Ordinal);
         async Task<FolderCheck> Check(string text, CancellationToken token)
         {
-            Looked looked = await LookAsync(catalog, game, text, token).ConfigureAwait(false);
-            if (looked.Check.Kind == FolderCheckKind.Usable && looked.Resolved is { } resolved)
+            (FolderCheck check, string? resolved) = await LookAsync(catalog, game, text, token).ConfigureAwait(false);
+            if (resolved is not null)
             {
                 usable[text.Trim()] = resolved;
             }
 
-            return looked.Check;
+            return check;
         }
 
         var choice = new FolderChoiceViewModel(Check, current => PickAsync(name, current ?? currentFolder), _ui);
@@ -105,43 +102,19 @@ internal sealed class ChangeSaveFolderFlow
             .ConfigureAwait(false);
     }
 
-    private async Task<Looked> LookAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken)
+    private async Task<(FolderCheck Check, string? Resolved)> LookAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(folderText);
         string text = folderText.Trim();
         if (text.Length == 0)
         {
-            return new Looked(new FolderCheck(FolderCheckKind.None, string.Empty), null);
+            return (new FolderCheck(FolderCheckKind.None, string.Empty), null);
         }
 
         try
         {
-            SaveFolderProbe probe = await _engine.ProbeSaveFolderAsync(catalog, game, text, cancellationToken).ConfigureAwait(false);
-            if (probe.Resolved is not { } resolved)
-            {
-                return new Looked(new FolderCheck(FolderCheckKind.Invalid, Strings.FolderChoice_Invalid), null);
-            }
-
-            if (probe.Overlap is { } overlap)
-            {
-                ErrorCode code = overlap.Relation == OverlapRelation.SaveFolderContainsBackup
-                    ? ErrorCode.LayoutSaveFolderContainsBackup
-                    : ErrorCode.LayoutSaveFolderInsideBackup;
-                return new Looked(new FolderCheck(FolderCheckKind.Overlap, Messages.Describe(OperationError.Of(code, probe.BackupFolder ?? string.Empty))), null);
-            }
-
-            if (probe.CannotCheck)
-            {
-                return new Looked(new FolderCheck(FolderCheckKind.CannotCheck, Strings.FolderChoice_CannotCheck), null);
-            }
-
-            return probe.Kind switch
-            {
-                SaveFolderKind.Missing => new Looked(new FolderCheck(FolderCheckKind.Invalid, Strings.SaveFolder_Missing), null),
-                SaveFolderKind.Unreadable => new Looked(new FolderCheck(FolderCheckKind.CannotCheck, Strings.SaveFolder_Unreadable), null),
-                _ => new Looked(new FolderCheck(FolderCheckKind.Usable, Describe(probe)), resolved),
-            };
+            return SaveFolderCheck.Describe(await _engine.ProbeSaveFolderAsync(catalog, game, text, cancellationToken).ConfigureAwait(false));
         }
         catch (OperationCanceledException)
         {
@@ -151,20 +124,8 @@ internal sealed class ChangeSaveFolderFlow
         catch (Exception)
 #pragma warning restore CA1031
         {
-            return new Looked(new FolderCheck(FolderCheckKind.CannotCheck, Strings.FolderChoice_CannotCheck), null);
+            return (new FolderCheck(FolderCheckKind.CannotCheck, Strings.FolderChoice_CannotCheck), null);
         }
-    }
-
-    private static string Describe(SaveFolderProbe probe)
-    {
-        CultureInfo culture = CultureInfo.CurrentCulture;
-        string size = SizeFormat.Describe(probe.TotalBytes, culture);
-        return probe.FileCount switch
-        {
-            0 => Strings.SaveFolder_FoundEmpty,
-            1 => Format(Strings.SaveFolder_FoundOne, size),
-            _ => Format(Strings.SaveFolder_FoundMany, SizeFormat.Count(probe.FileCount, culture), size),
-        };
     }
 
     // The picker starts in the typed folder when it exists. The existence check runs off the UI thread.
@@ -176,6 +137,4 @@ internal sealed class ChangeSaveFolderFlow
 
     private static string Format(string template, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(template), arguments);
-
-    private sealed record Looked(FolderCheck Check, string? Resolved);
 }

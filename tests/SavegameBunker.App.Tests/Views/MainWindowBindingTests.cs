@@ -49,7 +49,7 @@ public sealed class MainWindowBindingTests(StaHost host)
         return data;
     }
 
-    private static readonly string[] EntryButtons = ["AddGameButton", "FindGamesButton"];
+    private static readonly string[] EntryButtons = ["FindGamesButton"];
 
     private static readonly string[] FirstRunButtons = ["FirstRunFindButton", "FirstRunAddButton"];
 

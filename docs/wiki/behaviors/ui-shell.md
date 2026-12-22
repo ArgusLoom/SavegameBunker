@@ -183,7 +183,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-142 — The Phase 8 entry points are visible, disabled and say Not available yet
 - **Test:** `MainWindowBindingTests.The_Phase_8_entry_points_are_visible_disabled_and_say_not_available_yet_and_a_dropped_folder_is_refused` (App tests)
-- **Why it matters:** PA-01. Add game and Find games exist where the spec puts them but do nothing in this phase; their tooltip shows on the disabled button, and the window does not accept a dropped folder.
+- **Why it matters:** PA-01. Find games exists where the spec puts it but does nothing yet (Add game works since 08-01, [BHV-UI-254](#bhv-ui-254--a-game-added-in-the-dialog-is-in-the-games-list-in-the-window-and-selected-and-its-folder-is-checked-as-the-writer-checks-it)); their tooltip shows on the disabled button, and the window does not accept a dropped folder.
 
 ### BHV-UI-143 — The first run shows the centre message and no band
 - **Test:** `MainWindowBindingTests.The_first_run_shows_the_centre_message_without_a_band_and_its_buttons_are_the_Phase_8_entry_points` (App tests)
