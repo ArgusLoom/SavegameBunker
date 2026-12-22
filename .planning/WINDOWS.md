@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 1
+open_count: 2
 waived_count: 0
 fixed_count: 0
-total_count: 1
-last_updated: 2026-12-17T22:55:21.997Z
+total_count: 2
+last_updated: 2026-12-22T22:39:47.887Z
 ---
 
 # Broken Windows Ledger
@@ -16,6 +16,7 @@ last_updated: 2026-12-17T22:55:21.997Z
 | id | phase | kind | file | line | description | status | reason | recorded_at | resolved_at |
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
 | 1 | 07 | deviation | src/SavegameBunker.App/ViewModels/RowListViewModel.cs |  | Leftover-folder warnings set at the start are dropped by a later Refresh (rows reload) until the next start; 07-10 only asks for them at the start | open |  | 2026-12-17T22:55:21.997Z |  |
+| 2 | 08 | stub | src/SavegameBunker.App/ViewModels/AddGameViewModel.cs |  | IdMessage is bound but never set; an unusable or taken name has no words until 08-02 | open |  | 2026-12-22T22:39:47.887Z |  |
 
 ````json
 [
@@ -29,6 +30,19 @@ last_updated: 2026-12-17T22:55:21.997Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-12-17T22:55:21.997Z",
+    "resolved_at": null,
+    "milestone": "v2.0"
+  },
+  {
+    "id": 2,
+    "kind": "stub",
+    "phase": "08",
+    "file": "src/SavegameBunker.App/ViewModels/AddGameViewModel.cs",
+    "line": null,
+    "description": "IdMessage is bound but never set; an unusable or taken name has no words until 08-02",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-12-22T22:39:47.887Z",
     "resolved_at": null,
     "milestone": "v2.0"
   }
