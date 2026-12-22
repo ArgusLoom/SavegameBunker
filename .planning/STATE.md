@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 07
-current_phase_name: App shell
+current_phase: 08
+current_phase_name: Remaining UI
 status: executing
 stopped_at: Phase 7 interim review fixed; 07-14 Tasks 2-3 wait until after Phase 8
-last_updated: "2026-12-21T22:37:20.839Z"
-last_activity: 2026-12-21
-last_activity_desc: Phase 7 interim review, its three fixes, docs refreshed
-state_head: df61c4969e8f4ff4b6368370740b6fd5517be653
+last_updated: "2026-12-22T22:17:30.327Z"
+last_activity: 2026-12-22
+last_activity_desc: Phase 08 execution started
+state_head: 048d12903c744a91e60c9e4e13875f99a52a9e26
 progress:
   total_phases: 9
   completed_phases: 6
@@ -25,14 +25,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 07 — App shell
+**Current focus:** Phase 08 — Remaining UI
 
 ## Current Position
 
-Phase: 07 (App shell) — EXECUTING, waits for the owner acceptance after Phase 8
-Plan: 07-01 to 07-13 done; 07-14 Task 1 done (`b0b76f3`), Tasks 2–3 (owner steps) moved after Phase 8 by the owner (2026-12-18)
-Status: Ready to plan Phase 8
-Last activity: 2026-12-21 — interim review of the refactoring so far; three defects fixed red-first
+Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
+Plan: 1 of 18
+Status: Executing Phase 08
+Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
