@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "What the v2 main window does through the operation queue: a backup from the window, the view-model boundary, when a command may start or cancel, one writer of row state, and a faulted body"
-last_verified: 2026-12-21
+last_verified: 2026-12-22
 status: stable
 applies_to: v2
 sources:
@@ -13,6 +13,7 @@ sources:
   - .planning/phases/07-app-shell/07-10-PLAN.md
   - .planning/phases/07-app-shell/07-11-PLAN.md
   - .planning/phases/07-app-shell/07-12-PLAN.md
+  - .planning/phases/08-remaining-ui/08-01-PLAN.md
   - 11887e8
 ---
 
@@ -575,3 +576,8 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `UiPitfallTests.Every_string_read_from_eight_threads_at_once_gives_the_text_one_read_gives`
 - **Test:** `UiPitfallTests.Every_counted_sentence_has_a_singular_and_a_plural_that_differ`
 - **Why it matters:** APP-12, the UI pitfall "silent resource failures". Every string of the app read from eight threads at once is the text a single read gives. Each `_One` sentence has a plural (`_Many`, or the unmarked key for `Band_Cap_Counts`) that differs from it, and each `_Many` has a singular, so "1 games" and "1 minutes ago" cannot ship.
+
+### BHV-UI-254 — A game added in the dialog is in the games list, in the window and selected, and its folder is checked as the writer checks it
+- **Test:** `ShellTracerTests.A_game_added_in_the_dialog_is_written_to_the_games_list_and_selected_in_the_list`
+- **Test:** `ShellTracerTests.A_folder_inside_the_backup_folder_is_refused_for_a_new_game_by_the_real_engine`
+- **Why it matters:** APP-13, the tracer of Phase 8. Add game in the list footer opens the dialog "Add a game": a name and a save folder with the live check of Change save folder. The check asks the engine with the new game as one more game beside the list, so a folder inside or around the backup folder is refused before the player can press Add game (CAT-03), and the writer checks it again. The game is written through the one writer path with the id derived from its name and the folder's portable form, the list shows and selects it, a search that would hide it is cleared, and the snackbar says "Added {name}.".

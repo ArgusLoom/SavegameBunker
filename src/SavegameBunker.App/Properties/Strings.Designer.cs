@@ -3720,5 +3720,53 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Crash_Close", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Add a game.
+        /// </summary>
+        public static string AddGame_Title {
+            get {
+                return ResourceManager.GetString("AddGame_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string AddGame_NameLabel {
+            get {
+                return ResourceManager.GetString("AddGame_NameLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Save folder.
+        /// </summary>
+        public static string AddGame_FolderLabel {
+            get {
+                return ResourceManager.GetString("AddGame_FolderLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add game.
+        /// </summary>
+        public static string AddGame_Add {
+            get {
+                return ResourceManager.GetString("AddGame_Add", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Added {0}..
+        /// </summary>
+        public static string AddGame_Saved {
+            get {
+                return ResourceManager.GetString("AddGame_Saved", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the save folder of the new game.
+        /// </summary>
+        public static string AddGame_PickTitle {
+            get {
+                return ResourceManager.GetString("AddGame_PickTitle", resourceCulture);
+            }
+        }
     }
 }

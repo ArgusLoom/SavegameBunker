@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-22] update | Add a game, the tracer of Phase 8
+
+Added BHV-UI-254 to `behaviors/ui-shell.md`: a game added from the list footer reaches games.json, the list and the selection, and its save folder is checked against the backup folder by the real engine before Add game is enabled.
+
 ## [2026-12-21] update | phase 7 interim review, folder switch, close and settings
 
 `behaviors/ui-shell.md` updates three entries after the interim review (fix `11887e8`). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.

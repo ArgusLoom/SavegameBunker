@@ -1804,4 +1804,28 @@
     <value>Close</value>
     <comment>The default button of the unexpected-error dialog; it only dismisses.</comment>
   </data>
+  <data name="AddGame_Title" xml:space="preserve">
+    <value>Add a game</value>
+    <comment>Title of the Add a game dialog (UI-SPEC section 9).</comment>
+  </data>
+  <data name="AddGame_NameLabel" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label of the name field of the Add a game dialog.</comment>
+  </data>
+  <data name="AddGame_FolderLabel" xml:space="preserve">
+    <value>Save folder</value>
+    <comment>Label of the folder field of the Add a game dialog (artboard 29).</comment>
+  </data>
+  <data name="AddGame_Add" xml:space="preserve">
+    <value>Add game</value>
+    <comment>Button of the Add a game dialog that writes the game to the games list.</comment>
+  </data>
+  <data name="AddGame_Saved" xml:space="preserve">
+    <value>Added {0}.</value>
+    <comment>Snackbar after a game was added; {0} is the game.</comment>
+  </data>
+  <data name="AddGame_PickTitle" xml:space="preserve">
+    <value>Choose the save folder of the new game</value>
+    <comment>Title of the folder picker opened from the Add a game dialog.</comment>
+  </data>
 </root>
