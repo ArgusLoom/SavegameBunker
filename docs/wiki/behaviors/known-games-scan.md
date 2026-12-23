@@ -171,6 +171,14 @@ The order of the rules matters: a game that is both shared and already known is 
 - **Test:** `KnownGamesScannerTests.The_scan_opens_no_file_and_changes_nothing` (Core tests)
 - **Why it matters:** T-04-31. A fault-injecting file seam sees no shared read and no counted call, so a scan never touches a file a game holds and never downloads a cloud placeholder.
 
+### BHV-SCAN-109 — The scan reports how far it is, in order, and nothing after a cancel
+- **Test:** `KnownGamesScannerTests.Progress_counts_the_folders_it_walks_and_the_games_it_found`, `KnownGamesScannerTests.Reports_never_go_backwards_while_folders_are_walked_at_the_same_time`, `KnownGamesScannerTests.A_cancelled_scan_stops_and_reports_nothing_more`, `KnownGamesScannerTests.A_scan_without_a_progress_sink_gives_the_same_result` (Core tests)
+- **Why it matters:** APP-13, 06-UI-SPEC section 10: the scanning dialog says how many games it has checked, how many it found and which one it is on. A report goes out when the walk of a folder starts and when it ends. The total is the number of folders to walk; a shared or already known entry is not counted, and with nothing to walk no report goes out. Walks run at the same time, and a figure never goes down.
+
+### BHV-SCAN-110 — A hit was last played when its newest file was written
+- **Test:** `KnownGamesScannerTests.A_hit_was_last_played_when_its_newest_file_was_written` (Core tests)
+- **Why it matters:** APP-13, 06-UI-SPEC section 10: the results list the most recently played game first. The time comes from the metadata the walk already reads, so no save file is opened.
+
 ## Known-games suggestions
 
 `KnownGamesRanking` in `SavegameBunker.Core.KnownGames` is the order of the Add a game type-ahead in v2 (APP-13, 06-UI-SPEC section 10). It is a new function beside `KnownGamesCatalog.Find`, which keeps v1's order.

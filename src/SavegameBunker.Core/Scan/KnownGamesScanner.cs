@@ -14,7 +14,10 @@ namespace SavegameBunker.Core.Scan;
 /// <param name="ResolvedPath">The save folder the template resolved to.</param>
 /// <param name="FileCount">The number of files the walk read in that folder.</param>
 /// <param name="TotalBytes">The total length of those files.</param>
-public sealed record ScanHit(string GameId, string DisplayName, string ResolvedPath, int FileCount, long TotalBytes);
+/// <param name="LastPlayedUtc">The newest last-write time of those files, taken as when the game was last played.</param>
+public sealed record ScanHit(string GameId, string DisplayName, string ResolvedPath, int FileCount, long TotalBytes, DateTime? LastPlayedUtc = null);
+
+public sealed record ScanProgress(int Checked, int Total, int Found, string? Current);
 
 /// <summary>What a scan found and what it left out.</summary>
 /// <param name="Hits">The hits, sorted by display name.</param>
@@ -65,6 +68,9 @@ public sealed class KnownGamesScanner
             .Select(group => group.Key)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
+
+    public Task<ScanResult> ScanAsync(IReadOnlyList<KnownGame> table, IReadOnlyList<CatalogGame> catalog, IProgress<ScanProgress>? progress, CancellationToken ct) =>
+        ScanAsync(table, catalog, ct);
 
     /// <summary>
     /// Scans <paramref name="table"/>. The order is the one v1 used: shared templates are named first, before

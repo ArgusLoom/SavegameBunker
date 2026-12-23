@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | scan progress and last played
+
+Added BHV-SCAN-109 (progress of the scan, order of the reports, cancel) and 110 (last played of a hit) to `behaviors/known-games-scan.md`.
+
 ## [2026-12-23] update | known-games suggestions
 
 Added the section "Known-games suggestions" to `behaviors/known-games-scan.md`: BHV-SCAN-106 (what is compared), 107 (rank order and tie-break), 108 (limit, total, blank text).
