@@ -463,7 +463,7 @@ Plans:
   3. Every dialog and menu popup is usable at 125-150 % text scaling (APP-14)
   4. Ctrl+B and Ctrl+R act on the selection with a focused search box and after filtering, never on a stale selection (APP-14)
   5. The UI acceptance script passes completely against the current approved copy and the wiki's UI pitfalls for these dialogs each have an App test or a dated deferral, closing the checklist APP-12 opened (APP-13, APP-14)
-**Plans**: 15/18 plans executed, run one after another
+**Plans**: 16/18 plans executed, run one after another
 Plans:
 **Wave 1**
 - [x] 08-01-PLAN.md — tracer: Add a game end to end, ShellContext, the save-folder probe for a new game
@@ -511,7 +511,7 @@ Plans:
 - [x] 08-15-PLAN.md — Ctrl+B and Ctrl+R on the visible focused game (D-04), every dialog and popup at 125 and 150 percent
 
 **Wave 16** *(blocked on Wave 15 completion)*
-- [ ] 08-16-PLAN.md — last placeholder, SPEC, DECISIONS, wishlist
+- [x] 08-16-PLAN.md — last placeholder, SPEC, DECISIONS, wishlist
 
 **Wave 17** *(blocked on Wave 16 completion)*
 - [ ] 08-17-PLAN.md — wiki deferrals, pitfall checklist, acceptance script
@@ -552,7 +552,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 5. Restore | 11/11 | Complete    | 2026-12-16 |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 13/14 | In Progress | - |
-| 8. Remaining UI | 15/18 | In Progress | - |
+| 8. Remaining UI | 16/18 | In Progress | - |
 | 9. Cutover | 0/0 | Not started | - |
 
 ## History
