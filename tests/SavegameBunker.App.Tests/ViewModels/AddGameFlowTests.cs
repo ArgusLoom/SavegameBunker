@@ -820,7 +820,7 @@ public sealed class AddGameFlowTests(StaHost host)
                 Assert.Equal(row.IsSelected, bar.IsVisible);
                 if (row.IsSelected)
                 {
-                    Assert.Equal(3, bar.ActualWidth);
+                    Assert.Equal(3, bar.Width); // The drawn width is rounded to whole pixels of the display.
                     Assert.Same(Application.Current.FindResource("SavegameBunkerAccentBrush"), bar.Background);
                 }
             }
