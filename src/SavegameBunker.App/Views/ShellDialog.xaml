@@ -67,9 +67,10 @@
                     </Style>
                 </ui:SymbolIcon.Style>
             </ui:SymbolIcon>
+            <!--  The room beside the icon in a dialog that scrolls (497 less 36, 16 and 20); a row of a StackPanel sets no limit.  -->
             <TextBlock
                 x:Name="FolderStatusText"
-                MaxWidth="440"
+                MaxWidth="424"
                 Text="{Binding StatusText}"
                 TextWrapping="Wrap">
                 <TextBlock.Style>
