@@ -25,6 +25,9 @@ internal enum CatalogChangeOutcome
 
     /// <summary>The operation threw; the status text says so and nothing is known to be written.</summary>
     Faulted,
+
+    /// <summary>The change found nothing to do: nothing was written and the window shows the list the session holds.</summary>
+    Unchanged,
 }
 
 /// <summary>The result of <see cref="CatalogChanges.ApplyAsync"/>.</summary>
@@ -93,7 +96,7 @@ internal sealed class CatalogChanges
     /// Applies <paramref name="change"/> to the catalog the session holds and writes the result, in a queued operation of kind
     /// CatalogWrite. A busy queue does not start it and nothing changes. A refusal is a dialog that is closed when this returns.
     /// </summary>
-    public async Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CatalogData> change, CatalogEdit edit, CancellationToken cancellationToken = default)
+    public async Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(edit);
@@ -139,11 +142,11 @@ internal sealed class CatalogChanges
 
     // The body of the operation. The result, or the failure that stopped it, reaches the caller through the task; a failure is
     // thrown again so the queue reports it to the status text as it does for any operation.
-    private async Task RunAsync(Func<CatalogData, CatalogData> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult> done, CancellationToken token)
+    private async Task RunAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult> done, CancellationToken token)
     {
         try
         {
-            CatalogData data = change(_engine.CurrentCatalog.Data);
+            CatalogData data = change(_engine.CurrentCatalog.Data) ?? _engine.CurrentCatalog.Data;
             done.TrySetResult(await _engine.SaveCatalogAsync(data, edit, token).ConfigureAwait(false));
         }
         catch (OperationCanceledException)

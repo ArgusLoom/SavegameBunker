@@ -93,6 +93,8 @@ public sealed class FindGamesViewTests(StaHost host)
             }
 
             await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted && !Visuals.All(rig.Window).OfType<ShellDialog>().Any());
+            await rig.SettleAsync();
+            Assert.Equal(Strings.Find_Cancelled, rig.Shell.Snackbar.Text);
             Assert.True(engine.GamesScanToken.IsCancellationRequested);
             Assert.Empty(engine.Saves);
             Assert.Empty(host.Binding.Errors);
@@ -205,6 +207,85 @@ public sealed class FindGamesViewTests(StaHost host)
             Assert.False(Visuals.All(rig.Window).OfType<ShellDialog>().Any(), "Enter on a row did not press the add button.");
             await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted);
             Assert.Single(engine.Saves);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-285")]
+    public async Task The_results_dialog_has_two_closed_rows_for_what_was_left_out()
+    {
+        KnownGame[] shared = [.. KnownGamesCatalog.All.Take(2)];
+        var engine = new FakeEngine(("alpha", "Alpha Quest"))
+        {
+            GamesScan = (_, _) => new ScanResult(
+                [new ScanHit("new-one", "New One", "C:/fake/found/new-one", 1, 2048, null)], [.. shared.Select(game => game.Id)], 4),
+        };
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            ShellDialog dialog = await PressFindAsync(rig, Strings.Find_ResultsTitle);
+            var already = Visuals.Get<Expander>(dialog, "FindAlready");
+            var leftOut = Visuals.Get<Expander>(dialog, "FindLeftOut");
+            Assert.True(already.IsVisible && leftOut.IsVisible);
+            Assert.False(already.IsExpanded || leftOut.IsExpanded);
+            Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_Already), "4"), already.Header);
+            Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_LeftOut), "2"), leftOut.Header);
+            static string[] Shown(Expander row) => [.. Visuals.All(row).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];
+
+            already.IsExpanded = true;
+            await rig.SettleAsync();
+            Assert.Contains(Strings.Find_AlreadyNote, Shown(already));
+            Assert.DoesNotContain("Alpha Quest", Shown(already));
+
+            leftOut.IsExpanded = true;
+            await rig.SettleAsync();
+            Assert.All(shared, game => Assert.Contains(game.DisplayName, Shown(leftOut)));
+            Assert.Equal(2, Shown(leftOut).Count(text => text == Strings.Find_LeftOutShared));
+
+            Press(DialogButton(dialog, "cancel"));
+            await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Theory]
+    [InlineData("manual")]
+    [InlineData("close")]
+    [InlineData("escape")]
+    [Trait("Behavior", "BHV-UI-282")]
+    public async Task Nothing_found_offers_Add_a_game_manually_and_Close(string act)
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"));
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            ShellDialog dialog = await PressFindAsync(rig, Strings.Find_NothingTitle);
+            Assert.Equal(Strings.FirstRun_Add, DialogButton(dialog, "manual").Content);
+            Assert.Equal(Strings.Dialog_Close, DialogButton(dialog, "close").Content);
+
+            if (act == "escape")
+            {
+                Key(dialog, System.Windows.Input.Key.Escape);
+            }
+            else
+            {
+                Press(DialogButton(dialog, act));
+            }
+
+            if (act == "manual")
+            {
+                await UntilShownAsync(rig, Strings.AddGame_Title);
+
+                // The flow in flight is the add flow.
+                Assert.False(rig.Shell.FlowTask.IsCompleted);
+                Press(DialogButton(Visuals.All(rig.Window).OfType<ShellDialog>().Single(), "cancel"));
+            }
+
+            await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted && !Visuals.All(rig.Window).OfType<ShellDialog>().Any());
+            Assert.Empty(engine.Saves);
+            Assert.Empty(host.Binding.Errors);
         });
     }
 

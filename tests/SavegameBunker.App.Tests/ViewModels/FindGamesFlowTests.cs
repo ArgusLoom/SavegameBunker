@@ -160,6 +160,7 @@ public sealed class FindGamesFlowTests
         Assert.True(engine.GamesScanToken.IsCancellationRequested);
         Assert.Equal(Strings.Find_ScanningTitle, Assert.Single(dialogs.Requests).Title);
         Assert.Empty(engine.Saves);
+        Assert.Equal(Strings.Find_Cancelled, shell.Snackbar.Text);
     }
 
     [Fact]
@@ -339,9 +340,8 @@ public sealed class FindGamesFlowTests
         await FindAsync(shell, ui, engine);
 
         Assert.Equal(
-            [Strings.Find_ScanningTitle, Strings.Find_ResultsTitle, Strings.Find_ScanningTitle],
+            [Strings.Find_ScanningTitle, Strings.Find_ResultsTitle, Strings.Find_ScanningTitle, Strings.Find_NothingTitle],
             dialogs.Requests.Select(request => request.Title));
-        Assert.Equal(Strings.Find_NothingTitle, shell.Snackbar.Text);
         Assert.Single(engine.Saves);
         Assert.Equal(["alpha", "beta", "new-one"], engine.Catalog.Data.Games.Select(game => game.Id));
     }
@@ -363,7 +363,7 @@ public sealed class FindGamesFlowTests
         Assert.Equal(
             [Strings.Find_ScanningTitle, Strings.Find_ResultsTitle, Strings.Dialog_ChangedOutside_Title],
             dialogs.Requests.Select(request => request.Title));
-        Assert.EndsWith(Fmt(Strings.Edit_Again_AddGames, "1"), Assert.Single(dialogs.Requests[2].Body), StringComparison.Ordinal);
+        Assert.EndsWith(Strings.Edit_Again_AddGames_One, Assert.Single(dialogs.Requests[2].Body), StringComparison.Ordinal);
         Assert.Equal(["alpha", "beta"], engine.Catalog.Data.Games.Select(game => game.Id));
         Assert.Equal(string.Empty, shell.Snackbar.Text);
         Assert.Equal("Alpha", shell.Rows.SearchText);
@@ -445,12 +445,111 @@ public sealed class FindGamesFlowTests
         await FindAsync(shell, ui, engine);
 
         Assert.Equal(["alpha", "beta", "new-one"], engine.Catalog.Data.Games.Select(game => game.Id));
-        Assert.Equal(Fmt(Strings.AddGame_Saved, "New One"), shell.Snackbar.Text);
+        DialogRequest taken = dialogs.Requests[^1];
+        Assert.Equal(Strings.Find_TakenTitle_One, taken.Title);
+        Assert.Equal([Strings.Find_TakenBody], taken.Body);
+        Assert.Equal(["Alpha again", "Beta twin"], taken.Entries);
+
+        // One act, one report: the dialog stands for the message.
+        Assert.Equal(string.Empty, shell.Snackbar.Text);
+    }
+
+    [Theory]
+    [InlineData(false, 2)]
+    [InlineData(true, 2)]
+    [Trait("Behavior", "BHV-UI-286")]
+    public async Task A_pick_taken_meanwhile_is_not_written_again_and_is_named(bool both, int picks)
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-alpha", "A New"), Hit("new-beta", "B New"));
+        FakeDialogs dialogs = Waiting();
+        dialogs.Answer = request =>
+        {
+            if (request.Content is not FindGamesViewModel)
+            {
+                return request.DefaultId ?? request.DismissId;
+            }
+
+            // The list gains the games while the results are open, as a change of the file that was read again does.
+            CatalogData data = engine.Catalog.Data;
+            CatalogGame[] meanwhile = [new("NEW-BETA", "Beta of the file", "C:/fake/other/beta"), new("new-alpha", "Alpha of the file", "C:/fake/other/alpha")];
+            _ = engine.SaveCatalogAsync(data with { Games = [.. data.Games, .. meanwhile.Take(both ? 2 : 1)] }, new CatalogEdit(CatalogEditKind.AddGame, null, 1), Ct);
+            engine.Saves.Clear();
+            return "add";
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        DialogRequest taken = dialogs.Requests[^1];
+        Assert.Equal(both ? Strings.Find_TakenTitle_Nothing : Strings.Find_TakenTitle_One, taken.Title);
+        Assert.Equal([Strings.Find_TakenBody], taken.Body);
+        Assert.Equal(both ? ["A New", "B New"] : ["B New"], taken.Entries);
+        Assert.Equal([Strings.Dialog_Close], taken.Buttons.Select(button => button.Text));
+        Assert.Equal(string.Empty, shell.Snackbar.Text);
+        Assert.Equal(
+            both ? ["alpha", "beta", "NEW-BETA", "new-alpha"] : ["alpha", "beta", "NEW-BETA", "new-alpha"],
+            engine.Catalog.Data.Games.Select(game => game.Id));
+        Assert.Equal("Beta of the file", engine.Catalog.Data.Games[2].DisplayName);
+        if (both)
+        {
+            Assert.Empty(engine.Saves);
+        }
+        else
+        {
+            Assert.Equal(new CatalogEdit(CatalogEditKind.AddGames, null, picks), Assert.Single(engine.Saves));
+            Assert.Equal("A New", engine.Catalog.Data.Games[3].DisplayName);
+        }
+
+        // The window shows the list as it is now, also when nothing was written.
+        Assert.Equal(4, shell.Rows.AllRows.Count);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-286")]
+    public async Task A_refused_write_adds_none_of_the_picks_and_the_dialog_says_why()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"), Hit("new-two", "New Two"));
+        OperationError overlap = OperationError.Of(ErrorCode.LayoutSaveFolderContainsBackup, "C:/fake/backups");
+        engine.SaveResult = (_, edit) => CatalogSaveResult.Refused(overlap, edit);
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Equal(
+            [Strings.Find_ScanningTitle, Strings.Find_ResultsTitle, Strings.Dialog_CatalogNotSaved_Title],
+            dialogs.Requests.Select(request => request.Title));
+        Assert.Equal(Messages.Describe(overlap) + " " + Fmt(Strings.Edit_Again_AddGames, "2"), Assert.Single(dialogs.Requests[2].Body));
+        Assert.Equal(["alpha", "beta"], engine.Catalog.Data.Games.Select(game => game.Id));
+        Assert.Equal(string.Empty, shell.Snackbar.Text);
+    }
+
+    // ---- what was left out
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-285")]
+    public void Games_of_the_list_are_counted_without_a_name_and_shared_folders_are_named()
+    {
+        KnownGame[] shared = [.. KnownGamesCatalog.All.Take(2)];
+        var content = new FindGamesViewModel(new ScanResult([Hit("new-one", "New One")], [.. shared.Select(game => game.Id)], 4), TimeProvider.System);
+
+        Assert.Equal(Fmt(Strings.Find_Already, Count(4)), content.AlreadyText);
+        Assert.Equal(Fmt(Strings.Find_LeftOut, Count(2)), content.LeftOutText);
+        Assert.Equal(shared.Select(game => game.DisplayName), content.LeftOut);
+
+        var nothing = new FindGamesViewModel(Found(Hit("new-one", "New One")), TimeProvider.System);
+        Assert.Null(nothing.AlreadyText);
+        Assert.Null(nothing.LeftOutText);
+        Assert.Empty(nothing.LeftOut);
     }
 
     [Fact]
     [Trait("Behavior", "BHV-UI-282")]
-    public async Task A_scan_without_a_hit_shows_no_results_and_says_that_nothing_new_was_found()
+    public async Task A_scan_without_a_hit_shows_no_results_and_says_how_many_games_were_checked()
     {
         FakeEngine engine = Two();
         FakeDialogs dialogs = Waiting();
@@ -459,8 +558,15 @@ public sealed class FindGamesFlowTests
 
         await FindAsync(shell, ui, engine);
 
-        Assert.Equal(Strings.Find_ScanningTitle, Assert.Single(dialogs.Requests).Title);
-        Assert.Equal(Strings.Find_NothingTitle, shell.Snackbar.Text);
+        Assert.Equal([Strings.Find_ScanningTitle, Strings.Find_NothingTitle], dialogs.Requests.Select(request => request.Title));
+        DialogRequest nothing = dialogs.Requests[1];
+
+        // The size of the bundled table, the number the scanning dialog counts against; no report of the scan is needed for it.
+        Assert.Equal([Fmt(Strings.Find_NothingBody, Count(KnownGamesCatalog.All.Count)), Strings.Find_NothingReason], nothing.Body);
+        Assert.Equal([Strings.FirstRun_Add, Strings.Dialog_Close], nothing.Buttons.Select(button => button.Text));
+        Assert.Equal("close", nothing.DefaultId);
+        Assert.Equal("close", nothing.DismissId);
+        Assert.Equal(string.Empty, shell.Snackbar.Text);
         Assert.Empty(engine.Saves);
     }
 }

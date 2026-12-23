@@ -4042,5 +4042,122 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Find_SelectNone", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already in your list {0}.
+        /// </summary>
+        public static string Find_Already {
+            get {
+                return ResourceManager.GetString("Find_Already", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not added again..
+        /// </summary>
+        public static string Find_AlreadyNote {
+            get {
+                return ResourceManager.GetString("Find_AlreadyNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left out {0}.
+        /// </summary>
+        public static string Find_LeftOut {
+            get {
+                return ResourceManager.GetString("Find_LeftOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shares its save folder with another game.
+        /// </summary>
+        public static string Find_LeftOutShared {
+            get {
+                return ResourceManager.GetString("Find_LeftOutShared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} known games checked..
+        /// </summary>
+        public static string Find_NothingBody {
+            get {
+                return ResourceManager.GetString("Find_NothingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 known game checked..
+        /// </summary>
+        public static string Find_NothingBody_One {
+            get {
+                return ResourceManager.GetString("Find_NothingBody_One", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No save data for a game that could be added was found..
+        /// </summary>
+        public static string Find_NothingReason {
+            get {
+                return ResourceManager.GetString("Find_NothingReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Added {0} games.
+        /// </summary>
+        public static string Find_TakenTitle {
+            get {
+                return ResourceManager.GetString("Find_TakenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Added 1 game.
+        /// </summary>
+        public static string Find_TakenTitle_One {
+            get {
+                return ResourceManager.GetString("Find_TakenTitle_One", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was added.
+        /// </summary>
+        public static string Find_TakenTitle_Nothing {
+            get {
+                return ResourceManager.GetString("Find_TakenTitle_Nothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already in your list:.
+        /// </summary>
+        public static string Find_TakenBody {
+            get {
+                return ResourceManager.GetString("Find_TakenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan cancelled..
+        /// </summary>
+        public static string Find_Cancelled {
+            get {
+                return ResourceManager.GetString("Find_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please add the game again..
+        /// </summary>
+        public static string Edit_Again_AddGames_One {
+            get {
+                return ResourceManager.GetString("Edit_Again_AddGames_One", resourceCulture);
+            }
+        }
     }
 }

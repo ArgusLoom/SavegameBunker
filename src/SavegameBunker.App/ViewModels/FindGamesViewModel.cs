@@ -100,6 +100,15 @@ internal sealed class FindGamesViewModel
     /// <summary>How many games the scan found.</summary>
     public string Heading { get; }
 
+    /// <summary>How many games were left out because the list holds them, or null when none was. Their names are not told (D-06).</summary>
+    public string? AlreadyText { get; }
+
+    /// <summary>The names of the games left out because another game uses the same save folder.</summary>
+    public IReadOnlyList<string> LeftOut { get; } = [];
+
+    /// <summary>How many games <see cref="LeftOut"/> names, or null when it is empty.</summary>
+    public string? LeftOutText { get; }
+
     /// <summary>Ticks every game.</summary>
     public RelayCommand SelectAllCommand { get; }
 

@@ -1956,4 +1956,43 @@
   <data name="Find_SelectNone" xml:space="preserve">
     <value>Select none</value>
   </data>
+  <data name="Find_Already" xml:space="preserve">
+    <value>Already in your list {0}</value>
+  </data>
+  <data name="Find_AlreadyNote" xml:space="preserve">
+    <value>Not added again.</value>
+  </data>
+  <data name="Find_LeftOut" xml:space="preserve">
+    <value>Left out {0}</value>
+  </data>
+  <data name="Find_LeftOutShared" xml:space="preserve">
+    <value>Shares its save folder with another game</value>
+  </data>
+  <data name="Find_NothingBody" xml:space="preserve">
+    <value>{0} known games checked.</value>
+  </data>
+  <data name="Find_NothingBody_One" xml:space="preserve">
+    <value>1 known game checked.</value>
+  </data>
+  <data name="Find_NothingReason" xml:space="preserve">
+    <value>No save data for a game that could be added was found.</value>
+  </data>
+  <data name="Find_TakenTitle" xml:space="preserve">
+    <value>Added {0} games</value>
+  </data>
+  <data name="Find_TakenTitle_One" xml:space="preserve">
+    <value>Added 1 game</value>
+  </data>
+  <data name="Find_TakenTitle_Nothing" xml:space="preserve">
+    <value>Nothing was added</value>
+  </data>
+  <data name="Find_TakenBody" xml:space="preserve">
+    <value>Already in your list:</value>
+  </data>
+  <data name="Find_Cancelled" xml:space="preserve">
+    <value>Scan cancelled.</value>
+  </data>
+  <data name="Edit_Again_AddGames_One" xml:space="preserve">
+    <value>Please add the game again.</value>
+  </data>
 </root>

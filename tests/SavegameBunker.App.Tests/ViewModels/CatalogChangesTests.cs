@@ -57,6 +57,21 @@ public sealed class CatalogChangesTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-154")]
+    public async Task A_change_that_finds_nothing_to_do_writes_nothing_and_shows_the_list_the_session_holds()
+    {
+        using var setup = await Setup.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
+        byte[] before = setup.Bytes();
+
+        CatalogChangeResult result = await setup.Changes.ApplyAsync(_ => null, AddEmber, Ct);
+
+        Assert.Equal(CatalogChangeOutcome.Unchanged, result.Outcome);
+        Assert.Equal(before, setup.Bytes());
+        Assert.Same(setup.Engine.CurrentCatalog, Assert.Single(setup.Shown));
+        Assert.Empty(setup.Dialogs.Requests);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-154")]
     public async Task A_change_cannot_start_while_another_operation_runs_and_the_file_stays_as_it_was()
     {
         using var setup = await Setup.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
