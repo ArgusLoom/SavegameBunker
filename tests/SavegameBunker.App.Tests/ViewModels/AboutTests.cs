@@ -15,7 +15,7 @@ namespace SavegameBunker.App.Tests.ViewModels;
 
 /// <summary>
 /// APP-10, UI-SPEC sections 7 and 9: About and the log folder. About names the product, the assembly version the title bar shows, the build
-/// date and the sentence, and opens the log folder; the Settings menu holds every entry of section 7 and only the theme entries are off.
+/// date and the sentence, and opens the log folder; the Settings menu holds every entry of section 7 and every entry is on.
 /// </summary>
 [Collection(StaFixtureDefinition.Name)]
 public sealed class AboutTests(StaHost host)
@@ -143,7 +143,7 @@ public sealed class AboutTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-225")]
-    public async Task The_Settings_menu_holds_every_entry_of_the_spec_and_only_the_theme_is_off()
+    public async Task The_Settings_menu_holds_every_entry_of_the_spec_and_every_entry_is_on()
     {
         using AppWorld world = AppWorld.Create();
         Directory.CreateDirectory(Path.GetDirectoryName(world.SettingsFile)!);
@@ -171,9 +171,11 @@ public sealed class AboutTests(StaHost host)
             ];
             MenuItem[] items = [.. menu.Items.OfType<MenuItem>()];
             Assert.Equal(expected, items.Select(item => (string)item.Header));
-            Assert.Equal(
-                [Strings.Menu_Theme, Strings.Menu_ThemeFollow, Strings.Menu_ThemeLight, Strings.Menu_ThemeDark],
-                items.Where(item => !item.IsEnabled).Select(item => (string)item.Header));
+            // Only the caption over the theme entries is off; the three under it are menu items that show which one is in place.
+            Assert.Equal([Strings.Menu_Theme], items.Where(item => !item.IsEnabled).Select(item => (string)item.Header));
+            MenuItem[] themes = [.. items.Where(item => (string)item.Header is var header && (header == Strings.Menu_ThemeFollow || header == Strings.Menu_ThemeLight || header == Strings.Menu_ThemeDark))];
+            Assert.All(themes, item => Assert.True(item.IsCheckable));
+            Assert.Equal([true, false, false], themes.Select(item => item.IsChecked));
             Assert.Equal("retro.json", items.First(item => (string)item.Header == Strings.Menu_Reopen).InputGestureText);
 
             // The caption on top names the backup folder the sweep found.

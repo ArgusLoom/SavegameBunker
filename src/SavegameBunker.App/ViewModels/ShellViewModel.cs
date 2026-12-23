@@ -94,6 +94,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             () => QueueMayStart, _actions.BackUpGames, BeginLoading, EndLoadingAfterFault, ShowOffer,
             OpenFolderAt, OpenGamesList, ReportUnexpected, ObserveAsync, task => FlowTask = task);
         Gate = gate;
+        Theme = new ThemeSwitcher(gate);
         ShowColumns = true;
 
         // A game that has not been checked has no Back up (UI-SPEC section 12.2); the gate adds the queue.
@@ -207,6 +208,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Shows the About dialog.</summary>
     public RelayCommand<object> AboutCommand => _about;
+
+    /// <summary>The theme choice of the Settings menu, for this run only (D-01).</summary>
+    public ThemeSwitcher Theme { get; }
 
     /// <summary>The games and the selection.</summary>
     public RowListViewModel Rows { get; }
