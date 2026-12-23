@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Media;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
@@ -11,6 +12,7 @@ using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.KnownGames;
+using Wpf.Ui.Appearance;
 
 namespace SavegameBunker.App.Tests.ViewModels;
 
@@ -238,6 +240,36 @@ public sealed class WikiButtonTests(StaHost host)
             Assert.Equal([WikiUrl.ForGame("Alpha Quest")], platform.OpenedUrls);
             Assert.Empty(host.Binding.Errors);
             await CancelAsync(rig, dialog);
+        });
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-265")]
+    public async Task A_link_that_is_off_has_no_box_behind_it(ApplicationTheme theme)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            ThemeTokens.Attach(Application.Current);
+            ApplicationTheme before = ApplicationThemeManager.GetAppTheme();
+            ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            try
+            {
+                using WindowRig rig = await WindowRig.OpenAsync(Engine());
+                rig.Shell.AddGame.Command.Execute(null);
+                ShellDialog dialog = await DialogAsync(rig);
+                Button link = Visuals.Get<Button>(dialog, "WikiLink");
+                Assert.False(link.IsEnabled);
+
+                Border box = Visuals.All(link).OfType<Border>().First();
+                Assert.Equal(0, Assert.IsType<SolidColorBrush>(box.Background).Color.A);
+                await CancelAsync(rig, dialog);
+            }
+            finally
+            {
+                ApplicationThemeManager.Apply(before, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            }
         });
     }
 
