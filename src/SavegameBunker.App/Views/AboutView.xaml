@@ -11,6 +11,10 @@
         link opened. The icon is the 256 px file scaled down, so it is drawn with high
         quality scaling; the dialog's own title, icon row and Close button come from the one dialog template.
     -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
     <StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -67,26 +71,41 @@
         </WrapPanel>
 
         <!--  A live region: WPF tells a screen reader only when the event is raised, which the code behind does.  -->
-        <TextBlock
-            x:Name="AboutGuideStatus"
-            Margin="0,8,0,0"
-            AutomationProperties.AutomationId="AboutGuideStatus"
-            AutomationProperties.LiveSetting="Polite"
-            TargetUpdated="OnGuideStatusShown"
-            Text="{Binding GuideStatus, Mode=OneWay, NotifyOnTargetUpdated=True}"
-            TextWrapping="Wrap">
-            <TextBlock.Style>
-                <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+        <DockPanel Margin="0,8,0,0">
+            <DockPanel.Style>
+                <Style TargetType="DockPanel">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding GuideStatus}" Value="{x:Null}">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
-                        <DataTrigger Binding="{Binding GuideStatusIsError}" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
-                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
-            </TextBlock.Style>
-        </TextBlock>
+            </DockPanel.Style>
+            <!--  Only a guide that did not open is a failure and has the error icon (UI-SPEC section 9).  -->
+            <ui:SymbolIcon
+                Margin="0,2,6,0"
+                VerticalAlignment="Top"
+                FontSize="14"
+                Foreground="{DynamicResource SavegameBunkerBadBrush}"
+                Symbol="ErrorCircle24"
+                Visibility="{Binding GuideStatusIsError, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock
+                x:Name="AboutGuideStatus"
+                AutomationProperties.AutomationId="AboutGuideStatus"
+                AutomationProperties.LiveSetting="Polite"
+                TargetUpdated="OnGuideStatusShown"
+                Text="{Binding GuideStatus, Mode=OneWay, NotifyOnTargetUpdated=True}"
+                TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding GuideStatusIsError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DockPanel>
     </StackPanel>
 </UserControl>

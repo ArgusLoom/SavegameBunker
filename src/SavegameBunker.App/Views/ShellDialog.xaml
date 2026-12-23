@@ -105,22 +105,30 @@
                     ToolTipService.ShowOnDisabled="True">
                     <TextBlock Text="{x:Static p:Strings.AddGame_WikiLink}" />
                 </ui:Button>
-                <TextBlock
-                    x:Name="WikiStatus"
-                    Margin="0,6,0,0"
-                    Text="{Binding WikiMessage}"
-                    TextWrapping="Wrap">
-                    <TextBlock.Style>
-                        <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                <DockPanel Margin="0,6,0,0">
+                    <DockPanel.Style>
+                        <Style TargetType="DockPanel">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding WikiMessage}" Value="{x:Null}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </DockPanel.Style>
+                    <!--  A refusal carries the error icon, as the folder field does (UI-SPEC section 9).  -->
+                    <ui:SymbolIcon
+                        Margin="0,2,6,0"
+                        VerticalAlignment="Top"
+                        FontSize="14"
+                        Foreground="{DynamicResource SavegameBunkerBadBrush}"
+                        Symbol="ErrorCircle24" />
+                    <TextBlock
+                        x:Name="WikiStatus"
+                        Foreground="{DynamicResource SavegameBunkerBadBrush}"
+                        Style="{StaticResource BodyText}"
+                        Text="{Binding WikiMessage}"
+                        TextWrapping="Wrap" />
+                </DockPanel>
             </StackPanel>
         </DataTemplate>
 
@@ -217,6 +225,7 @@
             <Setter Property="Margin" Value="0,2,20,0" />
             <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerTextBrush}" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
@@ -501,22 +510,30 @@
                     Style="{StaticResource LabelText}"
                     Text="{x:Static p:Strings.AddGame_NameLabel}" />
                 <views:KnownGameNameBox />
-                <TextBlock
-                    x:Name="AddGameIdMessage"
-                    Margin="0,6,0,0"
-                    Text="{Binding IdMessage}"
-                    TextWrapping="Wrap">
-                    <TextBlock.Style>
-                        <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                <DockPanel Margin="0,6,0,0">
+                    <DockPanel.Style>
+                        <Style TargetType="DockPanel">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IdMessage}" Value="{x:Null}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </DockPanel.Style>
+                    <!--  A refusal carries the error icon, as the folder field does (UI-SPEC section 9).  -->
+                    <ui:SymbolIcon
+                        Margin="0,2,6,0"
+                        VerticalAlignment="Top"
+                        FontSize="14"
+                        Foreground="{DynamicResource SavegameBunkerBadBrush}"
+                        Symbol="ErrorCircle24" />
+                    <TextBlock
+                        x:Name="AddGameIdMessage"
+                        Foreground="{DynamicResource SavegameBunkerBadBrush}"
+                        Style="{StaticResource BodyText}"
+                        Text="{Binding IdMessage}"
+                        TextWrapping="Wrap" />
+                </DockPanel>
                 <TextBlock
                     Margin="0,16,0,4"
                     Style="{StaticResource LabelText}"

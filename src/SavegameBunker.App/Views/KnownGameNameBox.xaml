@@ -52,10 +52,20 @@
                                         <ControlTemplate TargetType="ListBoxItem">
                                             <Border
                                                 x:Name="RowSurface"
-                                                Padding="8,4"
                                                 Background="Transparent"
                                                 CornerRadius="4">
-                                                <ContentPresenter />
+                                                <Grid>
+                                                    <!--  The bar of the selected game row (GameRowItem): the tint alone is hard to see here.  -->
+                                                    <Border
+                                                        x:Name="Bar"
+                                                        Width="3"
+                                                        Height="24"
+                                                        HorizontalAlignment="Left"
+                                                        Background="{DynamicResource SavegameBunkerAccentBrush}"
+                                                        CornerRadius="2"
+                                                        Visibility="Collapsed" />
+                                                    <ContentPresenter Margin="8,4" />
+                                                </Grid>
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
@@ -63,6 +73,7 @@
                                                 </Trigger>
                                                 <Trigger Property="IsSelected" Value="True">
                                                     <Setter TargetName="RowSurface" Property="Background" Value="{DynamicResource SavegameBunkerSelBrush}" />
+                                                    <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -73,15 +84,6 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel>
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding InYourList}" Value="True">
-                                                    <Setter Property="Opacity" Value="0.55" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
                                     <DockPanel>
                                         <TextBlock
                                             Margin="8,0,0,0"
@@ -98,11 +100,21 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
+                                        <!--  Greyed by its colour, so "In your list" and the path keep their contrast.  -->
                                         <TextBlock
-                                            Style="{StaticResource BodyText}"
                                             Text="{Binding Name}"
                                             TextTrimming="CharacterEllipsis"
-                                            ToolTip="{Binding Name}" />
+                                            ToolTip="{Binding Name}">
+                                            <TextBlock.Style>
+                                                <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding InYourList}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </DockPanel>
                                     <TextBlock Text="{Binding AliasLine}" TextTrimming="CharacterEllipsis">
                                         <TextBlock.Style>
