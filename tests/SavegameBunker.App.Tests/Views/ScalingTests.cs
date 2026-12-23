@@ -68,6 +68,9 @@ public sealed class ScalingTests(StaHost host)
                 await about.OpenGuideCommand.ExecuteAsync(null);
                 await rig.SettleAsync();
                 Assert.True(Visuals.Get<TextBlock>(dialog, "AboutGuideStatus").IsVisible);
+
+                // The press scrolls a low dialog to the line (its own test below); the check of the whole dialog starts at the top.
+                Visuals.Get<ScrollViewer>(dialog, "DialogScroll").ScrollToTop();
             });
 
     [Theory]
