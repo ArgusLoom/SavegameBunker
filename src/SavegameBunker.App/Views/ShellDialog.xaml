@@ -284,10 +284,16 @@
     <!--
         The one template every dialog of the window uses (UI-SPEC section 9): an icon, a title of at most two lines whose full text is
         its tooltip, the body paragraphs, an optional list in a scrolling box of about six rows, an optional content view model, and
-        the buttons in request order. The buttons are drawn here rather than by ContentDialog's footer, so their number, order and
+        the buttons in request order. Title and buttons stay where they are; what lies between them scrolls. The buttons are drawn here rather than by ContentDialog's footer, so their number, order and
         roles are the request's and Enter and Esc mean what the request says.
     -->
-    <StackPanel MinWidth="380" MaxWidth="520">
+    <Grid MinWidth="380" MaxWidth="520">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -328,59 +334,81 @@
                 ToolTip="{Binding Title, Mode=OneWay}" />
         </Grid>
 
-        <ItemsControl
-            x:Name="DialogBody"
-            Margin="36,12,0,0"
-            ItemsSource="{Binding Body}"
-            Focusable="False">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock
-                        Margin="0,0,0,8"
-                        Style="{StaticResource BodyText}"
-                        Text="{Binding Mode=OneWay}"
-                        TextWrapping="Wrap" />
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!--
+            Everything between the title and the buttons. It scrolls when the window has no room for it, as at 150 percent in a small
+            window, so the title and the buttons stay in view. It is a Tab stop only while there is something to scroll.
+        -->
+        <ScrollViewer
+            x:Name="DialogScroll"
+            Grid.Row="1"
+            VerticalScrollBarVisibility="Auto">
+            <ScrollViewer.Style>
+                <Style BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
+                    <Setter Property="Focusable" Value="False" />
+                    <Style.Triggers>
+                        <Trigger Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+                            <Setter Property="Focusable" Value="True" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
+            <StackPanel>
+            <ItemsControl
+                x:Name="DialogBody"
+                Margin="36,12,0,0"
+                ItemsSource="{Binding Body}"
+                Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock
+                            Margin="0,0,0,8"
+                            Style="{StaticResource BodyText}"
+                            Text="{Binding Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
-        <!--  A list shows every entry in a box of about six rows (24 each) and scrolls; the box is absent without entries.  -->
-        <Border
-            x:Name="DialogEntries"
-            Margin="36,4,0,0"
-            BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
-            BorderThickness="1"
-            CornerRadius="4"
-            Visibility="Collapsed">
-            <ScrollViewer MaxHeight="144" VerticalScrollBarVisibility="Auto">
-                <ItemsControl x:Name="DialogEntryList" Margin="8,4" Focusable="False">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock
-                                Height="24"
-                                Style="{StaticResource BodyText}"
-                                Text="{Binding Mode=OneWay}"
-                                TextTrimming="CharacterEllipsis"
-                                ToolTip="{Binding Mode=OneWay}" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-        </Border>
+            <!--  A list shows every entry in a box of about six rows (24 each) and scrolls; the box is absent without entries.  -->
+            <Border
+                x:Name="DialogEntries"
+                Margin="36,4,0,0"
+                BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Visibility="Collapsed">
+                <ScrollViewer MaxHeight="144" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="DialogEntryList" Margin="8,4" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Height="24"
+                                    Style="{StaticResource BodyText}"
+                                    Text="{Binding Mode=OneWay}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{Binding Mode=OneWay}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
 
-        <ContentPresenter x:Name="DialogContent" Margin="36,12,0,0" />
+            <ContentPresenter x:Name="DialogContent" Margin="36,12,0,0" />
 
-        <!--  A closing sentence under the list and the content, in the muted colour (the damaged-entries report).  -->
-        <TextBlock
-            x:Name="DialogNote"
-            Margin="36,12,0,0"
-            Foreground="{DynamicResource SavegameBunkerT2Brush}"
-            Style="{StaticResource BodyText}"
-            TextWrapping="Wrap"
-            Visibility="Collapsed" />
+            <!--  A closing sentence under the list and the content, in the muted colour (the damaged-entries report).  -->
+            <TextBlock
+                x:Name="DialogNote"
+                Margin="36,12,0,0"
+                Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                Style="{StaticResource BodyText}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
 
         <ItemsControl
             x:Name="DialogButtons"
+            Grid.Row="2"
             Margin="0,20,0,0"
             HorizontalAlignment="Right"
             ItemsSource="{Binding Buttons}"
@@ -416,5 +444,5 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-    </StackPanel>
+    </Grid>
 </UserControl>

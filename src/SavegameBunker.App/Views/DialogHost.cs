@@ -1,3 +1,4 @@
+using System.Windows.Controls;
 using System.Windows.Threading;
 using SavegameBunker.App.ViewModels;
 using Wpf.Ui.Controls;
@@ -82,6 +83,10 @@ internal sealed class DialogHost : IShellDialogs
                 IsFooterVisible = false,
                 DialogMaxWidth = 560,
             };
+
+            // The library scrolls the whole dialog, so a tall one would take its title or its buttons out of view (APP-14). Without that
+            // scrolling the dialog gets the height there is, and the template scrolls only what lies between title and buttons.
+            ScrollViewer.SetVerticalScrollBarVisibility(dialog, ScrollBarVisibility.Disabled);
 
             view.Chosen += id =>
             {

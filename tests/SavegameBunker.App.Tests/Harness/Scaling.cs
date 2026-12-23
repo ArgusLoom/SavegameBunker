@@ -36,8 +36,9 @@ internal static class Scaling
     }
 
     /// <summary>
-    /// Asserts that <paramref name="dialog"/> and every button inside it can be seen: inside the window, and not cut by a scroll area
-    /// around them. An edge exactly on an edge is inside.
+    /// Asserts that <paramref name="dialog"/> can be seen whole, its title and its footer with it: inside the window and not cut by a
+    /// scroll area around it. Then every button inside it: a button in a scrolling part of the dialog is brought into view first, and
+    /// each one has to be inside the window, the dialog and the scroll areas around it. An edge exactly on an edge is inside.
     /// </summary>
     public static void AssertFits(FrameworkElement dialog, Window window)
     {
@@ -46,7 +47,11 @@ internal static class Scaling
         AssertInView(dialog, window, "The dialog");
         foreach (ButtonBase button in Visuals.All(dialog).OfType<ButtonBase>().Where(button => button.IsVisible))
         {
-            AssertInView(button, window, $"The button '{(button as ContentControl)?.Content}'");
+            button.BringIntoView();
+            window.UpdateLayout();
+            string what = $"The button '{(button as ContentControl)?.Content}'";
+            AssertInView(button, window, what);
+            AssertInside(BoundsIn(button, window), BoundsIn(dialog, window), what, "the dialog");
         }
     }
 
