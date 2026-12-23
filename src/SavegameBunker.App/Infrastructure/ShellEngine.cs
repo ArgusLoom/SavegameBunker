@@ -8,6 +8,7 @@ using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Paths;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
 using SavegameBunker.Core.Scan;
@@ -88,8 +89,36 @@ internal sealed class ShellEngine : IShellEngine
     public ArchiveListing ListArchives(string? backupRoot, GameId game) => _engine.Archives.List(backupRoot, game);
 
     /// <inheritdoc />
-    public Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken) =>
-        Task.FromResult(Result.Ok(archivePath));
+    public async Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(archivePath);
+        OperationError notFound = OperationError.Of(ErrorCode.ArchiveNotFound, archivePath);
+        if (!catalog.Data.Games.Any(entry => entry.Id == game.Value))
+        {
+            return Result.Fail<string>(notFound);
+        }
+
+        Result<string> root = ResolveBackupRoot(catalog);
+        if (!root.IsSuccess)
+        {
+            return Result.Fail<string>(root.Error!);
+        }
+
+        ArchiveListing listing = _engine.Archives.List(root.Value, game);
+        if (!listing.Readable)
+        {
+            return Result.Fail<string>(OperationError.Of(ErrorCode.ArchiveUnreadable, archivePath));
+        }
+
+        // Compared as text, never resolved first: a spelling the listing does not use is refused, so nothing a caller's path
+        // leads to can be reached. The file that goes is the listed one.
+        StoredArchive? listed = listing.Archives.FirstOrDefault(archive => WindowsPathComparer.Instance.Equals(archive.FullPath, archivePath));
+        return listed is null
+            ? Result.Fail<string>(notFound)
+            : await _engine.Archives.DeleteAsync(listed.FullPath, cancellationToken).ConfigureAwait(false);
+    }
 
     /// <inheritdoc />
     public BackupRootPresence ProbeRoot(string? backupRoot) => _engine.Archives.ProbeRoot(backupRoot);
