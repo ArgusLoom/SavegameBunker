@@ -34,6 +34,7 @@ public sealed partial class MainWindow : FluentWindow
         InitializeComponent();
         dialogs.Attach(DialogHostElement);
         DropTarget = new DropTarget(shell.AddGame.Command, WpfDispatcher.ForCurrentThread());
+        DropOverlay.DataContext = DropTarget;
 
         // Esc closes the snackbar when no dialog is open; a dialog takes Esc for itself before it reaches the window.
         PreviewKeyDown += (_, e) =>
@@ -86,6 +87,48 @@ public sealed partial class MainWindow : FluentWindow
     {
         _forceClose = true;
         Close();
+    }
+
+    // A save folder dragged onto the window (APP-13). The window answers on the way down (the Preview events), because a text box
+    // takes drags itself and would swallow them. Handled and Effects are both needed, or WPF never raises Drop.
+
+    /// <inheritdoc />
+    protected override void OnPreviewDragEnter(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        _ = DropTarget.EnterAsync(DropTarget.PathsOf(e.Data));
+        Answer(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewDragOver(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        DropTarget.Over();
+        Answer(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewDragLeave(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        DropTarget.Leave();
+        e.Handled = true;
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewDrop(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        Answer(e);
+        _ = DropTarget.DropAsync(DropTarget.PathsOf(e.Data));
+    }
+
+    // The cursor of the drag: copy when a drop would be taken, else no-drop.
+    private void Answer(DragEventArgs e)
+    {
+        e.Effects = DropTarget.Accepts ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
     }
 
     /// <inheritdoc />

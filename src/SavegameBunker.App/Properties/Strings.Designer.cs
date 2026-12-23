@@ -3872,5 +3872,13 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Wiki_Failed", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Drop to add this save folder as a game.
+        /// </summary>
+        public static string Drop_Overlay {
+            get {
+                return ResourceManager.GetString("Drop_Overlay", resourceCulture);
+            }
+        }
     }
 }

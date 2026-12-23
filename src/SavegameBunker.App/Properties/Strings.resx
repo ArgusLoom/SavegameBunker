@@ -1880,4 +1880,8 @@
     <value>Could not open PCGamingWiki: {0}</value>
     <comment>Line under the PCGamingWiki link when the browser could not be opened; {0} is the reason from Windows.</comment>
   </data>
+  <data name="Drop_Overlay" xml:space="preserve">
+    <value>Drop to add this save folder as a game</value>
+    <comment>Card shown over the window while a folder is dragged onto it; the path of the folder is under it.</comment>
+  </data>
 </root>

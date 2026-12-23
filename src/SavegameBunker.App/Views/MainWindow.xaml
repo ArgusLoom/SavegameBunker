@@ -9,6 +9,7 @@
     Height="760"
     MinWidth="1000"
     MinHeight="500"
+    AllowDrop="True"
     ExtendsContentIntoTitleBar="True"
     WindowBackdropType="Mica"
     WindowStartupLocation="CenterScreen">
@@ -417,6 +418,72 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Bottom"
             DataContext="{Binding Snackbar}" />
+
+        <!--
+            A save folder dragged over the window (UI-SPEC section 5): tint, dashed accent border and a card, over the title bar too. It
+            takes no hit test, so it never becomes the drop target itself. The window gives it its DropTarget.
+        -->
+        <Grid
+            x:Name="DropOverlay"
+            Grid.RowSpan="4"
+            DataContext="{x:Null}"
+            IsHitTestVisible="False"
+            Visibility="{Binding IsOverlayShown, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+            <Rectangle
+                x:Name="DropTint"
+                Fill="{DynamicResource SavegameBunkerAccentBrush}"
+                Opacity="0.1" />
+            <Rectangle
+                x:Name="DropBorder"
+                Margin="12"
+                RadiusX="8"
+                RadiusY="8"
+                Stroke="{DynamicResource SavegameBunkerAccentBrush}"
+                StrokeDashArray="4 3"
+                StrokeThickness="2" />
+            <Border
+                x:Name="DropCard"
+                Margin="32"
+                MaxWidth="560"
+                Padding="28,20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource SavegameBunkerSurfBrush}"
+                BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <DockPanel>
+                    <Border
+                        Width="48"
+                        Height="48"
+                        Margin="0,0,16,0"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource SavegameBunkerAccBgBrush}"
+                        CornerRadius="10"
+                        DockPanel.Dock="Left">
+                        <ui:SymbolIcon
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="24"
+                            Foreground="{DynamicResource SavegameBunkerAccentBrush}"
+                            Symbol="Folder24" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock
+                            x:Name="DropTitle"
+                            Style="{StaticResource TitleText}"
+                            Text="{x:Static p:Strings.Drop_Overlay}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            x:Name="DropPath"
+                            Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                            Text="{Binding ShownPath, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip="{Binding OverlayPath, Mode=OneWay}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
 
         <!--  The one dialog host: last in the tree, so it is on top of everything, the title bar included (UI-SPEC section 9).  -->
         <ui:ContentDialogHost x:Name="DialogHostElement" Grid.RowSpan="4" />
