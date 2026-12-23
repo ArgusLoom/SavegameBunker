@@ -1,8 +1,10 @@
+using System.IO;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
@@ -103,7 +105,20 @@ internal sealed class ShellEngine : IShellEngine
 
     /// <inheritdoc />
     public Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<KnownGamePlace>>([]);
+        Task.Run<IReadOnlyList<KnownGamePlace>>(
+            () =>
+            {
+                List<KnownGamePlace> places = new(KnownGamesCatalog.All.Count);
+                foreach (KnownGame game in KnownGamesCatalog.All)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    string? path = ResolveSaveFolder(game.SaveDirTemplate);
+                    places.Add(new KnownGamePlace(game, path, path is not null && Directory.Exists(path)));
+                }
+
+                return places;
+            },
+            cancellationToken);
 
     /// <inheritdoc />
     public CatalogLoad CurrentCatalog => (_session ?? throw new InvalidOperationException("No catalog was opened.")).Current;

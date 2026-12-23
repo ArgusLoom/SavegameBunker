@@ -73,6 +73,12 @@ public sealed partial class ShellDialog : UserControl
     // Esc is the dismissing button. Enter is the default button when the focus is not on a button of its own, which presses itself.
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // An open suggestion list takes both keys itself: they close it or take a row, and never end the dialog.
+        if (e.Key is Key.Escape or Key.Enter && e.OriginalSource is TextBox { DataContext: AddGameViewModel { IsSuggestionListOpen: true } })
+        {
+            return;
+        }
+
         if (e.Key == Key.Escape)
         {
             e.Handled = true;

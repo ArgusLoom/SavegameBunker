@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.KnownGames;
+using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -12,7 +14,19 @@ namespace SavegameBunker.App.ViewModels;
 /// </summary>
 internal sealed partial class AddGameViewModel : ObservableObject
 {
+    // As many as v1 showed; UI-SPEC section 10 allows six to eight.
+    private const int MaxSuggestions = 8;
+
+    // Short enough that "folder found" behind the path is still in the row of the popup.
+    private const int MaxPathCharacters = 34;
+
     private readonly HashSet<string> _takenIds;
+    private readonly Dictionary<string, KnownGamePlace> _places = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _found = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _listFolders = new(WindowsPathComparer.Instance);
+    private KnownGame? _taken;
+    private string? _takenId;
+    private bool _taking;
 
     /// <summary>Creates the content.</summary>
     /// <param name="takenIds">The ids of the games in the list; they are compared without regard to case.</param>
@@ -46,7 +60,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
 
     /// <summary>Whether the suggestion list is shown.</summary>
     [ObservableProperty]
-    public partial bool IsSuggestionListOpen { get; set; }
+    public partial bool IsSuggestionListOpen { get; private set; }
 
     /// <summary>The row the arrow keys are on, or null.</summary>
     [ObservableProperty]
@@ -60,31 +74,159 @@ internal sealed partial class AddGameViewModel : ObservableObject
     [ObservableProperty]
     public partial string? NoMatchText { get; private set; }
 
-    /// <summary>The id the new game gets.</summary>
-    public string Id => GameId.Derive(Name);
+    /// <summary>
+    /// The id the new game gets: the id of the known-games table while a taken suggestion stands, so the scan and this dialog never file
+    /// one game under two ids, and derived from the name as soon as the name is edited (BHV-UI-038).
+    /// </summary>
+    public string Id => _takenId ?? GameId.Derive(Name);
+
+    /// <summary>
+    /// The folder a taken suggestion put into the field, or null. Only this text may name a folder that does not exist yet (D-03), and
+    /// only this text is replaced by the next suggestion. The folder check reads it off the UI thread.
+    /// </summary>
+    internal string? SuggestedFolder { get; private set; }
 
     /// <summary>Completed once the answer of the probe of this PC was handed to the UI thread, for a test to wait for.</summary>
     internal Task Probing { get; set; } = Task.CompletedTask;
 
-#pragma warning disable CA1822 // Stubs of the red step.
-    /// <summary>Takes what the probe of this PC found.</summary>
+    /// <summary>
+    /// Takes what the probe of this PC found. <paramref name="listFolders"/> are the expanded save folders of the games list, so a
+    /// game the list holds under another id is marked too.
+    /// </summary>
     public void SetPlaces(IReadOnlyList<KnownGamePlace> places, IReadOnlyCollection<string> listFolders)
     {
+        ArgumentNullException.ThrowIfNull(places);
+        ArgumentNullException.ThrowIfNull(listFolders);
+        foreach (KnownGamePlace place in places)
+        {
+            _places[place.Game.Id] = place;
+            if (place.Exists)
+            {
+                _found.Add(place.Game.Id);
+            }
+        }
+
+        _listFolders.UnionWith(listFolders);
+        if (IsSuggestionListOpen)
+        {
+            RefreshSuggestions();
+        }
+
+        // A suggestion taken before the answer has no folder yet.
+        FillFolder();
     }
 
-    /// <summary>Takes a suggestion.</summary>
+    /// <summary>
+    /// Takes a suggestion: its name, its folder unless the player typed or browsed to one, and the id of the table. A game the list
+    /// holds cannot be taken.
+    /// </summary>
     public void Take(SuggestionRow row)
     {
+        ArgumentNullException.ThrowIfNull(row);
+        if (!row.CanTake)
+        {
+            return;
+        }
+
+        _taking = true;
+        Name = row.Name;
+        _taking = false;
+        CloseSuggestions();
+        Use(row.Game);
+        UpdateAddState();
     }
 
-#pragma warning restore CA1822
+    /// <summary>Moves the highlight by one row, stopping at both ends; from no highlight either direction goes to the first row.</summary>
+    public void MoveHighlight(int delta)
+    {
+        if (Suggestions.Count == 0)
+        {
+            return;
+        }
 
-    partial void OnNameChanged(string value) => UpdateAddState();
+        int current = Highlighted is null ? -1 : Suggestions.IndexOf(Highlighted);
+        Highlighted = Suggestions[Math.Clamp(current + delta, 0, Suggestions.Count - 1)];
+    }
+
+    /// <summary>Closes the suggestion list and changes nothing else.</summary>
+    public void CloseSuggestions()
+    {
+        IsSuggestionListOpen = false;
+        Highlighted = null;
+    }
+
+    partial void OnNameChanged(string value)
+    {
+        if (!_taking)
+        {
+            _takenId = null;
+            _taken = null;
+            Highlighted = null;
+            RefreshSuggestions();
+            IsSuggestionListOpen = !string.IsNullOrWhiteSpace(value);
+
+            // A name typed by hand that is exactly one known game counts as taken; the typed text stays as it is.
+            if (KnownGamesCatalog.FindExact(value) is { } exact)
+            {
+                Use(exact);
+            }
+        }
+
+        UpdateAddState();
+    }
+
+    private void Use(KnownGame game)
+    {
+        _takenId = game.Id.Length > 0 ? game.Id : null;
+        _taken = game;
+        FillFolder();
+    }
+
+    // The folder of the taken suggestion goes into an empty field or over the folder of the suggestion before, never over the player's.
+    private void FillFolder()
+    {
+        if (_taken is null || (!string.IsNullOrWhiteSpace(Choice.Folder) && Choice.Folder != SuggestedFolder))
+        {
+            return;
+        }
+
+        // Set before the field, because setting the field starts the check that reads it.
+        SuggestedFolder = _places.GetValueOrDefault(_taken.Id)?.ResolvedPath;
+        Choice.Folder = SuggestedFolder ?? string.Empty;
+    }
+
+    private void RefreshSuggestions()
+    {
+        string? highlighted = Highlighted?.Game.Id;
+        RankedGames ranked = KnownGamesRanking.Rank(KnownGamesCatalog.All, Name, _found, MaxSuggestions);
+        Suggestions.Clear();
+        foreach (RankedGame match in ranked.Shown)
+        {
+            Suggestions.Add(Row(match));
+        }
+
+        Highlighted = Suggestions.FirstOrDefault(row => row.Game.Id == highlighted);
+        MoreText = ranked.Total > ranked.Shown.Count ? ShellViewModel.Format(Strings.AddGame_MoreMatches, ranked.Shown.Count, ranked.Total) : null;
+        NoMatchText = ranked.Total == 0 && !string.IsNullOrWhiteSpace(Name) ? Strings.AddGame_NoMatch : null;
+    }
+
+    private SuggestionRow Row(RankedGame match)
+    {
+        KnownGamePlace? place = _places.GetValueOrDefault(match.Game.Id);
+        string? path = place?.ResolvedPath;
+        return new SuggestionRow(
+            match.Game,
+            match.Game.DisplayName,
+            path is null ? null : ShellViewModel.Format(place!.Exists ? Strings.AddGame_FolderFound : Strings.AddGame_NoFolderYet, StatusBarViewModel.CutAtFront(path, MaxPathCharacters)),
+            path,
+            match.MatchedAlias is { } alias ? ShellViewModel.Format(Strings.AddGame_AlsoKnownAs, alias) : null,
+            _takenIds.Contains(match.Game.Id) || (path is not null && _listFolders.Contains(path)));
+    }
 
     private void UpdateAddState()
     {
         // A blank name derives an empty id, which is not valid; there is nothing to say about it yet.
-        string id = GameId.Derive(Name);
+        string id = Id;
         IdMessage = string.IsNullOrWhiteSpace(Name) ? null
             : !GameId.IsValid(id) ? Strings.AddGame_Unusable
             : _takenIds.Contains(id) ? Strings.AddGame_Similar

@@ -162,6 +162,8 @@ public sealed class AddGameFlowTests(StaHost host)
             Assert.Equal(Strings.AddGame_Similar, message.Text);
             Assert.Same(Application.Current.FindResource("SavegameBunkerBadBrush"), message.Foreground);
 
+            // The first Enter closes the suggestion list, the second is the one for the button.
+            Press(name, Key.Enter);
             Press(name, Key.Enter);
             await rig.SettleAsync();
             Assert.False(rig.Shell.FlowTask.IsCompleted, "Enter closed a dialog whose Add game is off.");
@@ -886,7 +888,7 @@ public sealed class AddGameFlowTests(StaHost host)
 
             await TypeAsync(rig, name, "witcher");
             var item = (ListBoxItem)Items(list).ItemContainerGenerator.ContainerFromIndex(1);
-            item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent });
+            item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = Mouse.PreviewMouseUpEvent });
             await rig.SettleAsync();
             Assert.Equal("The Witcher 3: Wild Hunt", content.Name);
             Assert.False(list.IsOpen);
@@ -916,6 +918,45 @@ public sealed class AddGameFlowTests(StaHost host)
             Press(name, Key.Escape);
             await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted);
         });
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Behavior", "BHV-UI-261")]
+    public async Task A_suggestion_is_written_with_the_id_and_the_folder_of_the_table_whether_or_not_the_folder_exists(bool exists)
+    {
+        using WorldRig rig = await WorldRig.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
+        string folder = Path.Combine(rig.World.Root, "profile", "Documents", "The Witcher 3", "gamesaves");
+        if (exists)
+        {
+            Directory.CreateDirectory(folder);
+        }
+
+        rig.Dialogs.Answer = request =>
+        {
+            if (request.Content is not AddGameViewModel content)
+            {
+                return request.DismissId;
+            }
+
+            content.Probing.GetAwaiter().GetResult();
+            rig.Ui.RunPending();
+            content.Name = "witcher 3";
+            content.Take(Assert.Single(content.Suggestions, row => row.Game.Id == Witcher3));
+            content.Choice.Settled.GetAwaiter().GetResult();
+            rig.Ui.RunPending();
+            return "add";
+        };
+        await RunCommandAsync(rig);
+
+        Assert.Single(rig.Dialogs.Requests);
+        using JsonDocument written = JsonDocument.Parse(
+            await File.ReadAllTextAsync(rig.World.CatalogPath, Ct), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        JsonElement added = written.RootElement.GetProperty("games").EnumerateArray().Single(game => game.GetProperty("id").GetString() == Witcher3);
+        Assert.Equal("The Witcher 3: Wild Hunt", added.GetProperty("displayName").GetString());
+        Assert.Equal("%DOCUMENTS%/The Witcher 3/gamesaves", added.GetProperty("saveDirTemplate").GetString());
+        Assert.Equal(exists, Directory.Exists(folder));
     }
 
     private sealed class InlineDispatcher : IUiDispatcher

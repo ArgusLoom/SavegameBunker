@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Paths;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -36,6 +37,8 @@ internal sealed class AddGameFlow
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
+        AddGameViewModel? content = null;
+
         // What each usable check resolved, kept with the text it was for, so the folder that is stored is the one that was checked.
         ConcurrentDictionary<string, string> usable = new(StringComparer.Ordinal);
         GameId unused = UnusedId(catalog);
@@ -46,6 +49,15 @@ internal sealed class AddGameFlow
             {
                 SaveFolderProbe probe = await _context.Engine.ProbeSaveFolderAsync(catalog, unused, typed, token).ConfigureAwait(false);
                 (FolderCheck check, string? resolved) = SaveFolderCheck.Describe(probe);
+
+                // D-03: the folder of a taken suggestion may not exist yet. Only the very text that was checked counts, and only when
+                // nothing else is wrong with it.
+                if (probe is { Resolved: { } missing, Kind: SaveFolderKind.Missing, Overlap: null, CannotCheck: false }
+                    && WindowsPathComparer.Instance.Equals(typed, content?.SuggestedFolder))
+                {
+                    (check, resolved) = (new FolderCheck(FolderCheckKind.Usable, Strings.AddGame_NotSavedYet), missing);
+                }
+
                 if (resolved is not null)
                 {
                     usable[typed] = resolved;
@@ -66,7 +78,9 @@ internal sealed class AddGameFlow
         }
 
         var choice = new FolderChoiceViewModel(Check, PickAsync, _context.Ui);
-        var content = new AddGameViewModel(catalog.Data.Games.Select(game => game.Id), choice);
+        content = new AddGameViewModel(catalog.Data.Games.Select(game => game.Id), choice);
+        using var probing = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        content.Probing = FindOnThisPcAsync(catalog, content, probing.Token);
         if (folder is not null)
         {
             choice.Folder = folder;
@@ -82,6 +96,7 @@ internal sealed class AddGameFlow
             ],
             Content: content);
         string answer = await _context.Dialogs.ShowAsync(request, cancellationToken).ConfigureAwait(false);
+        await probing.CancelAsync().ConfigureAwait(false);
 
         // Enter on an Add game that is off must not store a game nobody checked.
         if (answer != "add" || !content.AddState.IsEnabled || !usable.TryGetValue(choice.Folder.Trim(), out string? chosen))
@@ -90,7 +105,7 @@ internal sealed class AddGameFlow
         }
 
         string name = content.Name.Trim();
-        string id = GameId.Derive(name);
+        string id = content.Id;
         string template = _context.Engine.ToSaveTemplate(chosen);
         CatalogChangeResult result = await _context.Changes
             .ApplyAsync(
@@ -104,6 +119,31 @@ internal sealed class AddGameFlow
         {
             // Posted after the new list, which the writer path posted before it returned.
             _context.Ui.Post(() => ShowAdded(GameId.Create(id)!, name));
+        }
+    }
+
+    // Asks once which known games have their save folder on this PC, and where the games of the list keep theirs. Without an answer the
+    // suggestions stay ranked without "found" and show no folder.
+    private async Task FindOnThisPcAsync(CatalogLoad catalog, AddGameViewModel content, CancellationToken cancellationToken)
+    {
+        try
+        {
+            (IReadOnlyList<KnownGamePlace> places, List<string> folders) = await Task.Run(
+                    async () => (
+                        await _context.Engine.ProbeKnownGamesAsync(cancellationToken).ConfigureAwait(false),
+                        catalog.Data.Games.Select(game => _context.Engine.ResolveSaveFolder(game.SaveDirTemplate)).OfType<string>().ToList()),
+                    cancellationToken)
+                .ConfigureAwait(false);
+            _context.Ui.Post(() => content.SetPlaces(places, folders));
+        }
+        catch (OperationCanceledException)
+        {
+            // The dialog was closed first.
+        }
+#pragma warning disable CA1031 // The suggestions are a help: a probe that fails must not end the dialog or escape into an unobserved task.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
         }
     }
 
