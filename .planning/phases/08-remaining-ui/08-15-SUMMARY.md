@@ -183,3 +183,10 @@ None.
 ## Self-Check: PASSED
 
 The six commits are ancestors of HEAD; the listed files exist.
+
+## Found by the check after the plan
+
+- CI has a screen of 1024 x 768. WPF gives a popup three quarters of the screen's height, and the library's menu template has no scroll area, so the last
+  entries of the Settings menu were cut off at 125 and 150 percent. Both menus now scroll (`ScrollingMenu` in `Styles.xaml`, BHV-UI-302, red test first).
+- The suggestion list may lie over the taskbar there, as the list of a combo box does. It stays on the screen. The plan asked for the work area; the check
+  now asks for the work area for a menu and for the screen for the list.

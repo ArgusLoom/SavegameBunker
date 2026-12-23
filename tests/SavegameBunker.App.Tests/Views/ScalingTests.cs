@@ -640,6 +640,7 @@ public sealed class ScalingTests(StaHost host)
             var button = Visuals.Get<Button>(rig.Window, "SettingsButton");
             ContextMenu settings = button.ContextMenu!;
             settings.PlacementTarget = button;
+            settings.Placement = PlacementMode.Top;
 
             foreach (ContextMenu menu in new[] { game, settings })
             {

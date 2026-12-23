@@ -56,9 +56,9 @@ internal static class Scaling
     }
 
     /// <summary>
-    /// Asserts that an open popup, a <see cref="ContextMenu"/> or the child of a <see cref="Popup"/>, lies in the screen's work area
-    /// and that every item of the menu, or every row of the list, can be seen whole in it: brought into view where the popup scrolls,
-    /// then inside the popup's own window, its scroll areas and the work area. No text of an item is clipped, and the header of a menu
+    /// Asserts that an open popup, a <see cref="ContextMenu"/> or the child of a <see cref="Popup"/>, lies on the screen, a menu
+    /// also clear of the taskbar, and that every item of the menu, or every row of the list, can be seen whole in it: brought into view where the popup scrolls,
+    /// then inside the popup's own window, its scroll areas and that room. No text of an item is clipped, and the header of a menu
     /// item is as wide as its words need. A row of a list may trim its texts with an ellipsis, a menu item may not.
     /// </summary>
     public static void AssertPopupFits(FrameworkElement popupRoot)
@@ -67,7 +67,12 @@ internal static class Scaling
         PresentationSource source = PresentationSource.FromVisual(popupRoot);
         Assert.True(source is not null, "The popup is not open.");
         var surface = (FrameworkElement)source.RootVisual;
-        AssertInside(OnScreen(popupRoot, source), SystemParameters.WorkArea, "The popup", "the work area");
+
+        // WPF keeps a menu off the taskbar; any other popup is on top of everything and may lie over it, as the list of a combo box does.
+        (Rect room, string where) = popupRoot is ContextMenu
+            ? (SystemParameters.WorkArea, "the work area")
+            : (new Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight), "the screen");
+        AssertInside(OnScreen(popupRoot, source), room, "The popup", where);
 
         Control[] items = popupRoot is ContextMenu menu
             ? [.. menu.Items.OfType<MenuItem>().Where(item => item.IsVisible)]
@@ -88,7 +93,7 @@ internal static class Scaling
                 }
             }
 
-            AssertInside(OnScreen(item, source), SystemParameters.WorkArea, what, "the work area");
+            AssertInside(OnScreen(item, source), room, what, where);
             foreach (TextBlock text in Visuals.All(item).OfType<TextBlock>().Where(text => text.IsVisible && text.Text.Length > 0))
             {
                 Assert.True(LayoutInformation.GetLayoutClip(text) is null, $"'{text.Text}' is clipped.");
