@@ -536,8 +536,8 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-225 — Open log folder opens the folder even before the first entry, and the Settings menu holds every entry of the spec
 - **Test:** `AboutTests.Open_log_folder_creates_the_folder_before_the_first_entry_and_opens_it`
 - **Test:** `AboutTests.A_log_folder_that_cannot_be_opened_is_said_in_the_status_text`
-- **Test:** `AboutTests.The_Settings_menu_holds_every_entry_of_the_spec_and_only_the_theme_is_off`
-- **Why it matters:** APP-10, UI-SPEC section 7. The log creates its folder only with its first entry, and at the Error level that may be never, so the folder is made before Explorer is asked to open it ([BHV-LOG-010](settings-and-log.md#bhv-log-010--the-log-folder-can-be-created-before-the-first-entry)). A folder that cannot be opened is said in the red status text. The menu lists the caption "Backups go to {folder}", Change backup folder, Refresh, Open games list in editor, Reopen last games list, Open log folder, the theme entries and About; only the theme entries are off, with the Phase 8 hint.
+- **Test:** `AboutTests.The_Settings_menu_holds_every_entry_of_the_spec_and_every_entry_is_on`
+- **Why it matters:** APP-10, UI-SPEC section 7. The log creates its folder only with its first entry, and at the Error level that may be never, so the folder is made before Explorer is asked to open it ([BHV-LOG-010](settings-and-log.md#bhv-log-010--the-log-folder-can-be-created-before-the-first-entry)). A folder that cannot be opened is said in the red status text. The menu lists the caption "Backups go to {folder}", Change backup folder, Refresh, Open games list in editor, Reopen last games list, Open log folder, the theme entries and About. Every entry is a real one; the line "Theme" above the three theme entries is a caption and is off ([BHV-UI-294](#bhv-ui-294--the-settings-menu-offers-follow-windows-light-and-dark-and-checks-the-one-in-place)).
 
 ### BHV-UI-226 — About shows the product, the version the title bar shows, the build date and the log folder link
 - **Test:** `AboutTests.The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright`
@@ -748,3 +748,9 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-293 — The more button says whose actions it opens
 - **Test:** `RestoreWindowTests.The_more_button_says_in_its_tooltip_whose_actions_it_opens`
 - **Why it matters:** UI-SPEC section 12.8. The tooltip of the ⋯ button reads "More actions for ‹game›", like its automation name. A string format on a tooltip binding has no effect in WPF, because a tooltip is not a string, so the tooltip takes the automation name.
+
+### BHV-UI-294 — The Settings menu offers Follow Windows, Light and Dark and checks the one in place
+- **Test:** `ThemeSwitchTests.A_new_run_follows_Windows_and_each_command_sets_its_choice_and_its_check`
+- **Test:** `ThemeSwitchTests.The_theme_stays_usable_while_a_backup_runs_and_is_off_while_a_dialog_is_open`
+- **Test:** `ThemeSwitchTests.A_click_on_an_entry_checks_it_alone_and_a_click_on_the_checked_one_leaves_it_checked`
+- **Why it matters:** APP-13, UI-SPEC sections 7 and 12.2. Every run starts at Follow Windows, and exactly one entry is checked. A click on the checked entry leaves it checked. The entries start nothing, so they stay usable while an operation runs; while a dialog is open they are off like the other menu commands (O-01).

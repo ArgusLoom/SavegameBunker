@@ -858,7 +858,7 @@
   </data>
   <data name="Menu_Theme" xml:space="preserve">
     <value>Theme</value>
-    <comment>Caption of the theme entries of the Settings menu; the switch is Phase 8 (UI-SPEC section 7).</comment>
+    <comment>Caption of the theme entries of the Settings menu; the entries under it choose the theme for this run (UI-SPEC section 7).</comment>
   </data>
   <data name="Menu_ThemeFollow" xml:space="preserve">
     <value>Follow Windows</value>

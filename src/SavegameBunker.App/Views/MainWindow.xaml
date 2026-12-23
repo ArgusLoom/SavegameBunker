@@ -153,20 +153,20 @@
             <Separator />
             <MenuItem Header="{x:Static p:Strings.Menu_Theme}" IsEnabled="False" />
             <MenuItem
+                Command="{Binding Theme.FollowCommand}"
                 Header="{x:Static p:Strings.Menu_ThemeFollow}"
-                IsEnabled="False"
-                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                ToolTipService.ShowOnDisabled="True" />
+                IsCheckable="True"
+                IsChecked="{Binding Theme.IsFollow, Mode=OneWay}" />
             <MenuItem
+                Command="{Binding Theme.LightCommand}"
                 Header="{x:Static p:Strings.Menu_ThemeLight}"
-                IsEnabled="False"
-                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                ToolTipService.ShowOnDisabled="True" />
+                IsCheckable="True"
+                IsChecked="{Binding Theme.IsLight, Mode=OneWay}" />
             <MenuItem
+                Command="{Binding Theme.DarkCommand}"
                 Header="{x:Static p:Strings.Menu_ThemeDark}"
-                IsEnabled="False"
-                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                ToolTipService.ShowOnDisabled="True" />
+                IsCheckable="True"
+                IsChecked="{Binding Theme.IsDark, Mode=OneWay}" />
             <Separator />
             <MenuItem Command="{Binding AboutCommand}" Header="{x:Static p:Strings.Menu_About}">
                 <MenuItem.Icon>

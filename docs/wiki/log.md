@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | the theme entries of the Settings menu are on (08-13)
+
+The three theme entries under "Theme" are menu items with a checked state; every run starts at Follow Windows. New entry BHV-UI-294 in `behaviors/ui-shell.md`; BHV-UI-225 and its test name updated.
+
 ## [2026-12-23] update | deleting one backup: the question, the delete and the refusal (08-12)
 
 Deleting one backup asks first, runs as a `Delete` operation and is refused while a restore of the game is, or may be, unfinished (D-02). Pages touched: `behaviors/ui-shell.md` (BHV-UI-288 to 291), `behaviors/ui-dialogs.md` (BHV-UI-048 and 049 v2 coverage), `pitfalls/ui-dialog-thread-marshalling.md` (checklist line 3 dismissed: v2 has no modal child window).
