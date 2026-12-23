@@ -423,9 +423,11 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         (GameId Id, string Name, DateTime? NewestBackupAt)[] games = [];
         string? backupRoot = null;
+        RootInfo? root = null;
         if (load.Fatal is null)
         {
-            (games, backupRoot) = await Task.Run(() => ReadGames(load), cancellationToken).ConfigureAwait(false);
+            (games, root) = await Task.Run(() => ReadGames(load), cancellationToken).ConfigureAwait(false);
+            backupRoot = root.Path;
         }
 
         if (load.Fatal is { } fatal)
@@ -443,6 +445,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             StatusText = null;
             Rows.Load(games, load.Layout);
             Detail.SetCatalog(load, backupRoot);
+            if (root is not null)
+            {
+                // The status bar names the folder now; the check of the games, which recovery holds back, adds the free space.
+                StatusBar.SetRoot(root);
+            }
+
             ListNotLoadedText = CatalogReport.NotLoadedText(load);
             ListNotLoadedHint = CatalogReport.NotLoadedHint(load);
             ShowListNotLoaded = load.Fatal is not null;
@@ -505,13 +513,14 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
 
     // The newest backup of each game seeds its row until the check arrives; the folder and the listing are read here, off the UI thread.
-    private ((GameId Id, string Name, DateTime? NewestBackupAt)[] Games, string? BackupRoot) ReadGames(CatalogLoad load)
+    private ((GameId Id, string Name, DateTime? NewestBackupAt)[] Games, RootInfo Root) ReadGames(CatalogLoad load)
     {
         var root = _engine.ResolveBackupRoot(load);
         string? backupRoot = root.IsSuccess ? root.Value : null;
 
         // One probe instead of one wait per game: on a share that does not answer every listing would run into its timeout.
-        bool reachable = _engine.ProbeRoot(backupRoot) == BackupRootPresence.Available;
+        BackupRootPresence presence = _engine.ProbeRoot(backupRoot);
+        bool reachable = presence == BackupRootPresence.Available;
         List<(GameId, string, DateTime?)> games = [];
         foreach (CatalogGame game in load.Data.Games)
         {
@@ -526,7 +535,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             games.Add((id, game.DisplayName, newest));
         }
 
-        return ([.. games], backupRoot);
+        return ([.. games], new RootInfo(backupRoot, presence, null));
     }
 
     /// <summary>Stops the minute timer.</summary>
