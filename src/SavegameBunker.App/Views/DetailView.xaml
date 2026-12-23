@@ -81,6 +81,20 @@
             </Style.Triggers>
         </Style>
 
+        <!--  The delete button of a backup: a bare icon in the quiet text colour, with no box also while it is off (UI-SPEC section 6).  -->
+        <Style
+            x:Key="BackupDeleteStyle"
+            BasedOn="{StaticResource {x:Type ui:Button}}"
+            TargetType="{x:Type ui:Button}">
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+            </Style.Resources>
+            <Setter Property="Appearance" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
+        </Style>
+
         <Style
             x:Key="BackUpButton"
             BasedOn="{StaticResource {x:Type ui:Button}}"
@@ -348,17 +362,17 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
+                                        <!--  In a narrow pane the texts take more lines and are never cut.  -->
                                         <StackPanel Margin="0,8" VerticalAlignment="Center">
-                                            <TextBlock Style="{StaticResource HeadingText}" Text="{Binding AgeText}" />
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Style="{StaticResource LabelText}" Text="{Binding DateText}" />
-                                                <TextBlock Style="{StaticResource LabelText}" Text=" · " />
-                                                <TextBlock Style="{StaticResource LabelText}" Text="{Binding SizeText}" />
-                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource HeadingText}" Text="{Binding AgeText}" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource LabelText}" TextWrapping="Wrap">
+                                                <Run Text="{Binding DateText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SizeText, Mode=OneWay}" />
+                                            </TextBlock>
 
                                             <!--  What this backup is for this session, such as the saves from before a restore (D-06).  -->
-                                            <TextBlock x:Name="BackupNote" Text="{Binding Note}">
+                                            <TextBlock x:Name="BackupNote" Text="{Binding Note}" TextWrapping="Wrap">
                                                 <TextBlock.Style>
                                                     <Style BasedOn="{StaticResource LabelText}" TargetType="{x:Type TextBlock}">
                                                         <Style.Triggers>
@@ -394,6 +408,21 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </ui:Button.Style>
+                                        </ui:Button>
+
+                                        <!--  Delete this backup: the flow asks first, and says why when a restore of the game is unfinished (D-02).  -->
+                                        <ui:Button
+                                            Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="BackupDeleteButton"
+                                            AutomationProperties.Name="{Binding DateText, StringFormat={x:Static p:Strings.Delete_Tip}}"
+                                            Command="{Binding DataContext.DeleteBackup.Command, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{StaticResource BackupDeleteStyle}"
+                                            ToolTip="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource Self}}"
+                                            ToolTipService.ShowOnDisabled="True">
+                                            <ui:SymbolIcon Symbol="Delete24" />
                                         </ui:Button>
                                     </Grid>
                                 </DataTemplate>
