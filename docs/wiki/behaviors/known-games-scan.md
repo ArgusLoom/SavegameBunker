@@ -1,7 +1,7 @@
 ---
 type: behavior
-description: "What the Find Games scan offers from the known-games table, and what it leaves out as shared, already known, unsafe or empty, on v1 and on the v2 walker"
-last_verified: 2026-12-11
+description: "What the Find Games scan offers from the known-games table, and what it leaves out as shared, already known, unsafe or empty, on v1 and on the v2 walker, and in which order v2 suggests known games while a name is typed"
+last_verified: 2026-12-23
 status: stable
 applies_to: both
 sources:
@@ -170,3 +170,19 @@ The order of the rules matters: a game that is both shared and already known is 
 ### BHV-SCAN-105 — The scan opens no file and changes nothing
 - **Test:** `KnownGamesScannerTests.The_scan_opens_no_file_and_changes_nothing` (Core tests)
 - **Why it matters:** T-04-31. A fault-injecting file seam sees no shared read and no counted call, so a scan never touches a file a game holds and never downloads a cloud placeholder.
+
+## Known-games suggestions
+
+`KnownGamesRanking` in `SavegameBunker.Core.KnownGames` is the order of the Add a game type-ahead in v2 (APP-13, 06-UI-SPEC section 10). It is a new function beside `KnownGamesCatalog.Find`, which keeps v1's order.
+
+### BHV-SCAN-106 — A leading article, punctuation, symbols and letter case are ignored; accents are not
+- **Test:** `KnownGamesRankingTests.A_leading_article_punctuation_and_case_are_ignored`, `KnownGamesRankingTests.Normalise_folds_a_text_to_what_is_compared`, `KnownGamesRankingTests.Accents_are_compared_without_regard_to_case_or_Unicode_form_and_are_not_folded`, `KnownGamesRankingTests.A_match_through_an_alias_reports_the_alias_as_the_table_writes_it_and_the_name_wins`, `KnownGamesRankingTests.Of_several_matching_aliases_the_one_that_starts_with_the_text_is_reported` (Core tests)
+- **Why it matters:** APP-13. A player types "witcher" for "The Witcher 3: Wild Hunt". A game found through an alias says which one, so the row can show "also known as". Punctuation is removed, not turned into a space, so "half life" does not match "Half-Life". "pokemon" does not match "Pokémon": folding accents would merge names that differ on purpose.
+
+### BHV-SCAN-107 — Found on this PC first, then names that start with the text, then the rest
+- **Test:** `KnownGamesRankingTests.Games_found_on_this_PC_come_first_then_names_that_start_with_the_text_then_the_rest`, `KnownGamesRankingTests.Equal_rank_is_ordered_by_name_ignoring_case_and_then_by_id` (Core tests)
+- **Why it matters:** APP-13. Inside a rank the order is display name without regard to case, then id, so the same text always gives the same list and the popup does not reshuffle as the probe of this PC answers.
+
+### BHV-SCAN-108 — At most the requested number is shown, the total counts every match, and a blank text gives nothing
+- **Test:** `KnownGamesRankingTests.No_more_than_the_requested_number_is_shown_and_the_total_counts_every_match`, `KnownGamesRankingTests.A_text_with_nothing_to_compare_gives_nothing` (Core tests)
+- **Why it matters:** 06-UI-SPEC section 10: the popup says "n of m matches". A text of only spaces or punctuation would otherwise match the whole table.

@@ -1,6 +1,10 @@
 # Wiki log
 
-Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
+Newest entry first. Format: `## [2026-12-23] update | known-games suggestions
+
+Added the section "Known-games suggestions" to `behaviors/known-games-scan.md`: BHV-SCAN-106 (what is compared), 107 (rank order and tie-break), 108 (limit, total, blank text).
+
+## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
 ## [2026-12-23] update | dialogs at 125 and 150 percent
 
