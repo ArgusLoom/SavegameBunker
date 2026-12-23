@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 3
+open_count: 5
 waived_count: 0
 fixed_count: 1
-total_count: 4
-last_updated: 2026-12-23T11:48:13.543Z
+total_count: 6
+last_updated: 2026-12-23T12:18:20.810Z
 ---
 
 # Broken Windows Ledger
@@ -19,6 +19,8 @@ last_updated: 2026-12-23T11:48:13.543Z
 | 2 | 08 | stub | src/SavegameBunker.App/ViewModels/AddGameViewModel.cs |  | IdMessage is bound but never set; an unusable or taken name has no words until 08-02 | fixed |  | 2026-12-22T22:39:47.887Z | 2026-12-23T05:10:14.107Z |
 | 3 | 08 | unrun-verify | src/SavegameBunker.App/ViewModels/FindGamesFlow.cs |  | Find games not checked in the real app with a hit (results dialog, add, Cancel, Esc) | open |  | 2026-12-23T08:00:34.371Z |  |
 | 4 | 08 | unrun-verify | src/SavegameBunker.App/Infrastructure/ThemeApplier.cs |  | Theme switch not checked with a real change of the Windows light or dark setting (chosen theme stays, Follow Windows follows) | open |  | 2026-12-23T11:48:13.543Z |  |
+| 5 | 08 | unrun-verify | src/SavegameBunker.App/Views/AboutView.xaml |  | No real start of the user guide from About was made: the browser or the help file for the offline guide is an owner check (08-14) | open |  | 2026-12-23T12:18:20.144Z |  |
+| 6 | 08 | unrun-verify | src/SavegameBunker.App/Views/AboutView.xaml |  | Whether a screen reader speaks the line of the user guide link in About is an owner check (08-14) | open |  | 2026-12-23T12:18:20.810Z |  |
 
 ````json
 [
@@ -71,6 +73,32 @@ last_updated: 2026-12-23T11:48:13.543Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-12-23T11:48:13.543Z",
+    "resolved_at": null,
+    "milestone": "v2.0"
+  },
+  {
+    "id": 5,
+    "kind": "unrun-verify",
+    "phase": "08",
+    "file": "src/SavegameBunker.App/Views/AboutView.xaml",
+    "line": null,
+    "description": "No real start of the user guide from About was made: the browser or the help file for the offline guide is an owner check (08-14)",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-12-23T12:18:20.144Z",
+    "resolved_at": null,
+    "milestone": "v2.0"
+  },
+  {
+    "id": 6,
+    "kind": "unrun-verify",
+    "phase": "08",
+    "file": "src/SavegameBunker.App/Views/AboutView.xaml",
+    "line": null,
+    "description": "Whether a screen reader speaks the line of the user guide link in About is an owner check (08-14)",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-12-23T12:18:20.810Z",
     "resolved_at": null,
     "milestone": "v2.0"
   }
