@@ -10,7 +10,8 @@ public sealed partial class StatusBarView : UserControl
     /// <summary>Creates the bar.</summary>
     public StatusBarView() => InitializeComponent();
 
-    // Settings opens its menu above itself, with the button as the placement target.
+    // Settings opens its menu above itself, with the button as the placement target. A right click is the framework's: it
+    // takes the same place from ContextMenuService.Placement in the XAML.
     private void OnSettingsClick(object sender, RoutedEventArgs e)
     {
         var button = (FrameworkElement)sender;

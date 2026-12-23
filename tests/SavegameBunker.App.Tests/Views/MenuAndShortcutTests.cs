@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -481,6 +482,53 @@ public sealed class MenuAndShortcutTests(StaHost host)
             await rig.SettleAsync();
             Assert.Null(rig.Shell.Rows.SelectedGameId);
             await ShortcutsStartNothingAsync(rig, backedUp);
+        });
+    }
+
+    // What the framework does when the right button goes up over an element. It looks for the element under the real pointer, which a
+    // test must not move, so the test calls the framework's own step after that by its internal name.
+    private static void OpenByRightClick(FrameworkElement target)
+    {
+        const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        object service = typeof(FrameworkElement).GetProperty("PopupControlService", Any)!.GetValue(null)!;
+        MethodInfo open = service.GetType().GetMethods(Any).Single(method => method.Name == "RaiseContextMenuOpeningEvent" && method.GetParameters().Length == 4);
+        open.Invoke(service, [target, target.ActualWidth / 4, target.ActualHeight / 4, true]);
+    }
+
+    [Theory]
+    [InlineData("SettingsButton", PlacementMode.Top)]
+    [InlineData("DetailMoreButton", PlacementMode.Bottom)]
+    [Trait("Behavior", "BHV-UI-312")]
+    public async Task A_menu_button_opens_its_menu_at_the_same_place_for_both_mouse_buttons(string name, PlacementMode place)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+            Button button = Visuals.Get<Button>(rig.Window, name);
+            ContextMenu menu = button.ContextMenu!;
+
+            async Task<Point> OpenedAtAsync(Action click)
+            {
+                click();
+                await rig.SettleAsync();
+                Assert.True(menu.IsOpen);
+                Assert.Same(button, menu.PlacementTarget);
+                Assert.Equal(place, menu.Placement);
+                Point at = menu.PointToScreen(default);
+                menu.IsOpen = false;
+                await rig.SettleAsync();
+                return at;
+            }
+
+            // The right button comes first: a left click leaves its place on the menu.
+            Point right = await OpenedAtAsync(() => OpenByRightClick(button));
+            Point left = await OpenedAtAsync(() => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button)));
+            Point rightAgain = await OpenedAtAsync(() => OpenByRightClick(button));
+
+            Assert.Equal(left, right);
+            Assert.Equal(left, rightAgain);
         });
     }
 

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | one place for a button's menu
+
+BHV-UI-312 added: the Settings and the more-actions button open their menu at the same place for a left and a right click. Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-23] update | the acceptance script covers Phase 8 (08-17)
 
 UIA-010, 035 to 043, 049, 050, 051 and 053 are rewritten from the built surfaces; no item is marked Phase 8 any more. UIA-004, 014, 032,

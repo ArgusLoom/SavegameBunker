@@ -10,7 +10,8 @@ public sealed partial class DetailView : UserControl
     /// <summary>Creates the pane.</summary>
     public DetailView() => InitializeComponent();
 
-    // The more-actions button opens the game menu below itself, with the button as the placement target.
+    // The more-actions button opens the game menu below itself, with the button as the placement target. A right click is the
+    // framework's: it takes the same place from ContextMenuService.Placement in the XAML.
     private void OnMoreClick(object sender, RoutedEventArgs e)
     {
         var button = (FrameworkElement)sender;

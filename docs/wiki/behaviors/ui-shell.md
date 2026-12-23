@@ -835,3 +835,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-311 — The status bar names the backup folder as soon as the games list was read
 - **Test:** `StartupFlowTests.The_status_bar_names_the_backup_folder_while_the_recovery_question_is_open`
 - **Why it matters:** UI-SPEC section 7. The check of the games brings the folder and its free space, but an interrupted restore is looked after first. The status bar takes the folder from the read of the list, so it never says that none is chosen while the list names one; the free space follows with the check.
+
+### BHV-UI-312 — The Settings and the more-actions button open their menu at the same place for both mouse buttons
+- **Test:** `MenuAndShortcutTests.A_menu_button_opens_its_menu_at_the_same_place_for_both_mouse_buttons`
+- **Why it matters:** UI-SPEC sections 7 and 8. The framework opens the menu of a right click at the pointer unless the button names a place, so one button had two places for one menu. Settings opens it above itself and the ⋯ button below itself, whichever mouse button is used. A right click on a game in the list still opens its menu at the pointer.
