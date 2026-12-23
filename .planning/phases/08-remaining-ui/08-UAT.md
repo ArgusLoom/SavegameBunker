@@ -23,6 +23,7 @@ Run on 2026-12-23 at commit `0e940d1`, Release configuration:
 - `scripts/check-test-skips.ps1` over that run: 3672 results, 3611 passed, 61 skipped, 0 failed. V2 progress: 355 of 358.
 - Linux leg (`scripts/test-linux-leg.ps1`): Acceptance (V2) and Core.Tests, 1941 results, 1822 passed, 119 skipped, 0 failed; Core.Tests Passed 1448, Skipped 66, Total 1514. V2 results passing on Linux: 316 of 358.
 - `pwsh -NoProfile -File scripts/lint-wiki.ps1`: 0 error(s), 0 warning(s).
+- After the fixes of the code review (`a86af65`) the solution suites ran again: App.Tests Passed 1355, Failed 0, Skipped 8, Total 1363; the other suites as above. The Linux leg ran in CI.
 - CI: see the SUMMARY.
 
 A green gate is not your acceptance. The steps below are.

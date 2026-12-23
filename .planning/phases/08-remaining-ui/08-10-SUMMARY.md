@@ -123,7 +123,7 @@ Each task has its `test(08-10)` commit before its `feat(08-10)` commit.
 - `git diff df61c49 -- ShellStartup.cs ShellActions.cs`: empty.
 - `ScalingTests` gained 18 results.
 - Not run: the Core tests and the two acceptance suites (no Core or v1 file changed).
-- **Display scale.** This machine ran at 150 percent during Task 3 (at the start of the plan the window tests measured whole units). The final layout was therefore not run at 100 percent. At 150 percent scaling factor 1.5 the list is 46.7 units high and the test asks for 44.
+- **Display scale.** The window ran at 150 percent during Task 3 (at the start of the plan the window tests measured whole units). The final layout was therefore not run at 100 percent. At 150 percent scaling factor 1.5 the list is 46.7 units high and the test asks for 44.
 
 ## Real app check
 
