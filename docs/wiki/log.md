@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | Add a game, its rules and its other entry points
+
+`behaviors/ui-shell.md`: added BHV-UI-255 (name and id rules), 256 (folder check, overlap, a missing folder is refused, newest answer only) and 257 (footer, first run and no-match entry points and when they are off); BHV-UI-254 gained the cases that write nothing; BHV-UI-142 and 143 keep only what stays off. `behaviors/ui-dialogs.md`: the v2 coverage of BHV-UI-037, 039, 040 and 041 names the new entries and what waits for 08-04 to 08-06.
+
 ## [2026-12-22] update | Add a game, the tracer of Phase 8
 
 Added BHV-UI-254 to `behaviors/ui-shell.md`: a game added from the list footer reaches games.json, the list and the selection, and its save folder is checked against the backup folder by the real engine before Add game is enabled.

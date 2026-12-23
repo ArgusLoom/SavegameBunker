@@ -272,6 +272,7 @@
                 <StackPanel Margin="0,16,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
                     <ui:Button Click="OnClearSearchClick" Content="{x:Static p:Strings.List_ClearSearch}" />
                     <ui:Button
+                        x:Name="NoMatchAddButton"
                         Margin="8,0,0,0"
                         Content="{x:Static p:Strings.List_AddGameEllipsis}"
                         IsEnabled="False"

@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "What the v2 main window does through the operation queue: a backup from the window, the view-model boundary, when a command may start or cancel, one writer of row state, and a faulted body"
-last_verified: 2026-12-22
+last_verified: 2026-12-23
 status: stable
 applies_to: v2
 sources:
@@ -14,6 +14,7 @@ sources:
   - .planning/phases/07-app-shell/07-11-PLAN.md
   - .planning/phases/07-app-shell/07-12-PLAN.md
   - .planning/phases/08-remaining-ui/08-01-PLAN.md
+  - .planning/phases/08-remaining-ui/08-02-PLAN.md
   - 11887e8
 ---
 
@@ -181,13 +182,13 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `MainWindowBindingTests.The_list_groups_on_Group_only_and_with_250_games_realises_fewer_containers_than_rows` (App tests; `A_folded_group_hides_its_rows...`, `A_300_character_query_does_not_resize_the_search_box_or_push_the_list` and `RowListViewModelTests.The_rows_of_a_folded_group_say_so_and_stay_in_the_collection` sit beside it)
 - **Why it matters:** APP-03, UI-SPEC section 5. The view groups on Group and adds no sort, because the view model owns the order; with 250 games only the rows in view get containers; a folded group hides its rows while the view model keeps them and the fold; a long query changes neither the search box nor the list column.
 
-### BHV-UI-142 — The Phase 8 entry points are visible, disabled and say Not available yet
+### BHV-UI-142 — Find games is visible, disabled and says Not available yet, and a dropped folder is refused
 - **Test:** `MainWindowBindingTests.The_Phase_8_entry_points_are_visible_disabled_and_say_not_available_yet_and_a_dropped_folder_is_refused` (App tests)
-- **Why it matters:** PA-01. Find games exists where the spec puts it but does nothing yet (Add game works since 08-01, [BHV-UI-254](#bhv-ui-254--a-game-added-in-the-dialog-is-in-the-games-list-in-the-window-and-selected-and-its-folder-is-checked-as-the-writer-checks-it)); their tooltip shows on the disabled button, and the window does not accept a dropped folder.
+- **Why it matters:** PA-01. Find games exists where the spec puts it but does nothing yet; its tooltip shows on the disabled button, and the window does not accept a dropped folder. Add game is built at all three of its places ([BHV-UI-257](#bhv-ui-257--add-a-game-opens-from-the-footer-the-first-run-and-a-search-with-no-match-and-each-is-off-when-it-cannot-be-used)).
 
 ### BHV-UI-143 — The first run shows the centre message and no band
 - **Test:** `MainWindowBindingTests.The_first_run_shows_the_centre_message_without_a_band_and_its_buttons_are_the_Phase_8_entry_points` (App tests)
-- **Why it matters:** UI-SPEC section 11. A catalog without games shows the icon, the title, one sentence, two buttons and a hint instead of an empty list.
+- **Why it matters:** UI-SPEC section 11. A catalog without games shows the icon, the title, one sentence, two buttons and a hint instead of an empty list. "Find games on this PC" is still off and says "Not available yet"; "Add a game manually…" works ([BHV-UI-257](#bhv-ui-257--add-a-game-opens-from-the-footer-the-first-run-and-a-search-with-no-match-and-each-is-off-when-it-cannot-be-used)).
 
 ### BHV-UI-144 — A menu acts on the game it was opened for; a shortcut acts on the selection
 - **Test:** `MenuAndShortcutTests.A_right_click_on_an_unselected_row_selects_it_and_its_menu_backs_that_game_up` (App tests; `A_menu_acts_on_the_game_it_was_opened_for_and_Ctrl_B_on_the_selection` sits beside it)
@@ -580,4 +581,17 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-254 — A game added in the dialog is in the games list, in the window and selected, and its folder is checked as the writer checks it
 - **Test:** `ShellTracerTests.A_game_added_in_the_dialog_is_written_to_the_games_list_and_selected_in_the_list`
 - **Test:** `ShellTracerTests.A_folder_inside_the_backup_folder_is_refused_for_a_new_game_by_the_real_engine`
-- **Why it matters:** APP-13, the tracer of Phase 8. Add game in the list footer opens the dialog "Add a game": a name and a save folder with the live check of Change save folder. The check asks the engine with the new game as one more game beside the list, so a folder inside or around the backup folder is refused before the player can press Add game (CAT-03), and the writer checks it again. The game is written through the one writer path with the id derived from its name and the folder's portable form, the list shows and selects it, a search that would hide it is cleared, and the snackbar says "Added {name}.".
+- **Test:** `AddGameFlowTests.Cancel_and_an_Add_game_that_is_off_leave_the_bytes_of_the_games_list_as_they_were` (and `AddGameFlowTests.A_games_list_changed_outside_while_the_dialog_is_open_is_not_overwritten_and_asks_to_add_the_game_again`)
+- **Why it matters:** APP-13, the tracer of Phase 8. Add game in the list footer opens the dialog "Add a game": a name and a save folder with the live check of Change save folder. The check asks the engine with the new game as one more game beside the list, so a folder inside or around the backup folder is refused before the player can press Add game (CAT-03), and the writer checks it again. The game is written through the one writer path with the id derived from its name and the folder's portable form, the list shows and selects it, a search that would hide it is cleared, and the snackbar says "Added {name}.". Cancel, and an Add game that is off, leave the bytes of the games list unchanged. A list changed outside while the dialog was open is not overwritten: the refusal ends with "Please add {name} again." and no row is added.
+
+### BHV-UI-255 — A name that gives no free id is refused in words before Add game can be pressed
+- **Test:** `AddGameFlowTests.A_name_says_why_it_cannot_be_used_and_only_a_name_with_a_free_id_turns_Add_game_on` (and `AddGameFlowTests.The_message_goes_as_soon_as_the_name_gives_a_free_id`, `AddGameFlowTests.The_same_game_added_a_second_time_is_refused_and_no_second_entry_is_written`, `AddGameFlowTests.The_dialog_shows_why_a_name_is_taken_and_Enter_and_Esc_then_write_nothing`)
+- **Why it matters:** APP-13, CONT-01, T-08-02. The id names the game's folder under the backup folder, so two games must never share one. A blank name says nothing. A name that gives no usable id (no letter or digit a-z, 0-9, or a reserved device name such as CON) reads "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.". A name whose id is in the list, ignoring case, reads "A game with a very similar name is already in your list. Try a slightly different name.". Both show in the error colour under the name and keep Add game off, so the same game cannot be added twice; Enter does not press an Add game that is off and Esc closes without a write.
+
+### BHV-UI-256 — The save folder of a new game is checked live, and only a usable folder turns Add game on
+- **Test:** `AddGameFlowTests.A_folder_with_files_says_how_many_and_how_big_and_Add_game_stores_it` (and `AddGameFlowTests.A_folder_that_overlaps_the_backup_folder_names_it_and_keeps_Add_game_off`, `AddGameFlowTests.A_folder_that_is_not_there_or_could_not_be_checked_keeps_Add_game_off`, `AddGameFlowTests.The_answer_for_an_earlier_folder_never_shows_for_a_later_one`, `AddGameFlowTests.A_folder_on_the_backup_volume_a_removable_drive_or_a_share_gets_no_remark`, `AddGameFlowTests.Browse_puts_the_picked_folder_into_the_field_where_it_is_checked`)
+- **Why it matters:** APP-13, CAT-03, D-03. The line under the field reads "Folder found" with the file count and size, or why the folder cannot be used: it contains the backup folder or lies inside it (the sentence names the backup folder), it is not there, or it could not be checked. A missing folder is refused as in Change save folder. Only the newest edit's answer shows. Where the folder is, on the volume of the backup folder, a removable drive or a share, is the player's choice and gets no remark. Browse… writes the picked folder into the field.
+
+### BHV-UI-257 — Add a game opens from the footer, the first run and a search with no match, and each is off when it cannot be used
+- **Test:** `MainWindowBindingTests.Each_Add_a_game_entry_point_opens_the_dialog_and_the_others_are_off_while_it_is_open` (and `MainWindowBindingTests.The_Add_a_game_entry_points_are_off_while_a_backup_runs_and_when_the_games_list_could_not_be_loaded`)
+- **Why it matters:** APP-13, UI-SPEC sections 11 and 12.2. "Add game" under the list, "Add a game manually…" on the first run and "Add game…" under a search with no match are one command: the dialog opens without a tooltip in the way, and the added game is listed and selected, also from an empty list and from a search that would hide it. All three are off while something runs, while a dialog is open and while the games list is not loaded.

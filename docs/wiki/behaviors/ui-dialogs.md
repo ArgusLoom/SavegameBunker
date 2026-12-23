@@ -38,7 +38,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the user fills in a name and a save folder and presses Add, or presses Cancel or Escape
 - **Then:** the dialog has a Name field, a Save Folder field with Browse…, a button that looks the name up on PCGamingWiki, and the buttons Add (default) and Cancel; Add is enabled only when the name yields a usable, unused id and the save folder is not blank (BHV-UI-039); Add writes the games list, the new row appears in name order (not at the end), the status reads "Added {0}." and the new row's checks run; Cancel writes nothing and reads "Add game cancelled."; a failed write or an id that was taken meanwhile is reported ("Nothing was added — already in your list under the same save-folder name: {0}.") and no row appears; the window behind the dialog is not usable while it is open
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L977-L1046@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L300-L312@v1.0.2`, `src/SavegameBunker/Views/AddGameDialog.xaml#L1-L155@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L69@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L240-L246@v1.0.2`
-- **v2 coverage:** deferred (Phase 8: Add game is visible and disabled, BHV-UI-142; UIA-036 is marked Phase 8, plan 07-13, 2026-12-18)
+- **v2 coverage:** the dialog and its three entry points are built ([BHV-UI-254](ui-shell.md#bhv-ui-254--a-game-added-in-the-dialog-is-in-the-games-list-in-the-window-and-selected-and-its-folder-is-checked-as-the-writer-checks-it), [BHV-UI-255](ui-shell.md#bhv-ui-255--a-name-that-gives-no-free-id-is-refused-in-words-before-add-game-can-be-pressed), [BHV-UI-257](ui-shell.md#bhv-ui-257--add-a-game-opens-from-the-footer-the-first-run-and-a-search-with-no-match-and-each-is-off-when-it-cannot-be-used); plans 08-01 and 08-02, 2026-12-23). Waiting: known-game suggestions (08-04), the PCGamingWiki link (08-05), a dropped folder (08-06). UIA-036 is still marked Phase 8.
 
 ### BHV-UI-038 — Name suggestions from the known-games table
 - **Given:** the Add Game dialog is open
@@ -52,21 +52,21 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **When:** the user edits the Name or the Save Folder
 - **Then:** nothing is said while the name is empty; a name that cannot be turned into a safe save-folder name reads "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it."; a name whose id equals an id already in the list, ignoring case, reads "A game with a very similar name is already in your list. Try a slightly different name."; Add stays disabled while either message shows, while the name or the folder is blank; the id is never shown or edited (how it is derived is held by the game-id behaviours in [game-ids.md](game-ids.md))
 - **Evidence:** `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L346-L372@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L244-L245@v1.0.2`
-- **v2 coverage:** deferred (Phase 8: part of the Add game dialog, plan 07-13, 2026-12-18)
+- **v2 coverage:** [BHV-UI-255](ui-shell.md#bhv-ui-255--a-name-that-gives-no-free-id-is-refused-in-words-before-add-game-can-be-pressed), with v1's two messages (plan 08-02, 2026-12-23). The stored id of a known game waits for the suggestions (08-04).
 
 ### BHV-UI-040 — The chosen save folder is checked as the user types
 - **Given:** the Add Game or Change Save Folder dialog is open
 - **When:** the save-folder text changes
 - **Then:** a status line for the field reads "Checking…" at once and then settles to one of: the problem text when the template cannot be resolved; "Folder does not exist yet" (not an error: the dialog still accepts it); "1 file, {size}" or "{0} files, {size}"; the check runs off the UI thread and only the newest edit's result is shown, so fast typing never leaves a stale line
 - **Evidence:** `src/SavegameBunker/Services/SaveFolderPreview.cs#L15-L30@v1.0.2`, `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L373-L388@v1.0.2`, `src/SavegameBunker/ViewModels/ChangeSaveFolderDialogViewModel.cs#L58-L86@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L173-L175@v1.0.2`
-- **v2 coverage:** the live check of a folder is built for Change save folder (BHV-UI-203); the Add game part is deferred (Phase 8, plan 07-13, 2026-12-18); UI acceptance script UIA-009.
+- **v2 coverage:** the live check of a folder is built for Change save folder (BHV-UI-203); for Add game it is [BHV-UI-256](ui-shell.md#bhv-ui-256--the-save-folder-of-a-new-game-is-checked-live-and-only-a-usable-folder-turns-add-game-on) (plan 08-02), which refuses a folder that does not exist (D-03; the exception for a known-game suggestion arrives in 08-04); UI acceptance script UIA-009.
 
 ### BHV-UI-041 — Browse for a save folder
 - **Given:** the Add Game or Change Save Folder dialog is open
 - **When:** the user presses Browse…
 - **Then:** a folder picker titled "Select the game's save folder" opens (starting in Documents); choosing a folder writes it into the Save Folder field converted to a path template (the template forms are held by [path-resolution.md](path-resolution.md)); cancelling leaves the field as it was
 - **Evidence:** `src/SavegameBunker/ViewModels/AddGameDialogViewModel.cs#L183-L192@v1.0.2`, `src/SavegameBunker/ViewModels/ChangeSaveFolderDialogViewModel.cs#L58-L66@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L160-L171@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L176@v1.0.2`
-- **v2 coverage:** Browse… of Change save folder is built (BHV-UI-203); UI acceptance script UIA-009. The Add game part is deferred (Phase 8, plan 07-13, 2026-12-18).
+- **v2 coverage:** Browse… of Change save folder is built (BHV-UI-203); UI acceptance script UIA-009. Browse… of Add game is [BHV-UI-256](ui-shell.md#bhv-ui-256--the-save-folder-of-a-new-game-is-checked-live-and-only-a-usable-folder-turns-add-game-on) (plan 08-02).
 
 ### BHV-UI-042 — A shared save folder is named but not blocked
 - **Given:** the user took a suggestion whose save folder template is also used by other table entries

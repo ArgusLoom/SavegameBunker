@@ -1,5 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -9,6 +12,7 @@ using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
+using SavegameBunker.App.Views;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Layout;
@@ -51,7 +55,9 @@ public sealed class MainWindowBindingTests(StaHost host)
 
     private static readonly string[] EntryButtons = ["FindGamesButton"];
 
-    private static readonly string[] FirstRunButtons = ["FirstRunFindButton", "FirstRunAddButton"];
+    private static readonly string[] FirstRunButtons = ["FirstRunFindButton"];
+
+    private static readonly string[] AddGameButtons = ["AddGameButton", "FirstRunAddButton", "NoMatchAddButton"];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -335,6 +341,86 @@ public sealed class MainWindowBindingTests(StaHost host)
             Assert.Empty(host.Binding.Errors);
         });
     }
+
+    [Theory]
+    [InlineData("AddGameButton")]
+    [InlineData("FirstRunAddButton")]
+    [InlineData("NoMatchAddButton")]
+    [Trait("Behavior", "BHV-UI-257")]
+    public async Task Each_Add_a_game_entry_point_opens_the_dialog_and_the_others_are_off_while_it_is_open(string name)
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = name == "FirstRunAddButton" ? new FakeEngine() : ThreeGames();
+            // No backup rows: rows of the detail pane that leave the tree on a change of selection write a binding trace of their own
+            // (deferred-items.md of Phase 8), which is not what this test is about.
+            engine.Listing = _ => new ArchiveListing(true, []);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            if (name == "NoMatchAddButton")
+            {
+                rig.Shell.Rows.SearchText = "zzz";
+                await rig.SettleAsync();
+            }
+
+            Button button = Visuals.Get<Button>(rig.Window, name);
+            Assert.True(button.IsVisible);
+            Assert.True(button.IsEnabled, name + " is off.");
+            Assert.Null(button.ToolTip);
+
+            Invoke(button);
+            await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any(dialog => Visuals.Find<TextBox>(dialog, "AddGameName") is not null));
+            Assert.All(AddGameButtons, other => Assert.False(Visuals.Get<Button>(rig.Window, other).IsEnabled, other + " is on behind a dialog."));
+
+            // The game the dialog adds is listed and selected, also from the first run and from a search that found nothing.
+            ShellDialog open = Visuals.All(rig.Window).OfType<ShellDialog>().Single();
+            var content = Assert.IsType<AddGameViewModel>(((DialogRequest)open.DataContext).Content);
+            Visuals.Get<TextBox>(open, "AddGameName").Text = "Delta Force";
+            Visuals.Get<TextBox>(open, "FolderBox").Text = "D:/Saves/Delta";
+            await content.Choice.Settled;
+            await rig.UntilAsync(() => content.AddState.IsEnabled);
+            Invoke(Visuals.All(open).OfType<Button>().Single(candidate => AutomationProperties.GetAutomationId(candidate) == "DialogButton:add"));
+            await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted && rig.Shell.Rows.SelectedRow?.Name == "Delta Force");
+
+            Assert.False(Visuals.Get<FrameworkElement>(rig.Window, "FirstRun").IsVisible);
+            Assert.True(Visuals.Get<FrameworkElement>(rig.Window, "GameList").IsVisible);
+            Assert.False(rig.Shell.Rows.HasNoMatch);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-257")]
+    public async Task The_Add_a_game_entry_points_are_off_while_a_backup_runs_and_when_the_games_list_could_not_be_loaded()
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = ThreeGames();
+            FakeEngine.Gate gate = engine.Hold();
+            using (WindowRig running = await WindowRig.OpenAsync(engine))
+            {
+                running.Shell.Rows.SelectOnly(Id("alpha"));
+                running.Shell.BackUpCommand.Execute(null);
+                await gate.Entered.Task.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+                await running.SettleAsync();
+                Assert.All(AddGameButtons, name => Assert.False(Visuals.Get<Button>(running.Window, name).IsEnabled, name + " is on while a backup runs."));
+
+                gate.Release();
+                await engine.Queue.Drained.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+                await running.SettleAsync();
+                Assert.All(AddGameButtons, name => Assert.True(Visuals.Get<Button>(running.Window, name).IsEnabled, name + " stayed off."));
+            }
+
+            using WindowRig notLoaded = await WindowRig.OpenAsync(new FakeEngine { Fatal = OperationError.Of(ErrorCode.CatalogMalformed, "C:/fake/games.json") });
+            await notLoaded.UntilAsync(() => notLoaded.Shell.ShowListNotLoaded);
+            Assert.All(AddGameButtons, name => Assert.False(Visuals.Get<Button>(notLoaded.Window, name).IsEnabled, name + " is on without a games list."));
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    private static void Invoke(Button button) =>
+        ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke)!).Invoke();
 
     [Theory]
     [InlineData(ErrorCode.CatalogMalformed)]

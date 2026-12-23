@@ -1820,6 +1820,14 @@
     <value>Add game</value>
     <comment>Button of the Add a game dialog that writes the game to the games list.</comment>
   </data>
+  <data name="AddGame_Unusable" xml:space="preserve">
+    <value>SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.</value>
+    <comment>Error line under the name field of the Add a game dialog: the name gives no usable id.</comment>
+  </data>
+  <data name="AddGame_Similar" xml:space="preserve">
+    <value>A game with a very similar name is already in your list. Try a slightly different name.</value>
+    <comment>Error line under the name field of the Add a game dialog: the id of the name is taken.</comment>
+  </data>
   <data name="AddGame_Saved" xml:space="preserve">
     <value>Added {0}.</value>
     <comment>Snackbar after a game was added; {0} is the game.</comment>

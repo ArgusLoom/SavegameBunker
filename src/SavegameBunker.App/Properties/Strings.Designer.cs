@@ -3761,6 +3761,22 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn&apos;t turn that name into a save-folder name — add a letter or number to it..
+        /// </summary>
+        public static string AddGame_Unusable {
+            get {
+                return ResourceManager.GetString("AddGame_Unusable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to A game with a very similar name is already in your list. Try a slightly different name..
+        /// </summary>
+        public static string AddGame_Similar {
+            get {
+                return ResourceManager.GetString("AddGame_Similar", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Choose the save folder of the new game.
         /// </summary>
         public static string AddGame_PickTitle {
