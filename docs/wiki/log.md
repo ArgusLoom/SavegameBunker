@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | Find games at 125 and 150 percent (08-10)
+
+`behaviors/ui-shell.md`: BHV-UI-258 covers the three dialogs of Find games, BHV-UI-285 says that an open row takes the place of the list, BHV-UI-264 names the width the content asks for.
+
 ## [2026-12-23] update | Find games: left out, nothing found, taken meanwhile (08-10)
 
 New entries BHV-UI-285 and BHV-UI-286 in `behaviors/ui-shell.md`; BHV-UI-281 and 282 changed. A scan with no new hit is a dialog with "Add a game manually…" instead of a message, a cancelled scan says so, and the writer says "Please add the games again" also after a refused layout. `behaviors/ui-dialogs.md`: BHV-UI-044 to 046 name their v2 coverage.

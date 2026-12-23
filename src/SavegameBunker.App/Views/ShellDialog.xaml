@@ -208,6 +208,40 @@
             </StackPanel>
         </DataTemplate>
 
+        <!--  A row that opens and closes what it names, with a chevron that says which: one line high, without the box of a button.  -->
+        <Style x:Key="DisclosureRow" TargetType="ToggleButton">
+            <Setter Property="Margin" Value="0,2,20,0" />
+            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerTextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <StackPanel Background="Transparent" Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                x:Name="Chevron"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                                Symbol="ChevronRight12" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}"
+                                Text="{TemplateBinding Content}" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chevron" Property="Symbol" Value="ChevronDown12" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerAccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!--
             The content of the results dialog (artboard 31): the count with Select all and Select none over one row for each found game, in
             a box that scrolls. It holds five rows, which is what a window of 500 high has room for, so the dialog does not scroll around a
@@ -220,7 +254,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid Margin="0,0,0,8">
+                <Grid Margin="0,0,0,2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -239,6 +273,7 @@
                         AutomationProperties.AutomationId="FindSelectAll"
                         Command="{Binding SelectAllCommand}"
                         Content="{x:Static p:Strings.Find_SelectAll}"
+                        MinHeight="0"
                         Style="{StaticResource LinkButton}" />
                     <ui:Button
                         x:Name="FindSelectNone"
@@ -247,6 +282,7 @@
                         AutomationProperties.AutomationId="FindSelectNone"
                         Command="{Binding SelectNoneCommand}"
                         Content="{x:Static p:Strings.Find_SelectNone}"
+                        MinHeight="0"
                         Style="{StaticResource LinkButton}" />
                 </Grid>
             <Border
@@ -254,7 +290,24 @@
                 BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
                 BorderThickness="1"
                 CornerRadius="4">
+                <!--
+                    The box shows the found games, or what an open row under it tells. The list keeps its room while it is hidden, so the
+                    dialog does not move when a row is opened or closed.
+                -->
+                <Grid>
                 <ScrollViewer x:Name="FindList" MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAlreadyOpen}" Value="True">
+                                    <Setter Property="Visibility" Value="Hidden" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsLeftOutOpen}" Value="True">
+                                    <Setter Property="Visibility" Value="Hidden" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
                     <ItemsControl
                         x:Name="FindHits"
                         Margin="12,0,16,0"
@@ -309,62 +362,88 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
+                    <TextBlock
+                        x:Name="FindAlreadyNote"
+                        Margin="12,8"
+                        Text="{x:Static p:Strings.Find_AlreadyNote}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAlreadyOpen}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ScrollViewer x:Name="FindLeftOutList" MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer.Style>
+                            <Style BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLeftOutOpen}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ScrollViewer.Style>
+                        <ItemsControl Margin="12,4,16,4" Focusable="False" ItemsSource="{Binding LeftOut}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Height="36">
+                                        <TextBlock
+                                            Style="{StaticResource BodyText}"
+                                            Text="{Binding Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip="{Binding Mode=OneWay}" />
+                                        <TextBlock
+                                            Style="{StaticResource LabelText}"
+                                            Text="{x:Static p:Strings.Find_LeftOutShared}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
             </Border>
 
-                <!--  What was left out: two rows, closed at first and absent without anything to tell.  -->
-                <StackPanel Grid.Row="2">
-                    <Expander
+                <!--
+                    What was left out: two rows, closed at first and each absent without anything to tell. They share one line, so a small
+                    window at 150 percent still shows a game above them; what a row tells takes the place of the list.
+                -->
+                <WrapPanel Grid.Row="2">
+                    <ToggleButton
                         x:Name="FindAlready"
-                        Margin="0,8,0,0"
-                        Header="{Binding AlreadyText, Mode=OneWay}">
-                        <Expander.Style>
-                            <Style BasedOn="{StaticResource {x:Type Expander}}" TargetType="Expander">
+                        Content="{Binding AlreadyText, Mode=OneWay}"
+                        IsChecked="{Binding IsAlreadyOpen, Mode=TwoWay}">
+                        <ToggleButton.Style>
+                            <Style BasedOn="{StaticResource DisclosureRow}" TargetType="ToggleButton">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding AlreadyText}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </Expander.Style>
-                        <TextBlock
-                            Style="{StaticResource LabelText}"
-                            Text="{x:Static p:Strings.Find_AlreadyNote}"
-                            TextWrapping="Wrap" />
-                    </Expander>
-                    <Expander
+                        </ToggleButton.Style>
+                    </ToggleButton>
+                    <ToggleButton
                         x:Name="FindLeftOut"
-                        Margin="0,4,0,0"
-                        Header="{Binding LeftOutText, Mode=OneWay}">
-                        <Expander.Style>
-                            <Style BasedOn="{StaticResource {x:Type Expander}}" TargetType="Expander">
+                        Content="{Binding LeftOutText, Mode=OneWay}"
+                        IsChecked="{Binding IsLeftOutOpen, Mode=TwoWay}">
+                        <ToggleButton.Style>
+                            <Style BasedOn="{StaticResource DisclosureRow}" TargetType="ToggleButton">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding LeftOutText}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </Expander.Style>
-                        <ScrollViewer MaxHeight="72" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl Focusable="False" ItemsSource="{Binding LeftOut}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Margin="0,0,0,4">
-                                            <TextBlock
-                                                Style="{StaticResource BodyText}"
-                                                Text="{Binding Mode=OneWay}"
-                                                TextTrimming="CharacterEllipsis"
-                                                ToolTip="{Binding Mode=OneWay}" />
-                                            <TextBlock
-                                                Style="{StaticResource LabelText}"
-                                                Text="{x:Static p:Strings.Find_LeftOutShared}"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Expander>
-                </StackPanel>
+                        </ToggleButton.Style>
+                    </ToggleButton>
+                </WrapPanel>
             </Grid>
         </DataTemplate>
 
@@ -586,17 +665,27 @@
                     </Style.Triggers>
                 </Style>
             </ScrollViewer.Style>
-            <StackPanel>
+            <!--
+                While this part scrolls, its height is free and the rows are as high as their content. Content that lays itself out in
+                the height there is (the Find games results) switches the scrolling off and gets the rest in the third row.
+            -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <!--  The scroll bar lies over the right edge, so the content makes room for it while it is there.  -->
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
+                <Grid.Style>
+                    <Style TargetType="Grid">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=DialogScroll}" Value="Visible">
                                 <Setter Property="Margin" Value="0,0,16,0" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </StackPanel.Style>
+                </Grid.Style>
             <ItemsControl
                 x:Name="DialogBody"
                 Margin="36,12,0,0"
@@ -616,6 +705,7 @@
             <!--  A list shows every entry in a box of about six rows (24 each) and scrolls; the box is absent without entries.  -->
             <Border
                 x:Name="DialogEntries"
+                Grid.Row="1"
                 Margin="36,4,0,0"
                 BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
                 BorderThickness="1"
@@ -637,17 +727,18 @@
                 </ScrollViewer>
             </Border>
 
-            <ContentPresenter x:Name="DialogContent" Margin="36,12,0,0" />
+            <ContentPresenter x:Name="DialogContent" Grid.Row="2" Margin="36,12,0,0" />
 
             <!--  A closing sentence under the list and the content, in the muted colour (the damaged-entries report).  -->
             <TextBlock
                 x:Name="DialogNote"
+                Grid.Row="3"
                 Margin="36,12,0,0"
                 Foreground="{DynamicResource SavegameBunkerT2Brush}"
                 Style="{StaticResource BodyText}"
                 TextWrapping="Wrap"
                 Visibility="Collapsed" />
-            </StackPanel>
+            </Grid>
         </ScrollViewer>
 
         <ItemsControl

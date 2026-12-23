@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
@@ -225,23 +226,31 @@ public sealed class FindGamesViewTests(StaHost host)
         {
             using WindowRig rig = await WindowRig.OpenAsync(engine);
             ShellDialog dialog = await PressFindAsync(rig, Strings.Find_ResultsTitle);
-            var already = Visuals.Get<Expander>(dialog, "FindAlready");
-            var leftOut = Visuals.Get<Expander>(dialog, "FindLeftOut");
+            var already = Visuals.Get<ToggleButton>(dialog, "FindAlready");
+            var leftOut = Visuals.Get<ToggleButton>(dialog, "FindLeftOut");
             Assert.True(already.IsVisible && leftOut.IsVisible);
-            Assert.False(already.IsExpanded || leftOut.IsExpanded);
-            Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_Already), "4"), already.Header);
-            Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_LeftOut), "2"), leftOut.Header);
-            static string[] Shown(Expander row) => [.. Visuals.All(row).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];
+            Assert.False(already.IsChecked == true || leftOut.IsChecked == true);
+            Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_Already), "4"), already.Content);
+            Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_LeftOut), "2"), leftOut.Content);
+            string[] Shown() => [.. Visuals.All(dialog).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];
+            Assert.DoesNotContain(Strings.Find_AlreadyNote, Shown());
+            Assert.DoesNotContain(Strings.Find_LeftOutShared, Shown());
 
-            already.IsExpanded = true;
+            already.IsChecked = true;
             await rig.SettleAsync();
-            Assert.Contains(Strings.Find_AlreadyNote, Shown(already));
-            Assert.DoesNotContain("Alpha Quest", Shown(already));
+            Assert.Contains(Strings.Find_AlreadyNote, Shown());
+            Assert.DoesNotContain("Alpha Quest", Shown());
+            Assert.DoesNotContain("New One", Shown());
 
-            leftOut.IsExpanded = true;
+            leftOut.IsChecked = true;
             await rig.SettleAsync();
-            Assert.All(shared, game => Assert.Contains(game.DisplayName, Shown(leftOut)));
-            Assert.Equal(2, Shown(leftOut).Count(text => text == Strings.Find_LeftOutShared));
+            Assert.False(already.IsChecked);
+            Assert.All(shared, game => Assert.Contains(game.DisplayName, Shown()));
+            Assert.Equal(2, Shown().Count(text => text == Strings.Find_LeftOutShared));
+
+            leftOut.IsChecked = false;
+            await rig.SettleAsync();
+            Assert.Contains("New One", Shown());
 
             Press(DialogButton(dialog, "cancel"));
             await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted);

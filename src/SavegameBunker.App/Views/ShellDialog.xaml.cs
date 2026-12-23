@@ -31,6 +31,15 @@ public sealed partial class ShellDialog : UserControl
 
         DialogContent.Content = request.Content;
 
+        // A list with rows of its own below it takes the room there is and scrolls by itself: no scrolling list in a scrolling dialog.
+        if (request.Content is FindGamesViewModel)
+        {
+            DialogScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+
+            // Closer under the title: at 150 percent in the smallest window every unit counts towards a whole row.
+            DialogContent.Margin = new Thickness(36, 6, 0, 0);
+        }
+
         // A command card ends the dialog with the id of its own, as a button does.
         if (request.Content is IDialogChoiceContent choices)
         {

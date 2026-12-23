@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Tests.Harness;
@@ -161,16 +162,19 @@ public sealed class ScalingTests(StaHost host)
                 Assert.Equal(TextTrimming.CharacterEllipsis, name.TextTrimming);
                 Assert.Equal(name.Text, name.ToolTip);
 
-                // Opened, a row takes its room from the list and nothing leaves the window; one row is open at a time.
-                var already = Visuals.Get<Expander>(dialog, "FindAlready");
-                var leftOut = Visuals.Get<Expander>(dialog, "FindLeftOut");
-                leftOut.IsExpanded = true;
+                // Opened, a row tells in the place of the list and nothing leaves the window; one row is open at a time.
+                var already = Visuals.Get<ToggleButton>(dialog, "FindAlready");
+                var leftOut = Visuals.Get<ToggleButton>(dialog, "FindLeftOut");
+                leftOut.IsChecked = true;
                 await rig.SettleAsync();
                 Scaling.AssertFits(dialog, rig.Window);
                 await AssertResultsAsync(rig, dialog);
-                already.IsExpanded = true;
+                var names = Visuals.Get<ScrollViewer>(dialog, "FindLeftOutList");
+                Assert.True(names.IsVisible && names.ViewportHeight >= 36, $"The left-out games show {names.ViewportHeight}, less than one.");
+                already.IsChecked = true;
                 await rig.SettleAsync();
-                Assert.False(leftOut.IsExpanded);
+                Assert.False(leftOut.IsChecked);
+                Assert.True(Visuals.Get<TextBlock>(dialog, "FindAlreadyNote").IsVisible);
                 Scaling.AssertFits(dialog, rig.Window);
                 await AssertResultsAsync(rig, dialog);
             },

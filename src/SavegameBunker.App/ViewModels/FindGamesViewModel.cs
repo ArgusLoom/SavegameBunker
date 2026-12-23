@@ -70,7 +70,7 @@ internal sealed partial class FindGamesHit : ObservableObject
 /// The content of the results dialog (UI-SPEC section 10): every game the scan found, ticked, the most recently played first, and the add
 /// button that counts the ticks and is off when there is none.
 /// </summary>
-internal sealed class FindGamesViewModel
+internal sealed partial class FindGamesViewModel : ObservableObject
 {
     /// <summary>Creates the content over what a scan found.</summary>
     public FindGamesViewModel(ScanResult found, TimeProvider clock)
@@ -122,6 +122,14 @@ internal sealed class FindGamesViewModel
     /// <summary>How many games <see cref="LeftOut"/> names, or null when it is empty.</summary>
     public string? LeftOutText { get; }
 
+    /// <summary>True while the row of the games already in the list is open.</summary>
+    [ObservableProperty]
+    public partial bool IsAlreadyOpen { get; set; }
+
+    /// <summary>True while the row of the left-out games is open.</summary>
+    [ObservableProperty]
+    public partial bool IsLeftOutOpen { get; set; }
+
     /// <summary>Ticks every game.</summary>
     public RelayCommand SelectAllCommand { get; }
 
@@ -130,6 +138,11 @@ internal sealed class FindGamesViewModel
 
     /// <summary>The label of the add button and whether it may be pressed.</summary>
     public DialogButtonState AddState { get; } = new();
+
+    // One row is open at a time: in a small window two would leave the list without room.
+    partial void OnIsAlreadyOpenChanged(bool value) => IsLeftOutOpen &= !value;
+
+    partial void OnIsLeftOutOpenChanged(bool value) => IsAlreadyOpen &= !value;
 
     private void TickAll(bool ticked)
     {
