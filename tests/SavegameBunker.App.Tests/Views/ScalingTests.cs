@@ -71,6 +71,37 @@ public sealed class ScalingTests(StaHost host)
             });
 
     [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-297")]
+    public async Task At_150_percent_the_line_of_the_guide_link_is_scrolled_into_view_when_it_appears(ApplicationTheme theme)
+    {
+        using AppWorld world = AppWorld.Create();
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await OpenSmallAsync(world, 1.5);
+            rig.Shell.AboutCommand.Execute(null);
+            await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any(shown => shown.IsLoaded));
+            ShellDialog dialog = Visuals.All(rig.Window).OfType<ShellDialog>().Single();
+            await rig.SettleAsync();
+
+            // The player scrolls to the link, no further, and presses it.
+            var guide = Visuals.All(dialog).OfType<ButtonBase>().Single(button => AutomationProperties.GetAutomationId(button) == "AboutOpenGuide");
+            var scroll = Visuals.Get<ScrollViewer>(dialog, "DialogScroll");
+            Rect link = guide.TransformToAncestor(scroll).TransformBounds(new Rect(guide.RenderSize));
+            scroll.ScrollToVerticalOffset(scroll.VerticalOffset + link.Bottom - scroll.ViewportHeight);
+            await rig.SettleAsync();
+            var about = Assert.IsType<AboutViewModel>(((DialogRequest)dialog.DataContext).Content);
+            await about.OpenGuideCommand.ExecuteAsync(null);
+            await rig.SettleAsync();
+
+            var line = Visuals.Get<TextBlock>(dialog, "AboutGuideStatus");
+            Rect place = line.TransformToAncestor(scroll).TransformBounds(new Rect(line.RenderSize));
+            Assert.True(place.Top > -0.5 && place.Bottom < scroll.ActualHeight + 0.5, $"The line at {place} is not in view of {scroll.ActualHeight}.");
+        }));
+    }
+
+    [Theory]
     [MemberData(nameof(Cases))]
     [Trait("Behavior", "BHV-UI-258")]
     public Task The_unexpected_error_dialog_keeps_its_box_and_buttons_inside_the_window(double factor, ApplicationTheme theme) =>
