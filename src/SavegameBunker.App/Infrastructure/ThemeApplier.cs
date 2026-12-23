@@ -25,6 +25,7 @@ internal static class ThemeApplier
 
             // Watch applies the Windows setting only for the first window it ever watches.
             ApplicationThemeManager.ApplySystemTheme(updateAccent: false);
+            Repaint(window);
             return;
         }
 
@@ -34,6 +35,12 @@ internal static class ThemeApplier
         if (ApplicationThemeManager.GetAppTheme() != theme)
         {
             ApplicationThemeManager.Apply(theme, WindowBackdropType.Mica, updateAccent: false);
+            Repaint(window);
         }
     }
+
+    // A theme change puts the opaque background of the window's style back. The library takes it away again only for the window the
+    // application calls its main one, so the backdrop and the title bar of this window are set here, whichever window that is.
+    private static void Repaint(Window window) =>
+        WindowBackgroundManager.UpdateBackground(window, ApplicationThemeManager.GetAppTheme(), WindowBackdropType.Mica);
 }
