@@ -195,13 +195,8 @@ internal sealed class ShellActions
     private void OnRestoreResult(RestoreTarget target, RestoreOutcome outcome) =>
         Show(RestoreActions.Present(target, outcome, System.Globalization.CultureInfo.CurrentCulture, _showArchiveFolder));
 
-    internal void BackUpSelected()
-    {
-        if (_rows.SelectedGameId is { } game)
-        {
-            BackUp(game);
-        }
-    }
+    // The focused game in view, as BackUpCommand reads it: a game the search hides is never the target (D-04).
+    internal void BackUpSelected() => BackUpRow(_rows.SelectedRow);
 
     internal void BackUpRow(RowViewModel? row)
     {

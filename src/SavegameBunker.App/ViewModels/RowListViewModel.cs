@@ -244,6 +244,9 @@ internal sealed class RowListViewModel : ObservableObject
         }
 
         _filled |= _all.Count > 0;
+
+        // A list that was read again can rename the focused game out of the search.
+        DropHiddenSelection();
         OnPropertyChanged(nameof(SearchPlaceholder));
         OnPropertyChanged(nameof(TotalCount));
         RebuildGroups();
@@ -680,12 +683,18 @@ internal sealed class RowListViewModel : ObservableObject
             Place(row);
         }
 
+        DropHiddenSelection();
+        RebuildGroups();
+    }
+
+    // A game the search hides is not focused any more, so clearing the search does not bring it back as the target of a shortcut
+    // (UI-SPEC section 12.1, D-04).
+    private void DropHiddenSelection()
+    {
         if (_selectedGameId is { } selected && !Rows.Any(row => row.Id == selected))
         {
             SelectedGameId = null;
         }
-
-        RebuildGroups();
     }
 
     private bool Matches(RowViewModel row) =>
