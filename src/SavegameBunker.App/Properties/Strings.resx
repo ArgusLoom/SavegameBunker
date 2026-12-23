@@ -738,11 +738,11 @@
   </data>
   <data name="Phase8_NotAvailable" xml:space="preserve">
     <value>Not available yet</value>
-    <comment>Tooltip and hint of an entry point that a later phase builds (Add game, Find games, Remove from list, Theme) and of a button whose flow a later plan of this phase adds (PA-01).</comment>
+    <comment>Tooltip and hint of an entry point that a later phase builds (Find games, Remove from list, Theme) and of a button whose flow a later plan of this phase adds (PA-01).</comment>
   </data>
   <data name="Shell_AddGame" xml:space="preserve">
     <value>Add game</value>
-    <comment>List footer button (UI-SPEC section 5). Disabled until Phase 8.</comment>
+    <comment>List footer button (UI-SPEC section 5); opens Add a game.</comment>
   </data>
   <data name="Shell_FindGames" xml:space="preserve">
     <value>Find games</value>
@@ -802,7 +802,7 @@
   </data>
   <data name="List_AddGameEllipsis" xml:space="preserve">
     <value>Add game…</value>
-    <comment>Second button of the no-match message; opens Add a game in Phase 8 (UI-SPEC section 5).</comment>
+    <comment>Second button of the no-match message; opens Add a game (UI-SPEC section 5).</comment>
   </data>
   <data name="Group_Collapse" xml:space="preserve">
     <value>Collapse {0}</value>
@@ -826,7 +826,7 @@
   </data>
   <data name="FirstRun_Add" xml:space="preserve">
     <value>Add a game manually…</value>
-    <comment>Second button of the first-run centre; its flow is Phase 8 (UI-SPEC section 11).</comment>
+    <comment>Second button of the first-run centre; opens Add a game (UI-SPEC section 11).</comment>
   </data>
   <data name="FirstRun_Hint" xml:space="preserve">
     <value>You can also drop a save folder onto this window.</value>

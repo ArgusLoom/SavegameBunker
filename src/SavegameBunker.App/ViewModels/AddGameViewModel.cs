@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Domain;
 
 namespace SavegameBunker.App.ViewModels;
@@ -43,8 +44,12 @@ internal sealed partial class AddGameViewModel : ObservableObject
 
     private void UpdateAddState()
     {
-        // A blank name derives an empty id, which is not valid.
+        // A blank name derives an empty id, which is not valid; there is nothing to say about it yet.
         string id = GameId.Derive(Name);
-        AddState.IsEnabled = GameId.IsValid(id) && !_takenIds.Contains(id) && Choice.UseState.IsEnabled;
+        IdMessage = string.IsNullOrWhiteSpace(Name) ? null
+            : !GameId.IsValid(id) ? Strings.AddGame_Unusable
+            : _takenIds.Contains(id) ? Strings.AddGame_Similar
+            : null;
+        AddState.IsEnabled = GameId.IsValid(id) && IdMessage is null && Choice.UseState.IsEnabled;
     }
 }

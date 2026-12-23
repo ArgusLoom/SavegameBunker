@@ -236,7 +236,7 @@
 
             <!--
                 Add game and Find games sit under the list but come after the detail pane in the tree, so Tab visits them there
-                (UI-SPEC section 8). Both are Phase 8 entry points (PA-01).
+                (UI-SPEC section 8). Find games is still a Phase 8 entry point (PA-01).
             -->
             <StackPanel
                 Grid.Row="1"
@@ -265,7 +265,7 @@
             </StackPanel>
         </Grid>
 
-        <!--  First run (UI-SPEC section 11): no band, no columns; the two buttons are the Phase 8 entry points.  -->
+        <!--  First run (UI-SPEC section 11): no band, no columns; Find games is still a Phase 8 entry point (PA-01).  -->
         <Grid
             x:Name="FirstRun"
             Grid.Row="1"
@@ -314,10 +314,8 @@
                     <ui:Button
                         x:Name="FirstRunAddButton"
                         Margin="8,0,0,0"
-                        Content="{x:Static p:Strings.FirstRun_Add}"
-                        IsEnabled="False"
-                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                        ToolTipService.ShowOnDisabled="True" />
+                        Command="{Binding AddGame.Command}"
+                        Content="{x:Static p:Strings.FirstRun_Add}" />
                 </StackPanel>
                 <TextBlock
                     x:Name="FirstRunHint"

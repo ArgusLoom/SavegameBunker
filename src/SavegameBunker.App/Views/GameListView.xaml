@@ -274,10 +274,8 @@
                     <ui:Button
                         x:Name="NoMatchAddButton"
                         Margin="8,0,0,0"
-                        Content="{x:Static p:Strings.List_AddGameEllipsis}"
-                        IsEnabled="False"
-                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                        ToolTipService.ShowOnDisabled="True" />
+                        Command="{Binding DataContext.AddGame.Command, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                        Content="{x:Static p:Strings.List_AddGameEllipsis}" />
                 </StackPanel>
             </StackPanel>
         </Grid>
