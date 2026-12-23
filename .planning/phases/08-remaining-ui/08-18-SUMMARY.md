@@ -73,7 +73,7 @@ Last run at `0e940d1`, Release:
 
 The commits after `0e940d1` change wiki and planning files only.
 
-**CI:** green for `53a33ef`. The later commits are not pushed; the orchestrator pushes and reads CI.
+**CI:** green for `53a33ef` and for `1c2d7c5`, which holds every fix of this plan (both jobs).
 
 Failures met on the way, all fixed: two races in App tests (`1c7d433`, `8ff4345`), and one binding error that my own first tooltip trigger caused when a delete button left the pane (`0e940d1`).
 
