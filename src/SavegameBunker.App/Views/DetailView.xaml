@@ -100,13 +100,10 @@
                     <Setter Property="Opacity" Value="0.4" />
                     <Setter Property="ToolTip" Value="{x:Static p:Strings.Delete_Busy}" />
                 </Trigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False" />
-                        <Condition Binding="{Binding DataContext.StatusBar.IsDriveMissing, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" Value="True" />
-                    </MultiDataTrigger.Conditions>
+                <!--  A missing drive turns the button off; its reason comes after the busy one and so wins.  -->
+                <DataTrigger Binding="{Binding DataContext.StatusBar.IsDriveMissing, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" Value="True">
                     <Setter Property="ToolTip" Value="{x:Static p:Strings.Reason_DriveOffline}" />
-                </MultiDataTrigger>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
 
