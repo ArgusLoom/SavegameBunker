@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | menus and the suggestion popup at 125 and 150 percent (08-15)
+
+New entry BHV-UI-301 in `behaviors/ui-shell.md`; the v2 coverage of BHV-UI-031 in `behaviors/ui-main-window.md` now names every dialog and popup.
+
 ## [2026-12-23] update | every dialog at 125 and 150 percent (08-15)
 
 BHV-UI-258 now names every dialog of the app and says that no text lies under the scroll bar. Page touched: `behaviors/ui-shell.md`.

@@ -548,6 +548,93 @@ public sealed class ScalingTests(StaHost host)
         await rig.Shell.FlowTask;
     }
 
+    // ---- the popups
+
+    // A menu and the list under the name field are windows of their own: each is opened for real over a window that stands on the
+    // screen, and takes the scale by itself. One window serves the three of them, one popup open at a time.
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-301")]
+    public async Task The_menus_and_the_suggestion_popup_stay_on_the_screen_uncut(double factor, ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        using AppWorld world = AppWorld.Create();
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            FakeEngine engine = OneBackup();
+
+            // 200 characters of backup folder, the caption of the Settings menu.
+            engine.BackupRootTemplate = "D:/" + string.Join("/", Enumerable.Repeat("Another folder of backups", 8))[..197];
+            engine.KnownPlaces = [.. KnownGamesCatalog.All.Select(game => new KnownGamePlace(game, LongPath + "/" + game.Id, true))];
+            using WindowRig rig = await OpenSmallAsync(world, factor, engine);
+            rig.Window.Left = SystemParameters.WorkArea.Left;
+            rig.Window.Top = SystemParameters.WorkArea.Top;
+            await rig.SettleAsync();
+
+            var row = Visuals.All(rig.Window).OfType<ListViewItem>().Single();
+            ContextMenu game = row.ContextMenu!;
+            game.PlacementTarget = row;
+            game.Placement = PlacementMode.Bottom;
+            game.IsOpen = true;
+            await AssertMenuFitsAsync(rig, game, factor);
+            game.IsOpen = false;
+
+            var button = Visuals.Get<Button>(rig.Window, "SettingsButton");
+            button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+            ContextMenu settings = button.ContextMenu!;
+            Assert.True(settings.IsOpen);
+            await AssertMenuFitsAsync(rig, settings, factor);
+            TextBlock caption = Visuals.All(settings).OfType<TextBlock>().Single(text => text.Name == "BackupsGoToCaption");
+            Assert.True(caption.ActualWidth <= 360, $"The caption is {caption.ActualWidth} wide.");
+            Assert.Equal(TextTrimming.CharacterEllipsis, caption.TextTrimming);
+            string folder = rig.Shell.StatusBar.FolderTooltip;
+            Assert.True(folder.Length >= 200, $"The folder has {folder.Length} characters.");
+            Assert.Equal(folder, caption.ToolTip);
+            settings.IsOpen = false;
+
+            rig.Shell.AddGame.Command.Execute(null);
+            await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any(shown => shown.IsLoaded));
+            ShellDialog dialog = Visuals.All(rig.Window).OfType<ShellDialog>().Single();
+            var content = Assert.IsType<AddGameViewModel>(((DialogRequest)dialog.DataContext).Content);
+            await rig.UntilAsync(() => content.Probing.IsCompleted);
+            var name = Visuals.Get<TextBox>(dialog, "AddGameName");
+            name.Focus();
+            name.Text = "the";
+            await rig.SettleAsync();
+            var popup = Assert.IsType<Popup>(Visuals.Find<Popup>(dialog, "AddGameSuggestions"));
+            Assert.True(popup.IsOpen);
+            Assert.Equal(8, content.Suggestions.Count);
+            var surface = (FrameworkElement)popup.Child;
+            Scaling.ApplyToPopup(surface, factor);
+            await rig.SettleAsync();
+            await InPlaceAsync(rig, surface);
+            var list = Visuals.Get<ListBox>(surface, "AddGameSuggestionList");
+            foreach (object suggestion in list.Items)
+            {
+                list.ScrollIntoView(suggestion);
+                await rig.SettleAsync();
+                Assert.NotNull(list.ItemContainerGenerator.ContainerFromItem(suggestion));
+                Scaling.AssertPopupFits(surface);
+            }
+
+            Assert.Empty(host.Binding.Errors);
+        }));
+    }
+
+    private static async Task AssertMenuFitsAsync(WindowRig rig, ContextMenu menu, double factor)
+    {
+        await rig.SettleAsync();
+        Scaling.ApplyToPopup(menu, factor);
+        await rig.SettleAsync();
+        await InPlaceAsync(rig, menu);
+        Scaling.AssertPopupFits(menu);
+    }
+
+    // The library slides a menu in; it is looked at once it stands.
+    private static Task InPlaceAsync(WindowRig rig, FrameworkElement popup) =>
+        rig.UntilAsync(() => Visuals.All(popup).OfType<UIElement>().All(element =>
+            element.RenderTransform is not TranslateTransform slide || (Math.Abs(slide.X) < 0.01 && Math.Abs(slide.Y) < 0.01)));
+
     private static FakeEngine OneBackup() =>
         new((LongId, LongName))
         {
