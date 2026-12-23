@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 08
 current_phase_name: Remaining UI
 status: executing
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-12-22T22:40:12.480Z"
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-12-23T05:29:26.659Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 08 execution started
-state_head: bab891acfe17b09d3d107fcabdd1d6d4291935ff
+state_head: 560b45b4ad64b7d585ec8f28ee093669de063d89
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 95
-  completed_plans: 77
+  completed_plans: 78
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 2 of 18
+Plan: 3 of 18
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -228,6 +228,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: owner 2026-12-21: the theme choice stays session-only, as in v1 (08-CONTEXT D-01)
 - [Phase 08]: owner 2026-12-21: the restore picker refuses to delete an archive while the game has an open restore journal (08-CONTEXT D-02)
 - [Phase 08]: Add a game checks its folder through the existing ProbeSaveFolderAsync with an unused id; ShellEngine adds a game the catalog does not hold to the layout check. Every Phase 8 flow is a class over ShellContext.
+- [Phase 08]: Scaling is checked with a LayoutTransform on the window content and popup roots; a higher root DPI changes no layout and was rejected (08-02)
+- [Phase 08]: A tall dialog scrolls only between title and buttons; the one template and the one dialog host do it for every dialog (08-02)
 
 ## Pending Todos
 
@@ -460,8 +462,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-22T22:40:10.799Z
-**Stopped At:** Completed 08-01-PLAN.md
+**Last Date:** 2026-12-23T05:29:24.863Z
+**Stopped At:** Completed 08-02-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -556,3 +558,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 07 P12 | long-running (3 sessions) | 3 tasks | 43 files |
 | Phase 07 P13 | 1h | 3 tasks | 26 files |
 | Phase 08 P01 | 25min | 1 tasks | 18 files |
+| Phase 08 P02 | 30min | 2 tasks | 18 files |
