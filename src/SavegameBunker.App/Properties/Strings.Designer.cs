@@ -4247,7 +4247,7 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Its backups can't be deleted while that restore is unfinished, because one of them may be the only copy of the saves it replaced. Finish or undo the restore first..
+        ///   Looks up a localized string similar to Its backups can't be deleted while that restore is unfinished, because one of them may be the only copy of the saves it replaced. To deal with that restore, close SavegameBunker and start it again..
         /// </summary>
         public static string Delete_LockedBody {
             get {
@@ -4265,7 +4265,7 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing..
+        ///   Looks up a localized string similar to SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing. Close SavegameBunker and start it again: it then says what it couldn't read..
         /// </summary>
         public static string Delete_CannotCheckBody {
             get {

@@ -49,6 +49,12 @@ public sealed partial class ShellDialog : UserControl
         if (!string.IsNullOrEmpty(request.Note))
         {
             DialogNote.Text = request.Note;
+            if (request.NoteBelowBody)
+            {
+                // The empty content and the note's own top margin would set it apart from the sentence it belongs to.
+                DialogContent.Visibility = Visibility.Collapsed;
+                DialogNote.Margin = new Thickness(36, 0, 0, 0);
+            }
             DialogNote.Visibility = Visibility.Visible;
         }
         PreviewKeyDown += OnPreviewKeyDown;

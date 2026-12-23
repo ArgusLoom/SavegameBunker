@@ -121,7 +121,8 @@ internal sealed class DeleteBackupFlow
                 new DialogButton(DeleteId, Strings.Delete_Confirm, DialogButtonRole.Danger),
                 new DialogButton("cancel", Strings.Shell_Cancel, IsDefault: true, IsDismiss: true),
             ],
-            Note: Strings.Delete_BodyOthers);
+            Note: Strings.Delete_BodyOthers,
+            NoteBelowBody: true);
 
     private static DialogRequest Notice(string title, DialogSeverity severity, string body) =>
         new(title, severity, [body], [new DialogButton("close", Strings.Dialog_Close, IsDefault: true, IsDismiss: true)]);

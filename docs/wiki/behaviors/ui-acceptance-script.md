@@ -513,9 +513,9 @@ games", and the caption says that Charlie has no save data yet.
   says "This permanently deletes the {size} backup of Alpha from {folder}. It can't be undone." and, below, "Your other backups and your current saves are not affected.". Its buttons are
   "Delete backup" (red, with a trash icon) and "Cancel", the default: Cancel, Enter and Esc delete nothing and say nothing. Confirming removes exactly that ZIP file and its row, says
   "Deleted the backup from {date}." and checks Alpha again; the other backup and the save folder are untouched. With the unreadable record of step 4 the dialog is titled
-  "Backups of {game} can't be deleted right now", reads "SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing." and has Close as its one button, for Alpha
+  "Backups of {game} can't be deleted right now", reads "SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing. Close SavegameBunker and start it again: it then says what it couldn't read." and has Close as its one button, for Alpha
   and for Heavy. In step 7 it is titled "A restore of Heavy is unfinished" and reads "Its backups can't be deleted while that restore is unfinished, because one of them may be the only
-  copy of the saves it replaced. Finish or undo the restore first.", with Close only, and no file is gone. In step 8 no recovery question comes, the leftover folder beside the save folder
+  copy of the saves it replaced. To deal with that restore, close SavegameBunker and start it again.", with Close only, and no file is gone. In step 8 no recovery question comes, the leftover folder beside the save folder
   is gone and the delete question appears again (BHV-UI-288, BHV-UI-289, BHV-UI-290, BHV-UI-291, BHV-UI-292, BHV-UI-049).
 
 ## Scan and add a game
