@@ -531,7 +531,7 @@ games", and the caption says that Charlie has no save data yet.
   5. Type "zzz" into the search box, press "Add game…" and close the dialog with "Cancel".
 - **Expected:** the dialog is titled "Add a game", with "Name", "Save folder", "Browse…", "Add game" and "Cancel"; the window behind it takes no input. "Add game" is off while the name is
   blank or the folder cannot be used. "***" says "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.", and "alpha" says "A game with a very
-  similar name is already in your list. Try a slightly different name.". The line under the folder reads "This folder isn't there." or the overlap text that names the backup folder.
+  similar name is already in your list. Try a slightly different name.", both with an error icon. The line under the folder reads "This folder isn't there." or the overlap text that names the backup folder.
   The picker is titled "Choose the save folder of the new game", and the picked folder reads "Folder found · 1 file, {size}". Esc leaves the games list file as it was. Adding says "Added
   Delta test.", lists and selects the game ("Never backed up") and writes it to the games list (BHV-UI-254, BHV-UI-255, BHV-UI-256, BHV-UI-257, BHV-UI-037). In the smallest window at
   150 percent "Browse…" is reached by scrolling inside the dialog (known limit, UIA-051).
@@ -547,7 +547,7 @@ games", and the caption says that Charlie has no save data yet.
 - **Expected:** up to eight rows open under the name; a blank name shows none. A row shows the name, "also known as {name}" where another name matched, and the folder with "folder found" or
   "no folder yet". More matches than rows add "{n} of {m} matches · keep typing to narrow it down"; a text that matches nothing says "No known game matches. You can still add it by choosing its save
   folder.". Down and Up stop at the ends; Esc and Enter end the list, not the dialog. Taking a row fills the name and an empty folder field, never over a folder you typed. A folder that does not
-  exist yet is accepted from a suggestion, with "This folder doesn't exist yet. That's fine if the game hasn't saved yet.". The added game is greyed in the list with "In your list" and cannot be taken (BHV-UI-259, BHV-UI-260, BHV-UI-261,
+  exist yet is accepted from a suggestion, with "This folder doesn't exist yet. That's fine if the game hasn't saved yet.". The highlighted row has an accent bar on its left. The added game has a grey name and "In your list" in the list and cannot be taken (BHV-UI-259, BHV-UI-260, BHV-UI-261,
   BHV-UI-262, BHV-UI-038). Known limits: "pokemon" does not find "Pokémon", and "hi fi" does not find "Hi-Fi Rush" ("hi-fi" and "hifi" do).
 
 ### UIA-038 — Look up a game on PCGamingWiki
@@ -560,7 +560,7 @@ games", and the caption says that Charlie has no save data yet.
   4. Open "Change save folder…" for Alpha and press the same link there. Cancel the dialog.
 - **Expected:** with a blank name the link is greyed and off, and its tooltip reads "Find game on PCGamingWiki". An exact name fills the form as a suggestion does, replaces the typed folder where the
   game's folder can be worked out on this PC, and opens no browser. "Zzyzx Test" opens the default browser on the PCGamingWiki search for that name. In "Change save folder…" the link opens the
-  search for Alpha, the dialog stays open and nothing changes. A browser that does not start is said in red under the link ("Could not open PCGamingWiki: {reason}") (BHV-UI-265, BHV-UI-266,
+  search for Alpha, the dialog stays open and nothing changes. A browser that does not start is said in red, with an error icon, under the link ("Could not open PCGamingWiki: {reason}") (BHV-UI-265, BHV-UI-266,
   BHV-UI-267, BHV-UI-043).
 
 ### UIA-039 — Start adding a game by dropping its save folder
@@ -691,7 +691,7 @@ games", and the caption says that Charlie has no save data yet.
   2. Make the two files, start the application again and repeat.
 - **Expected:** About stays open and one line under the links says what was opened. Without the files the browser opens the guide on the web in the language Windows runs in (English or German) and the
   line reads "Opened the online user guide — no offline copy was found next to the SavegameBunker executable.". With them the file opens and the line reads "Opened the user guide.". A second press
-  replaces the line and does not add one. A failure reads "Could not open the user guide: {reason}" in the error colour; it cannot be produced by hand here and is held by the About tests (BHV-UI-297,
+  replaces the line and does not add one. A failure reads "Could not open the user guide: {reason}" in the error colour with an error icon; it cannot be produced by hand here and is held by the About tests (BHV-UI-297,
   BHV-UI-298, BHV-UI-052).
 
 ## Scaling and theme
@@ -704,7 +704,8 @@ games", and the caption says that Charlie has no save data yet.
      "Add game", and wait for the tooltip.
 - **Expected:** each shows a tooltip: Back up "Back up this game (Ctrl+B)"; the more button "More actions for Alpha"; Restore… "Restore this backup" ("Restore this backup (Ctrl+R restores the
   newest)" on the newest); the delete button "Delete the backup from {date}"; the chevron "Collapse {group}" or "Expand {group}"; a disabled Back up or Restore says why it is disabled (UIA-018);
-  a truncated name or path shows its full text; the link "Find game on PCGamingWiki". Every icon-only button has a tooltip (BHV-UI-128, BHV-UI-291, BHV-UI-293, BHV-UI-033).
+  a delete, "Add game" or "Find games" button that is off says why (SavegameBunker is busy, or for delete "Connect the backup drive first.");
+  a truncated name or path shows its full text; the link "Find game on PCGamingWiki". Every icon-only button has a tooltip (BHV-UI-128, BHV-UI-291, BHV-UI-293, BHV-UI-307, BHV-UI-033).
 
 ### UIA-051 — The window stays usable at 125 and 150 percent
 - **Covers:** FI-043
@@ -741,7 +742,7 @@ games", and the caption says that Charlie has no save data yet.
   6. Close the application, start it again and open the Settings menu.
 - **Expected:** the menu shows the caption "Theme" with "Follow Windows", "Light" and "Dark"; exactly one is checked, "Follow Windows" at the start. "Light" repaints the window, menus and dialogs at
   once, and nothing keeps the colours of the other theme. A chosen theme stays when the Windows setting changes. "Follow Windows" takes the setting at once and follows it again. The entries work while a
-  backup runs. The choice is not saved: the next start follows Windows. The entries look like check boxes; say at acceptance whether that is wanted (BHV-UI-294, BHV-UI-295, BHV-UI-030).
+  backup runs. The choice is not saved: the next start follows Windows. The chosen entry has a check mark and the two others have no box (BHV-UI-294, BHV-UI-295, BHV-UI-309, BHV-UI-030).
 
 ## What v2 added
 
