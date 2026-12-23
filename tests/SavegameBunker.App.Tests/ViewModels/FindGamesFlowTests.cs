@@ -6,6 +6,7 @@ using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.KnownGames;
+using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Scan;
@@ -507,6 +508,49 @@ public sealed class FindGamesFlowTests
 
         // The window shows the list as it is now, also when nothing was written.
         Assert.Equal(4, shell.Rows.AllRows.Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Behavior", "BHV-UI-286")]
+    public async Task A_pick_that_overlaps_the_backup_folder_is_left_out_and_named_and_the_others_are_added(bool probeThrows)
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"), Hit("new-two", "New Two"), Hit("beta-twin", "Beta twin", "c:/FAKE/saves/beta/"));
+        engine.SaveProbe = (game, text, _) => game.Value == "new-two"
+            ? Task.FromResult(new SaveFolderProbe(text, SaveFolderKind.Found, 1, 1, new FolderOverlap("New Two", OverlapRelation.SaveFolderInsideBackup), "C:/fake/backups", false))
+            : probeThrows ? throw new IOException("gone") : Task.FromResult(new SaveFolderProbe(text, SaveFolderKind.Found, 1, 1, null, null, false));
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Equal(["alpha", "beta", "new-one"], engine.Catalog.Data.Games.Select(game => game.Id));
+        DialogRequest report = dialogs.Requests[^1];
+        Assert.Equal(Strings.Find_TakenTitle_One, report.Title);
+        Assert.Equal([Strings.Find_LeftOutBody], report.Body);
+        Assert.Equal([Fmt(Strings.Find_LeftOutOverlap, "New Two"), Fmt(Strings.Find_LeftOutTaken, "Beta twin")], report.Entries);
+        Assert.Equal(string.Empty, shell.Snackbar.Text);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-286")]
+    public async Task With_every_pick_overlapping_the_backup_folder_nothing_is_written_and_the_report_says_so()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"));
+        engine.SaveProbe = (_, text, _) => Task.FromResult(new SaveFolderProbe(text, SaveFolderKind.Found, 1, 1, new FolderOverlap("New One", OverlapRelation.SaveFolderContainsBackup), "C:/fake/backups", false));
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Empty(engine.Saves);
+        Assert.Equal(Strings.Find_TakenTitle_Nothing, dialogs.Requests[^1].Title);
+        Assert.Equal([Fmt(Strings.Find_LeftOutOverlap, "New One")], dialogs.Requests[^1].Entries);
     }
 
     [Fact]

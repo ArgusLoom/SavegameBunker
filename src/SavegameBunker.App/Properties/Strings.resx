@@ -2005,6 +2005,18 @@
   <data name="Find_TakenBody" xml:space="preserve">
     <value>Already in your list:</value>
   </data>
+  <data name="Find_LeftOutBody" xml:space="preserve">
+    <value>Not added:</value>
+    <comment>Body of the report when a pick was left out because of the backup folder; one line per game follows.</comment>
+  </data>
+  <data name="Find_LeftOutOverlap" xml:space="preserve">
+    <value>{0} · its save folder and your backup folder overlap</value>
+    <comment>One line of that report; {0} is the game. Phase 8 draft.</comment>
+  </data>
+  <data name="Find_LeftOutTaken" xml:space="preserve">
+    <value>{0} · already in your list</value>
+    <comment>One line of that report; {0} is the game. Phase 8 draft.</comment>
+  </data>
   <data name="Find_Cancelled" xml:space="preserve">
     <value>Scan cancelled.</value>
   </data>
@@ -2050,6 +2062,10 @@
   <data name="Delete_Failed_Title" xml:space="preserve">
     <value>The backup of {0} wasn't deleted</value>
     <comment>Title of the dialog when a delete failed; {0} is the game. The body names the cause.</comment>
+  </data>
+  <data name="Delete_NoAccess" xml:space="preserve">
+    <value>SavegameBunker couldn't get at the file. Check that you may delete files in the backup folder, then try again.</value>
+    <comment>Body of that dialog when access was denied or the folder could not be listed. Phase 8 draft.</comment>
   </data>
   <data name="Delete_Busy" xml:space="preserve">
     <value>SavegameBunker is busy. Delete the backup again when it has finished.</value>

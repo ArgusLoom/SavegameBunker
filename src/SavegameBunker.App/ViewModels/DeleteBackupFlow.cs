@@ -108,7 +108,7 @@ internal sealed class DeleteBackupFlow
         }
 
         await _context.Dialogs
-            .ShowAsync(Notice(ShellViewModel.Format(Strings.Delete_Failed_Title, name), DialogSeverity.Error, Messages.Describe(result.Error!)), cancellationToken)
+            .ShowAsync(Notice(ShellViewModel.Format(Strings.Delete_Failed_Title, name), DialogSeverity.Error, result.Error!.Code == ErrorCode.ArchiveUnreadable ? Strings.Delete_NoAccess : Messages.Describe(result.Error)), cancellationToken)
             .ConfigureAwait(false);
     }
 

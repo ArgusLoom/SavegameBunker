@@ -110,7 +110,7 @@ internal sealed class AddGameFlow
         CatalogChangeResult result = await _context.Changes
             .ApplyAsync(
                 data => data.Games.Any(game => string.Equals(game.Id, id, StringComparison.OrdinalIgnoreCase))
-                    ? data
+                    ? null
                     : data with { Games = [.. data.Games, new CatalogGame(id, name, template)] },
                 new CatalogEdit(CatalogEditKind.AddGame, name, 1),
                 cancellationToken)
@@ -119,6 +119,19 @@ internal sealed class AddGameFlow
         {
             // Posted after the new list, which the writer path posted before it returned.
             _context.Ui.Post(() => ShowAdded(GameId.Create(id)!, name));
+        }
+        else if (result.Outcome == CatalogChangeOutcome.Unchanged)
+        {
+            // The list gained this id while the dialog was open.
+            await _context.Dialogs
+                .ShowAsync(
+                    new DialogRequest(
+                        Strings.Dialog_CatalogNotSaved_Title,
+                        DialogSeverity.Warning,
+                        [Strings.AddGame_Similar],
+                        [new DialogButton("close", Strings.Dialog_Close, IsDefault: true, IsDismiss: true)]),
+                    cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 

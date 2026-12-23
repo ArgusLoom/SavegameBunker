@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Properties;
@@ -124,7 +125,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
             }
         }
 
-        _listFolders.UnionWith(listFolders);
+        _listFolders.UnionWith(listFolders.Select(Path.TrimEndingDirectorySeparator)!);
         if (IsSuggestionListOpen)
         {
             RefreshSuggestions();
@@ -266,7 +267,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
             path is null ? null : ShellViewModel.Format(place!.Exists ? Strings.AddGame_FolderFound : Strings.AddGame_NoFolderYet, StatusBarViewModel.CutAtFront(path, MaxPathCharacters)),
             path,
             match.MatchedAlias is { } alias ? ShellViewModel.Format(Strings.AddGame_AlsoKnownAs, alias) : null,
-            _takenIds.Contains(match.Game.Id) || (path is not null && _listFolders.Contains(path)));
+            _takenIds.Contains(match.Game.Id) || (path is not null && _listFolders.Contains(Path.TrimEndingDirectorySeparator(path))));
     }
 
     private void UpdateAddState()

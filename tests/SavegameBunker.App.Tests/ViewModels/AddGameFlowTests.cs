@@ -388,6 +388,31 @@ public sealed class AddGameFlowTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-254")]
+    public async Task A_name_the_list_gained_while_the_dialog_was_open_is_not_added_and_says_so()
+    {
+        var engine = new FakeEngine(("alpha-quest", "Alpha Quest"));
+        var dialogs = new FakeDialogs();
+        using ShellViewModel shell = FlowOver(engine, dialogs);
+
+        await AskAsync(engine, shell, dialogs, "Beta Quest", "D:/Saves/Beta", look: async _ =>
+        {
+            CatalogData data = engine.Catalog.Data;
+            await engine.SaveCatalogAsync(
+                data with { Games = [.. data.Games, new CatalogGame("beta-quest", "Beta of the file", "D:/Other/Beta")] },
+                new CatalogEdit(CatalogEditKind.AddGame, null, 1),
+                Ct);
+            engine.Saves.Clear();
+        });
+
+        Assert.Empty(engine.Saves);
+        Assert.Equal("Beta of the file", engine.Catalog.Data.Games[1].DisplayName);
+        Assert.Equal(Strings.Dialog_CatalogNotSaved_Title, dialogs.Requests[^1].Title);
+        Assert.Equal([Strings.AddGame_Similar], dialogs.Requests[^1].Body);
+        Assert.Equal(string.Empty, shell.Snackbar.Text);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-254")]
     public async Task A_games_list_changed_outside_while_the_dialog_is_open_is_not_overwritten_and_asks_to_add_the_game_again()
     {
         using WorldRig rig = await WorldRig.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
@@ -491,14 +516,22 @@ public sealed class AddGameFlowTests(StaHost host)
         });
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("C:/FAKE/Saves/Alpha-Quest", "")]
+    [InlineData("C:/FAKE/Saves/Alpha-Quest/", "")]
+    [InlineData("C:/FAKE/Saves/Alpha-Quest", "/")]
     [Trait("Behavior", "BHV-UI-259")]
-    public async Task A_game_of_the_list_is_also_known_by_its_save_folder()
+    public async Task A_game_of_the_list_is_also_known_by_its_save_folder(string found, string endInList)
     {
         var engine = new FakeEngine(("alpha-quest", "Alpha Quest"))
         {
-            KnownPlaces = [Place(Witcher3, "C:/FAKE/Saves/Alpha-Quest", true)],
+            KnownPlaces = [Place(Witcher3, found, true)],
         };
+        CatalogGame listed = engine.Catalog.Data.Games[0];
+        await engine.SaveCatalogAsync(
+            engine.Catalog.Data with { Games = [listed with { SaveDirTemplate = listed.SaveDirTemplate + endInList }] },
+            new CatalogEdit(CatalogEditKind.ChangeSaveFolder, null, 1),
+            Ct);
 
         await AskAsync(engine, string.Empty, string.Empty, press: "cancel", look: async content =>
         {

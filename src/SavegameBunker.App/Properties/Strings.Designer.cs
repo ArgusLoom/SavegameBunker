@@ -4175,6 +4175,33 @@ namespace SavegameBunker.App.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Not added:.
+        /// </summary>
+        public static string Find_LeftOutBody {
+            get {
+                return ResourceManager.GetString("Find_LeftOutBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · its save folder and your backup folder overlap.
+        /// </summary>
+        public static string Find_LeftOutOverlap {
+            get {
+                return ResourceManager.GetString("Find_LeftOutOverlap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · already in your list.
+        /// </summary>
+        public static string Find_LeftOutTaken {
+            get {
+                return ResourceManager.GetString("Find_LeftOutTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scan cancelled..
         /// </summary>
         public static string Find_Cancelled {
@@ -4279,6 +4306,15 @@ namespace SavegameBunker.App.Properties {
         public static string Delete_Failed_Title {
             get {
                 return ResourceManager.GetString("Delete_Failed_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't get at the file. Check that you may delete files in the backup folder, then try again..
+        /// </summary>
+        public static string Delete_NoAccess {
+            get {
+                return ResourceManager.GetString("Delete_NoAccess", resourceCulture);
             }
         }
         

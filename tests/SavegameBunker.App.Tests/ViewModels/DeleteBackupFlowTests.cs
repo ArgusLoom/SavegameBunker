@@ -489,7 +489,8 @@ public sealed class DeleteBackupFlowTests : IDisposable
         DialogRequest failed = dialogs.Requests[1];
         Assert.Equal(Fmt(Strings.Delete_Failed_Title, "Alpha Quest"), failed.Title);
         Assert.Equal(DialogSeverity.Error, failed.Severity);
-        Assert.Equal([Messages.Describe(error)], failed.Body);
+        // Access denied is worded for a delete; the text of the code speaks of opening the backup.
+        Assert.Equal([error.Code == ErrorCode.ArchiveUnreadable ? Strings.Delete_NoAccess : Messages.Describe(error)], failed.Body);
         Assert.Equal(Strings.Dialog_Close, Assert.Single(failed.Buttons).Text);
         Assert.True(Volatile.Read(ref listings) > before, "The card was not read again.");
         Assert.False(shell.Snackbar.IsVisible);

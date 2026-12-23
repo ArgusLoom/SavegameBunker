@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Paths;
@@ -177,9 +178,29 @@ internal sealed class FindGamesFlow
     }
 
     // One write for all the picks. What the list holds by then is read inside the write: a game whose id or folder is in it is left out,
-    // and the player is told which (BHV-UI-046).
-    private async Task AddAsync(IReadOnlyList<ScanHit> picks, CancellationToken cancellationToken)
+    // and the player is told which (BHV-UI-046). A pick that overlaps the backup folder is left out before: the writer would refuse them all.
+    private async Task AddAsync(IReadOnlyList<ScanHit> ticked, CancellationToken cancellationToken)
     {
+        List<string> overlapping = [];
+        List<ScanHit> picks = [];
+        foreach (ScanHit hit in ticked)
+        {
+            if (await OverlapsAsync(hit, cancellationToken).ConfigureAwait(false))
+            {
+                overlapping.Add(hit.DisplayName);
+            }
+            else
+            {
+                picks.Add(hit);
+            }
+        }
+
+        if (picks.Count == 0)
+        {
+            await _context.Dialogs.ShowAsync(LeftOutDialog(0, overlapping, []), cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         List<ScanHit> added = [];
         List<string> taken = [];
         CatalogChangeResult result = await _context.Changes
@@ -220,17 +241,36 @@ internal sealed class FindGamesFlow
             {
                 // Posted after the new list, which the writer path posted before it returned. With games left out, the dialog
                 // below is the one report of this act.
-                _context.Ui.Post(() => ShowAdded(added, announce: taken.Count == 0));
+                _context.Ui.Post(() => ShowAdded(added, announce: taken.Count + overlapping.Count == 0));
             }
 
-            if (taken.Count > 0)
+            if (taken.Count + overlapping.Count > 0)
             {
-                await _context.Dialogs.ShowAsync(TakenDialog(added.Count, taken), cancellationToken).ConfigureAwait(false);
+                await _context.Dialogs.ShowAsync(LeftOutDialog(added.Count, overlapping, taken), cancellationToken).ConfigureAwait(false);
             }
         }
     }
 
-    private static DialogRequest TakenDialog(int added, List<string> taken) => new(
+    private async Task<bool> OverlapsAsync(ScanHit hit, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return GameId.Create(hit.GameId) is { } id
+                && (await _context.Engine.ProbeSaveFolderAsync(_context.Engine.CurrentCatalog, id, hit.ResolvedPath, cancellationToken).ConfigureAwait(false)).Overlap is not null;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+#pragma warning disable CA1031 // A folder that cannot be checked here stays a pick: the writer makes the same check and refuses in words.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return false;
+        }
+    }
+
+    private static DialogRequest LeftOutDialog(int added, List<string> overlapping, List<string> taken) => new(
         added switch
         {
             0 => Strings.Find_TakenTitle_Nothing,
@@ -238,9 +278,15 @@ internal sealed class FindGamesFlow
             _ => ShellViewModel.Format(Strings.Find_TakenTitle, SizeFormat.Count(added, CultureInfo.CurrentCulture)),
         },
         DialogSeverity.Info,
-        [Strings.Find_TakenBody],
+        [overlapping.Count == 0 ? Strings.Find_TakenBody : Strings.Find_LeftOutBody],
         [new DialogButton(CloseId, Strings.Dialog_Close, IsDefault: true, IsDismiss: true)],
-        Entries: taken);
+        Entries: overlapping.Count == 0
+            ? taken
+            :
+            [
+                .. overlapping.Select(name => ShellViewModel.Format(Strings.Find_LeftOutOverlap, name)),
+                .. taken.Select(name => ShellViewModel.Format(Strings.Find_LeftOutTaken, name)),
+            ]);
 
     // A search that would hide one of the new games is cleared, so what was just added is seen.
     private void ShowAdded(List<ScanHit> added, bool announce)
