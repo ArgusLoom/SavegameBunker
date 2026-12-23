@@ -447,7 +447,7 @@ From the Phase 4 deep review (decided 2026-12-11 on the owner's delegation, ledg
 
 ## Blockers
 
-- [Phase 08] Flaky on the Windows CI runner, once (2026-12-22, `90582a7`): `RobustnessContract_V2.A_failed_backup_leaves_the_same_driver_working` got Failed where Created was expected, after 4 s; the rerun of the same commit passed and so did six parallel local runs. Suspected, not proven: the 3 s limit of the path resolution (`LayoutChecker.ResolveTimeLimit`) on a loaded runner. If it comes back, record the error code first.
+- [Phase 08] Flaky on the Windows CI runner, once (2026-12-22, `90582a7`): `RobustnessContract_V2.A_failed_backup_leaves_the_same_driver_working` got Failed where Created was expected, after 4 s; the rerun of the same commit passed and so did six parallel local runs. Suspected, not proven: the 3 s limit of the path resolution (`LayoutChecker.ResolveTimeLimit`) on a loaded runner. If it comes back, record the error code first. Related, seen once locally on 2026-12-23: on a busy machine a resolve can still wait for a pool thread when its limit passes (`LayoutCheckerTests`, the outstanding-resolve test; the test now waits for the start). That supports the suspicion and does not prove it.
 - Owner decision 2026-12-18: 07-14 (owner acceptance) waits until after Phase 8. v2 cannot add games before Phase 8, so an empty catalog allows nothing to try. 07-14 Task 1 (07-UAT.md) is done; Tasks 2 and 3 stay pending.
 - Seen once under load (2026-12-18, after 07-13): `RestoreContract_V2.A_restore_that_needs_no_safety_backup_still_reports_all_three_steps` failed, message not kept, not reproduced in 4 loaded runs.
 
