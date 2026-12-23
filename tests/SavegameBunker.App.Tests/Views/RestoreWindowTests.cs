@@ -330,6 +330,55 @@ public sealed class RestoreWindowTests(StaHost host)
         });
     }
 
+    [Theory]
+    [InlineData(Wpf.Ui.Appearance.ApplicationTheme.Light)]
+    [InlineData(Wpf.Ui.Appearance.ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-292")]
+    public async Task The_delete_question_wears_the_red_of_the_theme_and_the_trash_icon(Wpf.Ui.Appearance.ApplicationTheme theme)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            SavegameBunker.App.Infrastructure.ThemeTokens.Attach(Application.Current);
+            Wpf.Ui.Appearance.ApplicationTheme before = Wpf.Ui.Appearance.ApplicationThemeManager.GetAppTheme();
+            Wpf.Ui.Appearance.ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            try
+            {
+                using WindowRig rig = await WindowRig.OpenAsync(Games());
+                await SelectAlphaAsync(rig);
+                await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count > 0);
+                System.Windows.Media.Color bad = Token("SavegameBunkerBadBrush");
+
+                // Twice: an icon that one button keeps would be missing on the next.
+                for (int i = 0; i < 2; i++)
+                {
+                    Invoke(DeleteButtons(rig.Window)[0]);
+                    ShellDialog dialog = await ShownAsync(rig);
+                    var button = (Wpf.Ui.Controls.Button)DialogButton(dialog, "delete");
+                    await rig.SettleAsync();
+
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)button.Background).Color);
+                    Assert.Equal(Token("SavegameBunkerOnBadBrush"), ((System.Windows.Media.SolidColorBrush)button.Foreground).Color);
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)button.MouseOverBackground).Color);
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)button.PressedBackground).Color);
+                    Assert.Equal(Wpf.Ui.Controls.SymbolRegular.Delete24, Visuals.All(button).OfType<Wpf.Ui.Controls.SymbolIcon>().FirstOrDefault()?.Symbol);
+
+                    Wpf.Ui.Controls.SymbolIcon icon = Visuals.All(dialog).OfType<Wpf.Ui.Controls.SymbolIcon>().First(candidate => candidate.Name == "DialogIcon");
+                    Assert.Equal(Wpf.Ui.Controls.SymbolRegular.Warning24, icon.Symbol);
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)icon.Foreground).Color);
+
+                    Invoke(DialogButton(dialog, "cancel"));
+                    await rig.UntilAsync(() => Open(rig) is null && rig.Shell.FlowTask.IsCompleted);
+                }
+            }
+            finally
+            {
+                Wpf.Ui.Appearance.ApplicationThemeManager.Apply(before, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            }
+        });
+
+        static System.Windows.Media.Color Token(string key) => ((System.Windows.Media.SolidColorBrush)Application.Current.FindResource(key)).Color;
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-UI-291")]
     public async Task The_delete_button_is_off_while_a_backup_runs()
