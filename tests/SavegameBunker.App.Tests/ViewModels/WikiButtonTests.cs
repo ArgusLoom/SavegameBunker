@@ -174,6 +174,7 @@ public sealed class WikiButtonTests(StaHost host)
     [InlineData(false)]
     [InlineData(true)]
     [Trait("Behavior", "BHV-UI-266")]
+    [Trait("Behavior", "BHV-UI-308")]
     public async Task A_lookup_that_did_not_open_says_so_in_the_dialog_and_not_in_the_snackbar(bool refused)
     {
         var platform = new FakePlatform
@@ -204,6 +205,7 @@ public sealed class WikiButtonTests(StaHost host)
             Assert.True(status.IsVisible);
             Assert.Equal(expected, status.Text);
             Assert.Same(Application.Current.FindResource("SavegameBunkerBadBrush"), status.Foreground);
+            Assert.True(Visuals.HasErrorIconBeside(status), "The failed lookup has no error icon.");
             Assert.True(string.IsNullOrEmpty(rig.Shell.Snackbar.Text));
             Assert.False(rig.Shell.FlowTask.IsCompleted, "The link closed the dialog.");
 

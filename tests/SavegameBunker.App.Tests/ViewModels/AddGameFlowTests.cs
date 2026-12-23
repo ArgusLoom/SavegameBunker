@@ -139,6 +139,7 @@ public sealed class AddGameFlowTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-255")]
+    [Trait("Behavior", "BHV-UI-308")]
     public async Task The_dialog_shows_why_a_name_is_taken_and_Enter_and_Esc_then_write_nothing()
     {
         var engine = new FakeEngine(("alpha-quest", "Alpha Quest"));
@@ -161,6 +162,7 @@ public sealed class AddGameFlowTests(StaHost host)
             Assert.True(message.IsVisible);
             Assert.Equal(Strings.AddGame_Similar, message.Text);
             Assert.Same(Application.Current.FindResource("SavegameBunkerBadBrush"), message.Foreground);
+            Assert.True(Visuals.HasErrorIconBeside(message), "The refusal of the name has no error icon.");
 
             // The first Enter closes the suggestion list, the second is the one for the button.
             Press(name, Key.Enter);
@@ -763,6 +765,62 @@ public sealed class AddGameFlowTests(StaHost host)
         [.. Visuals.All(list.Child).OfType<TextBlock>().Where(block => block.IsVisible && block.Text.Length > 0).Select(block => block.Text)];
 
     private static ListBox Items(Popup list) => Visuals.Get<ListBox>(list.Child, "AddGameSuggestionList");
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-305")]
+    public async Task The_highlighted_suggestion_has_the_accent_bar_of_a_selected_game()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            ThemeTokens.Attach(Application.Current);
+            using WindowRig rig = await WindowRig.OpenAsync(WithKnownPlaces());
+            (_, AddGameViewModel content, TextBox name, Popup list) = await OpenDialogAsync(rig);
+            await TypeAsync(rig, name, "witcher");
+
+            Press(name, Key.Down);
+            await rig.SettleAsync();
+            ListBoxItem[] rows = [.. Visuals.All(list.Child).OfType<ListBoxItem>()];
+            Assert.Single(rows, row => row.IsSelected);
+            foreach (ListBoxItem row in rows)
+            {
+                Border bar = Visuals.Get<Border>(row, "Bar");
+                Assert.Equal(row.IsSelected, bar.IsVisible);
+                if (row.IsSelected)
+                {
+                    Assert.Equal(3, bar.ActualWidth);
+                    Assert.Same(Application.Current.FindResource("SavegameBunkerAccentBrush"), bar.Background);
+                }
+            }
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-259")]
+    public async Task A_game_already_in_the_list_has_a_grey_name_and_is_not_faded()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            ThemeTokens.Attach(Application.Current);
+            using WindowRig rig = await WindowRig.OpenAsync(WithKnownPlaces());
+            (_, _, TextBox name, Popup list) = await OpenDialogAsync(rig);
+            await TypeAsync(rig, name, "witcher");
+
+            object t2 = Application.Current.FindResource("SavegameBunkerT2Brush");
+            ListBoxItem[] rows = [.. Visuals.All(list.Child).OfType<ListBoxItem>()];
+            int listed = 0;
+            foreach (ListBoxItem row in rows)
+            {
+                TextBlock[] texts = [.. Visuals.All(row).OfType<TextBlock>().Where(block => block.IsVisible)];
+                TextBlock title = texts.First(block => block.Text != Strings.AddGame_InYourList);
+                bool inList = texts.Any(block => block.Text == Strings.AddGame_InYourList);
+                listed += inList ? 1 : 0;
+                Assert.Equal(inList, ReferenceEquals(t2, title.Foreground));
+                Assert.All(Visuals.All(row).OfType<FrameworkElement>(), element => Assert.Equal(1, element.Opacity));
+            }
+
+            Assert.True(listed > 0 && listed < rows.Length, "The list needs a game that is listed and one that is not.");
+        });
+    }
 
     private static async Task TypeAsync(WindowRig rig, TextBox name, string text)
     {

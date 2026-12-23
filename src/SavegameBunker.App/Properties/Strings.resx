@@ -1948,6 +1948,10 @@
     <value>played {0}</value>
     <comment>When a found game was last played; {0} is a relative time such as "3 days ago".</comment>
   </data>
+  <data name="AddGame_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Add the game when it has finished.</value>
+    <comment>Tooltip of Add game while another operation runs (UI-SPEC section 12.8). Phase 8 draft.</comment>
+  </data>
   <data name="Find_Busy" xml:space="preserve">
     <value>SavegameBunker is busy. Choose Find games again when it has finished.</value>
     <comment>Snackbar when the scan or its write could not start.</comment>

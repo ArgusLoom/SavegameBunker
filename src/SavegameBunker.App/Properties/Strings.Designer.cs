@@ -3753,6 +3753,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is busy. Add the game when it has finished..
+        /// </summary>
+        public static string AddGame_Busy {
+            get {
+                return ResourceManager.GetString("AddGame_Busy", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to {0} · folder found.
         /// </summary>
         public static string AddGame_FolderFound {

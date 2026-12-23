@@ -132,6 +132,54 @@ public sealed class ThemeSwitchTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-309")]
+    public async Task The_theme_entries_stand_under_a_caption_and_show_one_check_mark_and_no_empty_box()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            ThemeTokens.Attach(Application.Current);
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            var menu = (ContextMenu)rig.Window.FindResource("SettingsMenu");
+            menu.PlacementTarget = rig.Window;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Center;
+            menu.DataContext = rig.Shell;
+            menu.IsOpen = true;
+            try
+            {
+                await rig.SettleAsync();
+
+                // The word Theme is a caption like the one on top of the menu, not an entry that is off.
+                TextBlock caption = menu.Items.OfType<TextBlock>().Single(block => block.Text == Strings.Menu_Theme);
+                TextBlock top = menu.Items.OfType<TextBlock>().First(block => !ReferenceEquals(block, caption));
+                Assert.Equal(top.FontSize, caption.FontSize);
+                Assert.Same(top.Foreground, caption.Foreground);
+                Assert.Equal(top.Margin, caption.Margin);
+                Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), item => Equals(item.Header, Strings.Menu_Theme));
+
+                MenuItem[] entries = [.. menu.Items.OfType<MenuItem>().Where(item => item.IsCheckable)];
+                Assert.Equal(3, entries.Length);
+                foreach (MenuItem entry in entries)
+                {
+                    Border box = Visuals.Get<Border>(entry, "CheckBoxIconBorder");
+                    Assert.Equal(Colors.Transparent.A, ((SolidColorBrush)box.BorderBrush).Color.A);
+                    Assert.Equal(Colors.Transparent.A, ((SolidColorBrush)box.Background).Color.A);
+                    TextBlock mark = Visuals.Get<TextBlock>(entry, "CheckBoxIcon");
+                    Assert.Equal(entry.IsChecked, mark.Text.Length > 0);
+
+                    var toggle = (IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(entry).GetPattern(PatternInterface.Toggle)!;
+                    Assert.Equal(entry.IsChecked ? System.Windows.Automation.ToggleState.On : System.Windows.Automation.ToggleState.Off, toggle.ToggleState);
+                }
+
+                Assert.Single(entries, entry => entry.IsChecked);
+            }
+            finally
+            {
+                menu.IsOpen = false;
+            }
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-294")]
     public async Task A_click_on_an_entry_checks_it_alone_and_a_click_on_the_checked_one_leaves_it_checked()
     {

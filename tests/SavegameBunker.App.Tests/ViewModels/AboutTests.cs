@@ -324,6 +324,7 @@ public sealed class AboutTests(StaHost host)
     [InlineData(ApplicationTheme.Light)]
     [InlineData(ApplicationTheme.Dark)]
     [Trait("Behavior", "BHV-UI-297")]
+    [Trait("Behavior", "BHV-UI-308")]
     public async Task About_shows_the_guide_link_beside_the_log_link_and_its_line_under_them_in_both_themes(ApplicationTheme theme)
     {
         host.Binding.Clear();
@@ -367,6 +368,7 @@ public sealed class AboutTests(StaHost host)
 
             Assert.True(line.IsVisible);
             Assert.Equal(Strings.About_GuideOnline, line.Text);
+            Assert.False(Visuals.HasErrorIconBeside(line), "A guide that opened has an error icon.");
             Assert.Equal(Brush("SavegameBunkerTextBrush"), ((SolidColorBrush)line.Foreground).Color);
             Assert.Equal(Brush("SavegameBunkerAccentBrush"), ((SolidColorBrush)guide.Foreground).Color);
             Assert.True(line.TranslatePoint(default, dialog).Y >= guideAt.Y + guide.ActualHeight, "The line is not under the links.");
@@ -379,6 +381,7 @@ public sealed class AboutTests(StaHost host)
 
             platform.GuideResult = new GuideOpen(OpenOutcome.Failed, Online: false, "No application is associated with the specified file.");
             await PressAsync();
+            Assert.True(Visuals.HasErrorIconBeside(line), "The guide that did not open has no error icon.");
 
             Assert.Equal(Failed("No application is associated with the specified file."), line.Text);
             Assert.Equal(Brush("SavegameBunkerBadBrush"), ((SolidColorBrush)line.Foreground).Color);

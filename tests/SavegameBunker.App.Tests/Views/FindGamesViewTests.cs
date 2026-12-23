@@ -213,6 +213,7 @@ public sealed class FindGamesViewTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-285")]
+    [Trait("Behavior", "BHV-UI-306")]
     public async Task The_results_dialog_has_two_closed_rows_for_what_was_left_out()
     {
         KnownGame[] shared = [.. KnownGamesCatalog.All.Take(2)];
@@ -230,6 +231,9 @@ public sealed class FindGamesViewTests(StaHost host)
             var leftOut = Visuals.Get<ToggleButton>(dialog, "FindLeftOut");
             Assert.True(already.IsVisible && leftOut.IsVisible);
             Assert.False(already.IsChecked == true || leftOut.IsChecked == true);
+            object focus = Application.Current.FindResource("DefaultControlFocusVisualStyle");
+            Assert.Same(focus, already.FocusVisualStyle);
+            Assert.Same(focus, leftOut.FocusVisualStyle);
             Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_Already), "4"), already.Content);
             Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_LeftOut), "2"), leftOut.Content);
             string[] Shown() => [.. Visuals.All(dialog).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];

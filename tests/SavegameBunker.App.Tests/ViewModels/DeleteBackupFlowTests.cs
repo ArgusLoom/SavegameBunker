@@ -616,4 +616,13 @@ public sealed class DeleteBackupFlowTests : IDisposable
     {
         public void Post(Action action) => action();
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-290")]
+    public void Both_refusals_name_the_next_step()
+    {
+        // The app asks about an unfinished restore, and shows a record it cannot read, only when it starts.
+        Assert.Contains("start it again", Strings.Delete_LockedBody, StringComparison.Ordinal);
+        Assert.Contains("start it again", Strings.Delete_CannotCheckBody, StringComparison.Ordinal);
+    }
 }

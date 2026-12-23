@@ -395,6 +395,69 @@ public sealed class RestoreWindowTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-307")]
+    public async Task A_delete_Add_game_or_Find_games_button_that_is_off_while_a_backup_runs_says_why()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games();
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => DeleteButtons(rig.Window) is [{ IsEnabled: true }]);
+            System.Windows.Controls.Button add = Visuals.Get<System.Windows.Controls.Button>(rig.Window, "AddGameButton");
+            System.Windows.Controls.Button find = Visuals.Get<System.Windows.Controls.Button>(rig.Window, "FindGamesButton");
+            string tip = (string)DeleteButtons(rig.Window)[0].ToolTip;
+            Assert.Null(add.ToolTip);
+            Assert.Null(find.ToolTip);
+            Assert.Equal(1, DeleteButtons(rig.Window)[0].Opacity);
+            FakeEngine.Gate hold = engine.HoldBackUp("alpha");
+
+            rig.Shell.BackUpCommand.Execute(null);
+            await hold.Entered.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.UntilAsync(() => DeleteButtons(rig.Window) is [{ IsEnabled: false }]);
+
+            Assert.Equal(Strings.Delete_Busy, DeleteButtons(rig.Window)[0].ToolTip);
+            Assert.Equal(0.4, DeleteButtons(rig.Window)[0].Opacity);
+            Assert.False(add.IsEnabled);
+            Assert.False(find.IsEnabled);
+            Assert.Equal(Strings.AddGame_Busy, add.ToolTip);
+            Assert.Equal(Strings.Find_Busy, find.ToolTip);
+            Assert.True(ToolTipService.GetShowOnDisabled(add) && ToolTipService.GetShowOnDisabled(find));
+
+            hold.Release();
+            await rig.UntilAsync(() => engine.Queue.Current.Kind is null && DeleteButtons(rig.Window) is [{ IsEnabled: true }]);
+            Assert.Equal(tip, DeleteButtons(rig.Window)[0].ToolTip);
+            Assert.Null(add.ToolTip);
+            Assert.Null(find.ToolTip);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-310")]
+    public async Task The_second_sentence_of_the_delete_question_follows_the_first_after_8()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games());
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count > 0);
+
+            Invoke(DeleteButtons(rig.Window)[0]);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            var note = Visuals.Get<System.Windows.Controls.TextBlock>(dialog, "DialogNote");
+            Assert.Equal(Strings.Delete_BodyOthers, note.Text);
+            var first = Visuals.All(Visuals.Get<FrameworkElement>(dialog, "DialogBody")).OfType<System.Windows.Controls.TextBlock>().Last();
+            double gap = note.TranslatePoint(default, dialog).Y - first.TranslatePoint(new Point(0, first.ActualHeight), dialog).Y;
+            Assert.Equal(8, gap, 0.6);
+
+            Invoke(DialogButton(dialog, "cancel"));
+            await rig.UntilAsync(() => Open(rig) is null && rig.Shell.FlowTask.IsCompleted);
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-291")]
     public async Task The_delete_button_is_off_while_a_backup_runs()
     {
@@ -417,6 +480,7 @@ public sealed class RestoreWindowTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-291")]
+    [Trait("Behavior", "BHV-UI-307")]
     public async Task The_delete_button_is_off_while_the_backup_folder_cannot_be_reached()
     {
         await host.InvokeAsync(async () =>
@@ -428,6 +492,7 @@ public sealed class RestoreWindowTests(StaHost host)
             await rig.UntilAsync(() => DeleteButtons(rig.Window).Length == 1);
 
             Assert.False(DeleteButtons(rig.Window)[0].IsEnabled);
+            Assert.Equal(Strings.Reason_DriveOffline, DeleteButtons(rig.Window)[0].ToolTip);
         });
     }
 
