@@ -115,7 +115,7 @@ internal sealed class DeleteBackupFlow
     private static DialogRequest Question(string name, BackupEntry entry) =>
         new(
             ShellViewModel.Format(Strings.Delete_Title, entry.DateText),
-            DialogSeverity.Warning,
+            DialogSeverity.Danger,
             [ShellViewModel.Format(Strings.Delete_Body, entry.SizeText, name, Path.GetDirectoryName(entry.Archive.FullPath) ?? entry.Archive.FullPath)],
             [
                 new DialogButton(DeleteId, Strings.Delete_Confirm, DialogButtonRole.Danger),

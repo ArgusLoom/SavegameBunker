@@ -13,6 +13,9 @@ internal enum DialogSeverity
 
     /// <summary>A failure.</summary>
     Error,
+
+    /// <summary>A question whose answer destroys something for good: the warning sign in red.</summary>
+    Danger,
 }
 
 /// <summary>How a dialog button looks beside the default one: the accent always marks <see cref="DialogButton.IsDefault"/> (UI-SPEC section 9).</summary>

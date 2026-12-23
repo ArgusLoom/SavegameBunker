@@ -269,7 +269,7 @@ public sealed class DeleteBackupFlowTests : IDisposable
 
         DialogRequest asked = Assert.Single(dialogs.Requests);
         Assert.Equal(Fmt(Strings.Delete_Title, older.DateText), asked.Title);
-        Assert.Equal(DialogSeverity.Warning, asked.Severity);
+        Assert.Equal(DialogSeverity.Danger, asked.Severity);
         Assert.Equal([Fmt(Strings.Delete_Body, older.SizeText, "Alpha Quest", Path.GetDirectoryName(older.Archive.FullPath)!)], asked.Body);
         Assert.Equal(Strings.Delete_BodyOthers, asked.Note);
         Assert.Equal([Strings.Delete_Confirm, Strings.Shell_Cancel], asked.Buttons.Select(button => button.Text));

@@ -8,6 +8,9 @@
     xmlns:views="clr-namespace:SavegameBunker.App.Views">
 
     <UserControl.Resources>
+        <!--  One icon for each button that takes it: an element has one place in the window.  -->
+        <ui:SymbolIcon x:Key="DeleteIcon" x:Shared="False" Symbol="Delete24" />
+
         <!--
             The field of a folder choice: the text box with Browse and the one status line under it. The first-backup dialog and the
             Change save folder dialog show the same one, so the live check looks and reads alike in both. It is green with a check for
@@ -631,6 +634,10 @@
                                 <Setter Property="Symbol" Value="ErrorCircle24" />
                                 <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding Severity}" Value="{x:Static vm:DialogSeverity.Danger}">
+                                <Setter Property="Symbol" Value="Warning24" />
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </ui:SymbolIcon.Style>
@@ -774,7 +781,14 @@
                                         <Setter Property="Appearance" Value="Primary" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Role}" Value="{x:Static vm:DialogButtonRole.Danger}">
+                                        <!--  The library's own red is another one; every shade is the token, as with the accent.  -->
                                         <Setter Property="Appearance" Value="Danger" />
+                                        <Setter Property="Background" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                                        <Setter Property="MouseOverBackground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                                        <Setter Property="PressedBackground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerOnBadBrush}" />
+                                        <Setter Property="PressedForeground" Value="{DynamicResource SavegameBunkerOnBadBrush}" />
+                                        <Setter Property="Icon" Value="{StaticResource DeleteIcon}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
