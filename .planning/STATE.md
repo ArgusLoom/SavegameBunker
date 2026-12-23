@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 08
 current_phase_name: Remaining UI
 status: executing
-stopped_at: Completed 08-05-PLAN.md
-last_updated: "2026-12-23T06:31:07.184Z"
+stopped_at: Completed 08-06-PLAN.md
+last_updated: "2026-12-23T06:58:57.344Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 08 execution started
-state_head: 3429ab39c0ee4d1e1f2b74d9033d5879c0533796
+state_head: 17946f9cd7d2bc3f655c241b00d022af1e96ed55
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 95
-  completed_plans: 81
+  completed_plans: 82
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 6 of 18
+Plan: 7 of 18
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -235,6 +235,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: Add a game suggestions: ui:AutoSuggestBox rejected by the spike (Down then Enter throws), so a text box with a popup list
 - [Phase 08]: A known game name typed exactly fills folder and table id and keeps the typed text (owner may revise at acceptance)
 - [Phase 08]: 08-05: the PCGamingWiki link replaces a typed save folder only when the known game has a folder here; a lookup that did not open is said in the dialog
+- [Phase 08]: 08-06: a dragged folder is answered on the Preview drag events and checked on the thread pool; a Leave takes effect one UI turn later so a move between children does not flicker
 
 ## Pending Todos
 
@@ -467,8 +468,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-23T06:31:05.490Z
-**Stopped At:** Completed 08-05-PLAN.md
+**Last Date:** 2026-12-23T06:58:55.627Z
+**Stopped At:** Completed 08-06-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -567,3 +568,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P03 | 8min | 2 tasks | 6 files |
 | Phase 08 P04 | 20min | 1 tasks | 16 files |
 | Phase 08 P05 | 15min | 1 tasks | 16 files |
+| Phase 08 P06 | 20min | 2 tasks | 13 files |
