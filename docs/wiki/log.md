@@ -2,6 +2,13 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | the acceptance script covers Phase 8 (08-17)
+
+UIA-010, 035 to 043, 049, 050, 051 and 053 are rewritten from the built surfaces; no item is marked Phase 8 any more. UIA-004, 014, 032,
+048 and 066 lose their sentences about surfaces that were missing. The v2 coverage lines of BHV-UI-037, 038, 043, 044, 046 and 008 name the
+script items. The five UI pitfall pages name the tests of the Phase 8 dialogs, with two dated deferrals: no forced exception in the Phase 8
+flows (busy gating), and no test of a Find games tick across an open row (read-only grid bindings).
+
 ## [2026-12-23] update | the last placeholder (08-16)
 
 BHV-UI-303 added: every band button action has its own style and the fallback carries no text. The "Not available yet" string is gone. Pages touched: `behaviors/ui-shell.md`.

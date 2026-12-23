@@ -1,7 +1,7 @@
 ---
 type: page
-description: "Manual acceptance script for the v2 UI, one item per function, derived from the feature inventory, v1 UAT and the v2 UI-SPEC as built in Phase 7"
-last_verified: 2026-12-18
+description: "Manual acceptance script for the v2 UI, one item per function, derived from the feature inventory, v1 UAT and the v2 UI-SPEC as built in Phases 7 and 8"
+last_verified: 2026-12-23
 status: stable
 applies_to: v2
 ---
@@ -14,12 +14,8 @@ directions (an item that names an unknown FI ID, and an active FI ID that no ite
 owner deferred on 2026-12-07 (High Contrast, screen-reader support and Alt access keys) have no item, and a
 deferred function never appears in a **Covers** line.
 
-Phase 7 built the shell, so the items below describe the v2 window as built: a verdict band on top, the grouped game
-list and the detail pane in the middle, the status bar with the Settings menu at the bottom. An item marked **Phase 8**
-describes a surface that is visible in the window but disabled with the tooltip "Not available yet" (Add game, Find
-games, drop a folder, Remove from list, the theme entries, deleting one backup) or not built yet. It keeps the v1
-steps and texts of its function as the starting point and is rewritten when Phase 8 builds the surface; it is not run
-before then.
+Phase 7 built the shell and Phase 8 the remaining surfaces, so the items below describe the v2 window as built: a verdict band on top, the grouped game
+list and the detail pane in the middle, the status bar with the Settings menu at the bottom, and the dialogs for adding, finding, removing and deleting.
 
 The steps are derived from [06-UI-SPEC.md](../../../.planning/phases/06-design/06-UI-SPEC.md) and from the behaviour
 entries of [ui-shell.md](ui-shell.md), and from the two v1 UAT files (`01-UAT.md` items 1 to 3 and `02-UAT.md` items 2, 3,
@@ -118,12 +114,12 @@ games", and the caption says that Charlie has no save data yet.
 - **Steps:**
   1. Start the application.
   2. Read the window and the status bar.
-  3. Read the two buttons of the centre message and rest the pointer on each.
+  3. Read the two buttons of the centre message.
 - **Expected:** the window opens, never exits on a missing file, and the file now exists as a commented template. There is no
   band and no list: the centre shows the icon, "Keep your game saves safe", "SavegameBunker looks for the games it knows
   on this PC. You choose which ones to back up.", the buttons "Find games on this PC" and "Add a game manually…", and the
-  hint "You can also drop a save folder onto this window." Both buttons are disabled with the tooltip "Not available
-  yet" until Phase 8. The status bar names the file: "Games list: {file name}" (BHV-UI-143, BHV-UI-142, BHV-UI-022).
+  hint "You can also drop a save folder onto this window." Both buttons are enabled (UIA-040, UIA-036). The status
+  bar names the file: "Games list: {file name}" (BHV-UI-143, BHV-UI-257, BHV-UI-283, BHV-UI-022).
 
 ### UIA-005 — A malformed games list is reported and left alone
 - **Covers:** FI-026, FI-038
@@ -201,16 +197,17 @@ games", and the caption says that Charlie has no save data yet.
 
 ### UIA-010 — Remove a game from the list
 - **Covers:** FI-007, FI-039
-- **Status:** Phase 8. Remove from list is visible in the menus of a game and disabled with the tooltip "Not available yet" (BHV-UI-142). The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data; Charlie is ticked.
+- **Precondition:** the three-game test data, freshly reset; a list of the files in the three save folders and in the backup folder; Alpha is selected.
 - **Steps:**
-  1. Choose Remove from list in Charlie's More actions menu and answer Cancel.
-  2. Choose it again and answer Remove.
-  3. Look at the save folders and the backup folder on disk.
-- **Expected:** the confirmation reads "Remove Charlie from the list? Saves and backups stay on disk." with the buttons
-  "Remove" and "Cancel". Cancel shows "Remove cancelled." and writes nothing. Remove shows "Removed Charlie from the
-  list. Saves and backups were not deleted.", the row and its tick disappear, and no save file and no archive is
-  deleted (BHV-UI-008, BHV-UI-055).
+  1. Open Alpha's menu (right-click, or "More actions for Alpha") and choose "Remove from list…". Read the dialog, then press Enter. Open it again and press Esc.
+  2. Choose "Remove from list…" for Alpha again and press "Remove from list".
+  3. Remove Charlie the same way, then Bravo.
+  4. Compare the save folders and the backup folder with the list from before.
+- **Expected:** the dialog is titled "Remove Alpha from the list?" and reads "Nothing is deleted. The saves stay in {folder} and the backups stay in {folder}.", with the
+  buttons "Remove from list" and "Cancel". Cancel is the default, so Enter and Esc change nothing and say nothing. Removing says "Removed Alpha from the list. Saves and
+  backups were not deleted." and selects the next game of the same group (Bravo). Charlie is alone in its group, so removing it selects no game ("Select a game to see its
+  backups and restore them."). Removing the last game shows the first-run window of UIA-004. No save file and no backup is deleted, changed or added. While a backup runs
+  "Remove from list…" is off (BHV-UI-273, BHV-UI-274, BHV-UI-276, BHV-UI-277, BHV-UI-278, BHV-UI-008).
 
 ### UIA-011 — Open a game's save folder
 - **Covers:** FI-005
@@ -261,7 +258,7 @@ games", and the caption says that Charlie has no save data yet.
   3. Type "zzz" and press "Clear search".
 - **Expected:** the box shows the placeholder "Search 3 games". Only Bravo is listed, whatever the letter case, and a group with no
   match disappears with its header. Clearing shows every game again. "zzz" replaces the list with "No game matches “zzz”" and the buttons
-  "Clear search" and "Add game…" (disabled, "Not available yet"); the detail pane reads "Select a game to see its backups and restore
+  "Clear search" and "Add game…", which opens "Add a game" (UIA-036); the detail pane reads "Select a game to see its backups and restore
   them." Clear search brings every game back (BHV-UI-121, BHV-UI-014, BHV-UI-015).
 
 ### UIA-015 — Ticks are kept per game, across a search
@@ -472,7 +469,7 @@ games", and the caption says that Charlie has no save data yet.
   2. Select a game with no backup and read the same place.
   3. Disconnect the backup drive (or point `backupRoot` to an unmounted drive) and select Alpha.
 - **Expected:** the card is headed "Backups" and "newest first". Each row shows the age ("14 days ago"), then the date, time and size on a second
-  line, a note when there is one, and a "Restore…" button with the tooltip "Restore this backup" (the newest also says "Ctrl+R restores the
+  line, a note when there is one, a delete button (UIA-035) and a "Restore…" button with the tooltip "Restore this backup" (the newest also says "Ctrl+R restores the
   newest"). A game without a backup shows one sentence saying why and what happens next (UIA-012). With the drive disconnected the card says "No backups to
   show while the backup drive is disconnected. Connect it to see them." There is no separate picker window: choosing a backup is the Restore… button of
   its row (BHV-UI-128, BHV-UI-130, BHV-UI-048).
@@ -496,121 +493,131 @@ games", and the caption says that Charlie has no save data yet.
   couldn't be restored" names the reason ("The save folder "{0}" is in use by another program, so it could not be moved aside. Close the game and try again.
   Your saves were not changed.") and nothing in the save folder changed (BHV-UI-127, BHV-UI-174, BHV-UI-247, BHV-UI-005).
 
-### UIA-035 — Delete one backup from the restore list
+### UIA-035 — Delete one backup
 - **Covers:** FI-004, FI-039
-- **Status:** Phase 8. The pane's Backups card has a Restore… button per backup and no delete button yet; deleting one backup is built in Phase 8. The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data (Alpha has two backups).
+- **Precondition:** **Do this only with test data: a confirmed delete removes a file for good.** The three-game test data (Alpha has two backups). For steps 4 to 8 a fresh copy
+  with Heavy, whose save folder holds about 1 GB of data that does not compress, with two backups of it.
 - **Steps:**
-  1. Start a restore of Alpha and press the delete button of the older backup, then answer Cancel with a real click.
-  2. Press the same delete button again and answer Delete (02-UAT item 8).
-- **Expected:** a confirmation reads "Delete this archive permanently? This deletes the ZIP file on disk." with the buttons
-  "Delete" and "Cancel". It appears inside the restore list window, in front of it, and both answers can be given with a
-  real click while the list is open. Cancel keeps the archive. Delete removes exactly that file and exactly that row,
-  the header reads "1 backup available" and a selection on the deleted row is cleared (BHV-UI-049).
+  1. Select Alpha. Rest the pointer on the delete button of its older backup, then press it. Read the question and press "Cancel". Open it again and press Enter, then Esc.
+  2. Open it again and press "Delete backup".
+  3. Look in Alpha's folder inside the backup folder.
+  4. Leave the application running. In `%LOCALAPPDATA%\SavegameBunker\journals` (create the folder if it is missing) make a new file `uia-broken.json` that holds the word
+     `test`. Press delete on the remaining backup of Alpha, then on a backup of Heavy. Then remove `uia-broken.json` (only this file) and press delete on Alpha's backup once more
+     and answer "Cancel". If the folder already holds another `.json` file, skip this step: a real restore is unfinished.
+  5. In Explorer open the folder that contains Heavy's save folder. In the application press "Restore…" on the older backup of Heavy and "Restore backup". As soon as a folder whose
+     name contains `.savegamebunker-restore-tmp-` appears beside Heavy's save folder, end SavegameBunker in the Task Manager. If the restore finished first, start this step again.
+  6. Rename Heavy's save folder (add " moved" to its name). Start the application, answer "Not now" at "A restore was interrupted", and choose no other answer.
+  7. Select Heavy, press delete on one of its backups and read the dialog. Look in the backup folder.
+  8. Close the application, give the folder its old name back, start the application again, press delete on a backup of Heavy and answer "Cancel".
+- **Expected:** the button's tooltip reads "Delete the backup from {date}". The question is titled "Delete the backup from {date}?" (date and time), has a red warning sign,
+  says "This permanently deletes the {size} backup of Alpha from {folder}. It can't be undone." and, below, "Your other backups and your current saves are not affected.". Its buttons are
+  "Delete backup" (red, with a trash icon) and "Cancel", the default: Cancel, Enter and Esc delete nothing and say nothing. Confirming removes exactly that ZIP file and its row, says
+  "Deleted the backup from {date}." and checks Alpha again; the other backup and the save folder are untouched. With the unreadable record of step 4 the dialog is titled
+  "Backups of {game} can't be deleted right now", reads "SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing." and has Close as its one button, for Alpha
+  and for Heavy. In step 7 it is titled "A restore of Heavy is unfinished" and reads "Its backups can't be deleted while that restore is unfinished, because one of them may be the only
+  copy of the saves it replaced. Finish or undo the restore first.", with Close only, and no file is gone. In step 8 no recovery question comes, the leftover folder beside the save folder
+  is gone and the delete question appears again (BHV-UI-288, BHV-UI-289, BHV-UI-290, BHV-UI-291, BHV-UI-292, BHV-UI-049).
 
 ## Scan and add a game
 
 ### UIA-036 — Add a game by name and save folder
 - **Covers:** FI-013
-- **Status:** Phase 8. Add game is visible and disabled in the window (list footer, first-run centre, "Add game…" of an empty search) with the tooltip "Not available yet". The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data; a folder with one file named "Delta saves".
+- **Precondition:** the three-game test data; a new folder `<test folder>/Delta saves` with one file.
 - **Steps:**
-  1. Open Add game and read the dialog. Try to use the window behind it.
-  2. Type the name "***", then "alpha", then "Delta"; leave the save folder blank, then use Browse… and pick "Delta
-     saves".
-  3. Press Add. Repeat the dialog once more and press Cancel.
-- **Expected:** the dialog has a Name field, a Save Folder field with Browse…, a button for looking the name up on
-  PCGamingWiki, and the buttons "Add" (the default) and "Cancel". The window behind is not usable while it is open. Add
-  stays disabled while the name or the folder is blank and while a message shows: nothing is said for an empty name,
-  "***" reads "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.", and
-  "alpha" reads "A game with a very similar name is already in your list. Try a slightly different name." Browse… opens a
-  picker titled "Select the game's save folder". The folder check reads "Checking…" and then "1 file, {size}". Add
-  writes the games list, the new row appears in name order (not at the end), the status reads "Added Delta." and its
-  checks run. Cancel writes nothing and reads "Add game cancelled." (BHV-UI-037, BHV-UI-039, BHV-UI-040, BHV-UI-041).
+  1. Press "Add game" under the list. Read the dialog and try to use the window behind it.
+  2. Type the name "***", then "alpha", then "Delta test". Leave "Save folder" empty.
+  3. Type a folder that does not exist, then the folder that contains the backup folder. Then press "Browse…" and pick "Delta saves".
+  4. Press Esc and look at the games list file. Open the dialog again, fill it the same way and press "Add game".
+  5. Type "zzz" into the search box, press "Add game…" and close the dialog with "Cancel".
+- **Expected:** the dialog is titled "Add a game", with "Name", "Save folder", "Browse…", "Add game" and "Cancel"; the window behind it takes no input. "Add game" is off while the name is
+  blank or the folder cannot be used. "***" says "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.", and "alpha" says "A game with a very
+  similar name is already in your list. Try a slightly different name.". The line under the folder reads "This folder isn't there." or the overlap text that names the backup folder.
+  The picker is titled "Choose the save folder of the new game", and the picked folder reads "Folder found · 1 file, {size}". Esc leaves the games list file as it was. Adding says "Added
+  Delta test.", lists and selects the game ("Never backed up") and writes it to the games list (BHV-UI-254, BHV-UI-255, BHV-UI-256, BHV-UI-257, BHV-UI-037). In the smallest window at
+  150 percent "Browse…" is reached by scrolling inside the dialog (known limit, UIA-051).
 
 ### UIA-037 — Suggestions while typing a game name
 - **Covers:** FI-014
-- **Status:** Phase 8. Part of the Add game dialog, built in Phase 8. The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data; the name of a game that the known-games table holds.
+- **Precondition:** the three-game test data; the application is running. Nothing needs to be added to the list in steps 1 to 3.
 - **Steps:**
-  1. In the Add Game dialog type the first letters of the known game and move through the list with Down and Up.
-  2. Press Escape, type again and take a suggestion with Enter.
-- **Expected:** a list of up to 8 suggestions opens for the field, earliest match first and then by name; a blank field shows
-  none. Down and Up stop at the ends, Escape closes the list, Enter takes the highlighted suggestion and fills the
-  name and the save folder. A name that equals a table entry exactly fills the folder by itself but never replaces a
-  folder the user typed (BHV-UI-038).
+  1. Open "Add game", type "hi-fi" slowly, and move through the list with Down and Up. Press Esc once.
+  2. Type "a", read the line under the rows, then type "hi-fi" again and take a row with Enter. Take another one with a click.
+  3. Type your own folder into "Save folder" first, then take a suggestion.
+  4. Take a suggestion whose line says "no folder yet", press "Add game", open the dialog again and type the same name.
+- **Expected:** up to eight rows open under the name; a blank name shows none. A row shows the name, "also known as {name}" where another name matched, and the folder with "folder found" or
+  "no folder yet". More matches than rows add "{n} of {m} matches · keep typing to narrow it down"; a text that matches nothing says "No known game matches. You can still add it by choosing its save
+  folder.". Down and Up stop at the ends; Esc and Enter end the list, not the dialog. Taking a row fills the name and an empty folder field, never over a folder you typed. A folder that does not
+  exist yet is accepted from a suggestion, with "This folder doesn't exist yet. That's fine if the game hasn't saved yet.". The added game is greyed in the list with "In your list" and cannot be taken (BHV-UI-259, BHV-UI-260, BHV-UI-261,
+  BHV-UI-262, BHV-UI-038). Known limits: "pokemon" does not find "Pokémon", and "hi fi" does not find "Hi-Fi Rush" ("hi-fi" and "hifi" do).
 
 ### UIA-038 — Look up a game on PCGamingWiki
 - **Covers:** FI-015
-- **Status:** Phase 8. Part of the Add game dialog, built in Phase 8. The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the Add Game dialog is open.
+- **Precondition:** the three-game test data; a test folder with one file.
 - **Steps:**
-  1. With the Name field blank, read the PCGamingWiki button and rest the pointer on it.
-  2. Type the exact name of a known game with a save folder you typed yourself, and press the button.
-  3. Type the name "Zzyzx Test" and press the button.
-- **Expected:** with a blank name the button is disabled and its tooltip reads "Find game on PCGamingWiki". An exact name
-  fills the form as a suggestion does, replaces the typed folder and opens no browser. The unknown name opens the
-  default browser on a PCGamingWiki search for the trimmed name with the space escaped. No message appears either way
-  (BHV-UI-043).
+  1. Open "Add game". With the name blank, look at "Look up the save location on PCGamingWiki" and rest the pointer on it.
+  2. Type the test folder into "Save folder", type the exact name of a known game (take one from the suggestions, press Esc to close the list) and press the link.
+  3. Type the name "Zzyzx Test" and press the link. Then close the dialog.
+  4. Open "Change save folder…" for Alpha and press the same link there. Cancel the dialog.
+- **Expected:** with a blank name the link is greyed and off, and its tooltip reads "Find game on PCGamingWiki". An exact name fills the form as a suggestion does, replaces the typed folder where the
+  game's folder can be worked out on this PC, and opens no browser. "Zzyzx Test" opens the default browser on the PCGamingWiki search for that name. In "Change save folder…" the link opens the
+  search for Alpha, the dialog stays open and nothing changes. A browser that does not start is said in red under the link ("Could not open PCGamingWiki: {reason}") (BHV-UI-265, BHV-UI-266,
+  BHV-UI-267, BHV-UI-043).
 
 ### UIA-039 — Start adding a game by dropping its save folder
 - **Covers:** FI-016
-- **Status:** Phase 8. The window accepts no dropped folder until Phase 8 (BHV-UI-142). The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data; a folder, a file and a second folder in Explorer.
+- **Precondition:** the three-game test data; in Explorer a test folder that holds a folder, a second folder, a file and a shortcut to a folder.
 - **Steps:**
-  1. Drag the folder over the window and look at the window and the pointer, then move it off again.
-  2. Drop the folder on the window.
-  3. Cancel the dialog, then drag the file, and then both folders together, over the window.
-- **Expected:** while one existing folder is over the window it shows a three-pixel accent border, which disappears when the
-  pointer leaves or the drop happens. The drop opens the Add Game dialog with the folder in the Save Folder field and
-  the name empty. A file, or two items, shows the no-drop cursor and no border, and a drop is ignored (BHV-UI-029).
+  1. Drag the folder over the window, also over the title bar and the search box, and move it off again.
+  2. Drop it on the window, read the dialog, and while it is open drag the folder over the window again. Cancel.
+  3. Drag the file, the shortcut and both folders together over the window and drop them.
+  4. Start a backup of Heavy and drag the folder over the window while it runs.
+- **Expected:** while one existing folder is over the window, the whole window is tinted with a dashed accent border and a card reads "Drop to add this save folder as a game" with the folder; it goes
+  when the pointer leaves or on the drop, and does not flicker while the pointer moves. The drop opens "Add a game" with the folder in "Save folder" and the name empty. A file, a shortcut or two folders
+  give the no-drop cursor, show nothing and open nothing. While a dialog is open or an operation runs, nothing is accepted (BHV-UI-268, BHV-UI-269, BHV-UI-270, BHV-UI-271, BHV-UI-272, BHV-UI-029).
 
 ### UIA-040 — Find known games: list the hits and add the ticked ones
 - **Covers:** FI-017
-- **Status:** Phase 8. Find games is visible and disabled with the tooltip "Not available yet"; the scan window is built in Phase 8. The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data; the save folders of two known games that are not in the catalog exist on
-  this machine, each with at least one file.
+- **Precondition:** the three-game test data. At least two known games outside the list have save data on this PC. If there are none, make them: in "Add game" note the folder of a suggestion that says
+  "no folder yet", close the dialog, create that folder with one small file, and delete it after the test. Find games only reads; do not back up, restore or delete anything of a real game.
 - **Steps:**
-  1. Press Scan. While it runs, try a second Scan, Refresh, Backup folder and a row's Back up.
-  2. Read the Find games window. Untick one hit, press All, then None, then tick two hits again.
-  3. Confirm.
-- **Expected:** the status line reads "Scanning…" while the folders are probed; the window stays usable, a second scan cannot
-  start, and Refresh, Backup folder and the row Back up stay enabled. The Find games window reads "2 folders with save
-  data found", and each hit shows the game name, its resolved folder (full path on hover), "1 file" or "{0} files" and the
-  size, with its tick box ticked at the start. All ticks every hit, None clears them, and the confirm button reads
-  "Add ({n})" with the ticked count and is disabled at zero. Confirming adds the ticked games in one write in name
-  order, with the status "Added {0} games." (BHV-UI-044, BHV-UI-046, BHV-UI-012).
+  1. Press "Find games". Read the dialog while it runs.
+  2. Read the results. Press "Select none", then "Select all", untick one hit, and hover over a folder.
+  3. Press Enter.
+  4. Start a backup of Heavy and look at "Find games".
+- **Expected:** "Looking for games on this PC" shows "{n} of {m} known games checked · {k} found so far", "Checking {game}…", a bar and "Cancel". "Find games on this PC" then reads "{n} games with save
+  data found" ("1 game with save data found") with "Select all" and "Select none". The games are listed with the last played first, each ticked, with its name, "played {when}", its size and its folder;
+  the whole folder is the tooltip. The add button reads "Add {n} games" ("Add 1 game"), follows the ticks and is off at zero; it is the default. Adding writes the ticked games at once and says "Added
+  {n} games." ("Added {name}." for one). While something runs "Find games" is off (BHV-UI-279, BHV-UI-280, BHV-UI-283, BHV-UI-284, BHV-UI-044, BHV-UI-046).
 
 ### UIA-041 — Find known games: cancel and add nothing
 - **Covers:** FI-017
-- **Status:** Phase 8. Part of the Find games window, built in Phase 8. The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** as UIA-040.
+- **Precondition:** as UIA-040; a copy of the games list file.
 - **Steps:**
-  1. Press Scan and press Cancel in the Find games window.
-  2. Press Scan, press None and confirm.
-- **Expected:** the first run reads "Scan cancelled." and the second reads "Nothing selected — nothing added." No game is
-  added in either (BHV-UI-046).
+  1. Press "Find games" and, while it runs, press "Cancel" (run again and press Esc). If the scan ends before you can, write that down.
+  2. Press "Find games" and press "Cancel" in the results.
+  3. Press "Find games", press "Select none" and press Enter.
+  4. Compare the games list file with the copy.
+- **Expected:** cancelling the scan says "Scan cancelled." and shows no results. Cancel in the results closes without a message. With no tick the add button reads "Add 0 games", is off, and Enter does
+  nothing. The games list file is unchanged (BHV-UI-280, BHV-UI-281).
 
 ### UIA-042 — Find known games: what the scan left out
 - **Covers:** FI-017
-- **Status:** Phase 8. Part of the Find games window, built in Phase 8. The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data; a known title whose save folder template another table entry shares, with
-  its folder present, and a known title that is already in the games list (add an entry with that title's stored id to the catalog).
+- **Precondition:** as UIA-040.
 - **Steps:**
-  1. Press Scan and read the lines under the hit list.
-  2. Press Details, then press it again.
-- **Expected:** a line reads "1 title skipped: shared folder" and a line reads "1 already in your games list"; each line
-  appears only when its count is above zero. Details is enabled only while shared titles were skipped, and opens and
-  closes a list of the skipped titles' names (BHV-UI-045).
+  1. Press "Find games", leave one hit ticked and add it. Press "Find games" again.
+  2. Untick one hit, press the row "Already in your list {n}", then press it again.
+- **Expected:** the added game is not offered again. Below the list a row reads "Already in your list {n}"; opened, it shows "Not added again." and no name in place of the list, and closing it brings the
+  list back with its ticks (BHV-UI-283, BHV-UI-285, BHV-UI-045). A second row "Left out {n}", which names games that share a save folder, does not appear with the bundled table, which has none; its test
+  is `FindGamesViewTests.The_results_dialog_has_two_closed_rows_for_what_was_left_out`.
 
 ### UIA-043 — Find known games: nothing found
 - **Covers:** FI-017
-- **Status:** Phase 8. Part of the Find games window, built in Phase 8. The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** a machine or profile where no known game has a save folder.
+- **Precondition:** as UIA-040.
 - **Steps:**
-  1. Press Scan and read the window.
-- **Expected:** the header and the list area both read "No known games with save data found on this machine." and the confirm
-  button is disabled (BHV-UI-044).
+  1. Press "Find games", press "Select all" and add every hit. Press "Find games" again and read the dialog.
+  2. Press Enter. Run it again and press "Add a game manually…".
+- **Expected:** the dialog is titled "No new games found" and reads "{n} known games checked." and "No save data for a game that could be added was found.", with "Add a game manually…" and "Close". Close
+  is the default, so Enter and Esc end it without a change. "Add a game manually…" closes it and opens "Add a game" (BHV-UI-282, BHV-UI-044).
 
 ## Dialogs and messages
 
@@ -669,21 +676,23 @@ games", and the caption says that Charlie has no save data yet.
   1. Use "About SavegameBunker" in the Settings menu and read the dialog.
   2. Close it with the Close button, then open it again and close it with Esc.
   3. Use "Open the log folder" in it.
+  4. Look for the user guide link (UIA-049 presses it).
 - **Expected:** a dialog titled "About SavegameBunker" shows the app icon, "SavegameBunker {version}" (the version the title bar shows), "Built {date} · © ArgusLoom"
   (an unknown part is left out together with its separator), the sentence "Copies your game saves to a folder you choose and puts them back when you ask. No account,
-  nothing to install.", the link "Open the log folder" and a Close button, which is the default. The log folder opens in Explorer, also when no entry has been
-  written yet. Before Phase 8 the dialog has no user guide link (UIA-049) (BHV-UI-226, BHV-UI-225, BHV-UI-051).
+  nothing to install.", the links "Open the user guide" and "Open the log folder" and a Close button, which is the default. The log folder opens in Explorer, also when no entry has been
+  written yet. (BHV-UI-226, BHV-UI-225, BHV-UI-051).
 
 ### UIA-049 — Open the user guide from About
 - **Covers:** FI-024
-- **Status:** Phase 8. The v2 About dialog has no user guide link until Phase 8 (BHV-UI-226). The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the About window is open; run once with the offline guide next to the executable and once without it.
+- **Precondition:** the About dialog is open. A v2 build ships no `help` folder, so it has no offline guide. For the offline run make `help/en/index.html` and `help/de/index.html` with any text next to
+  the built `.exe`, and remove them after the test.
 - **Steps:**
-  1. Use "Open the user guide".
-- **Expected:** with the offline guide, it opens in the browser in the language Windows runs in (English or German) and a
-  brief message reads "Opened the user guide." Without it, the online guide opens and the message reads "Opened the online
-  user guide — no offline copy was found next to the SavegameBunker executable." A failure reads "Could not open the
-  user guide: {0}" in an error dialog. The message and the dialog appear inside the About window (BHV-UI-052).
+  1. Press "Open the user guide" without the `help` folder, then press it again.
+  2. Make the two files, start the application again and repeat.
+- **Expected:** About stays open and one line under the links says what was opened. Without the files the browser opens the guide on the web in the language Windows runs in (English or German) and the
+  line reads "Opened the online user guide — no offline copy was found next to the SavegameBunker executable.". With them the file opens and the line reads "Opened the user guide.". A second press
+  replaces the line and does not add one. A failure reads "Could not open the user guide: {reason}" in the error colour; it cannot be produced by hand here and is held by the About tests (BHV-UI-297,
+  BHV-UI-298, BHV-UI-052).
 
 ## Scaling and theme
 
@@ -691,22 +700,24 @@ games", and the caption says that Charlie has no save data yet.
 - **Covers:** FI-042
 - **Precondition:** the three-game test data; Alpha is selected.
 - **Steps:**
-  1. Rest the pointer on Back up and the "more" button of the pane, on a backup's Restore…, on a group's chevron, on a disabled button of Phase 8
-     and on a truncated name or path, and wait for the tooltip.
-- **Expected:** each shows a one-sentence tooltip: Back up "Back up this game (Ctrl+B)"; the more button "More actions for Alpha"; Restore… "Restore this backup" (the newest
-  adds "Ctrl+R restores the newest"); the chevron "Collapse {group}" or "Expand {group}"; a disabled Back up or Restore says why it is disabled (UIA-018); a Phase 8
-  entry says "Not available yet"; a truncated name or path shows its full text. Every icon-only button has a tooltip (BHV-UI-128, BHV-UI-142, BHV-UI-033).
+  1. Rest the pointer on Back up and the "more" button of the pane, on a backup's Restore… and delete buttons, on a group's chevron, on a truncated name or path, and on the PCGamingWiki link of
+     "Add game", and wait for the tooltip.
+- **Expected:** each shows a tooltip: Back up "Back up this game (Ctrl+B)"; the more button "More actions for Alpha"; Restore… "Restore this backup" ("Restore this backup (Ctrl+R restores the
+  newest)" on the newest); the delete button "Delete the backup from {date}"; the chevron "Collapse {group}" or "Expand {group}"; a disabled Back up or Restore says why it is disabled (UIA-018);
+  a truncated name or path shows its full text; the link "Find game on PCGamingWiki". Every icon-only button has a tooltip (BHV-UI-128, BHV-UI-291, BHV-UI-293, BHV-UI-033).
 
 ### UIA-051 — The window stays usable at 125 and 150 percent
 - **Covers:** FI-043
-- **Status:** Phase 8. The check at 125 and 150 percent of the whole window is assigned to Phase 8 with the dialogs it adds; the Phase 7 dialogs are checked at 1000 by 500 in both themes (see How to run it). The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the three-game test data plus Heavy; Windows display scale or text size set to 125%, then to 150%.
+- **Precondition:** the three-game test data plus Heavy; a test folder in Explorer. Windows display scale set to 100%, then 125%, then 150%; repeat once with a larger Windows text size.
 - **Steps:**
-  1. At each setting, open the main window at its minimum size and look at the toolbar, a row and the status cell.
-  2. At each setting, open every dialog: Add Game, Change Save Folder, the restore list, the Find games window and About.
-- **Expected:** nothing is clipped or pushed out of the window: toolbar labels, the row actions, the status cell and each
-  dialog's buttons stay readable and reachable, including the More actions button at the minimum width of 1000
-  (BHV-UI-031).
+  1. At each setting, make the window as small as it goes (1000 by 500) and look at the band, the rows, the detail pane and the status bar, in both themes.
+  2. At each setting open the menu of a game, the "more" menu and the Settings menu, and the suggestion list under the name in "Add game".
+  3. At each setting open every dialog: "Add game", "Change save folder…", "Remove from list…", the delete question and its refusal (UIA-035), the restore question, "Find games" (while it runs, its
+     results and "No new games found"), "Change backup folder…" with its copy offer, and About after "Open the user guide".
+  4. At 150%, drag a folder from Explorer onto the window (UIA-039).
+- **Expected:** nothing is clipped or pushed out of the window. Every menu entry and every suggestion row is whole and on the screen; a menu that is higher than the screen allows scrolls. A dialog keeps
+  its title and buttons in view and its middle scrolls, opened at the top. The drop overlay stays inside the window (BHV-UI-031, BHV-UI-258, BHV-UI-270, BHV-UI-301, BHV-UI-302). Known limits at 150%
+  in the smallest window: "Add a game" needs scrolling to reach "Browse…", and "Find games on this PC" shows one game at a time.
 
 ### UIA-052 — The theme follows Windows
 - **Covers:** FI-021
@@ -718,15 +729,19 @@ games", and the caption says that Charlie has no save data yet.
 - **Expected:** the window starts in the mode Windows is set to, with the fixed indigo accent and the Mica backdrop, and follows a change of the Windows setting while it runs. Text and
   background pairs stay readable in both modes (BHV-UI-113, BHV-UI-114, BHV-UI-030).
 
-### UIA-053 — Switch between dark and light for the session
+### UIA-053 — Choose the theme for the session
 - **Covers:** FI-022
-- **Status:** Phase 8. The theme entries of the Settings menu (Follow Windows, Light, Dark) are visible and disabled in Phase 7 (BHV-UI-225). The steps and texts below are the v1 ones, kept as the starting point; the item is rewritten when Phase 8 builds the surface and is not run before then.
-- **Precondition:** the application is running; Windows is set to dark.
+- **Precondition:** the three-game test data plus Heavy; Windows is set to dark; the application is running.
 - **Steps:**
-  1. Rest the pointer on Switch theme, then press it.
-  2. Close the application and start it again.
-- **Expected:** the tooltip reads "Switch between light and dark for this session". The window flips to light without a visible
-  flash of the window frame. The choice is not saved: the next start follows Windows again (BHV-UI-030).
+  1. Open the Settings menu and read the entries under "Theme".
+  2. Choose "Light". Open the Settings menu, a game's menu and About.
+  3. Change the Windows setting to light and back to dark.
+  4. Choose "Follow Windows", change the Windows setting again, then choose "Dark".
+  5. Start a backup of Heavy and choose "Light" while it runs.
+  6. Close the application, start it again and open the Settings menu.
+- **Expected:** the menu shows the caption "Theme" with "Follow Windows", "Light" and "Dark"; exactly one is checked, "Follow Windows" at the start. "Light" repaints the window, menus and dialogs at
+  once, and nothing keeps the colours of the other theme. A chosen theme stays when the Windows setting changes. "Follow Windows" takes the setting at once and follows it again. The entries work while a
+  backup runs. The choice is not saved: the next start follows Windows. The entries look like check boxes; say at acceptance whether that is wanted (BHV-UI-294, BHV-UI-295, BHV-UI-030).
 
 ## What v2 added
 
@@ -871,5 +886,5 @@ that v1 did not have (APP-xx).
 - **Precondition:** the three-game test data.
 - **Steps:**
   1. With the keyboard only, go through search, list, detail pane, Settings; press Shift+F10 on a game and Menu on another; back up a game with Ctrl+B from the search box.
-- **Expected:** the tab order is search, list, detail (Back up, more, Open, each backup's Restore…), Add game, Find games, Settings, and Enter presses the focused button. Shift+F10 and the Menu key open the menu of the game that has the focus;
+- **Expected:** the tab order is search, list, detail (Back up, more, Open, each backup's Restore… and delete button), Add game, Find games, Settings, and Enter presses the focused button. Shift+F10 and the Menu key open the menu of the game that has the focus;
   Ctrl+B backs up the selected game from the list, the pane and the search box alike (BHV-UI-144, BHV-UI-145).

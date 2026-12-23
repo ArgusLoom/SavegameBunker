@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "What the v1 main window does that no engine test can hold: row actions, bulk runs, busy gating, status line, startup reminder, drag and drop, theme and scaling"
-last_verified: 2026-12-18
+last_verified: 2026-12-23
 status: stable
 applies_to: v1
 sources:
@@ -88,7 +88,7 @@ verdict and the per-game actions.
 - **When:** the user chooses Remove from list in the row's More actions menu
 - **Then:** a confirmation reads "Remove {0} from the list? Saves and backups stay on disk." with the buttons Remove and Cancel; declining shows "Remove cancelled." and writes nothing; confirming writes the games list, drops the row and its tick, and shows "Removed {0} from the list. Saves and backups were not deleted."; no save file and no archive is deleted; a failed write keeps the row and reports the failure
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1448-L1516@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L186-L190@v1.0.2`, `README.md@v1.0.2`
-- **v2 coverage:** built (plan 08-07): the menu item asks with "Remove {0} from the list?" and the buttons Remove from list and Cancel (UI-SPEC section 9), declining says nothing, and the rest is as above; see [BHV-UI-273](ui-shell.md#bhv-ui-273--remove-from-list-asks-first-and-cancel-is-the-default), 274, 275, 276, 277 and 278. The script item UIA-010 is rewritten by plan 08-17
+- **v2 coverage:** built (plan 08-07): the menu item asks with "Remove {0} from the list?" and the buttons Remove from list and Cancel (UI-SPEC section 9), declining says nothing, and the rest is as above; see [BHV-UI-273](ui-shell.md#bhv-ui-273--remove-from-list-asks-first-and-cancel-is-the-default), 274, 275, 276, 277 and 278. Script item UIA-010
 
 ### BHV-UI-009 — Back up all changed games
 - **Given:** every row's verdict has settled, nothing is running, and at least one game is "changed since the last backup", "never backed up" or "last backup is missing some files"

@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why dialogs and message surfaces are called from background threads, why only one WPF-aware dialog service may marshal them, and why a blocking confirmation must never run on the UI thread"
-last_verified: 2026-12-18
+last_verified: 2026-12-23
 status: stable
 applies_to: both
 sources:
@@ -57,8 +57,8 @@ WPF objects belong to the thread that created them. A modal window owns input fo
 
 The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
 
-- Line 1, no view model references a window, a picker or a message box: `ViewModelBoundaryTests.No_view_model_type_references_a_window_type_other_than_ICommand` scans the view models, and the ban lists of `build/BannedSymbols.*.txt` (checked by `UiBanListGuardTests.Every_entry_of_the_Ui_list_resolves`) keep `MessageBox` out of everything but the start error box.
-- Line 2, every call of the dialog service is safe from any thread and no blocking question waits on the UI thread: `DialogHostTests.A_dialog_asked_from_a_pool_thread_shows_on_the_UI_thread_and_a_real_click_gives_that_button` and `DialogHostTests.Two_requests_at_once_are_shown_one_after_the_other_in_order_and_a_failing_show_does_not_block_the_next`. The v2 dialogs are asynchronous and awaited, so nothing blocks a thread for the answer.
+- Line 1, no view model references a window, a picker or a message box: `ViewModelBoundaryTests.No_view_model_type_references_a_window_type_other_than_ICommand` scans the view models, and the ban lists of `build/BannedSymbols.*.txt` (checked by `UiBanListGuardTests.Every_entry_of_the_Ui_list_resolves`) keep `MessageBox` out of everything but the start error box. The view models of the Phase 8 dialogs are in the same namespace, so the scan covers them (2026-12-23).
+- Line 2, every call of the dialog service is safe from any thread and no blocking question waits on the UI thread: `DialogHostTests.A_dialog_asked_from_a_pool_thread_shows_on_the_UI_thread_and_a_real_click_gives_that_button` and `DialogHostTests.Two_requests_at_once_are_shown_one_after_the_other_in_order_and_a_failing_show_does_not_block_the_next`. The v2 dialogs are asynchronous and awaited, so nothing blocks a thread for the answer. The Phase 8 dialogs (Add a game, Remove from list, the delete question and its refusals, Find games, About) are shown through the same host (2026-12-23).
 - Line 3, a modal window with its own dialog host and a real click while it is open: dismissed (2026-12-23). v2 has no modal child window: the restore picker is the Backups card of the main window, and its delete question goes through the window's one host. The real click is `RestoreWindowTests.A_click_on_delete_and_on_Delete_backup_removes_that_file_from_the_disk`.
 
 ## Distilled from
