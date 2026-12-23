@@ -45,7 +45,7 @@ internal static class Scaling
         ArgumentNullException.ThrowIfNull(dialog);
         ArgumentNullException.ThrowIfNull(window);
         AssertInView(dialog, window, "The dialog");
-        foreach (ButtonBase button in Visuals.All(dialog).OfType<ButtonBase>().Where(button => button.IsVisible))
+        foreach (ButtonBase button in Visuals.All(dialog).OfType<ButtonBase>().Where(button => button.IsVisible && !IsInside<ScrollBar>(button, dialog)))
         {
             button.BringIntoView();
             window.UpdateLayout();
@@ -53,6 +53,38 @@ internal static class Scaling
             AssertInView(button, window, what);
             AssertInside(BoundsIn(button, window), BoundsIn(dialog, window), what, "the dialog");
         }
+    }
+
+    /// <summary>
+    /// Asserts that no text of <paramref name="root"/> is cut off sideways or by the box it was given: each one ends inside the root and
+    /// none is clipped by its layout. A text that trims itself with an ellipsis is not clipped. The inside of a text box scrolls and is
+    /// left out.
+    /// </summary>
+    public static void AssertNoTextCut(FrameworkElement root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        foreach (TextBlock text in Visuals.All(root).OfType<TextBlock>().Where(text => text.IsVisible && !IsInside<TextBoxBase>(text, root)))
+        {
+            Rect bounds = text.TransformToAncestor(root).TransformBounds(new Rect(text.RenderSize));
+            Assert.True(
+                bounds.Left > -Tolerance && bounds.Right < root.ActualWidth + Tolerance && LayoutInformation.GetLayoutClip(text) is null,
+                $"'{text.Text}' at {bounds} is cut off in a width of {root.ActualWidth}.");
+        }
+    }
+
+    // The arrows and the track of a scroll bar are buttons to WPF and texts of a text box lie in a box that scrolls; neither is content of
+    // the dialog.
+    private static bool IsInside<T>(DependencyObject element, DependencyObject root)
+    {
+        for (DependencyObject? parent = VisualTreeHelper.GetParent(element); parent is not null && parent != root; parent = VisualTreeHelper.GetParent(parent))
+        {
+            if (parent is T)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void AssertInView(FrameworkElement element, Window window, string what)

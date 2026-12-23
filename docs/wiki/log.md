@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | every dialog at 125 and 150 percent (08-15)
+
+BHV-UI-258 now names every dialog of the app and says that no text lies under the scroll bar. Page touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-23] update | the shortcuts after a search (08-15)
 
 A game hidden by the search, also by a list read again, is never the target of Ctrl+B or Ctrl+R. New entries BHV-UI-299 and BHV-UI-300; updated BHV-UI-144 and 145 in `behaviors/ui-shell.md`.
