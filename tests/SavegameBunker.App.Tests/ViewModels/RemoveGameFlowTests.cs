@@ -139,13 +139,17 @@ public sealed class RemoveGameFlowTests
         FakeDialogs dialogs = Confirming();
         using ShellViewModel shell = await LoadedAsync(engine, dialogs);
         shell.Rows.SelectOnly(Id("beta"));
+        StatusReport backedUp = Reports.Of(StatusVerdictKind.UpToDate, newest: new DateTime(2026, 12, 1, 10, 0, 0), game: "gamma");
         dialogs.WhileOpen = (_, _) =>
         {
-            shell.Rows.Complete(Id("gamma"), StatusChecked.Of(Reports.Of(StatusVerdictKind.UpToDate, newest: new DateTime(2026, 12, 1, 10, 0, 0), game: "gamma")));
+            // The sweep after the write checks every game again: it has to give gamma the same answer, whenever it runs.
+            engine.StatusResult = game => game == Id("gamma") ? backedUp : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value);
+            shell.Rows.Complete(Id("gamma"), StatusChecked.Of(backedUp));
             return Task.CompletedTask;
         };
 
         await RemoveAsync(shell, "beta");
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
 
         Assert.Equal(GameGroup.BackedUp, shell.Rows.Find(Id("gamma"))!.Group);
         Assert.Equal(Id("alpha"), shell.Rows.SelectedGameId);
