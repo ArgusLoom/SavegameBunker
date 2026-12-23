@@ -84,6 +84,42 @@
             </StackPanel>
         </DataTemplate>
 
+        <!--
+            The PCGamingWiki link of Add a game and Change save folder (artboards 29 and 30), with the line that says why it did not
+            open. Both view models carry WikiCommand and WikiMessage.
+        -->
+        <DataTemplate x:Key="WikiLinkTemplate">
+            <StackPanel Margin="0,12,0,0">
+                <ui:Button
+                    x:Name="WikiLink"
+                    HorizontalAlignment="Left"
+                    AutomationProperties.AutomationId="WikiLink"
+                    Command="{Binding WikiCommand}"
+                    Icon="{ui:SymbolIcon Open16}"
+                    Style="{StaticResource LinkButton}"
+                    ToolTip="{x:Static p:Strings.Wiki_Tooltip}"
+                    ToolTipService.ShowOnDisabled="True">
+                    <TextBlock Text="{x:Static p:Strings.AddGame_WikiLink}" />
+                </ui:Button>
+                <TextBlock
+                    x:Name="WikiStatus"
+                    Margin="0,6,0,0"
+                    Text="{Binding WikiMessage}"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding WikiMessage}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+
         <!-- The body of the About dialog (artboard 40): the icon, the version, one sentence and the log folder link. -->
         <DataTemplate DataType="{x:Type vm:AboutViewModel}">
             <views:AboutView />
@@ -168,6 +204,7 @@
                     Style="{StaticResource LabelText}"
                     Text="{x:Static p:Strings.ChangeSave_New}" />
                 <ContentControl Content="{Binding Choice}" ContentTemplate="{StaticResource FolderFieldTemplate}" />
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource WikiLinkTemplate}" Focusable="False" />
             </StackPanel>
         </DataTemplate>
 
@@ -203,6 +240,7 @@
                     Style="{StaticResource LabelText}"
                     Text="{x:Static p:Strings.AddGame_FolderLabel}" />
                 <ContentControl Content="{Binding Choice}" ContentTemplate="{StaticResource FolderFieldTemplate}" />
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource WikiLinkTemplate}" Focusable="False" />
             </StackPanel>
         </DataTemplate>
 

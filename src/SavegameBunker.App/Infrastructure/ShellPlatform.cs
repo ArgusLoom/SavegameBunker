@@ -3,12 +3,14 @@ using System.Diagnostics;
 using System.IO;
 using SavegameBunker.App.Platform;
 using SavegameBunker.App.ViewModels;
+using SavegameBunker.Core.KnownGames;
 
 namespace SavegameBunker.App.Infrastructure;
 
 /// <summary>
 /// The one place that starts a process or opens a picker. Every path arrives from the engine or the catalog service; it goes to
-/// Explorer or the shell as one file or folder argument, never as part of a command line built from text (T-07-20).
+/// Explorer or the shell as one file or folder argument, never as part of a command line built from text (T-07-20). The only web
+/// address it starts is one of PCGamingWiki (T-08-06).
 /// </summary>
 internal sealed class ShellPlatform : IShellPlatform
 {
@@ -105,7 +107,8 @@ internal sealed class ShellPlatform : IShellPlatform
     }
 
     /// <inheritdoc />
-    public OpenResult OpenHttps(string url) => new(OpenOutcome.Opened);
+    public OpenResult OpenHttps(string url) =>
+        WikiUrl.IsAllowed(url) ? Start(new ProcessStartInfo(url) { UseShellExecute = true }) : new OpenResult(OpenOutcome.NotFound);
 
     /// <inheritdoc />
     public Task<string?> PickFolderAsync(string title, string? startFolder)

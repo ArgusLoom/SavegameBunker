@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | PCGamingWiki lookup
+
+Added BHV-UI-265 (the link of Add a game), 266 (only PCGamingWiki addresses, failure said in the dialog) and 267 (the link of Change save folder) to `behaviors/ui-shell.md`; BHV-UI-043 in `behaviors/ui-dialogs.md` names them.
+
 ## [2026-12-23] update | corners and width of the dialogs
 
 Added BHV-UI-263 (a dialog is round at all corners) and 264 (a dialog with content of its own keeps its width) to `behaviors/ui-shell.md`, both found on renders after plan 08-04.

@@ -16,6 +16,7 @@ sources:
   - .planning/phases/08-remaining-ui/08-01-PLAN.md
   - .planning/phases/08-remaining-ui/08-02-PLAN.md
   - .planning/phases/08-remaining-ui/08-04-PLAN.md
+  - .planning/phases/08-remaining-ui/08-05-PLAN.md
   - 11887e8
 ---
 
@@ -624,3 +625,15 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-264 — A dialog with content of its own keeps its width
 - **Test:** `AddGameFlowTests.The_dialog_keeps_its_width_while_the_player_types`
 - **Why it matters:** APP-13. The dialog took its width from its content, so Add a game grew under the player's hands as a folder was typed and its status line came, and the suggestion list was narrower than it had to be. A dialog with a content view model now has the full dialog width (560) from the start; a dialog of plain text still fits its text.
+
+### BHV-UI-265 — The PCGamingWiki link of Add a game fills the form for a known name and searches for any other
+- **Test:** `WikiButtonTests.Any_other_name_opens_the_search_for_the_trimmed_name_once_and_says_nothing` (and `WikiButtonTests.The_lookup_is_off_while_the_name_is_blank`, `WikiButtonTests.An_exact_name_fills_the_form_over_a_typed_folder_and_opens_nothing`, `WikiButtonTests.An_exact_name_without_a_folder_on_this_PC_keeps_the_typed_folder`, `WikiButtonTests.An_exact_name_pressed_before_this_PC_answered_replaces_the_typed_folder_afterwards`)
+- **Why it matters:** APP-13, [BHV-UI-043](ui-dialogs.md). "Look up the save location on PCGamingWiki" is off while the name is blank, and its tooltip reads "Find game on PCGamingWiki". A name or alias that is exactly one known game fills the form as a suggestion does and opens nothing. Unlike typing, the link also replaces a folder the player typed or browsed to, as in v1; a game whose folder cannot be worked out on this PC leaves that folder where it is. Any other name opens the PCGamingWiki search for the trimmed name, percent-encoded.
+
+### BHV-UI-266 — Only a PCGamingWiki address is handed to the browser, and a lookup that did not open says so in the dialog
+- **Test:** `WikiButtonTests.The_platform_refuses_an_address_outside_PCGamingWiki` (and `WikiButtonTests.A_lookup_that_did_not_open_says_so_in_the_dialog_and_not_in_the_snackbar`)
+- **Why it matters:** APP-13, T-08-06. `ShellPlatform.OpenHttps` starts nothing that does not begin with `https://www.pcgamingwiki.com/`, so another host, plain http or a file address cannot be run through it. A refused address and a browser that did not start are said in red under the link; the line goes when the name is edited. The real start of the browser is checked by hand, because no test opens one.
+
+### BHV-UI-267 — Change save folder has the PCGamingWiki link for its game
+- **Test:** `ChangeSaveFolderFlowTests.The_link_opens_the_PCGamingWiki_search_for_the_game_of_the_dialog_and_changes_nothing` (and `WikiButtonTests.The_link_of_Change_save_folder_is_in_the_dialog_and_says_a_failure_there`)
+- **Why it matters:** APP-13, UI-SPEC section 9, artboard 30. A player whose game is blocked has to find where it really saves. The link opens the search for the game's name, leaves the dialog open and changes nothing.

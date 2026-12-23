@@ -22,6 +22,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
     private const int MaxPathCharacters = 50;
 
     private readonly HashSet<string> _takenIds;
+    private readonly IShellPlatform _platform;
     private readonly Dictionary<string, KnownGamePlace> _places = new(StringComparer.Ordinal);
     private readonly HashSet<string> _found = new(StringComparer.Ordinal);
     private readonly HashSet<string> _listFolders = new(WindowsPathComparer.Instance);
@@ -29,13 +30,20 @@ internal sealed partial class AddGameViewModel : ObservableObject
     private string? _takenId;
     private bool _taking;
 
+    // What the folder field held when the PCGamingWiki button took a game: the button replaces that text too, as in v1.
+    private string? _replaceable;
+
     /// <summary>Creates the content.</summary>
     /// <param name="takenIds">The ids of the games in the list; they are compared without regard to case.</param>
     /// <param name="choice">The folder field, Browse and the live check.</param>
-    public AddGameViewModel(IEnumerable<string> takenIds, FolderChoiceViewModel choice)
+    /// <param name="platform">Opens the PCGamingWiki search.</param>
+    public AddGameViewModel(IEnumerable<string> takenIds, FolderChoiceViewModel choice, IShellPlatform platform)
     {
         ArgumentNullException.ThrowIfNull(takenIds);
         ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(platform);
+        _platform = platform;
+        WikiCommand = new RelayCommand(LookUp, () => !string.IsNullOrWhiteSpace(Name));
         _takenIds = new HashSet<string>(takenIds, StringComparer.OrdinalIgnoreCase);
         Choice = choice;
         AddState = new DialogButtonState { IsEnabled = false };
@@ -50,8 +58,10 @@ internal sealed partial class AddGameViewModel : ObservableObject
     [ObservableProperty]
     public partial string? IdMessage { get; private set; }
 
-    /// <summary>The PCGamingWiki lookup of the typed name.</summary>
-    public RelayCommand WikiCommand { get; } = new(() => { });
+    /// <summary>
+    /// The PCGamingWiki lookup (BHV-UI-043): a name that is exactly one known game fills the form, any other opens the search for it.
+    /// </summary>
+    public RelayCommand WikiCommand { get; }
 
     /// <summary>Why PCGamingWiki did not open, worded; null while there is nothing to say.</summary>
     [ObservableProperty]
@@ -131,17 +141,10 @@ internal sealed partial class AddGameViewModel : ObservableObject
     public void Take(SuggestionRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!row.CanTake)
+        if (row.CanTake)
         {
-            return;
+            TakeGame(row.Game);
         }
-
-        _taking = true;
-        Name = row.Name;
-        _taking = false;
-        CloseSuggestions();
-        Use(row.Game);
-        UpdateAddState();
     }
 
     /// <summary>Moves the highlight by one row, stopping at both ends; from no highlight either direction goes to the first row.</summary>
@@ -165,6 +168,9 @@ internal sealed partial class AddGameViewModel : ObservableObject
 
     partial void OnNameChanged(string value)
     {
+        // The line belongs to the name that was looked up.
+        WikiMessage = null;
+        WikiCommand.NotifyCanExecuteChanged();
         if (!_taking)
         {
             _takenId = null;
@@ -183,24 +189,56 @@ internal sealed partial class AddGameViewModel : ObservableObject
         UpdateAddState();
     }
 
-    private void Use(KnownGame game)
+    private void TakeGame(KnownGame game, string? replaceable = null)
     {
+        _taking = true;
+        Name = game.DisplayName;
+        _taking = false;
+        CloseSuggestions();
+        Use(game, replaceable);
+        UpdateAddState();
+    }
+
+    private void LookUp()
+    {
+        if (KnownGamesCatalog.FindExact(Name) is { } exact)
+        {
+            TakeGame(exact, Choice.Folder);
+        }
+        else
+        {
+            WikiMessage = WikiLookup.Open(_platform, Name);
+        }
+    }
+
+    private void Use(KnownGame game, string? replaceable = null)
+    {
+        _replaceable = replaceable;
         _takenId = game.Id.Length > 0 ? game.Id : null;
         _taken = game;
         FillFolder();
     }
 
-    // The folder of the taken suggestion goes into an empty field or over the folder of the suggestion before, never over the player's.
+    // The folder of the taken suggestion goes into an empty field or over the folder of the suggestion before, never over the player's,
+    // except over the text the PCGamingWiki button was pressed with.
     private void FillFolder()
     {
-        if (_taken is null || (!string.IsNullOrWhiteSpace(Choice.Folder) && Choice.Folder != SuggestedFolder))
+        bool typed = !string.IsNullOrWhiteSpace(Choice.Folder) && Choice.Folder != SuggestedFolder;
+        if (_taken is null || (typed && Choice.Folder != _replaceable))
+        {
+            return;
+        }
+
+        // A game whose folder cannot be worked out here does not empty the player's field.
+        string? folder = _places.GetValueOrDefault(_taken.Id)?.ResolvedPath;
+        if (folder is null && typed)
         {
             return;
         }
 
         // Set before the field, because setting the field starts the check that reads it.
-        SuggestedFolder = _places.GetValueOrDefault(_taken.Id)?.ResolvedPath;
-        Choice.Folder = SuggestedFolder ?? string.Empty;
+        SuggestedFolder = folder;
+        Choice.Folder = folder ?? string.Empty;
     }
 
     private void RefreshSuggestions()

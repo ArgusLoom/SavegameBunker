@@ -75,7 +75,7 @@ internal sealed class ChangeSaveFolderFlow
         }
 
         var choice = new FolderChoiceViewModel(Check, current => PickAsync(name, current ?? currentFolder), _ui);
-        var content = new ChangeSaveFolderViewModel(name, currentFolder, problem, choice);
+        var content = new ChangeSaveFolderViewModel(name, currentFolder, problem, choice, _platform);
         var request = new DialogRequest(
             Format(Strings.ChangeSave_Title, name),
             DialogSeverity.Info,

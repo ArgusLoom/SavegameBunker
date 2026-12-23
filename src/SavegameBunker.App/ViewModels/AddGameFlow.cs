@@ -78,7 +78,7 @@ internal sealed class AddGameFlow
         }
 
         var choice = new FolderChoiceViewModel(Check, PickAsync, _context.Ui);
-        content = new AddGameViewModel(catalog.Data.Games.Select(game => game.Id), choice);
+        content = new AddGameViewModel(catalog.Data.Games.Select(game => game.Id), choice, _context.Platform);
         using var probing = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         content.Probing = FindOnThisPcAsync(catalog, content, probing.Token);
         if (folder is not null)
