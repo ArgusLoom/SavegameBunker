@@ -17,6 +17,11 @@ namespace SavegameBunker.Core.Scan;
 /// <param name="LastPlayedUtc">The newest last-write time of those files, taken as when the game was last played.</param>
 public sealed record ScanHit(string GameId, string DisplayName, string ResolvedPath, int FileCount, long TotalBytes, DateTime? LastPlayedUtc = null);
 
+/// <summary>How far a running scan is (BHV-SCAN-109).</summary>
+/// <param name="Checked">How many folders have been walked to the end.</param>
+/// <param name="Total">How many folders the scan walks; shared, unsafe, unresolved and already known entries are not among them.</param>
+/// <param name="Found">How many of the walked folders are hits.</param>
+/// <param name="Current">The display name of the game whose walk has just started or ended.</param>
 public sealed record ScanProgress(int Checked, int Total, int Found, string? Current);
 
 /// <summary>What a scan found and what it left out.</summary>
@@ -69,9 +74,6 @@ public sealed class KnownGamesScanner
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
-    public Task<ScanResult> ScanAsync(IReadOnlyList<KnownGame> table, IReadOnlyList<CatalogGame> catalog, IProgress<ScanProgress>? progress, CancellationToken ct) =>
-        ScanAsync(table, catalog, ct);
-
     /// <summary>
     /// Scans <paramref name="table"/>. The order is the one v1 used: shared templates are named first, before
     /// any id or path check, so a shared entry is reported as shared whatever else is wrong with it; then ids
@@ -81,7 +83,20 @@ public sealed class KnownGamesScanner
     /// <param name="table">The known-games table, in any order.</param>
     /// <param name="catalog">The catalog's current games; an entry covered by id (any case) or by resolved path is skipped and counted.</param>
     /// <param name="ct">Cancels the walks.</param>
-    public async Task<ScanResult> ScanAsync(IReadOnlyList<KnownGame> table, IReadOnlyList<CatalogGame> catalog, CancellationToken ct)
+    public Task<ScanResult> ScanAsync(IReadOnlyList<KnownGame> table, IReadOnlyList<CatalogGame> catalog, CancellationToken ct) =>
+        ScanAsync(table, catalog, null, ct);
+
+    /// <summary>
+    /// The same scan, saying how far it is: a report goes out when the walk of a folder starts and when it
+    /// ends. Reports are made one at a time, so their figures never go down, and none is made once
+    /// <paramref name="ct"/> is cancelled. With nothing to walk there is no report.
+    /// </summary>
+    /// <param name="table">The known-games table, in any order.</param>
+    /// <param name="catalog">The catalog's current games.</param>
+    /// <param name="progress">Receives the reports on the walking threads, or null. It runs inside the scan's lock, so it must return quickly.</param>
+    /// <param name="ct">Cancels the walks.</param>
+    public async Task<ScanResult> ScanAsync(
+        IReadOnlyList<KnownGame> table, IReadOnlyList<CatalogGame> catalog, IProgress<ScanProgress>? progress, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -132,17 +147,45 @@ public sealed class KnownGamesScanner
         }
 
         ConcurrentBag<ScanHit> hits = [];
+
+        // The walks run at once. Counting and reporting under one lock is what keeps the reports in order:
+        // with interlocked counters alone, a walk could report after one that counted later.
+        Lock gate = new();
+        int walked = 0;
+        int found = 0;
+        void Report(string current, int ended, int hit)
+        {
+            lock (gate)
+            {
+                walked += ended;
+                found += hit;
+                if (!ct.IsCancellationRequested)
+                {
+                    progress?.Report(new ScanProgress(walked, toProbe.Count, found, current));
+                }
+            }
+        }
+
         await Parallel.ForEachAsync(
             toProbe,
             new ParallelOptions { MaxDegreeOfParallelism = MaxDegreeOfParallelism, CancellationToken = ct },
             async (item, token) =>
             {
+                Report(item.Entry.DisplayName, 0, 0);
                 WalkResult walk = await _saveFolders.WalkAsync(item.Path, token).ConfigureAwait(false);
                 IReadOnlyList<FileEntry> files = walk.Snapshot.Files;
                 if (files.Count > 0)
                 {
-                    hits.Add(new ScanHit(item.Entry.Id, item.Entry.DisplayName, item.Path, files.Count, files.Sum(file => file.Length)));
+                    hits.Add(new ScanHit(
+                        item.Entry.Id,
+                        item.Entry.DisplayName,
+                        item.Path,
+                        files.Count,
+                        files.Sum(file => file.Length),
+                        files.Max(file => file.LastWriteUtc)));
                 }
+
+                Report(item.Entry.DisplayName, 1, files.Count > 0 ? 1 : 0);
             }).ConfigureAwait(false);
 
         // A bag yields in completion order, which varies run to run; the sort is what makes the window's row order stable.
