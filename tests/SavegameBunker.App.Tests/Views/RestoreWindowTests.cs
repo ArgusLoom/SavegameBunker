@@ -330,6 +330,21 @@ public sealed class RestoreWindowTests(StaHost host)
         });
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-UI-293")]
+    public async Task The_more_button_says_in_its_tooltip_whose_actions_it_opens()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games());
+            await SelectAlphaAsync(rig);
+
+            System.Windows.Controls.Button more = Visuals.Get<System.Windows.Controls.Button>(rig.Window, "DetailMoreButton");
+            Assert.Equal(Fmt(Strings.Detail_MoreActions, "Alpha Quest"), more.ToolTip);
+            Assert.Equal(more.ToolTip, AutomationProperties.GetName(more));
+        });
+    }
+
     [Theory]
     [InlineData(Wpf.Ui.Appearance.ApplicationTheme.Light)]
     [InlineData(Wpf.Ui.Appearance.ApplicationTheme.Dark)]

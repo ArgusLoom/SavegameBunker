@@ -744,3 +744,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-292 — The delete question wears the red of the theme
 - **Test:** `RestoreWindowTests.The_delete_question_wears_the_red_of_the_theme_and_the_trash_icon`
 - **Why it matters:** UI-SPEC sections 2 and 9, artboards 24 and 45. "Delete backup" is filled with the `bad` colour of the theme, wears the trash icon and has its text in the matching `onBad` colour, also under the pointer and while it is pressed. The warning sign beside the title is in the same red. The library's own red for such a button is a different one and does not follow the tokens.
+
+### BHV-UI-293 — The more button says whose actions it opens
+- **Test:** `RestoreWindowTests.The_more_button_says_in_its_tooltip_whose_actions_it_opens`
+- **Why it matters:** UI-SPEC section 12.8. The tooltip of the ⋯ button reads "More actions for ‹game›", like its automation name. A string format on a tooltip binding has no effect in WPF, because a tooltip is not a string, so the tooltip takes the automation name.
