@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 08
 current_phase_name: Remaining UI
 status: executing
-stopped_at: Completed 08-10-PLAN.md
-last_updated: "2026-12-23T10:07:17.369Z"
+stopped_at: Completed 08-11-PLAN.md
+last_updated: "2026-12-23T10:30:22.085Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 08 execution started
-state_head: ae1fb27753b27461a95a0fae5c7913800c47b02b
+state_head: 51025f9837e98d3b50a711f30823b353dbc62e7f
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 95
-  completed_plans: 86
+  completed_plans: 87
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 11 of 18
+Plan: 12 of 18
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -243,6 +243,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: 08-09: Enter on a tick box in a dialog presses the default button, because a tick box does nothing on Enter
 - [Phase 08]: 08-10: the two left-out rows of Find games share one line and an open row tells in the place of the list; two stacked Expanders do not fit at 150 percent in the smallest window
 - [Phase 08]: 08-10: a catalog change that returns null writes nothing; a content dialog asks for 497 units so it is not cut at a display scale of 150 percent
+- [Phase 08]: 08-11: DeleteArchiveAsync compares the path as text with the listing (case ignored, never resolved) and deletes the listed path; an unreadable folder or backup root is not reported as not found
 
 ## Pending Todos
 
@@ -475,8 +476,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-23T10:07:15.050Z
-**Stopped At:** Completed 08-10-PLAN.md
+**Last Date:** 2026-12-23T10:30:19.646Z
+**Stopped At:** Completed 08-11-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -580,3 +581,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P08 | 35min | 1 tasks | 20 files |
 | Phase 08 P09 | 15min | 1 tasks | 8 files |
 | Phase 08 P10 | n/a (paused run) | 3 tasks | 17 files |
+| Phase 08 P11 | 10min | 1 tasks | 10 files |
