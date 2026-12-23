@@ -1585,14 +1585,6 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Not available yet.
-        /// </summary>
-        public static string Phase8_NotAvailable {
-            get {
-                return ResourceManager.GetString("Phase8_NotAvailable", resourceCulture);
-            }
-        }
-        /// <summary>
         ///   Looks up a localized string similar to Add game.
         /// </summary>
         public static string Shell_AddGame {

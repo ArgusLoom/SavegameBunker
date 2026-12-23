@@ -767,7 +767,7 @@ it in its SUMMARY, and plan 07-13 adds it here.
 
 | Where | Draft |
 |-------|-------|
-| Disabled entry of a Phase 8 surface (PA-01) | Tooltip: "Not available yet" |
+| Disabled entry of a Phase 8 surface (PA-01) | Retired 2026-12-23 (plan 08-16): every Phase 8 surface is built, and the text "Not available yet" is gone from the app |
 | Unreadable restore journal | "The record of an interrupted restore can't be read, so SavegameBunker can't tell which game it belongs to. Nothing was changed." |
 | Journals folder can't be listed | "SavegameBunker couldn't check ‹path› for interrupted restores. Nothing was changed." |
 | Backup folder missing on a connected drive (PA-14), caption | "The backup folder ‹path› isn't there. A backup creates it, or choose another backup folder." |

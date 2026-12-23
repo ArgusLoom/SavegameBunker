@@ -736,10 +736,6 @@
     <value>Games list: {0}</value>
     <comment>Status bar text of the games list; {0} is the file name (UI-SPEC section 7).</comment>
   </data>
-  <data name="Phase8_NotAvailable" xml:space="preserve">
-    <value>Not available yet</value>
-    <comment>Tooltip and hint of an entry point that a later phase builds (Theme) and of a button whose flow a later plan of this phase adds (PA-01).</comment>
-  </data>
   <data name="Shell_AddGame" xml:space="preserve">
     <value>Add game</value>
     <comment>List footer button (UI-SPEC section 5); opens Add a game.</comment>

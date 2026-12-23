@@ -10,7 +10,7 @@
         The verdict band (UI-SPEC sections 1 and 4). Its DataContext is VerdictBandViewModel: the icon tile, the one-sentence
         title (two lines, then an ellipsis with the full text as a tooltip), the caption, the progress bar and the buttons.
         The running state tints the band with accBg. The buttons are data (BandButton); each action is bound to its command
-        here, and an action whose flow a later plan adds is disabled and says so.
+        here. The style under the triggers stays off; every action has a trigger of its own.
     -->
     <UserControl.Resources>
         <conv:SymbolNameConverter x:Key="Symbol" />
@@ -121,7 +121,6 @@
                                 <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
                                     <Setter Property="Appearance" Value="Secondary" />
                                     <Setter Property="IsEnabled" Value="False" />
-                                    <Setter Property="ToolTip" Value="{x:Static p:Strings.Phase8_NotAvailable}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsPrimary}" Value="True">
                                             <Setter Property="Appearance" Value="Primary" />
