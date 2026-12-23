@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 08
 current_phase_name: Remaining UI
 status: executing
-stopped_at: Completed 08-12-PLAN.md
-last_updated: "2026-12-23T11:04:23.031Z"
+stopped_at: Completed 08-13-PLAN.md
+last_updated: "2026-12-23T11:48:57.384Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 08 execution started
-state_head: 305193dacf4621e191c5e16e3506b1c257c108f3
+state_head: 3d9d3ae3cfd9ce5c8be808d88f30dc611f8a799b
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 95
-  completed_plans: 88
+  completed_plans: 89
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 13 of 18
+Plan: 14 of 18
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -246,6 +246,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: 08-11: DeleteArchiveAsync compares the path as text with the listing (case ignored, never resolved) and deletes the listed path; an unreadable folder or backup root is not reported as not found
 - [Phase 08]: 08-12: a journal the reader refuses also refuses deleting, for every game; a never-published .json.tmp does not
 - [Phase 08]: 08-12: a Delete shows no band state; the delete button follows the last probe of the backup folder and stays on for a game with an open restore
+- [Phase 08]: Theme choice lives for the session (D-01): UnWatch for Light or Dark, Watch again for Follow Windows; A2 held
+- [Phase 08]: ThemeTokens reloads the library theme dictionary when the accent changes, else primary buttons keep the previous accent
 
 ## Pending Todos
 
@@ -478,8 +480,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-23T11:04:20.809Z
-**Stopped At:** Completed 08-12-PLAN.md
+**Last Date:** 2026-12-23T11:48:54.827Z
+**Stopped At:** Completed 08-13-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -585,3 +587,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P10 | n/a (paused run) | 3 tasks | 17 files |
 | Phase 08 P11 | 10min | 1 tasks | 10 files |
 | Phase 08 P12 | 25min | 2 tasks | 16 files |
+| Phase 08 P13 | 35min | 2 tasks | 12 files |
