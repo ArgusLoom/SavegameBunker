@@ -18,6 +18,7 @@ sources:
   - .planning/phases/08-remaining-ui/08-04-PLAN.md
   - .planning/phases/08-remaining-ui/08-05-PLAN.md
   - .planning/phases/08-remaining-ui/08-06-PLAN.md
+  - .planning/phases/08-remaining-ui/08-07-PLAN.md
   - 11887e8
 ---
 
@@ -600,7 +601,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Why it matters:** APP-13, UI-SPEC sections 11 and 12.2. "Add game" under the list, "Add a game manually…" on the first run and "Add game…" under a search with no match are one command: the dialog opens without a tooltip in the way, and the added game is listed and selected, also from an empty list and from a search that would hide it. All three are off while something runs, while a dialog is open and while the games list is not loaded.
 
 ### BHV-UI-258 — At 125 and 150 percent a dialog keeps its title and its buttons in view and its middle scrolls
-- **Test:** `ScalingTests.About_keeps_its_box_and_buttons_inside_the_window` (and `ScalingTests.The_unexpected_error_dialog_keeps_its_box_and_buttons_inside_the_window`, `ScalingTests.Add_a_game_with_a_long_name_keeps_its_box_and_buttons_inside_the_window`, `ScalingTests.A_probe_of_900_units_beside_the_About_dialog_fits_at_100_percent_and_not_at_150`, `ScalingTests.An_edge_on_the_window_edge_is_inside_and_half_a_unit_past_it_is_cut_off`, `ScalingTests.A_menu_takes_the_scale_although_it_is_a_popup_of_its_own`)
+- **Test:** `ScalingTests.About_keeps_its_box_and_buttons_inside_the_window` (and `ScalingTests.The_unexpected_error_dialog_keeps_its_box_and_buttons_inside_the_window`, `ScalingTests.Add_a_game_with_a_long_name_keeps_its_box_and_buttons_inside_the_window`, `ScalingTests.Remove_from_list_with_a_long_name_and_long_paths_wraps_them_and_stays_inside_the_window`, `ScalingTests.A_probe_of_900_units_beside_the_About_dialog_fits_at_100_percent_and_not_at_150`, `ScalingTests.An_edge_on_the_window_edge_is_inside_and_half_a_unit_past_it_is_cut_off`, `ScalingTests.A_menu_takes_the_scale_although_it_is_a_popup_of_its_own`)
 - **Why it matters:** APP-14, BHV-UI-031. Checked at 1.0, 1.25 and 1.5, in both themes, in the smallest window (1000 x 500): the title and every button stay inside the window and are not cut by a scroll area; what does not fit between them scrolls, the same way for every dialog, so a button in that part, such as Browse…, is reached by scrolling. A dialog that scrolls opens at the top. **Technique:** a `LayoutTransform` with a `ScaleTransform` on the window's content, and on the root of a popup, which does not take the window's transform. The window then has room for 1/factor of its content, so the check can fail: a 900-unit probe fits at 1.0 and not at 1.5. Setting the window's DPI (`VisualTreeHelper.SetRootDpi`) was rejected, because it changes the reported DPI and no layout at all. Real Windows text scaling is not reproduced by this and stays the owner's check (UIA-051).
 
 ### BHV-UI-259 — Typing a name in Add a game lists up to eight known games, ranked, under the field
@@ -658,3 +659,27 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-272 — A dropped folder opens Add a game with the folder and no name
 - **Test:** `DropTargetTests.A_dropped_folder_opens_Add_a_game_with_the_folder_and_no_name_and_a_drop_on_an_open_dialog_opens_nothing`
 - **Why it matters:** APP-13, [BHV-UI-037](ui-dialogs.md), O-01. The dropped folder is in the folder field and the name is left for the player. While a dialog is open a drag shows nothing and a drop opens nothing and changes nothing in the dialog.
+
+### BHV-UI-273 — Remove from list asks first and Cancel is the default
+- **Test:** `RemoveGameFlowTests.The_question_names_the_game_and_both_folders_and_Cancel_is_the_default` (and `RemoveGameFlowTests.Without_a_backup_folder_the_question_names_the_save_folder_only`, `RemoveGameFlowTests.Enter_and_Cancel_write_nothing`)
+- **Why it matters:** APP-13, UI-SPEC section 9, T-08-13, [BHV-UI-008](ui-main-window.md#bhv-ui-008--remove-a-game-from-the-list). The dialog is titled "Remove {game} from the list?", says that nothing is deleted and where the saves and the backups stay (the save folder alone when no backup folder can be worked out), and offers Remove from list and Cancel. Enter and Esc are Cancel and write nothing. A long path wraps inside the dialog ([BHV-UI-258](#bhv-ui-258--at-125-and-150-percent-a-dialog-keeps-its-title-and-its-buttons-in-view-and-its-middle-scrolls)).
+
+### BHV-UI-274 — After a removal the next game of the same group is selected, else the previous one
+- **Test:** `RemoveGameFlowTests.Removing_the_selected_game_writes_the_list_and_selects_the_next_of_its_group_else_the_previous` (and `RemoveGameFlowTests.A_next_game_that_left_the_group_while_the_question_was_open_is_not_the_one_selected`, `MenuAndShortcutTests.A_right_click_removal_leaves_the_next_game_selected_in_the_list`)
+- **Why it matters:** APP-13, UI-SPEC section 12.1. The game is taken off the games list, and the message "Removed {game} from the list. Saves and backups were not deleted." follows. The next selection is read when the new list is shown, not when the question was asked, so a game that moved to another group meanwhile is not picked. A game alone in its group leaves nothing selected. A right-click selects the game under the pointer first (UI-SPEC section 8), so the removed game is the selected one.
+
+### BHV-UI-275 — Removing a game that the detail pane does not follow keeps the selection, and one tick alone ends the multi-select
+- **Test:** `RemoveGameFlowTests.Removing_a_game_that_is_not_selected_leaves_the_selection_where_it_is` (and `RemoveGameFlowTests.Removing_a_ticked_game_keeps_the_other_ticks_and_says_that_the_selection_changed`, `RemoveGameFlowTests.A_removal_that_leaves_one_tick_ends_the_multi_select`, `MenuAndShortcutTests.A_right_click_on_a_ticked_game_that_is_not_the_focused_one_removes_it_and_keeps_the_focus`)
+- **Why it matters:** APP-13, [BHV-UI-013](ui-main-window.md). A right-click on a ticked game keeps the multi-select, so the game removed from it need not be the focused one. The other ticks stay and the several-games view counts them anew. When a removal leaves a single tick, it ends and the selection is the focused game.
+
+### BHV-UI-276 — Removing the last game shows the first-run window
+- **Test:** `RemoveGameFlowTests.Removing_the_last_game_leads_to_the_first_run_state` (and `MenuAndShortcutTests.Removing_the_last_game_shows_the_first_run_window`)
+- **Why it matters:** APP-13, UI-SPEC section 11. A games list without a game is the first-run state: the centre message with Add game, no list and no band.
+
+### BHV-UI-277 — Removing a game changes the games list and no save file and no backup
+- **Test:** `ShellTracerTests.Removing_a_game_changes_the_games_list_and_not_one_byte_of_its_saves_and_backups`
+- **Why it matters:** APP-13, T-08-12, [BHV-UI-008](ui-main-window.md#bhv-ui-008--remove-a-game-from-the-list). Run from the window over the real engine: every file of the save folder and of the game's backup folder has the same SHA-256 before and after, and none is added or gone.
+
+### BHV-UI-278 — Remove from list is off while something runs or a dialog is open, and does not overwrite a list changed outside
+- **Test:** `MenuAndShortcutTests.Remove_from_list_is_on_without_a_tooltip_and_off_while_something_runs_or_a_dialog_is_open` (and `RemoveGameFlowTests.Remove_from_list_is_off_without_a_row_while_something_runs_and_while_a_dialog_is_open`, `RemoveGameFlowTests.A_list_that_was_changed_outside_is_not_overwritten_and_the_dialog_asks_to_remove_again`)
+- **Why it matters:** UI-SPEC section 12.2, O-01, CAT-05. The item of the row menu and of the More actions menu is enabled without a tooltip when nothing runs. When the games list was changed outside, the writer refuses, nothing is written and the dialog ends with "Please remove {game} from the list again."

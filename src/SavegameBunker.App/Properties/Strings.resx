@@ -738,7 +738,7 @@
   </data>
   <data name="Phase8_NotAvailable" xml:space="preserve">
     <value>Not available yet</value>
-    <comment>Tooltip and hint of an entry point that a later phase builds (Find games, Remove from list, Theme) and of a button whose flow a later plan of this phase adds (PA-01).</comment>
+    <comment>Tooltip and hint of an entry point that a later phase builds (Find games, Theme) and of a button whose flow a later plan of this phase adds (PA-01).</comment>
   </data>
   <data name="Shell_AddGame" xml:space="preserve">
     <value>Add game</value>
@@ -846,7 +846,7 @@
   </data>
   <data name="Menu_RemoveFromList" xml:space="preserve">
     <value>Remove from list…</value>
-    <comment>Row menu item; its flow is Phase 8 (UI-SPEC section 8).</comment>
+    <comment>Row menu item (UI-SPEC section 8).</comment>
   </data>
   <data name="Menu_Refresh" xml:space="preserve">
     <value>Refresh</value>

@@ -141,12 +141,13 @@ public sealed class RemoveGameFlowTests
         shell.Rows.SelectOnly(Id("beta"));
         dialogs.WhileOpen = (_, _) =>
         {
-            shell.Rows.Complete(Id("gamma"), StatusChecked.Of(Reports.Of(StatusVerdictKind.UpToDate, newest: DateTime.Now, game: "gamma")));
+            shell.Rows.Complete(Id("gamma"), StatusChecked.Of(Reports.Of(StatusVerdictKind.UpToDate, newest: new DateTime(2026, 12, 1, 10, 0, 0), game: "gamma")));
             return Task.CompletedTask;
         };
 
         await RemoveAsync(shell, "beta");
 
+        Assert.Equal(GameGroup.BackedUp, shell.Rows.Find(Id("gamma"))!.Group);
         Assert.Equal(Id("alpha"), shell.Rows.SelectedGameId);
     }
 

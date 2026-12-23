@@ -632,12 +632,24 @@ internal sealed class RowListViewModel : ObservableObject
     {
         GameId? successor = _selectedGameId == row.Id ? SuccessorOf(row) : null;
         bool wasSelected = _selectedGameId == row.Id;
+        bool wasTicked = row.IsChecked;
         _all.Remove(row);
         _byId.Remove(row.Id);
         Rows.Remove(row);
         if (wasSelected)
         {
             SelectedGameId = successor;
+        }
+
+        if (wasTicked)
+        {
+            // A multi-select is two games or more: one tick alone ends, and the selection is the focused game again.
+            if (_all.Count(other => other.IsChecked) < 2)
+            {
+                _all.ForEach(other => other.SetChecked(false));
+            }
+
+            NotifySelection();
         }
     }
 

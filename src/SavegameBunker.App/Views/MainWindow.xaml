@@ -89,10 +89,9 @@
             </MenuItem>
             <Separator />
             <MenuItem
-                Header="{x:Static p:Strings.Menu_RemoveFromList}"
-                IsEnabled="False"
-                ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                ToolTipService.ShowOnDisabled="True">
+                Command="{Binding RemoveGame.Command}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="{x:Static p:Strings.Menu_RemoveFromList}">
                 <MenuItem.Icon>
                     <ui:SymbolIcon Symbol="SubtractCircle24" />
                 </MenuItem.Icon>
