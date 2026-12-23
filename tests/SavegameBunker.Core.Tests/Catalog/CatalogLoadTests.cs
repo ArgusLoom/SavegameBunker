@@ -60,10 +60,12 @@ public sealed class CatalogLoadTests : IDisposable
         try
         {
             var open = _world.Engine(clock: clock, canonicalizer: canonicalizer).Catalog.OpenAsync(_world.CatalogPath, Ct);
+
+            // The resolve runs on the pool: on a busy machine the clock could pass the limit before it had started.
+            Assert.True(await Task.Run(() => entered.Wait(TimeSpan.FromSeconds(30), Ct), Ct), "The resolve was never entered.");
             await CatalogWorld.AdvanceUntilCompletedAsync(clock, open, Ct);
 
             var session = await open;
-            Assert.True(entered.IsSet);
             Assert.False(release.IsSet, "the load must finish while the resolve is still blocked");
             Assert.Equal(ErrorCode.CatalogFolderUnavailable, session.Current.Fatal!.Code);
             Assert.False(File.Exists(_world.CatalogPath));
