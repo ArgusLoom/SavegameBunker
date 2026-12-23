@@ -820,6 +820,31 @@ public sealed class AddGameFlowTests(StaHost host)
         });
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-UI-264")]
+    public async Task The_dialog_keeps_its_width_while_the_player_types()
+    {
+        FakeEngine engine = WithKnownPlaces();
+        engine.SaveProbe = (_, text, _) => Task.FromResult(new SaveFolderProbe(
+            text, SaveFolderKind.Found, 1, 1, new FolderOverlap("Beta", OverlapRelation.SaveFolderContainsBackup), "D:/A backup folder/with a long name", false));
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            (ShellDialog dialog, AddGameViewModel content, TextBox name, Popup list) = await OpenDialogAsync(rig);
+            double empty = dialog.ActualWidth;
+
+            await TypeAsync(rig, name, "witcher");
+            Assert.Equal(empty, dialog.ActualWidth);
+            Assert.Equal(name.ActualWidth, ((FrameworkElement)list.Child).ActualWidth, 1.0);
+
+            Visuals.Get<TextBox>(dialog, "FolderBox").Text = "D:/" + new string('x', 120);
+            await content.Choice.Settled;
+            await rig.UntilAsync(() => content.Choice.StatusText is not null);
+            await rig.SettleAsync();
+            Assert.Equal(empty, dialog.ActualWidth);
+        });
+    }
+
     // The keys of the spike: the control the plan named failed it, so this is the list that replaced it.
     [Fact]
     [Trait("Behavior", "BHV-UI-262")]

@@ -54,6 +54,28 @@ public sealed class DialogHostTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-263")]
+    public async Task A_dialog_is_rounded_at_all_four_corners()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Three(), Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+
+            // The library paints the dialog with surfaces around and behind its content. Each one is round at the bottom as at the top.
+            var box = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialog>().Single();
+            List<CornerRadius> rounded = [.. Visuals.All(box).OfType<Border>()
+                .Where(border => border.IsVisible && border.Background is not null && !dialog.IsAncestorOf(border) && border.CornerRadius.TopLeft > 0)
+                .Select(border => border.CornerRadius)];
+            Assert.NotEmpty(rounded);
+            Assert.All(rounded, corners => Assert.Equal(new CornerRadius(corners.TopLeft), corners));
+            await ClickAsync(rig, dialog, "cancel");
+            await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-249")]
     public async Task The_button_Enter_presses_is_the_one_accent_button_of_a_dialog()
     {
