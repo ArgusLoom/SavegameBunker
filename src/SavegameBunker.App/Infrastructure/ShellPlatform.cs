@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using SavegameBunker.App.Platform;
 using SavegameBunker.App.ViewModels;
@@ -29,6 +30,24 @@ internal sealed class ShellPlatform : IShellPlatform
         /// <summary>Any other file: shown in Explorer, never started.</summary>
         OtherFile,
     }
+
+    private readonly Func<ProcessStartInfo, OpenResult> _start;
+
+    /// <summary>Creates the platform that starts real processes.</summary>
+    public ShellPlatform()
+        : this(Start)
+    {
+    }
+
+    /// <summary>A test passes its own <paramref name="start"/>, so that no browser and no help page opens.</summary>
+    internal ShellPlatform(Func<ProcessStartInfo, OpenResult> start) => _start = start;
+
+    /// <inheritdoc />
+    public GuideOpen OpenGuide() => OpenGuide(AppContext.BaseDirectory, CultureInfo.CurrentUICulture.Name);
+
+    internal GuideOpen OpenGuide(string baseDirectory, string uiLanguage) => new(_start is null ? OpenOutcome.Failed : OpenOutcome.NotFound, Online: false);
+
+    internal OpenResult OpenGuideAddress(string url) => new(_start is null ? OpenOutcome.Failed : OpenOutcome.NotFound);
 
     /// <summary>
     /// Classifies <paramref name="path"/> before anything is started. Only a folder and a <c>.json</c> file are ever handed to

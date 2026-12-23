@@ -21,6 +21,12 @@ internal enum OpenOutcome
 /// <param name="Detail">The system's reason for a failure, or null.</param>
 internal sealed record OpenResult(OpenOutcome Outcome, string? Detail = null);
 
+/// <summary>The answer of <see cref="IShellPlatform.OpenGuide"/>: what happened and which copy of the user guide it was.</summary>
+/// <param name="Outcome">What happened.</param>
+/// <param name="Online">True when no offline copy was found and the guide on the web was the target.</param>
+/// <param name="Detail">The reason for a failure, or null.</param>
+internal sealed record GuideOpen(OpenOutcome Outcome, bool Online, string? Detail = null);
+
 /// <summary>The kind of drive a folder is on, for a status line only; nothing decides on it.</summary>
 internal enum DriveKind
 {
@@ -66,6 +72,13 @@ internal interface IShellPlatform
     /// answers <see cref="OpenOutcome.NotFound"/> and starts nothing (BHV-UI-043).
     /// </summary>
     OpenResult OpenHttps(string url);
+
+    /// <summary>
+    /// Opens the user guide: the offline copy beside the app in the language Windows runs in, else the same guide on the project's
+    /// web page. Nothing but that help index file or an address under the guide's site is ever started (BHV-UI-052). Reads the disk,
+    /// so a caller asks it off the UI thread.
+    /// </summary>
+    GuideOpen OpenGuide();
 
     /// <summary>True when <paramref name="path"/> is a file that exists now. Reads the disk, so a caller asks it off the UI thread.</summary>
     bool FileExists(string path);

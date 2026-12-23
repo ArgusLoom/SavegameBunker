@@ -1,21 +1,28 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
+using System.Text;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
+using SavegameBunker.App.Infrastructure;
+using SavegameBunker.App.Platform;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Logging;
+using CommunityToolkit.Mvvm.Input;
 using Wpf.Ui.Appearance;
 
 namespace SavegameBunker.App.Tests.ViewModels;
 
 /// <summary>
 /// APP-10, UI-SPEC sections 7 and 9: About and the log folder. About names the product, the assembly version the title bar shows, the build
-/// date and the sentence, and opens the log folder; the Settings menu holds every entry of section 7 and every entry is on.
+/// date and the sentence, and opens the log folder and the user guide (APP-13); the Settings menu holds every entry of section 7 and every entry is on.
 /// </summary>
 [Collection(StaFixtureDefinition.Name)]
 public sealed class AboutTests(StaHost host)
@@ -24,23 +31,28 @@ public sealed class AboutTests(StaHost host)
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    private static GuideOpen Guide() => new(OpenOutcome.Opened, Online: false);
+
+    private static string Failed(string detail) =>
+        string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.About_GuideFailed), detail);
+
     [Fact]
     [Trait("Behavior", "BHV-UI-226")]
     public void The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright()
     {
-        var about = new AboutViewModel("2.0", "9 Dec 2026", () => { });
+        var about = new AboutViewModel("2.0", "9 Dec 2026", () => { }, Guide);
 
         Assert.Equal(Strings.About_Name + " 2.0", about.Heading);
-        Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, System.Text.CompositeFormat.Parse(Strings.About_Built), "9 Dec 2026") + " · " + Strings.About_Copyright, about.MetaLine);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.About_Built), "9 Dec 2026") + " · " + Strings.About_Copyright, about.MetaLine);
     }
 
     [Fact]
     [Trait("Behavior", "BHV-UI-226")]
     public void A_part_that_is_unknown_is_left_out_with_its_separator()
     {
-        Assert.Equal(Strings.About_Copyright, new AboutViewModel("2.0", null, () => { }).MetaLine);
-        Assert.Equal(Strings.About_Name, new AboutViewModel(null, "9 Dec 2026", () => { }).Heading);
-        Assert.Equal(Strings.About_Name, new AboutViewModel(" ", null, () => { }).Heading);
+        Assert.Equal(Strings.About_Copyright, new AboutViewModel("2.0", null, () => { }, Guide).MetaLine);
+        Assert.Equal(Strings.About_Name, new AboutViewModel(null, "9 Dec 2026", () => { }, Guide).Heading);
+        Assert.Equal(Strings.About_Name, new AboutViewModel(" ", null, () => { }, Guide).Heading);
     }
 
     [Fact]
@@ -49,7 +61,7 @@ public sealed class AboutTests(StaHost host)
     {
         Assembly assembly = typeof(AboutViewModel).Assembly;
 
-        var about = AboutViewModel.FromAssembly(assembly, () => { });
+        var about = AboutViewModel.FromAssembly(assembly, () => { }, Guide);
 
         Assert.Equal(Strings.About_Name + " " + AboutViewModel.VersionText(assembly.GetName().Version), about.Heading);
         Assert.Equal("2.0", AboutViewModel.VersionText(new Version(2, 0, 0, 0)));
@@ -118,6 +130,269 @@ public sealed class AboutTests(StaHost host)
 
         Assert.Equal(Strings.Open_NotFound, shell.StatusText);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Behavior", "BHV-UI-297")]
+    public async Task The_guide_link_opens_the_guide_and_says_which_copy_it_was(bool online)
+    {
+        int asked = 0;
+        var about = new AboutViewModel("2.0", null, () => { }, () =>
+        {
+            asked++;
+            return new GuideOpen(OpenOutcome.Opened, online);
+        });
+        Assert.Null(about.GuideStatus);
+
+        await about.OpenGuideCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, asked);
+        Assert.Equal(online ? Strings.About_GuideOnline : Strings.About_GuideOpened, about.GuideStatus);
+        Assert.False(about.GuideStatusIsError);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-297")]
+    public async Task A_second_press_replaces_the_line_and_a_guide_that_did_not_open_says_why()
+    {
+        var answers = new Queue<GuideOpen>(
+        [
+            new GuideOpen(OpenOutcome.Failed, Online: false, "No application is associated."),
+            new GuideOpen(OpenOutcome.Opened, Online: true),
+        ]);
+        var about = new AboutViewModel("2.0", null, () => { }, answers.Dequeue);
+        List<string?> changed = [];
+        about.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        await about.OpenGuideCommand.ExecuteAsync(null);
+
+        Assert.Equal(Failed("No application is associated."), about.GuideStatus);
+        Assert.True(about.GuideStatusIsError);
+        Assert.Contains(nameof(AboutViewModel.GuideStatus), changed);
+
+        await about.OpenGuideCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.About_GuideOnline, about.GuideStatus);
+        Assert.False(about.GuideStatusIsError);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-297")]
+    public async Task The_link_asks_the_platform_and_About_stays_open_with_nothing_said_outside_it()
+    {
+        using AppWorld world = AppWorld.Create();
+        var ui = new ManualDispatcher();
+        var gate = new CommandGate();
+        var dialogs = new FakeDialogs(gate);
+        var platform = new FakePlatform { GuideResult = new GuideOpen(OpenOutcome.Failed, Online: true, "No browser.") };
+        using ShellViewModel shell = ShellRig.Create(new FakeEngine(), ui, TimeProvider.System, "C:/fake/games.json", platform, gate, dialogs, null, world.Log);
+        string? said = null;
+        dialogs.WhileOpen = async (request, _) =>
+        {
+            var about = (AboutViewModel)request.Content!;
+            await about.OpenGuideCommand.ExecuteAsync(null);
+            said = about.GuideStatus;
+        };
+
+        shell.AboutCommand.Execute(null);
+        await shell.FlowTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        Assert.Equal(1, platform.OpenedGuides);
+        Assert.Equal(Failed("No browser."), said);
+        Assert.Single(dialogs.Requests);
+        Assert.Null(shell.StatusText);
+    }
+
+    [Theory]
+    [InlineData("en-US", "en", "en")]
+    [InlineData("de-AT", "de", "de")]
+    [InlineData("de-AT", "en", "en")]
+    [Trait("Behavior", "BHV-UI-298")]
+    public void The_offline_guide_beside_the_app_is_the_file_that_is_started(string language, string shipped, string opened)
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory("sgb-guide-");
+        try
+        {
+            string index = Path.Combine(root.CreateSubdirectory(Path.Combine("help", shipped)).FullName, "index.html");
+            File.WriteAllText(index, "<html></html>");
+            List<ProcessStartInfo> started = [];
+            var platform = new ShellPlatform(info =>
+            {
+                started.Add(info);
+                return new OpenResult(OpenOutcome.Opened);
+            });
+
+            GuideOpen result = platform.OpenGuide(root.FullName, language);
+
+            Assert.Equal(new GuideOpen(OpenOutcome.Opened, Online: false), result);
+            ProcessStartInfo info = Assert.Single(started);
+            Assert.Equal(Path.Combine(root.FullName, "help", opened, "index.html"), info.FileName);
+            Assert.True(info.UseShellExecute);
+            Assert.Empty(info.Arguments);
+            Assert.Empty(info.ArgumentList);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("en-US", "en")]
+    [InlineData("de-AT", "de")]
+    [InlineData("fr-FR", "en")]
+    [Trait("Behavior", "BHV-UI-298")]
+    public void Without_an_offline_copy_the_guide_on_the_web_is_started_in_the_language_of_Windows(string language, string site)
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory("sgb-guide-");
+        try
+        {
+            List<ProcessStartInfo> started = [];
+            var platform = new ShellPlatform(info =>
+            {
+                started.Add(info);
+                return new OpenResult(OpenOutcome.Failed, "No browser.");
+            });
+
+            GuideOpen result = platform.OpenGuide(root.FullName, language);
+
+            // The reason of a start that failed is handed on.
+            Assert.Equal(new GuideOpen(OpenOutcome.Failed, Online: true, "No browser."), result);
+            ProcessStartInfo info = Assert.Single(started);
+            Assert.Equal("https://argusloom.github.io/SavegameBunker/" + site + "/", info.FileName);
+            Assert.True(info.UseShellExecute);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("https://argusloom.github.io.example.org/SavegameBunker/en/")]
+    [InlineData("https://argusloom.github.io/SavegameBunkerX/")]
+    [InlineData("https://argusloom.github.io/SavegameBunker/../other/")]
+    [InlineData("https://argusloom.github.io/SavegameBunker/%2e%2e/other/")]
+    [InlineData("https://argusloom.github.io/other/?u=https://argusloom.github.io/SavegameBunker/")]
+    [InlineData("https://argusloom.github.io@example.org/SavegameBunker/en/")]
+    [InlineData("https://user@argusloom.github.io/SavegameBunker/en/")]
+    [InlineData("https://argusloom.github.io:8443/SavegameBunker/en/")]
+    [InlineData("http://argusloom.github.io/SavegameBunker/en/")]
+    [InlineData("https://www.pcgamingwiki.com/")]
+    [InlineData("file:///C:/Windows/notepad.exe")]
+    [InlineData("C:\\Windows\\notepad.exe")]
+    [InlineData("help/en/index.html")]
+    [InlineData("")]
+    [Trait("Behavior", "BHV-UI-298")]
+    public void An_address_outside_the_guide_site_is_not_started(string address)
+    {
+        List<ProcessStartInfo> started = [];
+        var platform = new ShellPlatform(info =>
+        {
+            started.Add(info);
+            return new OpenResult(OpenOutcome.Opened);
+        });
+
+        OpenResult result = platform.OpenGuideAddress(address);
+
+        Assert.Equal(OpenOutcome.NotFound, result.Outcome);
+        Assert.Empty(started);
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [Trait("Behavior", "BHV-UI-298")]
+    public void The_address_of_the_guide_is_started(string language)
+    {
+        List<ProcessStartInfo> started = [];
+        var platform = new ShellPlatform(info =>
+        {
+            started.Add(info);
+            return new OpenResult(OpenOutcome.Opened);
+        });
+
+        OpenResult result = platform.OpenGuideAddress(HelpPath.OnlineGuideUrl(language));
+
+        Assert.Equal(OpenOutcome.Opened, result.Outcome);
+        Assert.Equal(HelpPath.OnlineGuideUrl(language), Assert.Single(started).FileName);
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-297")]
+    public async Task About_shows_the_guide_link_beside_the_log_link_and_its_line_under_them_in_both_themes(ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        using AppWorld world = AppWorld.Create();
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            var platform = new FakePlatform { GuideResult = new GuideOpen(OpenOutcome.Opened, Online: true) };
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")), platform: platform, log: world.Log);
+            rig.Window.Width = rig.Window.MinWidth;
+            rig.Window.Height = rig.Window.MinHeight;
+            await rig.SettleAsync();
+            rig.Shell.AboutCommand.Execute(null);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            Wpf.Ui.Controls.Button Link(string id) =>
+                Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == id);
+            Wpf.Ui.Controls.Button guide = Link("AboutOpenGuide");
+            Wpf.Ui.Controls.Button logFolder = Link("AboutOpenLogFolder");
+            Assert.Contains(Strings.About_Guide, Visuals.All(guide).OfType<TextBlock>().Select(text => text.Text));
+            Point guideAt = guide.TranslatePoint(default, dialog);
+            Point logAt = logFolder.TranslatePoint(default, dialog);
+            Assert.Equal(guideAt.Y, logAt.Y, 0.5);
+            Assert.True(guideAt.X + guide.ActualWidth <= logAt.X, "The guide link is not left of the log folder link.");
+
+            var line = Visuals.Get<TextBlock>(dialog, "AboutGuideStatus");
+            Assert.False(line.IsVisible);
+            Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(line));
+            int shown = 0;
+            System.Windows.Data.Binding.AddTargetUpdatedHandler(line, (_, _) => shown++);
+            double width = dialog.ActualWidth;
+
+            async Task PressAsync()
+            {
+                guide.Command.Execute(null);
+                await rig.UntilAsync(() => ((IAsyncRelayCommand)guide.Command).ExecutionTask is { IsCompleted: true });
+                await rig.SettleAsync();
+            }
+
+            await PressAsync();
+
+            Assert.True(line.IsVisible);
+            Assert.Equal(Strings.About_GuideOnline, line.Text);
+            Assert.Equal(Brush("SavegameBunkerTextBrush"), ((SolidColorBrush)line.Foreground).Color);
+            Assert.Equal(Brush("SavegameBunkerAccentBrush"), ((SolidColorBrush)guide.Foreground).Color);
+            Assert.True(line.TranslatePoint(default, dialog).Y >= guideAt.Y + guide.ActualHeight, "The line is not under the links.");
+            Assert.Equal(width, dialog.ActualWidth);
+            Assert.Equal(1, shown);
+
+            // The same answer again is a new line for a screen reader.
+            await PressAsync();
+            Assert.Equal(2, shown);
+
+            platform.GuideResult = new GuideOpen(OpenOutcome.Failed, Online: false, "No application is associated with the specified file.");
+            await PressAsync();
+
+            Assert.Equal(Failed("No application is associated with the specified file."), line.Text);
+            Assert.Equal(Brush("SavegameBunkerBadBrush"), ((SolidColorBrush)line.Foreground).Color);
+            Assert.Equal(width, dialog.ActualWidth);
+            Assert.Equal(3, platform.OpenedGuides);
+            Scaling.AssertFits(dialog, rig.Window);
+            Assert.Empty(host.Binding.Errors);
+
+            Link("DialogButton:close").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await rig.SettleAsync();
+        }));
+    }
+
+    private static Color Brush(string key) => ((SolidColorBrush)Application.Current.FindResource(key)).Color;
 
     private static ContextMenu Open(ContextMenu menu, FrameworkElement target)
     {

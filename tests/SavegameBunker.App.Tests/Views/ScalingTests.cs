@@ -53,6 +53,26 @@ public sealed class ScalingTests(StaHost host)
     [Theory]
     [MemberData(nameof(Cases))]
     [Trait("Behavior", "BHV-UI-258")]
+    public Task About_with_the_line_of_the_guide_link_keeps_its_box_and_buttons_inside_the_window(double factor, ApplicationTheme theme) =>
+        AssertDialogFitsAsync(
+            factor,
+            theme,
+            rig =>
+            {
+                rig.Shell.AboutCommand.Execute(null);
+                return Task.CompletedTask;
+            },
+            async (rig, dialog) =>
+            {
+                var about = Assert.IsType<AboutViewModel>(((DialogRequest)dialog.DataContext).Content);
+                await about.OpenGuideCommand.ExecuteAsync(null);
+                await rig.SettleAsync();
+                Assert.True(Visuals.Get<TextBlock>(dialog, "AboutGuideStatus").IsVisible);
+            });
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-258")]
     public Task The_unexpected_error_dialog_keeps_its_box_and_buttons_inside_the_window(double factor, ApplicationTheme theme) =>
         AssertDialogFitsAsync(factor, theme, rig =>
         {

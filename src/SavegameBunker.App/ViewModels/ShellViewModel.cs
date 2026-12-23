@@ -667,7 +667,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     // About is one dialog with one default Close; its link opens the log folder and leaves the dialog open (UI-SPEC section 9).
     private void ShowAbout()
     {
-        var about = AboutViewModel.FromAssembly(typeof(ShellViewModel).Assembly, OpenLogFolder);
+        var about = AboutViewModel.FromAssembly(typeof(ShellViewModel).Assembly, OpenLogFolder, _platform.OpenGuide);
         var request = new DialogRequest(
             Strings.About_Title,
             DialogSeverity.Info,

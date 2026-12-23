@@ -1768,6 +1768,22 @@
     <value>Open the log folder</value>
     <comment>Link in the About dialog that opens the folder of the log file (UI-SPEC section 9, APP-10).</comment>
   </data>
+  <data name="About_Guide" xml:space="preserve">
+    <value>Open the user guide</value>
+    <comment>Link in the About dialog that opens the user guide (UI-SPEC section 9, APP-13).</comment>
+  </data>
+  <data name="About_GuideOpened" xml:space="preserve">
+    <value>Opened the user guide.</value>
+    <comment>Line in the About dialog after the offline guide beside the app was opened.</comment>
+  </data>
+  <data name="About_GuideOnline" xml:space="preserve">
+    <value>Opened the online user guide — no offline copy was found next to the SavegameBunker executable.</value>
+    <comment>Line in the About dialog after the guide on the web was opened.</comment>
+  </data>
+  <data name="About_GuideFailed" xml:space="preserve">
+    <value>Could not open the user guide: {0}</value>
+    <comment>Line in the About dialog, in the error colour; {0} is the reason the system gave.</comment>
+  </data>
   <data name="About_Close" xml:space="preserve">
     <value>Close</value>
     <comment>The one button of the About dialog; it only dismisses and is the default (UI-SPEC section 9).</comment>

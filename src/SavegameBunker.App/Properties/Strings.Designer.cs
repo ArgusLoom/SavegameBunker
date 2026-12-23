@@ -3649,6 +3649,38 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Open the user guide.
+        /// </summary>
+        public static string About_Guide {
+            get {
+                return ResourceManager.GetString("About_Guide", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opened the user guide.
+        /// </summary>
+        public static string About_GuideOpened {
+            get {
+                return ResourceManager.GetString("About_GuideOpened", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opened the online user guide — no offline copy was found next to the SavegameBunker executable.
+        /// </summary>
+        public static string About_GuideOnline {
+            get {
+                return ResourceManager.GetString("About_GuideOnline", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open the user guide: {0}.
+        /// </summary>
+        public static string About_GuideFailed {
+            get {
+                return ResourceManager.GetString("About_GuideFailed", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Close.
         /// </summary>
         public static string About_Close {

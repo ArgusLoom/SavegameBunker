@@ -8,6 +8,7 @@ internal sealed class FakePlatform : IShellPlatform
     private readonly List<string> _folders = [];
     private readonly List<string> _lists = [];
     private readonly List<string> _urls = [];
+    private int _guides;
 
     /// <summary>What <see cref="OpenFolder"/> answers.</summary>
     public OpenResult FolderResult { get; set; } = new(OpenOutcome.Opened);
@@ -17,6 +18,12 @@ internal sealed class FakePlatform : IShellPlatform
 
     /// <summary>What <see cref="OpenHttps"/> answers.</summary>
     public OpenResult UrlResult { get; set; } = new(OpenOutcome.Opened);
+
+    /// <summary>What <see cref="OpenGuide"/> answers.</summary>
+    public GuideOpen GuideResult { get; set; } = new(OpenOutcome.Opened, Online: false);
+
+    /// <summary>How often the user guide was asked for; no guide is opened.</summary>
+    public int OpenedGuides => Volatile.Read(ref _guides);
 
     /// <summary>What <see cref="PickFolderAsync"/> answers; null is a cancelled picker.</summary>
     public string? PickedFolder { get; set; }
@@ -45,6 +52,13 @@ internal sealed class FakePlatform : IShellPlatform
         }
 
         return UrlResult;
+    }
+
+    /// <inheritdoc />
+    public GuideOpen OpenGuide()
+    {
+        Interlocked.Increment(ref _guides);
+        return GuideResult;
     }
 
     /// <inheritdoc />
