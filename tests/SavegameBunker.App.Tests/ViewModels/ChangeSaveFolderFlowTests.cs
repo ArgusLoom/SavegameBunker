@@ -8,6 +8,7 @@ using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
@@ -153,6 +154,29 @@ public sealed class ChangeSaveFolderFlowTests
         // Enter on a Use button that is off must not store a folder nobody looked at.
         Assert.Null(result);
         Assert.Empty(engine.SaveProbes);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-267")]
+    public async Task The_link_opens_the_PCGamingWiki_search_for_the_game_of_the_dialog_and_changes_nothing()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"));
+        var platform = new FakePlatform();
+        var dialogs = new FakeDialogs
+        {
+            WhileOpen = (request, _) =>
+            {
+                Assert.IsType<ChangeSaveFolderViewModel>(request.Content).WikiCommand.Execute(null);
+                return Task.CompletedTask;
+            },
+            Answer = request => request.DismissId,
+        };
+
+        CatalogChangeResult? result = await FlowOver(engine, dialogs, platform).RunAsync(engine.Catalog, Id("alpha"), "Alpha Quest", "C:/saves/alpha", null, Ct);
+
+        Assert.Null(result);
+        Assert.Equal([WikiUrl.ForGame("Alpha Quest")], platform.OpenedUrls);
+        Assert.Empty(engine.Saves);
     }
 
     // ---- over the real engine, on real folders

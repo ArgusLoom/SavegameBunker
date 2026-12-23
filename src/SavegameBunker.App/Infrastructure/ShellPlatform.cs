@@ -105,6 +105,9 @@ internal sealed class ShellPlatform : IShellPlatform
     }
 
     /// <inheritdoc />
+    public OpenResult OpenHttps(string url) => new(OpenOutcome.Opened);
+
+    /// <inheritdoc />
     public Task<string?> PickFolderAsync(string title, string? startFolder)
     {
         ArgumentNullException.ThrowIfNull(title);

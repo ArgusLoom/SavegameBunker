@@ -1,3 +1,6 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
 namespace SavegameBunker.App.ViewModels;
 
 /// <summary>
@@ -5,7 +8,7 @@ namespace SavegameBunker.App.ViewModels;
 /// the field for the new one with its live check. The field, Browse and the status line are the folder-choice view model of the first
 /// backup; this class only adds what is shown above them. It holds no wording of its own.
 /// </summary>
-internal sealed class ChangeSaveFolderViewModel
+internal sealed partial class ChangeSaveFolderViewModel : ObservableObject
 {
     /// <summary>Creates the content.</summary>
     /// <param name="gameName">The game's name.</param>
@@ -31,6 +34,13 @@ internal sealed class ChangeSaveFolderViewModel
 
     /// <summary>What is wrong with the present folder, or null.</summary>
     public string? Problem { get; }
+
+    /// <summary>The PCGamingWiki lookup of this game.</summary>
+    public RelayCommand WikiCommand { get; } = new(() => { });
+
+    /// <summary>Why PCGamingWiki did not open, worded; null while there is nothing to say.</summary>
+    [ObservableProperty]
+    public partial string? WikiMessage { get; private set; }
 
     /// <summary>The new folder's field, Browse, status line and Use button state.</summary>
     public FolderChoiceViewModel Choice { get; }

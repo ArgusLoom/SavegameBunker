@@ -61,6 +61,12 @@ internal interface IShellPlatform
     /// </summary>
     OpenResult OpenInEditor(string path);
 
+    /// <summary>
+    /// Opens <paramref name="url"/> in the default browser. Only an address under https://www.pcgamingwiki.com/ is opened; any other
+    /// answers <see cref="OpenOutcome.NotFound"/> and starts nothing (BHV-UI-043).
+    /// </summary>
+    OpenResult OpenHttps(string url);
+
     /// <summary>True when <paramref name="path"/> is a file that exists now. Reads the disk, so a caller asks it off the UI thread.</summary>
     bool FileExists(string path);
 

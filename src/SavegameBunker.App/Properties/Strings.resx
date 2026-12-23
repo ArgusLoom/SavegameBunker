@@ -1864,4 +1864,20 @@
     <value>This folder doesn't exist yet. That's fine if the game hasn't saved yet.</value>
     <comment>Line under the folder field of Add a game when the folder of a taken suggestion does not exist yet.</comment>
   </data>
+  <data name="AddGame_WikiLink" xml:space="preserve">
+    <value>Look up the save location on PCGamingWiki</value>
+    <comment>Link of the Add a game and Change save folder dialogs that looks the game up on PCGamingWiki.</comment>
+  </data>
+  <data name="Wiki_Tooltip" xml:space="preserve">
+    <value>Find game on PCGamingWiki</value>
+    <comment>Tooltip of the PCGamingWiki link.</comment>
+  </data>
+  <data name="Wiki_Refused" xml:space="preserve">
+    <value>SavegameBunker can only open PCGamingWiki in the browser.</value>
+    <comment>Line under the PCGamingWiki link when an address was refused.</comment>
+  </data>
+  <data name="Wiki_Failed" xml:space="preserve">
+    <value>Could not open PCGamingWiki: {0}</value>
+    <comment>Line under the PCGamingWiki link when the browser could not be opened; {0} is the reason from Windows.</comment>
+  </data>
 </root>

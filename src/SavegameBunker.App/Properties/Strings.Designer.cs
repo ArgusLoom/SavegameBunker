@@ -3840,5 +3840,37 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("AddGame_PickTitle", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Look up the save location on PCGamingWiki.
+        /// </summary>
+        public static string AddGame_WikiLink {
+            get {
+                return ResourceManager.GetString("AddGame_WikiLink", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Find game on PCGamingWiki.
+        /// </summary>
+        public static string Wiki_Tooltip {
+            get {
+                return ResourceManager.GetString("Wiki_Tooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker can only open PCGamingWiki in the browser..
+        /// </summary>
+        public static string Wiki_Refused {
+            get {
+                return ResourceManager.GetString("Wiki_Refused", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open PCGamingWiki: {0}.
+        /// </summary>
+        public static string Wiki_Failed {
+            get {
+                return ResourceManager.GetString("Wiki_Failed", resourceCulture);
+            }
+        }
     }
 }

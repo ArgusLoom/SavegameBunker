@@ -7,12 +7,16 @@ internal sealed class FakePlatform : IShellPlatform
 {
     private readonly List<string> _folders = [];
     private readonly List<string> _lists = [];
+    private readonly List<string> _urls = [];
 
     /// <summary>What <see cref="OpenFolder"/> answers.</summary>
     public OpenResult FolderResult { get; set; } = new(OpenOutcome.Opened);
 
     /// <summary>What <see cref="OpenInEditor"/> answers.</summary>
     public OpenResult EditorResult { get; set; } = new(OpenOutcome.Opened);
+
+    /// <summary>What <see cref="OpenHttps"/> answers.</summary>
+    public OpenResult UrlResult { get; set; } = new(OpenOutcome.Opened);
 
     /// <summary>What <see cref="PickFolderAsync"/> answers; null is a cancelled picker.</summary>
     public string? PickedFolder { get; set; }
@@ -28,6 +32,20 @@ internal sealed class FakePlatform : IShellPlatform
 
     /// <summary>The games lists opened, in order.</summary>
     public IReadOnlyList<string> OpenedLists => _lists;
+
+    /// <summary>The web addresses handed over, in order; none of them is opened.</summary>
+    public IReadOnlyList<string> OpenedUrls => _urls;
+
+    /// <inheritdoc />
+    public OpenResult OpenHttps(string url)
+    {
+        lock (_urls)
+        {
+            _urls.Add(url);
+        }
+
+        return UrlResult;
+    }
 
     /// <inheritdoc />
     public OpenResult OpenFolder(string path)

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.KnownGames;
@@ -48,6 +49,13 @@ internal sealed partial class AddGameViewModel : ObservableObject
     /// <summary>Why the name cannot be used, worded; null while there is nothing to say.</summary>
     [ObservableProperty]
     public partial string? IdMessage { get; private set; }
+
+    /// <summary>The PCGamingWiki lookup of the typed name.</summary>
+    public RelayCommand WikiCommand { get; } = new(() => { });
+
+    /// <summary>Why PCGamingWiki did not open, worded; null while there is nothing to say.</summary>
+    [ObservableProperty]
+    public partial string? WikiMessage { get; private set; }
 
     /// <summary>The folder field, Browse and the live check of the save folder.</summary>
     public FolderChoiceViewModel Choice { get; }
