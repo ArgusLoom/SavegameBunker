@@ -107,13 +107,13 @@ The review's gap of 20 in the delete question measured 32 in the window test; it
 
 ## Real app check
 
-Temp games lists, save folders and backup folders only; 1000 x 500; both themes. This PC ran at 100 percent scale during Task 2 (150 percent during Task 1).
+Temp games lists, save folders and backup folders only; 1000 x 500; both themes.
 
 **Backup loop after the fix:** 24 rounds, 12 with the Back up button and 12 with Ctrl+B, selection lost 0 times, one new backup in every round. Each round changed a save file, chose Refresh, waited 7 s, then pressed. The button was a real mouse click at the centre of the pane's Back up button, found through UI Automation by its name. In 16 rounds (8 and 8) the Alpha row was clicked about 1 s before; in the other 8 (4 and 4) the row was not clicked and the selection held from the round before.
 
 **Seen on the changed surfaces:** the accent bar and the grey name in the suggestion list; the error icon on a refused name; the Theme caption and the single check mark; the 8 px gap in the delete question; the status bar with the folder while the recovery question was open; the "can't be deleted right now" refusal with its new sentence; the delete button greyed while off; the busy tooltips of delete, Add game and Find games during a 1 GB backup.
 
-The app settings files were put back byte for byte, the journals folder created for the check was removed (it did not exist before), and the temp data was deleted.
+The app settings files were put back byte for byte, what the check created was removed, and the temp data was deleted.
 
 **Not checked in the real app:** the drive-offline tooltip; the error icons of the PCGamingWiki and guide failures (they need a browser or guide that fails); the focus frame of the Find games rows; the locked-restore refusal after its text change; a drag from Explorer; the PCGamingWiki and guide links; Cancel on a running scan; 125 percent and Windows text size; a live Windows theme change; the folder pickers; Change save folder; UIA-043.
 
@@ -133,6 +133,19 @@ See `key-decisions`. One new string: `AddGame_Busy`, in the shape of the existin
 
 - "Change save folder" shows its problem line in red without an icon. It is older than Phase 8 and was not in the review.
 - At the smallest window size the Settings menu reaches past the window's right edge. It stays on the screen.
+
+## Code review
+
+`08-REVIEW.md`: no critical finding, 2 warnings, 3 notes. It ran before the owner's steps, so its fixes do not call for a second acceptance.
+
+| Finding | Outcome |
+|---------|---------|
+| WR-01 one pick that overlaps the backup folder stopped the whole Find games write | fixed: it is left out and named |
+| WR-02 a listed folder with a trailing slash was not "In your list" | fixed |
+| IN-01 Add game could say "Added" and store nothing | fixed |
+| IN-02 the shortcuts act on a game in a folded group | owner item, 08-UAT.md step 25 |
+| IN-03 a delete without rights was worded as "could not be opened" | fixed |
+| Not confirmed: dragging over rows after `3909864` | tried with a real mouse on the test window: the same before and after, a drag selects no further rows |
 
 ## Known Stubs
 

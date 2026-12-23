@@ -377,6 +377,9 @@ These are drafts until you confirm or reword them. `{0}` marks a value.
 | `Find_TakenTitle_One` | Added 1 game |
 | `Find_TakenTitle_Nothing` | Nothing was added |
 | `Find_TakenBody` | Already in your list: |
+| `Find_LeftOutBody` | Not added: |
+| `Find_LeftOutOverlap` | {0} · its save folder and your backup folder overlap |
+| `Find_LeftOutTaken` | {0} · already in your list |
 | `Find_Cancelled` | Scan cancelled. |
 | `Delete_Title` | Delete the backup from {0}? |
 | `Delete_Body` | This permanently deletes the {0} backup of {1} from {2}. It can't be undone. |
@@ -388,6 +391,7 @@ These are drafts until you confirm or reword them. `{0}` marks a value.
 | `Delete_CannotCheckTitle` | Backups of {0} can't be deleted right now |
 | `Delete_CannotCheckBody` | SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing. Close SavegameBunker and start it again: it then says what it couldn't read. |
 | `Delete_Failed_Title` | The backup of {0} wasn't deleted |
+| `Delete_NoAccess` | SavegameBunker couldn't get at the file. Check that you may delete files in the backup folder, then try again. |
 | `Delete_Busy` | SavegameBunker is busy. Delete the backup again when it has finished. |
 | `Delete_Tip` | Delete the backup from {0} |
 
@@ -443,7 +447,15 @@ result: pending
 observed:
 date:
 
-### 25. Do you accept Phase 8 as complete?
+### 25. Ctrl+B and Ctrl+R on a game in a folded group (code review IN-02, decision D-04)
+
+A game the search hides is never the target of the two shortcuts. A selected game whose group is folded still is: the detail pane shows it, but its row is not in view. **Question:** keep it, or should a folded group switch the shortcuts off too?
+
+result: pending
+observed:
+date:
+
+### 26. Do you accept Phase 8 as complete?
 
 Answer `confirm` to accept, or `change` with the list of changes.
 
@@ -453,8 +465,8 @@ date:
 
 ## Summary
 
-- total: 25
-- pending: 25
+- total: 26
+- pending: 26
 - pass or confirm: 0
 - fail or change: 0
 - not possible: 0

@@ -618,7 +618,7 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   are not accepted.
 > - **Find games** (v1: Scan) checks the known-games table against this PC in a dialog that shows how many games are checked and found, and can be cancelled. The found games are listed, most recently played first (the newest file in
 >   the save folder), each ticked, with "Select all" and "Select none". Games already in the list are only counted ("Already in your list"), and games left out because they share a save folder with another game are named
->   (Phase 8 D-06). The ticked games are added in one write, and nothing is added without that. A game that got into the list in the meantime is left out and named. With nothing to offer, the dialog says so and offers to add a game by hand.
+>   (Phase 8 D-06). The ticked games are added in one write, and nothing is added without that. A game that got into the list in the meantime is left out and named, and so is one whose save folder and the backup folder overlap. With nothing to offer, the dialog says so and offers to add a game by hand.
 > - **Remove from list…**, in the menu of a game, asks first and removes the entry from the games list only. Saves and backups are not deleted.
 > - **Deleting one backup.** Each backup in the detail pane has a delete button. The question names the date, size, game and folder, defaults to Cancel, and removes exactly that one file. The delete is one operation of the queue, so
 >   nothing else runs beside it (Phase 8 D-05). It is refused while a restore of the game is unfinished. It is also refused, for every game, while the restore journals cannot be listed or one of them cannot be read or is not accepted, because
