@@ -1,0 +1,306 @@
+using System.Globalization;
+using System.Text;
+using SavegameBunker.App.Formatting;
+using SavegameBunker.App.Properties;
+using SavegameBunker.App.Tests.Harness;
+using SavegameBunker.App.ViewModels;
+using SavegameBunker.Core.Catalog;
+using SavegameBunker.Core.KnownGames;
+using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Scan;
+
+namespace SavegameBunker.App.Tests.ViewModels;
+
+/// <summary>APP-13: Find games on this PC. The scan is a queue operation with its own dialog; the ticked hits are written once.</summary>
+public sealed class FindGamesFlowTests
+{
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static string Fmt(string template, params object[] arguments) =>
+        string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(template), arguments);
+
+    private static string Count(int value) => SizeFormat.Count(value, CultureInfo.CurrentCulture);
+
+    private static FakeEngine Two() => new(("alpha", "Alpha Quest"), ("beta", "Beta Quest"));
+
+    private static ScanHit Hit(string id, string name, string? folder = null) =>
+        new(id, name, folder ?? "C:/fake/found/" + id, 1, 2048, DateTime.UtcNow.AddDays(-3));
+
+    private static ScanResult Found(params ScanHit[] hits) => new(hits, [], 0);
+
+    // The scanning dialog stays open until the flow closes it, as the real one does.
+    private static FakeDialogs Waiting() => new()
+    {
+        WhileOpen = (request, token) => request.Content is ScanProgressViewModel ? Task.Delay(System.Threading.Timeout.Infinite, token) : Task.CompletedTask,
+    };
+
+    private static async Task<(ShellViewModel Shell, ManualDispatcher Ui)> LoadedAsync(FakeEngine engine, FakeDialogs dialogs)
+    {
+        var ui = new ManualDispatcher();
+        ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, "C:/fake/games.json", dialogs: dialogs);
+        await shell.LoadAsync(Ct);
+        ui.RunPending();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        return (shell, ui);
+    }
+
+    private static async Task EndedAsync(ShellViewModel shell, ManualDispatcher ui, FakeEngine engine)
+    {
+        await shell.FlowTask.WaitAsync(Timeout, Ct);
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+    }
+
+    private static async Task FindAsync(ShellViewModel shell, ManualDispatcher ui, FakeEngine engine)
+    {
+        Assert.True(shell.FindGames.Command.CanExecute(null), "Find games is off.");
+        shell.FindGames.Command.Execute(null);
+        await EndedAsync(shell, ui, engine);
+    }
+
+    // ---- the progress
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-279")]
+    public async Task The_progress_counts_against_the_whole_table_and_only_the_newest_report_waits_for_the_UI_thread()
+    {
+        FakeEngine engine = Two();
+        IProgress<ScanProgress>? sink = null;
+        engine.GamesScan = (_, progress) =>
+        {
+            sink = progress;
+            return Found();
+        };
+        var hold = new FakeEngine.Gate();
+        engine.GamesScanHold = hold;
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        shell.FindGames.Command.Execute(null);
+        await hold.Entered.Task.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        DialogRequest scanning = Assert.Single(dialogs.Requests);
+        Assert.Equal(Strings.Find_ScanningTitle, scanning.Title);
+        Assert.Equal([Strings.Shell_Cancel], scanning.Buttons.Select(button => button.Text));
+        ScanProgressViewModel content = Assert.IsType<ScanProgressViewModel>(scanning.Content);
+        Assert.Equal(string.Empty, content.Line);
+        Assert.Null(content.Current);
+        Assert.True(content.IsIndeterminate);
+
+        // Seven entries need no walk; they count as checked from the first report on.
+        int table = KnownGamesCatalog.All.Count;
+        int walked = table - 7;
+        for (int number = 1; number <= 500; number++)
+        {
+            sink!.Report(new ScanProgress(number, walked, 1, "Game " + number));
+        }
+
+        Assert.Equal(1, ui.PendingCount);
+        ui.RunPending();
+        Assert.Equal(Fmt(Strings.Find_Progress, Count(507), Count(table), Count(1)), content.Line);
+        Assert.Equal(Fmt(Strings.Find_Checking, "Game 500"), content.Current);
+        Assert.False(content.IsIndeterminate);
+        Assert.Equal(Math.Floor(100d * 507 / table), content.Percent);
+
+        sink!.Report(new ScanProgress(walked, walked, 2, "Last"));
+        ui.RunPending();
+        string end = Fmt(Strings.Find_Progress, Count(table), Count(table), Count(2));
+        Assert.Equal(end, content.Line);
+
+        sink.Report(new ScanProgress(1, walked, 0, "Under way"));
+        hold.Release();
+        await EndedAsync(shell, ui, engine);
+        sink.Report(new ScanProgress(2, walked, 0, "Late"));
+        ui.RunPending();
+        Assert.Equal(end, content.Line);
+    }
+
+    // ---- cancel, failure, busy
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-281")]
+    public async Task Cancel_stops_the_scan_and_writes_nothing()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"));
+        engine.GamesScanHold = new FakeEngine.Gate();
+        var dialogs = new FakeDialogs { Answer = request => request.Content is ScanProgressViewModel ? "cancel" : "add" };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.True(engine.GamesScanToken.IsCancellationRequested);
+        Assert.Equal(Strings.Find_ScanningTitle, Assert.Single(dialogs.Requests).Title);
+        Assert.Empty(engine.Saves);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-281")]
+    public async Task Cancel_pressed_as_the_scan_ends_shows_no_results_and_writes_nothing()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"));
+        var hold = new FakeEngine.Gate();
+        engine.GamesScanHold = hold;
+        var dialogs = new FakeDialogs
+        {
+            Answer = request => request.Content is ScanProgressViewModel ? "cancel" : "add",
+            WhileOpen = async (request, _) =>
+            {
+                if (request.Content is ScanProgressViewModel)
+                {
+                    hold.Release();
+                    await engine.Queue.UserWorkEnded.WaitAsync(Timeout, Ct);
+                    request.Buttons[0].Run?.Invoke();
+                }
+            },
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Single(dialogs.Requests);
+        Assert.Empty(engine.Saves);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-281")]
+    public async Task A_scan_that_fails_closes_its_dialog_and_is_reported_as_an_unexpected_error()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => throw new InvalidOperationException("scripted");
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+        await shell.ReportTask.WaitAsync(Timeout, Ct);
+
+        Assert.Equal([Strings.Find_ScanningTitle, Strings.Crash_Title], dialogs.Requests.Select(request => request.Title));
+        Assert.Equal(Strings.Shell_OperationFaulted, shell.StatusText);
+        Assert.Empty(engine.Saves);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-281")]
+    public async Task A_busy_queue_starts_no_scan_and_says_so()
+    {
+        FakeEngine engine = Two();
+        var dialogs = new FakeDialogs();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Assert.True(engine.Queue.TryStart(new OperationRequest(OperationKind.Backup, (_, _) => release.Task)).IsStarted);
+
+        await shell.FindGames.RunAsync(engine.Catalog, Ct);
+        ui.RunPending();
+        release.SetResult();
+
+        Assert.Equal(Strings.Find_Busy, shell.Snackbar.Text);
+        Assert.Empty(dialogs.Requests);
+        Assert.DoesNotContain("scan-games", engine.Events);
+    }
+
+    // ---- the results and the write
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-280")]
+    public async Task The_results_list_every_hit_ticked_and_Add_writes_the_ticked_ones_once()
+    {
+        FakeEngine engine = Two();
+        ScanHit first = Hit("new-one", "New One");
+        ScanHit second = Hit("new-two", "New Two");
+        ScanHit third = Hit("new-three", "New Three");
+        engine.GamesScan = (_, _) => Found(first, second, third);
+        FindGamesViewModel? results = null;
+        FakeDialogs dialogs = Waiting();
+        dialogs.Answer = request =>
+        {
+            if (request.Content is not FindGamesViewModel content)
+            {
+                return "cancel";
+            }
+
+            results = content;
+            DialogButton add = request.Buttons[0];
+            Assert.Equal("add", request.DefaultId);
+            Assert.Equal("cancel", request.DismissId);
+            Assert.Same(content.AddState, add.State);
+            Assert.All(content.Hits, hit => Assert.True(hit.IsTicked));
+            Assert.Equal(Fmt(Strings.Find_AddMany, Count(3)), content.AddState.Text);
+            Assert.Equal(["New One", "New Two", "New Three"], content.Hits.Select(hit => hit.Name));
+            Assert.Equal(
+                Fmt(Strings.Find_Played, RelativeTimeFormat.Describe(first.LastPlayedUtc!.Value.ToLocalTime(), DateTime.Now, CultureInfo.CurrentCulture)),
+                content.Hits[0].PlayedText);
+            Assert.Equal(SizeFormat.Describe(first.TotalBytes, CultureInfo.CurrentCulture), content.Hits[0].SizeText);
+            Assert.Equal(first.ResolvedPath, content.Hits[0].Path);
+
+            foreach (FindGamesHit hit in content.Hits)
+            {
+                hit.IsTicked = false;
+            }
+
+            Assert.False(content.AddState.IsEnabled);
+            Assert.Equal(Fmt(Strings.Find_AddMany, Count(0)), content.AddState.Text);
+            content.Hits[0].IsTicked = true;
+            Assert.True(content.AddState.IsEnabled);
+            Assert.Equal(Strings.Find_AddOne, content.AddState.Text);
+            content.Hits[2].IsTicked = true;
+            return "add";
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+        shell.Rows.SearchText = "Alpha";
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.NotNull(results);
+        Assert.Equal([Strings.Find_ScanningTitle, Strings.Find_ResultsTitle], dialogs.Requests.Select(request => request.Title));
+        Assert.Equal(new CatalogEdit(CatalogEditKind.AddGames, null, 2), Assert.Single(engine.Saves));
+        Assert.Equal(["alpha", "beta", "new-one", "new-three"], engine.Catalog.Data.Games.Select(game => game.Id));
+        Assert.Equal(new CatalogGame("new-one", "New One", "C:/fake/found/new-one"), engine.Catalog.Data.Games[2]);
+        Assert.Equal(Fmt(Strings.Find_Added, Count(2)), shell.Snackbar.Text);
+        Assert.Equal(string.Empty, shell.Rows.SearchText);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-282")]
+    public async Task A_hit_whose_id_or_folder_the_list_holds_already_is_not_written()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(
+            Hit("ALPHA", "Alpha again"),
+            Hit("beta-twin", "Beta twin", "c:/FAKE/saves/beta/"),
+            Hit("new-one", "New One"));
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Equal(["alpha", "beta", "new-one"], engine.Catalog.Data.Games.Select(game => game.Id));
+        Assert.Equal(Fmt(Strings.AddGame_Saved, "New One"), shell.Snackbar.Text);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-282")]
+    public async Task A_scan_without_a_hit_shows_no_results_and_says_that_nothing_new_was_found()
+    {
+        FakeEngine engine = Two();
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Equal(Strings.Find_ScanningTitle, Assert.Single(dialogs.Requests).Title);
+        Assert.Equal(Strings.Find_NothingTitle, shell.Snackbar.Text);
+        Assert.Empty(engine.Saves);
+    }
+}

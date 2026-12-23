@@ -13,6 +13,7 @@ using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.Tests;
@@ -96,6 +97,101 @@ public sealed class ShellTracerTests(StaHost host)
                 foreach (Window window in Application.Current.Windows)
                     window.Close();
             });
+        }
+    }
+
+    [Theory]
+    [InlineData("FindGamesButton", true)]
+    [InlineData("FirstRunFindButton", false)]
+    [Trait("Behavior", "BHV-UI-280")]
+    public async Task Find_games_lists_the_known_game_on_this_PC_and_Add_1_game_writes_it_to_the_games_list(string entry, bool listHasAGame)
+    {
+        using AppWorld world = listHasAGame ? AppWorld.Create(("alpha", "Alpha Quest")) : AppWorld.Create();
+        Directory.CreateDirectory(world.BackupRoot);
+        // The shipped table, pointed into the temp profile: this one of its folders is there and holds a file.
+        KnownGame known = Assert.Single(KnownGamesCatalog.All, game => game.Id == "0-a-d");
+        Assert.Equal("%DOCUMENTS%/My Games/0ad", known.SaveDirTemplate);
+        string folder = Path.Combine(world.Root, "profile", "Documents", "My Games", "0ad");
+        Directory.CreateDirectory(folder);
+        await File.WriteAllTextAsync(Path.Combine(folder, "slot1.sav"), "save data of a known game", Ct);
+        int before = listHasAGame ? 1 : 0;
+        List<string> titles = [];
+        host.Binding.Clear();
+
+        await host.InvokeAsync(async () =>
+        {
+            var dispatcher = new ManualDispatcher();
+            var gate = new CommandGate();
+            DialogHost dialogs = DialogHost.ForCurrentThread(gate);
+            using var shell = new ShellViewModel(
+                new ShellEngine(world.Engine), dispatcher, TimeProvider.System, world.CatalogPath, new FakePlatform(), gate, new TitledDialogs(dialogs, titles));
+            var window = new MainWindow(shell, dialogs);
+            Visuals.ShowOffScreen(window);
+            try
+            {
+                async Task UntilAsync(Func<bool> condition)
+                {
+                    DateTime end = DateTime.UtcNow.AddSeconds(30);
+                    while (!condition())
+                    {
+                        Assert.True(DateTime.UtcNow < end, "The condition did not come true in 30 seconds.");
+                        dispatcher.RunPending();
+                        await Task.Delay(10, Ct);
+                    }
+
+                    dispatcher.RunPending();
+                    await Visuals.SettleAsync(window);
+                }
+
+                await shell.LoadAsync(Ct);
+                await UntilAsync(() => shell.Rows.Rows.Count == before && world.Engine.Queue.Drained.IsCompleted);
+                var find = Visuals.Get<Button>(window, entry);
+                Assert.True(find.IsVisible);
+                Assert.True(find.IsEnabled, "Find games is off.");
+                Invoke(find);
+
+                await UntilAsync(() => Visuals.All(window).OfType<CheckBox>().Any(box => box.Name == "FindHitTick"));
+                ShellDialog results = Visuals.All(window).OfType<ShellDialog>().Single();
+                Assert.Equal(Strings.Find_ResultsTitle, Visuals.Get<TextBlock>(results, "DialogTitle").Text);
+                Assert.True(Assert.Single(Visuals.All(results).OfType<CheckBox>()).IsChecked);
+                Assert.Equal(known.DisplayName, Visuals.Get<TextBlock>(results, "FindHitName").Text);
+                Button add = Visuals.All(results).OfType<Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:add");
+                Assert.Equal(Strings.Find_AddOne, add.Content);
+                Invoke(add);
+
+                await UntilAsync(() => shell.Rows.Rows.Count == before + 1 && shell.FlowTask.IsCompleted && world.Engine.Queue.Drained.IsCompleted);
+                Assert.Equal(
+                    string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.AddGame_Saved), known.DisplayName),
+                    shell.Snackbar.Text);
+                Assert.Contains(Visuals.All(window).OfType<TextBlock>(), block => block.Text == known.DisplayName && block.IsVisible);
+                Assert.Empty(host.Binding.Errors);
+            }
+            finally
+            {
+                window.CloseWithoutAsking();
+            }
+        });
+
+        Assert.Equal([Strings.Find_ScanningTitle, Strings.Find_ResultsTitle], titles);
+        using JsonDocument written = JsonDocument.Parse(await File.ReadAllTextAsync(world.CatalogPath, Ct));
+        JsonElement games = written.RootElement.GetProperty("games");
+        Assert.Equal(before + 1, games.GetArrayLength());
+        JsonElement added = Assert.Single(games.EnumerateArray(), game => game.GetProperty("id").GetString() == known.Id);
+        Assert.Equal(known.DisplayName, added.GetProperty("displayName").GetString());
+        Assert.Equal("%DOCUMENTS%/My Games/0ad", added.GetProperty("saveDirTemplate").GetString());
+    }
+
+    // The shipped dialog host, noting the title of every dialog it is asked to show: the scanning dialog is gone again before a test can look.
+    private sealed class TitledDialogs(IShellDialogs inner, List<string> titles) : IShellDialogs
+    {
+        public Task<string> ShowAsync(DialogRequest request, CancellationToken cancellationToken = default)
+        {
+            lock (titles)
+            {
+                titles.Add(request.Title);
+            }
+
+            return inner.ShowAsync(request, cancellationToken);
         }
     }
 

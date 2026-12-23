@@ -8,6 +8,7 @@ using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.Tests.Harness;
 
@@ -332,6 +333,34 @@ internal sealed class FakeEngine : IShellEngine
         }
 
         return KnownPlaces;
+    }
+
+    /// <summary>
+    /// What the scan of the known games finds, with the catalog it was given and the sink it reports to; by default nothing. It runs before
+    /// <see cref="GamesScanHold"/> holds the scan open.
+    /// </summary>
+    public Func<CatalogLoad, IProgress<ScanProgress>?, ScanResult>? GamesScan { get; set; }
+
+    /// <summary>When set, the next scan of the known games waits here until it is released or cancelled.</summary>
+    public Gate? GamesScanHold { get; set; }
+
+    /// <summary>The token of the last scan of the known games.</summary>
+    public CancellationToken GamesScanToken { get; private set; }
+
+    /// <inheritdoc />
+    public async Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
+    {
+        GamesScanToken = cancellationToken;
+        Events.Enqueue("scan-games");
+        ScanResult result = GamesScan?.Invoke(catalog, progress) ?? new ScanResult([], [], 0);
+        if (GamesScanHold is { } hold)
+        {
+            GamesScanHold = null;
+            hold.Entered.TrySetResult();
+            await hold.Released.Task.WaitAsync(cancellationToken);
+        }
+
+        return result;
     }
 
     /// <inheritdoc />

@@ -1904,4 +1904,44 @@
     <value>Removed {0} from the list. Saves and backups were not deleted.</value>
     <comment>Message after the removal; {0} is the game.</comment>
   </data>
+  <data name="Find_ScanningTitle" xml:space="preserve">
+    <value>Looking for games on this PC</value>
+    <comment>Title of the dialog of a running scan.</comment>
+  </data>
+  <data name="Find_Progress" xml:space="preserve">
+    <value>{0} of {1} known games checked · {2} found so far</value>
+    <comment>Line of the scanning dialog; {0} checked, {1} the size of the bundled table, {2} found.</comment>
+  </data>
+  <data name="Find_Checking" xml:space="preserve">
+    <value>Checking {0}…</value>
+    <comment>Line under the bar of the scanning dialog; {0} is the game.</comment>
+  </data>
+  <data name="Find_ResultsTitle" xml:space="preserve">
+    <value>Find games on this PC</value>
+    <comment>Title of the results of a scan.</comment>
+  </data>
+  <data name="Find_AddOne" xml:space="preserve">
+    <value>Add 1 game</value>
+    <comment>Button that adds the one ticked game.</comment>
+  </data>
+  <data name="Find_AddMany" xml:space="preserve">
+    <value>Add {0} games</value>
+    <comment>Button that adds the ticked games; {0} is their number.</comment>
+  </data>
+  <data name="Find_Added" xml:space="preserve">
+    <value>Added {0} games.</value>
+    <comment>Snackbar after several games were added; {0} is their number.</comment>
+  </data>
+  <data name="Find_Played" xml:space="preserve">
+    <value>played {0}</value>
+    <comment>When a found game was last played; {0} is a relative time such as "3 days ago".</comment>
+  </data>
+  <data name="Find_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Choose Find games again when it has finished.</value>
+    <comment>Snackbar when the scan or its write could not start.</comment>
+  </data>
+  <data name="Find_NothingTitle" xml:space="preserve">
+    <value>No new games found</value>
+    <comment>Said when a scan has no new game to offer.</comment>
+  </data>
 </root>

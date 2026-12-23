@@ -79,6 +79,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             engine, ui, dialogs, platform, gate, _changes, Rows, Detail, _sweep, Snackbar, () => _catalog, ObserveAsync, task => FlowTask = task);
         AddGame = new AddGameFlow(context);
         RemoveGame = new RemoveGameFlow(context);
+        FindGames = new FindGamesFlow(context);
         _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)), copyYield, clock);
         _actions = new ShellActions(
             engine, ui, clock, dialogs, gate, _sweep, Rows, Band, Detail, Snackbar, _chooser, _changes, _rootChange,
@@ -282,6 +283,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Remove from list: its command asks first and takes the row as the parameter (APP-13).</summary>
     public RemoveGameFlow RemoveGame { get; }
+
+    /// <summary>Find games on this PC: its command starts the scan (APP-13).</summary>
+    public FindGamesFlow FindGames { get; }
 
     /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
     public RelayCommand<object> OpenSaveFolderCommand { get; }

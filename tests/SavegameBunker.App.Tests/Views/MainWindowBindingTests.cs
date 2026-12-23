@@ -53,10 +53,6 @@ public sealed class MainWindowBindingTests(StaHost host)
         return data;
     }
 
-    private static readonly string[] EntryButtons = ["FindGamesButton"];
-
-    private static readonly string[] FirstRunButtons = ["FirstRunFindButton"];
-
     private static readonly string[] AddGameButtons = ["AddGameButton", "FirstRunAddButton", "NoMatchAddButton"];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -300,21 +296,17 @@ public sealed class MainWindowBindingTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-142")]
-    public async Task The_Find_games_entry_point_is_visible_disabled_and_says_not_available_yet_and_a_dropped_folder_is_accepted()
+    public async Task The_Find_games_entry_point_is_visible_and_on_without_a_tooltip_and_a_dropped_folder_is_accepted()
     {
         host.Binding.Clear();
         string folder = Directory.CreateTempSubdirectory("sgb-drop-").FullName;
         await host.InvokeAsync(async () =>
         {
             using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
-            foreach (string name in EntryButtons)
-            {
-                var button = Visuals.Get<Wpf.Ui.Controls.Button>(rig.Window, name);
-                Assert.True(button.IsVisible);
-                Assert.False(button.IsEnabled);
-                Assert.Equal(Strings.Phase8_NotAvailable, button.ToolTip);
-                Assert.True(ToolTipService.GetShowOnDisabled(button));
-            }
+            var button = Visuals.Get<Wpf.Ui.Controls.Button>(rig.Window, "FindGamesButton");
+            Assert.True(button.IsVisible);
+            Assert.True(button.IsEnabled);
+            Assert.Null(button.ToolTip);
 
             Assert.True(rig.Window.AllowDrop);
             await rig.Window.DropTarget.EnterAsync([folder]);
@@ -327,7 +319,7 @@ public sealed class MainWindowBindingTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-143")]
-    public async Task The_first_run_shows_the_centre_message_without_a_band_and_its_buttons_are_the_Phase_8_entry_points()
+    public async Task The_first_run_shows_the_centre_message_without_a_band_and_offers_Find_games_first()
     {
         host.Binding.Clear();
         await host.InvokeAsync(async () =>
@@ -336,12 +328,10 @@ public sealed class MainWindowBindingTests(StaHost host)
             Assert.True(Visuals.Get<FrameworkElement>(rig.Window, "FirstRun").IsVisible);
             Assert.False(Visuals.Get<FrameworkElement>(rig.Window, "Band").IsVisible);
             Assert.Equal("Keep your game saves safe", Visuals.Get<TextBlock>(rig.Window, "FirstRunTitle").Text);
-            foreach (string name in FirstRunButtons)
-            {
-                var button = Visuals.Get<Wpf.Ui.Controls.Button>(rig.Window, name);
-                Assert.False(button.IsEnabled);
-                Assert.Equal(Strings.Phase8_NotAvailable, button.ToolTip);
-            }
+            var button = Visuals.Get<Wpf.Ui.Controls.Button>(rig.Window, "FirstRunFindButton");
+            Assert.True(button.IsEnabled);
+            Assert.Null(button.ToolTip);
+            Assert.Equal(Wpf.Ui.Controls.ControlAppearance.Primary, button.Appearance);
 
             Assert.Empty(host.Binding.Errors);
         });

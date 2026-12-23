@@ -10,6 +10,7 @@ using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.Infrastructure;
 
@@ -119,6 +120,10 @@ internal sealed class ShellEngine : IShellEngine
                 return places;
             },
             cancellationToken);
+
+    /// <inheritdoc />
+    public Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken) =>
+        Task.FromResult(new ScanResult([], [], 0));
 
     /// <inheritdoc />
     public CatalogLoad CurrentCatalog => (_session ?? throw new InvalidOperationException("No catalog was opened.")).Current;

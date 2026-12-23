@@ -7,6 +7,7 @@ using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -113,6 +114,12 @@ internal interface IShellEngine
     /// registry and no installation record, and it writes nothing. The work runs on the thread pool.
     /// </summary>
     Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Looks which games of the known-games table have save data on this PC and are not in <paramref name="catalog"/> yet (APP-13). It
+    /// opens no save file and writes nothing. <paramref name="progress"/> is called on the walking threads and has to return at once.
+    /// </summary>
+    Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken);
 
     /// <summary>Expands a save folder template as the engine does, or null when it does not expand on this PC.</summary>
     string? ResolveSaveFolder(string template);

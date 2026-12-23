@@ -6,6 +6,7 @@ using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.Tests.Harness;
 
@@ -84,6 +85,10 @@ internal sealed class HoldingEngine : IShellEngine
     /// <inheritdoc />
     public Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken) =>
         _inner.ProbeKnownGamesAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken) =>
+        _inner.ScanKnownGamesAsync(catalog, progress, cancellationToken);
 
     /// <inheritdoc />
     public CatalogLoad CurrentCatalog => _inner.CurrentCatalog;

@@ -3925,5 +3925,86 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Remove_Saved", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for games on this PC.
+        /// </summary>
+        public static string Find_ScanningTitle {
+            get {
+                return ResourceManager.GetString("Find_ScanningTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} known games checked · {2} found so far.
+        /// </summary>
+        public static string Find_Progress {
+            get {
+                return ResourceManager.GetString("Find_Progress", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Checking {0}….
+        /// </summary>
+        public static string Find_Checking {
+            get {
+                return ResourceManager.GetString("Find_Checking", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Find games on this PC.
+        /// </summary>
+        public static string Find_ResultsTitle {
+            get {
+                return ResourceManager.GetString("Find_ResultsTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add 1 game.
+        /// </summary>
+        public static string Find_AddOne {
+            get {
+                return ResourceManager.GetString("Find_AddOne", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} games.
+        /// </summary>
+        public static string Find_AddMany {
+            get {
+                return ResourceManager.GetString("Find_AddMany", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Added {0} games..
+        /// </summary>
+        public static string Find_Added {
+            get {
+                return ResourceManager.GetString("Find_Added", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to played {0}.
+        /// </summary>
+        public static string Find_Played {
+            get {
+                return ResourceManager.GetString("Find_Played", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is busy. Choose Find games again when it has finished..
+        /// </summary>
+        public static string Find_Busy {
+            get {
+                return ResourceManager.GetString("Find_Busy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No new games found.
+        /// </summary>
+        public static string Find_NothingTitle {
+            get {
+                return ResourceManager.GetString("Find_NothingTitle", resourceCulture);
+            }
+        }
     }
 }
