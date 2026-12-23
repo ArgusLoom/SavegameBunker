@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 08
 current_phase_name: Remaining UI
 status: executing
-stopped_at: Completed 08-14-PLAN.md
-last_updated: "2026-12-23T12:19:10.089Z"
+stopped_at: Completed 08-15-PLAN.md
+last_updated: "2026-12-23T13:03:01.942Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 08 execution started
-state_head: 71f81c0356926f5540fb82b2b94252f0fafda78c
+state_head: 62b0460c10a492bd13b7393c536ac26a37b9a076
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 95
-  completed_plans: 90
+  completed_plans: 91
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 15 of 18
+Plan: 16 of 18
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -250,6 +250,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: ThemeTokens reloads the library theme dictionary when the accent changes, else primary buttons keep the previous accent
 - [Phase 08]: About opens the user guide offline first; the guide link has its own address rule over the one web start of ShellPlatform, which takes the process start as an argument so tests start nothing
 - [Phase 08]: The v2 build ships no help folder, so the guide link always opens the web guide until the Phase 9 release build packs it
+- [Phase 08]: A game that leaves the visible list is unselected, also when a reread list renames it out of the search, so a shortcut acts only on the focused game in view (08-15)
+- [Phase 08]: Every dialog and popup has a scaling check; menus have no scroll area, so a work area under about 600 units cuts the Settings menu at 150 percent (08-15, unowned)
 
 ## Pending Todos
 
@@ -482,8 +484,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-23T12:19:07.476Z
-**Stopped At:** Completed 08-14-PLAN.md
+**Last Date:** 2026-12-23T13:02:59.467Z
+**Stopped At:** Completed 08-15-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -591,3 +593,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P12 | 25min | 2 tasks | 16 files |
 | Phase 08 P13 | 35min | 2 tasks | 12 files |
 | Phase 08 P14 | 35m | 1 tasks | 14 files |
+| Phase 08 P15 | 75min | 3 tasks | 10 files |

@@ -15,7 +15,7 @@ provides:
 affects: [08-16, 08-17]
 
 requirements: [APP-14]
-requirements-completed: [APP-14]
+requirements-completed: []
 plan_head_before: bdd370ee4266bcdf6966ed3323936ae016d23699
 plan_head_after: 055d77b0966aa816cd788881a76c78dbe2e3be52
 commits: 6
@@ -173,6 +173,8 @@ Release build on a temporary games list of two games, driven by UI Automation an
 ## Threat Flags
 
 None. No new input, network or file access.
+
+APP-14 is not marked complete: 08-16 and 08-17 still hold it.
 
 ## Known Stubs
 
