@@ -44,8 +44,13 @@ public sealed partial class ShellDialog : UserControl
         }
         PreviewKeyDown += OnPreviewKeyDown;
 
-        // The default button has the focus, so Enter presses it and Esc reaches this control.
-        Loaded += (_, _) => FocusDefaultButton();
+        // The default button has the focus, so Enter presses it and Esc reaches this control. A dialog that has to scroll opens at the
+        // top: a link in its text can take the focus on the way and would leave it scrolled to the end.
+        Loaded += (_, _) =>
+        {
+            FocusDefaultButton();
+            DialogScroll.ScrollToTop();
+        };
     }
 
     /// <summary>Raised with the button id when a button that closes the dialog is pressed, or Enter or Esc stands for one.</summary>

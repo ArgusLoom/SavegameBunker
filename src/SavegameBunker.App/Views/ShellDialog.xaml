@@ -353,6 +353,16 @@
                 </Style>
             </ScrollViewer.Style>
             <StackPanel>
+                <!--  The scroll bar lies over the right edge, so the content makes room for it while it is there.  -->
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=DialogScroll}" Value="Visible">
+                                <Setter Property="Margin" Value="0,0,16,0" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
             <ItemsControl
                 x:Name="DialogBody"
                 Margin="36,12,0,0"
