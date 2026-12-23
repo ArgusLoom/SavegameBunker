@@ -42,7 +42,8 @@
         <ContextMenu
             x:Key="GameMenu"
             x:Shared="False"
-            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}"
+            Style="{StaticResource ScrollingMenu}">
             <MenuItem
                 Command="{Binding BackUpRowCommand}"
                 CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
@@ -102,7 +103,8 @@
         <ContextMenu
             x:Key="SettingsMenu"
             x:Shared="False"
-            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}"
+            Style="{StaticResource ScrollingMenu}">
             <!--  The caption on top names the folder the backups go to; it is no entry, and it is absent while none is chosen.  -->
             <TextBlock
                 x:Name="BackupsGoToCaption"
