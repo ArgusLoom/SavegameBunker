@@ -463,7 +463,7 @@ Plans:
   3. Every dialog and menu popup is usable at 125-150 % text scaling (APP-14)
   4. Ctrl+B and Ctrl+R act on the selection with a focused search box and after filtering, never on a stale selection (APP-14)
   5. The UI acceptance script passes completely against the current approved copy and the wiki's UI pitfalls for these dialogs each have an App test or a dated deferral, closing the checklist APP-12 opened (APP-13, APP-14)
-**Plans**: 2/18 plans executed, run one after another
+**Plans**: 3/18 plans executed, run one after another
 Plans:
 **Wave 1**
 - [x] 08-01-PLAN.md — tracer: Add a game end to end, ShellContext, the save-folder probe for a new game
@@ -472,7 +472,7 @@ Plans:
 - [x] 08-02-PLAN.md — Add a game rules and entry points, the scaling spike with its transform-free fallback
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 08-03-PLAN.md — Core: known-games ranking, scan progress and last played
+- [x] 08-03-PLAN.md — Core: known-games ranking, scan progress and last played
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 08-04-PLAN.md — known-games type-ahead in Add a game, the known-game exception of D-03
@@ -552,7 +552,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 5. Restore | 11/11 | Complete    | 2026-12-16 |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 13/14 | In Progress | - |
-| 8. Remaining UI | 2/18 | In Progress | - |
+| 8. Remaining UI | 3/18 | In Progress | - |
 | 9. Cutover | 0/0 | Not started | - |
 
 ## History
