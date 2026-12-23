@@ -3729,6 +3729,62 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to {0} · folder found.
+        /// </summary>
+        public static string AddGame_FolderFound {
+            get {
+                return ResourceManager.GetString("AddGame_FolderFound", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · no folder yet.
+        /// </summary>
+        public static string AddGame_NoFolderYet {
+            get {
+                return ResourceManager.GetString("AddGame_NoFolderYet", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to also known as {0}.
+        /// </summary>
+        public static string AddGame_AlsoKnownAs {
+            get {
+                return ResourceManager.GetString("AddGame_AlsoKnownAs", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to In your list.
+        /// </summary>
+        public static string AddGame_InYourList {
+            get {
+                return ResourceManager.GetString("AddGame_InYourList", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} matches · keep typing to narrow it down.
+        /// </summary>
+        public static string AddGame_MoreMatches {
+            get {
+                return ResourceManager.GetString("AddGame_MoreMatches", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No known game matches. You can still add it by choosing its save folder..
+        /// </summary>
+        public static string AddGame_NoMatch {
+            get {
+                return ResourceManager.GetString("AddGame_NoMatch", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This folder doesn't exist yet. That's fine if the game hasn't saved yet..
+        /// </summary>
+        public static string AddGame_NotSavedYet {
+            get {
+                return ResourceManager.GetString("AddGame_NotSavedYet", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Name.
         /// </summary>
         public static string AddGame_NameLabel {

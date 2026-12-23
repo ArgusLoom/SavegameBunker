@@ -1,6 +1,7 @@
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
@@ -48,6 +49,12 @@ internal sealed record SaveFolderProbe(
     FolderOverlap? Overlap,
     string? BackupFolder,
     bool CannotCheck);
+
+/// <summary>Where the save folder of one game of the known-games table would be on this PC.</summary>
+/// <param name="Game">The table entry.</param>
+/// <param name="ResolvedPath">Its save folder as the engine expands it, or null when the template does not expand here.</param>
+/// <param name="Exists">Whether that folder is there: the only meaning of "found on this PC".</param>
+internal sealed record KnownGamePlace(KnownGame Game, string? ResolvedPath, bool Exists);
 
 /// <summary>
 /// The one seam between the view models and Core. A view model depends on this interface and never on
@@ -100,6 +107,12 @@ internal interface IShellEngine
 
     /// <summary>Checks one game and returns its report; nothing is thrown for a file problem, a cancel throws <see cref="OperationCanceledException"/>.</summary>
     Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Expands the save folder of every entry of the known-games table and looks whether it is there (APP-13). It reads no
+    /// registry and no installation record, and it writes nothing. The work runs on the thread pool.
+    /// </summary>
+    Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken);
 
     /// <summary>Expands a save folder template as the engine does, or null when it does not expand on this PC.</summary>
     string? ResolveSaveFolder(string template);

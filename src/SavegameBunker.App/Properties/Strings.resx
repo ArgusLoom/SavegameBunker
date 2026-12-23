@@ -1836,4 +1836,32 @@
     <value>Choose the save folder of the new game</value>
     <comment>Title of the folder picker opened from the Add a game dialog.</comment>
   </data>
+  <data name="AddGame_FolderFound" xml:space="preserve">
+    <value>{0} · folder found</value>
+    <comment>Second line of a suggestion in Add a game: {0} is the save folder, which exists.</comment>
+  </data>
+  <data name="AddGame_NoFolderYet" xml:space="preserve">
+    <value>{0} · no folder yet</value>
+    <comment>Second line of a suggestion in Add a game: {0} is the save folder, which does not exist.</comment>
+  </data>
+  <data name="AddGame_AlsoKnownAs" xml:space="preserve">
+    <value>also known as {0}</value>
+    <comment>Line of a suggestion in Add a game when the typed text matched an alias; {0} is the alias.</comment>
+  </data>
+  <data name="AddGame_InYourList" xml:space="preserve">
+    <value>In your list</value>
+    <comment>Mark of a suggestion for a game the games list already holds.</comment>
+  </data>
+  <data name="AddGame_MoreMatches" xml:space="preserve">
+    <value>{0} of {1} matches · keep typing to narrow it down</value>
+    <comment>Last line of the suggestion list; {0} is how many are shown, {1} how many match.</comment>
+  </data>
+  <data name="AddGame_NoMatch" xml:space="preserve">
+    <value>No known game matches. You can still add it by choosing its save folder.</value>
+    <comment>The one row of the suggestion list when nothing matches.</comment>
+  </data>
+  <data name="AddGame_NotSavedYet" xml:space="preserve">
+    <value>This folder doesn't exist yet. That's fine if the game hasn't saved yet.</value>
+    <comment>Line under the folder field of Add a game when the folder of a taken suggestion does not exist yet.</comment>
+  </data>
 </root>

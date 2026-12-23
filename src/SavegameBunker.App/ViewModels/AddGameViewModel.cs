@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Domain;
@@ -39,6 +40,44 @@ internal sealed partial class AddGameViewModel : ObservableObject
 
     /// <summary>Whether Add game may be pressed; the dialog's button follows it.</summary>
     public DialogButtonState AddState { get; }
+
+    /// <summary>The known games that match the typed name, in rank order.</summary>
+    public ObservableCollection<SuggestionRow> Suggestions { get; } = [];
+
+    /// <summary>Whether the suggestion list is shown.</summary>
+    [ObservableProperty]
+    public partial bool IsSuggestionListOpen { get; set; }
+
+    /// <summary>The row the arrow keys are on, or null.</summary>
+    [ObservableProperty]
+    public partial SuggestionRow? Highlighted { get; set; }
+
+    /// <summary>How many matches there are when not all are shown; else null.</summary>
+    [ObservableProperty]
+    public partial string? MoreText { get; private set; }
+
+    /// <summary>The line that says no known game matches; else null.</summary>
+    [ObservableProperty]
+    public partial string? NoMatchText { get; private set; }
+
+    /// <summary>The id the new game gets.</summary>
+    public string Id => GameId.Derive(Name);
+
+    /// <summary>Completed once the answer of the probe of this PC was handed to the UI thread, for a test to wait for.</summary>
+    internal Task Probing { get; set; } = Task.CompletedTask;
+
+#pragma warning disable CA1822 // Stubs of the red step.
+    /// <summary>Takes what the probe of this PC found.</summary>
+    public void SetPlaces(IReadOnlyList<KnownGamePlace> places, IReadOnlyCollection<string> listFolders)
+    {
+    }
+
+    /// <summary>Takes a suggestion.</summary>
+    public void Take(SuggestionRow row)
+    {
+    }
+
+#pragma warning restore CA1822
 
     partial void OnNameChanged(string value) => UpdateAddState();
 

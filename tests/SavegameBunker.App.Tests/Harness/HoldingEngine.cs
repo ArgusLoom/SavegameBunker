@@ -82,6 +82,10 @@ internal sealed class HoldingEngine : IShellEngine
     public string? ResolveSaveFolder(string template) => _inner.ResolveSaveFolder(template);
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken) =>
+        _inner.ProbeKnownGamesAsync(cancellationToken);
+
+    /// <inheritdoc />
     public CatalogLoad CurrentCatalog => _inner.CurrentCatalog;
 
     /// <inheritdoc />

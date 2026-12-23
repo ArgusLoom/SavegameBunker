@@ -102,6 +102,10 @@ internal sealed class ShellEngine : IShellEngine
     }
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<KnownGamePlace>>([]);
+
+    /// <inheritdoc />
     public CatalogLoad CurrentCatalog => (_session ?? throw new InvalidOperationException("No catalog was opened.")).Current;
 
     /// <inheritdoc />

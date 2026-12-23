@@ -313,6 +313,27 @@ internal sealed class FakeEngine : IShellEngine
                 : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value));
     }
 
+    /// <summary>What the probe of the known games answers; by default nothing is on this PC.</summary>
+    public IReadOnlyList<KnownGamePlace> KnownPlaces { get; set; } = [];
+
+    /// <summary>When set, the probe of the known games answers only once it completes.</summary>
+    public TaskCompletionSource? KnownPlacesHeld { get; set; }
+
+    /// <summary>The managed thread of every probe of the known games, in order.</summary>
+    public ConcurrentQueue<int> KnownProbeThreads { get; } = new();
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken)
+    {
+        KnownProbeThreads.Enqueue(Environment.CurrentManagedThreadId);
+        if (KnownPlacesHeld is { } held)
+        {
+            await held.Task.WaitAsync(cancellationToken);
+        }
+
+        return KnownPlaces;
+    }
+
     /// <inheritdoc />
     public string? ResolveSaveFolder(string template) => template;
 
