@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | the last placeholder (08-16)
+
+BHV-UI-303 added: every band button action has its own style and the fallback carries no text. The "Not available yet" string is gone. Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-23] update | menus and the suggestion popup at 125 and 150 percent (08-15)
 
 New entry BHV-UI-301 in `behaviors/ui-shell.md`; the v2 coverage of BHV-UI-031 in `behaviors/ui-main-window.md` now names every dialog and popup.

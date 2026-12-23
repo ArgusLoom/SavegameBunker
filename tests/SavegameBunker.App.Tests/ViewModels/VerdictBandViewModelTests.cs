@@ -1,10 +1,13 @@
 using System.Globalization;
 using System.Text;
+using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Extensions.Time.Testing;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
+using SavegameBunker.App.Views;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Layout;
@@ -18,7 +21,8 @@ namespace SavegameBunker.App.Tests.ViewModels;
 /// the queue state and nothing else; every case builds the rows the way the queue bridge delivers them and checks the words,
 /// the icon, the colour role and the buttons. Counts are in words and are never added to the backed-up number (T-07-18).
 /// </summary>
-public sealed class VerdictBandViewModelTests
+[Collection(StaFixtureDefinition.Name)]
+public sealed class VerdictBandViewModelTests(StaHost host)
 {
     private static readonly DateTime LastWeek = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Unspecified);
 
@@ -48,6 +52,31 @@ public sealed class VerdictBandViewModelTests
         new(1, new OperationId(id), kind, QueuePhase.Running, Id(game), false, null);
 
     private static readonly OperationState Idle = new(2, null, null, QueuePhase.Idle, null, false, null);
+
+    /// <summary>
+    /// The default style of a band button stands only for a value no trigger maps: off and without words. Every value of
+    /// <see cref="BandAction"/> has its own trigger, so no button the band can build looks like that.
+    /// </summary>
+    [Fact]
+    [Trait("Behavior", "BHV-UI-303")]
+    public async Task Every_band_action_has_a_style_of_its_own_and_the_fallback_is_off_without_words() =>
+        await host.InvokeAsync(() =>
+        {
+            // The band itself over one button of each value and one value nobody maps, realised as the window realises them.
+            BandAction[] actions = [.. Enum.GetValues<BandAction>(), (BandAction)(-1)];
+            var view = new VerdictBandView();
+            var items = (ItemsControl)view.FindName("BandButtons");
+            items.ItemsSource = actions.Select(action => new BandButton(action, "Text", false)).ToArray();
+            view.Measure(new Size(1000, 200));
+            view.Arrange(new Rect(view.DesiredSize));
+            view.UpdateLayout();
+
+            Button[] built = [.. Visuals.All(items).OfType<Button>()];
+            Assert.Equal(actions.Length, built.Length);
+            Assert.All(built[..^1], button => Assert.True(button.IsEnabled, ((BandButton)button.DataContext).Action.ToString()));
+            Assert.False(built[^1].IsEnabled);
+            Assert.Null(built[^1].ToolTip);
+        });
 
     [Fact]
     [Trait("Behavior", "BHV-UI-131")]

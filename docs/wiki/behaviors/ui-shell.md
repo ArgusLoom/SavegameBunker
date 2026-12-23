@@ -799,3 +799,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-302 — A menu that is higher than its room scrolls
 - **Test:** `ScalingTests.A_menu_that_is_higher_than_its_room_scrolls_and_one_that_fits_does_not`
 - **Why it matters:** APP-14. WPF gives a popup three quarters of the height of the screen. On a small screen or at a large scale that is less than the Settings menu needs, and the menu template of the library has no scroll area, so the last entries (the themes and About) were cut off and could not be clicked. The game menu and the Settings menu now scroll; a menu that fits shows no scroll bar.
+
+### BHV-UI-303 — Every band button has a style of its own, and the fallback is off without words
+- **Test:** `VerdictBandViewModelTests.Every_band_action_has_a_style_of_its_own_and_the_fallback_is_off_without_words`
+- **Why it matters:** APP-13, PA-01 retired. Each thing a band button can do has its own trigger in the view, which turns the button on and binds its command. The style below the triggers is off and says nothing; no value of the enumeration reaches it, so no part of the window announces a surface that is not there.
