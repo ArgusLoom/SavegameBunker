@@ -10,7 +10,8 @@ namespace SavegameBunker.App.ViewModels;
 
 /// <summary>
 /// The content of the About dialog (UI-SPEC section 9, artboard 40): the product and its version, the build date and the copyright, one
-/// sentence and the link to the log folder (APP-10). The version is the one the title bar shows, spelled by <see cref="VersionText"/>,
+/// sentence, the link to the user guide (APP-13) and the link to the log folder (APP-10). What a press of the guide link came to
+/// is said here, in the dialog, because the window behind it is out of reach (BHV-UI-052). The version is the one the title bar shows, spelled by <see cref="VersionText"/>,
 /// so the two never disagree (BHV-UI-244). A part the build does not know is left out together with its separator rather than shown
 /// as a blank.
 /// </summary>
@@ -23,7 +24,7 @@ internal sealed class AboutViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(openLogFolder);
         ArgumentNullException.ThrowIfNull(openGuide);
-        OpenGuideCommand = new AsyncRelayCommand(() => Task.CompletedTask);
+        OpenGuideCommand = new AsyncRelayCommand(() => OpenGuideAsync(openGuide));
         Heading = string.IsNullOrWhiteSpace(version) ? Strings.About_Name : Strings.About_Name + " " + version;
         MetaLine = string.Join(
             Separator,
@@ -48,10 +49,10 @@ internal sealed class AboutViewModel : ObservableObject
     public IAsyncRelayCommand OpenGuideCommand { get; }
 
     /// <summary>What the last press of the guide link came to; null before the first one.</summary>
-    public string? GuideStatus { get; }
+    public string? GuideStatus { get; private set; }
 
     /// <summary>True when <see cref="GuideStatus"/> says that the guide did not open.</summary>
-    public bool GuideStatusIsError { get; }
+    public bool GuideStatusIsError { get; private set; }
 
     /// <summary>
     /// The version as the title bar and About word it: two numbers while the third is zero, else three. Null when the build has none.
@@ -72,5 +73,19 @@ internal sealed class AboutViewModel : ObservableObject
             ? RelativeTimeFormat.Date(parsed, CultureInfo.CurrentCulture)
             : stamped;
         return new AboutViewModel(VersionText(assembly.GetName().Version), date, openLogFolder, openGuide);
+    }
+
+    private async Task OpenGuideAsync(Func<GuideOpen> openGuide)
+    {
+        // The platform looks on the disk for the offline copy, so it is asked on the pool: a dead share must not freeze the window.
+        GuideOpen result = await Task.Run(openGuide);
+        GuideStatusIsError = result.Outcome != OpenOutcome.Opened;
+        GuideStatus = GuideStatusIsError
+            ? string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.About_GuideFailed), result.Detail)
+            : result.Online ? Strings.About_GuideOnline : Strings.About_GuideOpened;
+
+        // Raised also when the words are those of the press before: a screen reader then says the line again.
+        OnPropertyChanged(nameof(GuideStatusIsError));
+        OnPropertyChanged(nameof(GuideStatus));
     }
 }

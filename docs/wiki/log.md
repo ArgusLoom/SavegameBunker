@@ -2,6 +2,12 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | the user guide link of About (08-14)
+
+About has "Open the user guide" again: the offline copy beside the app, else the guide on the web, with the outcome said inside the
+dialog. Added BHV-UI-297 and BHV-UI-298; updated BHV-UI-051, 052, 226 and 258. Pages touched: `behaviors/ui-shell.md`,
+`behaviors/ui-dialogs.md`.
+
 ## [2026-12-23] update | the chosen theme is applied to the window (08-13)
 
 Light, Dark and Follow Windows repaint the window; the choice is never written. New entries BHV-UI-295 and BHV-UI-296 and updated BHV-UI-113 in `behaviors/ui-shell.md`, updated BHV-UI-030 in `behaviors/ui-main-window.md`.

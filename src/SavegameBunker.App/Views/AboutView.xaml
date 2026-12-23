@@ -7,7 +7,8 @@
 
     <!--
         The body of the About dialog (UI-SPEC section 9, artboard 40): the app icon at 88 DIP beside the name with its version and the
-        build line, one sentence, and the link to the log folder. The icon is the 256 px file scaled down, so it is drawn with high
+        build line, one sentence, the links to the user guide and the log folder, and under them the line that says what the guide
+        link opened. The icon is the 256 px file scaled down, so it is drawn with high
         quality scaling; the dialog's own title, icon row and Close button come from the one dialog template.
     -->
     <StackPanel>
@@ -47,12 +48,45 @@
             Text="{x:Static p:Strings.About_Sentence}"
             TextWrapping="Wrap" />
 
-        <ui:Button
-            Margin="0,12,0,0"
-            HorizontalAlignment="Left"
-            AutomationProperties.AutomationId="AboutOpenLogFolder"
-            Command="{Binding OpenLogFolderCommand}"
-            Content="{x:Static p:Strings.About_LogFolder}"
-            Style="{StaticResource LinkButton}" />
+        <WrapPanel Margin="0,12,0,0">
+            <ui:Button
+                Margin="0,0,20,0"
+                AutomationProperties.AutomationId="AboutOpenGuide"
+                Command="{Binding OpenGuideCommand}"
+                Icon="{ui:SymbolIcon Open16}"
+                Style="{StaticResource LinkButton}">
+                <TextBlock Text="{x:Static p:Strings.About_Guide}" />
+            </ui:Button>
+            <ui:Button
+                AutomationProperties.AutomationId="AboutOpenLogFolder"
+                Command="{Binding OpenLogFolderCommand}"
+                Icon="{ui:SymbolIcon TextBulletListLtr16}"
+                Style="{StaticResource LinkButton}">
+                <TextBlock Text="{x:Static p:Strings.About_LogFolder}" />
+            </ui:Button>
+        </WrapPanel>
+
+        <!--  A live region: WPF tells a screen reader only when the event is raised, which the code behind does.  -->
+        <TextBlock
+            x:Name="AboutGuideStatus"
+            Margin="0,8,0,0"
+            AutomationProperties.AutomationId="AboutGuideStatus"
+            AutomationProperties.LiveSetting="Polite"
+            TargetUpdated="OnGuideStatusShown"
+            Text="{Binding GuideStatus, Mode=OneWay, NotifyOnTargetUpdated=True}"
+            TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding GuideStatus}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding GuideStatusIsError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
     </StackPanel>
 </UserControl>
