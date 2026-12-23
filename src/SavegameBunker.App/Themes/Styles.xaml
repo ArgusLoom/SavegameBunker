@@ -208,6 +208,10 @@
         x:Key="LinkButton"
         BasedOn="{StaticResource {x:Type ui:Button}}"
         TargetType="{x:Type ui:Button}">
+        <Style.Resources>
+            <!--  The library fills a button that is off; a link has no box in any state but hover.  -->
+            <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+        </Style.Resources>
         <Setter Property="Appearance" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="4,0" />
