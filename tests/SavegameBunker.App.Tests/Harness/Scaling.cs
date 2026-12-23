@@ -1,0 +1,74 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+
+namespace SavegameBunker.App.Tests.Harness;
+
+/// <summary>
+/// The 125 and 150 percent checks (APP-14, BHV-UI-258). A scale factor is put on the window's content, or on the root of a popup, as a
+/// layout transform: the same window then has room for 1/factor of its content, which is what larger text does to it. WPF lays out in
+/// device-independent units, so a higher DPI alone changes no layout and could not fail. Real Windows text scaling is the owner's check.
+/// </summary>
+internal static class Scaling
+{
+    // What layout rounding may leave over. An edge half a unit past the window is cut off.
+    private const double Tolerance = 0.5;
+
+    /// <summary>The factors every dialog is checked at.</summary>
+    public static IReadOnlyList<double> Factors { get; } = [1.0, 1.25, 1.5];
+
+    /// <summary>Scales everything the window holds, its dialogs included.</summary>
+    public static void Apply(Window window, double factor)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ((FrameworkElement)window.Content).LayoutTransform = new ScaleTransform(factor, factor);
+    }
+
+    /// <summary>
+    /// Scales a popup. A popup is a visual tree of its own and does not take the window's transform, so it is scaled by itself: give it
+    /// the <see cref="ContextMenu"/> or the popup's child.
+    /// </summary>
+    public static void ApplyToPopup(FrameworkElement popupRoot, double factor)
+    {
+        ArgumentNullException.ThrowIfNull(popupRoot);
+        popupRoot.LayoutTransform = new ScaleTransform(factor, factor);
+    }
+
+    /// <summary>
+    /// Asserts that <paramref name="dialog"/> and every button inside it can be seen: inside the window, and not cut by a scroll area
+    /// around them. An edge exactly on an edge is inside.
+    /// </summary>
+    public static void AssertFits(FrameworkElement dialog, Window window)
+    {
+        ArgumentNullException.ThrowIfNull(dialog);
+        ArgumentNullException.ThrowIfNull(window);
+        AssertInView(dialog, window, "The dialog");
+        foreach (ButtonBase button in Visuals.All(dialog).OfType<ButtonBase>().Where(button => button.IsVisible))
+        {
+            AssertInView(button, window, $"The button '{(button as ContentControl)?.Content}'");
+        }
+    }
+
+    private static void AssertInView(FrameworkElement element, Window window, string what)
+    {
+        Rect bounds = BoundsIn(element, window);
+        AssertInside(bounds, new Rect(0, 0, window.ActualWidth, window.ActualHeight), what, "the window");
+        for (DependencyObject? parent = VisualTreeHelper.GetParent(element); parent is not null && parent != window; parent = VisualTreeHelper.GetParent(parent))
+        {
+            if (parent is ScrollContentPresenter view)
+            {
+                AssertInside(bounds, BoundsIn(view, window), what, "the scroll area around it");
+            }
+        }
+    }
+
+    private static Rect BoundsIn(FrameworkElement element, Window window) =>
+        element.TransformToAncestor(window).TransformBounds(new Rect(element.RenderSize));
+
+    private static void AssertInside(Rect inner, Rect outer, string what, string where) =>
+        Assert.True(
+            inner.Left > outer.Left - Tolerance && inner.Top > outer.Top - Tolerance
+                && inner.Right < outer.Right + Tolerance && inner.Bottom < outer.Bottom + Tolerance,
+            $"{what} at {inner} is cut off by {where} at {outer}.");
+}
