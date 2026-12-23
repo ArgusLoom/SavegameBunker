@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | Find games in the v2 window
+
+Added BHV-UI-279 to 282 to `behaviors/ui-shell.md`: the scanning dialog and its figures, the results with one write, cancel, failure, busy and closing, and what is left out of the write. Rewrote BHV-UI-142 and 143, which described Find games as not available.
+
 ## [2026-12-23] update | Remove from list
 
 Added BHV-UI-273 (the question), 274 (selection after the removal), 275 (a removal the detail pane does not follow), 276 (last game), 277 (saves and backups untouched) and 278 (when it is off, refusal) to `behaviors/ui-shell.md`; BHV-UI-258 names the long-path test; the v2 coverage of BHV-UI-008 in `behaviors/ui-main-window.md` names the entries.

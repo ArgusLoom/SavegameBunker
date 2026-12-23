@@ -19,6 +19,7 @@ sources:
   - .planning/phases/08-remaining-ui/08-05-PLAN.md
   - .planning/phases/08-remaining-ui/08-06-PLAN.md
   - .planning/phases/08-remaining-ui/08-07-PLAN.md
+  - .planning/phases/08-remaining-ui/08-08-PLAN.md
   - 11887e8
 ---
 
@@ -186,13 +187,13 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `MainWindowBindingTests.The_list_groups_on_Group_only_and_with_250_games_realises_fewer_containers_than_rows` (App tests; `A_folded_group_hides_its_rows...`, `A_300_character_query_does_not_resize_the_search_box_or_push_the_list` and `RowListViewModelTests.The_rows_of_a_folded_group_say_so_and_stay_in_the_collection` sit beside it)
 - **Why it matters:** APP-03, UI-SPEC section 5. The view groups on Group and adds no sort, because the view model owns the order; with 250 games only the rows in view get containers; a folded group hides its rows while the view model keeps them and the fold; a long query changes neither the search box nor the list column.
 
-### BHV-UI-142 — Find games is visible, disabled and says Not available yet, and a dropped folder is accepted
-- **Test:** `MainWindowBindingTests.The_Find_games_entry_point_is_visible_disabled_and_says_not_available_yet_and_a_dropped_folder_is_accepted` (App tests)
-- **Why it matters:** PA-01. Find games exists where the spec puts it but does nothing yet; its tooltip shows on the disabled button. The window takes a dropped save folder ([BHV-UI-271](#bhv-ui-271--the-window-answers-a-drag-over-any-part-of-it-and-a-drop-opens-add-a-game)). Add game is built at all three of its places ([BHV-UI-257](#bhv-ui-257--add-a-game-opens-from-the-footer-the-first-run-and-a-search-with-no-match-and-each-is-off-when-it-cannot-be-used)).
+### BHV-UI-142 — Find games is visible and on under the list, and a dropped folder is accepted
+- **Test:** `MainWindowBindingTests.The_Find_games_entry_point_is_visible_and_on_without_a_tooltip_and_a_dropped_folder_is_accepted` (App tests)
+- **Why it matters:** APP-13. Find games is where the spec puts it, on and without a tooltip; what it does is [BHV-UI-279](#bhv-ui-279--the-scan-shows-its-counts-against-the-whole-table-and-never-queues-up-on-the-ui-thread) and [BHV-UI-280](#bhv-ui-280--every-hit-is-offered-ticked-and-add-writes-the-ticked-ones-in-one-write). The window takes a dropped save folder ([BHV-UI-271](#bhv-ui-271--the-window-answers-a-drag-over-any-part-of-it-and-a-drop-opens-add-a-game)). Add game is built at all three of its places ([BHV-UI-257](#bhv-ui-257--add-a-game-opens-from-the-footer-the-first-run-and-a-search-with-no-match-and-each-is-off-when-it-cannot-be-used)).
 
 ### BHV-UI-143 — The first run shows the centre message and no band
-- **Test:** `MainWindowBindingTests.The_first_run_shows_the_centre_message_without_a_band_and_its_buttons_are_the_Phase_8_entry_points` (App tests)
-- **Why it matters:** UI-SPEC section 11. A catalog without games shows the icon, the title, one sentence, two buttons and a hint instead of an empty list. "Find games on this PC" is still off and says "Not available yet"; "Add a game manually…" works ([BHV-UI-257](#bhv-ui-257--add-a-game-opens-from-the-footer-the-first-run-and-a-search-with-no-match-and-each-is-off-when-it-cannot-be-used)).
+- **Test:** `MainWindowBindingTests.The_first_run_shows_the_centre_message_without_a_band_and_offers_Find_games_first` (App tests)
+- **Why it matters:** UI-SPEC section 11. A catalog without games shows the icon, the title, one sentence, two buttons and a hint instead of an empty list. "Find games on this PC" is the Primary button and starts the scan ([BHV-UI-280](#bhv-ui-280--every-hit-is-offered-ticked-and-add-writes-the-ticked-ones-in-one-write)); "Add a game manually…" works ([BHV-UI-257](#bhv-ui-257--add-a-game-opens-from-the-footer-the-first-run-and-a-search-with-no-match-and-each-is-off-when-it-cannot-be-used)).
 
 ### BHV-UI-144 — A menu acts on the game it was opened for; a shortcut acts on the selection
 - **Test:** `MenuAndShortcutTests.A_right_click_on_an_unselected_row_selects_it_and_its_menu_backs_that_game_up` (App tests; `A_menu_acts_on_the_game_it_was_opened_for_and_Ctrl_B_on_the_selection` sits beside it)
@@ -683,3 +684,21 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-278 — Remove from list is off while something runs or a dialog is open, and does not overwrite a list changed outside
 - **Test:** `MenuAndShortcutTests.Remove_from_list_is_on_without_a_tooltip_and_off_while_something_runs_or_a_dialog_is_open` (and `RemoveGameFlowTests.Remove_from_list_is_off_without_a_row_while_something_runs_and_while_a_dialog_is_open`, `RemoveGameFlowTests.A_list_that_was_changed_outside_is_not_overwritten_and_the_dialog_asks_to_remove_again`)
 - **Why it matters:** UI-SPEC section 12.2, O-01, CAT-05. The item of the row menu and of the More actions menu is enabled without a tooltip when nothing runs. When the games list was changed outside, the writer refuses, nothing is written and the dialog ends with "Please remove {game} from the list again."
+
+### BHV-UI-279 — The scan shows its counts against the whole table and never queues up on the UI thread
+- **Test:** `FindGamesFlowTests.The_progress_counts_against_the_whole_table_and_only_the_newest_report_waits_for_the_UI_thread` (and `FindGamesFlowTests.The_scan_reports_to_the_dialog_and_a_report_after_its_end_changes_nothing`, `FindGamesViewTests.The_scanning_dialog_shows_the_counts_and_the_game_and_Cancel_closes_it`)
+- **Why it matters:** APP-13, UI-SPEC section 9, [BHV-SCAN-109](known-games-scan.md#bhv-scan-109--the-scan-reports-how-far-it-is-in-order-and-nothing-after-a-cancel). The dialog "Looking for games on this PC" shows "‹n› of ‹m› known games checked · ‹k› found so far", the game that is looked at and Cancel. ‹m› is the size of the bundled table; the entries the scan does not walk count as checked. No figure is shown before the first report. The scan reports inside its lock, so at most one post to the UI thread is under way and it takes the newest report; a report after the scan ended changes nothing.
+
+### BHV-UI-280 — Every hit is offered ticked, and Add writes the ticked ones in one write
+- **Test:** `ShellTracerTests.Find_games_lists_the_known_game_on_this_PC_and_Add_1_game_writes_it_to_the_games_list` (from the footer and from the first run, over the real engine)
+- **Why it matters:** APP-13, UI-SPEC sections 9 and 11, [BHV-UI-044](ui-dialogs.md). "Find games on this PC" lists every hit with its name, when it was last played, its size and its folder. The add button is the default, says "Add 1 game" or "Add ‹n› games", and writes the games with the table's id and a portable folder template.
+- **Test:** `FindGamesFlowTests.The_results_list_every_hit_ticked_and_Add_writes_the_ticked_ones_once` (and `FindGamesViewTests.The_results_dialog_shows_each_hit_and_the_button_follows_the_ticks`)
+- **Why it matters:** The button counts the ticks and is off at zero. One write of the games list takes all picks. A search that would hide a new game is cleared.
+
+### BHV-UI-281 — Cancel, a failure and a busy queue write nothing, and closing the window is never held up
+- **Test:** `FindGamesFlowTests.Cancel_stops_the_scan_and_writes_nothing` (and `FindGamesFlowTests.Cancel_reaches_a_scan_that_still_waits_for_the_background_check_to_stop`, `FindGamesFlowTests.Cancel_pressed_as_the_scan_ends_shows_no_results_and_writes_nothing`, `FindGamesFlowTests.A_scan_that_fails_closes_its_dialog_and_is_reported_as_an_unexpected_error`, `FindGamesFlowTests.A_busy_queue_starts_no_scan_and_says_so`, `FindGamesViewTests.The_window_closes_while_the_scan_runs_and_while_the_results_are_shown`)
+- **Why it matters:** APP-13, APP-06, T-08-16. Cancel reaches the scan and no results follow, also when the scan ends in the same moment. A scan that throws closes its dialog and is reported once, as any unexpected error. A scan that cannot start says why. The window closes at once during the scan and over the results.
+
+### BHV-UI-282 — A hit the list already holds is not written, and a scan with no hit offers nothing
+- **Test:** `FindGamesFlowTests.A_hit_whose_id_or_folder_the_list_holds_already_is_not_written` (and `FindGamesFlowTests.A_scan_without_a_hit_shows_no_results_and_says_that_nothing_new_was_found`)
+- **Why it matters:** APP-13, T-08-15. Inside the write, a pick whose id (any case) or resolved folder the current games list holds is left out. A scan with no hit shows no results dialog; the message "No new games found" follows.

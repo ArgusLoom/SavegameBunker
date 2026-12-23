@@ -76,7 +76,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
         _changeSaveFolder = new ChangeSaveFolderFlow(engine, platform, dialogs, ui, _changes);
         var context = new ShellContext(
-            engine, ui, dialogs, platform, gate, _changes, Rows, Detail, _sweep, Snackbar, () => _catalog, ObserveAsync, task => FlowTask = task);
+            engine, ui, dialogs, platform, gate, _changes, Rows, Detail, _sweep, Snackbar, clock, () => _catalog, ObserveAsync, task => FlowTask = task);
         AddGame = new AddGameFlow(context);
         RemoveGame = new RemoveGameFlow(context);
         FindGames = new FindGamesFlow(context);
@@ -442,6 +442,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             IsLoading = false;
             BackUpCommand.NotifyCanExecuteChanged();
             AddGame.Command.NotifyCanExecuteChanged();
+            FindGames.Command.NotifyCanExecuteChanged();
             if (selectAtStart)
             {
                 _start.SelectAtStart(useLastGame);

@@ -18,6 +18,7 @@ namespace SavegameBunker.App.ViewModels;
 /// <param name="Detail">The detail pane.</param>
 /// <param name="Sweep">The background check of the games.</param>
 /// <param name="Snackbar">The one snackbar.</param>
+/// <param name="Clock">The clock the window words its times against.</param>
 /// <param name="Catalog">The games list as it is shown, or null before the first load. UI thread.</param>
 /// <param name="Observe">Runs a flow nobody awaits, so its failure reaches the player.</param>
 /// <param name="Track">Takes the flow in flight as <see cref="ShellViewModel.FlowTask"/>, for a test to wait for.</param>
@@ -32,6 +33,7 @@ internal sealed record ShellContext(
     DetailViewModel Detail,
     StatusSweep Sweep,
     SnackbarViewModel Snackbar,
+    TimeProvider Clock,
     Func<CatalogLoad?> Catalog,
     Func<Func<Task>, Task> Observe,
     Action<Task> Track);

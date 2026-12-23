@@ -170,6 +170,96 @@
         </DataTemplate>
 
         <!--
+            The content of the scanning dialog (artboard 43): the counts over a bar, and the game that is looked at. The counts keep
+            their line while they are not known, so the dialog does not grow when the first report arrives.
+        -->
+        <DataTemplate DataType="{x:Type vm:ScanProgressViewModel}">
+            <StackPanel>
+                <TextBlock
+                    x:Name="ScanProgressLine"
+                    MinHeight="20"
+                    Text="{Binding Line, Mode=OneWay}"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsIndeterminate}" Value="True">
+                                    <Setter Property="Visibility" Value="Hidden" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ProgressBar
+                    x:Name="ScanProgressBar"
+                    Height="4"
+                    Margin="0,8,0,8"
+                    Foreground="{DynamicResource SavegameBunkerAccentBrush}"
+                    IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}"
+                    Maximum="100"
+                    Value="{Binding Percent, Mode=OneWay}" />
+                <TextBlock
+                    x:Name="ScanCurrent"
+                    MinHeight="16"
+                    Style="{StaticResource LabelText}"
+                    Text="{Binding Current, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip="{Binding Current, Mode=OneWay}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!--
+            The content of the results dialog (artboard 31): one row for each found game, in a box of about six rows that scrolls. The
+            second line is cut at its end; the whole folder is its tooltip.
+        -->
+        <DataTemplate DataType="{x:Type vm:FindGamesViewModel}">
+            <Border
+                BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
+                BorderThickness="1"
+                CornerRadius="4">
+                <ScrollViewer MaxHeight="264" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl
+                        x:Name="FindHits"
+                        Margin="12,0,16,0"
+                        Focusable="False"
+                        ItemsSource="{Binding Hits}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:FindGamesHit}">
+                                <Grid Height="44">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox
+                                        x:Name="FindHitTick"
+                                        MinWidth="0"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Name, Mode=OneWay}"
+                                        IsChecked="{Binding IsTicked, Mode=TwoWay}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock
+                                            x:Name="FindHitName"
+                                            Style="{StaticResource BodyText}"
+                                            Text="{Binding Name, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip="{Binding Name, Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="FindHitDetail"
+                                            Style="{StaticResource LabelText}"
+                                            Text="{Binding Detail, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip="{Binding Path, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </DataTemplate>
+
+        <!--
             The content of the Change save folder dialog (artboard 30): the game's present folder with what is wrong with it, then the
             new folder's field with its live check. The words come from the view model or from Strings.resx, never from here.
         -->
@@ -470,12 +560,16 @@
                         Margin="8,0,0,0"
                         AutomationProperties.AutomationId="{Binding Id, StringFormat=DialogButton:{0}}"
                         Click="OnButtonClick"
-                        Content="{Binding Text}"
                         IsEnabled="{Binding State.IsEnabled, FallbackValue=True, TargetNullValue=True}">
                         <ui:Button.Style>
                             <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
                                 <Setter Property="Appearance" Value="Secondary" />
+                                <!--  A button whose content words it (Add 3 games) shows that label, any other the label of the request.  -->
+                                <Setter Property="Content" Value="{Binding State.Text, FallbackValue={x:Null}}" />
                                 <Style.Triggers>
+                                    <DataTrigger Binding="{Binding State.Text, FallbackValue={x:Null}}" Value="{x:Null}">
+                                        <Setter Property="Content" Value="{Binding Text}" />
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding IsDefault}" Value="True">
                                         <Setter Property="Appearance" Value="Primary" />
                                     </DataTrigger>

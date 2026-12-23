@@ -122,8 +122,11 @@ internal sealed class ShellEngine : IShellEngine
             cancellationToken);
 
     /// <inheritdoc />
-    public Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken) =>
-        Task.FromResult(new ScanResult([], [], 0));
+    public Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return _engine.Scanner.ScanAsync(KnownGamesCatalog.All, catalog.Data.Games, progress, cancellationToken);
+    }
 
     /// <inheritdoc />
     public CatalogLoad CurrentCatalog => (_session ?? throw new InvalidOperationException("No catalog was opened.")).Current;

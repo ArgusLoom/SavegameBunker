@@ -65,7 +65,45 @@ public sealed class FindGamesFlowTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-279")]
-    public async Task The_progress_counts_against_the_whole_table_and_only_the_newest_report_waits_for_the_UI_thread()
+    public void The_progress_counts_against_the_whole_table_and_only_the_newest_report_waits_for_the_UI_thread()
+    {
+        var ui = new ManualDispatcher();
+        int table = KnownGamesCatalog.All.Count;
+        var content = new ScanProgressViewModel(ui, table);
+        Assert.Equal(string.Empty, content.Line);
+        Assert.Null(content.Current);
+        Assert.True(content.IsIndeterminate);
+
+        // Seven entries need no walk; they count as checked from the first report on.
+        int walked = table - 7;
+        for (int number = 1; number <= 500; number++)
+        {
+            content.Report(new ScanProgress(number, walked, 1, "Game " + number));
+        }
+
+        Assert.Equal(1, ui.PendingCount);
+        ui.RunPending();
+        Assert.Equal(Fmt(Strings.Find_Progress, Count(507), Count(table), Count(1)), content.Line);
+        Assert.Equal(Fmt(Strings.Find_Checking, "Game 500"), content.Current);
+        Assert.False(content.IsIndeterminate);
+        Assert.Equal(Math.Floor(100d * 507 / table), content.Percent);
+
+        content.Report(new ScanProgress(walked, walked, 2, "Last"));
+        Assert.Equal(1, ui.PendingCount);
+        ui.RunPending();
+        string end = Fmt(Strings.Find_Progress, Count(table), Count(table), Count(2));
+        Assert.Equal(end, content.Line);
+
+        content.Report(new ScanProgress(1, walked, 0, "Under way"));
+        content.Close();
+        content.Report(new ScanProgress(2, walked, 0, "Late"));
+        ui.RunPending();
+        Assert.Equal(end, content.Line);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-279")]
+    public async Task The_scan_reports_to_the_dialog_and_a_report_after_its_end_changes_nothing()
     {
         FakeEngine engine = Two();
         IProgress<ScanProgress>? sink = null;
@@ -82,41 +120,20 @@ public sealed class FindGamesFlowTests
 
         shell.FindGames.Command.Execute(null);
         await hold.Entered.Task.WaitAsync(Timeout, Ct);
-        ui.RunPending();
         DialogRequest scanning = Assert.Single(dialogs.Requests);
         Assert.Equal(Strings.Find_ScanningTitle, scanning.Title);
         Assert.Equal([Strings.Shell_Cancel], scanning.Buttons.Select(button => button.Text));
         ScanProgressViewModel content = Assert.IsType<ScanProgressViewModel>(scanning.Content);
-        Assert.Equal(string.Empty, content.Line);
-        Assert.Null(content.Current);
-        Assert.True(content.IsIndeterminate);
 
-        // Seven entries need no walk; they count as checked from the first report on.
-        int table = KnownGamesCatalog.All.Count;
-        int walked = table - 7;
-        for (int number = 1; number <= 500; number++)
-        {
-            sink!.Report(new ScanProgress(number, walked, 1, "Game " + number));
-        }
-
-        Assert.Equal(1, ui.PendingCount);
+        sink!.Report(new ScanProgress(1, 10, 0, "Some Game"));
         ui.RunPending();
-        Assert.Equal(Fmt(Strings.Find_Progress, Count(507), Count(table), Count(1)), content.Line);
-        Assert.Equal(Fmt(Strings.Find_Checking, "Game 500"), content.Current);
-        Assert.False(content.IsIndeterminate);
-        Assert.Equal(Math.Floor(100d * 507 / table), content.Percent);
+        Assert.Equal(Fmt(Strings.Find_Checking, "Some Game"), content.Current);
 
-        sink!.Report(new ScanProgress(walked, walked, 2, "Last"));
-        ui.RunPending();
-        string end = Fmt(Strings.Find_Progress, Count(table), Count(table), Count(2));
-        Assert.Equal(end, content.Line);
-
-        sink.Report(new ScanProgress(1, walked, 0, "Under way"));
         hold.Release();
         await EndedAsync(shell, ui, engine);
-        sink.Report(new ScanProgress(2, walked, 0, "Late"));
+        sink.Report(new ScanProgress(2, 10, 0, "Late"));
         ui.RunPending();
-        Assert.Equal(end, content.Line);
+        Assert.Equal(Fmt(Strings.Find_Checking, "Some Game"), content.Current);
     }
 
     // ---- cancel, failure, busy
@@ -136,6 +153,30 @@ public sealed class FindGamesFlowTests
 
         Assert.True(engine.GamesScanToken.IsCancellationRequested);
         Assert.Equal(Strings.Find_ScanningTitle, Assert.Single(dialogs.Requests).Title);
+        Assert.Empty(engine.Saves);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-281")]
+    public async Task Cancel_reaches_a_scan_that_still_waits_for_the_background_check_to_stop()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"));
+        engine.GamesScanHold = new FakeEngine.Gate();
+        var check = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var dialogs = new FakeDialogs { Answer = request => request.Content is ScanProgressViewModel ? "cancel" : "add" };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        // A background check that does not stop at once, as on a drive that is waking up.
+        Assert.True(engine.Queue.TryStart(new OperationRequest(OperationKind.StatusSweep, (_, _) => check.Task)).IsStarted);
+        ui.RunPending();
+        shell.FindGames.Command.Execute(null);
+        check.SetResult();
+        await EndedAsync(shell, ui, engine);
+
+        Assert.True(engine.GamesScanToken.IsCancellationRequested);
+        Assert.Single(dialogs.Requests);
         Assert.Empty(engine.Saves);
     }
 

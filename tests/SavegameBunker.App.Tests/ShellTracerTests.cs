@@ -181,20 +181,6 @@ public sealed class ShellTracerTests(StaHost host)
         Assert.Equal("%DOCUMENTS%/My Games/0ad", added.GetProperty("saveDirTemplate").GetString());
     }
 
-    // The shipped dialog host, noting the title of every dialog it is asked to show: the scanning dialog is gone again before a test can look.
-    private sealed class TitledDialogs(IShellDialogs inner, List<string> titles) : IShellDialogs
-    {
-        public Task<string> ShowAsync(DialogRequest request, CancellationToken cancellationToken = default)
-        {
-            lock (titles)
-            {
-                titles.Add(request.Title);
-            }
-
-            return inner.ShowAsync(request, cancellationToken);
-        }
-    }
-
     [Fact]
     [Trait("Behavior", "BHV-UI-254")]
     public async Task A_game_added_in_the_dialog_is_written_to_the_games_list_and_selected_in_the_list()
@@ -355,6 +341,20 @@ public sealed class ShellTracerTests(StaHost host)
         ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke)!).Invoke();
 
     // The shipped window over the real engine with the Add a game dialog opened from the footer button. UI thread only.
+    // The shipped dialog host, noting the title of every dialog it is asked to show: the scanning dialog is gone again before a test can look.
+    private sealed class TitledDialogs(IShellDialogs inner, List<string> titles) : IShellDialogs
+    {
+        public Task<string> ShowAsync(DialogRequest request, CancellationToken cancellationToken = default)
+        {
+            lock (titles)
+            {
+                titles.Add(request.Title);
+            }
+
+            return inner.ShowAsync(request, cancellationToken);
+        }
+    }
+
     private sealed class AddGameRig : IDisposable
     {
         private readonly ManualDispatcher _dispatcher;

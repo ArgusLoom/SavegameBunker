@@ -236,7 +236,7 @@
 
             <!--
                 Add game and Find games sit under the list but come after the detail pane in the tree, so Tab visits them there
-                (UI-SPEC section 8). Find games is still a Phase 8 entry point (PA-01).
+                (UI-SPEC section 8).
             -->
             <StackPanel
                 Grid.Row="1"
@@ -254,10 +254,8 @@
                 <ui:Button
                     x:Name="FindGamesButton"
                     Margin="8,0,0,0"
-                    Content="{x:Static p:Strings.Shell_FindGames}"
-                    IsEnabled="False"
-                    ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                    ToolTipService.ShowOnDisabled="True">
+                    Command="{Binding FindGames.Command}"
+                    Content="{x:Static p:Strings.Shell_FindGames}">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Search24" />
                     </ui:Button.Icon>
@@ -265,7 +263,7 @@
             </StackPanel>
         </Grid>
 
-        <!--  First run (UI-SPEC section 11): no band, no columns; Find games is still a Phase 8 entry point (PA-01).  -->
+        <!--  First run (UI-SPEC section 11): no band, no columns; Find games comes first.  -->
         <Grid
             x:Name="FirstRun"
             Grid.Row="1"
@@ -307,10 +305,8 @@
                     <ui:Button
                         x:Name="FirstRunFindButton"
                         Appearance="Primary"
-                        Content="{x:Static p:Strings.FirstRun_Find}"
-                        IsEnabled="False"
-                        ToolTip="{x:Static p:Strings.Phase8_NotAvailable}"
-                        ToolTipService.ShowOnDisabled="True" />
+                        Command="{Binding FindGames.Command}"
+                        Content="{x:Static p:Strings.FirstRun_Find}" />
                     <ui:Button
                         x:Name="FirstRunAddButton"
                         Margin="8,0,0,0"
@@ -346,7 +342,7 @@
 
         <!--
             A games list that could not be used (UI-SPEC section 9, G10): the reason and Refresh in the centre, not the first-run screen. Add
-            game and Find games are in the columns, which are hidden, and stay off until Phase 8 either way.
+            game and Find games are in the columns, which are hidden, and are off either way.
         -->
         <StackPanel
             x:Name="NotLoaded"
