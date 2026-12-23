@@ -92,7 +92,7 @@ public sealed class DeleteBackupFlowTests : IDisposable
             "below the game folder" => nested,
             "not a zip" => note,
             "the game folder" => folder,
-            "relative" => Path.GetRelativePath(Environment.CurrentDirectory, mine),
+            "relative" => Path.Combine("alpha", "mine.zip"),
             "forward slashes" => listed.Replace('\\', '/'),
             _ => " ",
         };
