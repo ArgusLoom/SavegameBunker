@@ -18,7 +18,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
     private const int MaxSuggestions = 8;
 
     // Short enough that "folder found" behind the path is still in the row of the popup.
-    private const int MaxPathCharacters = 34;
+    private const int MaxPathCharacters = 50;
 
     private readonly HashSet<string> _takenIds;
     private readonly Dictionary<string, KnownGamePlace> _places = new(StringComparer.Ordinal);

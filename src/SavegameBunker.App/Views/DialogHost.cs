@@ -1,4 +1,6 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using SavegameBunker.App.ViewModels;
 using Wpf.Ui.Controls;
@@ -18,6 +20,9 @@ namespace SavegameBunker.App.Views;
 /// </remarks>
 internal sealed class DialogHost : IShellDialogs
 {
+    // The maximum width of a dialog (560) less the border and the padding of the library.
+    private const double FullContentWidth = 498;
+
     private readonly CommandGate _gate;
     private readonly Dispatcher _dispatcher;
     private readonly object _lock = new();
@@ -69,6 +74,27 @@ internal sealed class DialogHost : IShellDialogs
         return await shown.ConfigureAwait(false);
     }
 
+    // The library's surface behind the content is square at the bottom, because its footer would follow there. This dialog has no such
+    // footer, so the surface is the bottom edge and gets the corners of the dialog (UI-SPEC section 2).
+    private static void RoundBottomCorners(DependencyObject parent, ShellDialog view)
+    {
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, index);
+            if (child == view)
+            {
+                continue;
+            }
+
+            if (child is System.Windows.Controls.Border { CornerRadius: { TopLeft: > 0, BottomLeft: 0 } corners } surface)
+            {
+                surface.CornerRadius = new CornerRadius(corners.TopLeft);
+            }
+
+            RoundBottomCorners(child, view);
+        }
+    }
+
     private async Task<string> ShowOnUiThreadAsync(DialogRequest request, CancellationToken cancellationToken)
     {
         ContentDialogHost host = _host ?? throw new InvalidOperationException("The dialog host is not attached to a window.");
@@ -84,9 +110,18 @@ internal sealed class DialogHost : IShellDialogs
                 DialogMaxWidth = 560,
             };
 
+            // Content with fields and lines that come and go would resize the dialog under the player's hands (BHV-UI-264). The library
+            // sizes the dialog by its content and ignores DialogWidth here, so the content asks for all the room it can get.
+            if (request.Content is not null)
+            {
+                view.MinWidth = FullContentWidth;
+            }
+
             // The library scrolls the whole dialog, so a tall one would take its title or its buttons out of view (APP-14). Without that
             // scrolling the dialog gets the height there is, and the template scrolls only what lies between title and buttons.
             ScrollViewer.SetVerticalScrollBarVisibility(dialog, ScrollBarVisibility.Disabled);
+
+            dialog.Loaded += (_, _) => RoundBottomCorners(dialog, view);
 
             view.Chosen += id =>
             {

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | corners and width of the dialogs
+
+Added BHV-UI-263 (a dialog is round at all corners) and 264 (a dialog with content of its own keeps its width) to `behaviors/ui-shell.md`, both found on renders after plan 08-04.
+
 ## [2026-12-23] update | known-games suggestions in Add a game
 
 Added BHV-UI-259 (the ranked list), 260 (taking a suggestion), 261 (a suggested folder that does not exist yet) and 262 (keys and closing) to `behaviors/ui-shell.md`; BHV-UI-036, 038, 039 and 040 in `behaviors/ui-dialogs.md` name them.

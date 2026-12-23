@@ -616,3 +616,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-262 — The suggestion list takes the arrow keys, Enter and Esc, and closes when it could be left behind
 - **Test:** `AddGameFlowTests.Down_and_Up_move_the_highlight_Enter_takes_it_and_Esc_closes_the_list_and_not_the_dialog` (and `AddGameFlowTests.A_click_takes_a_row_and_the_list_closes_when_the_focus_leaves_the_name_or_the_dialog_scrolls`)
 - **Why it matters:** UI-SPEC sections 10 and 14. The focus stays in the name field. Down and Up move the highlight and stop at the ends, Enter or a click takes the row, and a greyed row is left as it is. While the list is open, Esc and Enter end the list and never the dialog. A popup stays where it opened and on top, so it closes when the focus leaves the name, when something else in the window is clicked, when the window moves, is resized or loses activation, and when the dialog scrolls. The tests cover keys, click, focus and scrolling. **Control:** a text box with a popup list, not `ui:AutoSuggestBox`, which throws a `NullReferenceException` in WPF-UI 4.3.0 on Down then Enter inside the dialog.
+
+### BHV-UI-263 — A dialog is round at all four corners
+- **Test:** `DialogHostTests.A_dialog_is_rounded_at_all_four_corners`
+- **Why it matters:** UI-SPEC section 2 (radius 8 for dialogs). WPF-UI paints a surface behind the content that is square at the bottom, because its own footer would follow there. The dialogs of this window draw their buttons themselves and hide that footer, so the light theme showed two square corners. The dialog host rounds that surface when the dialog is loaded.
+
+### BHV-UI-264 — A dialog with content of its own keeps its width
+- **Test:** `AddGameFlowTests.The_dialog_keeps_its_width_while_the_player_types`
+- **Why it matters:** APP-13. The dialog took its width from its content, so Add a game grew under the player's hands as a folder was typed and its status line came, and the suggestion list was narrower than it had to be. A dialog with a content view model now has the full dialog width (560) from the start; a dialog of plain text still fits its text.
