@@ -57,6 +57,7 @@ public sealed class CatalogChangesTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-154")]
+    [Trait("Behavior", "BHV-UI-286")]
     public async Task A_change_that_finds_nothing_to_do_writes_nothing_and_shows_the_list_the_session_holds()
     {
         using var setup = await Setup.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
