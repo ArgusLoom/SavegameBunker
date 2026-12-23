@@ -7,6 +7,8 @@ using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
+using SavegameBunker.Core.Backup;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Scan;
 using Wpf.Ui.Appearance;
@@ -180,6 +182,73 @@ public sealed class ScalingTests(StaHost host)
             },
             engine);
     }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-258")]
+    public Task The_delete_question_with_a_long_name_and_long_path_stays_inside_the_window(double factor, ApplicationTheme theme) =>
+        AssertDialogFitsAsync(
+            factor,
+            theme,
+            async rig =>
+            {
+                rig.Shell.Rows.SelectOnly(GameId.Create(LongId)!);
+                await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count == 1);
+                rig.Shell.DeleteBackup.Command.Execute(rig.Shell.Detail.Backups[0]);
+            },
+            engine: OneBackup());
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-291")]
+    public async Task A_backup_row_with_a_note_keeps_its_text_and_both_buttons_inside_the_card(double factor, ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        using AppWorld world = AppWorld.Create();
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            FakeEngine engine = OneBackup();
+            using WindowRig rig = await OpenSmallAsync(world, factor, engine);
+            GameId game = GameId.Create(LongId)!;
+            rig.Shell.Rows.SelectOnly(game);
+            await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count == 1);
+            StoredArchive archive = rig.Shell.Detail.Backups[0].Archive;
+            rig.Shell.Rows.Find(game)!.SetRestored(new RestoreSession(archive.TakenAt, archive.TakenAt, archive.FullPath));
+            rig.Shell.Detail.Reword();
+            await rig.UntilAsync(() => rig.Shell.Detail.Backups is [{ Note: not null }]);
+
+            var card = Visuals.Get<FrameworkElement>(rig.Window, "BackupsCard");
+            card.BringIntoView();
+            await rig.SettleAsync();
+            Rect Place(FrameworkElement element) => element.TransformToAncestor(card).TransformBounds(new Rect(element.RenderSize));
+            Button[] buttons =
+            [
+                .. Visuals.All(card).OfType<Button>().Where(button => AutomationProperties.GetAutomationId(button) is "BackupRestoreButton" or "BackupDeleteButton"),
+            ];
+            Assert.Equal(2, buttons.Length);
+            Assert.All(buttons, button =>
+            {
+                Rect place = Place(button);
+                Assert.True(place.Width >= 30 && place.Left >= 0 && place.Right <= card.ActualWidth + 0.5, $"A button is at {place} of {card.ActualWidth}.");
+            });
+            double buttonsStart = buttons.Min(button => Place(button).Left);
+            var note = Visuals.Get<TextBlock>(card, "BackupNote");
+            TextBlock[] texts = [.. Visuals.All(card).OfType<TextBlock>().Where(text => text.DataContext is BackupEntry && !Visuals.All(card).OfType<Button>().Any(button => Visuals.All(button).Contains(text)))];
+            Assert.Contains(note, texts);
+            Assert.All(texts.Where(text => text.IsVisible), text =>
+            {
+                Assert.True(LayoutInformation.GetLayoutClip(text) is null, $"'{text.Text}' is cut off.");
+                Assert.True(Place(text).Right <= buttonsStart + 0.5, $"'{text.Text}' at {Place(text)} runs under the buttons at {buttonsStart}.");
+            });
+            Assert.Empty(host.Binding.Errors);
+        }));
+    }
+
+    private static FakeEngine OneBackup() =>
+        new((LongId, LongName))
+        {
+            Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, new DateTime(2026, 11, 9, 8, 15, 0, DateTimeKind.Unspecified), size: 598_000_000)]),
+        };
 
     private static Task Find(WindowRig rig)
     {

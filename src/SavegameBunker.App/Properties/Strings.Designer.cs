@@ -4258,5 +4258,14 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Delete_Busy", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the backup from {0}.
+        /// </summary>
+        public static string Delete_Tip {
+            get {
+                return ResourceManager.GetString("Delete_Tip", resourceCulture);
+            }
+        }
     }
 }

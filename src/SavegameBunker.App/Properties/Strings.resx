@@ -2039,4 +2039,8 @@
     <value>SavegameBunker is busy. Delete the backup again when it has finished.</value>
     <comment>Snackbar when the delete could not start because something else runs.</comment>
   </data>
+  <data name="Delete_Tip" xml:space="preserve">
+    <value>Delete the backup from {0}</value>
+    <comment>Tooltip and automation name of the delete button of a backup; {0} is the date and time of the backup.</comment>
+  </data>
 </root>
