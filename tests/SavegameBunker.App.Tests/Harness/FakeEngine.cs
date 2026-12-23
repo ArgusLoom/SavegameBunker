@@ -282,6 +282,22 @@ internal sealed class FakeEngine : IShellEngine
         return Listing?.Invoke(game) ?? new ArchiveListing(true, []);
     }
 
+    /// <summary>What a delete of a backup answers; by default it succeeds with the path it was given.</summary>
+    public Func<GameId, string, Result<string>>? DeleteResult { get; set; }
+
+    /// <summary>Every delete that was asked for, in order: the game and the path. The fake deletes nothing.</summary>
+    public ConcurrentQueue<(string Game, string Path)> Deleted { get; } = new();
+
+    /// <inheritdoc />
+    public Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        cancellationToken.ThrowIfCancellationRequested();
+        Deleted.Enqueue((game.Value, archivePath));
+        Events.Enqueue("delete");
+        return Task.FromResult(DeleteResult?.Invoke(game, archivePath) ?? Result.Ok(archivePath));
+    }
+
     /// <inheritdoc />
     public BackupRootPresence ProbeRoot(string? backupRoot)
     {

@@ -97,6 +97,15 @@ internal interface IShellEngine
     /// <summary>Lists a game's archives under <paramref name="backupRoot"/>, newest first.</summary>
     ArchiveListing ListArchives(string? backupRoot, GameId game);
 
+    /// <summary>
+    /// Deletes one backup of <paramref name="game"/>, and only one the listing of that game holds now: the path has to equal a
+    /// listed one, ignoring case. A game the catalog does not hold, or a path that is not listed, is <see cref="ErrorCode.ArchiveNotFound"/>;
+    /// an archive folder that cannot be listed is <see cref="ErrorCode.ArchiveUnreadable"/>; a backup folder that cannot be worked out
+    /// keeps its own error. In each of these nothing is deleted. It checks no restore journal: that is the caller's rule (D-02). Call it
+    /// inside a queued operation of kind <see cref="OperationKind.Delete"/>.
+    /// </summary>
+    Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken);
+
     /// <summary>Expands the backup root of a loaded catalog next to the catalog file.</summary>
     Result<string> ResolveBackupRoot(CatalogLoad load);
 

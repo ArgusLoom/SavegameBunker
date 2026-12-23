@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | deleting one backup as a queue operation
+
+`behaviors/ui-shell.md` gains BHV-UI-287: a delete is its own queue operation, closing the window waits for it, and the engine call deletes only an archive the listing of the game holds. Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-23] update | Find games at 125 and 150 percent (08-10)
 
 `behaviors/ui-shell.md`: BHV-UI-258 covers the three dialogs of Find games, BHV-UI-285 says that an open row takes the place of the list, BHV-UI-264 names the width the content asks for.

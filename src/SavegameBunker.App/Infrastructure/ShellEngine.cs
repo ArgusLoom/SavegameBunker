@@ -88,6 +88,10 @@ internal sealed class ShellEngine : IShellEngine
     public ArchiveListing ListArchives(string? backupRoot, GameId game) => _engine.Archives.List(backupRoot, game);
 
     /// <inheritdoc />
+    public Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken) =>
+        Task.FromResult(Result.Ok(archivePath));
+
+    /// <inheritdoc />
     public BackupRootPresence ProbeRoot(string? backupRoot) => _engine.Archives.ProbeRoot(backupRoot);
 
     /// <inheritdoc />

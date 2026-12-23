@@ -67,6 +67,10 @@ internal sealed class HoldingEngine : IShellEngine
     public ArchiveListing ListArchives(string? backupRoot, GameId game) => _inner.ListArchives(backupRoot, game);
 
     /// <inheritdoc />
+    public Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken) =>
+        _inner.DeleteArchiveAsync(catalog, game, archivePath, cancellationToken);
+
+    /// <inheritdoc />
     public Result<string> ResolveBackupRoot(CatalogLoad load) => _inner.ResolveBackupRoot(load);
 
     /// <inheritdoc />

@@ -36,6 +36,12 @@ public enum OperationKind
 
     /// <summary>Copying every game's archives from the old backup folder to a new one.</summary>
     Relocation,
+
+    /// <summary>
+    /// Deleting one backup archive on the player's confirmation: a queue operation, so nothing else writes to the backup folder
+    /// at the same time (D-05).
+    /// </summary>
+    Delete,
 }
 
 /// <summary>Where the running operation stands, as far as the UI has to tell.</summary>
