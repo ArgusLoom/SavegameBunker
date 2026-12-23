@@ -209,7 +209,8 @@
         </DataTemplate>
 
         <!--
-            The content of the results dialog (artboard 31): one row for each found game, in a box of about six rows that scrolls. The
+            The content of the results dialog (artboard 31): one row for each found game, in a box that scrolls. It holds five rows, which
+            is what a window of 500 high has room for, so the dialog does not scroll around a list that scrolls. The
             second line is cut at its end; the whole folder is its tooltip.
         -->
         <DataTemplate DataType="{x:Type vm:FindGamesViewModel}">
@@ -217,7 +218,7 @@
                 BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
                 BorderThickness="1"
                 CornerRadius="4">
-                <ScrollViewer MaxHeight="264" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
                     <ItemsControl
                         x:Name="FindHits"
                         Margin="12,0,16,0"
