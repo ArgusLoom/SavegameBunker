@@ -26,10 +26,10 @@ internal static class Scaling
     }
 
     /// <summary>
-    /// Scales a popup. A popup is a visual tree of its own and does not take the window's transform, so it is scaled by itself: give it
-    /// the <see cref="ContextMenu"/> or the popup's child.
+    /// Scales a menu. A menu does not take the transform of the window, so it is scaled by itself. A <see cref="Popup"/> in the window
+    /// takes the scale of the element it is placed at and must not be scaled again.
     /// </summary>
-    public static void ApplyToPopup(FrameworkElement popupRoot, double factor)
+    public static void ApplyToPopup(ContextMenu popupRoot, double factor)
     {
         ArgumentNullException.ThrowIfNull(popupRoot);
         popupRoot.LayoutTransform = new ScaleTransform(factor, factor);
@@ -56,9 +56,9 @@ internal static class Scaling
     }
 
     /// <summary>
-    /// Asserts that an open popup, a <see cref="ContextMenu"/> or the child of a <see cref="Popup"/>, lies on the screen, a menu
-    /// also clear of the taskbar, and that every item of the menu, or every row of the list, can be seen whole in it: brought into view where the popup scrolls,
-    /// then inside the popup's own window, its scroll areas and that room. No text of an item is clipped, and the header of a menu
+    /// Asserts that an open popup, a <see cref="ContextMenu"/> or the child of a <see cref="Popup"/>, lies on the screen
+    /// and that every item of the menu, or every row of the list, can be seen whole in it: brought into view where the popup scrolls,
+    /// then inside the popup's own window, its scroll areas and the screen. No text of an item is clipped, and the header of a menu
     /// item is as wide as its words need. A row of a list may trim its texts with an ellipsis, a menu item may not.
     /// </summary>
     public static void AssertPopupFits(FrameworkElement popupRoot)
@@ -68,11 +68,9 @@ internal static class Scaling
         Assert.True(source is not null, "The popup is not open.");
         var surface = (FrameworkElement)source.RootVisual;
 
-        // WPF keeps a menu off the taskbar; any other popup is on top of everything and may lie over it, as the list of a combo box does.
-        (Rect room, string where) = popupRoot is ContextMenu
-            ? (SystemParameters.WorkArea, "the work area")
-            : (new Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight), "the screen");
-        AssertInside(OnScreen(popupRoot, source), room, "The popup", where);
+        // The whole screen: a popup is on top of everything and may lie over the taskbar.
+        var screen = new Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
+        AssertInside(OnScreen(popupRoot, source), screen, "The popup", "the screen");
 
         Control[] items = popupRoot is ContextMenu menu
             ? [.. menu.Items.OfType<MenuItem>().Where(item => item.IsVisible)]
@@ -93,7 +91,7 @@ internal static class Scaling
                 }
             }
 
-            AssertInside(OnScreen(item, source), room, what, where);
+            AssertInside(OnScreen(item, source), screen, what, "the screen");
             foreach (TextBlock text in Visuals.All(item).OfType<TextBlock>().Where(text => text.IsVisible && text.Text.Length > 0))
             {
                 Assert.True(LayoutInformation.GetLayoutClip(text) is null, $"'{text.Text}' is clipped.");

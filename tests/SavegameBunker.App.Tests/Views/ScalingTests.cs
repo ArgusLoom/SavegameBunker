@@ -551,7 +551,7 @@ public sealed class ScalingTests(StaHost host)
     // ---- the popups
 
     // A menu and the list under the name field are windows of their own: each is opened for real over a window that stands on the
-    // screen, and takes the scale by itself. One window serves the three of them, one popup open at a time.
+    // screen. A menu is scaled by itself; the list takes the scale of the name field. One window serves the three of them, one popup open at a time.
     [Theory]
     [MemberData(nameof(Cases))]
     [Trait("Behavior", "BHV-UI-301")]
@@ -605,8 +605,8 @@ public sealed class ScalingTests(StaHost host)
             Assert.True(popup.IsOpen);
             Assert.Equal(8, content.Suggestions.Count);
             var surface = (FrameworkElement)popup.Child;
-            Scaling.ApplyToPopup(surface, factor);
-            await rig.SettleAsync();
+            var root = (FrameworkElement)PresentationSource.FromVisual(surface)!.RootVisual;
+            Assert.Equal(surface.ActualWidth * factor, surface.TransformToAncestor(root).TransformBounds(new Rect(surface.RenderSize)).Width, 1.0);
             await InPlaceAsync(rig, surface);
             var list = Visuals.Get<ListBox>(surface, "AddGameSuggestionList");
             foreach (object suggestion in list.Items)
