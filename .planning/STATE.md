@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 08
 current_phase_name: Remaining UI
 status: executing
-stopped_at: Completed 08-08-PLAN.md
-last_updated: "2026-12-23T08:01:05.241Z"
+stopped_at: Completed 08-09-PLAN.md
+last_updated: "2026-12-23T08:24:04.937Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 08 execution started
-state_head: be602e329c225bc46f5e5c5aa31f261f152277ac
+state_head: 6e09e60c8c2349900c031e712d65029474ce64ec
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 95
-  completed_plans: 84
+  completed_plans: 85
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 9 of 18
+Plan: 10 of 18
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -239,6 +239,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: 08-07: the list selects the successor at the moment of removal; no successor is remembered across the dialog, and a removal that leaves one tick ends the multi-select
 - [Phase 08]: Find games: the count of known games shown is the size of the bundled table; entries the scan settles without a folder walk count as checked. Core unchanged
 - [Phase 08]: Find games: Cancel wins over a scan that ends in the same moment (no results, nothing written); until 08-10 a scan without hits closes the dialog and shows the snackbar 'No new games found'
+- [Phase 08]: 08-09: the verdict band shows no scan (UI-SPEC section 4 has no such state); the scan has its own dialog
+- [Phase 08]: 08-09: Enter on a tick box in a dialog presses the default button, because a tick box does nothing on Enter
 
 ## Pending Todos
 
@@ -471,8 +473,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-23T08:01:03.511Z
-**Stopped At:** Completed 08-08-PLAN.md
+**Last Date:** 2026-12-23T08:24:03.104Z
+**Stopped At:** Completed 08-09-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -574,3 +576,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P06 | 20min | 2 tasks | 13 files |
 | Phase 08 P07 | 25min | 1 tasks | 14 files |
 | Phase 08 P08 | 35min | 1 tasks | 20 files |
+| Phase 08 P09 | 15min | 1 tasks | 8 files |
