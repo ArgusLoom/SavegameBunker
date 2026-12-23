@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | the chosen theme is applied to the window (08-13)
+
+Light, Dark and Follow Windows repaint the window; the choice is never written. New entries BHV-UI-295 and BHV-UI-296 and updated BHV-UI-113 in `behaviors/ui-shell.md`, updated BHV-UI-030 in `behaviors/ui-main-window.md`.
+
 ## [2026-12-23] update | the theme entries of the Settings menu are on (08-13)
 
 The three theme entries under "Theme" are menu items with a checked state; every run starts at Follow Windows. New entry BHV-UI-294 in `behaviors/ui-shell.md`; BHV-UI-225 and its test name updated.

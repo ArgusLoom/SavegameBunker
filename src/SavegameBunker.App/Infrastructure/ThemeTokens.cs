@@ -67,7 +67,26 @@ internal static class ThemeTokens
         // The token is already the shade for this theme. Given one colour, the library derives lighter or darker shades from it
         // and fills its buttons and bars with those: in the dark theme they end at white. So every shade is the token.
         var accent = (Color)tokens["SavegameBunkerAccentColor"];
+        bool accentChanges = ApplicationAccentColorManager.SystemAccent != accent;
         ApplicationAccentColorManager.Apply(accent, accent, accent, accent);
+        if (accentChanges)
+        {
+            ReloadLibraryTheme(merged);
+        }
+    }
+
+    // The library swaps its theme dictionary before the accent of the new theme is set, and a brush in that dictionary takes the accent
+    // once, when it is built: without this, a switch leaves the primary buttons in the accent of the theme before. The same dictionary is
+    // loaded again, in the same turn of the UI thread, so nothing is drawn in between.
+    private static void ReloadLibraryTheme(System.Collections.ObjectModel.Collection<ResourceDictionary> merged)
+    {
+        for (int i = 0; i < merged.Count; i++)
+        {
+            if (merged[i].Source is { } source && source.OriginalString.Contains("Wpf.Ui;component/Resources/Theme/", StringComparison.OrdinalIgnoreCase))
+            {
+                merged[i] = new ResourceDictionary { Source = source };
+            }
+        }
     }
 
     private static void SetColor(Application application, string key, Color color)

@@ -61,6 +61,15 @@ public sealed partial class MainWindow : FluentWindow
         // The window follows the Windows light or dark setting while it runs; ThemeTokens, attached at start, swaps the
         // token dictionary on each change and keeps the indigo accent, so the Windows accent is not taken over.
         Loaded += (_, _) => SystemThemeWatcher.Watch(this, WindowBackdropType.Mica, updateAccents: false);
+
+        // The theme chosen in the Settings menu, for this run only.
+        shell.Theme.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ThemeSwitcher.Choice))
+            {
+                ThemeApplier.Apply(this, shell.Theme.Choice);
+            }
+        };
     }
 
     /// <summary>

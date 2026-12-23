@@ -71,16 +71,16 @@ public sealed class ThemeSwitchTests(StaHost host)
     private static void Choose(WindowRig rig, ApplicationTheme theme) =>
         (theme == ApplicationTheme.Light ? rig.Shell.Theme.LightCommand : rig.Shell.Theme.DarkCommand).Execute(null);
 
-    private static Color WindowToken(ApplicationTheme theme)
+    private static Color Token(ApplicationTheme theme, string name)
     {
         var tokens = new ResourceDictionary { Source = new Uri($"pack://application:,,,/SavegameBunker.App;component/Themes/Tokens.{theme}.xaml", UriKind.Absolute) };
-        return (Color)tokens["SavegameBunkerWinColor"];
+        return (Color)tokens[$"SavegameBunker{name}Color"];
     }
 
     private static void AssertTheme(WindowRig rig, ApplicationTheme theme)
     {
         Assert.Equal(theme, ApplicationThemeManager.GetAppTheme());
-        Assert.Equal(WindowToken(theme), ((SolidColorBrush)rig.Window.FindResource("SavegameBunkerWinBrush")).Color);
+        Assert.Equal(Token(theme, "Win"), ((SolidColorBrush)rig.Window.FindResource("SavegameBunkerWinBrush")).Color);
     }
 
     private static FakeEngine Games() =>
@@ -287,38 +287,29 @@ public sealed class ThemeSwitchTests(StaHost host)
         {
             using WindowRig rig = await ShownWithGamesAsync();
             string[] atStart = await PaintAsync(rig);
+            AssertAccentButton(rig, system);
 
             Choose(rig, other);
             await rig.SettleAsync();
+            AssertAccentButton(rig, other);
             string[] switched = await PaintAsync(rig);
 
             rig.Shell.Theme.FollowCommand.Execute(null);
             await rig.SettleAsync();
             string[] back = await PaintAsync(rig);
+            AssertAccentButton(rig, system);
 
-            // A second window that is opened while the other theme is already in place. The library applies the Windows theme when it
-            // starts to watch the first window of all, so a window of this test is watched first.
-            var anchor = new Window { Width = 10, Height = 10, ShowInTaskbar = false };
-            Visuals.ShowOffScreen(anchor);
-            await Visuals.SettleAsync(anchor);
-            SystemThemeWatcher.Watch(anchor, WindowBackdropType.None, updateAccents: false);
-            try
-            {
-                ApplicationThemeManager.Apply(other, WindowBackdropType.None, updateAccent: false);
-                using WindowRig fresh = await ShownWithGamesAsync();
-                Assert.Equal(other, ApplicationThemeManager.GetAppTheme());
-                Choose(fresh, other);
-                await fresh.SettleAsync();
+            // A second window that is opened while the other theme is already in place. The first window follows Windows again, so the
+            // library does not put the Windows theme back when it starts to watch the second one.
+            ApplicationThemeManager.Apply(other, WindowBackdropType.None, updateAccent: false);
+            using WindowRig fresh = await ShownWithGamesAsync();
+            Assert.Equal(other, ApplicationThemeManager.GetAppTheme());
+            Choose(fresh, other);
+            await fresh.SettleAsync();
 
-                Assert.NotEqual(atStart, switched);
-                Assert.Equal(await PaintAsync(fresh), switched);
-                Assert.Equal(atStart, back);
-            }
-            finally
-            {
-                SystemThemeWatcher.UnWatch(anchor);
-                anchor.Close();
-            }
+            Assert.NotEqual(atStart, switched);
+            Assert.Equal(await PaintAsync(fresh), switched);
+            Assert.Equal(atStart, back);
         });
         Assert.Empty(host.Binding.Errors);
     }
@@ -351,6 +342,13 @@ public sealed class ThemeSwitchTests(StaHost host)
             using WindowRig rig = await WindowRig.OpenAsync(Games(), settings: next, log: world.Log);
             Assert.Equal(ThemeChoice.FollowWindows, rig.Shell.Theme.Choice);
         });
+    }
+
+    // The band's "Back up 1 game" is filled with the accent of the theme: the fill comes from a brush of the library, not from a token.
+    private static void AssertAccentButton(WindowRig rig, ApplicationTheme theme)
+    {
+        Button button = Visuals.All(rig.Window).OfType<Button>().Single(candidate => candidate is { IsVisible: true, Appearance: ControlAppearance.Primary, TemplatedParent: not TitleBar });
+        Assert.Equal(Token(theme, "Accent"), ((SolidColorBrush)button.Background).Color);
     }
 
     // The names of every entry, also of the ones inside an entry.

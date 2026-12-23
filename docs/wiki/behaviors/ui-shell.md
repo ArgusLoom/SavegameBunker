@@ -75,7 +75,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-113 — The window follows the Windows light or dark setting with the indigo tokens
 - **Test:** `ThemeTokensTests.Switching_the_app_theme_changes_the_window_background_the_accent_and_the_severity_brushes` (App tests, through `StaHost`; `Attaching_follows_the_windows_setting_at_start` covers the start)
-- **Why it matters:** APP-03. `ThemeTokens.Attach` applies the Windows theme at start, and every change WPF-UI reports swaps the merged token dictionary and gives the controls the indigo accent of the new theme, so the window background, the accent and the two severity brushes of `App.xaml` all resolve to the new column of the UI-SPEC section 2 table. There is no theme choice in a menu; that is Phase 8 (PA-01). The Windows accent colour is not taken over.
+- **Why it matters:** APP-03. `ThemeTokens.Attach` applies the Windows theme at start, and every change WPF-UI reports swaps the merged token dictionary and gives the controls the indigo accent of the new theme, so the window background, the accent and the two severity brushes of `App.xaml` all resolve to the new column of the UI-SPEC section 2 table. The player can choose a theme for the run in the Settings menu ([BHV-UI-295](#bhv-ui-295--a-chosen-theme-is-applied-at-once-and-follow-windows-takes-the-windows-setting-back)). The Windows accent colour is not taken over. A brush of the library takes the accent once, when it is built, and the library builds its theme dictionary before the new accent is set, so that dictionary is loaded again after the accent changes; without this the primary buttons keep the accent of the theme before.
 
 ### BHV-UI-114 — Both themes define the same keys, and every text and background pair reads at 4.5 to 1
 - **Test:** `ThemeTokensTests.Both_themes_define_the_same_keys_and_every_colour_has_its_brush` (App tests; the contrast theory runs for Light and Dark)
@@ -754,3 +754,15 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `ThemeSwitchTests.The_theme_stays_usable_while_a_backup_runs_and_is_off_while_a_dialog_is_open`
 - **Test:** `ThemeSwitchTests.A_click_on_an_entry_checks_it_alone_and_a_click_on_the_checked_one_leaves_it_checked`
 - **Why it matters:** APP-13, UI-SPEC sections 7 and 12.2. Every run starts at Follow Windows, and exactly one entry is checked. A click on the checked entry leaves it checked. The entries start nothing, so they stay usable while an operation runs; while a dialog is open they are off like the other menu commands (O-01).
+
+### BHV-UI-295 — A chosen theme is applied at once, and Follow Windows takes the Windows setting back
+- **Test:** `ThemeSwitchTests.The_other_theme_repaints_the_window_at_once_and_stays_when_Windows_reports_a_change`
+- **Test:** `ThemeSwitchTests.Follow_Windows_applies_the_Windows_theme_at_once_and_follows_it_again`
+- **Test:** `ThemeSwitchTests.After_several_switches_one_report_of_Windows_is_answered_once_and_a_chosen_theme_not_at_all`
+- **Test:** `ThemeSwitchTests.A_choice_that_is_in_place_already_repaints_nothing`
+- **Test:** `ThemeSwitchTests.After_a_switch_the_window_and_its_menus_look_as_if_they_were_opened_in_that_theme`
+- **Why it matters:** APP-13, UI-SPEC section 7. Light and Dark repaint the window, its tokens and the accent and stop the watcher of the window, so a change of the Windows setting leaves the chosen theme in place. Follow Windows applies the setting at once and starts one watcher, however often the player has switched. Choosing the theme that is already shown repaints nothing. After a switch the window, the Settings menu and a row's menu that were made before it have no text, icon or box left in the colours of the other theme. A real change of the Windows setting is an owner check: the tests send the message of a theme change to their own window only.
+
+### BHV-UI-296 — The theme choice is not saved
+- **Test:** `ThemeSwitchTests.The_chosen_theme_is_not_written_and_the_next_window_follows_Windows`
+- **Why it matters:** D-01. The choice lives for the run. The settings file has no entry for it after a switch and a close, and the next start follows Windows.
