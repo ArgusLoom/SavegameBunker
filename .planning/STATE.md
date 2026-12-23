@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 08
 current_phase_name: Remaining UI
 status: executing
-stopped_at: Completed 08-16-PLAN.md
-last_updated: "2026-12-23T13:43:52.761Z"
+stopped_at: Completed 08-17-PLAN.md
+last_updated: "2026-12-23T13:59:08.701Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 08 execution started
-state_head: 950f2097fd0d423288b4914f80a6a6a36b5c785c
+state_head: cc16c9738dc6609fb93518b8f13880ea0c01c071
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 95
-  completed_plans: 92
+  completed_plans: 93
   percent: 67
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 17 of 18
+Plan: 18 of 18
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -253,6 +253,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: A game that leaves the visible list is unselected, also when a reread list renames it out of the search, so a shortcut acts only on the focused game in view (08-15)
 - [Phase 08]: Every dialog and popup has a scaling check; menus have no scroll area, so a work area under about 600 units cuts the Settings menu at 150 percent (08-15, unowned)
 - [Phase 08]: 08-16: SPEC.md and DECISIONS.md describe the Phase 8 window; D-01 is noted on the settings.json row (no session-only theme entry existed); README keeps v1 wording until the Phase 9 cutover
+- [Phase 08]: 08-17: the acceptance script shows the D-02 delete refusal with a test journal file and with a restore ended during extraction; both are read from the code and are owner checks
 
 ## Pending Todos
 
@@ -485,8 +486,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-23T13:43:50.324Z
-**Stopped At:** Completed 08-16-PLAN.md
+**Last Date:** 2026-12-23T13:59:06.278Z
+**Stopped At:** Completed 08-17-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -596,3 +597,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P14 | 35m | 1 tasks | 14 files |
 | Phase 08 P15 | 75min | 3 tasks | 10 files |
 | Phase 08 P16 | 20min | 2 tasks | 10 files |
+| Phase 08 P17 | 20min | 1 tasks | 10 files |
