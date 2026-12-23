@@ -295,6 +295,119 @@ public sealed class MenuAndShortcutTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-278")]
+    public async Task Remove_from_list_is_on_without_a_tooltip_and_off_while_something_runs_or_a_dialog_is_open()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games([]);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            ContextMenu rowMenu = Open(Row(rig, "alpha").ContextMenu!, Row(rig, "alpha"));
+            Button more = Visuals.Get<Button>(rig.Window, "DetailMoreButton");
+            ContextMenu moreMenu = Open(more.ContextMenu!, more);
+            foreach (ContextMenu menu in new[] { rowMenu, moreMenu })
+            {
+                Assert.True(Item(menu, Strings.Menu_RemoveFromList).IsEnabled);
+                Assert.Null(Item(menu, Strings.Menu_RemoveFromList).ToolTip);
+            }
+
+            FakeEngine.Gate hold = engine.Hold();
+            rig.Shell.BackUpCommand.Execute(null);
+            await hold.Entered.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.SettleAsync();
+            Assert.False(Item(rowMenu, Strings.Menu_RemoveFromList).IsEnabled);
+            Assert.False(Item(moreMenu, Strings.Menu_RemoveFromList).IsEnabled);
+            hold.Release();
+            await IdleAsync(rig);
+
+            Assert.True(Item(rowMenu, Strings.Menu_RemoveFromList).IsEnabled);
+            rig.Shell.AboutCommand.Execute(null);
+            await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any());
+            Assert.False(Item(rowMenu, Strings.Menu_RemoveFromList).IsEnabled);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-275")]
+    public async Task A_right_click_on_a_ticked_game_that_is_not_the_focused_one_removes_it_and_keeps_the_focus()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games([]);
+            engine.SetGames(("alpha", "Alpha Quest"), ("beta", "Beta Run"), ("gamma", "Gamma Ray"));
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            GameId alpha = GameId.Create("alpha")!;
+            GameId beta = GameId.Create("beta")!;
+            GameId gamma = GameId.Create("gamma")!;
+            rig.Shell.Rows.SetSelection([alpha, beta, gamma], gamma);
+            await rig.SettleAsync();
+
+            RightClick(Row(rig, "alpha"));
+            await RemoveThroughMenuAsync(rig, "alpha");
+
+            var list = Visuals.Get<ListView>(rig.Window, "GameList");
+            Assert.Equal(["beta", "gamma"], list.SelectedItems.Cast<RowViewModel>().Select(row => row.Id.Value).Order());
+            Assert.Equal(gamma, rig.Shell.Rows.SelectedGameId);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-274")]
+    public async Task A_right_click_removal_leaves_the_next_game_selected_in_the_list()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games([]);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Shell.Rows.SelectOnly(GameId.Create("beta")!);
+            await rig.SettleAsync();
+
+            RightClick(Row(rig, "alpha"));
+            await RemoveThroughMenuAsync(rig, "alpha");
+
+            var list = Visuals.Get<ListView>(rig.Window, "GameList");
+            Assert.Equal("beta", Assert.IsType<RowViewModel>(Assert.Single(list.SelectedItems.Cast<object>())).Id.Value);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-276")]
+    public async Task Removing_the_last_game_shows_the_first_run_window()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games([]);
+            engine.SetGames(("alpha", "Alpha Quest"));
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            var firstRun = Visuals.Get<FrameworkElement>(rig.Window, "FirstRun");
+            Assert.False(firstRun.IsVisible);
+
+            await RemoveThroughMenuAsync(rig, "alpha");
+
+            Assert.True(firstRun.IsVisible);
+            Assert.DoesNotContain(Visuals.All(rig.Window).OfType<ListViewItem>(), item => item.IsVisible);
+            Assert.Null(rig.Shell.StatusText);
+        });
+    }
+
+    // Opens the row's menu, chooses Remove from list, confirms in the dialog and waits until the game is gone.
+    private static async Task RemoveThroughMenuAsync(WindowRig rig, string id)
+    {
+        ContextMenu menu = Open(Row(rig, id).ContextMenu!, Row(rig, id));
+        await rig.SettleAsync();
+        await ClickAsync(rig, Item(menu, Strings.Menu_RemoveFromList));
+        menu.IsOpen = false;
+        await UntilAsync(rig, () => Visuals.All(rig.Window).OfType<ShellDialog>().Any(dialog => dialog.IsLoaded));
+        Button confirm = Visuals.All(rig.Window).OfType<Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:remove");
+        ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(confirm).GetPattern(PatternInterface.Invoke)!).Invoke();
+        await UntilAsync(rig, () => rig.Shell.FlowTask.IsCompleted && rig.Shell.Rows.Find(GameId.Create(id)!) is null);
+        await IdleAsync(rig);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-151")]
     public async Task The_row_menu_and_the_more_menu_both_offer_Back_up_anyway()
     {

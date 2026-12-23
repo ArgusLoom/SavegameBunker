@@ -338,7 +338,12 @@ internal sealed class FakeEngine : IShellEngine
     public string? ResolveSaveFolder(string template) => template;
 
     /// <inheritdoc />
-    public Result<string> ResolveBackupRoot(CatalogLoad load) => Result.Ok(load.Data.BackupRootTemplate ?? "C:/fake/backups");
+    public Result<string> ResolveBackupRoot(CatalogLoad load) => BackupRootError is { } error
+        ? Result.Fail<string>(error)
+        : Result.Ok(load.Data.BackupRootTemplate ?? "C:/fake/backups");
+
+    /// <summary>When set, the backup folder cannot be worked out, as for a games list that names none.</summary>
+    public OperationError? BackupRootError { get; set; }
 
     /// <summary>The backup folder the games list names; null is a list with no folder chosen yet.</summary>
     public string? BackupRootTemplate

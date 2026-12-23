@@ -20,6 +20,9 @@ public sealed class ScalingTests(StaHost host)
     // 85 characters, about as long as a game's name gets.
     private const string LongName = "The Extraordinary Chronicles of the Northern Lighthouse Keeper - Definitive Edition X";
 
+    // The id names the save folder and the backup folder of the fake game: a long path with no place to break it.
+    private const string LongId = "theextraordinarychroniclesofthenorthernlighthousekeeperdefinitiveedition";
+
     public static TheoryData<double, ApplicationTheme> Cases()
     {
         TheoryData<double, ApplicationTheme> data = [];
@@ -75,6 +78,33 @@ public sealed class ScalingTests(StaHost host)
 
     [Theory]
     [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-258")]
+    public Task Remove_from_list_with_a_long_name_and_long_paths_wraps_them_and_stays_inside_the_window(double factor, ApplicationTheme theme) =>
+        AssertDialogFitsAsync(
+            factor,
+            theme,
+            rig =>
+            {
+                rig.Shell.RemoveGame.Command.Execute(Assert.Single(rig.Shell.Rows.Rows));
+                return Task.CompletedTask;
+            },
+            (rig, dialog) =>
+            {
+                Assert.True(dialog.ActualWidth <= 560, $"The dialog is {dialog.ActualWidth} wide.");
+                var body = Visuals.Get<ItemsControl>(dialog, "DialogBody");
+                TextBlock paragraph = Visuals.All(body).OfType<TextBlock>().Single();
+                Assert.Contains(LongId, paragraph.Text, StringComparison.Ordinal);
+
+                // Lines of 20: the two paths without one space in them take several, and none of them reaches past the dialog.
+                Assert.True(paragraph.ActualHeight >= 80, $"The paths did not wrap: {paragraph.ActualHeight} high.");
+                Rect bounds = paragraph.TransformToAncestor(dialog).TransformBounds(new Rect(paragraph.RenderSize));
+                Assert.True(bounds.Right <= dialog.ActualWidth + 0.5, $"The text ends at {bounds.Right} of {dialog.ActualWidth}.");
+                return Task.CompletedTask;
+            },
+            new FakeEngine((LongId, LongName)));
+
+    [Theory]
+    [MemberData(nameof(Cases))]
     [Trait("Behavior", "BHV-UI-270")]
     public async Task The_card_of_a_dragged_folder_with_a_long_path_stays_inside_the_window(double factor, ApplicationTheme theme)
     {
@@ -96,13 +126,13 @@ public sealed class ScalingTests(StaHost host)
     }
 
     private async Task AssertDialogFitsAsync(
-        double factor, ApplicationTheme theme, Func<WindowRig, Task> open, Func<WindowRig, ShellDialog, Task>? fill = null)
+        double factor, ApplicationTheme theme, Func<WindowRig, Task> open, Func<WindowRig, ShellDialog, Task>? fill = null, FakeEngine? engine = null)
     {
         host.Binding.Clear();
         using AppWorld world = AppWorld.Create();
         await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
         {
-            using WindowRig rig = await OpenSmallAsync(world, factor);
+            using WindowRig rig = await OpenSmallAsync(world, factor, engine);
             await open(rig);
             await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any(shown => shown.IsLoaded));
             ShellDialog dialog = Visuals.All(rig.Window).OfType<ShellDialog>().Single();
@@ -120,9 +150,9 @@ public sealed class ScalingTests(StaHost host)
         }));
     }
 
-    private static async Task<WindowRig> OpenSmallAsync(AppWorld world, double factor)
+    private static async Task<WindowRig> OpenSmallAsync(AppWorld world, double factor, FakeEngine? engine = null)
     {
-        WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")), log: world.Log);
+        WindowRig rig = await WindowRig.OpenAsync(engine ?? new FakeEngine(("alpha", "Alpha Quest")), log: world.Log);
         rig.Window.Width = rig.Window.MinWidth;
         rig.Window.Height = rig.Window.MinHeight;
         Scaling.Apply(rig.Window, factor);

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -11,6 +12,7 @@ using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
 
 namespace SavegameBunker.App.Tests;
@@ -163,6 +165,95 @@ public sealed class ShellTracerTests(StaHost host)
             Assert.Empty(host.Binding.Errors);
         });
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-277")]
+    public async Task Removing_a_game_changes_the_games_list_and_not_one_byte_of_its_saves_and_backups()
+    {
+        using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"), ("beta", "Beta Quest"));
+        Directory.CreateDirectory(world.BackupRoot);
+        string saves = world.SaveFolder("alpha");
+        Directory.CreateDirectory(Path.Combine(saves, "profile"));
+        await File.WriteAllTextAsync(Path.Combine(saves, "profile", "options.ini"), "options of alpha", Ct);
+        host.Binding.Clear();
+
+        await host.InvokeAsync(async () =>
+        {
+            var dispatcher = new ManualDispatcher();
+            var gate = new CommandGate();
+            DialogHost dialogs = DialogHost.ForCurrentThread(gate);
+            var shell = new ShellViewModel(new ShellEngine(world.Engine), dispatcher, TimeProvider.System, world.CatalogPath, new FakePlatform(), gate, dialogs);
+            var window = new MainWindow(shell, dialogs);
+            Visuals.ShowOffScreen(window);
+
+            async Task Until(Func<bool> condition)
+            {
+                DateTime end = DateTime.UtcNow.AddSeconds(30);
+                while (!condition())
+                {
+                    Assert.True(DateTime.UtcNow < end, "The condition did not come true in 30 seconds.");
+                    dispatcher.RunPending();
+                    await Task.Delay(10, Ct);
+                }
+
+                dispatcher.RunPending();
+                await Visuals.SettleAsync(window);
+            }
+
+            try
+            {
+                GameId alpha = GameId.Create("alpha")!;
+                await shell.LoadAsync(Ct);
+                await Until(() => shell.Rows.Rows.Count == 2 && world.Engine.Queue.Drained.IsCompleted);
+                shell.Rows.SelectOnly(alpha);
+                shell.BackUpCommand.Execute(null);
+                await Until(() => world.Engine.Queue.Drained.IsCompleted && shell.Rows.Find(alpha)!.ListText == Strings.RelativeTime_JustNow);
+
+                string archives = Path.Combine(world.BackupRoot, "alpha");
+                IReadOnlyList<string> savesBefore = Hashes(saves);
+                IReadOnlyList<string> archivesBefore = Hashes(archives);
+                Assert.Equal(2, savesBefore.Count);
+                Assert.NotEmpty(archivesBefore);
+
+                RowViewModel row = shell.Rows.Find(alpha)!;
+                Assert.True(shell.RemoveGame.Command.CanExecute(row), "Remove from list is off.");
+                shell.RemoveGame.Command.Execute(row);
+                await Until(() => Visuals.All(window).OfType<ShellDialog>().Any(dialog => dialog.IsLoaded));
+                ShellDialog asked = Visuals.All(window).OfType<ShellDialog>().Single();
+                string shown = string.Join(" ", Visuals.All(Visuals.Get<ItemsControl>(asked, "DialogBody")).OfType<TextBlock>().Select(block => block.Text));
+                var resolver = new ShellEngine(world.Engine);
+                string expected = string.Format(
+                    CultureInfo.CurrentCulture,
+                    CompositeFormat.Parse(Strings.Remove_Body),
+                    resolver.ResolveSaveFolder(Forward(saves)),
+                    Path.Combine(resolver.ResolveSaveFolder(Forward(world.BackupRoot))!, "alpha"));
+                Assert.Equal(expected, shown);
+                Invoke(Visuals.All(asked).OfType<Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:remove"));
+                await Until(() => shell.FlowTask.IsCompleted && shell.Rows.Find(alpha) is null && world.Engine.Queue.Drained.IsCompleted);
+
+                Assert.Equal(savesBefore, Hashes(saves));
+                Assert.Equal(archivesBefore, Hashes(archives));
+                string list = await File.ReadAllTextAsync(world.CatalogPath, Ct);
+                Assert.DoesNotContain("Alpha Quest", list, StringComparison.Ordinal);
+                Assert.Contains("Beta Quest", list, StringComparison.Ordinal);
+                Assert.Empty(host.Binding.Errors);
+            }
+            finally
+            {
+                window.CloseWithoutAsking();
+            }
+        });
+    }
+
+    // Every file under the folder with the SHA-256 of its bytes, so a changed, moved, added or deleted file is seen.
+    private static IReadOnlyList<string> Hashes(string folder) =>
+    [
+        .. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Order(StringComparer.Ordinal)
+            .Select(file => Path.GetRelativePath(folder, file) + " " + Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))),
+    ];
+
+    private static string Forward(string path) => path.Replace("\\", "/", StringComparison.Ordinal);
 
     private static void Invoke(Button button) =>
         ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke)!).Invoke();

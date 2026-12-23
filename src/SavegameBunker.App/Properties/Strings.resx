@@ -1884,4 +1884,24 @@
     <value>Drop to add this save folder as a game</value>
     <comment>Card shown over the window while a folder is dragged onto it; the path of the folder is under it.</comment>
   </data>
+  <data name="Remove_Title" xml:space="preserve">
+    <value>Remove {0} from the list?</value>
+    <comment>Title of the Remove from list question; {0} is the game.</comment>
+  </data>
+  <data name="Remove_Body" xml:space="preserve">
+    <value>Nothing is deleted. The saves stay in {0} and the backups stay in {1}.</value>
+    <comment>{0} is the save folder, {1} the backup folder of the game.</comment>
+  </data>
+  <data name="Remove_BodyNoBackups" xml:space="preserve">
+    <value>Nothing is deleted. The saves stay in {0}.</value>
+    <comment>{0} is the save folder; used when no backup folder can be worked out.</comment>
+  </data>
+  <data name="Remove_Confirm" xml:space="preserve">
+    <value>Remove from list</value>
+    <comment>The button that removes the game from the games list.</comment>
+  </data>
+  <data name="Remove_Saved" xml:space="preserve">
+    <value>Removed {0} from the list. Saves and backups were not deleted.</value>
+    <comment>Message after the removal; {0} is the game.</comment>
+  </data>
 </root>

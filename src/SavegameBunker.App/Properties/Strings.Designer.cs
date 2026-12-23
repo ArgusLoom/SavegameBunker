@@ -3880,5 +3880,50 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Drop_Overlay", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from the list?.
+        /// </summary>
+        public static string Remove_Title {
+            get {
+                return ResourceManager.GetString("Remove_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing is deleted. The saves stay in {0} and the backups stay in {1}..
+        /// </summary>
+        public static string Remove_Body {
+            get {
+                return ResourceManager.GetString("Remove_Body", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing is deleted. The saves stay in {0}..
+        /// </summary>
+        public static string Remove_BodyNoBackups {
+            get {
+                return ResourceManager.GetString("Remove_BodyNoBackups", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from list.
+        /// </summary>
+        public static string Remove_Confirm {
+            get {
+                return ResourceManager.GetString("Remove_Confirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Removed {0} from the list. Saves and backups were not deleted..
+        /// </summary>
+        public static string Remove_Saved {
+            get {
+                return ResourceManager.GetString("Remove_Saved", resourceCulture);
+            }
+        }
     }
 }
