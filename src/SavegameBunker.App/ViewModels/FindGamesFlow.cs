@@ -50,7 +50,7 @@ internal sealed class FindGamesFlow
             return;
         }
 
-        var content = new FindGamesViewModel(found.Hits, _context.Clock);
+        var content = new FindGamesViewModel(found, _context.Clock);
         var request = new DialogRequest(
             Strings.Find_ResultsTitle,
             DialogSeverity.Info,

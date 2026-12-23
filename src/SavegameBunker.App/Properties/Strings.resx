@@ -1944,4 +1944,16 @@
     <value>No new games found</value>
     <comment>Said when a scan has no new game to offer.</comment>
   </data>
+  <data name="Find_Found" xml:space="preserve">
+    <value>{0} games with save data found</value>
+  </data>
+  <data name="Find_Found_One" xml:space="preserve">
+    <value>1 game with save data found</value>
+  </data>
+  <data name="Find_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Find_SelectNone" xml:space="preserve">
+    <value>Select none</value>
+  </data>
 </root>

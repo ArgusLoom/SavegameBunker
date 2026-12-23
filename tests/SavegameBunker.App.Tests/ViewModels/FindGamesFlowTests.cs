@@ -254,6 +254,52 @@ public sealed class FindGamesFlowTests
         Assert.DoesNotContain("scan-games", engine.Events);
     }
 
+    // ---- the order and the selection
+
+    private static ScanHit Played(string id, string name, DateTime? played) => new(id, name, "C:/fake/found/" + id, 1, 2048, played);
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-284")]
+    public void The_results_list_the_last_played_game_first_games_without_a_time_last_and_equal_times_by_name()
+    {
+        DateTime yesterday = DateTime.UtcNow.AddDays(-1);
+        DateTime lastWeek = DateTime.UtcNow.AddDays(-8);
+
+        // Given in name order, as the scan delivers them; no two of them are in their final place.
+        var content = new FindGamesViewModel(
+            Found(
+                Played("never", "A Never", null),
+                Played("tie-upper", "B Zulu", lastWeek),
+                Played("tie-lower", "b alpha", lastWeek),
+                Played("yesterday", "C Yesterday", yesterday)),
+            TimeProvider.System);
+
+        Assert.Equal(["C Yesterday", "b alpha", "B Zulu", "A Never"], content.Hits.Select(hit => hit.Name));
+        Assert.Null(content.Hits[3].PlayedText);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-284")]
+    public void The_heading_counts_the_games_and_Select_all_and_none_set_every_tick_and_the_add_button()
+    {
+        var content = new FindGamesViewModel(Found(Hit("one", "One"), Hit("two", "Two"), Hit("three", "Three")), TimeProvider.System);
+        Assert.Equal(Fmt(Strings.Find_Found, Count(3)), content.Heading);
+        Assert.Equal(Strings.Find_Found_One, new FindGamesViewModel(Found(Hit("one", "One")), TimeProvider.System).Heading);
+
+        content.SelectNoneCommand.Execute(null);
+        Assert.All(content.Hits, hit => Assert.False(hit.IsTicked));
+        Assert.False(content.AddState.IsEnabled);
+        Assert.Equal(Fmt(Strings.Find_AddMany, Count(0)), content.AddState.Text);
+
+        content.SelectAllCommand.Execute(null);
+        Assert.All(content.Hits, hit => Assert.True(hit.IsTicked));
+        Assert.True(content.AddState.IsEnabled);
+        Assert.Equal(Fmt(Strings.Find_AddMany, Count(3)), content.AddState.Text);
+
+        content.Hits[1].IsTicked = false;
+        Assert.Equal(Fmt(Strings.Find_AddMany, Count(2)), content.AddState.Text);
+    }
+
     // ---- the results and the write
 
     [Fact]
@@ -328,9 +374,9 @@ public sealed class FindGamesFlowTests
     public async Task The_results_list_every_hit_ticked_and_Add_writes_the_ticked_ones_once()
     {
         FakeEngine engine = Two();
-        ScanHit first = Hit("new-one", "New One");
-        ScanHit second = Hit("new-two", "New Two");
-        ScanHit third = Hit("new-three", "New Three");
+        ScanHit first = Hit("new-one", "A New One");
+        ScanHit second = Hit("new-two", "B New Two") with { LastPlayedUtc = first.LastPlayedUtc };
+        ScanHit third = Hit("new-three", "C New Three") with { LastPlayedUtc = first.LastPlayedUtc };
         engine.GamesScan = (_, _) => Found(first, second, third);
         FindGamesViewModel? results = null;
         FakeDialogs dialogs = Waiting();
@@ -348,7 +394,7 @@ public sealed class FindGamesFlowTests
             Assert.Same(content.AddState, add.State);
             Assert.All(content.Hits, hit => Assert.True(hit.IsTicked));
             Assert.Equal(Fmt(Strings.Find_AddMany, Count(3)), content.AddState.Text);
-            Assert.Equal(["New One", "New Two", "New Three"], content.Hits.Select(hit => hit.Name));
+            Assert.Equal(["A New One", "B New Two", "C New Three"], content.Hits.Select(hit => hit.Name));
             Assert.Equal(
                 Fmt(Strings.Find_Played, RelativeTimeFormat.Describe(first.LastPlayedUtc!.Value.ToLocalTime(), DateTime.Now, CultureInfo.CurrentCulture)),
                 content.Hits[0].PlayedText);
@@ -378,7 +424,7 @@ public sealed class FindGamesFlowTests
         Assert.Equal([Strings.Find_ScanningTitle, Strings.Find_ResultsTitle], dialogs.Requests.Select(request => request.Title));
         Assert.Equal(new CatalogEdit(CatalogEditKind.AddGames, null, 2), Assert.Single(engine.Saves));
         Assert.Equal(["alpha", "beta", "new-one", "new-three"], engine.Catalog.Data.Games.Select(game => game.Id));
-        Assert.Equal(new CatalogGame("new-one", "New One", "C:/fake/found/new-one"), engine.Catalog.Data.Games[2]);
+        Assert.Equal(new CatalogGame("new-one", "A New One", "C:/fake/found/new-one"), engine.Catalog.Data.Games[2]);
         Assert.Equal(Fmt(Strings.Find_Added, Count(2)), shell.Snackbar.Text);
         Assert.Equal(string.Empty, shell.Rows.SearchText);
     }

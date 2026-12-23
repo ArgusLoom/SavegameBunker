@@ -140,6 +140,54 @@ public sealed class FindGamesViewTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-284")]
+    public async Task The_results_dialog_shows_the_count_Select_all_and_none_and_the_end_of_a_long_folder()
+    {
+        string folder = "C:/Users/Player/" + string.Join("/", Enumerable.Repeat("Another folder of saves", 8)) + "/TheGame";
+        var engine = new FakeEngine(("alpha", "Alpha Quest"))
+        {
+            GamesScan = (_, _) => new ScanResult(
+                [
+                    new ScanHit("new-one", "New One", folder, 1, 45_000_000, DateTime.UtcNow.AddDays(-75)),
+                    new ScanHit("new-two", "Other Two", "C:/fake/found/new-two", 1, 2048, null),
+                ],
+                [],
+                0),
+        };
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            ShellDialog dialog = await PressFindAsync(rig, Strings.Find_ResultsTitle);
+
+            Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_Found), "2"), Visuals.Get<TextBlock>(dialog, "FindHeading").Text);
+            Assert.Equal(["NO", "OT"], Visuals.All(dialog).OfType<TextBlock>().Where(text => text.Name == "FindHitMonogram").Select(text => text.Text));
+
+            TextBlock detail = Visuals.All(dialog).OfType<TextBlock>().First(text => text.Name == "FindHitDetail");
+            Assert.EndsWith("/TheGame", detail.Text, StringComparison.Ordinal);
+            Assert.Contains("\u2026", detail.Text, StringComparison.Ordinal);
+            Assert.Equal(folder, detail.ToolTip);
+            var whole = new TextBlock { Text = detail.Text, FontSize = detail.FontSize, FontFamily = detail.FontFamily, FontWeight = detail.FontWeight };
+            whole.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Assert.True(whole.DesiredSize.Width <= detail.ActualWidth + 0.5, $"The line is cut at its end: {whole.DesiredSize.Width} in {detail.ActualWidth}.");
+
+            Press(Visuals.Get<Button>(dialog, "FindSelectNone"));
+            await rig.SettleAsync();
+            Assert.All(Visuals.All(dialog).OfType<CheckBox>(), tick => Assert.False(tick.IsChecked));
+            Assert.False(DialogButton(dialog, "add").IsEnabled);
+
+            Press(Visuals.Get<Button>(dialog, "FindSelectAll"));
+            await rig.SettleAsync();
+            Assert.All(Visuals.All(dialog).OfType<CheckBox>(), tick => Assert.True(tick.IsChecked));
+            Assert.True(DialogButton(dialog, "add").IsEnabled);
+
+            Press(DialogButton(dialog, "cancel"));
+            await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-280")]
     public async Task Enter_with_the_focus_on_a_ticked_row_adds_the_ticked_games()
     {

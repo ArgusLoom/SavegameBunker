@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Scan;
@@ -56,11 +57,11 @@ internal sealed partial class FindGamesHit : ObservableObject
 /// </summary>
 internal sealed class FindGamesViewModel
 {
-    /// <summary>Creates the content over the hits of a scan.</summary>
-    public FindGamesViewModel(IReadOnlyList<ScanHit> hits, TimeProvider clock)
+    /// <summary>Creates the content over what a scan found.</summary>
+    public FindGamesViewModel(ScanResult found, TimeProvider clock)
     {
-        ArgumentNullException.ThrowIfNull(hits);
-        Hits = [.. hits.Select(hit => new FindGamesHit(hit, clock))];
+        ArgumentNullException.ThrowIfNull(found);
+        Hits = [.. found.Hits.Select(hit => new FindGamesHit(hit, clock))];
         foreach (FindGamesHit hit in Hits)
         {
             hit.PropertyChanged += OnTick;
@@ -71,6 +72,15 @@ internal sealed class FindGamesViewModel
 
     /// <summary>The rows.</summary>
     public IReadOnlyList<FindGamesHit> Hits { get; }
+
+    /// <summary>How many games the scan found.</summary>
+    public string Heading { get; } = string.Empty;
+
+    /// <summary>Ticks every game.</summary>
+    public RelayCommand SelectAllCommand { get; } = new(() => { });
+
+    /// <summary>Clears every tick.</summary>
+    public RelayCommand SelectNoneCommand { get; } = new(() => { });
 
     /// <summary>The label of the add button and whether it may be pressed.</summary>
     public DialogButtonState AddState { get; } = new();

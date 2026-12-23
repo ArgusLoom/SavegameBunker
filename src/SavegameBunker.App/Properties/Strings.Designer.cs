@@ -4006,5 +4006,41 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Find_NothingTitle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games with save data found.
+        /// </summary>
+        public static string Find_Found {
+            get {
+                return ResourceManager.GetString("Find_Found", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 game with save data found.
+        /// </summary>
+        public static string Find_Found_One {
+            get {
+                return ResourceManager.GetString("Find_Found_One", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select all.
+        /// </summary>
+        public static string Find_SelectAll {
+            get {
+                return ResourceManager.GetString("Find_SelectAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select none.
+        /// </summary>
+        public static string Find_SelectNone {
+            get {
+                return ResourceManager.GetString("Find_SelectNone", resourceCulture);
+            }
+        }
     }
 }
