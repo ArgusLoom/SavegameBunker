@@ -70,7 +70,8 @@ public sealed partial class ShellDialog : UserControl
         }
     }
 
-    // Esc is the dismissing button. Enter is the default button when the focus is not on a button of its own, which presses itself.
+    // Esc is the dismissing button. Enter is the default button when the focus is not on a button of its own, which presses itself. A tick box
+    // is a button to WPF, but Enter does nothing on it, so there Enter means the default button too.
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         // An open suggestion list takes both keys itself: they close it or take a row, and never end the dialog.
@@ -84,7 +85,7 @@ public sealed partial class ShellDialog : UserControl
             e.Handled = true;
             Chosen?.Invoke(_request.DismissId);
         }
-        else if (e.Key == Key.Enter && e.OriginalSource is not ButtonBase && _request.DefaultId is { } id)
+        else if (e.Key == Key.Enter && e.OriginalSource is CheckBox or not ButtonBase && _request.DefaultId is { } id)
         {
             e.Handled = true;
             DialogButton button = _request.Buttons.First(candidate => candidate.Id == id);
