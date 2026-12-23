@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | Find games results order (08-10)
+
+New entry BHV-UI-284 in `behaviors/ui-shell.md`: the results list the last played game first, count the games, and offer Select all and Select none.
+
 ## [2026-12-23] update | Find games: gating, cancel and the second scan
 
 Added BHV-UI-283 (Find games starts only when it may; a second scan offers no added game again). Extended BHV-UI-279 to 281 with the tests for Esc, an add answer without a tick and a games list changed outside. BHV-UI-044, 046 and 012 say what v2 builds and what plan 08-10 adds.

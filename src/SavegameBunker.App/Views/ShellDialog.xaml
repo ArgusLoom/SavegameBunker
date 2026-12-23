@@ -209,12 +209,47 @@
         </DataTemplate>
 
         <!--
-            The content of the results dialog (artboard 31): one row for each found game, in a box that scrolls. It holds five rows, which
-            is what a window of 500 high has room for, so the dialog does not scroll around a list that scrolls. The
-            second line is cut at its end; the whole folder is its tooltip.
+            The content of the results dialog (artboard 31): the count with Select all and Select none over one row for each found game, in
+            a box that scrolls. It holds five rows, which is what a window of 500 high has room for, so the dialog does not scroll around a
+            list that scrolls. The folder in the second line is cut at its front; the whole folder is its tooltip.
         -->
         <DataTemplate DataType="{x:Type vm:FindGamesViewModel}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        x:Name="FindHeading"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BodyText}"
+                        Text="{Binding Heading, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                    <ui:Button
+                        x:Name="FindSelectAll"
+                        Grid.Column="1"
+                        Margin="8,0,0,0"
+                        AutomationProperties.AutomationId="FindSelectAll"
+                        Command="{Binding SelectAllCommand}"
+                        Content="{x:Static p:Strings.Find_SelectAll}"
+                        Style="{StaticResource LinkButton}" />
+                    <ui:Button
+                        x:Name="FindSelectNone"
+                        Grid.Column="2"
+                        Margin="8,0,0,0"
+                        AutomationProperties.AutomationId="FindSelectNone"
+                        Command="{Binding SelectNoneCommand}"
+                        Content="{x:Static p:Strings.Find_SelectNone}"
+                        Style="{StaticResource LinkButton}" />
+                </Grid>
             <Border
+                Grid.Row="1"
                 BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
                 BorderThickness="1"
                 CornerRadius="4">
@@ -229,6 +264,7 @@
                                 <Grid Height="44">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <CheckBox
@@ -238,7 +274,22 @@
                                         VerticalAlignment="Center"
                                         AutomationProperties.Name="{Binding Name, Mode=OneWay}"
                                         IsChecked="{Binding IsTicked, Mode=TwoWay}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <Border
+                                        Grid.Column="1"
+                                        Width="28"
+                                        Height="28"
+                                        Margin="0,0,10,0"
+                                        Style="{StaticResource MonogramTile}">
+                                        <TextBlock
+                                            x:Name="FindHitMonogram"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="White"
+                                            Text="{Binding Monogram, Mode=OneWay}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                         <TextBlock
                                             x:Name="FindHitName"
                                             Style="{StaticResource BodyText}"
@@ -258,6 +309,7 @@
                     </ItemsControl>
                 </ScrollViewer>
             </Border>
+            </Grid>
         </DataTemplate>
 
         <!--

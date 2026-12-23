@@ -11,6 +11,11 @@ namespace SavegameBunker.App.ViewModels;
 /// <summary>One game the scan found, with its tick. Its words are fixed when the results are shown.</summary>
 internal sealed partial class FindGamesHit : ObservableObject
 {
+    // About as many characters as the second line of a row holds. What the time and the size do not take is left for the folder, which
+    // never gets less than the second number.
+    private const int LineCharacters = 58;
+    private const int LeastPathCharacters = 24;
+
     /// <summary>Creates the row, ticked.</summary>
     public FindGamesHit(ScanHit hit, TimeProvider clock)
     {
@@ -25,8 +30,11 @@ internal sealed partial class FindGamesHit : ObservableObject
         }
 
         SizeText = SizeFormat.Describe(hit.TotalBytes, culture);
-        Detail = string.Join(" \u00B7 ", new[] { PlayedText, SizeText, Path }.OfType<string>());
+        string facts = string.Join(Separator, new[] { PlayedText, SizeText }.OfType<string>()) + Separator;
+        Detail = facts + StatusBarViewModel.CutAtFront(Path, Math.Max(LeastPathCharacters, LineCharacters - facts.Length));
     }
+
+    private const string Separator = " \u00B7 ";
 
     /// <summary>What the scan found.</summary>
     public ScanHit Hit { get; }
@@ -37,6 +45,12 @@ internal sealed partial class FindGamesHit : ObservableObject
 
     /// <summary>The name of the game.</summary>
     public string Name => Hit.DisplayName;
+
+    /// <summary>Two letters of the name for the tile, as the games list has them.</summary>
+    public string Monogram => RowViewModel.MonogramOf(Name);
+
+    /// <summary>The hue of the tile, as the games list picks it.</summary>
+    public int HueIndex => RowViewModel.HueOf(Name);
 
     /// <summary>When the game was last played, or null when the folder does not tell.</summary>
     public string? PlayedText { get; }
@@ -52,8 +66,8 @@ internal sealed partial class FindGamesHit : ObservableObject
 }
 
 /// <summary>
-/// The content of the results dialog (UI-SPEC section 10): every game the scan found, ticked, and the add button that counts the ticks
-/// and is off when there is none.
+/// The content of the results dialog (UI-SPEC section 10): every game the scan found, ticked, the most recently played first, and the add
+/// button that counts the ticks and is off when there is none.
 /// </summary>
 internal sealed class FindGamesViewModel
 {
@@ -61,7 +75,17 @@ internal sealed class FindGamesViewModel
     public FindGamesViewModel(ScanResult found, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(found);
-        Hits = [.. found.Hits.Select(hit => new FindGamesHit(hit, clock))];
+        // The order of the window: Core delivers by name (BHV-SCAN-003). A game without a time sorts below every time.
+        Hits = [.. found.Hits
+            .OrderByDescending(hit => hit.LastPlayedUtc)
+            .ThenBy(hit => hit.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(hit => hit.GameId, StringComparer.Ordinal)
+            .Select(hit => new FindGamesHit(hit, clock))];
+        Heading = Hits.Count == 1
+            ? Strings.Find_Found_One
+            : ShellViewModel.Format(Strings.Find_Found, SizeFormat.Count(Hits.Count, CultureInfo.CurrentCulture));
+        SelectAllCommand = new RelayCommand(() => TickAll(true));
+        SelectNoneCommand = new RelayCommand(() => TickAll(false));
         foreach (FindGamesHit hit in Hits)
         {
             hit.PropertyChanged += OnTick;
@@ -74,16 +98,24 @@ internal sealed class FindGamesViewModel
     public IReadOnlyList<FindGamesHit> Hits { get; }
 
     /// <summary>How many games the scan found.</summary>
-    public string Heading { get; } = string.Empty;
+    public string Heading { get; }
 
     /// <summary>Ticks every game.</summary>
-    public RelayCommand SelectAllCommand { get; } = new(() => { });
+    public RelayCommand SelectAllCommand { get; }
 
     /// <summary>Clears every tick.</summary>
-    public RelayCommand SelectNoneCommand { get; } = new(() => { });
+    public RelayCommand SelectNoneCommand { get; }
 
     /// <summary>The label of the add button and whether it may be pressed.</summary>
     public DialogButtonState AddState { get; } = new();
+
+    private void TickAll(bool ticked)
+    {
+        foreach (FindGamesHit hit in Hits)
+        {
+            hit.IsTicked = ticked;
+        }
+    }
 
     private void OnTick(object? sender, PropertyChangedEventArgs e) => CountTicks();
 

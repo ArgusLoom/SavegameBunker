@@ -324,7 +324,7 @@ internal sealed partial class RowViewModel : ObservableObject
 
     // First letters of the first two words ("IM" for "Iron Meridian: Siege Edition"); one word gives its first two
     // letters; a name with no letter or digit gives "?".
-    private static string MonogramOf(string name)
+    internal static string MonogramOf(string name)
     {
         List<string>[] words =
         [
@@ -345,7 +345,7 @@ internal sealed partial class RowViewModel : ObservableObject
         [.. word.EnumerateRunes().Where(Rune.IsLetterOrDigit).Select(rune => Rune.ToUpperInvariant(rune).ToString())];
 
     // FNV-1a over the UTF-16 code units: the same value on every run and every machine, unlike string.GetHashCode.
-    private static int HueOf(string name)
+    internal static int HueOf(string name)
     {
         uint hash = 2166136261;
         foreach (char unit in name)

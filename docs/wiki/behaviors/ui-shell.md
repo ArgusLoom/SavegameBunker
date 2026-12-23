@@ -20,6 +20,7 @@ sources:
   - .planning/phases/08-remaining-ui/08-06-PLAN.md
   - .planning/phases/08-remaining-ui/08-07-PLAN.md
   - .planning/phases/08-remaining-ui/08-08-PLAN.md
+  - .planning/phases/08-remaining-ui/08-10-PLAN.md
   - 11887e8
 ---
 
@@ -706,3 +707,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-283 — Find games starts only when it may, and a second scan offers no added game again
 - **Test:** `MainWindowBindingTests.Both_Find_games_entry_points_are_off_while_a_backup_runs_while_a_dialog_is_open_and_without_a_games_list` (App tests; `FindGamesFlowTests.A_second_scan_is_given_the_list_as_it_is_now_and_offers_no_added_game_again` sits beside it)
 - **Why it matters:** APP-13, APP-01, T-08-37, [BHV-UI-044](ui-dialogs.md), [BHV-UI-046](ui-dialogs.md). "Find games on this PC" under the list and in the first-run centre is off while an operation runs, while a dialog is open and when the games list could not be loaded. Each scan is given the games list as it is then, so a game added by the last one is not offered again. That the scan leaves out what the list holds is [BHV-SCAN-017](known-games-scan.md).
+
+### BHV-UI-284 — The results list the last played game first, counted, and every tick can be set or cleared at once
+- **Test:** `FindGamesFlowTests.The_results_list_the_last_played_game_first_games_without_a_time_last_and_equal_times_by_name` (and `FindGamesFlowTests.The_heading_counts_the_games_and_Select_all_and_none_set_every_tick_and_the_add_button`, `FindGamesViewTests.The_results_dialog_shows_the_count_Select_all_and_none_and_the_end_of_a_long_folder`)
+- **Why it matters:** APP-13, UI-SPEC section 10. The games are listed by when they were last played, the latest first; a game whose folder tells no time comes last; equal times are ordered by name without regard to case. This is the window's order: the scan itself delivers by name ([BHV-SCAN-003](known-games-scan.md)). The heading reads "‹n› games with save data found", "Select all" ticks every game and "Select none" clears them, and the add button follows. A row shows the game's tile, its name, and when it was played, its size and its folder; a long folder is cut at its front, so its end stays visible, and the whole folder is the tooltip.
