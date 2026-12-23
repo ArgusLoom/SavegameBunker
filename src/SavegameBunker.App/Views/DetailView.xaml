@@ -93,6 +93,21 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="8" />
             <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
+            <!--  On: what it deletes. Off: why (UI-SPEC section 12.8), a missing drive before a running operation.  -->
+            <Setter Property="ToolTip" Value="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4" />
+                    <Setter Property="ToolTip" Value="{x:Static p:Strings.Delete_Busy}" />
+                </Trigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False" />
+                        <Condition Binding="{Binding DataContext.StatusBar.IsDriveMissing, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="ToolTip" Value="{x:Static p:Strings.Reason_DriveOffline}" />
+                </MultiDataTrigger>
+            </Style.Triggers>
         </Style>
 
         <Style
@@ -420,9 +435,9 @@
                                             Command="{Binding DataContext.DeleteBackup.Command, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
                                             CommandParameter="{Binding}"
                                             Style="{StaticResource BackupDeleteStyle}"
-                                            ToolTip="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource Self}}"
                                             ToolTipService.ShowOnDisabled="True">
-                                            <ui:SymbolIcon Symbol="Delete24" />
+                                            <!--  In the quiet colour also while off, where only the button's opacity says so.  -->
+                                            <ui:SymbolIcon Foreground="{DynamicResource SavegameBunkerT2Brush}" Symbol="Delete24" />
                                         </ui:Button>
                                     </Grid>
                                 </DataTemplate>

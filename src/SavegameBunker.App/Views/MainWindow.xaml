@@ -99,6 +99,44 @@
             </MenuItem>
         </ContextMenu>
 
+        <!--
+            One of three is chosen, so only the check mark is drawn: the library's box behind it is made see-through, which leaves no
+            empty boxes on the two others. The entry stays checkable, so UI Automation reads the choice.
+        -->
+        <Style
+            x:Key="ThemeChoiceItem"
+            BasedOn="{StaticResource {x:Type MenuItem}}"
+            TargetType="MenuItem">
+            <Style.Resources>
+                <SolidColorBrush x:Key="CheckBoxBorderBrush" Color="Transparent" />
+                <SolidColorBrush x:Key="CheckBoxBackground" Color="Transparent" />
+            </Style.Resources>
+        </Style>
+
+        <!--  Add game and Find games say why they are off (UI-SPEC section 12.8); on, they have no tooltip.  -->
+        <Style
+            x:Key="AddGameStyle"
+            BasedOn="{StaticResource {x:Type ui:Button}}"
+            TargetType="{x:Type ui:Button}">
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="ToolTip" Value="{x:Static p:Strings.AddGame_Busy}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style
+            x:Key="FindGamesStyle"
+            BasedOn="{StaticResource {x:Type ui:Button}}"
+            TargetType="{x:Type ui:Button}">
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="ToolTip" Value="{x:Static p:Strings.Find_Busy}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <!--  The Settings menu (UI-SPEC section 7): the entries whose flows exist in this plan; the others join with their plans.  -->
         <ContextMenu
             x:Key="SettingsMenu"
@@ -154,22 +192,29 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="{x:Static p:Strings.Menu_Theme}" IsEnabled="False" />
+            <!--  A caption like the one on top of the menu, not an entry that is off.  -->
+            <TextBlock
+                Margin="12,6,12,6"
+                Style="{StaticResource LabelText}"
+                Text="{x:Static p:Strings.Menu_Theme}" />
             <MenuItem
                 Command="{Binding Theme.FollowCommand}"
                 Header="{x:Static p:Strings.Menu_ThemeFollow}"
                 IsCheckable="True"
-                IsChecked="{Binding Theme.IsFollow, Mode=OneWay}" />
+                IsChecked="{Binding Theme.IsFollow, Mode=OneWay}"
+                Style="{StaticResource ThemeChoiceItem}" />
             <MenuItem
                 Command="{Binding Theme.LightCommand}"
                 Header="{x:Static p:Strings.Menu_ThemeLight}"
                 IsCheckable="True"
-                IsChecked="{Binding Theme.IsLight, Mode=OneWay}" />
+                IsChecked="{Binding Theme.IsLight, Mode=OneWay}"
+                Style="{StaticResource ThemeChoiceItem}" />
             <MenuItem
                 Command="{Binding Theme.DarkCommand}"
                 Header="{x:Static p:Strings.Menu_ThemeDark}"
                 IsCheckable="True"
-                IsChecked="{Binding Theme.IsDark, Mode=OneWay}" />
+                IsChecked="{Binding Theme.IsDark, Mode=OneWay}"
+                Style="{StaticResource ThemeChoiceItem}" />
             <Separator />
             <MenuItem Command="{Binding AboutCommand}" Header="{x:Static p:Strings.Menu_About}">
                 <MenuItem.Icon>
@@ -249,7 +294,8 @@
                 <ui:Button
                     x:Name="AddGameButton"
                     Command="{Binding AddGame.Command}"
-                    Content="{x:Static p:Strings.Shell_AddGame}">
+                    Content="{x:Static p:Strings.Shell_AddGame}"
+                    Style="{StaticResource AddGameStyle}">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Add24" />
                     </ui:Button.Icon>
@@ -258,7 +304,8 @@
                     x:Name="FindGamesButton"
                     Margin="8,0,0,0"
                     Command="{Binding FindGames.Command}"
-                    Content="{x:Static p:Strings.Shell_FindGames}">
+                    Content="{x:Static p:Strings.Shell_FindGames}"
+                    Style="{StaticResource FindGamesStyle}">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Search24" />
                     </ui:Button.Icon>
@@ -309,12 +356,14 @@
                         x:Name="FirstRunFindButton"
                         Appearance="Primary"
                         Command="{Binding FindGames.Command}"
-                        Content="{x:Static p:Strings.FirstRun_Find}" />
+                        Content="{x:Static p:Strings.FirstRun_Find}"
+                        Style="{StaticResource FindGamesStyle}" />
                     <ui:Button
                         x:Name="FirstRunAddButton"
                         Margin="8,0,0,0"
                         Command="{Binding AddGame.Command}"
-                        Content="{x:Static p:Strings.FirstRun_Add}" />
+                        Content="{x:Static p:Strings.FirstRun_Add}"
+                        Style="{StaticResource AddGameStyle}" />
                 </StackPanel>
                 <TextBlock
                     x:Name="FirstRunHint"

@@ -445,12 +445,13 @@ public sealed class AboutTests(StaHost host)
             string[] expected =
             [
                 Strings.Menu_ChangeBackupFolder, Strings.Menu_Refresh, Strings.Menu_OpenGamesList, Strings.Menu_Reopen, Strings.Menu_OpenLogFolder,
-                Strings.Menu_Theme, Strings.Menu_ThemeFollow, Strings.Menu_ThemeLight, Strings.Menu_ThemeDark, Strings.Menu_About,
+                Strings.Menu_ThemeFollow, Strings.Menu_ThemeLight, Strings.Menu_ThemeDark, Strings.Menu_About,
             ];
             MenuItem[] items = [.. menu.Items.OfType<MenuItem>()];
             Assert.Equal(expected, items.Select(item => (string)item.Header));
-            // Only the caption over the theme entries is off; the three under it are menu items that show which one is in place.
-            Assert.Equal([Strings.Menu_Theme], items.Where(item => !item.IsEnabled).Select(item => (string)item.Header));
+            // No entry is off: "Theme" over the three theme entries is a caption, and the three show which one is in place.
+            Assert.All(items, item => Assert.True(item.IsEnabled));
+            Assert.Contains(menu.Items.OfType<TextBlock>(), text => text.Text == Strings.Menu_Theme);
             MenuItem[] themes = [.. items.Where(item => (string)item.Header is var header && (header == Strings.Menu_ThemeFollow || header == Strings.Menu_ThemeLight || header == Strings.Menu_ThemeDark))];
             Assert.All(themes, item => Assert.True(item.IsCheckable));
             Assert.Equal([true, false, false], themes.Select(item => item.IsChecked));
