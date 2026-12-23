@@ -628,7 +628,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-264 — A dialog with content of its own keeps its width
 - **Test:** `AddGameFlowTests.The_dialog_keeps_its_width_while_the_player_types`
-- **Why it matters:** APP-13. The dialog took its width from its content, so Add a game grew under the player's hands as a folder was typed and its status line came, and the suggestion list was narrower than it had to be. A dialog with a content view model now has the full dialog width (560) from the start; a dialog of plain text still fits its text.
+- **Why it matters:** APP-13. The dialog took its width from its content, so Add a game grew under the player's hands as a folder was typed and its status line came, and the suggestion list was narrower than it had to be. A dialog with a content view model now has the full dialog width (560) from the start; a dialog of plain text still fits its text. The content asks for 497 units inside that box, which also fits at a display scale of 150 percent, where the border of the dialog takes more room than at 100.
 
 ### BHV-UI-265 — The PCGamingWiki link of Add a game fills the form for a known name and searches for any other
 - **Test:** `WikiButtonTests.Any_other_name_opens_the_search_for_the_trimmed_name_once_and_says_nothing` (and `WikiButtonTests.The_lookup_is_off_while_the_name_is_blank`, `WikiButtonTests.An_exact_name_fills_the_form_over_a_typed_folder_and_opens_nothing`, `WikiButtonTests.An_exact_name_without_a_folder_on_this_PC_keeps_the_typed_folder`, `WikiButtonTests.An_exact_name_pressed_before_this_PC_answered_replaces_the_typed_folder_afterwards`, `WikiButtonTests.A_link_that_is_off_has_no_box_behind_it`)

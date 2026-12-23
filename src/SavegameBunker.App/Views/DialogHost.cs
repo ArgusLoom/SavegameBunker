@@ -20,8 +20,9 @@ namespace SavegameBunker.App.Views;
 /// </remarks>
 internal sealed class DialogHost : IShellDialogs
 {
-    // The maximum width of a dialog (560) less the border and the padding of the library.
-    private const double FullContentWidth = 498;
+    // The maximum width of a dialog (560) less the border and the padding of the library. At 100 percent that leaves 498; at a display
+    // scale of 150 percent the one-unit border takes two device pixels and leaves 497.33, so the content asks for 497.
+    private const double FullContentWidth = 497;
 
     private readonly CommandGate _gate;
     private readonly Dispatcher _dispatcher;
