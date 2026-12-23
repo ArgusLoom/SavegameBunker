@@ -206,7 +206,7 @@
                                 ContextMenu="{DynamicResource GameMenu}"
                                 DataContext="{Binding DataContext.Rows.SelectedRow, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
                                 Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
-                                ToolTip="{Binding Name, StringFormat={x:Static p:Strings.Detail_MoreActions}}">
+                                ToolTip="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource Self}}">
                                 <ui:SymbolIcon Symbol="MoreHorizontal24" />
                             </ui:Button>
                         </StackPanel>
