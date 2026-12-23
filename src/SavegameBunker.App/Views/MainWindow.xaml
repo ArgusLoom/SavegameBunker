@@ -106,6 +106,7 @@
             <!--  The caption on top names the folder the backups go to; it is no entry, and it is absent while none is chosen.  -->
             <TextBlock
                 x:Name="BackupsGoToCaption"
+                MaxWidth="320"
                 Margin="12,6,12,6"
                 Text="{Binding StatusBar.BackupsGoTo, Mode=OneWay}"
                 TextTrimming="CharacterEllipsis"
