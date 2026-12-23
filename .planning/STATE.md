@@ -31,7 +31,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
 Plan: 18 of 18
-Status: waits for the owner: 08-18 Task 3, acceptance of Phase 8 (`08-UAT.md`)
+Status: waits for the owner: 08-18 Task 3, acceptance of Phase 8 (`08-UAT.md`). Owner feedback 2026-12-23: UAT follows later; design somewhat imprecise and overloaded (gap G-1 in that file)
 Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.

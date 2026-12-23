@@ -196,6 +196,8 @@ date:
 
 **Cancel on the running scan** was not reached by an agent.
 
+**Owner, 2026-12-23 (translated from German):** "Cancel during the search" is impossible to test; all 1000 games are scanned within milliseconds. So step 1 needs no answer by hand. Steps 2 to 4 stay open.
+
 result: pending
 observed:
 date:
@@ -472,6 +474,14 @@ date:
 - fail or change: 0
 - not possible: 0
 
+## Owner feedback before the walk-through
+
+2026-12-23, translated from German: "'Cancel during the search' is impossible to test; all 1000 games are scanned within milliseconds. The design as a whole could be better and is still somewhat imprecise / overloaded. Otherwise good work. I will do the UAT as soon as I have time."
+
+This is not the acceptance: every result above stays as it is.
+
 ## Gaps
 
-A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`. None yet.
+A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`.
+
+- **G-1, design (owner, 2026-12-23):** the design as a whole is somewhat imprecise and overloaded. Open: which windows and elements are meant. The UI review points the same way for precision: spacing got its lowest score (2/4, finding 9). It has no finding about overload.
