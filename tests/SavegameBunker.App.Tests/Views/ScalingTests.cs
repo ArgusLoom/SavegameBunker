@@ -621,6 +621,45 @@ public sealed class ScalingTests(StaHost host)
         }));
     }
 
+    // Windows gives a popup three quarters of the height of the screen; on a small one, or at a large scale, that is less than the menu needs.
+    [Fact]
+    [Trait("Behavior", "BHV-UI-302")]
+    public async Task A_menu_that_is_higher_than_its_room_scrolls_and_one_that_fits_does_not()
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(OneBackup());
+            rig.Window.Left = SystemParameters.WorkArea.Left;
+            rig.Window.Top = SystemParameters.WorkArea.Top;
+            await rig.SettleAsync();
+            var row = Visuals.All(rig.Window).OfType<ListViewItem>().Single();
+            ContextMenu game = row.ContextMenu!;
+            game.PlacementTarget = row;
+            game.Placement = PlacementMode.Bottom;
+            var button = Visuals.Get<Button>(rig.Window, "SettingsButton");
+            ContextMenu settings = button.ContextMenu!;
+            settings.PlacementTarget = button;
+
+            foreach (ContextMenu menu in new[] { game, settings })
+            {
+                menu.IsOpen = true;
+                await AssertMenuFitsAsync(rig, menu, 1.0);
+                if (menu == game)
+                {
+                    Assert.All(Visuals.All(menu).OfType<ScrollViewer>(), area => Assert.Equal(0, area.ScrollableHeight));
+                }
+
+                menu.MaxHeight = 220;
+                await rig.SettleAsync();
+                Scaling.AssertPopupFits(menu);
+                menu.IsOpen = false;
+            }
+
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
     private static async Task AssertMenuFitsAsync(WindowRig rig, ContextMenu menu, double factor)
     {
         await rig.SettleAsync();
