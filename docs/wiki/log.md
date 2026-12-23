@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | drop a save folder, the rule
+
+Added BHV-UI-268 (only one existing folder) and 269 (checked off the window thread, only while Add game could start, late answers ignored) to `behaviors/ui-shell.md`.
+
 ## [2026-12-23] update | PCGamingWiki lookup
 
 Added BHV-UI-265 (the link of Add a game), 266 (only PCGamingWiki addresses, failure said in the dialog) and 267 (the link of Change save folder) to `behaviors/ui-shell.md`; BHV-UI-043 in `behaviors/ui-dialogs.md` names them.

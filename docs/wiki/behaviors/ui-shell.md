@@ -17,6 +17,7 @@ sources:
   - .planning/phases/08-remaining-ui/08-02-PLAN.md
   - .planning/phases/08-remaining-ui/08-04-PLAN.md
   - .planning/phases/08-remaining-ui/08-05-PLAN.md
+  - .planning/phases/08-remaining-ui/08-06-PLAN.md
   - 11887e8
 ---
 
@@ -637,3 +638,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-267 — Change save folder has the PCGamingWiki link for its game
 - **Test:** `ChangeSaveFolderFlowTests.The_link_opens_the_PCGamingWiki_search_for_the_game_of_the_dialog_and_changes_nothing` (and `WikiButtonTests.The_link_of_Change_save_folder_is_in_the_dialog_and_says_a_failure_there`)
 - **Why it matters:** APP-13, UI-SPEC section 9, artboard 30. A player whose game is blocked has to find where it really saves. The link opens the search for the game's name, leaves the dialog open and changes nothing.
+
+### BHV-UI-268 — Only one existing folder is a save folder that can be dropped
+- **Test:** `DropFolderTests.One_existing_folder_is_accepted_with_its_path` (and `DropFolderTests.Anything_but_one_existing_folder_is_refused`)
+- **Why it matters:** APP-13, T-08-10, [BHV-UI-029](ui-main-window.md). The drag payload comes from another program. Exactly one path that is an existing folder is accepted; no payload, several items, a blank path, a file, a shortcut, a missing folder and a path that is no path are refused.
+
+### BHV-UI-269 — A dragged folder is accepted only after it was checked off the window thread, and only while Add game could start
+- **Test:** `DropTargetTests.A_folder_is_accepted_only_after_the_check_answered` (and `DropTargetTests.The_folder_check_does_not_run_on_the_window_thread`, `DropTargetTests.A_refused_payload_shows_nothing_and_adds_nothing`, `DropTargetTests.While_Add_game_is_off_a_folder_shows_nothing_and_a_drop_adds_nothing`, `DropTargetTests.Leave_ends_the_drag_and_an_answer_that_comes_after_it_shows_nothing`, `DropTargetTests.An_answer_that_is_waiting_when_the_pointer_leaves_shows_nothing`, `DropTargetTests.A_move_from_one_part_of_the_window_to_another_keeps_the_overlay_and_checks_once`, `DropTargetTests.The_answer_for_an_earlier_drag_does_not_count_for_a_newer_one`, `DropTargetTests.A_drop_hides_the_overlay_at_once_and_adds_the_folder_after_the_second_check`, `DropTargetTests.An_answer_that_comes_after_the_drop_shows_nothing`, `DropTargetTests.The_paths_of_a_payload_are_its_file_drop_and_a_payload_that_fails_has_none`)
+- **Why it matters:** APP-13, O-01, T-08-11. A dragged folder can be on a network share, so the check runs on the thread pool and nothing is accepted until it answers. While something runs, a dialog is open or the list is not loaded, the folder is not accepted; this is read again on every move of the pointer. An answer for a drag that left the window, was dropped or gave way to a newer drag shows nothing. WPF says Leave and Enter each time the pointer crosses from one part of the window to another, so a Leave takes effect one turn of the UI thread later and an Enter with the same files before that takes it back: the overlay does not flicker. A drop checks again and then opens Add a game, unless that was switched off meanwhile.
