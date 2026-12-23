@@ -218,6 +218,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
@@ -309,6 +310,61 @@
                     </ItemsControl>
                 </ScrollViewer>
             </Border>
+
+                <!--  What was left out: two rows, closed at first and absent without anything to tell.  -->
+                <StackPanel Grid.Row="2">
+                    <Expander
+                        x:Name="FindAlready"
+                        Margin="0,8,0,0"
+                        Header="{Binding AlreadyText, Mode=OneWay}">
+                        <Expander.Style>
+                            <Style BasedOn="{StaticResource {x:Type Expander}}" TargetType="Expander">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AlreadyText}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Expander.Style>
+                        <TextBlock
+                            Style="{StaticResource LabelText}"
+                            Text="{x:Static p:Strings.Find_AlreadyNote}"
+                            TextWrapping="Wrap" />
+                    </Expander>
+                    <Expander
+                        x:Name="FindLeftOut"
+                        Margin="0,4,0,0"
+                        Header="{Binding LeftOutText, Mode=OneWay}">
+                        <Expander.Style>
+                            <Style BasedOn="{StaticResource {x:Type Expander}}" TargetType="Expander">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding LeftOutText}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Expander.Style>
+                        <ScrollViewer MaxHeight="72" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl Focusable="False" ItemsSource="{Binding LeftOut}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,4">
+                                            <TextBlock
+                                                Style="{StaticResource BodyText}"
+                                                Text="{Binding Mode=OneWay}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip="{Binding Mode=OneWay}" />
+                                            <TextBlock
+                                                Style="{StaticResource LabelText}"
+                                                Text="{x:Static p:Strings.Find_LeftOutShared}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Expander>
+                </StackPanel>
             </Grid>
         </DataTemplate>
 

@@ -84,7 +84,9 @@ internal sealed class CatalogChanges
         return edit.Kind switch
         {
             CatalogEditKind.AddGame => Format(Strings.Edit_Again_AddGame, edit.GameName ?? string.Empty),
-            CatalogEditKind.AddGames => Format(Strings.Edit_Again_AddGames, edit.Count.ToString(CultureInfo.CurrentCulture)),
+            CatalogEditKind.AddGames => edit.Count == 1
+                ? Strings.Edit_Again_AddGames_One
+                : Format(Strings.Edit_Again_AddGames, edit.Count.ToString(CultureInfo.CurrentCulture)),
             CatalogEditKind.ChangeSaveFolder => Format(Strings.Edit_Again_ChangeSaveFolder, edit.GameName ?? string.Empty),
             CatalogEditKind.RemoveGame => Format(Strings.Edit_Again_RemoveGame, edit.GameName ?? string.Empty),
             CatalogEditKind.ChangeBackupFolder => Strings.Edit_Again_ChangeBackupFolder,
@@ -94,20 +96,21 @@ internal sealed class CatalogChanges
 
     /// <summary>
     /// Applies <paramref name="change"/> to the catalog the session holds and writes the result, in a queued operation of kind
-    /// CatalogWrite. A busy queue does not start it and nothing changes. A refusal is a dialog that is closed when this returns.
+    /// CatalogWrite. A busy queue does not start it and nothing changes. A refusal is a dialog that is closed when this returns. A change
+    /// that returns null found nothing to do, and nothing is written.
     /// </summary>
     public async Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(edit);
-        var done = new TaskCompletionSource<CatalogSaveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var done = new TaskCompletionSource<CatalogSaveResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
         StartResult start = _engine.Queue.TryStart(new OperationRequest(OperationKind.CatalogWrite, (_, token) => RunAsync(change, edit, done, token)));
         if (!start.IsStarted)
         {
             return new CatalogChangeResult(CatalogChangeOutcome.Busy);
         }
 
-        CatalogSaveResult result;
+        CatalogSaveResult? result;
         try
         {
             result = await done.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -121,6 +124,12 @@ internal sealed class CatalogChanges
 #pragma warning restore CA1031
         {
             return new CatalogChangeResult(CatalogChangeOutcome.Faulted);
+        }
+
+        if (result is null)
+        {
+            await _showCatalog(_engine.CurrentCatalog).ConfigureAwait(false);
+            return new CatalogChangeResult(CatalogChangeOutcome.Unchanged);
         }
 
         if (result.IsSaved)
@@ -142,12 +151,13 @@ internal sealed class CatalogChanges
 
     // The body of the operation. The result, or the failure that stopped it, reaches the caller through the task; a failure is
     // thrown again so the queue reports it to the status text as it does for any operation.
-    private async Task RunAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult> done, CancellationToken token)
+    private async Task RunAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult?> done, CancellationToken token)
     {
         try
         {
-            CatalogData data = change(_engine.CurrentCatalog.Data) ?? _engine.CurrentCatalog.Data;
-            done.TrySetResult(await _engine.SaveCatalogAsync(data, edit, token).ConfigureAwait(false));
+            done.TrySetResult(change(_engine.CurrentCatalog.Data) is { } data
+                ? await _engine.SaveCatalogAsync(data, edit, token).ConfigureAwait(false)
+                : null);
         }
         catch (OperationCanceledException)
         {
@@ -198,7 +208,8 @@ internal sealed class CatalogChanges
                 return new DialogRequest(
                     Strings.Dialog_CatalogNotSaved_Title,
                     DialogSeverity.Error,
-                    [Messages.Describe(error)],
+                    // Find games adds several games in one write, so it says that they all have to be added again.
+                    [edit.Kind == CatalogEditKind.AddGames ? Messages.Describe(error) + " " + Again(edit) : Messages.Describe(error)],
                     [CloseButton(isDefault: true)]);
         }
     }

@@ -19,14 +19,19 @@ internal sealed class FindGamesFlow
 {
     private const string AddId = "add";
     private const string CancelId = "cancel";
+    private const string ManualId = "manual";
+    private const string CloseId = "close";
 
     private readonly ShellContext _context;
+    private readonly AddGameFlow _addGame;
 
-    /// <summary>Creates the flow and its command over the shell's services.</summary>
-    public FindGamesFlow(ShellContext context)
+    /// <summary>Creates the flow and its command over the shell's services; <paramref name="addGame"/> is offered when nothing is found.</summary>
+    public FindGamesFlow(ShellContext context, AddGameFlow addGame)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(addGame);
         _context = context;
+        _addGame = addGame;
         Command = context.Gate.MakeStart(Start, () => context.Catalog() is { Fatal: null });
     }
 
@@ -46,7 +51,7 @@ internal sealed class FindGamesFlow
 
         if (found.Hits.Count == 0)
         {
-            Say(Strings.Find_NothingTitle);
+            await ShowNothingFoundAsync(cancellationToken).ConfigureAwait(false);
             return;
         }
 
@@ -65,6 +70,34 @@ internal sealed class FindGamesFlow
         if (await _context.Dialogs.ShowAsync(request, cancellationToken).ConfigureAwait(false) == AddId && content.AddState.IsEnabled)
         {
             await AddAsync([.. content.Hits.Where(row => row.IsTicked).Select(row => row.Hit)], cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    // No list and so no control for one (UI-SPEC section 9): what was checked, why nothing is offered, and the way to add a game by hand.
+    private async Task ShowNothingFoundAsync(CancellationToken cancellationToken)
+    {
+        int table = KnownGamesCatalog.All.Count;
+        string checkedText = table == 1
+            ? Strings.Find_NothingBody_One
+            : ShellViewModel.Format(Strings.Find_NothingBody, SizeFormat.Count(table, CultureInfo.CurrentCulture));
+        var request = new DialogRequest(
+            Strings.Find_NothingTitle,
+            DialogSeverity.Info,
+            [checkedText, Strings.Find_NothingReason],
+            [
+                new DialogButton(ManualId, Strings.FirstRun_Add),
+                new DialogButton(CloseId, Strings.Dialog_Close, IsDefault: true, IsDismiss: true),
+            ]);
+        if (await _context.Dialogs.ShowAsync(request, cancellationToken).ConfigureAwait(false) == ManualId)
+        {
+            // Through the command, so the gate has its say and the add flow is the flow in flight.
+            _context.Ui.Post(() =>
+            {
+                if (_addGame.Command.CanExecute(null))
+                {
+                    _addGame.Command.Execute(null);
+                }
+            });
         }
     }
 
@@ -133,16 +166,22 @@ internal sealed class FindGamesFlow
         }
 
         ScanResult? found = await done.Task.ConfigureAwait(false);
+        if ((endedByPlayer || pressed) && !cancellationToken.IsCancellationRequested)
+        {
+            Say(Strings.Find_Cancelled);
+        }
 
         // The result is set inside the operation, so the write that may follow would still find the queue busy with it.
         await _context.Engine.Queue.UserWorkEnded.ConfigureAwait(false);
         return cancelled ? null : found;
     }
 
-    // One write for all the picks. What the list holds by then is read inside the write: a game whose id or folder is in it is left out.
+    // One write for all the picks. What the list holds by then is read inside the write: a game whose id or folder is in it is left out,
+    // and the player is told which (BHV-UI-046).
     private async Task AddAsync(IReadOnlyList<ScanHit> picks, CancellationToken cancellationToken)
     {
         List<ScanHit> added = [];
+        List<string> taken = [];
         CatalogChangeResult result = await _context.Changes
             .ApplyAsync(
                 data =>
@@ -151,8 +190,19 @@ internal sealed class FindGamesFlow
                     HashSet<string> folders = new(
                         data.Games.Select(game => _context.Engine.ResolveSaveFolder(game.SaveDirTemplate)).OfType<string>().Select(Path.TrimEndingDirectorySeparator),
                         WindowsPathComparer.Instance);
-                    added.AddRange(picks.Where(hit => ids.Add(hit.GameId) && folders.Add(Path.TrimEndingDirectorySeparator(hit.ResolvedPath))));
-                    return data with
+                    foreach (ScanHit hit in picks)
+                    {
+                        if (ids.Add(hit.GameId) && folders.Add(Path.TrimEndingDirectorySeparator(hit.ResolvedPath)))
+                        {
+                            added.Add(hit);
+                        }
+                        else
+                        {
+                            taken.Add(hit.DisplayName);
+                        }
+                    }
+
+                    return added.Count == 0 ? null : data with
                     {
                         Games = [.. data.Games, .. added.Select(hit => new CatalogGame(hit.GameId, hit.DisplayName, _context.Engine.ToSaveTemplate(hit.ResolvedPath)))],
                     };
@@ -164,19 +214,45 @@ internal sealed class FindGamesFlow
         {
             Say(Strings.Find_Busy);
         }
-        else if (result.Outcome == CatalogChangeOutcome.Saved && added.Count > 0)
+        else if (result.Outcome is CatalogChangeOutcome.Saved or CatalogChangeOutcome.Unchanged)
         {
-            // Posted after the new list, which the writer path posted before it returned.
-            _context.Ui.Post(() => ShowAdded(added));
+            if (added.Count > 0)
+            {
+                // Posted after the new list, which the writer path posted before it returned. With games left out, the dialog
+                // below is the one report of this act.
+                _context.Ui.Post(() => ShowAdded(added, announce: taken.Count == 0));
+            }
+
+            if (taken.Count > 0)
+            {
+                await _context.Dialogs.ShowAsync(TakenDialog(added.Count, taken), cancellationToken).ConfigureAwait(false);
+            }
         }
     }
 
+    private static DialogRequest TakenDialog(int added, List<string> taken) => new(
+        added switch
+        {
+            0 => Strings.Find_TakenTitle_Nothing,
+            1 => Strings.Find_TakenTitle_One,
+            _ => ShellViewModel.Format(Strings.Find_TakenTitle, SizeFormat.Count(added, CultureInfo.CurrentCulture)),
+        },
+        DialogSeverity.Info,
+        [Strings.Find_TakenBody],
+        [new DialogButton(CloseId, Strings.Dialog_Close, IsDefault: true, IsDismiss: true)],
+        Entries: taken);
+
     // A search that would hide one of the new games is cleared, so what was just added is seen.
-    private void ShowAdded(List<ScanHit> added)
+    private void ShowAdded(List<ScanHit> added, bool announce)
     {
         if (added.Any(hit => !hit.DisplayName.Contains(_context.Rows.SearchText, StringComparison.CurrentCultureIgnoreCase)))
         {
             _context.Rows.SearchText = string.Empty;
+        }
+
+        if (!announce)
+        {
+            return;
         }
 
         _context.Snackbar.Show(added.Count == 1

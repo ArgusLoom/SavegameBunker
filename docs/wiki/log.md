@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | Find games: left out, nothing found, taken meanwhile (08-10)
+
+New entries BHV-UI-285 and BHV-UI-286 in `behaviors/ui-shell.md`; BHV-UI-281 and 282 changed. A scan with no new hit is a dialog with "Add a game manually…" instead of a message, a cancelled scan says so, and the writer says "Please add the games again" also after a refused layout. `behaviors/ui-dialogs.md`: BHV-UI-044 to 046 name their v2 coverage.
+
 ## [2026-12-23] update | Find games results order (08-10)
 
 New entry BHV-UI-284 in `behaviors/ui-shell.md`: the results list the last played game first, count the games, and offer Select all and Select none.

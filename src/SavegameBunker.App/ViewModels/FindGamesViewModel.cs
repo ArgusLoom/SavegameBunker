@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
+using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.ViewModels;
@@ -86,6 +87,18 @@ internal sealed class FindGamesViewModel
             : ShellViewModel.Format(Strings.Find_Found, SizeFormat.Count(Hits.Count, CultureInfo.CurrentCulture));
         SelectAllCommand = new RelayCommand(() => TickAll(true));
         SelectNoneCommand = new RelayCommand(() => TickAll(false));
+        if (found.SkippedAlreadyKnown > 0)
+        {
+            AlreadyText = ShellViewModel.Format(Strings.Find_Already, SizeFormat.Count(found.SkippedAlreadyKnown, CultureInfo.CurrentCulture));
+        }
+
+        if (found.SkippedSharedIds.Count > 0)
+        {
+            // The scan names these by id; the player knows them by the names of the bundled table.
+            Dictionary<string, string> names = KnownGamesCatalog.All.ToDictionary(game => game.Id, game => game.DisplayName, StringComparer.Ordinal);
+            LeftOut = [.. found.SkippedSharedIds.Select(id => names.GetValueOrDefault(id, id))];
+            LeftOutText = ShellViewModel.Format(Strings.Find_LeftOut, SizeFormat.Count(LeftOut.Count, CultureInfo.CurrentCulture));
+        }
         foreach (FindGamesHit hit in Hits)
         {
             hit.PropertyChanged += OnTick;

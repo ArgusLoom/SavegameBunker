@@ -26,8 +26,11 @@ public sealed class FindGamesFlowTests
 
     private static FakeEngine Two() => new(("alpha", "Alpha Quest"), ("beta", "Beta Quest"));
 
+    // One time for all, so the name alone orders these hits.
+    private static readonly DateTime ThreeDaysAgo = DateTime.UtcNow.AddDays(-3);
+
     private static ScanHit Hit(string id, string name, string? folder = null) =>
-        new(id, name, folder ?? "C:/fake/found/" + id, 1, 2048, DateTime.UtcNow.AddDays(-3));
+        new(id, name, folder ?? "C:/fake/found/" + id, 1, 2048, ThreeDaysAgo);
 
     private static ScanResult Found(params ScanHit[] hits) => new(hits, [], 0);
 
@@ -375,8 +378,8 @@ public sealed class FindGamesFlowTests
     {
         FakeEngine engine = Two();
         ScanHit first = Hit("new-one", "A New One");
-        ScanHit second = Hit("new-two", "B New Two") with { LastPlayedUtc = first.LastPlayedUtc };
-        ScanHit third = Hit("new-three", "C New Three") with { LastPlayedUtc = first.LastPlayedUtc };
+        ScanHit second = Hit("new-two", "B New Two");
+        ScanHit third = Hit("new-three", "C New Three");
         engine.GamesScan = (_, _) => Found(first, second, third);
         FindGamesViewModel? results = null;
         FakeDialogs dialogs = Waiting();
@@ -472,7 +475,7 @@ public sealed class FindGamesFlowTests
 
             // The list gains the games while the results are open, as a change of the file that was read again does.
             CatalogData data = engine.Catalog.Data;
-            CatalogGame[] meanwhile = [new("NEW-BETA", "Beta of the file", "C:/fake/other/beta"), new("new-alpha", "Alpha of the file", "C:/fake/other/alpha")];
+            CatalogGame[] meanwhile = [new("new-beta", "Beta of the file", "C:/fake/other/beta"), new("new-alpha", "Alpha of the file", "C:/fake/other/alpha")];
             _ = engine.SaveCatalogAsync(data with { Games = [.. data.Games, .. meanwhile.Take(both ? 2 : 1)] }, new CatalogEdit(CatalogEditKind.AddGame, null, 1), Ct);
             engine.Saves.Clear();
             return "add";
@@ -489,7 +492,7 @@ public sealed class FindGamesFlowTests
         Assert.Equal([Strings.Dialog_Close], taken.Buttons.Select(button => button.Text));
         Assert.Equal(string.Empty, shell.Snackbar.Text);
         Assert.Equal(
-            both ? ["alpha", "beta", "NEW-BETA", "new-alpha"] : ["alpha", "beta", "NEW-BETA", "new-alpha"],
+            ["alpha", "beta", "new-beta", "new-alpha"],
             engine.Catalog.Data.Games.Select(game => game.Id));
         Assert.Equal("Beta of the file", engine.Catalog.Data.Games[2].DisplayName);
         if (both)

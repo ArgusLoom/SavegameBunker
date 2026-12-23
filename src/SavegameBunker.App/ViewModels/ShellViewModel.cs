@@ -79,7 +79,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             engine, ui, dialogs, platform, gate, _changes, Rows, Detail, _sweep, Snackbar, clock, () => _catalog, ObserveAsync, task => FlowTask = task);
         AddGame = new AddGameFlow(context);
         RemoveGame = new RemoveGameFlow(context);
-        FindGames = new FindGamesFlow(context);
+        FindGames = new FindGamesFlow(context, AddGame);
         _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)), copyYield, clock);
         _actions = new ShellActions(
             engine, ui, clock, dialogs, gate, _sweep, Rows, Band, Detail, Snackbar, _chooser, _changes, _rootChange,
