@@ -6,6 +6,8 @@ using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
+using SavegameBunker.Core.KnownGames;
+using SavegameBunker.Core.Scan;
 using Wpf.Ui.Appearance;
 
 namespace SavegameBunker.App.Tests.Views;
@@ -102,6 +104,103 @@ public sealed class ScalingTests(StaHost host)
                 return Task.CompletedTask;
             },
             new FakeEngine((LongId, LongName)));
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-258")]
+    public Task The_scanning_dialog_of_Find_games_stays_inside_the_window(double factor, ApplicationTheme theme)
+    {
+        var hold = new FakeEngine.Gate();
+        var engine = new FakeEngine(("alpha", "Alpha Quest"))
+        {
+            GamesScan = (_, progress) =>
+            {
+                progress!.Report(new ScanProgress(3, 500, 12, LongName));
+                return new ScanResult([], [], 0);
+            },
+            GamesScanHold = hold,
+        };
+        return AssertDialogFitsAsync(factor, theme, Find, async (rig, dialog) =>
+        {
+            await rig.UntilAsync(() => Visuals.Get<TextBlock>(dialog, "ScanCurrent").Text.Length > 0);
+        }, engine);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-258")]
+    public Task Nothing_found_by_Find_games_stays_inside_the_window(double factor, ApplicationTheme theme) =>
+        AssertDialogFitsAsync(factor, theme, Find);
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-258")]
+    public Task The_results_of_Find_games_scroll_in_their_list_and_keep_the_count_and_the_buttons_in_view(double factor, ApplicationTheme theme)
+    {
+        // Two hundred characters of folder, and twelve games with names of 85.
+        string folder = "C:/Users/Player/" + string.Join("/", Enumerable.Repeat("Another folder of saves", 8));
+        ScanHit[] hits =
+        [
+            .. Enumerable.Range(10, 12).Select(number =>
+                new ScanHit("new-" + number, number + LongName[2..], folder + "/" + number, 1, 45_000_000, DateTime.UtcNow.AddDays(-number))),
+        ];
+        var engine = new FakeEngine(("alpha", "Alpha Quest"))
+        {
+            GamesScan = (_, _) => new ScanResult(hits, [.. KnownGamesCatalog.All.Take(6).Select(game => game.Id)], 4),
+        };
+        return AssertDialogFitsAsync(
+            factor,
+            theme,
+            Find,
+            async (rig, dialog) =>
+            {
+                await AssertResultsAsync(rig, dialog);
+                TextBlock detail = Visuals.All(dialog).OfType<TextBlock>().First(text => text.Name == "FindHitDetail");
+                Assert.Equal(TextTrimming.CharacterEllipsis, detail.TextTrimming);
+                TextBlock name = Visuals.All(dialog).OfType<TextBlock>().First(text => text.Name == "FindHitName");
+                Assert.Equal(TextTrimming.CharacterEllipsis, name.TextTrimming);
+                Assert.Equal(name.Text, name.ToolTip);
+
+                // Opened, a row takes its room from the list and nothing leaves the window; one row is open at a time.
+                var already = Visuals.Get<Expander>(dialog, "FindAlready");
+                var leftOut = Visuals.Get<Expander>(dialog, "FindLeftOut");
+                leftOut.IsExpanded = true;
+                await rig.SettleAsync();
+                Scaling.AssertFits(dialog, rig.Window);
+                await AssertResultsAsync(rig, dialog);
+                already.IsExpanded = true;
+                await rig.SettleAsync();
+                Assert.False(leftOut.IsExpanded);
+                Scaling.AssertFits(dialog, rig.Window);
+                await AssertResultsAsync(rig, dialog);
+            },
+            engine);
+    }
+
+    private static Task Find(WindowRig rig)
+    {
+        rig.Shell.FindGames.Command.Execute(null);
+        return Task.CompletedTask;
+    }
+
+    // The count, Select all and Select none are seen without any scrolling, the dialog itself does not scroll, and the list does, with
+    // at least one whole row in view.
+    private static async Task AssertResultsAsync(WindowRig rig, ShellDialog dialog)
+    {
+        await rig.SettleAsync();
+        var middle = Visuals.Get<ScrollViewer>(dialog, "DialogScroll");
+        Assert.Equal(0, middle.ScrollableHeight);
+        foreach (string name in new[] { "FindHeading", "FindSelectAll", "FindSelectNone", "FindAlready", "FindLeftOut" })
+        {
+            var element = Visuals.Get<FrameworkElement>(dialog, name);
+            Rect bounds = element.TransformToAncestor(middle).TransformBounds(new Rect(element.RenderSize));
+            Assert.True(bounds.Top > -0.5 && bounds.Bottom < middle.ActualHeight + 0.5, $"{name} at {bounds} of {middle.ActualHeight}.");
+        }
+
+        var list = Visuals.Get<ScrollViewer>(dialog, "FindList");
+        Assert.True(list.ScrollableHeight > 0, "The list does not scroll.");
+        Assert.True(list.ViewportHeight >= 44, $"The list shows {list.ViewportHeight}, less than one row.");
+    }
 
     [Theory]
     [MemberData(nameof(Cases))]

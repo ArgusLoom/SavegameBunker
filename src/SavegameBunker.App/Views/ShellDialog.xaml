@@ -254,7 +254,7 @@
                 BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
                 BorderThickness="1"
                 CornerRadius="4">
-                <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="FindList" MaxHeight="220" VerticalScrollBarVisibility="Auto">
                     <ItemsControl
                         x:Name="FindHits"
                         Margin="12,0,16,0"
