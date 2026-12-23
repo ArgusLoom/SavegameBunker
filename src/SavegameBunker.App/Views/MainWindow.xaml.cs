@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core.Settings;
@@ -20,6 +21,9 @@ public sealed partial class MainWindow : FluentWindow
     private bool _closeAllowed;
     private bool _forceClose;
 
+    /// <summary>What a drag over the window may do; the overlay shows it.</summary>
+    internal DropTarget DropTarget { get; }
+
     /// <summary>Creates the window over the view model the composition root built.</summary>
     internal MainWindow(ShellViewModel shell, DialogHost dialogs)
     {
@@ -29,6 +33,7 @@ public sealed partial class MainWindow : FluentWindow
         DataContext = shell;
         InitializeComponent();
         dialogs.Attach(DialogHostElement);
+        DropTarget = new DropTarget(shell.AddGame.Command, WpfDispatcher.ForCurrentThread());
 
         // Esc closes the snackbar when no dialog is open; a dialog takes Esc for itself before it reaches the window.
         PreviewKeyDown += (_, e) =>

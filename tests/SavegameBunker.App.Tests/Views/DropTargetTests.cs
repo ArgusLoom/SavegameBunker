@@ -1,20 +1,30 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Shapes;
+using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Operations;
+using Wpf.Ui.Appearance;
+using Path = System.IO.Path;
 
 namespace SavegameBunker.App.Tests.Views;
 
-/// <summary>APP-13: what a drag over the window may do, and when its answer still counts.</summary>
+/// <summary>APP-13: what a drag over the window may do, when its answer still counts, and what the window shows and does with it.</summary>
 [Collection(StaFixtureDefinition.Name)]
-public sealed class DropTargetTests(StaHost host)
+public sealed class DropTargetTests(StaHost host) : IDisposable
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private readonly string _root = Directory.CreateTempSubdirectory("sgb-drop-").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
 
     [Fact]
     [Trait("Behavior", "BHV-UI-269")]
@@ -240,6 +250,172 @@ public sealed class DropTargetTests(StaHost host)
         Assert.Equal<IEnumerable<string>?>(files, DropTarget.PathsOf(new DataObject(DataFormats.FileDrop, files)));
         Assert.Null(DropTarget.PathsOf(new DataObject(DataFormats.UnicodeText, "D:/Saves")));
         Assert.Null(DropTarget.PathsOf(new FailingData()));
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-270")]
+    public async Task The_window_is_tinted_with_a_dashed_accent_border_and_a_card_that_names_the_folder(ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        string folder = Folder("Ashen Harbor");
+        await host.InvokeAsync(async () =>
+        {
+            ThemeTokens.Attach(Application.Current);
+            ApplicationTheme before = ApplicationThemeManager.GetAppTheme();
+            ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            try
+            {
+                using WindowRig rig = await OpenAsync();
+                rig.Window.Width = rig.Window.MinWidth;
+                rig.Window.Height = rig.Window.MinHeight;
+                await rig.SettleAsync();
+                var overlay = Visuals.Get<Grid>(rig.Window, "DropOverlay");
+                Assert.False(overlay.IsVisible);
+
+                await rig.Window.DropTarget.EnterAsync([folder]);
+                await rig.SettleAsync();
+
+                Assert.True(overlay.IsVisible);
+                Assert.False(overlay.IsHitTestVisible);
+                var content = (FrameworkElement)rig.Window.Content;
+                Assert.Equal(content.ActualWidth, overlay.ActualWidth, 0.5);
+                Assert.Equal(content.ActualHeight, overlay.ActualHeight, 0.5);
+                object accent = Application.Current.Resources["SavegameBunkerAccentBrush"];
+                var tint = Visuals.Get<Rectangle>(rig.Window, "DropTint");
+                Assert.Same(accent, tint.Fill);
+                Assert.InRange(tint.Opacity, 0.05, 0.2);
+                var border = Visuals.Get<Rectangle>(rig.Window, "DropBorder");
+                Assert.Same(accent, border.Stroke);
+                Assert.NotEmpty(border.StrokeDashArray);
+                TextBlock title = Visuals.Get<TextBlock>(rig.Window, "DropTitle");
+                Assert.Equal("Drop to add this save folder as a game", title.Text);
+                TextBlock path = Visuals.Get<TextBlock>(rig.Window, "DropPath");
+                Assert.Equal(StatusBarViewModel.CutAtFront(folder), path.Text);
+                Assert.EndsWith("Ashen Harbor", path.Text, StringComparison.Ordinal);
+                Assert.Equal(folder, path.ToolTip);
+                Assert.True(title.IsVisible && title.ActualWidth > 0 && path.IsVisible && path.ActualWidth > 0);
+                Scaling.AssertFits(Visuals.Get<Border>(rig.Window, "DropCard"), rig.Window);
+
+                rig.Window.DropTarget.Leave();
+                await rig.SettleAsync();
+                Assert.False(overlay.IsVisible);
+                Assert.Empty(host.Binding.Errors);
+            }
+            finally
+            {
+                ApplicationThemeManager.Apply(before, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            }
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-271")]
+    public async Task The_window_answers_a_drag_over_any_part_of_it_the_search_box_too_and_a_drop_opens_Add_a_game()
+    {
+        host.Binding.Clear();
+        string folder = Folder("Saves");
+        string file = Path.Combine(_root, "slot1.sav");
+        await File.WriteAllTextAsync(file, "x", Ct);
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await OpenAsync();
+            var overlay = Visuals.Get<Grid>(rig.Window, "DropOverlay");
+
+            // A text box takes drags itself, so the window has to answer before it does.
+            var box = Visuals.Get<FrameworkElement>(rig.Window, "SearchBox");
+
+            foreach (IDataObject refused in new IDataObject[] { Files(file), Files(folder, _root), new DataObject(DataFormats.UnicodeText, folder), new FailingData() })
+            {
+                Assert.Equal(DragDropEffects.None, Raise(box, DragDrop.PreviewDragEnterEvent, refused));
+                await rig.SettleAsync();
+                Assert.Equal(DragDropEffects.None, Raise(box, DragDrop.PreviewDragOverEvent, refused));
+                Assert.False(overlay.IsVisible);
+                Assert.Equal(DragDropEffects.None, Raise(box, DragDrop.PreviewDropEvent, refused));
+            }
+
+            Raise(box, DragDrop.PreviewDragEnterEvent, Files(folder));
+            await rig.UntilAsync(() => overlay.IsVisible);
+            Assert.Equal(DragDropEffects.Copy, Raise(box, DragDrop.PreviewDragOverEvent, Files(folder)));
+
+            // From one part of the window to the next: Leave, then at once Enter.
+            Raise(box, DragDrop.PreviewDragLeaveEvent, Files(folder));
+            Assert.Equal(DragDropEffects.Copy, Raise(overlay, DragDrop.PreviewDragEnterEvent, Files(folder)));
+            await rig.SettleAsync();
+            Assert.True(overlay.IsVisible);
+
+            // Out of the window: Leave and nothing after it.
+            Raise(box, DragDrop.PreviewDragLeaveEvent, Files(folder));
+            await rig.SettleAsync();
+            Assert.False(overlay.IsVisible);
+            Assert.Empty(Dialogs(rig));
+
+            Raise(box, DragDrop.PreviewDragEnterEvent, Files(folder));
+            await rig.UntilAsync(() => overlay.IsVisible);
+            Assert.Equal(DragDropEffects.Copy, Raise(box, DragDrop.PreviewDropEvent, Files(folder)));
+            Assert.False(overlay.IsVisible);
+            await rig.UntilAsync(() => Dialogs(rig).Any(dialog => dialog.IsLoaded));
+            Assert.Equal(folder, AddGameOf(Dialogs(rig).Single()).Choice.Folder);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-272")]
+    public async Task A_dropped_folder_opens_Add_a_game_with_the_folder_and_no_name_and_a_drop_on_an_open_dialog_opens_nothing()
+    {
+        host.Binding.Clear();
+        string folder = Folder("Saves");
+        string other = Folder("Other");
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await OpenAsync();
+
+            await rig.Window.DropTarget.DropAsync([folder]);
+            await rig.UntilAsync(() => Dialogs(rig).Any(dialog => dialog.IsLoaded));
+            AddGameViewModel content = AddGameOf(Dialogs(rig).Single());
+            Assert.Equal(folder, content.Choice.Folder);
+            Assert.Equal(string.Empty, content.Name);
+            Assert.Equal(folder, Visuals.Get<TextBox>(Dialogs(rig).Single(), "FolderBox").Text);
+
+            await rig.Window.DropTarget.EnterAsync([other]);
+            await rig.SettleAsync();
+            Assert.False(rig.Window.DropTarget.Accepts);
+            Assert.False(Visuals.Get<Grid>(rig.Window, "DropOverlay").IsVisible);
+            await rig.Window.DropTarget.DropAsync([other]);
+            await rig.SettleAsync();
+
+            Assert.Same(content, AddGameOf(Assert.Single(Dialogs(rig))));
+            Assert.Equal(folder, content.Choice.Folder);
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    private string Folder(string name) => Directory.CreateDirectory(Path.Combine(_root, name)).FullName;
+
+    private static Task<WindowRig> OpenAsync() => WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+
+    private static List<ShellDialog> Dialogs(WindowRig rig) => [.. Visuals.All(rig.Window).OfType<ShellDialog>()];
+
+    private static AddGameViewModel AddGameOf(ShellDialog dialog) => Assert.IsType<AddGameViewModel>(((DialogRequest)dialog.DataContext).Content);
+
+    private static DataObject Files(params string[] paths) => new(DataFormats.FileDrop, paths);
+
+    // Raises a drag event as WPF does for a drag of another program, and returns the effect the handlers answered with. WPF has no
+    // public constructor for the arguments, and no test can start a drag without the mouse.
+    private static DragDropEffects Raise(UIElement over, RoutedEvent routed, IDataObject data)
+    {
+        var args = (DragEventArgs)Activator.CreateInstance(
+            typeof(DragEventArgs),
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null,
+            [data, DragDropKeyStates.LeftMouseButton, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link, over, new Point()],
+            culture: null)!;
+        args.RoutedEvent = routed;
+        over.RaiseEvent(args);
+        Assert.True(args.Handled, $"The window did not answer {routed.Name}.");
+        return args.Effects;
     }
 
     // The folder check of a test: it takes any one path for a folder, and it can be held back.

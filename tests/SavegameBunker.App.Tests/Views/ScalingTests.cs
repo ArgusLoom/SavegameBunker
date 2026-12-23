@@ -73,6 +73,28 @@ public sealed class ScalingTests(StaHost host)
                 await rig.UntilAsync(() => content.AddState.IsEnabled);
             });
 
+    [Theory]
+    [MemberData(nameof(Cases))]
+    [Trait("Behavior", "BHV-UI-270")]
+    public async Task The_card_of_a_dragged_folder_with_a_long_path_stays_inside_the_window(double factor, ApplicationTheme theme)
+    {
+        host.Binding.Clear();
+        using AppWorld world = AppWorld.Create();
+        DirectoryInfo root = Directory.CreateTempSubdirectory("sgb-drop-");
+        string folder = root.CreateSubdirectory(LongName).FullName;
+        await host.InvokeAsync(async () => await InThemeAsync(theme, async () =>
+        {
+            using WindowRig rig = await OpenSmallAsync(world, factor);
+            await rig.Window.DropTarget.EnterAsync([folder]);
+            await rig.SettleAsync();
+
+            Scaling.AssertFits(Visuals.Get<FrameworkElement>(rig.Window, "DropCard"), rig.Window);
+            Scaling.AssertFits(Visuals.Get<FrameworkElement>(rig.Window, "DropBorder"), rig.Window);
+            Assert.Empty(host.Binding.Errors);
+        }));
+        root.Delete(recursive: true);
+    }
+
     private async Task AssertDialogFitsAsync(
         double factor, ApplicationTheme theme, Func<WindowRig, Task> open, Func<WindowRig, ShellDialog, Task>? fill = null)
     {

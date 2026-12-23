@@ -235,7 +235,7 @@ verdict and the per-game actions.
 - **When:** the user drags something over the window and drops it
 - **Then:** exactly one existing folder is accepted: the window shows a three-pixel accent border while such a payload is over it, and the border disappears when the pointer leaves or the drop happens; anything else (several items, a file, a shortcut, a missing path) gets a no-drop cursor and no border, and a drop is ignored; dropping an accepted folder opens the Add Game dialog (BHV-UI-037) with that folder in the save-folder field and the name empty; while a catalog update is running the status line reads "The games list is being updated — try again in a moment." instead
 - **Evidence:** `src/SavegameBunker/MainWindow.xaml.cs#L76-L108@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1000-L1017@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L768-L778@v1.0.2`, `src/SavegameBunker/Services/DropFolder.cs#L21-L44@v1.0.2`
-- **v2 coverage:** deferred (Phase 8: the window accepts no dropped folder until then, BHV-UI-142; UIA-039 is marked Phase 8, plan 07-13, 2026-12-18)
+- **v2 coverage:** BHV-UI-268 (which payload), 269 (when it is accepted), 270 (what the window shows: a tint, a dashed accent border and a card, where v1 had a three-pixel border), 271 (the window and its cursor) and 272 (Add a game with the folder). v2 has no status line, so a drop while something runs says nothing and only shows the no-drop cursor. The real drag from Explorer stays the owner's check (UIA-039) (plan 08-06, 2026-12-23)
 
 ### BHV-UI-030 — Dark and light theme
 - **Given:** the application starts

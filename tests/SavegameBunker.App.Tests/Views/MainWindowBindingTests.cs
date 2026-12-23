@@ -300,9 +300,10 @@ public sealed class MainWindowBindingTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-142")]
-    public async Task The_Phase_8_entry_points_are_visible_disabled_and_say_not_available_yet_and_a_dropped_folder_is_refused()
+    public async Task The_Find_games_entry_point_is_visible_disabled_and_says_not_available_yet_and_a_dropped_folder_is_accepted()
     {
         host.Binding.Clear();
+        string folder = Directory.CreateTempSubdirectory("sgb-drop-").FullName;
         await host.InvokeAsync(async () =>
         {
             using WindowRig rig = await WindowRig.OpenAsync(ThreeGames());
@@ -315,9 +316,13 @@ public sealed class MainWindowBindingTests(StaHost host)
                 Assert.True(ToolTipService.GetShowOnDisabled(button));
             }
 
-            Assert.False(rig.Window.AllowDrop, "PA-01: dropping a folder opens nothing in this phase");
+            Assert.True(rig.Window.AllowDrop);
+            await rig.Window.DropTarget.EnterAsync([folder]);
+            await rig.SettleAsync();
+            Assert.True(rig.Window.DropTarget.Accepts);
             Assert.Empty(host.Binding.Errors);
         });
+        Directory.Delete(folder);
     }
 
     [Fact]
