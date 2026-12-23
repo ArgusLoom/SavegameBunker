@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 2
+open_count: 3
 waived_count: 0
 fixed_count: 1
-total_count: 3
-last_updated: 2026-12-23T08:00:34.371Z
+total_count: 4
+last_updated: 2026-12-23T11:48:13.543Z
 ---
 
 # Broken Windows Ledger
@@ -18,6 +18,7 @@ last_updated: 2026-12-23T08:00:34.371Z
 | 1 | 07 | deviation | src/SavegameBunker.App/ViewModels/RowListViewModel.cs |  | Leftover-folder warnings set at the start are dropped by a later Refresh (rows reload) until the next start; 07-10 only asks for them at the start | open |  | 2026-12-17T22:55:21.997Z |  |
 | 2 | 08 | stub | src/SavegameBunker.App/ViewModels/AddGameViewModel.cs |  | IdMessage is bound but never set; an unusable or taken name has no words until 08-02 | fixed |  | 2026-12-22T22:39:47.887Z | 2026-12-23T05:10:14.107Z |
 | 3 | 08 | unrun-verify | src/SavegameBunker.App/ViewModels/FindGamesFlow.cs |  | Find games not checked in the real app with a hit (results dialog, add, Cancel, Esc) | open |  | 2026-12-23T08:00:34.371Z |  |
+| 4 | 08 | unrun-verify | src/SavegameBunker.App/Infrastructure/ThemeApplier.cs |  | Theme switch not checked with a real change of the Windows light or dark setting (chosen theme stays, Follow Windows follows) | open |  | 2026-12-23T11:48:13.543Z |  |
 
 ````json
 [
@@ -57,6 +58,19 @@ last_updated: 2026-12-23T08:00:34.371Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-12-23T08:00:34.371Z",
+    "resolved_at": null,
+    "milestone": "v2.0"
+  },
+  {
+    "id": 4,
+    "kind": "unrun-verify",
+    "phase": "08",
+    "file": "src/SavegameBunker.App/Infrastructure/ThemeApplier.cs",
+    "line": null,
+    "description": "Theme switch not checked with a real change of the Windows light or dark setting (chosen theme stays, Follow Windows follows)",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-12-23T11:48:13.543Z",
     "resolved_at": null,
     "milestone": "v2.0"
   }
