@@ -91,6 +91,8 @@ public sealed class ScalingTests(StaHost host)
 
             await rig.SettleAsync();
 
+            // A dialog that has to scroll opens at the top of its middle part, not wherever a focus on the way left it.
+            Assert.Equal(0, Visuals.Get<ScrollViewer>(dialog, "DialogScroll").VerticalOffset);
             Scaling.AssertFits(dialog, rig.Window);
             Assert.Empty(host.Binding.Errors);
         }));
