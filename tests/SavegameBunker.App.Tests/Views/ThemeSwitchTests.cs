@@ -319,7 +319,7 @@ public sealed class ThemeSwitchTests(StaHost host)
     public async Task The_chosen_theme_is_not_written_and_the_next_window_follows_Windows()
     {
         using AppWorld world = AppWorld.Create();
-        Task<SettingsKeeper> LoadAsync() => SettingsKeeper.LoadAsync(world.Settings, world.Log, SettingsKeeper.LoadBound, TimeProvider.System, Ct);
+        Task<SettingsKeeper> LoadAsync() => SettingsKeeper.LoadAsync(world.Settings, world.Log, TimeSpan.FromSeconds(60), TimeProvider.System, Ct);
         SettingsKeeper keeper = await LoadAsync();
 
         await InThemeAsync(async (system, other) =>

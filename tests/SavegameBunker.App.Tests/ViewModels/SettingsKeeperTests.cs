@@ -22,7 +22,7 @@ public sealed class SettingsKeeperTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static Task<SettingsKeeper> LoadAsync(AppWorld world) =>
-        SettingsKeeper.LoadAsync(world.Settings, world.Log, SettingsKeeper.LoadBound, TimeProvider.System, Ct);
+        SettingsKeeper.LoadAsync(world.Settings, world.Log, TimeSpan.FromSeconds(60), TimeProvider.System, Ct);
 
     private static Task WriteSettingsAsync(AppWorld world, string json)
     {

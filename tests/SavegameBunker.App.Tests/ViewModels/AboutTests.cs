@@ -423,7 +423,7 @@ public sealed class AboutTests(StaHost host)
         using AppWorld world = AppWorld.Create();
         Directory.CreateDirectory(Path.GetDirectoryName(world.SettingsFile)!);
         await File.WriteAllTextAsync(world.SettingsFile, """{ "lastCatalog": "C:/lists/retro.json" }""", Ct);
-        SettingsKeeper keeper = await SettingsKeeper.LoadAsync(world.Settings, world.Log, SettingsKeeper.LoadBound, TimeProvider.System, Ct);
+        SettingsKeeper keeper = await SettingsKeeper.LoadAsync(world.Settings, world.Log, TimeSpan.FromSeconds(60), TimeProvider.System, Ct);
         await host.InvokeAsync(async () =>
         {
             var engine = new FakeEngine(("alpha", "Alpha Quest"))

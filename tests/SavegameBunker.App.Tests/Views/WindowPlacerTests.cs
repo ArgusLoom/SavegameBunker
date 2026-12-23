@@ -131,7 +131,7 @@ public sealed class WindowPlacerTests(StaHost host)
             await File.WriteAllTextAsync(world.SettingsFile, json, Ct);
         }
 
-        return await SettingsKeeper.LoadAsync(world.Settings, world.Log, SettingsKeeper.LoadBound, TimeProvider.System, Ct);
+        return await SettingsKeeper.LoadAsync(world.Settings, world.Log, TimeSpan.FromSeconds(60), TimeProvider.System, Ct);
     }
 
     [Fact]
