@@ -80,6 +80,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         AddGame = new AddGameFlow(context);
         RemoveGame = new RemoveGameFlow(context);
         FindGames = new FindGamesFlow(context, AddGame);
+        DeleteBackup = new DeleteBackupFlow(context);
         _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)), copyYield, clock);
         _actions = new ShellActions(
             engine, ui, clock, dialogs, gate, _sweep, Rows, Band, Detail, Snackbar, _chooser, _changes, _rootChange,
@@ -286,6 +287,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Find games on this PC: its command starts the scan (APP-13).</summary>
     public FindGamesFlow FindGames { get; }
+
+    /// <summary>Delete one backup: its command takes the <see cref="BackupEntry"/> of the pane, asks first and never deletes while a restore of the game is unfinished (APP-13, D-02).</summary>
+    public DeleteBackupFlow DeleteBackup { get; }
 
     /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
     public RelayCommand<object> OpenSaveFolderCommand { get; }

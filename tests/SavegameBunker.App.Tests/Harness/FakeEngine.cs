@@ -509,6 +509,11 @@ internal sealed class FakeEngine : IShellEngine
     /// <summary>When set, the scan throws it.</summary>
     public Exception? ScanThrows { get; set; }
 
+    /// <summary>Runs inside a scan before it answers, with the number of the scan (1 is the first): a test changes what is found, or cancels.</summary>
+    public Action<int>? DuringScan { get; set; }
+
+    private int _scans;
+
     /// <summary>The assessment of a journal: the journal and how many times it was assessed before (0 the first time).</summary>
     public Func<JournalEntry, int, RecoveryAssessment>? Assess { get; set; }
 
@@ -528,6 +533,7 @@ internal sealed class FakeEngine : IShellEngine
     public Task<RecoveryScan> ScanRecoveryAsync(CancellationToken cancellationToken)
     {
         Events.Enqueue("scan");
+        DuringScan?.Invoke(Interlocked.Increment(ref _scans));
         return ScanThrows is { } failure ? Task.FromException<RecoveryScan>(failure) : Task.FromResult(Scan);
     }
 

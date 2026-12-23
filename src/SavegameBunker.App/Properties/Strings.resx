@@ -1995,4 +1995,48 @@
   <data name="Edit_Again_AddGames_One" xml:space="preserve">
     <value>Please add the game again.</value>
   </data>
+  <data name="Delete_Title" xml:space="preserve">
+    <value>Delete the backup from {0}?</value>
+    <comment>Title of the question before one backup is deleted; {0} is the date and time of the backup.</comment>
+  </data>
+  <data name="Delete_Body" xml:space="preserve">
+    <value>This permanently deletes the {0} backup of {1} from {2}. It can't be undone.</value>
+    <comment>The question before a delete: {0} the size, {1} the game, {2} the folder of the backup.</comment>
+  </data>
+  <data name="Delete_BodyOthers" xml:space="preserve">
+    <value>Your other backups and your current saves are not affected.</value>
+    <comment>The muted second sentence of the delete question.</comment>
+  </data>
+  <data name="Delete_Confirm" xml:space="preserve">
+    <value>Delete backup</value>
+    <comment>The red button of the delete question.</comment>
+  </data>
+  <data name="Delete_Done" xml:space="preserve">
+    <value>Deleted the backup from {0}.</value>
+    <comment>Snackbar after a delete; {0} is the date and time of the backup.</comment>
+  </data>
+  <data name="Delete_LockedTitle" xml:space="preserve">
+    <value>A restore of {0} is unfinished</value>
+    <comment>Title of the refusal to delete while a restore of the game is open (D-02); {0} is the game.</comment>
+  </data>
+  <data name="Delete_LockedBody" xml:space="preserve">
+    <value>Its backups can't be deleted while that restore is unfinished, because one of them may be the only copy of the saves it replaced. Finish or undo the restore first.</value>
+    <comment>Body of that refusal.</comment>
+  </data>
+  <data name="Delete_CannotCheckTitle" xml:space="preserve">
+    <value>Backups of {0} can't be deleted right now</value>
+    <comment>Title of the refusal when the journals cannot be read; {0} is the game.</comment>
+  </data>
+  <data name="Delete_CannotCheckBody" xml:space="preserve">
+    <value>SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing.</value>
+    <comment>Body of that refusal.</comment>
+  </data>
+  <data name="Delete_Failed_Title" xml:space="preserve">
+    <value>The backup of {0} wasn't deleted</value>
+    <comment>Title of the dialog when a delete failed; {0} is the game. The body names the cause.</comment>
+  </data>
+  <data name="Delete_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Delete the backup again when it has finished.</value>
+    <comment>Snackbar when the delete could not start because something else runs.</comment>
+  </data>
 </root>

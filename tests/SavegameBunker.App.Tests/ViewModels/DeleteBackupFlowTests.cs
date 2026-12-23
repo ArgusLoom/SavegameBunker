@@ -1,16 +1,24 @@
+using System.Globalization;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text;
 using SavegameBunker.App.Infrastructure;
+using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
+using SavegameBunker.App.ViewModels;
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.App.Tests.ViewModels;
 
 /// <summary>
 /// APP-13, T-08-22: the one call of the App that deletes a backup, over the real engine in a temp folder. It deletes only an archive
-/// the listing of the game holds now; every other path is refused and the file stays on disk.
+/// the listing of the game holds now; every other path is refused and the file stays on disk. Then the flow around that call over
+/// <see cref="FakeEngine"/>: the question, the delete as an operation, and the refusal while a restore is unfinished (D-02).
 /// </summary>
 public sealed class DeleteBackupFlowTests : IDisposable
 {
@@ -190,5 +198,422 @@ public sealed class DeleteBackupFlowTests : IDisposable
 
         Assert.True(result.IsCancelled);
         Assert.True(File.Exists(archive));
+    }
+
+    // ---- the flow (BHV-UI-288 to 290)
+
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
+
+    private static readonly DateTime Older = new(2026, 11, 9, 8, 15, 0, DateTimeKind.Unspecified);
+
+    private static readonly DateTime Newer = new(2026, 12, 10, 18, 30, 0, DateTimeKind.Unspecified);
+
+    private static string Fmt(string template, params object[] arguments) =>
+        string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(template), arguments);
+
+    private static GameId Id(string id) => GameId.Create(id)!;
+
+    // Two games with two backups each; a delete takes its archive out of the listing, as the disk would.
+    private static FakeEngine TwoGames()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"), ("beta", "Beta Saga"));
+        engine.Listing = game => new ArchiveListing(
+            true,
+            [.. new[] { Reports.Archive(game.Value, Newer), Reports.Archive(game.Value, Older, size: 4096) }
+                .Where(archive => !engine.Deleted.Any(deleted => deleted.Path == archive.FullPath))]);
+        return engine;
+    }
+
+    private static async Task<ShellViewModel> ShownAsync(FakeEngine engine, FakeDialogs dialogs, CommandGate gate)
+    {
+        ShellViewModel shell = ShellRig.Create(engine, new InlineDispatcher(), TimeProvider.System, "C:/fake/games.json", gate: gate, dialogs: dialogs);
+        await shell.LoadAsync(Ct);
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        shell.Rows.SelectOnly(Id("alpha"));
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        Assert.Equal(2, shell.Detail.Backups.Count);
+        return shell;
+    }
+
+    // Presses the delete button of a backup of the selected game and waits for the flow to end.
+    private static async Task PressAsync(ShellViewModel shell, BackupEntry entry)
+    {
+        Assert.True(shell.DeleteBackup.Command.CanExecute(entry), "The delete button is off.");
+        shell.DeleteBackup.Command.Execute(entry);
+        await shell.FlowTask.WaitAsync(Timeout, Ct);
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+    }
+
+    private static FakeDialogs Confirming(CommandGate gate) => new(gate) { Answer = request => request.Buttons.Any(button => button.Id == "delete") ? "delete" : "close" };
+
+    private static JournalEntry Journal(string game, JournalCondition condition = JournalCondition.Valid, bool unreadable = false) =>
+        condition == JournalCondition.Valid
+            ? new JournalEntry(
+                "C:/fake/localdata/journals/a.json",
+                condition,
+                new RestorePlan("a", Id(game), game, new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), "C:/fake/saves/" + game, "C:/fake/saves/" + game, "s", "o", "t", "x.zip", Older, null, "C:/fake/backups", true),
+                null)
+            : new JournalEntry("C:/fake/localdata/journals/a.json", condition, null, "refused", unreadable);
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-288")]
+    public async Task The_question_names_the_date_the_size_the_game_and_the_folder_and_Cancel_is_the_default()
+    {
+        FakeEngine engine = TwoGames();
+        var gate = new CommandGate();
+        var dialogs = new FakeDialogs(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        BackupEntry older = shell.Detail.Backups[1];
+
+        await PressAsync(shell, older);
+
+        DialogRequest asked = Assert.Single(dialogs.Requests);
+        Assert.Equal(Fmt(Strings.Delete_Title, older.DateText), asked.Title);
+        Assert.Equal(DialogSeverity.Warning, asked.Severity);
+        Assert.Equal([Fmt(Strings.Delete_Body, older.SizeText, "Alpha Quest", Path.GetDirectoryName(older.Archive.FullPath)!)], asked.Body);
+        Assert.Equal(Strings.Delete_BodyOthers, asked.Note);
+        Assert.Equal([Strings.Delete_Confirm, Strings.Shell_Cancel], asked.Buttons.Select(button => button.Text));
+        Assert.Equal([DialogButtonRole.Danger, DialogButtonRole.Secondary], asked.Buttons.Select(button => button.Role));
+        Assert.Equal("cancel", asked.DefaultId);
+        Assert.Equal("cancel", asked.DismissId);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Behavior", "BHV-UI-288")]
+    public async Task Enter_and_Esc_delete_nothing(bool enter)
+    {
+        FakeEngine engine = TwoGames();
+        var gate = new CommandGate();
+        var dialogs = new FakeDialogs(gate) { Answer = enter ? null : request => request.DismissId };
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        long version = engine.Queue.Current.Version;
+
+        await PressAsync(shell, shell.Detail.Backups[1]);
+
+        Assert.Single(dialogs.Requests);
+        Assert.Empty(engine.Deleted);
+        Assert.Equal(version, engine.Queue.Current.Version);
+        Assert.False(shell.Snackbar.IsVisible);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-289")]
+    public async Task Confirming_deletes_that_one_archive_as_a_Delete_operation_lists_the_rest_and_checks_the_game_again()
+    {
+        FakeEngine engine = TwoGames();
+        OperationKind? during = null;
+        engine.DeleteResult = (_, path) =>
+        {
+            during = engine.Queue.Current.Kind;
+            return Result.Ok(path);
+        };
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        BackupEntry older = shell.Detail.Backups[1];
+        int checks = engine.CheckCalls("alpha");
+
+        await PressAsync(shell, older);
+
+        Assert.Equal([("alpha", older.Archive.FullPath)], engine.Deleted);
+        Assert.Equal(OperationKind.Delete, during);
+        Assert.Equal(older.DateText == shell.Detail.Backups[0].DateText ? 2 : 1, shell.Detail.Backups.Count);
+        Assert.Equal(checks + 1, engine.CheckCalls("alpha"));
+        Assert.True(shell.Snackbar.IsVisible);
+        Assert.Equal(Fmt(Strings.Delete_Done, older.DateText), shell.Snackbar.Text);
+        Assert.Single(dialogs.Requests);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-289")]
+    public async Task Another_selection_while_the_question_is_open_changes_nothing_about_what_is_deleted()
+    {
+        FakeEngine engine = TwoGames();
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        BackupEntry older = shell.Detail.Backups[1];
+        dialogs.WhileOpen = async (_, token) =>
+        {
+            shell.Rows.SelectOnly(Id("beta"));
+            await shell.Detail.ListingTask.WaitAsync(Timeout, token);
+        };
+
+        await PressAsync(shell, older);
+
+        Assert.Equal([("alpha", older.Archive.FullPath)], engine.Deleted);
+        Assert.Equal(Id("beta"), shell.Rows.SelectedGameId);
+        Assert.Equal(2, shell.Detail.Backups.Count);
+        Assert.All(shell.Detail.Backups, entry => Assert.Equal("beta", entry.Archive.Game.Value));
+    }
+
+    [Theory]
+    [InlineData("lock", false)]
+    [InlineData("journal of this game", false)]
+    [InlineData("conflicting journal", false)]
+    [InlineData("journals folder not readable", true)]
+    [InlineData("journal not readable", true)]
+    [InlineData("journal refused by the reader", true)]
+    [InlineData("scan throws", true)]
+    [Trait("Behavior", "BHV-UI-290")]
+    public async Task While_a_restore_is_or_may_be_unfinished_the_delete_is_refused_and_says_why(string which, bool cannotCheck)
+    {
+        FakeEngine engine = TwoGames();
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        switch (which)
+        {
+            case "lock":
+                shell.Rows.SetRestoreLocked(Id("alpha"), true);
+                break;
+            case "journal of this game":
+                engine.Scan = new RecoveryScan(true, [Journal("beta"), Journal("alpha")]);
+                break;
+            case "conflicting journal":
+                engine.Scan = new RecoveryScan(true, [Journal("alpha") with { Condition = JournalCondition.Conflicting }]);
+                break;
+            case "journals folder not readable":
+                engine.Scan = new RecoveryScan(false, []);
+                break;
+            case "journal not readable":
+                engine.Scan = new RecoveryScan(true, [Journal("beta"), Journal("alpha", JournalCondition.Invalid, unreadable: true)]);
+                break;
+            case "journal refused by the reader":
+                engine.Scan = new RecoveryScan(true, [Journal("alpha", JournalCondition.Invalid)]);
+                break;
+            default:
+                engine.ScanThrows = new UnauthorizedAccessException("denied");
+                break;
+        }
+
+        long version = engine.Queue.Current.Version;
+
+        await PressAsync(shell, shell.Detail.Backups[1]);
+
+        DialogRequest refused = Assert.Single(dialogs.Requests);
+        Assert.Equal(Fmt(cannotCheck ? Strings.Delete_CannotCheckTitle : Strings.Delete_LockedTitle, "Alpha Quest"), refused.Title);
+        Assert.Equal([cannotCheck ? Strings.Delete_CannotCheckBody : Strings.Delete_LockedBody], refused.Body);
+        Assert.Equal(DialogSeverity.Warning, refused.Severity);
+        DialogButton close = Assert.Single(refused.Buttons);
+        Assert.Equal(Strings.Dialog_Close, close.Text);
+        Assert.True(close.IsDefault && close.IsDismiss);
+        Assert.Empty(engine.Deleted);
+        Assert.Equal(version, engine.Queue.Current.Version);
+        Assert.False(shell.Snackbar.IsVisible);
+    }
+
+    [Theory]
+    [InlineData("another game")]
+    [InlineData("never published")]
+    [Trait("Behavior", "BHV-UI-290")]
+    public async Task A_journal_that_cannot_touch_this_game_does_not_stop_the_delete(string which)
+    {
+        FakeEngine engine = TwoGames();
+        engine.Scan = new RecoveryScan(true, [which == "another game" ? Journal("beta") : Journal("alpha", JournalCondition.StagingOnly)]);
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+
+        await PressAsync(shell, shell.Detail.Backups[1]);
+
+        Assert.Equal(Strings.Delete_Confirm, Assert.Single(dialogs.Requests).Buttons[0].Text);
+        Assert.Single(engine.Deleted);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Behavior", "BHV-UI-290")]
+    public async Task A_journal_that_appears_after_the_question_stops_the_operation_before_the_delete(bool scanThrows)
+    {
+        FakeEngine engine = TwoGames();
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        dialogs.WhileOpen = (request, _) =>
+        {
+            if (request.Buttons.Any(button => button.Id == "delete"))
+            {
+                if (scanThrows)
+                {
+                    engine.ScanThrows = new IOException("gone");
+                }
+                else
+                {
+                    engine.Scan = new RecoveryScan(true, [Journal("alpha")]);
+                }
+            }
+
+            return Task.CompletedTask;
+        };
+
+        await PressAsync(shell, shell.Detail.Backups[1]);
+
+        Assert.Equal(2, dialogs.Requests.Count);
+        Assert.Equal([scanThrows ? Strings.Delete_CannotCheckBody : Strings.Delete_LockedBody], dialogs.Requests[1].Body);
+        Assert.Empty(engine.Deleted);
+        Assert.False(shell.Snackbar.IsVisible);
+    }
+
+    [Theory]
+    [InlineData(nameof(ErrorCode.ArchiveLocked))]
+    [InlineData(nameof(ErrorCode.ArchiveUnreadable))]
+    [InlineData(nameof(ErrorCode.ArchiveNotFound))]
+    [Trait("Behavior", "BHV-UI-289")]
+    public async Task A_delete_that_fails_says_why_in_a_dialog_and_the_card_is_read_again(string code)
+    {
+        FakeEngine engine = TwoGames();
+        OperationError error = null!;
+        engine.DeleteResult = (_, path) =>
+        {
+            error = OperationError.Of((ErrorCode)typeof(ErrorCode).GetField(code)!.GetValue(null)!, path);
+            return Result.Fail<string>(error);
+        };
+        int listings = 0;
+        engine.Listing = game =>
+        {
+            Interlocked.Increment(ref listings);
+            return new ArchiveListing(true, [Reports.Archive(game.Value, Newer), Reports.Archive(game.Value, Older)]);
+        };
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        int before = Volatile.Read(ref listings);
+
+        await PressAsync(shell, shell.Detail.Backups[1]);
+
+        Assert.Equal(2, dialogs.Requests.Count);
+        DialogRequest failed = dialogs.Requests[1];
+        Assert.Equal(Fmt(Strings.Delete_Failed_Title, "Alpha Quest"), failed.Title);
+        Assert.Equal(DialogSeverity.Error, failed.Severity);
+        Assert.Equal([Messages.Describe(error)], failed.Body);
+        Assert.Equal(Strings.Dialog_Close, Assert.Single(failed.Buttons).Text);
+        Assert.True(Volatile.Read(ref listings) > before, "The card was not read again.");
+        Assert.False(shell.Snackbar.IsVisible);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-289")]
+    public async Task A_cancel_before_the_delete_leaves_the_archive_and_says_nothing()
+    {
+        FakeEngine engine = TwoGames();
+        // The second scan is the one inside the operation.
+        engine.DuringScan = number =>
+        {
+            if (number == 2)
+            {
+                engine.Queue.CancelCurrent();
+            }
+        };
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+
+        await PressAsync(shell, shell.Detail.Backups[1]);
+
+        Assert.Empty(engine.Deleted);
+        Assert.Single(dialogs.Requests);
+        Assert.False(shell.Snackbar.IsVisible);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-289")]
+    public async Task A_cancel_that_comes_after_the_delete_still_says_it_was_deleted()
+    {
+        FakeEngine engine = TwoGames();
+        engine.DeleteResult = (_, path) =>
+        {
+            engine.Queue.CancelCurrent();
+            return Result.Ok(path);
+        };
+        var gate = new CommandGate();
+        using ShellViewModel shell = await ShownAsync(engine, Confirming(gate), gate);
+        BackupEntry older = shell.Detail.Backups[1];
+
+        await PressAsync(shell, older);
+
+        Assert.Equal(Fmt(Strings.Delete_Done, older.DateText), shell.Snackbar.Text);
+        Assert.Single(shell.Detail.Backups);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-289")]
+    public async Task A_queue_that_got_busy_while_the_question_was_open_is_said_and_nothing_is_deleted()
+    {
+        FakeEngine engine = TwoGames();
+        var held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new CommandGate();
+        FakeDialogs dialogs = Confirming(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        dialogs.WhileOpen = (_, _) =>
+        {
+            Assert.True(engine.Queue.TryStart(new OperationRequest(OperationKind.Backup, (_, _) => held.Task)).IsStarted);
+            return Task.CompletedTask;
+        };
+
+        await PressAsync(shell, shell.Detail.Backups[1]);
+        held.SetResult();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+
+        Assert.Empty(engine.Deleted);
+        Assert.Equal(Strings.Delete_Busy, shell.Snackbar.Text);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-288")]
+    public async Task The_delete_button_is_off_while_something_runs_and_while_a_dialog_is_open()
+    {
+        FakeEngine engine = TwoGames();
+        var gate = new CommandGate();
+        var dialogs = new FakeDialogs(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        BackupEntry older = shell.Detail.Backups[1];
+        Assert.True(shell.DeleteBackup.Command.CanExecute(older));
+
+        bool? whileAsked = null;
+        dialogs.WhileOpen = (_, _) =>
+        {
+            whileAsked = shell.DeleteBackup.Command.CanExecute(older);
+            return Task.CompletedTask;
+        };
+        await PressAsync(shell, older);
+        Assert.False(whileAsked);
+
+        FakeEngine.Gate hold = engine.HoldBackUp("alpha");
+        shell.BackUpCommand.Execute(null);
+        await hold.Entered.Task.WaitAsync(Timeout, Ct);
+        Assert.False(shell.DeleteBackup.Command.CanExecute(older));
+        hold.Release();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+    }
+
+    [Theory]
+    [InlineData(BackupRootPresence.VolumeOffline)]
+    [InlineData(BackupRootPresence.FolderMissing)]
+    [Trait("Behavior", "BHV-UI-288")]
+    public async Task The_delete_button_is_off_while_the_backup_folder_cannot_be_reached(BackupRootPresence presence)
+    {
+        FakeEngine engine = TwoGames();
+        var gate = new CommandGate();
+        using ShellViewModel shell = await ShownAsync(engine, new FakeDialogs(gate), gate);
+        BackupEntry older = shell.Detail.Backups[1];
+        int raised = 0;
+        shell.DeleteBackup.Command.CanExecuteChanged += (_, _) => Interlocked.Increment(ref raised);
+
+        engine.Presence = presence;
+        shell.RefreshCommand.Execute(null);
+        await shell.RefreshTask.WaitAsync(Timeout, Ct);
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+
+        Assert.False(shell.DeleteBackup.Command.CanExecute(older));
+        Assert.True(raised > 0, "The button was not told to look again.");
+    }
+
+    private sealed class InlineDispatcher : IUiDispatcher
+    {
+        public void Post(Action action) => action();
     }
 }

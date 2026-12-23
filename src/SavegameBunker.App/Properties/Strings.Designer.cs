@@ -4159,5 +4159,104 @@ namespace SavegameBunker.App.Properties {
                 return ResourceManager.GetString("Edit_Again_AddGames_One", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the backup from {0}?.
+        /// </summary>
+        public static string Delete_Title {
+            get {
+                return ResourceManager.GetString("Delete_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This permanently deletes the {0} backup of {1} from {2}. It can't be undone..
+        /// </summary>
+        public static string Delete_Body {
+            get {
+                return ResourceManager.GetString("Delete_Body", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your other backups and your current saves are not affected..
+        /// </summary>
+        public static string Delete_BodyOthers {
+            get {
+                return ResourceManager.GetString("Delete_BodyOthers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete backup.
+        /// </summary>
+        public static string Delete_Confirm {
+            get {
+                return ResourceManager.GetString("Delete_Confirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deleted the backup from {0}..
+        /// </summary>
+        public static string Delete_Done {
+            get {
+                return ResourceManager.GetString("Delete_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A restore of {0} is unfinished.
+        /// </summary>
+        public static string Delete_LockedTitle {
+            get {
+                return ResourceManager.GetString("Delete_LockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Its backups can't be deleted while that restore is unfinished, because one of them may be the only copy of the saves it replaced. Finish or undo the restore first..
+        /// </summary>
+        public static string Delete_LockedBody {
+            get {
+                return ResourceManager.GetString("Delete_LockedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backups of {0} can't be deleted right now.
+        /// </summary>
+        public static string Delete_CannotCheckTitle {
+            get {
+                return ResourceManager.GetString("Delete_CannotCheckTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing..
+        /// </summary>
+        public static string Delete_CannotCheckBody {
+            get {
+                return ResourceManager.GetString("Delete_CannotCheckBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The backup of {0} wasn't deleted.
+        /// </summary>
+        public static string Delete_Failed_Title {
+            get {
+                return ResourceManager.GetString("Delete_Failed_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker is busy. Delete the backup again when it has finished..
+        /// </summary>
+        public static string Delete_Busy {
+            get {
+                return ResourceManager.GetString("Delete_Busy", resourceCulture);
+            }
+        }
     }
 }
