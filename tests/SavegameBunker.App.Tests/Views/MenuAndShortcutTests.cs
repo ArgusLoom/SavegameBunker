@@ -211,6 +211,51 @@ public sealed class MenuAndShortcutTests(StaHost host)
         });
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Behavior", "BHV-UI-304")]
+    public async Task A_game_that_changes_its_group_right_after_a_key_in_the_list_stays_selected(bool several)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]));
+            GameId alpha = GameId.Create("alpha")!;
+            GameId[] expected = several ? [alpha, GameId.Create("beta")!] : [alpha];
+            rig.Shell.Rows.SetSelection(expected, alpha);
+            await rig.SettleAsync();
+
+            // The key and the new state arrive before the dispatcher is idle again, as with Ctrl+B and a backup that takes no time.
+            ListViewItem row = Row(rig, "alpha");
+            row.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(row)!, 0, Key.B) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            rig.Shell.Rows.Complete(alpha, StatusChecked.Of(Reports.Of(StatusVerdictKind.UpToDate, game: "alpha")));
+            await rig.SettleAsync();
+
+            Assert.Equal(GameGroup.BackedUp, rig.Shell.Rows.Find(alpha)!.Group);
+            Assert.Equal(alpha, rig.Shell.Rows.SelectedGameId);
+            Assert.Equal(expected.ToHashSet(), rig.Shell.Rows.SelectedIds.ToHashSet());
+            Assert.Equal(expected.ToHashSet(), Visuals.Get<ListView>(rig.Window, "GameList").SelectedItems.OfType<RowViewModel>().Select(row => row.Id).ToHashSet());
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-304")]
+    public async Task Typing_the_start_of_a_name_in_the_list_selects_that_game()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+
+            // The system sends the text of a key after the key itself, as an input of its own.
+            TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, Row(rig, "alpha"), "b"));
+            await rig.SettleAsync();
+
+            Assert.Equal("beta", rig.Shell.Rows.SelectedGameId?.Value);
+        });
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-UI-145")]
     public async Task Ctrl_B_works_with_the_focus_in_the_list_the_detail_pane_and_the_search_box()

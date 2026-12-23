@@ -803,3 +803,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-303 — Every band button has a style of its own, and the fallback is off without words
 - **Test:** `VerdictBandViewModelTests.Every_band_action_has_a_style_of_its_own_and_the_fallback_is_off_without_words`
 - **Why it matters:** APP-13, PA-01 retired. Each thing a band button can do has its own trigger in the view, which turns the button on and binds its command. The style below the triggers is off and says nothing; no value of the enumeration reaches it, so no part of the window announces a surface that is not there.
+
+### BHV-UI-304 — A game that changes its group right after a key or a click in the list stays selected
+- **Test:** `MenuAndShortcutTests.A_game_that_changes_its_group_right_after_a_key_in_the_list_stays_selected` (App tests; `Typing_the_start_of_a_name_in_the_list_selects_that_game` sits beside it)
+- **Why it matters:** UI-SPEC section 12.1. The list takes a row out and puts it back when its group changes. When that came in the same moment as a key or a click in the list, for example with Ctrl+B and a small backup, it was taken for the user ending the selection: the detail pane went empty and the shortcuts had no game. Only a change that the list makes while it handles a key, typed text or the mouse is the user's; the move to another group always comes after that.

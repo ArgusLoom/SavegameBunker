@@ -35,6 +35,7 @@ public sealed partial class GameListView : UserControl
             }
         };
         GameList.PreviewKeyDown += OnPreviewKeyDown;
+        GameList.PreviewTextInput += (_, _) => MarkGesture();
         GameList.PreviewMouseRightButtonDown += OnPreviewRightButtonDown;
     }
 
@@ -83,10 +84,12 @@ public sealed partial class GameListView : UserControl
 
     private void OnBringIntoViewRequested(object? sender, GameId id) => ScrollIntoView(id);
 
+    // The list selects while it handles the input, so the mark ends right after it. A longer mark also covers a row that moves to another
+    // group just then, for example after Ctrl+B and a small backup, and the selection was lost.
     private void MarkGesture()
     {
         _gesture = true;
-        Dispatcher.BeginInvoke(() => _gesture = false, System.Windows.Threading.DispatcherPriority.Background);
+        Dispatcher.BeginInvoke(() => _gesture = false, System.Windows.Threading.DispatcherPriority.Send);
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
