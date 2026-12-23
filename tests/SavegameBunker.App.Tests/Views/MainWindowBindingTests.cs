@@ -414,6 +414,51 @@ public sealed class MainWindowBindingTests(StaHost host)
         });
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-UI-283")]
+    public async Task Both_Find_games_entry_points_are_off_while_a_backup_runs_while_a_dialog_is_open_and_without_a_games_list()
+    {
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            string[] entries = ["FindGamesButton", "FirstRunFindButton"];
+            FakeEngine engine = ThreeGames();
+            // No backup rows, as in the Add a game case above.
+            engine.Listing = _ => new ArchiveListing(true, []);
+            FakeEngine.Gate gate = engine.Hold();
+            using (WindowRig rig = await WindowRig.OpenAsync(engine))
+            {
+                void AssertEntries(bool on, string when) =>
+                    Assert.All(entries, name => Assert.True(Visuals.Get<Button>(rig.Window, name).IsEnabled == on, name + " is " + (on ? "off " : "on ") + when));
+
+                rig.Shell.Rows.SelectOnly(Id("alpha"));
+                rig.Shell.BackUpCommand.Execute(null);
+                await gate.Entered.Task.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+                await rig.SettleAsync();
+                AssertEntries(false, "while a backup runs.");
+
+                gate.Release();
+                await engine.Queue.Drained.WaitAsync(TimeSpan.FromSeconds(60), Ct);
+                await rig.SettleAsync();
+                AssertEntries(true, "after the backup.");
+
+                Invoke(Visuals.Get<Button>(rig.Window, "AddGameButton"));
+                await rig.UntilAsync(() => Visuals.All(rig.Window).OfType<ShellDialog>().Any(dialog => dialog.IsLoaded));
+                AssertEntries(false, "behind a dialog.");
+                ShellDialog open = Visuals.All(rig.Window).OfType<ShellDialog>().Single();
+                Invoke(Visuals.All(open).OfType<Button>().Single(candidate => AutomationProperties.GetAutomationId(candidate) == "DialogButton:cancel"));
+                await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted && !Visuals.All(rig.Window).OfType<ShellDialog>().Any());
+                await rig.SettleAsync();
+                AssertEntries(true, "after the dialog.");
+            }
+
+            using WindowRig notLoaded = await WindowRig.OpenAsync(new FakeEngine { Fatal = OperationError.Of(ErrorCode.CatalogMalformed, "C:/fake/games.json") });
+            await notLoaded.UntilAsync(() => notLoaded.Shell.ShowListNotLoaded);
+            Assert.All(entries, name => Assert.False(Visuals.Get<Button>(notLoaded.Window, name).IsEnabled, name + " is on without a games list."));
+            Assert.Empty(host.Binding.Errors);
+        });
+    }
+
     private static void Invoke(Button button) =>
         ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke)!).Invoke();
 

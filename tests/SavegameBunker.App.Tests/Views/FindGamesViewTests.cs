@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Input;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
@@ -48,9 +49,17 @@ public sealed class FindGamesViewTests(StaHost host)
 
     private static void Press(Button button) => ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
 
-    [Fact]
+    private static void Key(FrameworkElement target, Key key)
+    {
+        PresentationSource source = PresentationSource.FromVisual(target)!;
+        target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent, Source = target });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     [Trait("Behavior", "BHV-UI-279")]
-    public async Task The_scanning_dialog_shows_the_counts_and_the_game_and_Cancel_closes_it()
+    public async Task The_scanning_dialog_shows_the_counts_and_the_game_and_Cancel_closes_it(bool escape)
     {
         IProgress<ScanProgress>?[] sink = [null];
         FakeEngine engine = Engine(sink);
@@ -74,7 +83,15 @@ public sealed class FindGamesViewTests(StaHost host)
             Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_Progress), "3", table.ToString("N0", CultureInfo.CurrentCulture), "1"), line.Text);
             Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_Checking), "Some Game"), Visuals.Get<TextBlock>(dialog, "ScanCurrent").Text);
 
-            Press(DialogButton(dialog, "cancel"));
+            if (escape)
+            {
+                Key(dialog, System.Windows.Input.Key.Escape);
+            }
+            else
+            {
+                Press(DialogButton(dialog, "cancel"));
+            }
+
             await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted && !Visuals.All(rig.Window).OfType<ShellDialog>().Any());
             Assert.True(engine.GamesScanToken.IsCancellationRequested);
             Assert.Empty(engine.Saves);
@@ -107,10 +124,39 @@ public sealed class FindGamesViewTests(StaHost host)
             Assert.False(add.IsEnabled);
             Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.Find_AddMany), "0"), add.Content);
 
+            // Enter does not press the button that is off, with the focus on the row or anywhere else in the dialog.
+            Key(tick, System.Windows.Input.Key.Enter);
+            Key(dialog, System.Windows.Input.Key.Enter);
+            await rig.SettleAsync();
+            Assert.False(rig.Shell.FlowTask.IsCompleted);
+            Assert.True(dialog.IsVisible);
+            Assert.Empty(engine.Saves);
+
             Press(DialogButton(dialog, "cancel"));
             await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted);
             Assert.Empty(engine.Saves);
             Assert.Empty(host.Binding.Errors);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-280")]
+    public async Task Enter_with_the_focus_on_a_ticked_row_adds_the_ticked_games()
+    {
+        FakeEngine engine = Engine([null]);
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            ShellDialog dialog = await PressFindAsync(rig, Strings.Find_ResultsTitle);
+            CheckBox tick = Assert.Single(Visuals.All(dialog).OfType<CheckBox>());
+
+            // As after a player has set the ticks with the space key.
+            Key(tick, System.Windows.Input.Key.Enter);
+            await rig.SettleAsync();
+
+            Assert.False(Visuals.All(rig.Window).OfType<ShellDialog>().Any(), "Enter on a row did not press the add button.");
+            await rig.UntilAsync(() => rig.Shell.FlowTask.IsCompleted);
+            Assert.Single(engine.Saves);
         });
     }
 

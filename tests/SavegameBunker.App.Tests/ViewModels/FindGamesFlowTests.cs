@@ -7,6 +7,7 @@ using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.Tests.ViewModels;
@@ -124,6 +125,11 @@ public sealed class FindGamesFlowTests
         Assert.Equal(Strings.Find_ScanningTitle, scanning.Title);
         Assert.Equal([Strings.Shell_Cancel], scanning.Buttons.Select(button => button.Text));
         ScanProgressViewModel content = Assert.IsType<ScanProgressViewModel>(scanning.Content);
+
+        // The queue runs a Scan, and the band, which has no state for it (UI-SPEC section 4), does not word it as a backup.
+        ui.RunPending();
+        Assert.Equal(OperationKind.Scan, engine.Queue.Current.Kind);
+        Assert.NotEqual(BandKind.Backing, shell.Band.Kind);
 
         sink!.Report(new ScanProgress(1, 10, 0, "Some Game"));
         ui.RunPending();
@@ -249,6 +255,73 @@ public sealed class FindGamesFlowTests
     }
 
     // ---- the results and the write
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-280")]
+    public async Task With_every_tick_off_an_add_answer_writes_nothing()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"));
+        FakeDialogs dialogs = Waiting();
+        dialogs.Answer = request =>
+        {
+            var content = Assert.IsType<FindGamesViewModel>(request.Content);
+            content.Hits[0].IsTicked = false;
+            return "add";
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Empty(engine.Saves);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-283")]
+    public async Task A_second_scan_is_given_the_list_as_it_is_now_and_offers_no_added_game_again()
+    {
+        FakeEngine engine = Two();
+        // As the real scan, the fake leaves out what the list it is given holds.
+        engine.GamesScan = (catalog, _) => Found(
+            [.. new[] { Hit("new-one", "New One") }.Where(hit => catalog.Data.Games.All(game => game.Id != hit.GameId))]);
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+
+        await FindAsync(shell, ui, engine);
+        await FindAsync(shell, ui, engine);
+
+        Assert.Equal(
+            [Strings.Find_ScanningTitle, Strings.Find_ResultsTitle, Strings.Find_ScanningTitle],
+            dialogs.Requests.Select(request => request.Title));
+        Assert.Equal(Strings.Find_NothingTitle, shell.Snackbar.Text);
+        Assert.Single(engine.Saves);
+        Assert.Equal(["alpha", "beta", "new-one"], engine.Catalog.Data.Games.Select(game => game.Id));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-281")]
+    public async Task A_games_list_changed_outside_before_Add_is_not_written_and_asks_to_add_the_games_again()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"));
+        engine.SaveResult = (_, edit) => CatalogSaveResult.Refused(OperationError.Of(ErrorCode.CatalogChangedExternally), edit);
+        FakeDialogs dialogs = Waiting();
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, dialogs);
+        using ShellViewModel owner = shell;
+        shell.Rows.SearchText = "Alpha";
+
+        await FindAsync(shell, ui, engine);
+
+        Assert.Equal(
+            [Strings.Find_ScanningTitle, Strings.Find_ResultsTitle, Strings.Dialog_ChangedOutside_Title],
+            dialogs.Requests.Select(request => request.Title));
+        Assert.EndsWith(Fmt(Strings.Edit_Again_AddGames, "1"), Assert.Single(dialogs.Requests[2].Body), StringComparison.Ordinal);
+        Assert.Equal(["alpha", "beta"], engine.Catalog.Data.Games.Select(game => game.Id));
+        Assert.Equal(string.Empty, shell.Snackbar.Text);
+        Assert.Equal("Alpha", shell.Rows.SearchText);
+    }
 
     [Fact]
     [Trait("Behavior", "BHV-UI-280")]

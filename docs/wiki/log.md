@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | Find games: gating, cancel and the second scan
+
+Added BHV-UI-283 (Find games starts only when it may; a second scan offers no added game again). Extended BHV-UI-279 to 281 with the tests for Esc, an add answer without a tick and a games list changed outside. BHV-UI-044, 046 and 012 say what v2 builds and what plan 08-10 adds.
+
 ## [2026-12-23] update | Find games in the v2 window
 
 Added BHV-UI-279 to 282 to `behaviors/ui-shell.md`: the scanning dialog and its figures, the results with one write, cancel, failure, busy and closing, and what is left out of the write. Rewrote BHV-UI-142 and 143, which described Find games as not available.
