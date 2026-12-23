@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-23] update | deleting one backup: the question, the delete and the refusal (08-12)
+
+Deleting one backup asks first, runs as a `Delete` operation and is refused while a restore of the game is, or may be, unfinished (D-02). Pages touched: `behaviors/ui-shell.md` (BHV-UI-288 to 290), `behaviors/ui-dialogs.md` (BHV-UI-049 v2 coverage).
+
 ## [2026-12-23] update | deleting one backup as a queue operation
 
 `behaviors/ui-shell.md` gains BHV-UI-287: a delete is its own queue operation, closing the window waits for it, and the engine call deletes only an archive the listing of the game holds. Pages touched: `behaviors/ui-shell.md`.

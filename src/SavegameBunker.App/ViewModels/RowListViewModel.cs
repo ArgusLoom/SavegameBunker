@@ -140,6 +140,9 @@ internal sealed class RowListViewModel : ObservableObject
     /// <summary>Every row, visible or not, in the order the list shows them: group, urgency, name, id. A bulk run takes its games in this order.</summary>
     internal IReadOnlyList<RowViewModel> InListOrder => [.. _all.Order(Comparer<RowViewModel>.Create(Compare))];
 
+    /// <summary>True while the last probe found the backup folder; false before the first probe and without one (UI-SPEC section 12.2).</summary>
+    internal bool BackupFolderReachable => _root == BackupRootPresence.Available;
+
     /// <summary>True while an interrupted restore of <paramref name="game"/> is still open (R-01).</summary>
     internal bool IsRestoreLocked(GameId game) => _restoreLocked.Contains(game);
 

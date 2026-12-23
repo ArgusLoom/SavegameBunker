@@ -458,6 +458,16 @@ internal sealed partial class DetailViewModel : ObservableObject
         }
     }
 
+    /// <summary>Reads the backups of <paramref name="game"/> again while it is the shown one; another game keeps its own list and read.</summary>
+    internal void Relist(GameId game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (_shown == game)
+        {
+            StartListing(game);
+        }
+    }
+
     // The archive list is read on the thread pool; a result for a game that is no longer shown, or for an older request, is dropped.
     private void StartListing(GameId game)
     {

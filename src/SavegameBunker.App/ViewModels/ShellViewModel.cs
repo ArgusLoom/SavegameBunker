@@ -147,6 +147,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             RestoreCommand.NotifyCanExecuteChanged();
             RestoreRowCommand.NotifyCanExecuteChanged();
             RestoreBackupCommand.NotifyCanExecuteChanged();
+            DeleteBackup.Command.NotifyCanExecuteChanged();
             BackUpGamesCommand.NotifyCanExecuteChanged();
             BackUpSelectedCommand.NotifyCanExecuteChanged();
             RestoreSelectedGamesCommand.NotifyCanExecuteChanged();
