@@ -102,7 +102,10 @@ Unordered by design — these are correctness edges, not features.
   dictionary; a light contrast scheme still yields a dark window. Proper support means replacing
   the shell library's dictionary, a piece of work, not a patch
 - **Light theme exists only as the session-only toggle** — no persisted theme choice without a
-  machine-level settings file (see the `settings.json` item above)
+  machine-level settings file (see the `settings.json` item above). v2.0 keeps it session-only by
+  decision (Phase 8 D-01), although `settings.json` now exists
+- **High Contrast, screen-reader support and Alt access keys in v2** (owner, 2026-12-07; FI-044 to
+  FI-046, BHV-UI-034 to 036) — deferred beyond v2.0; SPEC.md says so
 - **Generate real OneDrive Cloud Files placeholders in tests** (2026-12-08, UD-2) — the acceptance
   suite's layout generators cannot build a Files On-Demand placeholder, so the placeholder
   capability probe always skips with a `platform:` reason. On the research machine

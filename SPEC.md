@@ -1,6 +1,6 @@
 # SavegameBunker – Specification
 
-**Revised 2026-11-25.**
+**Revised 2026-12-23.**
 
 ## Purpose
 Windows 11 application that keeps a list of PC games in one window and does two things with each of
@@ -592,11 +592,11 @@ backup destination. The safety backup is what makes "exactly the archive content
   message and the user waits rather than the process being torn down mid-write
 - No onboarding, no settings screen in v1
 
-### UI (v2.0, Phase 7)
-> **The window of `src/` (APP-01 to APP-12, UI-SPEC `06-UI-SPEC.md`).** The list above describes the shipped v1 app. v2 is one window in three zones: a verdict band that answers
+### UI (v2.0, Phases 7 and 8)
+> **The window of `src/` (APP-01 to APP-14, UI-SPEC `06-UI-SPEC.md`).** The list above describes the shipped v1 app. v2 is one window in three zones: a verdict band that answers
 > "is everything safe?" and carries the one main action ("Back up n games", Cancel while it runs), a middle with the grouped game list (Needs you, Can't check right now,
 > No save data yet, Backed up) with search on the left and the detail pane of the selected game on the right, and a status bar with the backup folder and its free space, the games list file and the Settings menu. A row has no buttons.
-> Back up and Restore are in the detail pane and the menus, and Ctrl+B backs up and Ctrl+R restores the newest backup of the selected game. Ctrl or Shift selects several games;
+> Back up and Restore are in the detail pane and the menus, and Ctrl+B backs up and Ctrl+R restores the newest backup of the selected game. Add game and Find games are under the list. Ctrl or Shift selects several games;
 > the pane then offers "Back up selected" and "Restore newest backups…", and the restore asks before each game. The Settings menu holds the backup folder caption and Change backup folder…, Refresh,
 > Open games list in editor, Reopen last games list, Open log folder, the theme entries and About.
 >
@@ -607,7 +607,27 @@ backup destination. The safety backup is what makes "exactly the archive content
 > - **Closing.** With nothing running, or only a background check, the window closes at once. Work that can be stopped (a backup, a restore before its final step, a run of several games, a copy to a new backup folder) asks "Stop … and close?" with "Cancel and close" and "Keep waiting" (the default),
 >   and the wait after "Cancel and close" ends after ten seconds at the latest, never inside the final step, where a dialog says the app can't close yet.
 > - **Place.** The window opens where and as large as it was closed, and the game selected at close is selected again; a place that is gone gives the default size, centred.
-> - **Theme.** The window follows Windows, also while it runs. Switching theme for the session, Add game, Find games, dropping a folder, Remove from list and deleting one backup are visible and disabled with "Not available yet" until Phase 8.
+> - **Theme.** The window follows Windows, also while it runs. The Settings menu offers "Follow Windows" (the default), "Light" and "Dark". The choice holds for the running session and is never saved, as in v1
+>   (Phase 8 D-01).
+> - **Add a game.** A dialog with the name and the save folder. While a name is typed, up to eight games of the known-games table are suggested: games whose folder is on this PC come first, then names that start with the text, then
+>   the rest by name. Letter case, punctuation and a leading "the", "a" or "an" do not matter, other names of a game match too, and a game already in the list cannot be picked. A picked suggestion fills the folder, but never replaces a folder the user typed.
+>   The folder is checked while the dialog is open (found, with file count and size, or why it cannot be used), and "Add game" stays off until name and folder can be used. A folder that does not exist is refused, except when a known-game
+>   suggestion filled it in, because that game may not have saved yet (Phase 8 D-03).
+> - **PCGamingWiki.** "Look up the save location on PCGamingWiki", in Add a game and in Change save folder, opens a search for the game in the browser. In Add a game a name that is exactly one known game fills the folder instead.
+> - **Dropping a folder.** One existing folder dragged over the window shows "Drop to add this save folder as a game", and dropping it opens Add a game with the folder filled in. A file, several items, or a moment at which Add game is off
+>   are not accepted.
+> - **Find games** (v1: Scan) checks the known-games table against this PC in a dialog that shows how many games are checked and found, and can be cancelled. The found games are listed, most recently played first (the newest file in
+>   the save folder), each ticked, with "Select all" and "Select none". Games already in the list are only counted ("Already in your list"), and games left out because they share a save folder with another game are named
+>   (Phase 8 D-06). The ticked games are added in one write, and nothing is added without that. A game that got into the list in the meantime is left out and named. With nothing to offer, the dialog says so and offers to add a game by hand.
+> - **Remove from list…**, in the menu of a game, asks first and removes the entry from the games list only. Saves and backups are not deleted.
+> - **Deleting one backup.** Each backup in the detail pane has a delete button. The question names the date, size, game and folder, defaults to Cancel, and removes exactly that one file. The delete is one operation of the queue, so
+>   nothing else runs beside it (Phase 8 D-05). It is refused while a restore of the game is unfinished. It is also refused, for every game, while the restore journals cannot be listed or one of them cannot be read or is not accepted, because
+>   the app then cannot rule out an unfinished restore (Phase 8 D-02).
+> - **Shortcuts.** Ctrl+B and Ctrl+R act only on the focused game while it is in view. A game the search hides is never their target, also when it was selected or ticked before (Phase 8 D-04).
+> - **About** shows the version and build date, "Open the log folder" and "Open the user guide". The guide is the offline copy in the `help` folder beside the executable, else the same guide on GitHub Pages; the v2 build does not carry
+>   an offline copy, so it opens the web guide.
+> - **Small windows and large text.** Dialogs scroll between their title and their buttons, and a menu that is higher than the screen allows scrolls too.
+> - **Deferred.** High Contrast, screen-reader support and Alt access keys are deferred (owner, 2026-12-07): v2 does not promise any of them.
 > - **Status words** come from one function per game (Checking, Never backed up, Changed, Last backup incomplete, Not fully checked, No saves yet, Can't check, Blocked, Backed up), and unknown or blocked games are never folded into the backed-up number.
 > - **A catalog is never overwritten** by the window when it was changed outside while open, or has damaged entries: the change is refused, the dialog names what was refused ("Please … again.") and the window shows the reloaded list.
 
@@ -628,8 +648,8 @@ backup destination. The safety backup is what makes "exactly the archive content
 - **Installation detection / registry scanning** — nothing left in the product needs it.
 - Automatic detection of unknown games
 - Cloud backup and cloud sync
-- Backup management beyond the restore window (listing a game's backups and deleting a single
-  archive there are part of restore; automatic pruning or retention rules are not)
+- Backup management beyond the restore window (in v2, the detail pane): listing a game's backups and
+  deleting a single archive there are part of restore; automatic pruning or retention rules are not
 - Scheduled or continuous automatic backup (the startup reminder only asks; it never backs up by itself)
 - Support for other operating systems
 - Save data encryption — plain ZIP keeps manual recovery possible, which is the point of the backup
