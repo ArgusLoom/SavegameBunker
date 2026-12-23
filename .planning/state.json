@@ -52,7 +52,7 @@
   "next": {
     "command": "/gsd-debug",
     "label": "Debug the blocker",
-    "reason": "Blocked · 2 blocker(s) — resolve before continuing"
+    "reason": "Blocked · 3 blocker(s) — resolve before continuing"
   },
-  "updated_at": "2026-12-22T22:40:04.166Z"
+  "updated_at": "2026-12-23T05:29:15.905Z"
 }
