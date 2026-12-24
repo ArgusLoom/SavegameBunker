@@ -55,7 +55,7 @@ internal sealed class AddGameFlow
                 if (probe is { Resolved: { } missing, Kind: SaveFolderKind.Missing, Overlap: null, CannotCheck: false }
                     && WindowsPathComparer.Instance.Equals(typed, content?.SuggestedFolder))
                 {
-                    (check, resolved) = (new FolderCheck(FolderCheckKind.Usable, Strings.AddGame_NotSavedYet), missing);
+                    (check, resolved) = (SaveFolderCheck.Usable(probe, Strings.AddGame_NotSavedYet), missing);
                 }
 
                 if (resolved is not null)
@@ -97,6 +97,7 @@ internal sealed class AddGameFlow
             Content: content);
         string answer = await _context.Dialogs.ShowAsync(request, cancellationToken).ConfigureAwait(false);
         await probing.CancelAsync().ConfigureAwait(false);
+        choice.StopCheck();
 
         // Enter on an Add game that is off must not store a game nobody checked.
         if (answer != "add" || !content.AddState.IsEnabled || !usable.TryGetValue(choice.Folder.Trim(), out string? chosen))

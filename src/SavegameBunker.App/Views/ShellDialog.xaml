@@ -63,6 +63,13 @@
                                 <Setter Property="Symbol" Value="ErrorCircle24" />
                                 <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Warn}">
+                                <Setter Property="Symbol" Value="Warning24" />
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerWarnBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Mute}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </ui:SymbolIcon.Style>
@@ -79,6 +86,12 @@
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Bad}">
                                 <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Warn}">
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerWarnBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding StatusTone}" Value="{x:Static vm:BandTone.Mute}">
+                                <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>

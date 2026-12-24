@@ -3249,6 +3249,22 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to {0} already uses this folder, a folder in it or one around it. A restore of one game can replace the saves of the other.
+        /// </summary>
+        public static string SaveFolder_Shared {
+            get {
+                return ResourceManager.GetString("SaveFolder_Shared", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This is the top of a drive or share. Backups work, but nothing can be restored to it.
+        /// </summary>
+        public static string SaveFolder_DriveRoot {
+            get {
+                return ResourceManager.GetString("SaveFolder_DriveRoot", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to This folder isn't there..
         /// </summary>
         public static string SaveFolder_Missing {

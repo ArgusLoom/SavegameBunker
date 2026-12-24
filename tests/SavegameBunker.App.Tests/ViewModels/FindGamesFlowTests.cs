@@ -535,6 +535,34 @@ public sealed class FindGamesFlowTests
         Assert.Equal(string.Empty, shell.Snackbar.Text);
     }
 
+    // The folders are looked at inside the write: a backup that could start in between would cost the player all picks.
+    [Fact]
+    [Trait("Behavior", "BHV-UI-286")]
+    public async Task Nothing_else_starts_while_the_folders_of_the_picks_are_checked()
+    {
+        FakeEngine engine = Two();
+        engine.GamesScan = (_, _) => Found(Hit("new-one", "New One"));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        engine.SaveProbe = async (_, text, _) =>
+        {
+            entered.TrySetResult();
+            await release.Task;
+            return new SaveFolderProbe(text, SaveFolderKind.Found, 1, 1, null, null, false);
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine, Waiting());
+        using ShellViewModel owner = shell;
+
+        shell.FindGames.Command.Execute(null);
+        await entered.Task.WaitAsync(Timeout, Ct);
+        bool started = engine.Queue.TryStart(new OperationRequest(OperationKind.Backup, (_, _) => Task.CompletedTask)).IsStarted;
+        release.SetResult();
+        await EndedAsync(shell, ui, engine);
+
+        Assert.False(started);
+        Assert.Equal(["alpha", "beta", "new-one"], engine.Catalog.Data.Games.Select(game => game.Id));
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-UI-286")]
     public async Task With_every_pick_overlapping_the_backup_folder_nothing_is_written_and_the_report_says_so()

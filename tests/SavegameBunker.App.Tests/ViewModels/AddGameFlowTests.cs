@@ -677,7 +677,7 @@ public sealed class AddGameFlowTests(StaHost host)
 
             content.Name = "tw3x";
             Assert.Equal("tw3x", content.Id);
-            Assert.Equal("D:/KG/Witcher3", content.Choice.Folder);
+            Assert.Equal(string.Empty, content.Choice.Folder);
 
             content.Choice.Folder = "D:/Mine";
             content.Name = "The Witcher 2: Assassins of Kings";
@@ -689,6 +689,136 @@ public sealed class AddGameFlowTests(StaHost host)
             Assert.Equal(Strings.AddGame_Similar, content.IdMessage);
             Assert.False(content.AddState.IsEnabled);
         });
+    }
+
+    // "The Witcher" is on the way to "The Witcher Fan Remake": the folder of the first must not stay under the name of the second.
+    [Fact]
+    [Trait("Behavior", "BHV-UI-260")]
+    public async Task Typing_past_the_name_of_a_known_game_does_not_leave_its_folder()
+    {
+        FakeEngine engine = WithKnownPlaces();
+        const string typed = "The Witcher Fan Remake";
+
+        await AskAsync(engine, string.Empty, string.Empty, look: async content =>
+        {
+            await content.Probing;
+            bool filled = false;
+            for (int length = 1; length <= typed.Length; length++)
+            {
+                content.Name = typed[..length];
+                filled |= content.Choice.Folder == "D:/KG/Witcher1";
+            }
+
+            await content.Choice.Settled;
+            Assert.True(filled);
+            Assert.Equal(string.Empty, content.Choice.Folder);
+            Assert.False(content.AddState.IsEnabled);
+        });
+
+        Assert.Empty(engine.Saves);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Behavior", "BHV-UI-260")]
+    public async Task An_exact_name_of_a_game_listed_under_another_id_fills_no_folder_also_when_this_PC_answers_later(bool late)
+    {
+        var engine = new FakeEngine(("my-witcher", "Wild Hunt GOTY")) { KnownPlaces = [Place(Witcher3, "C:/fake/saves/my-witcher", true)] };
+        if (late)
+        {
+            engine.KnownPlacesHeld = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
+        await AskAsync(engine, string.Empty, string.Empty, look: async content =>
+        {
+            if (!late)
+            {
+                await content.Probing;
+            }
+
+            content.Name = "The Witcher 3: Wild Hunt";
+            engine.KnownPlacesHeld?.SetResult();
+            await content.Probing;
+
+            Assert.Equal(string.Empty, content.Choice.Folder);
+            Assert.True(Row(content, Witcher3).InYourList);
+            Assert.False(content.AddState.IsEnabled);
+
+            // The PCGamingWiki button takes it no more than the list does: the player's folder stays.
+            content.Choice.Folder = "D:/Mine";
+            content.WikiCommand.Execute(null);
+            await content.Choice.Settled;
+            Assert.Equal("D:/Mine", content.Choice.Folder);
+            content.Choice.Folder = string.Empty;
+        });
+
+        Assert.Empty(engine.Saves);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-313")]
+    public async Task A_folder_another_game_uses_is_warned_about_and_can_still_be_added()
+    {
+        var engine = new FakeEngine(("alpha-quest", "Alpha Quest"))
+        {
+            SaveProbe = (_, text, _) => Task.FromResult(new SaveFolderProbe(text, SaveFolderKind.Found, 4, 3_400_000, null, null, false, "Alpha Quest")),
+        };
+
+        await AskAsync(engine, "Beta Quest", "D:/Saves/Alpha", look: content =>
+        {
+            Assert.Equal(FoundFourFiles() + Environment.NewLine + ShellViewModel.Format(Strings.SaveFolder_Shared, "Alpha Quest"), content.Choice.StatusText);
+            Assert.Equal(BandTone.Warn, content.Choice.StatusTone);
+            Assert.True(content.AddState.IsEnabled);
+            return Task.CompletedTask;
+        });
+
+        Assert.Equal("D:/Saves/Alpha", engine.Catalog.Data.Games.Single(game => game.Id == "beta-quest").SaveDirTemplate);
+    }
+
+    [Theory]
+    [InlineData("add")]
+    [InlineData("cancel")]
+    [Trait("Behavior", "BHV-UI-256")]
+    public async Task Closing_the_dialog_stops_the_check_that_still_walks_the_folder(string press)
+    {
+        var engine = new FakeEngine(("alpha-quest", "Alpha Quest"));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        engine.SaveProbe = async (_, _, token) =>
+        {
+            entered.TrySetResult();
+            try
+            {
+                await Task.Delay(System.Threading.Timeout.Infinite, token);
+            }
+            finally
+            {
+                stopped.TrySetResult();
+            }
+
+            return null!;
+        };
+        var dialogs = new FakeDialogs
+        {
+            WhileOpen = async (request, _) =>
+            {
+                var content = (AddGameViewModel)request.Content!;
+                content.Name = "Beta Quest";
+                content.Choice.Folder = "D:/";
+                await entered.Task;
+                Assert.Equal(Strings.State_Checking, content.Choice.StatusText);
+                Assert.Equal(BandTone.Mute, content.Choice.StatusTone);
+                Assert.False(content.AddState.IsEnabled);
+            },
+            Answer = _ => press,
+        };
+        using ShellViewModel shell = FlowOver(engine, dialogs);
+
+        await shell.AddGame.RunAsync(engine.Catalog, null, Ct).WaitAsync(Timeout, Ct);
+
+        await stopped.Task.WaitAsync(Timeout, Ct);
+        Assert.Empty(engine.Saves);
     }
 
     [Fact]

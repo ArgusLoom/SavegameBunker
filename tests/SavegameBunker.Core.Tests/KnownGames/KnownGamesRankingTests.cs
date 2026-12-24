@@ -34,6 +34,31 @@ public sealed class KnownGamesRankingTests
     }
 
     [Theory]
+    [InlineData("spider man")]
+    [InlineData("Spider-Man")]
+    [InlineData("spiderman")]
+    [Trait("Behavior", "BHV-SCAN-106")]
+    public void A_hyphen_may_be_typed_as_it_is_as_a_space_or_left_out(string query)
+    {
+        KnownGame[] table = [Entry("friend-or-foe", "Spider-Man: Friend or Foe"), Entry("other", "Spider Solitaire")];
+
+        RankedGame match = Assert.Single(KnownGamesRanking.Rank(table, query, NoneFound, 8).Shown);
+
+        Assert.Equal("friend-or-foe", match.Game.Id);
+        Assert.True(match.StartsWith);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-SCAN-106")]
+    public void Half_of_a_surrogate_pair_in_the_text_is_ignored()
+    {
+        KnownGame[] table = [Entry("abzu", "Abzu")];
+
+        Assert.Single(KnownGamesRanking.Rank(table, "ab\uD83D", NoneFound, 8).Shown);
+        Assert.Empty(KnownGamesRanking.Rank(table, "\uD83D", NoneFound, 8).Shown);
+    }
+
+    [Theory]
     [InlineData("The Witcher 3: Wild Hunt", "witcher 3 wild hunt")]
     [InlineData("A  Plague\tTale\u2122", "plague tale")]
     [InlineData("An Untitled + Game", "untitled game")]

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-24] update | defects found by a second review of Phase 8
+
+BHV-UI-313 added: a shared save folder and the top of a drive are warned about, not refused. BHV-UI-256, 260, 286, 289 and BHV-SCAN-106 updated, and UIA-036 and UIA-037 with them. Pages touched: `behaviors/ui-shell.md`, `behaviors/known-games-scan.md`, `behaviors/ui-acceptance-script.md`.
+
 ## [2026-12-23] update | one place for a button's menu
 
 BHV-UI-312 added: the Settings and the more-actions button open their menu at the same place for a left and a right click. Pages touched: `behaviors/ui-shell.md`.

@@ -1,12 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Infrastructure;
+using SavegameBunker.App.Properties;
 
 namespace SavegameBunker.App.ViewModels;
 
 /// <summary>
 /// The content of the first-backup dialog: the folder text, Browse, and one status line that says what the live check found.
-/// It holds no wording: the status text arrives worded in <see cref="FolderCheck"/>. Each change of the text starts a check off
+/// Apart from "Checking…" it holds no wording: the status text arrives worded in <see cref="FolderCheck"/>. Each change of the text starts a check off
 /// the UI thread; an answer for text that is no longer there is dropped, so a slow share cannot overwrite the answer for what
 /// the player typed since (T-07-26).
 /// </summary>
@@ -42,7 +43,10 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
     [ObservableProperty]
     public partial string? StatusText { get; private set; }
 
-    /// <summary>The colour role of <see cref="StatusText"/>: Ok for a usable folder, Bad for a refused one.</summary>
+    /// <summary>
+    /// The colour role of <see cref="StatusText"/>: Ok for a usable folder, Warn for a usable one with a warning, Bad for a refused one,
+    /// Mute while the check runs.
+    /// </summary>
     [ObservableProperty]
     public partial BandTone StatusTone { get; private set; } = BandTone.Mute;
 
@@ -55,6 +59,12 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
     /// <summary>Completed when the live check of the text typed now has been computed and handed to the UI thread, for a test to wait for.</summary>
     internal Task Settled { get; private set; } = Task.CompletedTask;
 
+    /// <summary>
+    /// Stops the check that still runs; the flow calls it when its dialog is closed. A check walks the whole folder, which can be a
+    /// whole drive, and nobody waits for the answer any more.
+    /// </summary>
+    public void StopCheck() => _running?.Cancel();
+
     partial void OnFolderChanged(string value)
     {
         _running?.Cancel();
@@ -66,9 +76,9 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
             return;
         }
 
-        // Nothing is claimed about the new text until its check has answered: the button is off and the old line is gone.
+        // Nothing is claimed about the new text until its check has answered: the button is off and the line says it is checked.
         UseState.IsEnabled = false;
-        StatusText = null;
+        StatusText = Strings.State_Checking;
         StatusTone = BandTone.Mute;
         var source = new CancellationTokenSource();
         _running = source;
@@ -102,10 +112,11 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
         StatusTone = check.Kind switch
         {
             FolderCheckKind.Usable => BandTone.Ok,
+            FolderCheckKind.UsableWithWarning => BandTone.Warn,
             FolderCheckKind.Overlap or FolderCheckKind.Invalid or FolderCheckKind.CannotCheck => BandTone.Bad,
             _ => BandTone.Mute,
         };
-        UseState.IsEnabled = check.Kind == FolderCheckKind.Usable;
+        UseState.IsEnabled = check.Kind is FolderCheckKind.Usable or FolderCheckKind.UsableWithWarning;
     }
 
     private async Task BrowseAsync()

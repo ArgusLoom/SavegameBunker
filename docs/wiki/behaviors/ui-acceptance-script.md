@@ -532,6 +532,7 @@ games", and the caption says that Charlie has no save data yet.
 - **Expected:** the dialog is titled "Add a game", with "Name", "Save folder", "Browse…", "Add game" and "Cancel"; the window behind it takes no input. "Add game" is off while the name is
   blank or the folder cannot be used. "***" says "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.", and "alpha" says "A game with a very
   similar name is already in your list. Try a slightly different name.", both with an error icon. The line under the folder reads "This folder isn't there." or the overlap text that names the backup folder.
+  A folder another game of the list uses reads "Folder found" with a warning that names that game, and "Add game" stays on (BHV-UI-313).
   The picker is titled "Choose the save folder of the new game", and the picked folder reads "Folder found · 1 file, {size}". Esc leaves the games list file as it was. Adding says "Added
   Delta test.", lists and selects the game ("Never backed up") and writes it to the games list (BHV-UI-254, BHV-UI-255, BHV-UI-256, BHV-UI-257, BHV-UI-037). In the smallest window at
   150 percent "Browse…" is reached by scrolling inside the dialog (known limit, UIA-051).
@@ -548,7 +549,7 @@ games", and the caption says that Charlie has no save data yet.
   "no folder yet". More matches than rows add "{n} of {m} matches · keep typing to narrow it down"; a text that matches nothing says "No known game matches. You can still add it by choosing its save
   folder.". Down and Up stop at the ends; Esc and Enter end the list, not the dialog. Taking a row fills the name and an empty folder field, never over a folder you typed. A folder that does not
   exist yet is accepted from a suggestion, with "This folder doesn't exist yet. That's fine if the game hasn't saved yet.". The highlighted row has an accent bar on its left. The added game has a grey name and "In your list" in the list and cannot be taken (BHV-UI-259, BHV-UI-260, BHV-UI-261,
-  BHV-UI-262, BHV-UI-038). Known limits: "pokemon" does not find "Pokémon", and "hi fi" does not find "Hi-Fi Rush" ("hi-fi" and "hifi" do).
+  BHV-UI-262, BHV-UI-038). "hi-fi", "hi fi" and "hifi" all find "Hi-Fi Rush". Known limit: "pokemon" does not find "Pokémon".
 
 ### UIA-038 — Look up a game on PCGamingWiki
 - **Covers:** FI-015

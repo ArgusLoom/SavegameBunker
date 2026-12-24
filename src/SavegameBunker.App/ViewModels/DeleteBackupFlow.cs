@@ -148,9 +148,22 @@ internal sealed class DeleteBackupFlow
 
         run.Result = await _context.Engine.DeleteArchiveAsync(catalog, game, archivePath, cancellationToken).ConfigureAwait(false);
 
-        // A cancel from here on stops the check only; what was deleted stays said.
-        cancellationToken.ThrowIfCancellationRequested();
-        await _context.Sweep.CheckAfterWorkAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
+        // A cancel from here on stops the check only; what was deleted stays said. The row still shows the state from before the
+        // delete then, which may name the backup that is gone, so the background check looks at the game again.
+        bool isChecked = false;
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await _context.Sweep.CheckAfterWorkAsync(context, catalog, game, cancellationToken).ConfigureAwait(false);
+            isChecked = true;
+        }
+        finally
+        {
+            if (!isChecked)
+            {
+                _context.Sweep.CheckAgain(game);
+            }
+        }
     }
 
     // Fail closed (D-02): a journal that cannot be read, or that the reader refuses, names no game, so it may be a restore of this

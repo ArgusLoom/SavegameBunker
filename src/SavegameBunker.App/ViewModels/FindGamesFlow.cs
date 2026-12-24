@@ -178,42 +178,28 @@ internal sealed class FindGamesFlow
     }
 
     // One write for all the picks. What the list holds by then is read inside the write: a game whose id or folder is in it is left out,
-    // and the player is told which (BHV-UI-046). A pick that overlaps the backup folder is left out before: the writer would refuse them all.
+    // and the player is told which (BHV-UI-046). A pick that overlaps the backup folder is left out too: the writer would refuse them all. The
+    // folders are looked at inside the write, so no other operation can start in between and cost the player the picks.
     private async Task AddAsync(IReadOnlyList<ScanHit> ticked, CancellationToken cancellationToken)
     {
         List<string> overlapping = [];
-        List<ScanHit> picks = [];
-        foreach (ScanHit hit in ticked)
-        {
-            if (await OverlapsAsync(hit, cancellationToken).ConfigureAwait(false))
-            {
-                overlapping.Add(hit.DisplayName);
-            }
-            else
-            {
-                picks.Add(hit);
-            }
-        }
-
-        if (picks.Count == 0)
-        {
-            await _context.Dialogs.ShowAsync(LeftOutDialog(0, overlapping, []), cancellationToken).ConfigureAwait(false);
-            return;
-        }
-
         List<ScanHit> added = [];
         List<string> taken = [];
         CatalogChangeResult result = await _context.Changes
             .ApplyAsync(
-                data =>
+                async (data, token) =>
                 {
                     HashSet<string> ids = new(data.Games.Select(game => game.Id), StringComparer.OrdinalIgnoreCase);
                     HashSet<string> folders = new(
                         data.Games.Select(game => _context.Engine.ResolveSaveFolder(game.SaveDirTemplate)).OfType<string>().Select(Path.TrimEndingDirectorySeparator),
                         WindowsPathComparer.Instance);
-                    foreach (ScanHit hit in picks)
+                    foreach (ScanHit hit in ticked)
                     {
-                        if (ids.Add(hit.GameId) && folders.Add(Path.TrimEndingDirectorySeparator(hit.ResolvedPath)))
+                        if (await OverlapsAsync(hit, token).ConfigureAwait(false))
+                        {
+                            overlapping.Add(hit.DisplayName);
+                        }
+                        else if (ids.Add(hit.GameId) && folders.Add(Path.TrimEndingDirectorySeparator(hit.ResolvedPath)))
                         {
                             added.Add(hit);
                         }
@@ -228,7 +214,7 @@ internal sealed class FindGamesFlow
                         Games = [.. data.Games, .. added.Select(hit => new CatalogGame(hit.GameId, hit.DisplayName, _context.Engine.ToSaveTemplate(hit.ResolvedPath)))],
                     };
                 },
-                new CatalogEdit(CatalogEditKind.AddGames, null, picks.Count),
+                new CatalogEdit(CatalogEditKind.AddGames, null, ticked.Count),
                 cancellationToken)
             .ConfigureAwait(false);
         if (result.Outcome == CatalogChangeOutcome.Busy)

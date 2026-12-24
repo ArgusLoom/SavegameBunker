@@ -1568,6 +1568,14 @@
     <value>Folder found · no files in it yet</value>
     <comment>Live check of a save folder that exists and holds no file. Phase 7 draft.</comment>
   </data>
+  <data name="SaveFolder_Shared" xml:space="preserve">
+    <value>{0} already uses this folder, a folder in it or one around it. A restore of one game can replace the saves of the other.</value>
+    <comment>Warning under a save folder that can be used and that another game of the list uses too, or that overlaps its save folder; {0} is that game. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="SaveFolder_DriveRoot" xml:space="preserve">
+    <value>This is the top of a drive or share. Backups work, but nothing can be restored to it.</value>
+    <comment>Warning under a save folder that is the root of a drive. Draft for the owner to confirm.</comment>
+  </data>
   <data name="SaveFolder_Missing" xml:space="preserve">
     <value>This folder isn't there.</value>
     <comment>Live check of a save folder that does not exist. Phase 7 draft.</comment>

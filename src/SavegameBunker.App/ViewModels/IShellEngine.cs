@@ -42,6 +42,7 @@ internal enum SaveFolderKind
 /// <param name="Overlap">How the folder and the backup folder overlap, or null when they do not.</param>
 /// <param name="BackupFolder">The backup-side folder the overlap names, or null.</param>
 /// <param name="CannotCheck">True when the overlap check could not finish; the folder is then never offered as usable.</param>
+/// <param name="SharedWith">Another game of the list whose save folder is this one, lies in it or holds it, or null.</param>
 internal sealed record SaveFolderProbe(
     string? Resolved,
     SaveFolderKind Kind,
@@ -49,7 +50,8 @@ internal sealed record SaveFolderProbe(
     long TotalBytes,
     FolderOverlap? Overlap,
     string? BackupFolder,
-    bool CannotCheck);
+    bool CannotCheck,
+    string? SharedWith = null);
 
 /// <summary>Where the save folder of one game of the known-games table would be on this PC.</summary>
 /// <param name="Game">The table entry.</param>

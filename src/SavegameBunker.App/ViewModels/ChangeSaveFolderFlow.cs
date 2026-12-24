@@ -86,6 +86,7 @@ internal sealed class ChangeSaveFolderFlow
             ],
             Content: content);
         string answer = await _dialogs.ShowAsync(request, cancellationToken).ConfigureAwait(false);
+        choice.StopCheck();
 
         // Enter on a Use button that is off must not store a folder nobody looked at.
         if (answer != "use" || !choice.UseState.IsEnabled || !usable.TryGetValue(choice.Folder.Trim(), out string? chosen))

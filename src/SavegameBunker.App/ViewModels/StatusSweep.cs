@@ -119,6 +119,23 @@ internal sealed class StatusSweep
         return result;
     }
 
+    /// <summary>Forgets the result of <paramref name="game"/> and checks it again as soon as the queue is idle.</summary>
+    public void CheckAgain(GameId game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        Work? work;
+        lock (_gate)
+        {
+            _checked.Remove(game);
+            work = _work;
+        }
+
+        if (work is not null)
+        {
+            _ = StartWhenIdleAsync(work);
+        }
+    }
+
     private StartResult TryStart() => _engine.Queue.TryStart(new OperationRequest(OperationKind.StatusSweep, SweepAsync));
 
     // The busy operation may be a sweep that has just looked for its last game, so the list is checked again when the queue is idle.

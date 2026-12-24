@@ -225,6 +225,7 @@ internal sealed class ShellEngine : IShellEngine
         }
 
         List<LayoutGame> games = [];
+        string? sharedWith = null;
         bool inList = false;
         foreach (CatalogGame entry in catalog.Data.Games)
         {
@@ -242,6 +243,13 @@ internal sealed class ShellEngine : IShellEngine
 
             Result<string> save = _engine.Paths.Resolve(entry.SaveDirTemplate, null);
             games.Add(new LayoutGame(id, save.IsSuccess ? save.Value : null));
+
+            // Two games may share a folder; the player is told, because a restore of one replaces the saves of the other.
+            if (save is { IsSuccess: true, Value: { } other }
+                && (WindowsPathComparer.IsSameOrInside(other, candidate.Value!) || WindowsPathComparer.IsSameOrInside(candidate.Value!, other)))
+            {
+                sharedWith ??= entry.DisplayName;
+            }
         }
 
         // A game that is not in the list yet (Add a game) is checked as the writer will see it: one more game beside the others.
@@ -271,7 +279,7 @@ internal sealed class ShellEngine : IShellEngine
         SaveFolderKind kind = snapshot.Presence == Presence.Missing
             ? SaveFolderKind.Missing
             : snapshot.Unreadable.Any(path => path.RelativePath == ".") ? SaveFolderKind.Unreadable : SaveFolderKind.Found;
-        return new SaveFolderProbe(candidate.Value, kind, snapshot.Files.Count, snapshot.Files.Sum(file => file.Length), overlap, backupFolder, cannotCheck);
+        return new SaveFolderProbe(candidate.Value, kind, snapshot.Files.Count, snapshot.Files.Sum(file => file.Length), overlap, backupFolder, cannotCheck, sharedWith);
     }
 
     /// <inheritdoc />

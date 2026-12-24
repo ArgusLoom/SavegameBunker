@@ -40,6 +40,38 @@ public sealed class ChangeSaveFolderFlowTests
     // ---- the live check of the typed folder
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-313")]
+    public async Task The_top_of_a_drive_and_a_shared_folder_are_usable_with_a_warning()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"));
+        engine.SaveProbe = (_, text, _) => Task.FromResult(new SaveFolderProbe(text, SaveFolderKind.Found, 0, 0, null, null, false, "Beta Saga"));
+
+        FolderCheck check = await FlowOver(engine).CheckAsync(engine.Catalog, Id("alpha"), @"D:\", Ct);
+
+        Assert.Equal(FolderCheckKind.UsableWithWarning, check.Kind);
+        Assert.Equal(
+            string.Join(Environment.NewLine, Strings.SaveFolder_FoundEmpty, Fmt(Strings.SaveFolder_Shared, "Beta Saga"), Strings.SaveFolder_DriveRoot),
+            check.Text);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-313")]
+    public async Task The_engine_names_another_game_whose_save_folder_is_the_same_inside_or_around_and_never_the_game_itself()
+    {
+        using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"), ("beta", "Beta Saga"));
+        var engine = new ShellEngine(world.Engine);
+        CatalogLoad load = await engine.LoadCatalogAsync(world.CatalogPath, Ct);
+        string beta = world.SaveFolder("beta");
+        async Task<string?> SharedAsync(string folder) => (await engine.ProbeSaveFolderAsync(load, Id("alpha"), folder, Ct)).SharedWith;
+
+        Assert.Equal("Beta Saga", await SharedAsync(beta.ToUpperInvariant() + "/"));
+        Assert.Equal("Beta Saga", await SharedAsync(Path.Combine(beta, "slots")));
+        Assert.Equal("Beta Saga", await SharedAsync(Path.GetDirectoryName(beta)!));
+        Assert.Null(await SharedAsync(beta + "2"));
+        Assert.Null(await SharedAsync(world.SaveFolder("alpha")));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-203")]
     public async Task A_folder_with_files_says_how_many_and_how_big_and_one_file_is_said_in_the_singular()
     {

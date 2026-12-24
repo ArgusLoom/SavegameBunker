@@ -31,12 +31,24 @@ public static class KnownGamesRanking
     public static string Normalise(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var kept = new StringBuilder(text.Length);
-        foreach (char character in text.Normalize(NormalizationForm.FormC))
+        return Fold(text, spaced: false);
+    }
+
+    // With spaced, punctuation and symbols part words instead of vanishing: "Spider-Man" is "spider man" and not "spiderman".
+    private static string Fold(string text, bool spaced)
+    {
+        // Half of a surrogate pair, which a text field can hold, makes Normalize throw. As a rune it is U+FFFD, a symbol.
+        string valid = string.Concat(text.EnumerateRunes());
+        var kept = new StringBuilder(valid.Length);
+        foreach (char character in valid.Normalize(NormalizationForm.FormC))
         {
             if (!char.IsPunctuation(character) && !char.IsSymbol(character))
             {
                 kept.Append(char.ToLowerInvariant(character));
+            }
+            else if (spaced)
+            {
+                kept.Append(' ');
             }
         }
 
@@ -63,6 +75,7 @@ public static class KnownGamesRanking
         ArgumentNullException.ThrowIfNull(foundIds);
 
         string wanted = Normalise(query);
+        string wantedSpaced = Fold(query, spaced: true);
         if (wanted.Length == 0)
         {
             return new RankedGames([], 0);
@@ -71,7 +84,7 @@ public static class KnownGamesRanking
         List<RankedGame> matches = [];
         foreach (KnownGame game in table)
         {
-            if (Match(game, wanted, foundIds.Contains(game.Id)) is { } match)
+            if (Match(game, wanted, wantedSpaced, foundIds.Contains(game.Id)) is { } match)
             {
                 matches.Add(match);
             }
@@ -89,10 +102,18 @@ public static class KnownGamesRanking
             matches.Count);
     }
 
-    // The name wins over an alias. Of several aliases, one that starts with the text wins over one that only contains it.
-    private static RankedGame? Match(KnownGame game, string wanted, bool found)
+    // Where the typed text is in a name, or -1. "spiderman", "spider man" and "spider-man" all find "Spider-Man".
+    private static int IndexIn(string name, string wanted, string wantedSpaced)
     {
-        int inName = Normalise(game.DisplayName).IndexOf(wanted, StringComparison.Ordinal);
+        int joined = Normalise(name).IndexOf(wanted, StringComparison.Ordinal);
+        int spaced = Fold(name, spaced: true).IndexOf(wantedSpaced, StringComparison.Ordinal);
+        return joined < 0 ? spaced : spaced < 0 ? joined : Math.Min(joined, spaced);
+    }
+
+    // The name wins over an alias. Of several aliases, one that starts with the text wins over one that only contains it.
+    private static RankedGame? Match(KnownGame game, string wanted, string wantedSpaced, bool found)
+    {
+        int inName = IndexIn(game.DisplayName, wanted, wantedSpaced);
         if (inName >= 0)
         {
             return new RankedGame(game, null, found, inName == 0);
@@ -101,7 +122,7 @@ public static class KnownGamesRanking
         string? containing = null;
         foreach (string alias in game.Aliases)
         {
-            int index = Normalise(alias).IndexOf(wanted, StringComparison.Ordinal);
+            int index = IndexIn(alias, wanted, wantedSpaced);
             if (index == 0)
             {
                 return new RankedGame(game, alias, found, true);

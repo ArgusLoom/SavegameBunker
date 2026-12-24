@@ -30,7 +30,7 @@ internal enum CatalogChangeOutcome
     Unchanged,
 }
 
-/// <summary>The result of <see cref="CatalogChanges.ApplyAsync"/>.</summary>
+/// <summary>The result of <see cref="CatalogChanges.ApplyAsync(Func{CatalogData, CatalogData?}, CatalogEdit, CancellationToken)"/>.</summary>
 /// <param name="Outcome">How it ended.</param>
 /// <param name="Error">Why the writer refused, or null.</param>
 internal sealed record CatalogChangeResult(CatalogChangeOutcome Outcome, OperationError? Error = null);
@@ -99,7 +99,14 @@ internal sealed class CatalogChanges
     /// CatalogWrite. A busy queue does not start it and nothing changes. A refusal is a dialog that is closed when this returns. A change
     /// that returns null found nothing to do, and nothing is written.
     /// </summary>
-    public async Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, CancellationToken cancellationToken = default)
+    public Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return ApplyAsync((data, _) => Task.FromResult(change(data)), edit, cancellationToken);
+    }
+
+    /// <summary>The same for a change that has to look at the disk first: it does so inside the operation, so nothing else starts meanwhile.</summary>
+    public async Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CancellationToken, Task<CatalogData?>> change, CatalogEdit edit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(edit);
@@ -151,11 +158,11 @@ internal sealed class CatalogChanges
 
     // The body of the operation. The result, or the failure that stopped it, reaches the caller through the task; a failure is
     // thrown again so the queue reports it to the status text as it does for any operation.
-    private async Task RunAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult?> done, CancellationToken token)
+    private async Task RunAsync(Func<CatalogData, CancellationToken, Task<CatalogData?>> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult?> done, CancellationToken token)
     {
         try
         {
-            done.TrySetResult(change(_engine.CurrentCatalog.Data) is { } data
+            done.TrySetResult(await change(_engine.CurrentCatalog.Data, token).ConfigureAwait(false) is { } data
                 ? await _engine.SaveCatalogAsync(data, edit, token).ConfigureAwait(false)
                 : null);
         }

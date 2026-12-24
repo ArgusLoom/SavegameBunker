@@ -540,6 +540,40 @@ public sealed class DeleteBackupFlowTests : IDisposable
         Assert.Single(shell.Detail.Backups);
     }
 
+    // Without the second look the row would go on saying "Backed up" for a backup that is gone.
+    [Fact]
+    [Trait("Behavior", "BHV-UI-289")]
+    public async Task A_cancel_of_the_check_after_the_delete_has_the_game_checked_again()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"));
+        engine.Listing = game => new ArchiveListing(true, engine.Deleted.IsEmpty ? [Reports.Archive(game.Value, Newer)] : []);
+        engine.StatusResult = game => engine.Deleted.IsEmpty
+            ? Reports.Of(StatusVerdictKind.UpToDate, newest: Newer, game: game.Value)
+            : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value);
+        var gate = new CommandGate();
+        using ShellViewModel shell = ShellRig.Create(engine, new InlineDispatcher(), TimeProvider.System, "C:/fake/games.json", gate: gate, dialogs: Confirming(gate));
+        await shell.LoadAsync(Ct);
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        shell.Rows.SelectOnly(Id("alpha"));
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        RowViewModel row = shell.Rows.Find(Id("alpha"))!;
+        Assert.Equal(GameStateKind.Current, row.State.Kind);
+        FakeEngine.Gate held = engine.HoldCheck("alpha");
+
+        shell.DeleteBackup.Command.Execute(Assert.Single(shell.Detail.Backups));
+        await held.Entered.Task.WaitAsync(Timeout, Ct);
+        shell.CancelCommand.Execute(null);
+        await shell.FlowTask.WaitAsync(Timeout, Ct);
+
+        DateTime end = DateTime.UtcNow + Timeout;
+        while (row.State.Kind == GameStateKind.Current && DateTime.UtcNow < end)
+        {
+            await Task.Delay(10, Ct);
+        }
+
+        Assert.Equal(GameStateKind.Never, row.State.Kind);
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-UI-289")]
     public async Task A_queue_that_got_busy_while_the_question_was_open_is_said_and_nothing_is_deleted()

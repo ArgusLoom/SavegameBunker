@@ -31,6 +31,9 @@ internal sealed partial class AddGameViewModel : ObservableObject
     private string? _takenId;
     private bool _taking;
 
+    // Whether the game was taken because the typed text was exactly its name, and not by a press of the player.
+    private bool _takenByTyping;
+
     // What the folder field held when the PCGamingWiki button took a game: the button replaces that text too, as in v1.
     private string? _replaceable;
 
@@ -176,6 +179,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
         {
             _takenId = null;
             _taken = null;
+            DropFolderOfTypedName();
             Highlighted = null;
             RefreshSuggestions();
             IsSuggestionListOpen = !string.IsNullOrWhiteSpace(value);
@@ -184,10 +188,28 @@ internal sealed partial class AddGameViewModel : ObservableObject
             if (KnownGamesCatalog.FindExact(value) is { } exact)
             {
                 Use(exact);
+                _takenByTyping = true;
             }
         }
 
         UpdateAddState();
+    }
+
+    // "The Witcher" on the way to "The Witcher Fan Remake" fills a folder nobody chose. It goes with the name it came with; the folder
+    // of a suggestion the player took stays when the name is edited.
+    private void DropFolderOfTypedName()
+    {
+        if (!_takenByTyping)
+        {
+            return;
+        }
+
+        _takenByTyping = false;
+        if (SuggestedFolder is { } folder && Choice.Folder == folder)
+        {
+            SuggestedFolder = null;
+            Choice.Folder = string.Empty;
+        }
     }
 
     private void TakeGame(KnownGame game, string? replaceable = null)
@@ -202,7 +224,8 @@ internal sealed partial class AddGameViewModel : ObservableObject
 
     private void LookUp()
     {
-        if (KnownGamesCatalog.FindExact(Name) is { } exact)
+        // A game the list holds under another id cannot be taken here either, so the button opens its page.
+        if (KnownGamesCatalog.FindExact(Name) is { } exact && !IsFolderInList(PathOf(exact)))
         {
             TakeGame(exact, Choice.Folder);
         }
@@ -214,6 +237,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
 
     private void Use(KnownGame game, string? replaceable = null)
     {
+        _takenByTyping = false;
         _replaceable = replaceable;
         _takenId = game.Id.Length > 0 ? game.Id : null;
         _taken = game;
@@ -230,8 +254,14 @@ internal sealed partial class AddGameViewModel : ObservableObject
             return;
         }
 
-        // A game whose folder cannot be worked out here does not empty the player's field.
-        string? folder = _places.GetValueOrDefault(_taken.Id)?.ResolvedPath;
+        // A folder a game of the list uses is never filled in: that game is in the list under another id (BHV-UI-260). A game whose
+        // folder cannot be worked out here does not empty the player's field.
+        string? folder = PathOf(_taken);
+        if (IsFolderInList(folder))
+        {
+            folder = null;
+        }
+
         if (folder is null && typed)
         {
             return;
@@ -241,6 +271,10 @@ internal sealed partial class AddGameViewModel : ObservableObject
         SuggestedFolder = folder;
         Choice.Folder = folder ?? string.Empty;
     }
+
+    private string? PathOf(KnownGame game) => _places.GetValueOrDefault(game.Id)?.ResolvedPath;
+
+    private bool IsFolderInList(string? path) => path is not null && _listFolders.Contains(Path.TrimEndingDirectorySeparator(path));
 
     private void RefreshSuggestions()
     {
@@ -267,7 +301,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
             path is null ? null : ShellViewModel.Format(place!.Exists ? Strings.AddGame_FolderFound : Strings.AddGame_NoFolderYet, StatusBarViewModel.CutAtFront(path, MaxPathCharacters)),
             path,
             match.MatchedAlias is { } alias ? ShellViewModel.Format(Strings.AddGame_AlsoKnownAs, alias) : null,
-            _takenIds.Contains(match.Game.Id) || (path is not null && _listFolders.Contains(Path.TrimEndingDirectorySeparator(path))));
+            _takenIds.Contains(match.Game.Id) || IsFolderInList(path));
     }
 
     private void UpdateAddState()

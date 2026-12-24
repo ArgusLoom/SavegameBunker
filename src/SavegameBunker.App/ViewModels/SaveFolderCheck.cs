@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Layout;
@@ -40,8 +41,29 @@ internal static class SaveFolderCheck
         {
             SaveFolderKind.Missing => (new FolderCheck(FolderCheckKind.Invalid, Strings.SaveFolder_Missing), null),
             SaveFolderKind.Unreadable => (new FolderCheck(FolderCheckKind.CannotCheck, Strings.SaveFolder_Unreadable), null),
-            _ => (new FolderCheck(FolderCheckKind.Usable, Found(probe)), resolved),
+            _ => (Usable(probe, Found(probe)), resolved),
         };
+    }
+
+    /// <summary>
+    /// The answer for a folder that can be used, <paramref name="text"/> with what the player should know added: another game uses the
+    /// folder, or it is the top of a drive, where a restore has no place to prepare. Neither refuses the folder.
+    /// </summary>
+    public static FolderCheck Usable(SaveFolderProbe probe, string text)
+    {
+        ArgumentNullException.ThrowIfNull(probe);
+        List<string> lines = [text];
+        if (probe.SharedWith is { } other)
+        {
+            lines.Add(ShellViewModel.Format(Strings.SaveFolder_Shared, other));
+        }
+
+        if (probe.Resolved is { } resolved && Path.GetDirectoryName(resolved) is null)
+        {
+            lines.Add(Strings.SaveFolder_DriveRoot);
+        }
+
+        return new FolderCheck(lines.Count == 1 ? FolderCheckKind.Usable : FolderCheckKind.UsableWithWarning, string.Join(Environment.NewLine, lines));
     }
 
     private static string Found(SaveFolderProbe probe)
