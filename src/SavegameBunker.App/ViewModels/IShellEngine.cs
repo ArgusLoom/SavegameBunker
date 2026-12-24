@@ -19,7 +19,8 @@ internal sealed record FolderOverlap(string GameName, OverlapRelation Relation);
 /// <summary>What looking at a typed or picked backup folder found.</summary>
 /// <param name="Resolved">The folder as the engine expands it, or null when the text is not a folder path it can use.</param>
 /// <param name="Overlap">The first overlap with a save folder, or null. Only an overlap refuses a folder; an unknown layout does not.</param>
-internal sealed record FolderProbe(string? Resolved, FolderOverlap? Overlap);
+/// <param name="UnknownVariable">The <c>%name%</c> in the text that is no known variable, when that is why there is no folder, or null.</param>
+internal sealed record FolderProbe(string? Resolved, FolderOverlap? Overlap, string? UnknownVariable = null);
 
 /// <summary>What the folder walk found at a typed or picked save folder.</summary>
 internal enum SaveFolderKind
@@ -32,6 +33,9 @@ internal enum SaveFolderKind
 
     /// <summary>The folder is there and its top level cannot be listed.</summary>
     Unreadable,
+
+    /// <summary>The path leads to a file.</summary>
+    File,
 }
 
 /// <summary>What looking at a typed or picked save folder found (APP-07, G7).</summary>
@@ -43,6 +47,8 @@ internal enum SaveFolderKind
 /// <param name="BackupFolder">The backup-side folder the overlap names, or null.</param>
 /// <param name="CannotCheck">True when the overlap check could not finish; the folder is then never offered as usable.</param>
 /// <param name="SharedWith">Another game of the list whose save folder is this one, lies in it or holds it, or null.</param>
+/// <param name="IsWholeFolder">True when the folder is, or holds, a folder Windows gives to every program: a restore would replace it all.</param>
+/// <param name="UnknownVariable">The <c>%name%</c> in the text that is no known variable, when that is why there is no folder, or null.</param>
 internal sealed record SaveFolderProbe(
     string? Resolved,
     SaveFolderKind Kind,
@@ -51,7 +57,9 @@ internal sealed record SaveFolderProbe(
     FolderOverlap? Overlap,
     string? BackupFolder,
     bool CannotCheck,
-    string? SharedWith = null);
+    string? SharedWith = null,
+    bool IsWholeFolder = false,
+    string? UnknownVariable = null);
 
 /// <summary>Where the save folder of one game of the known-games table would be on this PC.</summary>
 /// <param name="Game">The table entry.</param>
@@ -157,6 +165,12 @@ internal interface IShellEngine
     /// which is how Add a game asks before the game exists. Reads only; call it off the UI thread.
     /// </summary>
     Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Whether <paramref name="saveFolder"/> as the save folder of <paramref name="game"/> overlaps the backup folder: the comparison
+    /// <see cref="ProbeSaveFolderAsync"/> makes, without the walk of the folder.
+    /// </summary>
+    Task<bool> OverlapsBackupFolderAsync(CatalogLoad catalog, GameId game, string saveFolder, CancellationToken cancellationToken);
 
     /// <summary>
     /// What the new backup folder lacks of the archives the old one holds for <paramref name="games"/>, on resolved paths, and what the old

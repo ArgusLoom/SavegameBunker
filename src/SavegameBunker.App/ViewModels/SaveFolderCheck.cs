@@ -21,7 +21,7 @@ internal static class SaveFolderCheck
         ArgumentNullException.ThrowIfNull(probe);
         if (probe.Resolved is not { } resolved)
         {
-            return (new FolderCheck(FolderCheckKind.Invalid, Strings.FolderChoice_Invalid), null);
+            return (new FolderCheck(FolderCheckKind.Invalid, NoFolder(probe.UnknownVariable)), null);
         }
 
         if (probe.Overlap is { } overlap)
@@ -40,6 +40,7 @@ internal static class SaveFolderCheck
         return probe.Kind switch
         {
             SaveFolderKind.Missing => (new FolderCheck(FolderCheckKind.Invalid, Strings.SaveFolder_Missing), null),
+            SaveFolderKind.File => (new FolderCheck(FolderCheckKind.Invalid, Strings.SaveFolder_IsFile), null),
             SaveFolderKind.Unreadable => (new FolderCheck(FolderCheckKind.CannotCheck, Strings.SaveFolder_Unreadable), null),
             _ => (Usable(probe, Found(probe)), resolved),
         };
@@ -47,7 +48,8 @@ internal static class SaveFolderCheck
 
     /// <summary>
     /// The answer for a folder that can be used, <paramref name="text"/> with what the player should know added: another game uses the
-    /// folder, or it is the top of a drive, where a restore has no place to prepare. Neither refuses the folder.
+    /// folder, it is the top of a drive, where a restore has no place to prepare, or it is a whole folder of Windows, which a restore would
+    /// replace. None of them refuses the folder.
     /// </summary>
     public static FolderCheck Usable(SaveFolderProbe probe, string text)
     {
@@ -62,9 +64,17 @@ internal static class SaveFolderCheck
         {
             lines.Add(Strings.SaveFolder_DriveRoot);
         }
+        else if (probe.IsWholeFolder)
+        {
+            lines.Add(Strings.SaveFolder_WholeFolder);
+        }
 
         return new FolderCheck(lines.Count == 1 ? FolderCheckKind.Usable : FolderCheckKind.UsableWithWarning, string.Join(Environment.NewLine, lines));
     }
+
+    /// <summary>The line for a text that is no folder path, with the <c>%name%</c> that is to blame when there is one.</summary>
+    public static string NoFolder(string? unknownVariable) =>
+        unknownVariable is null ? Strings.FolderChoice_Invalid : ShellViewModel.Format(Strings.FolderChoice_Variable, unknownVariable);
 
     private static string Found(SaveFolderProbe probe)
     {

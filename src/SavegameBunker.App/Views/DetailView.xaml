@@ -368,79 +368,98 @@
                                 </Style.Triggers>
                             </Style>
                         </ui:Card.Style>
-                        <ItemsControl ItemsSource="{Binding Backups}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:BackupEntry}">
-                                    <Grid MinHeight="56" Margin="16,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <!--  In a narrow pane the texts take more lines and are never cut.  -->
-                                        <StackPanel Margin="0,8" VerticalAlignment="Center">
-                                            <TextBlock Style="{StaticResource HeadingText}" Text="{Binding AgeText}" TextWrapping="Wrap" />
-                                            <TextBlock Style="{StaticResource LabelText}" TextWrapping="Wrap">
-                                                <Run Text="{Binding DateText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SizeText, Mode=OneWay}" />
-                                            </TextBlock>
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding ShownBackups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:BackupEntry}">
+                                        <Grid MinHeight="56" Margin="16,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <!--  In a narrow pane the texts take more lines and are never cut.  -->
+                                            <StackPanel Margin="0,8" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource HeadingText}" Text="{Binding AgeText}" TextWrapping="Wrap" />
+                                                <TextBlock Style="{StaticResource LabelText}" TextWrapping="Wrap">
+                                                    <Run Text="{Binding DateText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SizeText, Mode=OneWay}" />
+                                                </TextBlock>
 
-                                            <!--  What this backup is for this session, such as the saves from before a restore (D-06).  -->
-                                            <TextBlock x:Name="BackupNote" Text="{Binding Note}" TextWrapping="Wrap">
-                                                <TextBlock.Style>
-                                                    <Style BasedOn="{StaticResource LabelText}" TargetType="{x:Type TextBlock}">
+                                                <!--  What this backup is for this session, such as the saves from before a restore (D-06).  -->
+                                                <TextBlock x:Name="BackupNote" Text="{Binding Note}" TextWrapping="Wrap">
+                                                    <TextBlock.Style>
+                                                        <Style BasedOn="{StaticResource LabelText}" TargetType="{x:Type TextBlock}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <!--  Restore this backup: the window's command takes the entry as its parameter; the lock of an open restore speaks in the tooltip.  -->
+                                            <ui:Button
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="BackupRestoreButton"
+                                                Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                                CommandParameter="{Binding}"
+                                                Content="{x:Static p:Strings.Detail_Backup_Restore}"
+                                                ToolTipService.ShowOnDisabled="True">
+                                                <ui:Button.Icon>
+                                                    <ui:SymbolIcon Symbol="ArrowCounterclockwise24" />
+                                                </ui:Button.Icon>
+                                                <ui:Button.Style>
+                                                    <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
+                                                        <Setter Property="Appearance" Value="Secondary" />
+                                                        <Setter Property="ToolTip" Value="{Binding DataContext.Detail.RestoreDisabledReason, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            <DataTrigger Binding="{Binding DataContext.Detail.RestoreDisabledReason, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" Value="{x:Null}">
+                                                                <Setter Property="ToolTip" Value="{Binding RestoreTip}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </StackPanel>
+                                                </ui:Button.Style>
+                                            </ui:Button>
 
-                                        <!--  Restore this backup: the window's command takes the entry as its parameter; the lock of an open restore speaks in the tooltip.  -->
-                                        <ui:Button
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AutomationId="BackupRestoreButton"
-                                            Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
-                                            CommandParameter="{Binding}"
-                                            Content="{x:Static p:Strings.Detail_Backup_Restore}"
-                                            ToolTipService.ShowOnDisabled="True">
-                                            <ui:Button.Icon>
-                                                <ui:SymbolIcon Symbol="ArrowCounterclockwise24" />
-                                            </ui:Button.Icon>
-                                            <ui:Button.Style>
-                                                <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
-                                                    <Setter Property="Appearance" Value="Secondary" />
-                                                    <Setter Property="ToolTip" Value="{Binding DataContext.Detail.RestoreDisabledReason, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding DataContext.Detail.RestoreDisabledReason, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" Value="{x:Null}">
-                                                            <Setter Property="ToolTip" Value="{Binding RestoreTip}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ui:Button.Style>
-                                        </ui:Button>
-
-                                        <!--  Delete this backup: the flow asks first, and says why when a restore of the game is unfinished (D-02).  -->
-                                        <ui:Button
-                                            Grid.Column="2"
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AutomationId="BackupDeleteButton"
-                                            AutomationProperties.Name="{Binding DateText, StringFormat={x:Static p:Strings.Delete_Tip}}"
-                                            Command="{Binding DataContext.DeleteBackup.Command, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
-                                            CommandParameter="{Binding}"
-                                            Style="{StaticResource BackupDeleteStyle}"
-                                            ToolTipService.ShowOnDisabled="True">
-                                            <!--  In the quiet colour also while off, where only the button's opacity says so.  -->
-                                            <ui:SymbolIcon Foreground="{DynamicResource SavegameBunkerT2Brush}" Symbol="Delete24" />
-                                        </ui:Button>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                                            <!--  Delete this backup: the flow asks first, and says why when a restore of the game is unfinished (D-02).  -->
+                                            <ui:Button
+                                                Grid.Column="2"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="BackupDeleteButton"
+                                                AutomationProperties.Name="{Binding DateText, StringFormat={x:Static p:Strings.Delete_Tip}}"
+                                                Command="{Binding DataContext.DeleteBackup.Command, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource BackupDeleteStyle}"
+                                                ToolTipService.ShowOnDisabled="True">
+                                                <!--  In the quiet colour also while off, where only the button's opacity says so.  -->
+                                                <ui:SymbolIcon Foreground="{DynamicResource SavegameBunkerT2Brush}" Symbol="Delete24" />
+                                            </ui:Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!--  The rest of a long history, a page at a time: drawing all of it at once would hold up the window.  -->
+                            <ui:Button
+                                x:Name="ShowOlderBackups"
+                                Margin="8,4"
+                                Command="{Binding ShowOlderCommand}"
+                                Content="{Binding ShowOlderText}">
+                                <ui:Button.Style>
+                                    <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="{x:Type ui:Button}">
+                                        <Setter Property="Appearance" Value="Transparent" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShowOlderText}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Button.Style>
+                            </ui:Button>
+                        </StackPanel>
                     </ui:Card>
 
                     <!--  No backups: one sentence saying why and what happens next.  -->

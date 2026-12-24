@@ -40,7 +40,7 @@ internal sealed class DeleteBackupFlow
     /// <summary>Asks and deletes. The parameter is the <see cref="BackupEntry"/> of the pane.</summary>
     public RelayCommand<object> Command { get; }
 
-    /// <summary>Refuses, or asks and deletes the backup. Call it on the UI thread: it reads the window's restore lock before the first await.</summary>
+    /// <summary>Refuses, or asks and deletes the backup. Call it on the UI thread: it reads the window's restore lock and backup list before the first await.</summary>
     /// <param name="catalog">The games list as it was shown when the button was pressed.</param>
     /// <param name="game">The game of the backup.</param>
     /// <param name="name">Its name, for the words.</param>
@@ -52,6 +52,8 @@ internal sealed class DeleteBackupFlow
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(entry);
 
+        bool isOnly = !_context.Detail.Backups.Any(other => other.Archive.Game == game && other.Archive.FullPath != entry.Archive.FullPath);
+        bool hasNoSaves = _context.Rows.Find(game)?.State.Kind == GameStateKind.NoSaves;
         Restore restore = _context.Rows.IsRestoreLocked(game)
             ? Restore.Unfinished
             : await ReadJournalsAsync(game, cancellationToken).ConfigureAwait(false);
@@ -61,7 +63,7 @@ internal sealed class DeleteBackupFlow
             return;
         }
 
-        if (await _context.Dialogs.ShowAsync(Question(name, entry), cancellationToken).ConfigureAwait(false) != DeleteId)
+        if (await _context.Dialogs.ShowAsync(Question(name, entry, isOnly, hasNoSaves), cancellationToken).ConfigureAwait(false) != DeleteId)
         {
             return;
         }
@@ -112,16 +114,18 @@ internal sealed class DeleteBackupFlow
             .ConfigureAwait(false);
     }
 
-    private static DialogRequest Question(string name, BackupEntry entry) =>
+    // The calm second sentence is for a player who has something left; for the last backup it is a line of its own that says so.
+    private static DialogRequest Question(string name, BackupEntry entry, bool isOnly, bool hasNoSaves) =>
         new(
             ShellViewModel.Format(Strings.Delete_Title, entry.DateText),
             DialogSeverity.Danger,
-            [ShellViewModel.Format(Strings.Delete_Body, entry.SizeText, name, Path.GetDirectoryName(entry.Archive.FullPath) ?? entry.Archive.FullPath)],
+            [ShellViewModel.Format(Strings.Delete_Body, entry.SizeText, name, Path.GetDirectoryName(entry.Archive.FullPath) ?? entry.Archive.FullPath),
+                .. isOnly ? [ShellViewModel.Format(hasNoSaves ? Strings.Delete_OnlyBackupNoSaves : Strings.Delete_OnlyBackup, name)] : Array.Empty<string>()],
             [
                 new DialogButton(DeleteId, Strings.Delete_Confirm, DialogButtonRole.Danger),
                 new DialogButton("cancel", Strings.Shell_Cancel, IsDefault: true, IsDismiss: true),
             ],
-            Note: Strings.Delete_BodyOthers,
+            Note: isOnly ? null : hasNoSaves ? Strings.Delete_BodyOthersNoSaves : Strings.Delete_BodyOthers,
             NoteBelowBody: true);
 
     private static DialogRequest Notice(string title, DialogSeverity severity, string body) =>

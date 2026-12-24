@@ -110,6 +110,10 @@ internal sealed class HoldingEngine : IShellEngine
         _inner.ProbeSaveFolderAsync(catalog, game, folderText, cancellationToken);
 
     /// <inheritdoc />
+    public Task<bool> OverlapsBackupFolderAsync(CatalogLoad catalog, GameId game, string saveFolder, CancellationToken cancellationToken) =>
+        _inner.OverlapsBackupFolderAsync(catalog, game, saveFolder, cancellationToken);
+
+    /// <inheritdoc />
     public Task<Result<RootComparison>> CompareRootsAsync(string fromRoot, string toRoot, IReadOnlyList<GameId> games, CancellationToken cancellationToken) =>
         _inner.CompareRootsAsync(fromRoot, toRoot, games, cancellationToken);
 

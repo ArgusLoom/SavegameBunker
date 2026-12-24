@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-24] update | edge cases found by a third look at Phase 8, and the order of backups
+
+BHV-BACKUP-334 rewritten: where file time and name disagree, the manifest's creation time decides (owner decision, replaces the one of 2026-12-11). Added BHV-BACKUP-356 (a backup dated in the future comes last), BHV-PATHS-030, BHV-PATHS-031 and BHV-UI-314 to 316; updated BHV-UI-260, 286, 288 and 313. Pages touched: `behaviors/backup-listing.md`, `behaviors/game-ids.md`, `behaviors/path-resolution.md`, `behaviors/ui-shell.md`.
+
 ## [2026-12-24] update | defects found by a second review of Phase 8
 
 BHV-UI-313 added: a shared save folder and the top of a drive are warned about, not refused. BHV-UI-256, 260, 286, 289 and BHV-SCAN-106 updated, and UIA-036 and UIA-037 with them. Pages touched: `behaviors/ui-shell.md`, `behaviors/known-games-scan.md`, `behaviors/ui-acceptance-script.md`.

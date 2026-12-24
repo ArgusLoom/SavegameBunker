@@ -510,7 +510,8 @@ games", and the caption says that Charlie has no save data yet.
   7. Select Heavy, press delete on one of its backups and read the dialog. Look in the backup folder.
   8. Close the application, give the folder its old name back, start the application again, press delete on a backup of Heavy and answer "Cancel".
 - **Expected:** the button's tooltip reads "Delete the backup from {date}". The question is titled "Delete the backup from {date}?" (date and time), has a red warning sign,
-  says "This permanently deletes the {size} backup of Alpha from {folder}. It can't be undone." and, below, "Your other backups and your current saves are not affected.". Its buttons are
+  says "This permanently deletes the {size} backup of Alpha from {folder}. It can't be undone." and, below, "Your other backups and your current saves are not affected."
+  (for Alpha's last backup, at the end of step 4, "This is the only backup of Alpha. Your current saves are not affected." instead). Its buttons are
   "Delete backup" (red, with a trash icon) and "Cancel", the default: Cancel, Enter and Esc delete nothing and say nothing. Confirming removes exactly that ZIP file and its row, says
   "Deleted the backup from {date}." and checks Alpha again; the other backup and the save folder are untouched. With the unreadable record of step 4 the dialog is titled
   "Backups of {game} can't be deleted right now", reads "SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing. Close SavegameBunker and start it again: it then says what it couldn't read." and has Close as its one button, for Alpha

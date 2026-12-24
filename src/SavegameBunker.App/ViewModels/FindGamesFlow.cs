@@ -242,7 +242,7 @@ internal sealed class FindGamesFlow
         try
         {
             return GameId.Create(hit.GameId) is { } id
-                && (await _context.Engine.ProbeSaveFolderAsync(_context.Engine.CurrentCatalog, id, hit.ResolvedPath, cancellationToken).ConfigureAwait(false)).Overlap is not null;
+                && await _context.Engine.OverlapsBackupFolderAsync(_context.Engine.CurrentCatalog, id, hit.ResolvedPath, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {

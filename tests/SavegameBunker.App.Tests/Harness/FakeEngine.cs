@@ -498,6 +498,10 @@ internal sealed class FakeEngine : IShellEngine
     }
 
     /// <inheritdoc />
+    public async Task<bool> OverlapsBackupFolderAsync(CatalogLoad catalog, GameId game, string saveFolder, CancellationToken cancellationToken) =>
+        SaveProbe is { } probe && (await probe(game, saveFolder, cancellationToken)).Overlap is not null;
+
+    /// <inheritdoc />
     public string ToSaveTemplate(string absolutePath) => absolutePath.Replace('\\', '/');
 
     /// <inheritdoc />

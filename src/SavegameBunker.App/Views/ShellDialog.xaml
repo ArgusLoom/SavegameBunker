@@ -548,6 +548,22 @@
                         TextWrapping="Wrap" />
                 </DockPanel>
                 <TextBlock
+                    x:Name="AddGameBackupsMessage"
+                    Margin="0,6,0,0"
+                    Text="{Binding BackupsMessage}"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource BodyText}" TargetType="{x:Type TextBlock}">
+                            <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding BackupsMessage}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock
                     Margin="0,16,0,4"
                     Style="{StaticResource LabelText}"
                     Text="{x:Static p:Strings.AddGame_FolderLabel}" />

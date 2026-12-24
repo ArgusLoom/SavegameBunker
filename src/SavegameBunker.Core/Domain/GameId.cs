@@ -19,6 +19,9 @@ namespace SavegameBunker.Core.Domain;
 /// </remarks>
 public sealed record GameId
 {
+    // Windows creates no folder whose name is longer than 255 characters, and the archives need room in the path too.
+    private const int MaxDerivedLength = 100;
+
     private GameId(string value) => Value = value;
 
     /// <summary>The id, safe to use as one folder name.</summary>
@@ -56,7 +59,8 @@ public sealed record GameId
     /// <c>a-z</c>/<c>0-9</c> becomes a hyphen, runs of hyphens collapse to one, and leading and
     /// trailing hyphens are trimmed. Non-ASCII letters are not transliterated. An input with no
     /// <c>a-z</c> or <c>0-9</c> character returns the empty string; the result can still be a
-    /// reserved name (<c>con</c>), which <see cref="IsValid"/> rejects.
+    /// reserved name (<c>con</c>), which <see cref="IsValid"/> rejects. The id is cut after 100
+    /// characters, so a very long name still names a folder that can be created.
     /// </summary>
     public static string Derive(string displayName)
     {
@@ -84,7 +88,8 @@ public sealed record GameId
             result.Append(mapped);
         }
 
-        return result.ToString().Trim('-');
+        string id = result.ToString().Trim('-');
+        return id.Length <= MaxDerivedLength ? id : id[..MaxDerivedLength].TrimEnd('-');
     }
 
     /// <inheritdoc />

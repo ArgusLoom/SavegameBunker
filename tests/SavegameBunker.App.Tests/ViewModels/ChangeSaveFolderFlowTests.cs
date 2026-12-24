@@ -365,6 +365,75 @@ public sealed class ChangeSaveFolderFlowTests
         Assert.Equal(Forward(folder), engine.ToSaveTemplate(found.Resolved!));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-UI-313")]
+    public async Task A_whole_folder_of_Windows_is_usable_with_a_warning_and_a_folder_in_it_without_one()
+    {
+        using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"));
+        var engine = new ShellEngine(world.Engine);
+        CatalogLoad load = await engine.LoadCatalogAsync(world.CatalogPath, Ct);
+        string documents = Path.Combine(world.Root, "profile", "Documents");
+        Directory.CreateDirectory(Path.Combine(documents, "Game"));
+        ChangeSaveFolderFlow flow = FlowOver(engine);
+
+        FolderCheck whole = await flow.CheckAsync(load, Id("alpha"), "%DOCUMENTS%", Ct);
+        FolderCheck around = await flow.CheckAsync(load, Id("alpha"), "%USERPROFILE%", Ct);
+        FolderCheck game = await flow.CheckAsync(load, Id("alpha"), "%DOCUMENTS%/Game", Ct);
+
+        Assert.All([whole, around], check =>
+        {
+            Assert.Equal(FolderCheckKind.UsableWithWarning, check.Kind);
+            Assert.Equal(string.Join(Environment.NewLine, Strings.SaveFolder_FoundEmpty, Strings.SaveFolder_WholeFolder), check.Text);
+        });
+        Assert.Equal(FolderCheckKind.Usable, game.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-315")]
+    public async Task A_file_and_an_unknown_variable_and_a_drive_with_no_separator_are_refused_with_the_reason()
+    {
+        using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"));
+        var engine = new ShellEngine(world.Engine);
+        CatalogLoad load = await engine.LoadCatalogAsync(world.CatalogPath, Ct);
+        ChangeSaveFolderFlow flow = FlowOver(engine);
+        var backup = new BackupFolderChooser(engine, new FakePlatform(), new FakeDialogs(), new InlineDispatcher());
+
+        FolderCheck file = await flow.CheckAsync(load, Id("alpha"), Path.Combine(world.SaveFolder("alpha"), "slot1.sav"), Ct);
+        FolderCheck variable = await flow.CheckAsync(load, Id("alpha"), Path.Combine(world.Root, "%mods%"), Ct);
+        FolderCheck backupVariable = await backup.CheckAsync(load, Path.Combine(world.Root, "%mods%"), Ct);
+        FolderCheck relative = await flow.CheckAsync(load, Id("alpha"), Environment.CurrentDirectory[..2] + "saves", Ct);
+
+        Assert.Equal(new FolderCheck(FolderCheckKind.Invalid, Strings.SaveFolder_IsFile), file);
+        Assert.Equal(new FolderCheck(FolderCheckKind.Invalid, Fmt(Strings.FolderChoice_Variable, "%mods%")), variable);
+        Assert.Equal(variable, backupVariable);
+        Assert.Equal(new FolderCheck(FolderCheckKind.Invalid, Strings.FolderChoice_Invalid), relative);
+    }
+
+    [Theory]
+    [InlineData("\"D:\\Saves\\Alpha\"", "D:\\Saves\\Alpha")]
+    [InlineData(" \"D:/Saves\" ", "D:/Saves")]
+    [InlineData("\"", "\"")]
+    [InlineData("\"\"", "\"\"")]
+    [Trait("Behavior", "BHV-UI-315")]
+    public async Task A_path_pasted_in_quotes_loses_them(string pasted, string field)
+    {
+        List<string> asked = [];
+        var choice = new FolderChoiceViewModel(
+            (text, _) =>
+            {
+                asked.Add(text);
+                return Task.FromResult(new FolderCheck(FolderCheckKind.Usable, "ok"));
+            },
+            _ => Task.FromResult<string?>(null),
+            new InlineDispatcher());
+
+        choice.Folder = pasted;
+        await choice.Settled;
+
+        Assert.Equal(field, choice.Folder);
+        Assert.Equal([field], asked);
+    }
+
     private sealed class InlineDispatcher : IUiDispatcher
     {
         public void Post(Action action) => action();

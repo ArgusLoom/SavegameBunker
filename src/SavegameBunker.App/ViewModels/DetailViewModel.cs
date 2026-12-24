@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
@@ -99,6 +101,10 @@ internal sealed partial class DetailViewModel : ObservableObject
 {
     // The multi view stacks this many tiles at most; the title says how many games there are.
     private const int MaxTiles = 3;
+
+    // How many backups the pane shows at first and adds with each press. Every one is a drawn row with two buttons, and the list is as
+    // long as the player's history.
+    private const int BackupsPerPage = 50;
 
     // How many unreadable paths the note names before it counts the rest is GameStateText's rule (G9).
     private readonly IShellEngine _engine;
@@ -206,6 +212,13 @@ internal sealed partial class DetailViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<BackupEntry> Backups { get; private set; }
 
+    /// <summary>The newest of <see cref="Backups"/>, as many as the pane shows.</summary>
+    public ObservableCollection<BackupEntry> ShownBackups { get; } = [];
+
+    /// <summary>The text of the button that shows older backups, or null when all are shown.</summary>
+    [ObservableProperty]
+    public partial string? ShowOlderText { get; private set; }
+
     /// <summary>The sentence of the empty backups box, or null while there are backups or the list is not read yet.</summary>
     [ObservableProperty]
     public partial string? NoBackupsText { get; private set; }
@@ -296,6 +309,28 @@ internal sealed partial class DetailViewModel : ObservableObject
         {
             Update(relist: false);
         }
+    }
+
+    // A list read again keeps what the player has opened; the next game starts with the first page.
+    partial void OnBackupsChanged(IReadOnlyList<BackupEntry> value)
+    {
+        int shown = Math.Max(BackupsPerPage, ShownBackups.Count);
+        ShownBackups.Clear();
+        ShowMore(shown);
+    }
+
+    [RelayCommand]
+    private void ShowOlder() => ShowMore(BackupsPerPage);
+
+    private void ShowMore(int count)
+    {
+        foreach (BackupEntry entry in Backups.Skip(ShownBackups.Count).Take(count).ToList())
+        {
+            ShownBackups.Add(entry);
+        }
+
+        int left = Backups.Count - ShownBackups.Count;
+        ShowOlderText = left > 0 ? Format(Strings.Detail_Backups_ShowOlder, SizeFormat.Count(left, CultureInfo.CurrentCulture)) : null;
     }
 
     // The engine and the listing may spell one path with different separators.

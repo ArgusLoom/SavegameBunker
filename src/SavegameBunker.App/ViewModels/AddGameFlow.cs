@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Properties;
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Paths;
@@ -78,7 +79,18 @@ internal sealed class AddGameFlow
         }
 
         var choice = new FolderChoiceViewModel(Check, PickAsync, _context.Ui);
-        content = new AddGameViewModel(catalog.Data.Games.Select(game => game.Id), choice, _context.Platform);
+
+        // One look at the backup folder itself, so a drive that is away costs one wait and not one for every letter typed.
+        var backupRoot = new Lazy<string?>(() =>
+            _context.Engine.ResolveBackupRoot(catalog) is { IsSuccess: true, Value: { } root } && _context.Engine.ProbeRoot(root) == BackupRootPresence.Available ? root : null);
+        content = new AddGameViewModel(catalog.Data.Games.Select(game => game.Id), choice, _context.Platform)
+        {
+            CountBackups = (id, tell) => _ = Task.Run(() =>
+            {
+                int count = backupRoot.Value is { } root ? _context.Engine.ListArchives(root, GameId.Create(id)!).Archives.Count : 0;
+                _context.Ui.Post(() => tell(count));
+            }),
+        };
         using var probing = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         content.Probing = FindOnThisPcAsync(catalog, content, probing.Token);
         if (folder is not null)

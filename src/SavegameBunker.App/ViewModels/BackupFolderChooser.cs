@@ -87,7 +87,7 @@ internal sealed class BackupFolderChooser
             FolderProbe probe = await _engine.ProbeFolderAsync(catalog, text, cancellationToken).ConfigureAwait(false);
             if (probe.Resolved is not { } resolved)
             {
-                return new FolderCheck(FolderCheckKind.Invalid, Strings.FolderChoice_Invalid);
+                return new FolderCheck(FolderCheckKind.Invalid, SaveFolderCheck.NoFolder(probe.UnknownVariable));
             }
 
             if (probe.Overlap is { } overlap)

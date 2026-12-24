@@ -387,6 +387,15 @@ These are drafts until you confirm or reword them. `{0}` marks a value.
 | `Delete_Title` | Delete the backup from {0}? |
 | `Delete_Body` | This permanently deletes the {0} backup of {1} from {2}. It can't be undone. |
 | `Delete_BodyOthers` | Your other backups and your current saves are not affected. |
+| `Delete_BodyOthersNoSaves` | Your other backups are not affected. |
+| `Delete_OnlyBackup` | This is the only backup of {0}. Your current saves are not affected. |
+| `Delete_OnlyBackupNoSaves` | This is the only backup of {0}, and there are no saves on this PC. After this, nothing is left to restore. |
+| `SaveFolder_WholeFolder` | This is a whole Windows folder, not the folder of one game. A restore replaces everything in it. |
+| `SaveFolder_IsFile` | This is a file. Choose the folder it is in. |
+| `FolderChoice_Variable` | SavegameBunker can't use a path with {0} in it. |
+| `AddGame_BackupsWaiting_One` | Your backup folder already holds 1 backup under this name. It will show up with this game. |
+| `AddGame_BackupsWaiting_Many` | Your backup folder already holds {0} backups under this name. They will show up with this game. |
+| `Detail_Backups_ShowOlder` | Show older backups ({0} more) |
 | `Delete_Confirm` | Delete backup |
 | `Delete_Done` | Deleted the backup from {0}. |
 | `Delete_LockedTitle` | A restore of {0} is unfinished |

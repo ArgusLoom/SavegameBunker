@@ -776,6 +776,10 @@
     <value>newest first</value>
     <comment>Caption next to the Backups heading (UI-SPEC section 6).</comment>
   </data>
+  <data name="Detail_Backups_ShowOlder" xml:space="preserve">
+    <value>Show older backups ({0} more)</value>
+    <comment>Button under the list of backups; {0} is how many are not shown. Draft for the owner to confirm.</comment>
+  </data>
   <data name="Detail_Multi_Hint" xml:space="preserve">
     <value>Ctrl+click or Shift+click in the list to change the selection</value>
     <comment>Hint of the multi view (UI-SPEC section 6).</comment>
@@ -1576,6 +1580,18 @@
     <value>This is the top of a drive or share. Backups work, but nothing can be restored to it.</value>
     <comment>Warning under a save folder that is the root of a drive. Draft for the owner to confirm.</comment>
   </data>
+  <data name="SaveFolder_WholeFolder" xml:space="preserve">
+    <value>This is a whole Windows folder, not the folder of one game. A restore replaces everything in it.</value>
+    <comment>Warning under a save folder that is, or holds, Documents, Saved Games, AppData or the user profile. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="SaveFolder_IsFile" xml:space="preserve">
+    <value>This is a file. Choose the folder it is in.</value>
+    <comment>Live check of a save folder: the path leads to a file. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="FolderChoice_Variable" xml:space="preserve">
+    <value>SavegameBunker can't use a path with {0} in it.</value>
+    <comment>Status line for a folder path with a %name% that is not one of the known variables; {0} is that part. Draft for the owner to confirm.</comment>
+  </data>
   <data name="SaveFolder_Missing" xml:space="preserve">
     <value>This folder isn't there.</value>
     <comment>Live check of a save folder that does not exist. Phase 7 draft.</comment>
@@ -1848,6 +1864,14 @@
     <value>A game with a very similar name is already in your list. Try a slightly different name.</value>
     <comment>Error line under the name field of the Add a game dialog: the id of the name is taken.</comment>
   </data>
+  <data name="AddGame_BackupsWaiting_One" xml:space="preserve">
+    <value>Your backup folder already holds 1 backup under this name. It will show up with this game.</value>
+    <comment>Line under the name field of the Add a game dialog: an archive of a removed game is there. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="AddGame_BackupsWaiting_Many" xml:space="preserve">
+    <value>Your backup folder already holds {0} backups under this name. They will show up with this game.</value>
+    <comment>Line under the name field of the Add a game dialog: {0} archives of a removed game are there. Draft for the owner to confirm.</comment>
+  </data>
   <data name="AddGame_Saved" xml:space="preserve">
     <value>Added {0}.</value>
     <comment>Snackbar after a game was added; {0} is the game.</comment>
@@ -2042,6 +2066,18 @@
   <data name="Delete_BodyOthers" xml:space="preserve">
     <value>Your other backups and your current saves are not affected.</value>
     <comment>The muted second sentence of the delete question.</comment>
+  </data>
+  <data name="Delete_BodyOthersNoSaves" xml:space="preserve">
+    <value>Your other backups are not affected.</value>
+    <comment>The muted second sentence of the delete question while the game has no saves on this PC. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="Delete_OnlyBackup" xml:space="preserve">
+    <value>This is the only backup of {0}. Your current saves are not affected.</value>
+    <comment>Second line of the delete question for the last backup; {0} is the game. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="Delete_OnlyBackupNoSaves" xml:space="preserve">
+    <value>This is the only backup of {0}, and there are no saves on this PC. After this, nothing is left to restore.</value>
+    <comment>Second line of the delete question for the last backup of a game with no saves; {0} is the game. Draft for the owner to confirm.</comment>
   </data>
   <data name="Delete_Confirm" xml:space="preserve">
     <value>Delete backup</value>

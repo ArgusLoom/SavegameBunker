@@ -176,7 +176,7 @@ internal sealed class ShellEngine : IShellEngine
         Result<string> resolved = _engine.Catalog.ResolveBackupRoot(folderText, catalog.Path);
         if (!resolved.IsSuccess)
         {
-            return new FolderProbe(null, null);
+            return new FolderProbe(null, null, UnknownVariableOf(resolved.Error!));
         }
 
         // The same comparison the writer makes before it accepts a new backup folder: every save folder against the folder
@@ -212,9 +212,52 @@ internal sealed class ShellEngine : IShellEngine
         Result<string> candidate = _engine.Paths.Resolve(folderText.Trim(), null);
         if (!candidate.IsSuccess)
         {
-            return new SaveFolderProbe(null, SaveFolderKind.Missing, 0, 0, null, null, false);
+            return new SaveFolderProbe(null, SaveFolderKind.Missing, 0, 0, null, null, false, UnknownVariable: UnknownVariableOf(candidate.Error!));
         }
 
+        (LayoutVerdict? verdict, string? sharedWith) = await CompareWithListAsync(catalog, game, candidate.Value!, cancellationToken).ConfigureAwait(false);
+        FolderOverlap? overlap = null;
+        string? backupFolder = null;
+        bool cannotCheck = false;
+        if (verdict is LayoutOverlap found)
+        {
+            string name = catalog.Data.Games.FirstOrDefault(entry => entry.Id == game.Value)?.DisplayName ?? game.Value;
+            overlap = new FolderOverlap(name, found.Relation);
+            backupFolder = found.BackupFolder;
+        }
+        else if (verdict is LayoutUnknown)
+        {
+            cannotCheck = true;
+        }
+
+        WalkResult walk = await _engine.SaveFolders.WalkAsync(candidate.Value!, cancellationToken).ConfigureAwait(false);
+        Snapshot snapshot = walk.Snapshot;
+        SaveFolderKind kind = File.Exists(candidate.Value) ? SaveFolderKind.File
+            : snapshot.Presence == Presence.Missing ? SaveFolderKind.Missing
+            : snapshot.Unreadable.Any(path => path.RelativePath == ".") ? SaveFolderKind.Unreadable
+            : SaveFolderKind.Found;
+        return new SaveFolderProbe(
+            candidate.Value, kind, snapshot.Files.Count, snapshot.Files.Sum(file => file.Length), overlap, backupFolder, cannotCheck, sharedWith, IsWholeFolder(candidate.Value!));
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> OverlapsBackupFolderAsync(CatalogLoad catalog, GameId game, string saveFolder, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return (await CompareWithListAsync(catalog, game, saveFolder, cancellationToken).ConfigureAwait(false)).Verdict is LayoutOverlap;
+    }
+
+    private static string? UnknownVariableOf(OperationError error) =>
+        error.Code == ErrorCode.PathUnresolvedVariable ? error.Arguments[0] : null;
+
+    private static readonly string[] WholeFolders = ["%DOCUMENTS%", "%SAVEDGAMES%", "%APPDATA%", "%LOCALAPPDATA%", "%USERPROFILE%"];
+
+    // One of those folders, or a folder that holds one of them. No game owns such a folder alone.
+    private bool IsWholeFolder(string folder) =>
+        WholeFolders.Any(name => ResolveSaveFolder(name) is { } known && WindowsPathComparer.IsSameOrInside(known, folder));
+
+    private async Task<(LayoutVerdict? Verdict, string? SharedWith)> CompareWithListAsync(CatalogLoad catalog, GameId game, string candidate, CancellationToken cancellationToken)
+    {
         // The same comparison the writer makes before it accepts the change: this game's save folder is the candidate, every other game
         // keeps its own, and the backup folder is the one the games list names, resolved the way the catalog resolves it.
         string? backupRoot = null;
@@ -237,7 +280,7 @@ internal sealed class ShellEngine : IShellEngine
             if (id == game)
             {
                 inList = true;
-                games.Add(new LayoutGame(id, candidate.Value));
+                games.Add(new LayoutGame(id, candidate));
                 continue;
             }
 
@@ -246,7 +289,7 @@ internal sealed class ShellEngine : IShellEngine
 
             // Two games may share a folder; the player is told, because a restore of one replaces the saves of the other.
             if (save is { IsSuccess: true, Value: { } other }
-                && (WindowsPathComparer.IsSameOrInside(other, candidate.Value!) || WindowsPathComparer.IsSameOrInside(candidate.Value!, other)))
+                && (WindowsPathComparer.IsSameOrInside(other, candidate) || WindowsPathComparer.IsSameOrInside(candidate, other)))
             {
                 sharedWith ??= entry.DisplayName;
             }
@@ -255,31 +298,11 @@ internal sealed class ShellEngine : IShellEngine
         // A game that is not in the list yet (Add a game) is checked as the writer will see it: one more game beside the others.
         if (!inList)
         {
-            games.Add(new LayoutGame(game, candidate.Value));
+            games.Add(new LayoutGame(game, candidate));
         }
 
         IReadOnlyList<GameLayout> layouts = await _engine.Layout.CheckAsync(backupRoot, games, cancellationToken).ConfigureAwait(false);
-        LayoutVerdict? verdict = layouts.FirstOrDefault(layout => layout.Id == game)?.Verdict;
-        FolderOverlap? overlap = null;
-        string? backupFolder = null;
-        bool cannotCheck = false;
-        if (verdict is LayoutOverlap found)
-        {
-            string name = catalog.Data.Games.FirstOrDefault(entry => entry.Id == game.Value)?.DisplayName ?? game.Value;
-            overlap = new FolderOverlap(name, found.Relation);
-            backupFolder = found.BackupFolder;
-        }
-        else if (verdict is LayoutUnknown)
-        {
-            cannotCheck = true;
-        }
-
-        WalkResult walk = await _engine.SaveFolders.WalkAsync(candidate.Value!, cancellationToken).ConfigureAwait(false);
-        Snapshot snapshot = walk.Snapshot;
-        SaveFolderKind kind = snapshot.Presence == Presence.Missing
-            ? SaveFolderKind.Missing
-            : snapshot.Unreadable.Any(path => path.RelativePath == ".") ? SaveFolderKind.Unreadable : SaveFolderKind.Found;
-        return new SaveFolderProbe(candidate.Value, kind, snapshot.Files.Count, snapshot.Files.Sum(file => file.Length), overlap, backupFolder, cannotCheck, sharedWith);
+        return (layouts.FirstOrDefault(layout => layout.Id == game)?.Verdict, sharedWith);
     }
 
     /// <inheritdoc />

@@ -316,6 +316,39 @@ public sealed class DetailViewModelTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-314")]
+    public async Task A_long_list_of_backups_is_shown_a_page_at_a_time_and_keeps_its_length_when_it_is_read_again()
+    {
+        var engine = new FakeEngine(("g1", "Iron Meridian"), ("g2", "Lantern Road"))
+        {
+            Listing = game => new ArchiveListing(true, [.. Enumerable.Range(0, game.Value == "g1" ? 120 : 50).Select(i => Reports.Archive(game.Value, Now.AddHours(-i)))]),
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine);
+        await SelectAsync(shell, ui, "g1");
+        DetailViewModel detail = shell.Detail;
+
+        Assert.Equal(120, detail.Backups.Count);
+        Assert.Equal(detail.Backups.Take(50), detail.ShownBackups);
+        Assert.Equal(Fmt(Strings.Detail_Backups_ShowOlder, "70"), detail.ShowOlderText);
+
+        detail.ShowOlderCommand.Execute(null);
+        detail.Relist(GameId.Create("g1")!);
+        await detail.ListingTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        Assert.Equal(detail.Backups.Take(100), detail.ShownBackups);
+
+        detail.ShowOlderCommand.Execute(null);
+        Assert.Equal(detail.Backups, detail.ShownBackups);
+        Assert.Null(detail.ShowOlderText);
+
+        await SelectAsync(shell, ui, "g2");
+        Assert.Equal(50, detail.ShownBackups.Count);
+        Assert.Null(detail.ShowOlderText);
+        await SelectAsync(shell, ui, "g1");
+        Assert.Equal(50, detail.ShownBackups.Count);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-130")]
     public async Task A_backup_brings_its_archive_into_the_pane_without_a_refresh()
     {

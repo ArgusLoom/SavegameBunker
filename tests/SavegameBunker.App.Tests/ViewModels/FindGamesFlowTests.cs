@@ -530,6 +530,9 @@ public sealed class FindGamesFlowTests
         Assert.Equal(["alpha", "beta", "new-one"], engine.Catalog.Data.Games.Select(game => game.Id));
         DialogRequest report = dialogs.Requests[^1];
         Assert.Equal(Strings.Find_TakenTitle_One, report.Title);
+
+        // Only the paths are compared inside the write: no save folder is walked while the queue is held and the window may close.
+        Assert.Empty(engine.SaveProbes);
         Assert.Equal([Strings.Find_LeftOutBody], report.Body);
         Assert.Equal([Fmt(Strings.Find_LeftOutOverlap, "New Two"), Fmt(Strings.Find_LeftOutTaken, "Beta twin")], report.Entries);
         Assert.Equal(string.Empty, shell.Snackbar.Text);

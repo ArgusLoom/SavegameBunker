@@ -166,3 +166,7 @@ offending token (`Subject`); v1's prose is mapped to the kind by the rule table 
 - **Test:** `PathsContract.Normalize_keeps_a_drive_root_and_trims_any_other_trailing_separator` (acceptance suite; three paths, observed through `ToTemplate`)
 - **Ported from:** `PathCompareTests.Normalize_keeps_a_drive_root_and_trims_any_other_trailing_separator@v1.0.2`
 - **Why it matters:** [The destination is the user's choice](../invariants/destination-is-the-users-choice.md): backup compares normalised paths when it decides which folders to leave out, and a trimmed `E:` would mean the current directory on that drive.
+
+### BHV-PATHS-031 — A path that depends on the current directory is never resolved through it
+- **Test:** `PathResolverTests.A_path_that_depends_on_the_current_directory_is_never_resolved_through_it` (Core tests; Windows only)
+- **Why it matters:** Windows reads `C:` as the current directory of that drive, so typing `C:` on the way to a path offered the app's own folder as "Folder found". A bare drive now means its top. `C:saves`, and `/saves` where no base folder applies, are `PathNotAbsolute`. v1 resolved them through the current directory.

@@ -67,6 +67,13 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
 
     partial void OnFolderChanged(string value)
     {
+        // Explorer's "Copy as path" puts the path in quotes, which no path can hold: the field takes the path itself.
+        if (value.Trim() is ['"', .. { Length: > 0 } path, '"'])
+        {
+            Folder = path;
+            return;
+        }
+
         _running?.Cancel();
         int generation = ++_generation;
         if (string.IsNullOrWhiteSpace(value))

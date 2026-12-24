@@ -278,6 +278,41 @@ public sealed class DeleteBackupFlowTests : IDisposable
         Assert.Equal("cancel", asked.DismissId);
     }
 
+    // The sentence that calms the player is true only while something is left.
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [Trait("Behavior", "BHV-UI-288")]
+    public async Task The_question_says_what_is_left_for_the_last_backup_and_for_a_game_without_saves(bool isOnly, bool hasNoSaves)
+    {
+        FakeEngine engine = TwoGames();
+        if (hasNoSaves)
+        {
+            engine.StatusResult = game => Reports.Of(StatusVerdictKind.NoSaveData, SaveFolderState.NoSaves, game: game.Value);
+        }
+
+        var gate = new CommandGate();
+        var dialogs = new FakeDialogs(gate);
+        using ShellViewModel shell = await ShownAsync(engine, dialogs, gate);
+        if (isOnly)
+        {
+            engine.Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Newer)]);
+            shell.Detail.Relist(Alpha);
+            await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        }
+
+        await PressAsync(shell, shell.Detail.Backups[0]);
+
+        DialogRequest asked = Assert.Single(dialogs.Requests);
+        Assert.Equal(isOnly ? null : Strings.Delete_BodyOthersNoSaves, asked.Note);
+        Assert.Equal(isOnly ? 2 : 1, asked.Body.Count);
+        if (isOnly)
+        {
+            Assert.Equal(Fmt(hasNoSaves ? Strings.Delete_OnlyBackupNoSaves : Strings.Delete_OnlyBackup, "Alpha Quest"), asked.Body[1]);
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

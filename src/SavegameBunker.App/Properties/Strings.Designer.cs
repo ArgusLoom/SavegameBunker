@@ -1665,6 +1665,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Show older backups ({0} more).
+        /// </summary>
+        public static string Detail_Backups_ShowOlder {
+            get {
+                return ResourceManager.GetString("Detail_Backups_ShowOlder", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Ctrl+click or Shift+click in the list to change the selection.
         /// </summary>
         public static string Detail_Multi_Hint {
@@ -3265,6 +3273,30 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to This is a whole Windows folder, not the folder of one game. A restore replaces everything in it.
+        /// </summary>
+        public static string SaveFolder_WholeFolder {
+            get {
+                return ResourceManager.GetString("SaveFolder_WholeFolder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This is a file. Choose the folder it is in.
+        /// </summary>
+        public static string SaveFolder_IsFile {
+            get {
+                return ResourceManager.GetString("SaveFolder_IsFile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to SavegameBunker can't use a path with {0} in it.
+        /// </summary>
+        public static string FolderChoice_Variable {
+            get {
+                return ResourceManager.GetString("FolderChoice_Variable", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to This folder isn't there..
         /// </summary>
         public static string SaveFolder_Missing {
@@ -3881,6 +3913,22 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Your backup folder already holds 1 backup under this name. It will show up with this game.
+        /// </summary>
+        public static string AddGame_BackupsWaiting_One {
+            get {
+                return ResourceManager.GetString("AddGame_BackupsWaiting_One", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your backup folder already holds {0} backups under this name. They will show up with this game.
+        /// </summary>
+        public static string AddGame_BackupsWaiting_Many {
+            get {
+                return ResourceManager.GetString("AddGame_BackupsWaiting_Many", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Choose the save folder of the new game.
         /// </summary>
         public static string AddGame_PickTitle {
@@ -4259,6 +4307,30 @@ namespace SavegameBunker.App.Properties {
         public static string Delete_BodyOthers {
             get {
                 return ResourceManager.GetString("Delete_BodyOthers", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Your other backups are not affected.
+        /// </summary>
+        public static string Delete_BodyOthersNoSaves {
+            get {
+                return ResourceManager.GetString("Delete_BodyOthersNoSaves", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This is the only backup of {0}. Your current saves are not affected.
+        /// </summary>
+        public static string Delete_OnlyBackup {
+            get {
+                return ResourceManager.GetString("Delete_OnlyBackup", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This is the only backup of {0}, and there are no saves on this PC. After this, nothing is left to restore.
+        /// </summary>
+        public static string Delete_OnlyBackupNoSaves {
+            get {
+                return ResourceManager.GetString("Delete_OnlyBackupNoSaves", resourceCulture);
             }
         }
         

@@ -11,6 +11,7 @@ using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
+using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Layout;
@@ -840,6 +841,65 @@ public sealed class AddGameFlowTests(StaHost host)
             Assert.Equal("D:/KG/Witcher3", content.Choice.Folder);
             Assert.False(content.IsSuggestionListOpen);
         });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-260")]
+    public async Task A_label_in_brackets_after_the_name_of_a_known_game_keeps_its_folder_and_any_other_word_does_not()
+    {
+        FakeEngine engine = WithKnownPlaces();
+
+        await AskAsync(engine, string.Empty, string.Empty, press: "cancel", look: async content =>
+        {
+            await content.Probing;
+            content.Name = "The Witcher 3: Wild Hunt";
+            Assert.Equal("D:/KG/Witcher3", content.Choice.Folder);
+
+            foreach (string label in (string[])[" ", " (", " (GOG)"])
+            {
+                content.Name = "The Witcher 3: Wild Hunt" + label;
+                Assert.Equal("D:/KG/Witcher3", content.Choice.Folder);
+            }
+
+            Assert.Equal("the-witcher-3-wild-hunt-gog", content.Id);
+
+            content.Name = "The Witcher 3: Wild Hunt Remake";
+            Assert.Equal(string.Empty, content.Choice.Folder);
+        });
+    }
+
+    // ---- backups of a removed game under the same id
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [Trait("Behavior", "BHV-UI-316")]
+    public async Task Backups_that_wait_under_the_id_of_the_name_are_announced_and_do_not_stop_the_player(int count)
+    {
+        var engine = new FakeEngine(("alpha-quest", "Alpha Quest"))
+        {
+            Listing = game => new ArchiveListing(true, game.Value == "beta-quest" ? [.. Enumerable.Range(1, count).Select(day => Reports.Archive(game.Value, new DateTime(2026, 12, day)))] : []),
+        };
+
+        await AskAsync(engine, "Beta Quest", "D:/Saves/Beta", press: "cancel", look: async content =>
+        {
+            await UntilAsync(() => content.BackupsMessage is not null);
+            Assert.Equal(count == 1 ? Strings.AddGame_BackupsWaiting_One : Fmt(Strings.AddGame_BackupsWaiting_Many, "3"), content.BackupsMessage);
+            Assert.True(content.AddState.IsEnabled);
+
+            content.Name = "Gamma Quest";
+            Assert.Null(content.BackupsMessage);
+        });
+    }
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        limit.CancelAfter(Timeout);
+        while (!condition())
+        {
+            await Task.Delay(10, limit.Token);
+        }
     }
 
     // ---- a folder that does not exist yet (D-03)

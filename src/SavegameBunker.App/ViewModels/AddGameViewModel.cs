@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Properties;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.KnownGames;
@@ -34,6 +36,12 @@ internal sealed partial class AddGameViewModel : ObservableObject
     // Whether the game was taken because the typed text was exactly its name, and not by a press of the player.
     private bool _takenByTyping;
 
+    // The text that was exactly the name of the game taken that way.
+    private string _typedName = string.Empty;
+
+    // The id the backup folder was last looked at for.
+    private string? _lookedUpId;
+
     // What the folder field held when the PCGamingWiki button took a game: the button replaces that text too, as in v1.
     private string? _replaceable;
 
@@ -61,6 +69,16 @@ internal sealed partial class AddGameViewModel : ObservableObject
     /// <summary>Why the name cannot be used, worded; null while there is nothing to say.</summary>
     [ObservableProperty]
     public partial string? IdMessage { get; private set; }
+
+    /// <summary>That the backup folder already holds backups under the id of this name, worded; null while there are none.</summary>
+    [ObservableProperty]
+    public partial string? BackupsMessage { get; private set; }
+
+    /// <summary>
+    /// Counts the backups that wait under an id and hands the number back on the UI thread. A game that was removed leaves its backups,
+    /// and a new game with the same id gets them, so the player is told.
+    /// </summary>
+    internal Action<string, Action<int>>? CountBackups { get; init; }
 
     /// <summary>
     /// The PCGamingWiki lookup (BHV-UI-043): a name that is exactly one known game fills the form, any other opens the search for it.
@@ -179,7 +197,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
         {
             _takenId = null;
             _taken = null;
-            DropFolderOfTypedName();
+            DropFolderOfTypedName(value);
             Highlighted = null;
             RefreshSuggestions();
             IsSuggestionListOpen = !string.IsNullOrWhiteSpace(value);
@@ -189,17 +207,20 @@ internal sealed partial class AddGameViewModel : ObservableObject
             {
                 Use(exact);
                 _takenByTyping = true;
+                _typedName = value.Trim();
             }
         }
 
         UpdateAddState();
     }
 
-    // "The Witcher" on the way to "The Witcher Fan Remake" fills a folder nobody chose. It goes with the name it came with; the folder
-    // of a suggestion the player took stays when the name is edited.
-    private void DropFolderOfTypedName()
+    // "The Witcher" on the way to "The Witcher Fan Remake" fills a folder nobody chose. It goes with the name it came with, unless
+    // only a label in brackets is added, as in "Hades (Steam)"; the folder of a suggestion the player took stays when the name is edited.
+    private void DropFolderOfTypedName(string name)
     {
-        if (!_takenByTyping)
+        string typed = name.Trim();
+        bool isLabelled = typed.StartsWith(_typedName, StringComparison.OrdinalIgnoreCase) && typed[_typedName.Length..].TrimStart() is ['(' or '[', ..];
+        if (!_takenByTyping || isLabelled)
         {
             return;
         }
@@ -313,5 +334,27 @@ internal sealed partial class AddGameViewModel : ObservableObject
             : _takenIds.Contains(id) ? Strings.AddGame_Similar
             : null;
         AddState.IsEnabled = GameId.IsValid(id) && IdMessage is null && Choice.UseState.IsEnabled;
+        if (id == _lookedUpId)
+        {
+            return;
+        }
+
+        _lookedUpId = id;
+        BackupsMessage = null;
+        if (GameId.IsValid(id) && IdMessage is null)
+        {
+            CountBackups?.Invoke(id, count =>
+            {
+                if (id == _lookedUpId)
+                {
+                    BackupsMessage = count switch
+                    {
+                        0 => null,
+                        1 => Strings.AddGame_BackupsWaiting_One,
+                        _ => ShellViewModel.Format(Strings.AddGame_BackupsWaiting_Many, SizeFormat.Count(count, CultureInfo.CurrentCulture)),
+                    };
+                }
+            });
+        }
     }
 }

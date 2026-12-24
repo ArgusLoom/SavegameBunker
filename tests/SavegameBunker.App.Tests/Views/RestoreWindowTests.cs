@@ -438,7 +438,9 @@ public sealed class RestoreWindowTests(StaHost host)
     {
         await host.InvokeAsync(async () =>
         {
-            using WindowRig rig = await WindowRig.OpenAsync(Games());
+            FakeEngine engine = Games();
+            engine.Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Newest), Reports.Archive(game.Value, Newest.AddDays(-31))]);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
             await SelectAlphaAsync(rig);
             await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count > 0);
 
