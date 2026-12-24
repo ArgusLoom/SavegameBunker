@@ -16,14 +16,14 @@
             <Setter Property="IsTabStop" Value="True" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Margin" Value="0,0,0,8" />
             <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerTextBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border
                             x:Name="Chrome"
-                            Padding="12,6"
+                            Padding="16,4"
                             Background="{DynamicResource SavegameBunkerSurfBrush}"
                             BorderBrush="{DynamicResource SavegameBunkerCtlBdBrush}"
                             BorderThickness="1"
@@ -55,7 +55,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border
                             x:Name="Chrome"
-                            Padding="2,2"
+                            Padding="4,0"
                             Background="Transparent"
                             BorderBrush="Transparent"
                             BorderThickness="1"
@@ -73,11 +73,11 @@
         </Style>
     </UserControl.Resources>
 
-    <StackPanel x:Name="Root" Margin="0,4,0,0">
+    <StackPanel x:Name="Root">
         <Border
             x:Name="RecoverySafe"
             Margin="0,0,0,8"
-            Padding="12,6"
+            Padding="16,4"
             Background="{DynamicResource SavegameBunkerOkBgBrush}"
             CornerRadius="4">
             <Border.Style>

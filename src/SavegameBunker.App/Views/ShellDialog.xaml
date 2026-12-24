@@ -39,7 +39,7 @@
 
         <StackPanel
             x:Name="FolderStatus"
-            Margin="0,6,0,0"
+            Margin="0,4,0,0"
             Orientation="Horizontal">
             <StackPanel.Style>
                 <Style TargetType="StackPanel">
@@ -51,7 +51,7 @@
                 </Style>
             </StackPanel.Style>
             <ui:SymbolIcon
-                Margin="0,2,6,0"
+                Margin="0,2,4,0"
                 VerticalAlignment="Top"
                 FontSize="14">
                 <ui:SymbolIcon.Style>
@@ -74,10 +74,10 @@
                     </Style>
                 </ui:SymbolIcon.Style>
             </ui:SymbolIcon>
-            <!--  The room beside the icon in a dialog that scrolls (497 less 36, 16 and 20); a row of a StackPanel sets no limit.  -->
+            <!--  The room beside the icon in a dialog that scrolls (497 less 32, 16 and 18); a row of a StackPanel sets no limit.  -->
             <TextBlock
                 x:Name="FolderStatusText"
-                MaxWidth="424"
+                MaxWidth="430"
                 Text="{Binding StatusText}"
                 TextWrapping="Wrap">
                 <TextBlock.Style>
@@ -106,7 +106,7 @@
             open. Both view models carry WikiCommand and WikiMessage.
         -->
         <DataTemplate x:Key="WikiLinkTemplate">
-            <StackPanel Margin="0,12,0,0">
+            <StackPanel Margin="0,8,0,0">
                 <ui:Button
                     x:Name="WikiLink"
                     HorizontalAlignment="Left"
@@ -118,7 +118,7 @@
                     ToolTipService.ShowOnDisabled="True">
                     <TextBlock Text="{x:Static p:Strings.AddGame_WikiLink}" />
                 </ui:Button>
-                <DockPanel Margin="0,6,0,0">
+                <DockPanel Margin="0,4,0,0">
                     <DockPanel.Style>
                         <Style TargetType="DockPanel">
                             <Style.Triggers>
@@ -130,7 +130,7 @@
                     </DockPanel.Style>
                     <!--  A refusal carries the error icon, as the folder field does (UI-SPEC section 9).  -->
                     <ui:SymbolIcon
-                        Margin="0,2,6,0"
+                        Margin="0,2,4,0"
                         VerticalAlignment="Top"
                         FontSize="14"
                         Foreground="{DynamicResource SavegameBunkerBadBrush}"
@@ -163,7 +163,7 @@
         <DataTemplate DataType="{x:Type vm:FolderChoiceViewModel}">
             <StackPanel>
                 <Border
-                    Padding="12,8"
+                    Padding="16,8"
                     Background="{DynamicResource SavegameBunkerAccBgBrush}"
                     CornerRadius="4">
                     <Grid>
@@ -235,7 +235,7 @@
 
         <!--  A row that opens and closes what it names, with a chevron that says which: one line high, without the box of a button.  -->
         <Style x:Key="DisclosureRow" TargetType="ToggleButton">
-            <Setter Property="Margin" Value="0,2,20,0" />
+            <Setter Property="Margin" Value="0,4,16,0" />
             <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerTextBrush}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
@@ -245,7 +245,7 @@
                         <StackPanel Background="Transparent" Orientation="Horizontal">
                             <ui:SymbolIcon
                                 x:Name="Chevron"
-                                Margin="0,0,6,0"
+                                Margin="0,0,4,0"
                                 VerticalAlignment="Center"
                                 FontSize="12"
                                 Foreground="{DynamicResource SavegameBunkerT2Brush}"
@@ -280,7 +280,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid Margin="0,0,0,2">
+                <Grid Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -358,7 +358,7 @@
                                         Grid.Column="1"
                                         Width="28"
                                         Height="28"
-                                        Margin="0,0,10,0"
+                                        Margin="0,0,8,0"
                                         Style="{StaticResource MonogramTile}">
                                         <TextBlock
                                             x:Name="FindHitMonogram"
@@ -482,7 +482,7 @@
                 <TextBlock Style="{StaticResource LabelText}" Text="{x:Static p:Strings.ChangeSave_Current}" />
                 <TextBlock
                     x:Name="CurrentSaveFolder"
-                    Margin="0,2,0,0"
+                    Margin="0,4,0,0"
                     Style="{StaticResource BodyText}"
                     Text="{Binding CurrentFolder}"
                     TextTrimming="CharacterEllipsis"
@@ -523,7 +523,7 @@
                     Style="{StaticResource LabelText}"
                     Text="{x:Static p:Strings.AddGame_NameLabel}" />
                 <views:KnownGameNameBox />
-                <DockPanel Margin="0,6,0,0">
+                <DockPanel Margin="0,4,0,0">
                     <DockPanel.Style>
                         <Style TargetType="DockPanel">
                             <Style.Triggers>
@@ -535,7 +535,7 @@
                     </DockPanel.Style>
                     <!--  A refusal carries the error icon, as the folder field does (UI-SPEC section 9).  -->
                     <ui:SymbolIcon
-                        Margin="0,2,6,0"
+                        Margin="0,2,4,0"
                         VerticalAlignment="Top"
                         FontSize="14"
                         Foreground="{DynamicResource SavegameBunkerBadBrush}"
@@ -549,7 +549,7 @@
                 </DockPanel>
                 <TextBlock
                     x:Name="AddGameBackupsMessage"
-                    Margin="0,6,0,0"
+                    Margin="0,4,0,0"
                     Text="{Binding BackupsMessage}"
                     TextWrapping="Wrap">
                     <TextBlock.Style>
@@ -615,10 +615,10 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock
-                    Margin="0,0,16,12"
+                    Margin="0,0,16,16"
                     Style="{StaticResource LabelText}"
                     Text="{x:Static p:Strings.RootChange_Offer_New}" />
-                <StackPanel Grid.Column="1" Margin="0,0,0,12">
+                <StackPanel Grid.Column="1" Margin="0,0,0,16">
                     <TextBlock
                         x:Name="OfferNewFolder"
                         Style="{StaticResource BodyText}"
@@ -665,7 +665,7 @@
 
             <ui:SymbolIcon
                 x:Name="DialogIcon"
-                Margin="0,2,12,0"
+                Margin="0,2,8,0"
                 VerticalAlignment="Top"
                 FontSize="24">
                 <ui:SymbolIcon.Style>
@@ -742,13 +742,13 @@
                 </Grid.Style>
             <ItemsControl
                 x:Name="DialogBody"
-                Margin="36,12,0,0"
+                Margin="32,8,0,0"
                 ItemsSource="{Binding Body}"
                 Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <TextBlock
-                            Margin="0,0,0,8"
+                            Margin="0,8,0,0"
                             Style="{StaticResource BodyText}"
                             Text="{Binding Mode=OneWay}"
                             TextWrapping="Wrap" />
@@ -760,7 +760,7 @@
             <Border
                 x:Name="DialogEntries"
                 Grid.Row="1"
-                Margin="36,4,0,0"
+                Margin="32,8,0,0"
                 BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
                 BorderThickness="1"
                 CornerRadius="4"
@@ -781,13 +781,13 @@
                 </ScrollViewer>
             </Border>
 
-            <ContentPresenter x:Name="DialogContent" Grid.Row="2" Margin="36,12,0,0" />
+            <ContentPresenter x:Name="DialogContent" Grid.Row="2" Margin="32,16,0,0" />
 
             <!--  A closing sentence under the list and the content, in the muted colour (the damaged-entries report).  -->
             <TextBlock
                 x:Name="DialogNote"
                 Grid.Row="3"
-                Margin="36,12,0,0"
+                Margin="32,16,0,0"
                 Foreground="{DynamicResource SavegameBunkerT2Brush}"
                 Style="{StaticResource BodyText}"
                 TextWrapping="Wrap"
@@ -798,7 +798,7 @@
         <ItemsControl
             x:Name="DialogButtons"
             Grid.Row="2"
-            Margin="0,20,0,0"
+            Margin="0,24,0,0"
             HorizontalAlignment="Right"
             ItemsSource="{Binding Buttons}"
             Focusable="False">

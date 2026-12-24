@@ -110,6 +110,10 @@
     <Style x:Key="ToneIcon" TargetType="ui:SymbolIcon">
         <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerT2Brush}" />
         <Style.Triggers>
+        <!--  No icon, no gap: the text beside it starts where the line starts.  -->
+        <Trigger Property="Symbol" Value="Empty">
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Trigger>
         <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="{x:Static vm:GameStateTone.Accent}">
             <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerAccentBrush}" />
         </DataTrigger>

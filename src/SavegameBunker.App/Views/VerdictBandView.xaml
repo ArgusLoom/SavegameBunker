@@ -17,7 +17,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </UserControl.Resources>
 
-    <Border Padding="16,12" MinHeight="68">
+    <Border Padding="16,8" MinHeight="68">
         <Border.Style>
             <Style TargetType="Border">
                 <Setter Property="Background" Value="Transparent" />

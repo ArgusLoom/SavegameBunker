@@ -24,7 +24,7 @@
             StaysOpen="True">
             <Border
                 Width="{Binding ActualWidth, ElementName=AddGameName}"
-                Padding="2"
+                Padding="4"
                 Background="{DynamicResource SavegameBunkerSurfBrush}"
                 BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
                 BorderThickness="1"
@@ -145,7 +145,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock Margin="8,6" Text="{Binding NoMatchText}" TextWrapping="Wrap">
+                    <TextBlock Margin="8,4" Text="{Binding NoMatchText}" TextWrapping="Wrap">
                         <TextBlock.Style>
                             <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
                                 <Style.Triggers>

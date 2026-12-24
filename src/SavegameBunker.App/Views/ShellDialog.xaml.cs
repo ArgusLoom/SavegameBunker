@@ -31,13 +31,17 @@ public sealed partial class ShellDialog : UserControl
 
         DialogContent.Content = request.Content;
 
+        // A part without anything to show takes its margin with it, so the gaps are the same in every dialog.
+        DialogBody.Visibility = request.Body is { Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        DialogContent.Visibility = request.Content is null ? Visibility.Collapsed : Visibility.Visible;
+
         // A list with rows of its own below it takes the room there is and scrolls by itself: no scrolling list in a scrolling dialog.
         if (request.Content is FindGamesViewModel)
         {
             DialogScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
 
             // Closer under the title: at 150 percent in the smallest window every unit counts towards a whole row.
-            DialogContent.Margin = new Thickness(36, 6, 0, 0);
+            DialogContent.Margin = new Thickness(32, 8, 0, 0);
         }
 
         // A command card ends the dialog with the id of its own, as a button does.
@@ -51,9 +55,8 @@ public sealed partial class ShellDialog : UserControl
             DialogNote.Text = request.Note;
             if (request.NoteBelowBody)
             {
-                // The empty content and the note's own top margin would set it apart from the sentence it belongs to.
-                DialogContent.Visibility = Visibility.Collapsed;
-                DialogNote.Margin = new Thickness(36, 0, 0, 0);
+                // As close as one paragraph to the next: it belongs to the sentence above it.
+                DialogNote.Margin = new Thickness(32, 8, 0, 0);
             }
             DialogNote.Visibility = Visibility.Visible;
         }

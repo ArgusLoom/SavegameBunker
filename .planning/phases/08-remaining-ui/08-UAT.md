@@ -432,6 +432,8 @@ date:
 
 Only the gap in the delete question was changed (it is now 8). Gaps and padding of 2, 6, 10, 20, 28 and 36, and 12 for the offsets of dialog body, content and links, remain: they sit in the dialog template and dialogs that are partly older than Phase 8 (`ShellDialog.xaml`, `AboutView.xaml`, `KnownGameNameBox.xaml`, `MainWindow.xaml`). **Question:** leave them, or bring them onto the scale in a later change?
 
+**Changed on 2026-12-24, owner: "fix the spacing".** The gaps are on the scale: in every dialog 16 under the title, 16 before content and note, 24 before the buttons, and the text starts at 32, under the title. Kept off the scale on purpose: the 2 that sets a small icon on its line of text, the overlap of the stacked monograms, and the library's own 3 in the menus.
+
 result: pending
 observed:
 date:
@@ -494,4 +496,4 @@ This is not the acceptance: every result above stays as it is.
 
 A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`.
 
-- **G-1, design (owner, 2026-12-23):** the design as a whole is somewhat imprecise and overloaded. Open: which windows and elements are meant. The UI review points the same way for precision: spacing got its lowest score (2/4, finding 9). It has no finding about overload.
+- **G-1, design (owner, 2026-12-23):** the design as a whole is somewhat imprecise and overloaded. Open: which windows and elements are meant. The UI review points the same way for precision: spacing got its lowest score (2/4, finding 9). It has no finding about overload. The spacing was fixed on 2026-12-24 (question 21). Overload stays open.

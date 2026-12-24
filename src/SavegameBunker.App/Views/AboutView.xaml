@@ -52,9 +52,9 @@
             Text="{x:Static p:Strings.About_Sentence}"
             TextWrapping="Wrap" />
 
-        <WrapPanel Margin="0,12,0,0">
+        <WrapPanel Margin="0,16,0,0">
             <ui:Button
-                Margin="0,0,20,0"
+                Margin="0,0,16,0"
                 AutomationProperties.AutomationId="AboutOpenGuide"
                 Command="{Binding OpenGuideCommand}"
                 Icon="{ui:SymbolIcon Open16}"
@@ -83,7 +83,7 @@
             </DockPanel.Style>
             <!--  Only a guide that did not open is a failure and has the error icon (UI-SPEC section 9).  -->
             <ui:SymbolIcon
-                Margin="0,2,6,0"
+                Margin="0,2,4,0"
                 VerticalAlignment="Top"
                 FontSize="14"
                 Foreground="{DynamicResource SavegameBunkerBadBrush}"

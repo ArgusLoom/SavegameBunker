@@ -147,7 +147,7 @@
             <TextBlock
                 x:Name="BackupsGoToCaption"
                 MaxWidth="320"
-                Margin="12,6,12,6"
+                Margin="0,8,0,8"
                 Text="{Binding StatusBar.BackupsGoTo, Mode=OneWay}"
                 TextTrimming="CharacterEllipsis"
                 ToolTip="{Binding StatusBar.FolderTooltip, Mode=OneWay}">
@@ -194,7 +194,7 @@
             <Separator />
             <!--  A caption like the one on top of the menu, not an entry that is off.  -->
             <TextBlock
-                Margin="12,6,12,6"
+                Margin="0,8,0,8"
                 Style="{StaticResource LabelText}"
                 Text="{x:Static p:Strings.Menu_Theme}" />
             <MenuItem
@@ -412,7 +412,7 @@
                 Symbol="Warning24" />
             <TextBlock
                 x:Name="NotLoadedTitle"
-                Margin="0,12,0,0"
+                Margin="0,16,0,0"
                 HorizontalAlignment="Center"
                 Style="{StaticResource TitleText}"
                 Text="{x:Static p:Strings.Dialog_NotLoaded_Title}"
@@ -482,7 +482,7 @@
                 Opacity="0.1" />
             <Rectangle
                 x:Name="DropBorder"
-                Margin="12"
+                Margin="16"
                 RadiusX="8"
                 RadiusY="8"
                 Stroke="{DynamicResource SavegameBunkerAccentBrush}"
@@ -492,7 +492,7 @@
                 x:Name="DropCard"
                 Margin="32"
                 MaxWidth="560"
-                Padding="28,20"
+                Padding="24"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Background="{DynamicResource SavegameBunkerSurfBrush}"

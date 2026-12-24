@@ -39,7 +39,7 @@
             <ui:Button
                 x:Name="SnackbarAction"
                 Grid.Column="1"
-                Margin="12,0,0,0"
+                Margin="16,0,0,0"
                 Command="{Binding ActionCommand}"
                 Content="{Binding ActionText, Mode=OneWay}">
                 <ui:Button.Style>
@@ -56,7 +56,7 @@
                 x:Name="SnackbarDismiss"
                 Grid.Column="2"
                 Margin="8,0,0,0"
-                Padding="6"
+                Padding="8"
                 Appearance="Transparent"
                 AutomationProperties.Name="{x:Static p:Strings.Snackbar_Dismiss}"
                 Command="{Binding DismissCommand}"
