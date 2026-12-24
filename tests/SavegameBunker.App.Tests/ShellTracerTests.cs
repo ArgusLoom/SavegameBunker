@@ -411,7 +411,7 @@ public sealed class ShellTracerTests(StaHost host)
             Assert.Equal(name, content.Name);
             Visuals.Get<TextBox>(Dialog, "FolderBox").Text = folder;
             await content.Choice.Settled;
-            await UntilAsync(() => content.Choice.StatusText is not null);
+            await UntilAsync(() => content.Choice.StatusTone != BandTone.Mute);
         }
 
         public async Task UntilAsync(Func<bool> condition)

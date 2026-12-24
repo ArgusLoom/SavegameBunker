@@ -156,7 +156,7 @@ public sealed class AddGameFlowTests(StaHost host)
             name.Text = "Alpha Quest";
             Visuals.Get<TextBox>(dialog, "FolderBox").Text = "D:/Saves/Beta";
             await content.Choice.Settled;
-            await rig.UntilAsync(() => content.Choice.StatusText is not null);
+            await rig.UntilAsync(() => content.Choice.StatusTone != BandTone.Mute);
 
             TextBlock message = Visuals.Get<TextBlock>(dialog, "AddGameIdMessage");
             Assert.True(message.IsVisible);
@@ -1060,7 +1060,7 @@ public sealed class AddGameFlowTests(StaHost host)
 
             Visuals.Get<TextBox>(dialog, "FolderBox").Text = "D:/" + new string('x', 120);
             await content.Choice.Settled;
-            await rig.UntilAsync(() => content.Choice.StatusText is not null);
+            await rig.UntilAsync(() => content.Choice.StatusTone != BandTone.Mute);
             await rig.SettleAsync();
             Assert.Equal(empty, dialog.ActualWidth);
         });

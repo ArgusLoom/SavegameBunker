@@ -456,7 +456,7 @@ public sealed class ScalingTests(StaHost host)
     {
         Visuals.Get<TextBox>(dialog, "FolderBox").Text = LongPath;
         var request = (DialogRequest)dialog.DataContext;
-        await rig.UntilAsync(() => request.Buttons[0].State!.IsEnabled || Visuals.Get<TextBlock>(dialog, "FolderStatusText").Text.Length > 0);
+        await rig.UntilAsync(() => request.Buttons[0].State!.IsEnabled || (Visuals.Get<TextBlock>(dialog, "FolderStatusText").Text is { Length: > 0 } text && text != Strings.State_Checking));
     }
 
     private static async Task RecoveryDialogsAsync(DialogCheck check)
