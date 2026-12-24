@@ -454,7 +454,7 @@ pick a sensible starting folder in the picker.
 
 ### 4. Restore
 - Source: `<backupRoot>\<id>\`, the same destination the backups were written to.
-- List the backups present for that game, newest first, by timestamp and size. **v2.0:** "newest" is the archive file's last-write time (UTC), and the name's stamp only breaks a tie, so a zone change or the repeated hour at the end of daylight saving time cannot make an older archive the newest one.
+- List the backups present for that game, newest first, by timestamp and size. **v2.0:** the archive file's last-write time (UTC) and the stamp in its name decide what is newest. Where the two give different orders (a zone change or the repeated hour of daylight saving time bends the stamp; a sync client, unpacking or a new PC resets the file time), the creation time in the archive's manifest decides. An archive without a readable manifest counts by its file time, or by its stamp when the two lie more than a day apart. An archive dated more than a day after the PC's clock was made with a wrong clock and is listed last.
 - User picks one; cancelling the selection restores nothing.
 - **Before anything is written, the current save directory is backed up automatically.** This is an
   ordinary backup written to the backup folder with a `-pre-restore` suffix, so it appears in the

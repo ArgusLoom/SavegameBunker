@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.IO.Enumeration;
 using System.Text;
@@ -24,8 +25,8 @@ public sealed record ArchiveListing(bool Readable, IReadOnlyList<StoredArchive> 
 /// <remarks>
 /// Every archive v1 could list is listed here with no migration: a plain name, <c>-partial</c>, a v1
 /// <c>-pre-restore</c> name and a hand-renamed <c>.zip</c>, whose time falls back to the file's
-/// last-write time. A listing reads the folder and never opens an archive, so an archive another program
-/// holds open is still listed, and it creates nothing.
+/// last-write time. A listing reads the folder and creates nothing. It opens an archive only to settle an order the
+/// names and the file times disagree about, and an archive that cannot be opened is still listed.
 /// </remarks>
 public sealed class ArchiveStore
 {
@@ -47,8 +48,17 @@ public sealed class ArchiveStore
         RecurseSubdirectories = false,
     };
 
+    // How far a name's stamp may lie from the file time, or ahead of the clock, before it is more than a zone or a slow backup.
+    private static readonly TimeSpan OneDay = TimeSpan.FromDays(1);
+
+    // An online-only file of a sync client: opening it would download it. The two recall flags have no name in FileAttributes.
+    private const FileAttributes OnlineOnly = FileAttributes.Offline | (FileAttributes)0x40000 | (FileAttributes)0x400000;
+
     private readonly IFileOperations _files;
     private readonly TimeProvider _clock;
+
+    // What the manifests of archives with a disputed order said (null: a legacy archive has none), so each file is opened once per session.
+    private readonly ConcurrentDictionary<(string Path, long Length, DateTime LastWriteUtc), DateTime?> _created = new();
 
     internal ArchiveStore(IFileOperations files, TimeProvider clock)
     {
@@ -56,7 +66,7 @@ public sealed class ArchiveStore
         _clock = clock;
     }
 
-    private readonly record struct Listed(string Name, string FullPath, long Length, DateTime LastWriteUtc);
+    private readonly record struct Listed(string Name, string FullPath, long Length, DateTime LastWriteUtc, FileAttributes Attributes);
 
     /// <summary>
     /// A new hidden staging path in <paramref name="archiveFolder"/>, <c>.&lt;guid&gt;.zip.tmp</c>: never listed
@@ -69,15 +79,17 @@ public sealed class ArchiveStore
     /// <summary>
     /// Lists the <c>*.zip</c> files directly in <c>&lt;backupRoot&gt;/&lt;id&gt;</c>, newest first. A folder
     /// that is missing, or a null or blank root, lists as readable and empty; a folder that cannot be
-    /// listed is reported unreadable, never as "no backups". It never throws, creates nothing and
-    /// opens no archive.
+    /// listed is reported unreadable, never as "no backups". It never throws and creates nothing.
     /// </summary>
     /// <remarks>
     /// Only regular files whose name ends in <c>.zip</c> are listed, so <c>x.zip.tmp</c>, other extensions
-    /// and a folder named like an archive never are (BHV-BACKUP-025). Order is newest first by the file's
-    /// last-write time in UTC, the one absolute value a zone change or the repeated hour of daylight saving
-    /// time cannot bend: an archive is published by a move of a file written moments before, and a relocation
-    /// carries the time over (BHV-BACKUP-334; v1 ordered by the name's stamp). Within one write time the time
+    /// and a folder named like an archive never are (BHV-BACKUP-025). Order is newest first. The file's last-write
+    /// time in UTC and the name's stamp normally agree, and then no archive is opened. They disagree after a zone
+    /// change or the repeated hour of daylight saving time (the stamp is wrong) and after a sync client, an unpacked copy or
+    /// a new PC reset the file times (the file time is wrong). Only for the archives whose two orders disagree, the
+    /// manifest's <c>createdUtc</c> decides (BHV-BACKUP-334). An archive with no readable manifest counts by its file
+    /// time, or by its name's stamp when the two lie more than a day apart. An archive dated more than a day after the
+    /// clock was made while the clock was wrong and comes last (BHV-BACKUP-356). Within one write time the time
     /// shown (the name's stamp, otherwise the local write time) decides, then two parsed names order by
     /// <see cref="ArchiveNameComparer"/> (sequence as a number) and the rest by path, descending without
     /// regard to case, as v1 ordered equal stamps (BHV-BACKUP-024). Every "newest archive" reader (reuse,
@@ -108,22 +120,123 @@ public sealed class ArchiveStore
                     entry.FileName.ToString(),
                     entry.ToFullPath(),
                     entry.Length,
-                    entry.LastWriteTimeUtc.UtcDateTime),
+                    entry.LastWriteTimeUtc.UtcDateTime,
+                    entry.Attributes),
                 ListEverything)
             {
                 ShouldIncludePredicate = static (ref FileSystemEntry entry) =>
                     !entry.IsDirectory && entry.FileName.EndsWith(Extension, StringComparison.OrdinalIgnoreCase),
             };
 
-            List<(StoredArchive Archive, DateTime LastWriteUtc)> archives =
-                [.. listing.Select(listed => (ToArchive(game, listed), listed.LastWriteUtc))];
-            archives.Sort(static (a, b) => CompareOldestFirst(b, a));
-            return new ArchiveListing(true, [.. archives.Select(entry => entry.Archive)]);
+            List<(StoredArchive Archive, Listed File)> archives = [.. listing.Select(listed => (ToArchive(game, listed), listed))];
+            archives.Sort(static (a, b) => CompareOldestFirst((a.Archive, a.File.LastWriteUtc), (b.Archive, b.File.LastWriteUtc)));
+            SettleDisputed(archives);
+            archives.Reverse();
+
+            // A backup made while the clock ran ahead must not stay "the newest" until that date has passed. The order is stable.
+            DateTimeOffset latest = _clock.GetUtcNow() + OneDay;
+            return new ArchiveListing(true, [.. archives.Select(entry => entry.Archive).OrderBy(archive => archive.Instant > latest)]);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             // A read-only query has no channel for an error but the flag: "cannot look" is not "none yet".
             return new ArchiveListing(false, []);
+        }
+    }
+
+    // Takes the archives oldest first by file time and puts right those whose name stamps say another order. An archive with only
+    // earlier stamps before it and only later ones after it is where both orders want it, so nothing has to move across it, and
+    // the runs between such archives are settled one by one.
+    private void SettleDisputed(List<(StoredArchive Archive, Listed File)> oldestFirst)
+    {
+        int count = oldestFirst.Count;
+        DateTime[] earliestAfter = new DateTime[count + 1];
+        earliestAfter[count] = DateTime.MaxValue;
+        for (int i = count - 1; i >= 0; i--)
+        {
+            DateTime stamp = oldestFirst[i].Archive.TakenAt;
+            earliestAfter[i] = stamp < earliestAfter[i + 1] ? stamp : earliestAfter[i + 1];
+        }
+
+        DateTime latestBefore = DateTime.MinValue;
+        int start = 0;
+        for (int i = 0; i <= count; i++)
+        {
+            bool disputed = false;
+            if (i < count)
+            {
+                DateTime stamp = oldestFirst[i].Archive.TakenAt;
+                disputed = stamp < latestBefore || stamp > earliestAfter[i + 1];
+                latestBefore = stamp > latestBefore ? stamp : latestBefore;
+            }
+
+            if (disputed)
+            {
+                continue;
+            }
+
+            if (i - start > 1)
+            {
+                List<(StoredArchive Archive, Listed File)> run = [.. oldestFirst.GetRange(start, i - start).OrderBy(entry => MadeAt(entry.Archive, entry.File))];
+                for (int k = 0; k < run.Count; k++)
+                {
+                    oldestFirst[start + k] = run[k];
+                }
+            }
+
+            start = i + 1;
+        }
+    }
+
+    private DateTime MadeAt(StoredArchive archive, Listed file)
+    {
+        // Synchronous like the listing, which never runs on the UI thread.
+        if (ReadCreatedUtcAsync(file).GetAwaiter().GetResult() is { } created)
+        {
+            return created;
+        }
+
+        DateTime stamp = archive.Instant.UtcDateTime;
+        return (stamp - file.LastWriteUtc).Duration() > OneDay ? stamp : file.LastWriteUtc;
+    }
+
+    // The manifest's creation time, or null when there is none to be had now. One attempt with no wait: a held archive must not
+    // hold up the list. Only a real answer is remembered.
+    private async Task<DateTime?> ReadCreatedUtcAsync(Listed file)
+    {
+        (string, long, DateTime) key = (file.FullPath, file.Length, file.LastWriteUtc);
+        if (_created.TryGetValue(key, out DateTime? known))
+        {
+            return known;
+        }
+
+        if ((file.Attributes & OnlineOnly) != 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            Stream stream = await _files.OpenSharedReadAsync(file.FullPath, CancellationToken.None).ConfigureAwait(false);
+            await using (stream.ConfigureAwait(false))
+            {
+                ZipArchive zip = await ZipArchive.CreateAsync(stream, ZipArchiveMode.Read, leaveOpen: false, EntryNames, CancellationToken.None).ConfigureAwait(false);
+                await using (zip.ConfigureAwait(false))
+                {
+                    Result<Manifest?> read = await ReadManifestEntryAsync(zip, file.FullPath, CancellationToken.None).ConfigureAwait(false);
+                    if (!read.IsSuccess)
+                    {
+                        return null;
+                    }
+
+                    _created[key] = read.Value?.CreatedUtc;
+                    return read.Value?.CreatedUtc;
+                }
+            }
+        }
+        catch (Exception ex) when (ArchiveOpener.IsDamagedZip(ex) || ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
         }
     }
 

@@ -215,7 +215,9 @@ public sealed class ReuseTests : IDisposable
                 File.Copy(equal.Archive.FullPath, newer);
                 if (newest == "renamed")
                 {
-                    File.SetLastWriteTime(newer, new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Local));
+                    // Both times on the test's clock: a file dated after it would count as made with a wrong clock (BHV-BACKUP-356).
+                    File.SetLastWriteTimeUtc(equal.Archive.FullPath, _world.Clock.GetUtcNow().UtcDateTime);
+                    File.SetLastWriteTimeUtc(newer, _world.Clock.GetUtcNow().UtcDateTime.AddMinutes(1));
                 }
 
                 break;

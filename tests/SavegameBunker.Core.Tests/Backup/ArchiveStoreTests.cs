@@ -321,6 +321,101 @@ public sealed class ArchiveStoreTests : IDisposable
         Assert.Equal(["2026-10-25_010000.zip", "2026-10-25_020000.zip"], listing.Archives.Select(a => a.FileName));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-334")]
+    public async Task File_times_a_sync_reset_do_not_change_the_order_because_the_manifests_decide()
+    {
+        // Three archives made a second apart; a sync client then wrote them newest first within minutes.
+        string[] made = await BackUpAsync(3);
+        DateTime synced = Now.AddDays(1);
+        for (int i = 0; i < made.Length; i++)
+        {
+            File.SetLastWriteTimeUtc(made[i], synced.AddMinutes(-i));
+        }
+
+        Assert.Equal(made.Reverse(), _store.List(Root, Game).Archives.Select(a => a.FullPath));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-334")]
+    public async Task An_archive_that_cannot_be_opened_is_listed_and_its_order_falls_back_to_the_file_time()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: file-lock Linux advisory locks do not block a second open");
+        }
+
+        string[] made = await BackUpAsync(2);
+        File.SetLastWriteTimeUtc(made[0], Now.AddMinutes(10));
+        File.SetLastWriteTimeUtc(made[1], Now.AddMinutes(5));
+        using (new FileStream(made[0], FileMode.Open, FileAccess.Read, FileShare.None))
+        using (new FileStream(made[1], FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Equal(made, _store.List(Root, Game).Archives.Select(a => a.FullPath));
+        }
+
+        // The failed look was not remembered.
+        Assert.Equal(made.Reverse(), _store.List(Root, Game).Archives.Select(a => a.FullPath));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-334")]
+    public void Archives_without_a_manifest_count_by_their_name_once_the_file_time_is_more_than_a_day_off()
+    {
+        _clock.SetUtcNow(new DateTimeOffset(Now));
+        string[] made =
+        [
+            PlaceFixture("v1", "plain.zip", "2026-06-01_100000.zip"),
+            PlaceFixture("v1", "plain.zip", "2026-07-01_100000.zip"),
+            PlaceFixture("v1", "plain.zip", "2026-08-01_100000.zip"),
+        ];
+        for (int i = 0; i < made.Length; i++)
+        {
+            File.SetLastWriteTimeUtc(made[i], Now.AddMinutes(-i));
+        }
+
+        Assert.Equal(made.Reverse(), _store.List(Root, Game).Archives.Select(a => a.FullPath));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-356")]
+    public void An_archive_dated_in_the_future_comes_last_and_not_first()
+    {
+        _clock.SetUtcNow(new DateTimeOffset(Now));
+        string future = PlaceFixture("v1", "plain.zip", "2031-01-01_120000.zip");
+        File.SetLastWriteTimeUtc(future, new DateTime(2031, 1, 1, 10, 0, 0, DateTimeKind.Utc));
+        string older = PlaceFixture("v1", "plain.zip", "2026-12-01_100000.zip");
+        File.SetLastWriteTimeUtc(older, new DateTime(2026, 12, 1, 8, 0, 0, DateTimeKind.Utc));
+        string newer = PlaceFixture("v1", "plain.zip", "2026-12-02_100000.zip");
+        File.SetLastWriteTimeUtc(newer, new DateTime(2026, 12, 2, 8, 0, 0, DateTimeKind.Utc));
+
+        Assert.Equal([newer, older, future], _store.List(Root, Game).Archives.Select(a => a.FullPath));
+    }
+
+    private static readonly DateTime Now = new(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc);
+
+    // Real v2 archives with their manifests, one a second, oldest first; the file times are the clock's.
+    private async Task<string[]> BackUpAsync(int count)
+    {
+        _clock.SetUtcNow(new DateTimeOffset(Now));
+        string saves = _temp.Combine("saves");
+        Directory.CreateDirectory(saves);
+        await File.WriteAllTextAsync(Path.Combine(saves, "slot.sav"), "x", TestContext.Current.CancellationToken);
+        Directory.CreateDirectory(GameFolder);
+        PhysicalFileOperations files = new(_clock);
+        WalkResult walk = SnapshotWalker.Walk(saves, TestContext.Current.CancellationToken);
+        string[] made = new string[count];
+        for (int i = 0; i < count; i++)
+        {
+            StagingResult staged = await new ArchiveWriter(files, _clock).WriteStagingAsync(GameFolder, walk, Game.Value, "x", null, TestContext.Current.CancellationToken);
+            made[i] = Path.Combine(GameFolder, ArchiveName.ForBackup(_clock.GetLocalNow(), ArchiveKind.Complete).FileName);
+            File.Move(Assert.IsType<StagingResult.Written>(staged).StagingPath, made[i]);
+            _clock.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        return made;
+    }
+
     // ------------------------------------------------------------------ manifest
 
     [Theory]
