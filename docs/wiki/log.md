@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-24] update | content proofs outlive the session, and small finds of a fourth look
+
+Added BHV-BACKUP-357 (owner decision, changes OD24), BHV-CATALOG-068, BHV-UI-317 and BHV-UI-318; updated BHV-BACKUP-303, 311, 312 and 334, BHV-STATUS-122, BHV-UI-112 and 137. Pages touched: `behaviors/backup-engine.md`, `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `behaviors/catalog-save.md`, `behaviors/ui-shell.md`, `concepts/wall-clock-comparison.md`.
+
 ## [2026-12-24] update | edge cases found by a third look at Phase 8, and the order of backups
 
 BHV-BACKUP-334 rewritten: where file time and name disagree, the manifest's creation time decides (owner decision, replaces the one of 2026-12-11). Added BHV-BACKUP-356 (a backup dated in the future comes last), BHV-PATHS-030, BHV-PATHS-031 and BHV-UI-314 to 316; updated BHV-UI-260, 286, 288 and 313. Pages touched: `behaviors/backup-listing.md`, `behaviors/game-ids.md`, `behaviors/path-resolution.md`, `behaviors/ui-shell.md`.

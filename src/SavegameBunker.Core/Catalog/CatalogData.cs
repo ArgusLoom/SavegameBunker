@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace SavegameBunker.Core.Catalog;
 
 /// <summary>
@@ -7,13 +9,21 @@ namespace SavegameBunker.Core.Catalog;
 /// </summary>
 /// <param name="BackupRootTemplate">The <c>backupRoot</c> value as written, or null when none is configured yet.</param>
 /// <param name="Games">The valid games, in file order; ordering happens only at the write (BHV-CATALOG-020).</param>
-public sealed record CatalogData(string? BackupRootTemplate, IReadOnlyList<CatalogGame> Games);
+public sealed record CatalogData(string? BackupRootTemplate, IReadOnlyList<CatalogGame> Games)
+{
+    /// <summary>The fields of the file this app does not know, written back as they were; null when there is none (BHV-CATALOG-068).</summary>
+    internal Dictionary<string, JsonElement>? Unknown { get; init; }
+}
 
 /// <summary>One game as the catalog file holds it, its save folder not yet expanded.</summary>
 /// <param name="Id">The folder-safe id; it names the game's archive folder under the backup root.</param>
 /// <param name="DisplayName">The name shown to the user; the write orders games by it.</param>
 /// <param name="SaveDirTemplate">The save folder as written, with forward slashes and path variables kept.</param>
-public sealed record CatalogGame(string Id, string DisplayName, string SaveDirTemplate);
+public sealed record CatalogGame(string Id, string DisplayName, string SaveDirTemplate)
+{
+    /// <summary>The fields of the entry this app does not know, written back as they were; null when there is none (BHV-CATALOG-068).</summary>
+    internal Dictionary<string, JsonElement>? Unknown { get; init; }
+}
 
 /// <summary>Why one catalog entry was dropped or one setting rejected while the rest still loaded.</summary>
 public enum CatalogProblemKind

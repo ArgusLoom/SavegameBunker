@@ -6,6 +6,7 @@ using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Tests.Architecture;
 using SavegameBunker.Core.Tests.Catalog;
+using SavegameBunker.Core.Tests.Faults;
 using SavegameBunker.Core.Tests.IO;
 
 namespace SavegameBunker.Core.Tests.Backup;
@@ -390,6 +391,24 @@ public sealed class ArchiveStoreTests : IDisposable
         File.SetLastWriteTimeUtc(newer, new DateTime(2026, 12, 2, 8, 0, 0, DateTimeKind.Utc));
 
         Assert.Equal([newer, older, future], _store.List(Root, Game).Archives.Select(a => a.FullPath));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-334")]
+    public async Task No_archive_is_opened_when_the_file_times_were_reset_more_than_a_day_after_the_names()
+    {
+        // The copy to a new PC: every file time is new, in the wrong order.
+        string[] made = await BackUpAsync(3);
+        for (int i = 0; i < made.Length; i++)
+        {
+            File.SetLastWriteTimeUtc(made[i], Now.AddDays(3).AddMinutes(-i));
+        }
+
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(_clock), FaultPlan.None);
+        ArchiveListing listing = new ArchiveStore(files, _clock).List(Root, Game);
+
+        Assert.Equal(made.Reverse(), listing.Archives.Select(a => a.FullPath));
+        Assert.Empty(files.OpenedForRead);
     }
 
     private static readonly DateTime Now = new(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc);

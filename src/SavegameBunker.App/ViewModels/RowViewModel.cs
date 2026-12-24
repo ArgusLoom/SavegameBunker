@@ -285,6 +285,9 @@ internal sealed partial class RowViewModel : ObservableObject
         }
     }
 
+    /// <summary>What a screen reader is told of the row: the name and the state as the list shows them (BHV-UI-317).</summary>
+    public override string ToString() => ListText.Length == 0 ? Name : Name + ", " + ListText;
+
     /// <summary>Ticks or unticks the row.</summary>
     internal void SetChecked(bool isChecked) => IsChecked = isChecked;
 

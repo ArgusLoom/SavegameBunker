@@ -17,7 +17,11 @@ internal interface IDialogChoiceContent
 /// <param name="Id">The id the dialog answers with when the card is chosen.</param>
 /// <param name="Name">The bold name.</param>
 /// <param name="Description">The one-line description under it.</param>
-internal sealed record RecoveryCard(string Id, string Name, string Description);
+internal sealed record RecoveryCard(string Id, string Name, string Description)
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Name;
+}
 
 /// <summary>
 /// The body of the recovery dialog (RST-07, RST-08): the sentence that the old saves are safe when that is proven, a card for

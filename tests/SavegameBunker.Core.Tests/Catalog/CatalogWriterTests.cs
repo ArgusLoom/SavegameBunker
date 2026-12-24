@@ -25,6 +25,28 @@ public sealed class CatalogWriterTests : IDisposable
     private static CatalogEdit AddOf(string name) => new(CatalogEditKind.AddGame, name, 1);
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-068")]
+    public async Task Fields_the_app_does_not_know_survive_a_save()
+    {
+        string save = CatalogWorld.Slash(_world.SaveFolder("alpha"));
+        await _world.WriteAsync($$"""{ "future": { "a": [1, null] }, "games": [ { "id": "alpha", "displayName": "Alpha", "note": "mine", "saveDirTemplate": "{{save}}" } ] }""", Ct);
+        var session = await _world.Engine().Catalog.OpenAsync(_world.CatalogPath, Ct);
+        CatalogData data = session.Current.Data;
+
+        var result = await session.SaveAsync(
+            data with { Games = [new CatalogGame("ember", "Ember", CatalogWorld.Slash(_world.SaveFolder("ember"))), .. data.Games.Select(game => game with { DisplayName = "Zeta" })] },
+            AddOf("Ember"),
+            Ct);
+
+        Assert.True(result.IsSaved);
+        using var written = System.Text.Json.JsonDocument.Parse(await _world.ReadAsync(Ct));
+        Assert.Equal("[1, null]", written.RootElement.GetProperty("future").GetProperty("a").GetRawText().ReplaceLineEndings("").Replace(" ", "", StringComparison.Ordinal).Replace(",", ", ", StringComparison.Ordinal));
+        var games = written.RootElement.GetProperty("games");
+        Assert.False(games[0].TryGetProperty("note", out _));
+        Assert.Equal("mine", games[1].GetProperty("note").GetString());
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-CATALOG-039")]
     public async Task An_edit_between_load_and_save_is_refused_and_the_external_bytes_survive()
     {

@@ -187,4 +187,21 @@ public sealed class BlockedNoticeWindowTests(StaHost host)
             Assert.Equal("cancel", await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct));
         }));
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-317")]
+    public Task A_screen_reader_hears_the_name_and_the_state_of_a_game_and_the_label_of_a_band_button_and_no_type_name() =>
+        host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Blocked());
+            await rig.SettleAsync();
+
+            var list = Visuals.All(rig.Window).OfType<ListView>().First();
+            string[] names = [.. UIElementAutomationPeer.CreatePeerForElement(list).GetChildren().SelectMany(peer => peer.GetChildren() is { } inner ? inner.Prepend(peer) : [peer])
+                .Where(peer => peer.GetAutomationControlType() == AutomationControlType.ListItem).Select(peer => peer.GetName())];
+            Assert.Equal(rig.Shell.Rows.Rows.Select(row => row.Name + ", " + row.ListText), names);
+
+            var buttons = Visuals.Get<ItemsControl>(rig.Window, "BandButtons");
+            Assert.Equal(rig.Shell.Band.Buttons.Select(button => button.Text), buttons.Items.Cast<object>().Select(item => item.ToString()));
+        });
 }

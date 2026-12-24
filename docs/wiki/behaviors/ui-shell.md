@@ -71,7 +71,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-112 — Sizes and counts follow the section 12.3 rule
 - **Test:** `SizeFormatTests.Describes_bytes_in_the_appropriate_unit_with_one_decimal_below_ten_and_none_above` (App tests; the de-DE decimal theory and the count theory sit beside it)
-- **Why it matters:** APP-03, G5. KB, MB, GB and TB with one decimal below 10 ("9.9 MB") and none from 10 up ("10 MB", "640 MB"); a value that rounds up to 1024 of a unit moves to the next unit ("1.0 MB"); the decimal separator and the thousands separator ("1,234" or "1.234") are the culture's.
+- **Why it matters:** APP-03, G5. KB, MB, GB and TB with one decimal below 10 ("9.9 MB") and none from 10 up ("10 MB", "640 MB"); a value that rounds up to 1024 of a unit moves to the next unit ("1.0 MB"); the decimal separator and the thousands separator ("1,234" or "1.234") are the culture's. Only 0 reads "0.0 KB": a save of a few bytes reads "0.1 KB", because "nothing" would be wrong.
 
 ### BHV-UI-113 — The window follows the Windows light or dark setting with the indigo tokens
 - **Test:** `ThemeTokensTests.Switching_the_app_theme_changes_the_window_background_the_accent_and_the_severity_brushes` (App tests, through `StaHost`; `Attaching_follows_the_windows_setting_at_start` covers the start)
@@ -171,7 +171,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-137 — A disconnected drive and a missing folder are different bands
 - **Test:** `VerdictBandViewModelTests.A_folder_missing_on_a_connected_drive_uses_the_draft_text_with_its_path` (App tests; `An_offline_drive_names_a_share_by_its_root...` and `Drive_missing_names_the_drive...` sit beside it)
-- **Why it matters:** PA-14. An offline drive names the drive and asks to connect it or choose another folder; a folder that is missing on a connected drive says that a backup creates it, because the backup is still possible when there is save data.
+- **Why it matters:** PA-14. An offline drive names the drive and asks to connect it or choose another folder; a folder that is missing on a connected drive says that a backup creates it, because the backup is still possible when there is save data. Then the band offers "Back up n games" in place of Check again, which could only find the same again (`StatusSweepTests.While_the_backup_folder_is_missing_the_band_backs_up_every_game_with_saves_in_one_run`); the startup reminder stays away.
 
 ### BHV-UI-138 — Refresh during a sweep checks every game of the new list again
 - **Test:** `StatusSweepTests.Refresh_during_the_sweep_checks_every_game_of_the_new_list_again` (App tests; `A_check_that_was_running_at_the_refresh_does_not_report_its_old_result` sits beside it)
@@ -855,3 +855,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-316 — Add a game says when backups already wait under the name
 - **Test:** `AddGameFlowTests.Backups_that_wait_under_the_id_of_the_name_are_announced_and_do_not_stop_the_player`
 - **Why it matters:** Removing a game keeps its backups, and the id names their folder, so a new game with the same id shows them as its own. For the same game that is wanted; for another one a restore would write foreign saves. The dialog cannot tell the two apart, so it says how many backups wait and leaves Add game on (owner decision 2026-12-24: a hint only).
+
+### BHV-UI-317 — A screen reader is told names, not type names
+- **Test:** `BlockedNoticeWindowTests.A_screen_reader_hears_the_name_and_the_state_of_a_game_and_the_label_of_a_band_button_and_no_type_name` (App tests)
+- **Why it matters:** A list names its item by the item's text, so each row of the games list was announced as `SavegameBunker.App.ViewModels.RowViewModel`. A row now says the name and the state; buttons, notices, backups, suggestions, hits and recovery cards say their label. Full screen reader support is still deferred.
+
+### BHV-UI-318 — A backup dated in the future says why it is last
+- **Test:** `DetailViewModelTests.A_backup_dated_in_the_future_says_why_it_is_last` (App tests)
+- **Why it matters:** The list says "newest first" and puts such a backup last (BHV-BACKUP-356). Without a word that looks like a mistake.

@@ -35,7 +35,11 @@ internal enum DetailMode
 /// <param name="Note">What the backup is for this session, such as "your saves from before the restore"; null for none (D-06).</param>
 /// <param name="IsNewest">True for the backup Ctrl+R restores, so its tooltip says so (UI-SPEC section 12.8).</param>
 /// <param name="RestoreTip">The tooltip of its Restore button when nothing disables it.</param>
-internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText, string? Note = null, bool IsNewest = false, string RestoreTip = "");
+internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText, string? Note = null, bool IsNewest = false, string RestoreTip = "")
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => DateText;
+}
 
 /// <summary>How serious a notice in the detail pane is; the view turns it into the InfoBar's own severity.</summary>
 internal enum NoticeSeverity
@@ -76,7 +80,11 @@ internal sealed record DetailNotice(
     string? ActionText = null,
     string? ActionPath = null,
     NoticeAction Action = NoticeAction.OpenFolder,
-    string? LinkText = null);
+    string? LinkText = null)
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Message;
+}
 
 /// <summary>One game of the multi view.</summary>
 /// <param name="Id">The game.</param>
@@ -86,7 +94,11 @@ internal sealed record DetailNotice(
 /// <param name="StateText">Its state, in the short words of the list.</param>
 /// <param name="Tone">The colour role of its state.</param>
 /// <param name="SizeText">The size of its save data, or Checking… / a dash.</param>
-internal sealed record MultiEntry(GameId Id, string Name, string Monogram, int HueIndex, string StateText, GameStateTone Tone, string SizeText);
+internal sealed record MultiEntry(GameId Id, string Name, string Monogram, int HueIndex, string StateText, GameStateTone Tone, string SizeText)
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Name + ", " + StateText;
+}
 
 /// <summary>
 /// The detail pane's view model: it reads the selected row and its list of backups and gives plain values, so the view
@@ -534,6 +546,7 @@ internal sealed partial class DetailViewModel : ObservableObject
         }
 
         CultureInfo culture = CultureInfo.CurrentCulture;
+        DateTimeOffset utcNow = _clock.GetUtcNow();
         DateTime now = _clock.GetLocalNow().DateTime;
         StoredArchive? newest = RestoreActions.NewestRestorable(listing.Archives);
         Backups =
@@ -543,7 +556,9 @@ internal sealed partial class DetailViewModel : ObservableObject
                 RelativeTimeFormat.Describe(archive.TakenAt, now, culture),
                 RelativeTimeFormat.Absolute(archive.TakenAt, culture),
                 SizeFormat.Describe(archive.SizeBytes, culture),
-                row.Restored?.SafetyCopyFile is { } safety && SamePath(safety, archive.FullPath) ? Strings.Detail_Backup_SafetyNote : null,
+                row.Restored?.SafetyCopyFile is { } safety && SamePath(safety, archive.FullPath)
+                    ? Strings.Detail_Backup_SafetyNote
+                    : ArchiveStore.IsDatedAhead(archive, utcNow) ? Strings.Detail_Backup_AheadNote : null,
                 ReferenceEquals(archive, newest),
                 ReferenceEquals(archive, newest) ? Strings.Detail_Backup_RestoreTipNewest : Strings.Detail_Backup_RestoreTip)),
         ];

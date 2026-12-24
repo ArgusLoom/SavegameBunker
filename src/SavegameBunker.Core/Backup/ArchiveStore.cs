@@ -86,9 +86,9 @@ public sealed class ArchiveStore
     /// and a folder named like an archive never are (BHV-BACKUP-025). Order is newest first. The file's last-write
     /// time in UTC and the name's stamp normally agree, and then no archive is opened. They disagree after a zone
     /// change or the repeated hour of daylight saving time (the stamp is wrong) and after a sync client, an unpacked copy or
-    /// a new PC reset the file times (the file time is wrong). Only for the archives whose two orders disagree, the
-    /// manifest's <c>createdUtc</c> decides (BHV-BACKUP-334). An archive with no readable manifest counts by its file
-    /// time, or by its name's stamp when the two lie more than a day apart. An archive dated more than a day after the
+    /// a new PC reset the file times (the file time is wrong). Only for the archives whose two orders disagree, the name's stamp
+    /// decides when it lies more than a day from the file time, and otherwise the manifest's <c>createdUtc</c>, or the file
+    /// time where there is no readable manifest (BHV-BACKUP-334). An archive dated more than a day after the
     /// clock was made while the clock was wrong and comes last (BHV-BACKUP-356). Within one write time the time
     /// shown (the name's stamp, otherwise the local write time) decides, then two parsed names order by
     /// <see cref="ArchiveNameComparer"/> (sequence as a number) and the rest by path, descending without
@@ -134,14 +134,26 @@ public sealed class ArchiveStore
             archives.Reverse();
 
             // A backup made while the clock ran ahead must not stay "the newest" until that date has passed. The order is stable.
-            DateTimeOffset latest = _clock.GetUtcNow() + OneDay;
-            return new ArchiveListing(true, [.. archives.Select(entry => entry.Archive).OrderBy(archive => archive.Instant > latest)]);
+            DateTimeOffset now = _clock.GetUtcNow();
+            return new ArchiveListing(true, [.. archives.Select(entry => entry.Archive).OrderBy(archive => IsDatedAhead(archive, now))]);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             // A read-only query has no channel for an error but the flag: "cannot look" is not "none yet".
             return new ArchiveListing(false, []);
         }
+    }
+
+    /// <summary>
+    /// True for an archive dated more than a day after <paramref name="now"/>: it was made while the clock was wrong, and a
+    /// listing puts it last (BHV-BACKUP-356).
+    /// </summary>
+    /// <param name="archive">The archive from a listing.</param>
+    /// <param name="now">The current time.</param>
+    public static bool IsDatedAhead(StoredArchive archive, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        return archive.Instant > now + OneDay;
     }
 
     // Takes the archives oldest first by file time and puts right those whose name stamps say another order. An archive with only
@@ -190,14 +202,16 @@ public sealed class ArchiveStore
 
     private DateTime MadeAt(StoredArchive archive, Listed file)
     {
-        // Synchronous like the listing, which never runs on the UI thread.
-        if (ReadCreatedUtcAsync(file).GetAwaiter().GetResult() is { } created)
+        // More than a day apart is no zone and no repeated hour: the file time was reset, and the stamp is right to the hour. The
+        // archive stays closed, because after a sync or a move to a new PC this is every archive, at every start.
+        DateTime stamp = archive.Instant.UtcDateTime;
+        if ((stamp - file.LastWriteUtc).Duration() > OneDay)
         {
-            return created;
+            return stamp;
         }
 
-        DateTime stamp = archive.Instant.UtcDateTime;
-        return (stamp - file.LastWriteUtc).Duration() > OneDay ? stamp : file.LastWriteUtc;
+        // Synchronous like the listing, which never runs on the UI thread.
+        return ReadCreatedUtcAsync(file).GetAwaiter().GetResult() ?? file.LastWriteUtc;
     }
 
     // The manifest's creation time, or null when there is none to be had now. One attempt with no wait: a held archive must not

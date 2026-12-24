@@ -416,7 +416,7 @@ public sealed class ReuseTests : IDisposable
         Assert.Equal(new BackupNote(BackupNoteKind.LeftOutFolder, ".savegamebunker"), Assert.Single(reused.Notes));
     }
 
-    // ------------------------------------------------------------------ BAK-10: what the session remembers
+    // ------------------------------------------------------------------ BAK-10: what is remembered
 
     [Fact]
     [Trait("Behavior", "BHV-BACKUP-311")]
@@ -443,6 +443,11 @@ public sealed class ReuseTests : IDisposable
         Assert.IsType<EnsureBackupCreated>(await ButtonAsync(engine, load, ct: Ct));
         Assert.Equal(0, engine.ProvenEqual.Count);
         Later();
+
+        // Nothing touched: status needs no proof to call it up to date.
+        Assert.IsType<EnsureBackupReused>(await ButtonAsync(engine, load, ct: Ct));
+        Assert.Equal(0, engine.ProvenEqual.Count);
+        File.SetLastWriteTimeUtc(slot, File.GetLastWriteTimeUtc(slot).AddHours(3));
 
         // A cancel after the content was proven equal, while the archive is verified: not remembered.
         using CancellationTokenSource source = new();

@@ -13,4 +13,7 @@ internal sealed record SuggestionRow(KnownGame Game, string Name, string? PathLi
 {
     /// <summary>Whether taking the row does anything.</summary>
     public bool CanTake => !InYourList;
+
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Name;
 }

@@ -64,6 +64,9 @@ internal sealed partial class FindGamesHit : ObservableObject
 
     /// <summary>The second line of the row: when it was played, how large it is and where it is.</summary>
     public string Detail { get; }
+
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Name;
 }
 
 /// <summary>

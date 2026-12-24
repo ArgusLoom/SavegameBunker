@@ -108,6 +108,8 @@ template says so where the user will read it.
 >   version, so the `.bak` always holds the file as it was before the app last changed a version of it. It
 >   is written through a temp file and a rename like the catalog itself, and if it cannot be written the
 >   catalog is not written either. Seeding an absent catalog needs no `.bak`.
+> - **Unknown fields are kept.** A field this version does not know, in the file or in a game's entry, is
+>   written back unchanged; it may be the user's note or belong to a newer version.
 > - **Damaged entries block a save (D-06).** If the last load dropped an entry, every save is refused: a
 >   rewrite would drop the entry for good, which is a lost hand edit. The refusal names the damaged lines.
 >   A reload that comes back clean lifts the block. The changed-file check runs first, so a user who fixed
@@ -294,9 +296,11 @@ and silently replacing a broken catalog would destroy the user's own configurati
 > counts as needing a backup (planner default A8, owner to confirm), because a status that cannot see
 > part of the data must not say nothing changed. A content proof is stronger than this hint: when a
 > Backup press has just proved a game equal to its newest archive by SHA-256, the game reads "up to
-> date" for the rest of the session, remembered by path, length and last-write time and gone at the next
-> launch (OD24), so the row, the summary and the startup reminder agree and the hint does not contradict
-> the proof the user just watched. One re-check per launch is accepted.
+> date" from then on, remembered by path, length and last-write time (OD24), so the row, the summary and
+> the startup reminder agree and the hint does not contradict the proof the user just watched. The proof
+> outlives the session (owner decision 2026-12-24): it is kept as hashes, with no name and no path, in
+> `%LOCALAPPDATA%\SavegameBunker\proven-equal.txt`, a cache whose loss costs one re-check. Any changed
+> length or time is a new key.
 
 - Installation status is not shown. It is irrelevant to backing up save data.
 
@@ -454,7 +458,7 @@ pick a sensible starting folder in the picker.
 
 ### 4. Restore
 - Source: `<backupRoot>\<id>\`, the same destination the backups were written to.
-- List the backups present for that game, newest first, by timestamp and size. **v2.0:** the archive file's last-write time (UTC) and the stamp in its name decide what is newest. Where the two give different orders (a zone change or the repeated hour of daylight saving time bends the stamp; a sync client, unpacking or a new PC resets the file time), the creation time in the archive's manifest decides. An archive without a readable manifest counts by its file time, or by its stamp when the two lie more than a day apart. An archive dated more than a day after the PC's clock was made with a wrong clock and is listed last.
+- List the backups present for that game, newest first, by timestamp and size. **v2.0:** the archive file's last-write time (UTC) and the stamp in its name decide what is newest. Where the two give different orders (a zone change or the repeated hour of daylight saving time bends the stamp; a sync client, unpacking or a new PC resets the file time), an archive whose stamp and file time lie more than a day apart counts by its stamp, and any other by the creation time in its manifest, or by its file time without a readable manifest. An archive dated more than a day after the PC's clock was made with a wrong clock and is listed last.
 - User picks one; cancelling the selection restores nothing.
 - **Before anything is written, the current save directory is backed up automatically.** This is an
   ordinary backup written to the backup folder with a `-pre-restore` suffix, so it appears in the

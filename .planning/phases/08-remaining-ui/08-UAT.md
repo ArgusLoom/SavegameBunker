@@ -396,6 +396,7 @@ These are drafts until you confirm or reword them. `{0}` marks a value.
 | `AddGame_BackupsWaiting_One` | Your backup folder already holds 1 backup under this name. It will show up with this game. |
 | `AddGame_BackupsWaiting_Many` | Your backup folder already holds {0} backups under this name. They will show up with this game. |
 | `Detail_Backups_ShowOlder` | Show older backups ({0} more) |
+| `Detail_Backup_AheadNote` | Dated in the future, so it is listed last. The clock was probably wrong. |
 | `Delete_Confirm` | Delete backup |
 | `Delete_Done` | Deleted the backup from {0}. |
 | `Delete_LockedTitle` | A restore of {0} is unfinished |

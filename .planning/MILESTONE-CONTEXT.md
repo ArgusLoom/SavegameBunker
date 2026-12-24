@@ -575,7 +575,7 @@ section (b), items B1–B7), all as the research recommended:
 | OD21 | `AnalysisLevel` `latest-all` or `10.0-all`? (B4) | **`10.0-all`**, so a new SDK feature band cannot break a build nobody touched; A3 changes accordingly (phase 2) |
 | OD22 | How is a message shown before any window exists (second instance, last-resort crash)? (B5) | **One exempt file** wrapping `MessageBoxW` by P/Invoke, named in the ban-exemption allowlist test (phases 2, 3) |
 | OD23 | Comments in `settings.json`? (B6) | **Not supported.** The file is documented as comment-free and round-tripped with `JsonObject`; SPEC says so (phase 7) |
-| OD24 | Is "content equal although mtime changed" remembered? (B7) | **For the session only**, keyed by (path, length, mtime), so row, summary and startup reminder agree; one re-check per launch is accepted (phases 4, 7) |
+| OD24 | Is "content equal although mtime changed" remembered? (B7) | **For the session only**, keyed by (path, length, mtime), so row, summary and startup reminder agree; one re-check per launch is accepted (phases 4, 7). Changed by the owner 2026-12-24: the proof is kept across launches |
 | OD25 | Single-instance mutex scope? | **`Global\SavegameBunker.<user SID>`**, so a second session of the same user (fast user switching, RDP) is also refused; `UnauthorizedAccessException` counts as "already running" (phase 3) |
 
 The status word ("backed up" vs. "protected") stays open for the design phase (phase 6); the

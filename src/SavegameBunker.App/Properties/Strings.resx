@@ -776,6 +776,10 @@
     <value>newest first</value>
     <comment>Caption next to the Backups heading (UI-SPEC section 6).</comment>
   </data>
+  <data name="Detail_Backup_AheadNote" xml:space="preserve">
+    <value>Dated in the future, so it is listed last. The clock was probably wrong.</value>
+    <comment>Under a backup dated more than a day after the clock, which the list puts last. Draft for the owner to confirm.</comment>
+  </data>
   <data name="Detail_Backups_ShowOlder" xml:space="preserve">
     <value>Show older backups ({0} more)</value>
     <comment>Button under the list of backups; {0} is how many are not shown. Draft for the owner to confirm.</comment>

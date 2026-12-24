@@ -94,7 +94,11 @@ internal enum BandAction
 /// <param name="Text">Its label.</param>
 /// <param name="IsPrimary">True for the one the spec sets in bold.</param>
 /// <param name="DisabledReason">Why the button cannot be pressed right now, shown as its tooltip; null while it can (RST-13).</param>
-internal sealed record BandButton(BandAction Action, string Text, bool IsPrimary, string? DisabledReason = null);
+internal sealed record BandButton(BandAction Action, string Text, bool IsPrimary, string? DisabledReason = null)
+{
+    /// <summary>The label: a list names its item to a screen reader by this text (BHV-UI-317).</summary>
+    public override string ToString() => Text;
+}
 
 /// <summary>
 /// The verdict band: what the window says about all the games, or about the one operation that runs (UI-SPEC section 4).
@@ -377,7 +381,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
 
         if (_root.Presence is { } presence and (BackupRootPresence.VolumeOffline or BackupRootPresence.FolderMissing))
         {
-            ShowRoot(presence);
+            ShowRoot(presence, rows, culture);
             return;
         }
 
@@ -516,8 +520,11 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
             : Format(Strings.Progress_TimeLeftHours, Math.Round(left.TotalHours).ToString("0", culture));
     }
 
-    private void ShowRoot(BackupRootPresence presence)
+    // A folder that isn't there yet is made by the first backup, so the button that backs up stands in for Check again, which could only
+    // find the same again; the menu still has Refresh. An offline drive offers no backup.
+    private void ShowRoot(BackupRootPresence presence, IReadOnlyList<RowViewModel> rows, CultureInfo culture)
     {
+        int needs = presence == BackupRootPresence.FolderMissing ? BackupActions.ChangedTargets(rows).Count : 0;
         string path = _root.Path ?? string.Empty;
         string caption = presence == BackupRootPresence.VolumeOffline
             ? Format(Strings.Band_Drive_Offline, DriveOf(path))
@@ -530,9 +537,10 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
             BandTone.Mute,
             [
                 new BandButton(BandAction.ChooseBackupFolder, Strings.Band_ChooseFolder, false),
-                new BandButton(BandAction.CheckAgain, Strings.Band_CheckAgain, true),
+                needs > 0 ? BackUpButton(needs, culture) : new BandButton(BandAction.CheckAgain, Strings.Band_CheckAgain, true),
             ],
             indeterminate: false);
+        BackUpCount = needs;
     }
 
     private void ShowVerdict(IReadOnlyList<RowViewModel> rows, CultureInfo culture)
@@ -548,7 +556,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
 
         BackUpCount = needs;
         BandButton[] backUp = needs > 0
-            ? [new BandButton(BandAction.BackUpGames, needs == 1 ? Strings.Band_BackUp_One : Format(Strings.Band_BackUp_Many, Number(needs, culture)), true)]
+            ? [BackUpButton(needs, culture)]
             : [];
 
         // The counts in words, in the order of the table's caption; a game that is blocked, cannot be checked or has no save data is named only when it is one.
@@ -643,6 +651,9 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
             BackUpCount = 0;
         }
     }
+
+    private static BandButton BackUpButton(int needs, CultureInfo culture) =>
+        new(BandAction.BackUpGames, needs == 1 ? Strings.Band_BackUp_One : Format(Strings.Band_BackUp_Many, Number(needs, culture)), true);
 
     private static int Count(IReadOnlyList<RowViewModel> rows, GameStateKind kind) => rows.Count(row => row.State.Kind == kind);
 

@@ -45,7 +45,11 @@ internal sealed record DialogButton(
     bool Closes = true,
     bool IsDismiss = false,
     Action? Run = null,
-    DialogButtonState? State = null);
+    DialogButtonState? State = null)
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Text;
+}
 
 /// <summary>
 /// What one dialog shows. Every dialog of the window is one of these, rendered by the one template, so a title, a body, a list and

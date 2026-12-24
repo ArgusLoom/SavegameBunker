@@ -71,7 +71,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [x] **BAK-07**: User can force a new archive with "Back up anyway" in the row menu; it skips only the reuse, never the verification
 - [x] **BAK-08**: User sees a `-partial` archive named as such, with the unreadable files listed, when some files could not be read; "access denied" is never treated as empty
 - [x] **BAK-09**: User sees status computed from one `Diff` against the newest complete archive's manifest by path, length and mtime, without opening or hydrating any file; legacy archives keep v1's mtime verdict until the first v2 backup; unreadable paths show "not fully checked"
-- [x] **BAK-10**: A proven-equal content result is remembered for the session, keyed by (path, length, mtime), so row, summary and startup reminder agree (OD24)
+- [x] **BAK-10**: A proven-equal content result is remembered, across launches since the owner decision of 2026-12-24, keyed by (path, length, mtime), so row, summary and startup reminder agree (OD24)
 - [x] **BAK-11**: User can restore and list every archive v1 could, including renamed `.zip` files and `-pre-restore` names, through a legacy reader that needs no migration step
 - [x] **BAK-12**: Archive files are opened for reading with shared access and a bounded retry on sharing violations only; an offline cloud provider is reported differently from a locked file
 - [x] **BAK-13**: User can still scan for known games and add several at once; the scan is built on the v2 walker

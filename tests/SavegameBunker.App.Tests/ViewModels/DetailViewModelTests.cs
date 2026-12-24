@@ -316,6 +316,21 @@ public sealed class DetailViewModelTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-318")]
+    public async Task A_backup_dated_in_the_future_says_why_it_is_last()
+    {
+        var engine = new FakeEngine(("g1", "Iron Meridian"))
+        {
+            Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Now.AddHours(-1)), Reports.Archive(game.Value, Now.AddYears(5))]),
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine);
+
+        await SelectAsync(shell, ui, "g1");
+
+        Assert.Equal([null, Strings.Detail_Backup_AheadNote], shell.Detail.Backups.Select(entry => entry.Note));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-314")]
     public async Task A_long_list_of_backups_is_shown_a_page_at_a_time_and_keeps_its_length_when_it_is_read_again()
     {

@@ -207,3 +207,7 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-066 — A reload that finds the bytes the session wrote keeps the .bak
 - **Test:** `CatalogWriterTests.A_reload_that_finds_the_bytes_it_wrote_leaves_the_bak_holding_the_pre_session_file` (Core tests)
 - **Why it matters:** BHV-CATALOG-065 resets the safety copy only when a load adopts bytes that differ from what the session last loaded or wrote. A plain Refresh over the session's own output must not make the next write replace the `.bak` with that output, which would lose the pre-session file.
+
+### BHV-CATALOG-068 — Fields the app does not know survive a save
+- **Test:** `CatalogWriterTests.Fields_the_app_does_not_know_survive_a_save` (Core tests)
+- **Why it matters:** The file may hold a note of the user or a field of a newer version. A rewrite used to drop both without a word; only the `.bak` still had them. They are written back at the end of the object they were in. Comments are still lost, as the template says.

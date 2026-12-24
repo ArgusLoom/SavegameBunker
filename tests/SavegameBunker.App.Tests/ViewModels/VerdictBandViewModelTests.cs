@@ -196,8 +196,13 @@ public sealed class VerdictBandViewModelTests(StaHost host)
 
         Assert.Equal(BandKind.FolderMissing, band.Kind);
         Assert.Equal(Fmt(Strings.Band_Drive_Missing, "E:" + Path.DirectorySeparatorChar + "SaveBackups"), band.Caption);
+        Assert.Equal([BandAction.ChooseBackupFolder, BandAction.BackUpGames], band.Buttons.Select(button => button.Action));
+
+        // With nothing to back up, only another look or another folder helps.
+        Status(rows, "a", StatusVerdictKind.NoSaveData);
         Assert.Equal([BandAction.ChooseBackupFolder, BandAction.CheckAgain], band.Buttons.Select(button => button.Action));
 
+        Status(rows, "a", StatusVerdictKind.NeverBackedUp);
         band.SetRoot(new RootInfo("E:/SaveBackups", BackupRootPresence.Available, 1_000_000));
 
         Assert.Equal(BandKind.NeedsBackup, band.Kind);

@@ -1665,6 +1665,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Dated in the future, so it is listed last. The clock was probably wrong.
+        /// </summary>
+        public static string Detail_Backup_AheadNote {
+            get {
+                return ResourceManager.GetString("Detail_Backup_AheadNote", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Show older backups ({0} more).
         /// </summary>
         public static string Detail_Backups_ShowOlder {

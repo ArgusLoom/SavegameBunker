@@ -15,6 +15,8 @@ public sealed class SizeFormatTests
     [Theory]
     [Trait("Behavior", "BHV-UI-112")]
     [InlineData(0, "0.0 KB")]
+    [InlineData(1, "0.1 KB")]
+    [InlineData(51, "0.1 KB")]
     [InlineData(500, "0.5 KB")]
     [InlineData(1024, "1.0 KB")]
     [InlineData(10 * 1024, "10 KB")]
