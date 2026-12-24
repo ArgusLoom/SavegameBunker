@@ -163,8 +163,8 @@ public sealed class ScalingTests(StaHost host)
                 TextBlock paragraph = Visuals.All(body).OfType<TextBlock>().Single();
                 Assert.Contains(LongId, paragraph.Text, StringComparison.Ordinal);
 
-                // Lines of 20: the two paths without one space in them take several, and none of them reaches past the dialog.
-                Assert.True(paragraph.ActualHeight >= 80, $"The paths did not wrap: {paragraph.ActualHeight} high.");
+                // The two paths without one space in them take four lines or five, by the font of the PC, and none of them reaches past the dialog.
+                Assert.True(paragraph.ActualHeight >= 70, $"The paths did not wrap: {paragraph.ActualHeight} high.");
                 Rect bounds = paragraph.TransformToAncestor(dialog).TransformBounds(new Rect(paragraph.RenderSize));
                 Assert.True(bounds.Right <= dialog.ActualWidth + 0.5, $"The text ends at {bounds.Right} of {dialog.ActualWidth}.");
                 return Task.CompletedTask;
