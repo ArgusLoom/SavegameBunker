@@ -198,9 +198,9 @@ date: 2026-12-28
 
 **Owner, 2026-12-23 (translated from German):** "Cancel during the search" is impossible to test; all 1000 games are scanned within milliseconds. So step 1 needs no answer by hand. Steps 2 to 4 stay open.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated) for steps 2 and 3. Step 1 was not done: the scan ends too fast (see above). Step 4 was checked by the agent: the hash of the games list file is the same before and after.
+date: 2026-12-28
 
 ### 9. UIA-042: Find known games: what the scan left out
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 18
-- pass or confirm: 7
+- pending: 17
+- pass or confirm: 8
 - fail or change: 1
 - not possible: 0
 
