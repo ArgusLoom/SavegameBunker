@@ -3,7 +3,7 @@ status: testing
 phase: 08-remaining-ui
 source: [08-18-PLAN.md, 08-UI-REVIEW.md, 08-18-SUMMARY.md, ui-acceptance-script.md]
 started: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-27
 ---
 
 # Phase 8 UAT: what only the owner can do
@@ -64,9 +64,9 @@ Where a step says "three-game test data", start with `<test folder>/phase8/three
 
 **Expected:** the dialog is titled "Remove Alpha from the list?" and reads "Nothing is deleted. The saves stay in {folder} and the backups stay in {folder}.", with the buttons "Remove from list" and "Cancel". Cancel is the default, so Enter and Esc change nothing and say nothing. Removing says "Removed Alpha from the list. Saves and backups were not deleted." and selects the next game of the same group (Bravo). Charlie is alone in its group, so removing it selects no game ("Select a game to see its backups and restore them."). Removing the last game shows the first-run window of UIA-004. No save file and no backup is deleted, changed or added. While a backup runs "Remove from list…" is off.
 
-result: pending
-observed:
-date:
+result: pass
+observed: (translated from German) Steps 1 to 4 as expected. In the first run Bravo was not selected after Alpha; Alpha had been changed without a Refresh, so it probably still stood in another group. Repeated after a restart with both games under "Needs you": Bravo was selected, as expected. All 9 save and backup files unchanged by hash after the first run. "Remove from list…" was off while a backup of Heavy ran.
+date: 2026-12-27
 
 ### 2. UIA-035: Delete one backup
 
@@ -87,9 +87,9 @@ date:
 
 **Expected:** the button's tooltip reads "Delete the backup from {date}". The question is titled "Delete the backup from {date}?" (date and time), has a red warning sign, says "This permanently deletes the {size} backup of Alpha from {folder}. It can't be undone." and, below, "Your other backups and your current saves are not affected.". Its buttons are "Delete backup" (red, with a trash icon) and "Cancel", the default: Cancel, Enter and Esc delete nothing and say nothing. Confirming removes exactly that ZIP file and its row, says "Deleted the backup from {date}." and checks Alpha again; the other backup and the save folder are untouched. With the unreadable record of step 4 the dialog is titled "Backups of {game} can't be deleted right now", reads "SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing. Close SavegameBunker and start it again: it then says what it couldn't read." and has Close as its one button, for Alpha and for Heavy. In step 7 it is titled "A restore of Heavy is unfinished" and reads "Its backups can't be deleted while that restore is unfinished, because one of them may be the only copy of the saves it replaced. To deal with that restore, close SavegameBunker and start it again.", with Close only, and no file is gone. In step 8 no recovery question comes, the leftover folder beside the save folder is gone and the delete question appears again.
 
-result: pending
-observed:
-date:
+result: pass
+observed: Steps 1 to 3: ok (owner). Checked by hash: exactly the older ZIP of Alpha is gone, the other backup and the save folders are unchanged. Step 4: ok (owner) for Alpha and Heavy with the unreadable record; the normal question for Alpha came back after the record was removed. Steps 5 to 7: ok (owner); a script ended the app during extraction in place of the Task Manager. Step 8: ok (owner); the leftover folder and the restore record are gone and the save folder is complete.
+date: 2026-12-27
 
 ### 3. UIA-036: Add a game by name and save folder
 
@@ -105,9 +105,9 @@ date:
 
 **Expected:** the dialog is titled "Add a game", with "Name", "Save folder", "Browse…", "Add game" and "Cancel"; the window behind it takes no input. "Add game" is off while the name is blank or the folder cannot be used. "***" says "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.", and "alpha" says "A game with a very similar name is already in your list. Try a slightly different name.", both with an error icon. The line under the folder reads "This folder isn't there." or the overlap text that names the backup folder. The picker is titled "Choose the save folder of the new game", and the picked folder reads "Folder found · 1 file, {size}". Esc leaves the games list file as it was. Adding says "Added Delta test.", lists and selects the game ("Never backed up") and writes it to the games list. In the smallest window at 150 percent "Browse…" is reached by scrolling inside the dialog (known limit, UIA-051).
 
-result: pending
-observed:
-date:
+result: fail
+observed: (translated from German) "When C:/Dev/SavegameBunker-UAT/phase8 is in Save folder I cannot click Browse, only after I clear it first. Is that right? Everything else is fine from my side." Not right: gap G-08-3. After the dialog closed: "I just had an error message, something went wrong, with a link to the log file, that I had to click away several times, about 5 times, before I got back into the app": gap G-08-3-2. The games list file was unchanged after Esc (checked). Steps 4 (add) and 5: ok (owner); Delta test is in the games list file.
+date: 2026-12-27
 
 ### 4. UIA-037: Suggestions while typing a game name
 
@@ -123,7 +123,7 @@ date:
 **Expected:** up to eight rows open under the name; a blank name shows none. A row shows the name, "also known as {name}" where another name matched, and the folder with "folder found" or "no folder yet". More matches than rows add "{n} of {m} matches · keep typing to narrow it down"; a text that matches nothing says "No known game matches. You can still add it by choosing its save folder.". Down and Up stop at the ends; Esc and Enter end the list, not the dialog. Taking a row fills the name and an empty folder field, never over a folder you typed. A folder that does not exist yet is accepted from a suggestion, with "This folder doesn't exist yet. That's fine if the game hasn't saved yet.". The highlighted row has an accent bar on its left. The added game has a grey name and "In your list" in the list and cannot be taken. "hi-fi", "hi fi" and "hifi" all find "Hi-Fi Rush". Known limit: "pokemon" does not find "Pokémon".
 
 result: pending
-observed:
+observed: (translated from German) "ESC does nothing at all, no effect. When an invalid path is in Save folder, choosing something else under Name does nothing, the save folder no longer changes. Please fix." Both fixed on 2026-12-27 by request of the owner: Esc did nothing once the focus had left the content of a dialog, for example after a click on a free spot (BHV-UI-148); a picked suggestion now replaces a folder the check refused (BHV-UI-260). Repeat by the owner: Esc still does nothing ("not that dramatic"). An Esc sent by a script to the same open window, with the list open and the focus in Name, closed the list, so the cause is not found: gap G-08-4, minor. The owner has not yet confirmed the replaced folder and the rest of the test.
 date:
 
 ### 5. UIA-038: Look up a game on PCGamingWiki
@@ -311,9 +311,9 @@ date:
 
 **Expected:** while the restore of Heavy is unfinished, delete on a backup of Heavy says "A restore of Heavy is unfinished", names the next step (close SavegameBunker and start it again) and has Close as its one button. No file is gone. Delete on a backup of Alpha still asks. The status bar names the backup folder while the recovery question is open.
 
-result: pending
-observed:
-date:
+result: pass
+observed: ok (owner), tried together with test 2, steps 5 to 7. No backup file is gone (checked in the folder).
+date: 2026-12-27
 
 ### 16. Keyboard focus in the dark theme
 
@@ -481,9 +481,9 @@ date:
 ## Summary
 
 - total: 26
-- pending: 26
-- pass or confirm: 0
-- fail or change: 0
+- pending: 22
+- pass or confirm: 3
+- fail or change: 1
 - not possible: 0
 
 ## Owner feedback before the walk-through
@@ -497,3 +497,49 @@ This is not the acceptance: every result above stays as it is.
 A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`.
 
 - **G-1, design (owner, 2026-12-23):** the design as a whole is somewhat imprecise and overloaded. Open: which windows and elements are meant. The UI review points the same way for precision: spacing got its lowest score (2/4, finding 9). It has no finding about overload. The spacing was fixed on 2026-12-24 (question 21). Overload stays open.
+
+```yaml
+- gap_id: G-08-3
+  truth: "Browse… opens the folder picker whatever the Save folder field holds, and starts in the typed folder when it exists"
+  status: resolved
+  resolved: "2026-12-27, by request of the owner. PickerFolder turns the start folder into a full path with backslashes (BHV-UI-319); checked in the real app with /, \\\\?\\ and \\ paths: the picker opens each time, no error in the log. Not yet confirmed by the owner."
+  reason: "User reported (translated): when C:/Dev/SavegameBunker-UAT/phase8 is in Save folder I cannot click Browse, only after I clear it first"
+  severity: major
+  test: 3
+  root_cause: "ShellPlatform.PickFolderAsync passes the typed folder to OpenFolderDialog.InitialDirectory as it is. With forward slashes the shell refuses the path and ShowDialog throws ArgumentException (app log, 5 times on 2026-12-27, 20:32 UTC), so no picker opens. A folder that does not exist is not passed on, so it does not fail."
+  artifacts:
+    - path: "src/SavegameBunker.App/Infrastructure/ShellPlatform.cs"
+      issue: "InitialDirectory takes the start folder without turning / into \\"
+  missing:
+    - "Normalise the start folder before it goes to the picker; the first-backup folder dialog and Change save folder use the same method"
+    - "A test of the start folder; the tests use FakePlatform, so the real picker call is not covered"
+  debug_session: ""
+
+- gap_id: G-08-3-2
+  truth: "A failure that repeats while a dialog is open is reported once, and the player learns of it where it happened"
+  status: resolved
+  resolved: "2026-12-27, by request of the owner. The same report is shown once while it is open or waits (BHV-UI-228). A different failure still gets its own dialog, and a report still waits until an open dialog is closed."
+  reason: "User reported (translated): I just had an error message, something went wrong, with a link to the log file, that I had to click away several times, about 5 times, before I got back into the app"
+  severity: major
+  test: 3
+  root_cause: "ShellViewModel.ReportUnexpected queues one report dialog per failure and merges none. While Add a game is open the reports wait, so a press on Browse… seems to do nothing, and all of them come one after the other when it closes."
+  artifacts:
+    - path: "src/SavegameBunker.App/ViewModels/ShellViewModel.cs"
+      issue: "ReportUnexpected adds a dialog for every failure, also for the same one again"
+  missing:
+    - "Merge equal reports that are still waiting into one"
+    - "Say a failure of Browse… in the open dialog"
+  debug_session: ""
+
+- gap_id: G-08-4
+  truth: "Esc closes the suggestion list, and with the list closed the dialog"
+  status: failed
+  reason: "User reported (translated): no, Esc does nothing at all; it is not that dramatic"
+  severity: minor
+  test: 4
+  root_cause: "Not found. A synthetic Esc works in the same state of the same window; the key press of the owner does not. Whether their Esc key works in other programs is not clear from the answer."
+  artifacts: []
+  missing:
+    - "Find out whether the key press reaches the window"
+  debug_session: ""
+```
