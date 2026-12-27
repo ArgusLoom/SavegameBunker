@@ -162,6 +162,37 @@ public sealed partial class CrashReportTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-228")]
+    public async Task The_same_fault_again_while_its_report_is_open_shows_no_second_dialog_and_after_it_was_closed_a_new_one()
+    {
+        using AppWorld world = AppWorld.Create();
+        var ui = new ManualDispatcher();
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var dialogs = new FakeDialogs { WhileOpen = (_, _) => closed.Task };
+#pragma warning disable CA2000 // Disposed at the end of the test.
+        ShellViewModel shell = ShellRig.Create(new FakeEngine(), ui, TimeProvider.System, "C:/fake/games.json", null, null, dialogs, null, world.Log);
+#pragma warning restore CA2000
+
+        for (int press = 0; press < 5; press++)
+        {
+            shell.ReportUnexpected(new ArgumentException("the same failure"), CrashActivity.Action);
+        }
+
+        ui.RunPending();
+        Assert.Single(dialogs.Requests);
+        Assert.Equal(5, (await LinesAsync(world)).Count(line => line.Contains("the same failure", StringComparison.Ordinal)));
+
+        closed.SetResult();
+        await shell.ReportTask.WaitAsync(Timeout, Ct);
+        shell.ReportUnexpected(new ArgumentException("the same failure"), CrashActivity.Action);
+        ui.RunPending();
+        await shell.ReportTask.WaitAsync(Timeout, Ct);
+
+        Assert.Equal(2, dialogs.Requests.Count);
+        shell.Dispose();
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-228")]
     public async Task A_step_of_the_start_that_throws_ends_the_checking_state_and_shows_the_dialog()
     {
         using AppWorld world = AppWorld.Create();

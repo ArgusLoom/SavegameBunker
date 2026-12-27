@@ -162,7 +162,7 @@ internal sealed class ShellPlatform : IShellPlatform
         var dialog = new Microsoft.Win32.OpenFolderDialog
         {
             Title = title,
-            InitialDirectory = startFolder ?? DriveHints.SuggestBackupStartFolder() ?? string.Empty,
+            InitialDirectory = PickerFolder(startFolder) ?? DriveHints.SuggestBackupStartFolder() ?? string.Empty,
         };
 
         // The picker needs the UI thread; the caller is on it (a flow awaits this from a command).
@@ -174,6 +174,21 @@ internal sealed class ShellPlatform : IShellPlatform
     {
         ArgumentNullException.ThrowIfNull(folder);
         return DriveHints.Inspect(folder);
+    }
+
+    /// <summary>
+    /// The start folder in the only form the picker takes: a full path with backslashes. The picker throws on any other spelling, also of
+    /// a folder that exists: "C:/Games", "C:\Games\..\Saves". A device path ("\\?\C:\Games") has no such form and gives null.
+    /// </summary>
+    internal static string? PickerFolder(string? folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            return null;
+        }
+
+        string full = Path.GetFullPath(folder);
+        return full.StartsWith(@"\\?\", StringComparison.Ordinal) || full.StartsWith(@"\\.\", StringComparison.Ordinal) ? null : full;
     }
 
     // The one start of a web address; each caller says whether its own rule allows it.

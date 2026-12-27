@@ -2,6 +2,14 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-27] update | Browse with forward slashes, and one report for a repeated failure
+
+Two more finds of the owner acceptance of Phase 8. Added BHV-UI-319; updated BHV-UI-228 (the same report is shown once while it is open or waits). Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-27] update | Esc on the dialog frame, and a refused folder under a suggestion
+
+Two finds of the owner acceptance of Phase 8. Updated BHV-UI-148 (Esc also works after a click on a free spot of a dialog) and BHV-UI-260 (a picked suggestion replaces a folder the check refused). Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-acceptance-script.md`.
+
 ## [2026-12-24] update | content proofs outlive the session, and small finds of a fourth look
 
 Added BHV-BACKUP-357 (owner decision, changes OD24), BHV-CATALOG-068, BHV-UI-317 and BHV-UI-318; updated BHV-BACKUP-303, 311, 312 and 334, BHV-STATUS-122, BHV-UI-112 and 137. Pages touched: `behaviors/backup-engine.md`, `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `behaviors/catalog-save.md`, `behaviors/ui-shell.md`, `concepts/wall-clock-comparison.md`.

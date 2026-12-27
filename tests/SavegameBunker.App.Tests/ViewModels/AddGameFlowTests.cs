@@ -660,6 +660,33 @@ public sealed class AddGameFlowTests(StaHost host)
         });
     }
 
+    // A folder that cannot be used is worth nothing to the player; one that could not be checked may be right.
+    [Theory]
+    [Trait("Behavior", "BHV-UI-260")]
+    [InlineData("missing", "D:/KG/Witcher3")]
+    [InlineData("overlap", "D:/KG/Witcher3")]
+    [InlineData("cannot check", "D:/Mine")]
+    public async Task A_picked_suggestion_replaces_a_typed_folder_only_when_that_folder_was_refused(string state, string expected)
+    {
+        FakeEngine engine = WithKnownPlaces();
+        engine.SaveProbe = (_, text, _) => Task.FromResult(text != "D:/Mine" ? Probed(text) : state switch
+        {
+            "missing" => Probed(text, SaveFolderKind.Missing),
+            "overlap" => Probed(text, overlap: new FolderOverlap("Beta Quest", OverlapRelation.SaveFolderContainsBackup)),
+            _ => Probed(text, cannotCheck: true),
+        });
+
+        await AskAsync(engine, string.Empty, string.Empty, press: "cancel", look: async content =>
+        {
+            content.Choice.Folder = "D:/Mine";
+            await content.Choice.Settled;
+
+            await TakeAsync(content, "witcher", Witcher3);
+
+            Assert.Equal(expected, content.Choice.Folder);
+        });
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-UI-260")]
     public async Task An_exact_name_or_alias_typed_by_hand_counts_as_taken_and_leaves_the_typed_text()

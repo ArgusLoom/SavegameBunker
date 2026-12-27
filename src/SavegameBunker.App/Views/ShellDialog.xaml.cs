@@ -74,6 +74,9 @@ public sealed partial class ShellDialog : UserControl
     /// <summary>Raised with the button id when a button that closes the dialog is pressed, or Enter or Esc stands for one.</summary>
     internal event Action<string>? Chosen;
 
+    /// <summary>Ends the dialog as its dismissing button does.</summary>
+    internal void Dismiss() => Chosen?.Invoke(_request.DismissId);
+
     private void OnButtonClick(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).DataContext is not DialogButton button)
@@ -101,7 +104,7 @@ public sealed partial class ShellDialog : UserControl
         if (e.Key == Key.Escape)
         {
             e.Handled = true;
-            Chosen?.Invoke(_request.DismissId);
+            Dismiss();
         }
         else if (e.Key == Key.Enter && e.OriginalSource is CheckBox or not ButtonBase && _request.DefaultId is { } id)
         {

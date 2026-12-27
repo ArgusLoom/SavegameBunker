@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using SavegameBunker.App.ViewModels;
@@ -100,6 +101,8 @@ internal sealed class DialogHost : IShellDialogs
     {
         ContentDialogHost host = _host ?? throw new InvalidOperationException("The dialog host is not attached to a window.");
         _gate.SetDialogOpen(true);
+        Window? window = Window.GetWindow(host);
+        KeyEventHandler? onWindowKeyDown = null;
         try
         {
             string? chosen = null;
@@ -130,6 +133,21 @@ internal sealed class DialogHost : IShellDialogs
                 dialog.Hide();
             };
 
+            // A click on a free spot takes the focus out of the content, and then its keys do not reach the content. Esc has to end the
+            // dialog from there too (UI-SPEC section 9), so the window listens while the dialog is open.
+            onWindowKeyDown = (_, e) =>
+            {
+                if (e.Key == Key.Escape && !(e.OriginalSource is Visual source && view.IsAncestorOf(source)))
+                {
+                    e.Handled = true;
+                    view.Dismiss();
+                }
+            };
+            if (window is not null)
+            {
+                window.PreviewKeyDown += onWindowKeyDown;
+            }
+
             using CancellationTokenRegistration registration = cancellationToken.Register(() => _dispatcher.BeginInvoke(() =>
             {
                 chosen ??= request.DismissId;
@@ -141,6 +159,11 @@ internal sealed class DialogHost : IShellDialogs
         }
         finally
         {
+            if (window is not null && onWindowKeyDown is not null)
+            {
+                window.PreviewKeyDown -= onWindowKeyDown;
+            }
+
             _gate.SetDialogOpen(false);
         }
     }

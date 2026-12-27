@@ -50,6 +50,9 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
     [ObservableProperty]
     public partial BandTone StatusTone { get; private set; } = BandTone.Mute;
 
+    /// <summary>Whether the check found that the folder typed now cannot be used. A folder that could not be checked is not refused: it may be right.</summary>
+    internal bool IsRefused { get; private set; }
+
     /// <summary>Whether Use this folder may be pressed; the dialog's button follows it.</summary>
     public DialogButtonState UseState { get; }
 
@@ -85,6 +88,7 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
 
         // Nothing is claimed about the new text until its check has answered: the button is off and the line says it is checked.
         UseState.IsEnabled = false;
+        IsRefused = false;
         StatusText = Strings.State_Checking;
         StatusTone = BandTone.Mute;
         var source = new CancellationTokenSource();
@@ -123,6 +127,7 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
             FolderCheckKind.Overlap or FolderCheckKind.Invalid or FolderCheckKind.CannotCheck => BandTone.Bad,
             _ => BandTone.Mute,
         };
+        IsRefused = check.Kind is FolderCheckKind.Overlap or FolderCheckKind.Invalid;
         UseState.IsEnabled = check.Kind is FolderCheckKind.Usable or FolderCheckKind.UsableWithWarning;
     }
 

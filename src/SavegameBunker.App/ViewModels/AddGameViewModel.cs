@@ -42,7 +42,8 @@ internal sealed partial class AddGameViewModel : ObservableObject
     // The id the backup folder was last looked at for.
     private string? _lookedUpId;
 
-    // What the folder field held when the PCGamingWiki button took a game: the button replaces that text too, as in v1.
+    // A text of the player's that the folder of the taken game replaces: any text for the PCGamingWiki button, as in v1, and a folder
+    // that was refused for a picked suggestion.
     private string? _replaceable;
 
     /// <summary>Creates the content.</summary>
@@ -157,15 +158,15 @@ internal sealed partial class AddGameViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Takes a suggestion: its name, its folder unless the player typed or browsed to one, and the id of the table. A game the list
-    /// holds cannot be taken.
+    /// Takes a suggestion: its name, its folder unless the player typed or browsed to one that was not refused, and the id of the table.
+    /// A game the list holds cannot be taken.
     /// </summary>
     public void Take(SuggestionRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
         if (row.CanTake)
         {
-            TakeGame(row.Game);
+            TakeGame(row.Game, Choice.IsRefused ? Choice.Folder : null);
         }
     }
 
@@ -266,7 +267,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
     }
 
     // The folder of the taken suggestion goes into an empty field or over the folder of the suggestion before, never over the player's,
-    // except over the text the PCGamingWiki button was pressed with.
+    // except over the text that was marked replaceable when the game was taken.
     private void FillFolder()
     {
         bool typed = !string.IsNullOrWhiteSpace(Choice.Folder) && Choice.Folder != SuggestedFolder;

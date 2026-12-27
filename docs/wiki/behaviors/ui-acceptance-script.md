@@ -548,7 +548,7 @@ games", and the caption says that Charlie has no save data yet.
   4. Take a suggestion whose line says "no folder yet", press "Add game", open the dialog again and type the same name.
 - **Expected:** up to eight rows open under the name; a blank name shows none. A row shows the name, "also known as {name}" where another name matched, and the folder with "folder found" or
   "no folder yet". More matches than rows add "{n} of {m} matches · keep typing to narrow it down"; a text that matches nothing says "No known game matches. You can still add it by choosing its save
-  folder.". Down and Up stop at the ends; Esc and Enter end the list, not the dialog. Taking a row fills the name and an empty folder field, never over a folder you typed. A folder that does not
+  folder.". Down and Up stop at the ends; Esc and Enter end the list, not the dialog. Taking a row fills the name and an empty folder field, never over a folder you typed unless the line under it refuses that folder. A folder that does not
   exist yet is accepted from a suggestion, with "This folder doesn't exist yet. That's fine if the game hasn't saved yet.". The highlighted row has an accent bar on its left. The added game has a grey name and "In your list" in the list and cannot be taken (BHV-UI-259, BHV-UI-260, BHV-UI-261,
   BHV-UI-262, BHV-UI-038). "hi-fi", "hi fi" and "hifi" all find "Hi-Fi Rush". Known limit: "pokemon" does not find "Pokémon".
 

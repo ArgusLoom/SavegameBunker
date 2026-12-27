@@ -150,6 +150,34 @@ public sealed class DialogHostTests(StaHost host)
         });
     }
 
+    // A click on a free spot of the dialog takes the focus out of the content.
+    [Theory]
+    [Trait("Behavior", "BHV-UI-148")]
+    [InlineData("frame")]
+    [InlineData("host")]
+    [InlineData("window")]
+    public async Task Esc_dismisses_the_dialog_also_when_the_focus_is_outside_its_content(string focused)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Three(), Ct);
+            await ShownAsync(rig);
+
+            FrameworkElement target = focused switch
+            {
+                "frame" => Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialog>().Single(),
+                "host" => Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialogHost>().Single(),
+                _ => rig.Window,
+            };
+            Key(target, System.Windows.Input.Key.Escape);
+            await rig.SettleAsync();
+
+            Assert.True(answer.IsCompleted, "Esc did not close the dialog.");
+            Assert.Equal("cancel", await answer);
+        });
+    }
+
     [Fact]
     [Trait("Behavior", "BHV-UI-148")]
     public async Task Two_requests_at_once_are_shown_one_after_the_other_in_order_and_a_failing_show_does_not_block_the_next()

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Infrastructure;
@@ -482,7 +483,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The last report of an unexpected error in flight, for a test to wait for; completed when none runs.</summary>
     internal Task ReportTask { get; private set; } = Task.CompletedTask;
 
-    /// <summary>Reports a failure nobody expected: to the log, to the window as a dialog, never by closing the app. Callable from any thread.</summary>
+    // The texts of the reports that are open or wait for their turn.
+    private readonly ConcurrentDictionary<string, bool> _openReports = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Reports a failure nobody expected: to the log, to the window as a dialog, never by closing the app. Callable from any thread. The
+    /// same report again, while the first is open or waits behind another dialog, goes to the log only.
+    /// </summary>
     internal void ReportUnexpected(Exception exception, CrashActivity activity)
     {
         ArgumentNullException.ThrowIfNull(exception);
@@ -500,13 +507,24 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 #pragma warning disable CA1031
     private async Task ShowReportAsync(Exception exception, CrashActivity activity)
     {
+        DialogRequest request = CrashReport.Request(exception, activity, OpenLogFolder);
+        string text = string.Join('\n', request.Body);
+        if (!_openReports.TryAdd(text, true))
+        {
+            return;
+        }
+
         try
         {
-            await Dialogs.ShowAsync(CrashReport.Request(exception, activity, OpenLogFolder)).ConfigureAwait(false);
+            await Dialogs.ShowAsync(request).ConfigureAwait(false);
         }
         catch (Exception)
         {
             // Nothing more to say to the player.
+        }
+        finally
+        {
+            _openReports.TryRemove(text, out _);
         }
     }
 #pragma warning restore CA1031
