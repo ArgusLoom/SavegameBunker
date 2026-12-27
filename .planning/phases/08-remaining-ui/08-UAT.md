@@ -122,9 +122,9 @@ date: 2026-12-27
 
 **Expected:** up to eight rows open under the name; a blank name shows none. A row shows the name, "also known as {name}" where another name matched, and the folder with "folder found" or "no folder yet". More matches than rows add "{n} of {m} matches · keep typing to narrow it down"; a text that matches nothing says "No known game matches. You can still add it by choosing its save folder.". Down and Up stop at the ends; Esc and Enter end the list, not the dialog. Taking a row fills the name and an empty folder field, never over a folder you typed. A folder that does not exist yet is accepted from a suggestion, with "This folder doesn't exist yet. That's fine if the game hasn't saved yet.". The highlighted row has an accent bar on its left. The added game has a grey name and "In your list" in the list and cannot be taken. "hi-fi", "hi fi" and "hifi" all find "Hi-Fi Rush". Known limit: "pokemon" does not find "Pokémon".
 
-result: pending
-observed: (translated from German) "ESC does nothing at all, no effect. When an invalid path is in Save folder, choosing something else under Name does nothing, the save folder no longer changes. Please fix." Both fixed on 2026-12-27 by request of the owner: Esc did nothing once the focus had left the content of a dialog, for example after a click on a free spot (BHV-UI-148); a picked suggestion now replaces a folder the check refused (BHV-UI-260). Repeat by the owner: Esc still does nothing ("not that dramatic"). An Esc sent by a script to the same open window, with the list open and the focus in Name, closed the list, so the cause is not found: gap G-08-4, minor. The owner has not yet confirmed the replaced folder and the rest of the test.
-date:
+result: pass
+observed: (translated from German) "ESC does nothing at all, no effect. When an invalid path is in Save folder, choosing something else under Name does nothing, the save folder no longer changes. Please fix." Both fixed on 2026-12-27 by request of the owner: Esc did nothing once the focus had left the content of a dialog, for example after a click on a free spot (BHV-UI-148); a picked suggestion now replaces a folder the check refused (BHV-UI-260). Repeat by the owner: Esc still does nothing ("not that dramatic"). An Esc sent by a script to the same open window, with the list open and the focus in Name, closed the list, so the cause is not found: gap G-08-4, minor. Repeat with the fixed build (translated): "The hi-fi suggestion cannot be clicked because it is already in our games list. Another suggestion replaces the save folder as expected. Everything else is fine." Passed except for the Esc key of the owner (G-08-4).
+date: 2026-12-27
 
 ### 5. UIA-038: Look up a game on PCGamingWiki
 
@@ -141,9 +141,9 @@ date:
 
 **The browser:** say whether the default browser opened the right PCGamingWiki search. No agent pressed this link with a name that opens the browser.
 
-result: pending
-observed:
-date:
+result: pass
+observed: (translated from German) "At a click on the PCGamingWiki link the save folder is overwritten with the known Hades save folder from the known-games list, and after that the link does not work, nothing happens at a click." Only with Hades. Built as expected above, as in v1, but by owner decision of 2026-12-27 the link now always opens the search and never changes the form (BHV-UI-265); the expected text above about the exact name no longer holds. Repeated with the changed build: "ok, everything fits" (translated), also the greyed link with its tooltip and the search for "Zzyzx Test".
+date: 2026-12-28
 
 ### 6. UIA-039: Start adding a game by dropping its save folder
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 22
-- pass or confirm: 3
+- pending: 20
+- pass or confirm: 5
 - fail or change: 1
 - not possible: 0
 
@@ -502,7 +502,7 @@ A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`
 - gap_id: G-08-3
   truth: "Browse… opens the folder picker whatever the Save folder field holds, and starts in the typed folder when it exists"
   status: resolved
-  resolved: "2026-12-27, by request of the owner. PickerFolder turns the start folder into a full path with backslashes (BHV-UI-319); checked in the real app with /, \\\\?\\ and \\ paths: the picker opens each time, no error in the log. Not yet confirmed by the owner."
+  resolved: "2026-12-27, by request of the owner. PickerFolder turns the start folder into a full path with backslashes (BHV-UI-319); checked in the real app with /, \\\\?\\ and \\ paths: the picker opens each time, no error in the log. Confirmed by the owner on 2026-12-27."
   reason: "User reported (translated): when C:/Dev/SavegameBunker-UAT/phase8 is in Save folder I cannot click Browse, only after I clear it first"
   severity: major
   test: 3
