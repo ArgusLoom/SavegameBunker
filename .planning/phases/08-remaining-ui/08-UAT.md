@@ -228,9 +228,9 @@ date: 2026-12-28
 
 **Expected:** the dialog is titled "No new games found" and reads "{n} known games checked." and "No save data for a game that could be added was found.", with "Add a game manually…" and "Close". Close is the default, so Enter and Esc end it without a change. "Add a game manually…" closes it and opens "Add a game".
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated).
+date: 2026-12-28
 
 ### 11. UIA-049: Open the user guide from About
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 16
-- pass or confirm: 9
+- pending: 15
+- pass or confirm: 10
 - fail or change: 1
 - not possible: 0
 
