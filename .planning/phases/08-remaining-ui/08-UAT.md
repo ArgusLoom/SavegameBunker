@@ -261,9 +261,9 @@ date: 2026-12-28
 
 **Expected:** each shows a tooltip: Back up "Back up this game (Ctrl+B)"; the more button "More actions for Alpha"; Restore… "Restore this backup" ("Restore this backup (Ctrl+R restores the newest)" on the newest); the delete button "Delete the backup from {date}"; the chevron "Collapse {group}" or "Expand {group}"; a disabled Back up or Restore says why it is disabled (UIA-018); a delete, "Add game" or "Find games" button that is off says why (SavegameBunker is busy, or for delete "Connect the backup drive first."); a truncated name or path shows its full text; the link "Find game on PCGamingWiki". Every icon-only button has a tooltip.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok" (translated). Done with the list that holds Heavy, so also with a backup running.
+date: 2026-12-28
 
 ### 13. UIA-051: The window stays usable at 125 and 150 percent
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 14
-- pass or confirm: 11
+- pending: 13
+- pass or confirm: 12
 - fail or change: 1
 - not possible: 0
 
