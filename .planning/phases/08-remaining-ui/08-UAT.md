@@ -213,9 +213,9 @@ date: 2026-12-28
 
 **Expected:** the added game is not offered again. Below the list a row reads "Already in your list {n}"; opened, it shows "Not added again." and no name in place of the list, and closing it brings the list back with its ticks. A second row "Left out {n}", which names games that share a save folder, does not appear with the bundled table, which has none; its test is `FindGamesViewTests.The_results_dialog_has_two_closed_rows_for_what_was_left_out`.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated). The hits were test folders with one small file each.
+date: 2026-12-28
 
 ### 10. UIA-043: Find known games: nothing found
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 17
-- pass or confirm: 8
+- pending: 16
+- pass or confirm: 9
 - fail or change: 1
 - not possible: 0
 
