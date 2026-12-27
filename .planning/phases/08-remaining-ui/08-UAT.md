@@ -280,9 +280,9 @@ date: 2026-12-28
 
 Do the three scales (100, 125 and 150 percent) as written, and repeat once with a larger Windows text size.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok" (translated) at 150 percent, also in the light theme and with a folder dragged over the window; then "ok, the text in the app got larger" for 125 percent, 100 percent and a larger Windows text size.
+date: 2026-12-28
 
 ### 14. UIA-053: Choose the theme for the session
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 13
-- pass or confirm: 12
+- pending: 12
+- pass or confirm: 13
 - fail or change: 1
 - not possible: 0
 
