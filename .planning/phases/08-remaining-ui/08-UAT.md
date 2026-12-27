@@ -247,9 +247,9 @@ date: 2026-12-28
 
 **The guide link:** no agent pressed it.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated), for the run without the help folder and for the run with it. The two help files were test pages and are removed.
+date: 2026-12-28
 
 ### 12. UIA-050: Tooltips on the buttons and menus
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 15
-- pass or confirm: 10
+- pending: 14
+- pass or confirm: 11
 - fail or change: 1
 - not possible: 0
 
