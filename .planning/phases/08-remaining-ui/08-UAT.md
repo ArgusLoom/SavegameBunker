@@ -177,9 +177,9 @@ date: 2026-12-28
 
 **Expected:** "Looking for games on this PC" shows "{n} of {m} known games checked · {k} found so far", "Checking {game}…", a bar and "Cancel". "Find games on this PC" then reads "{n} games with save data found" ("1 game with save data found") with "Select all" and "Select none". The games are listed with the last played first, each ticked, with its name, "played {when}", its size and its folder; the whole folder is the tooltip. The add button reads "Add {n} games" ("Add 1 game"), follows the ticks and is off at zero; it is the default. Adding writes the ticked games at once and says "Added {n} games." ("Added {name}." for one). While something runs "Find games" is off.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated). No game is installed on this PC, so the three hits were test folders with one small file each (Hi-Fi Rush, Terminator: Resistance, The Banner Saga). The scan takes about 50 ms here.
+date: 2026-12-28
 
 ### 8. UIA-041: Find known games: cancel and add nothing
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 19
-- pass or confirm: 6
+- pending: 18
+- pass or confirm: 7
 - fail or change: 1
 - not possible: 0
 
