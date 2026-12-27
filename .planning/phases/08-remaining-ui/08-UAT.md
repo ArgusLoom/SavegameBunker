@@ -160,9 +160,9 @@ date: 2026-12-28
 
 **Drag from Explorer:** an agent tried the drop with a drag source of its own, not with Explorer.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated). Dragged from C:\Dev\SavegameBunker-UAT\drop, with the list that holds Heavy.
+date: 2026-12-28
 
 ### 7. UIA-040: Find known games: list the hits and add the ticked ones
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 20
-- pass or confirm: 5
+- pending: 19
+- pass or confirm: 6
 - fail or change: 1
 - not possible: 0
 
