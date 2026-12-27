@@ -617,7 +617,7 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   the rest by name. Letter case, punctuation and a leading "the", "a" or "an" do not matter, other names of a game match too, and a game already in the list cannot be picked. A picked suggestion fills the folder, but never replaces a folder the user typed, unless that folder was refused because it is missing, invalid or overlaps the backup folder.
 >   The folder is checked while the dialog is open (found, with file count and size, or why it cannot be used), and "Add game" stays off until name and folder can be used. A folder that does not exist is refused, except when a known-game
 >   suggestion filled it in, because that game may not have saved yet (Phase 8 D-03).
-> - **PCGamingWiki.** "Look up the save location on PCGamingWiki", in Add a game and in Change save folder, opens a search for the game in the browser. In Add a game a name that is exactly one known game fills the folder instead.
+> - **PCGamingWiki.** "Look up the save location on PCGamingWiki", in Add a game and in Change save folder, opens a search for the game in the browser. It never changes the form, also not for a known game: v1 filled the folder instead of opening the browser, which the link does not say.
 > - **Dropping a folder.** One existing folder dragged over the window shows "Drop to add this save folder as a game", and dropping it opens Add a game with the folder filled in. A file, several items, or a moment at which Add game is off
 >   are not accepted.
 > - **Find games** (v1: Scan) checks the known-games table against this PC in a dialog that shows how many games are checked and found, and can be cancelled. The found games are listed, most recently played first (the newest file in

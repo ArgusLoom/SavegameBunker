@@ -25,8 +25,6 @@ public sealed class WikiButtonTests(StaHost host)
 {
     private const string Witcher3 = "the-witcher-3-wild-hunt";
 
-    private const string Gwent = "gwent-the-witcher-card-game";
-
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -34,7 +32,7 @@ public sealed class WikiButtonTests(StaHost host)
     private static string Fmt(string template, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(template), arguments);
 
-    // The Witcher 3 has a folder on this PC; no folder can be worked out for Gwent.
+    // The Witcher 3 has a folder on this PC; no folder can be worked out for any other game.
     private static FakeEngine Engine() => new(("alpha-quest", "Alpha Quest"))
     {
         KnownPlaces = [new(KnownGamesCatalog.All.Single(game => game.Id == Witcher3), "D:/KG/Witcher3", true)],
@@ -73,8 +71,9 @@ public sealed class WikiButtonTests(StaHost host)
     [Theory]
     [InlineData("The Witcher 3: Wild Hunt")]
     [InlineData("tw3")]
+    [InlineData("Gwent: The Witcher Card Game")]
     [Trait("Behavior", "BHV-UI-265")]
-    public async Task An_exact_name_fills_the_form_over_a_typed_folder_and_opens_nothing(string name)
+    public async Task A_known_name_opens_the_search_at_each_press_and_leaves_the_form_as_it_is(string name)
     {
         var platform = new FakePlatform();
 
@@ -83,62 +82,17 @@ public sealed class WikiButtonTests(StaHost host)
             await content.Probing;
             content.Choice.Folder = "D:/Mine";
             content.Name = name;
-            Assert.Equal("D:/Mine", content.Choice.Folder);
 
+            content.WikiCommand.Execute(null);
             content.WikiCommand.Execute(null);
             await content.Choice.Settled;
 
-            Assert.Equal("D:/KG/Witcher3", content.Choice.Folder);
-            Assert.Equal("The Witcher 3: Wild Hunt", content.Name);
-            Assert.Equal(Witcher3, content.Id);
-            Assert.False(content.IsSuggestionListOpen);
+            Assert.Equal("D:/Mine", content.Choice.Folder);
+            Assert.Equal(name, content.Name);
             Assert.Null(content.WikiMessage);
-            Assert.True(content.AddState.IsEnabled);
         });
 
-        Assert.Empty(platform.OpenedUrls);
-    }
-
-    [Fact]
-    [Trait("Behavior", "BHV-UI-265")]
-    public async Task An_exact_name_without_a_folder_on_this_PC_keeps_the_typed_folder()
-    {
-        var platform = new FakePlatform();
-
-        await AskAsync(Engine(), platform, async content =>
-        {
-            await content.Probing;
-            content.Choice.Folder = "D:/Mine";
-            content.Name = "Gwent: The Witcher Card Game";
-
-            content.WikiCommand.Execute(null);
-
-            Assert.Equal("D:/Mine", content.Choice.Folder);
-            Assert.Equal(Gwent, content.Id);
-        });
-
-        Assert.Empty(platform.OpenedUrls);
-    }
-
-    [Fact]
-    [Trait("Behavior", "BHV-UI-265")]
-    public async Task An_exact_name_pressed_before_this_PC_answered_replaces_the_typed_folder_afterwards()
-    {
-        FakeEngine engine = Engine();
-        engine.KnownPlacesHeld = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        await AskAsync(engine, new FakePlatform(), async content =>
-        {
-            content.Choice.Folder = "D:/Mine";
-            content.Name = "tw3";
-            content.WikiCommand.Execute(null);
-            Assert.Equal("D:/Mine", content.Choice.Folder);
-
-            engine.KnownPlacesHeld.SetResult();
-            await content.Probing;
-
-            Assert.Equal("D:/KG/Witcher3", content.Choice.Folder);
-        });
+        Assert.Equal([WikiUrl.ForGame(name), WikiUrl.ForGame(name)], platform.OpenedUrls);
     }
 
     [Fact]

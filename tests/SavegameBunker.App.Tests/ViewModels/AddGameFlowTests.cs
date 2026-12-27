@@ -772,13 +772,6 @@ public sealed class AddGameFlowTests(StaHost host)
             Assert.Equal(string.Empty, content.Choice.Folder);
             Assert.True(Row(content, Witcher3).InYourList);
             Assert.False(content.AddState.IsEnabled);
-
-            // The PCGamingWiki button takes it no more than the list does: the player's folder stays.
-            content.Choice.Folder = "D:/Mine";
-            content.WikiCommand.Execute(null);
-            await content.Choice.Settled;
-            Assert.Equal("D:/Mine", content.Choice.Folder);
-            content.Choice.Folder = string.Empty;
         });
 
         Assert.Empty(engine.Saves);

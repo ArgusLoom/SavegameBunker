@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-27] update | the PCGamingWiki link always opens the search
+
+Owner decision in the acceptance of Phase 8. BHV-UI-265 rewritten: the link of Add a game never fills the form. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.
+
 ## [2026-12-27] update | Browse with forward slashes, and one report for a repeated failure
 
 Two more finds of the owner acceptance of Phase 8. Added BHV-UI-319; updated BHV-UI-228 (the same report is shown once while it is open or waits). Pages touched: `behaviors/ui-shell.md`.

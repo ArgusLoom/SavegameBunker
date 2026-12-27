@@ -42,8 +42,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
     // The id the backup folder was last looked at for.
     private string? _lookedUpId;
 
-    // A text of the player's that the folder of the taken game replaces: any text for the PCGamingWiki button, as in v1, and a folder
-    // that was refused for a picked suggestion.
+    // A folder of the player's that was refused, which the folder of a picked suggestion replaces.
     private string? _replaceable;
 
     /// <summary>Creates the content.</summary>
@@ -56,7 +55,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(choice);
         ArgumentNullException.ThrowIfNull(platform);
         _platform = platform;
-        WikiCommand = new RelayCommand(LookUp, () => !string.IsNullOrWhiteSpace(Name));
+        WikiCommand = new RelayCommand(() => WikiMessage = WikiLookup.Open(_platform, Name), () => !string.IsNullOrWhiteSpace(Name));
         _takenIds = new HashSet<string>(takenIds, StringComparer.OrdinalIgnoreCase);
         Choice = choice;
         AddState = new DialogButtonState { IsEnabled = false };
@@ -82,7 +81,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
     internal Action<string, Action<int>>? CountBackups { get; init; }
 
     /// <summary>
-    /// The PCGamingWiki lookup (BHV-UI-043): a name that is exactly one known game fills the form, any other opens the search for it.
+    /// The PCGamingWiki lookup (BHV-UI-265): opens the search for the typed name and changes nothing in the form, also for a known game.
     /// </summary>
     public RelayCommand WikiCommand { get; }
 
@@ -234,7 +233,7 @@ internal sealed partial class AddGameViewModel : ObservableObject
         }
     }
 
-    private void TakeGame(KnownGame game, string? replaceable = null)
+    private void TakeGame(KnownGame game, string? replaceable)
     {
         _taking = true;
         Name = game.DisplayName;
@@ -242,19 +241,6 @@ internal sealed partial class AddGameViewModel : ObservableObject
         CloseSuggestions();
         Use(game, replaceable);
         UpdateAddState();
-    }
-
-    private void LookUp()
-    {
-        // A game the list holds under another id cannot be taken here either, so the button opens its page.
-        if (KnownGamesCatalog.FindExact(Name) is { } exact && !IsFolderInList(PathOf(exact)))
-        {
-            TakeGame(exact, Choice.Folder);
-        }
-        else
-        {
-            WikiMessage = WikiLookup.Open(_platform, Name);
-        }
     }
 
     private void Use(KnownGame game, string? replaceable = null)

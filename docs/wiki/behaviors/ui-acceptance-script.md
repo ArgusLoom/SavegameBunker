@@ -560,8 +560,8 @@ games", and the caption says that Charlie has no save data yet.
   2. Type the test folder into "Save folder", type the exact name of a known game (take one from the suggestions, press Esc to close the list) and press the link.
   3. Type the name "Zzyzx Test" and press the link. Then close the dialog.
   4. Open "Change save folder…" for Alpha and press the same link there. Cancel the dialog.
-- **Expected:** with a blank name the link is greyed and off, and its tooltip reads "Find game on PCGamingWiki". An exact name fills the form as a suggestion does, replaces the typed folder where the
-  game's folder can be worked out on this PC, and opens no browser. "Zzyzx Test" opens the default browser on the PCGamingWiki search for that name. In "Change save folder…" the link opens the
+- **Expected:** with a blank name the link is greyed and off, and its tooltip reads "Find game on PCGamingWiki". The exact name of a known game and "Zzyzx Test"
+  both open the default browser on the PCGamingWiki search for that name, at each press, and the typed folder stays. In "Change save folder…" the link opens the
   search for Alpha, the dialog stays open and nothing changes. A browser that does not start is said in red, with an error icon, under the link ("Could not open PCGamingWiki: {reason}") (BHV-UI-265, BHV-UI-266,
   BHV-UI-267, BHV-UI-043).
 
