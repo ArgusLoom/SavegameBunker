@@ -138,9 +138,9 @@ $b='<OneDrive test folder>/uat9'; $null=New-Item -ItemType Directory -Force "$b/
 
 ### 1.1 Case 9 result
 
-date:
-result: pending
-observed:
+result: not possible
+date: 2026-12-28
+observed: "case 9 not possible" (translated): no OneDrive client is installed on this PC.
 
 ## 2. Case 10: restore over a save folder with a mounted volume inside (RST-12)
 
@@ -166,9 +166,9 @@ observed:
 
 ### 2.1 Case 10 result
 
-date:
-result: pending
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request. The owner allowed the script with administrator rights that made and removed the virtual disk. The backup held slot1.sav and nothing of the volume, and the window did not mention the mount. After the restore slot1.sav had its old content, and the window named the old folder as a leftover ("A folder from this restore is still at ..."). The mount point stayed in that leftover folder. Volume and outside folder: both comparisons empty, contents included. Paths after the restore: the drive letter and the mount inside the leftover folder. Run although case 9 was not possible.
 
 ## 3. Case 7: restore a game whose save folder is under a OneDrive-redirected Documents (RST-03, RST-12)
 
@@ -691,9 +691,9 @@ $c=Get-Content "$T/v1-catalog.json" -Raw | ConvertFrom-Json; foreach($g in $c.ga
 
 ### 6.1 v1 folder result
 
-date:
-result: pending
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request. A copy of the owner's v1 backup folder and v1 games list, every save folder pointed into the test folder. 30 games and 34 backups listed, the same number as on disk for each game, among them one archive with the ending "-pre-restore". Two restores, one of them from that archive: the restored files (181 and 4) have the same content as the archive, the earlier content is the newest backup, and the message reads "Restored ... Your saves from before the restore are kept as the newest backup." Afterwards the games read "Changed since last backup" (OP-12, confirmed). The original folder is unchanged: 35 files, same sizes, times and contents.
 
 ## 7. Planner assumptions, open points and draft texts
 
@@ -1233,10 +1233,10 @@ observed: "yes, agree with all recommendations" (translated).
 ## Summary
 
 total: 128
-passed: 122
+passed: 124
 issues: 0
-pending: 5
-skipped: 1
+pending: 2
+skipped: 2
 blocked: 0
 
 ## Gaps
