@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 09
 current_phase_name: Cutover
 status: executing
-stopped_at: Completed 09-01-PLAN.md
-last_updated: "2026-12-28T19:50:35.994Z"
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-12-28T20:17:40.880Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: a3cfef665f432644d8ba2a913895b06773b38898
+state_head: dd866bcc6bade5132cadf02dd26a8d5d8d1f54f8
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 96
+  completed_plans: 97
   percent: 90
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 2 of 15
+Plan: 3 of 15
 Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -258,6 +258,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: 08-18: the status bar takes the backup folder from the read of the games list; free space follows with the check
 - [Phase 09]: 09-01: the v1-over-v2 fixture generator built from a git archive copy of the two projects, so nothing was written into legacy/
 - [Phase 09]: 09-01: Restore_Prompt_StaleManifest is a draft in UI-SPEC section 16 until the Phase 9 checkpoint
+- [Phase 09]: v2 restores a v1 backup with a stale manifest only in two shapes (changed saves: newer than the manifest, not newer than the archive name; or only empty folders missing), both with no folder entry and v1 walk order (D-04, 09-02)
+- [Phase 09]: 09-13 must list in 09-UAT.md the three kinds of archive the D-04 rule still lets through (BHV-RESTORE-162); its case 6 names only the question
 
 ## Pending Todos
 
@@ -490,8 +492,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-28T19:50:32.394Z
-**Stopped At:** Completed 09-01-PLAN.md
+**Last Date:** 2026-12-28T20:17:36.901Z
+**Stopped At:** Completed 09-02-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -604,3 +606,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P16 | 20min | 2 tasks | 10 files |
 | Phase 08 P17 | 20min | 1 tasks | 10 files |
 | Phase 09 P01 | 14min | 2 tasks | 16 files |
+| Phase 09 P02 | 25min | 3 tasks | 10 files |
