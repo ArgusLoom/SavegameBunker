@@ -193,9 +193,9 @@ observed:
 
 ### 3.1 Case 7 result
 
-date:
-result: pending
-observed:
+result: not possible
+date: 2026-12-28
+observed: "enter not possible" (translated): the Documents folder of this PC is not redirected to OneDrive.
 
 ## 4. Acceptance of the window against 06-UI-SPEC.md
 
@@ -237,15 +237,17 @@ observed: Judged by Claude from a screenshot at 1000 x 500 with 100 games, at th
 
 Scroll the whole list with the wheel and by dragging. It should scroll smoothly, without a stall or a blank area.
 
-result: pending
-observed: Seen by Claude: 250 games scrolled with the wheel from top to bottom, no blank area in the screenshots. How smooth it feels, and dragging, are for the owner.
+result: pass
+date: 2026-12-28
+observed: "yes, scrolls smoothly" (translated). Seen by Claude: 250 games scrolled with the wheel from top to bottom, no blank area in the screenshots.
 
 ### 4.6 250 games: group headers (sticky or plain)
 
 UI-SPEC section 5 asks for sticky group headers and allows plain headers as the fallback. Say which you see (sticky or plain) and whether you accept it. The spec accepts both; a header that jumps or draws over the rows is a fail.
 
-result: pending
-observed: Seen by Claude: plain headers, none drawn over the rows. Whether that is accepted is for the owner.
+result: pass
+date: 2026-12-28
+observed: Plain headers, "headers ok" (translated). Seen by Claude: plain headers, none drawn over the rows.
 
 ### 4.7 Every main-window item of the acceptance script
 
@@ -1231,10 +1233,10 @@ observed: "yes, agree with all recommendations" (translated).
 ## Summary
 
 total: 128
-passed: 120
+passed: 122
 issues: 0
-pending: 8
-skipped: 0
+pending: 5
+skipped: 1
 blocked: 0
 
 ## Gaps
