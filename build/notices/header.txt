@@ -1,0 +1,31 @@
+THIRD-PARTY NOTICES
+
+SavegameBunker.exe contains software of other parties. This file carries their license and
+notice texts. SavegameBunker's own license is in LICENSE.txt.
+
+Components in the exe (the version of each one stands above its texts below):
+
+- WPF-UI
+- WPF-UI.Abstractions
+- CommunityToolkit.Mvvm
+- microsoft.netcore.app.runtime.win-x64 (the .NET runtime)
+- microsoft.windowsdesktop.app.runtime.win-x64 (the .NET desktop runtime, with WPF)
+
+The third-party notices of WPF itself follow at the end of this file.
+
+Microsoft license terms
+
+Microsoft distributes the .NET binaries for Windows in this exe (the .NET runtime inside a
+single-file program and the native files of WPF) under the .NET Library License:
+https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
+
+D3DCompiler_47_cor3.dll is distributed under the Windows SDK license:
+https://learn.microsoft.com/en-us/legal/windows-sdk/license
+
+The other .NET files are under the MIT license shown below.
+
+Sources
+
+The texts of the five components are the files their NuGet packages carry. The notices of WPF
+are a copy of the file THIRD-PARTY-NOTICES.TXT of https://github.com/dotnet/wpf at tag
+v10.0.16. All texts below are unchanged.
