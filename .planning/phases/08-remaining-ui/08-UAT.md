@@ -496,7 +496,7 @@ This is not the acceptance: every result above stays as it is.
 
 A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`.
 
-- **G-1, design (owner, 2026-12-23):** the design as a whole is somewhat imprecise and overloaded. Open: which windows and elements are meant. The UI review points the same way for precision: spacing got its lowest score (2/4, finding 9). It has no finding about overload. The spacing was fixed on 2026-12-24 (question 21). Overload stays open.
+- **G-1, design (owner, 2026-12-23):** the design as a whole is somewhat imprecise and overloaded. Open: which windows and elements are meant. The UI review points the same way for precision: spacing got its lowest score (2/4, finding 9). It has no finding about overload. The spacing was fixed on 2026-12-24 (question 21). **Closed on 2026-12-28 by the owner (translated):** "I no longer find the design overloaded, it is fine as it is, please close."
 
 ```yaml
 - gap_id: G-08-3
@@ -518,7 +518,7 @@ A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`
 - gap_id: G-08-3-2
   truth: "A failure that repeats while a dialog is open is reported once, and the player learns of it where it happened"
   status: resolved
-  resolved: "2026-12-27, by request of the owner. The same report is shown once while it is open or waits (BHV-UI-228). A different failure still gets its own dialog, and a report still waits until an open dialog is closed."
+  resolved: "2026-12-27, by request of the owner. The same report is shown once while it is open or waits (BHV-UI-228). A different failure still gets its own dialog, and a report still waits until an open dialog is closed. Accepted by the owner on 2026-12-28."
   reason: "User reported (translated): I just had an error message, something went wrong, with a link to the log file, that I had to click away several times, about 5 times, before I got back into the app"
   severity: major
   test: 3
@@ -533,7 +533,8 @@ A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`
 
 - gap_id: G-08-4
   truth: "Esc closes the suggestion list, and with the list closed the dialog"
-  status: failed
+  status: resolved
+  resolved: "Closed without a fix on 2026-12-28 by decision of the owner (not important). The cause is not known. Checked on the PC: no program holds Esc as a global hotkey, and there is no key remap in Windows or PowerToys. A keyboard hook of another program was not ruled out."
   reason: "User reported (translated): no, Esc does nothing at all; it is not that dramatic"
   severity: minor
   test: 4
