@@ -66,6 +66,11 @@ internal static class RestorePromptText
             lines.Add(Strings.Restore_Prompt_Incomplete);
         }
 
+        if (prompt.ArchiveHasStaleManifest)
+        {
+            lines.Add(Strings.Restore_Prompt_StaleManifest);
+        }
+
         return lines;
     }
 

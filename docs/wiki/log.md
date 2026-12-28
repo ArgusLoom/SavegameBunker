@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | the restore question can say that a backup's list of files does not match
+
+D-04, before the engine accepts such a backup. Added BHV-UI-330 and corrected the list of lines in BHV-UI-170. Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-28] update | four archives written by v1.0.2 over restored v2 archives
 
 Added `archives/v1-over-v2` to the fixture corpus while v1 still exists (D-04): v1.0.2 restored a v2 archive and backed the folder up again, so each holds a stale manifest as an ordinary file. Pages touched: `concepts/fixture-corpus.md`.

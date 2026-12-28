@@ -761,7 +761,7 @@ decided in the probe and are rules like the rest of this spec.
 
 ## 16. Phase 7 drafts, owner to confirm at acceptance
 
-**Confirmed by the owner on 2026-12-28, all groups, without a change (07-UAT.md 7.3).**
+**Confirmed by the owner on 2026-12-28, all groups, without a change (07-UAT.md 7.3).** This covers the older tables only, not the table "Plan 09-01" at the end of this section.
 
 Texts and small rules that no decision worded, written in Phase 7 so the surfaces can be built (PA-22).
 They are drafts: the owner confirms or rewords them at acceptance. ‹…› marks a value filled in at run
@@ -998,3 +998,13 @@ Every row is a text of `Strings.resx` that neither this spec nor a decision word
 Not applied here: the "This folder contains links" text of the restore prompt (PA-11), and the scan hit
 time and scan progress of Find games with the dropped administrator-rights reason (G14, §10), which go
 with the Find games dialog in Phase 8.
+
+### Plan 09-01 (Phase 9)
+
+**Draft. The owner confirms or rewords it at the Phase 9 checkpoint.** A line of the restore question, after the other lines,
+for one game and for several (D-04). It shows only for a backup the engine marks as carrying a list of files that does not
+match its files.
+
+| Key | Draft |
+|-----|-------|
+| `Restore_Prompt_StaleManifest` | "The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced." |
