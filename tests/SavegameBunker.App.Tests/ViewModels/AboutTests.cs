@@ -74,7 +74,7 @@ public sealed class AboutTests(StaHost host)
 
         string expected = "SavegameBunker 2.0 · Built 9 Dec 2026 · " + Environment.OSVersion.VersionString;
         Assert.Equal([expected], copied);
-        Assert.Equal(Text(Strings.About_Copied, expected), about.Status);
+        Assert.Equal(Strings.About_Copied, about.Status);
         Assert.False(about.StatusIsError);
 
         works = false;
@@ -391,6 +391,7 @@ public sealed class AboutTests(StaHost host)
             int shown = 0;
             System.Windows.Data.Binding.AddTargetUpdatedHandler(line, (_, _) => shown++);
             double width = dialog.ActualWidth;
+            double height = dialog.ActualHeight;
 
             async Task PressAsync()
             {
@@ -409,6 +410,14 @@ public sealed class AboutTests(StaHost host)
             Assert.True(line.TranslatePoint(default, dialog).Y >= guideAt.Y + guide.ActualHeight, "The line is not under the links.");
             Assert.Equal(width, dialog.ActualWidth);
             Assert.Equal(1, shown);
+
+            // The line has its room from the start, so the dialog does not jump when it appears.
+            Assert.Equal(height, dialog.ActualHeight, 0.5);
+            copy.Command.Execute(null);
+            await rig.SettleAsync();
+            Assert.Equal(Strings.About_Copied, line.Text);
+            Assert.Equal(height, dialog.ActualHeight, 0.5);
+            shown = 1;
 
             // The same answer again is a new line for a screen reader.
             await PressAsync();

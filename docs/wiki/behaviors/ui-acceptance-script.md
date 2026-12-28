@@ -681,7 +681,7 @@ games", and the caption says that Charlie has no save data yet.
   4. Look for the user guide link (UIA-049 presses it).
 - **Expected:** a dialog shows the app icon and "SavegameBunker" as its title, "Version {version} · Built {date} · © 2026 ArgusLoom" (the version the title bar shows)
   (an unknown part is left out together with its separator), the sentence "Copies your game saves to a folder you choose and puts them back when you ask. No account,
-  nothing to install.", under a thin line the links "User guide", "Open log folder" and "Copy version", and a Close button, which is the default. Copy version puts the product, its version and the Windows version on the clipboard and says "Copied: {text}". The log folder opens in Explorer, also when no entry has been
+  nothing to install.", under a thin line the links "User guide", "Open log folder" and "Copy version", and a Close button, which is the default. Copy version puts the product, its version and the Windows version on the clipboard and says "Version copied."; the dialog keeps its height. The log folder opens in Explorer, also when no entry has been
   written yet. (BHV-UI-226, BHV-UI-225, BHV-UI-320, BHV-UI-051).
 
 ### UIA-049 — Open the user guide from About
@@ -692,7 +692,7 @@ games", and the caption says that Charlie has no save data yet.
   1. Press "User guide" without the `help` folder, then press it again.
   2. Make the two files, start the application again and repeat.
 - **Expected:** About stays open and one line under the links says what was opened. Without the files the browser opens the guide on the web in the language Windows runs in (English or German) and the
-  line reads "Opened the online user guide — no offline copy was found next to the SavegameBunker executable.". With them the file opens and the line reads "Opened the user guide.". A second press
+  line reads "Opened the online user guide.". With them the file opens and the line reads "Opened the user guide.". A second press
   replaces the line and does not add one. A failure reads "Couldn't open the user guide: {reason}" in the error colour with an error icon; it cannot be produced by hand here and is held by the About tests (BHV-UI-297,
   BHV-UI-298, BHV-UI-052).
 

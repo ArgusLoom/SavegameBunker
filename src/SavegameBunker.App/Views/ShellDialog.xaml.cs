@@ -52,6 +52,9 @@ public sealed partial class ShellDialog : UserControl
             // The scrolling part starts a little left of the content, so the focus frame of the first link is not cut.
             DialogScroll.Margin = new Thickness(-4, 0, 0, 0);
             DialogContent.Margin = new Thickness(4, 0, 0, 0);
+
+            // The room kept for the line under the links is part of the gap above the button.
+            DialogButtons.Margin = new Thickness(0, 8, 0, 0);
         }
 
         // A command card ends the dialog with the id of its own, as a button does.

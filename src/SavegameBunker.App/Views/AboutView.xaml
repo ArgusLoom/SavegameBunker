@@ -88,13 +88,17 @@
             </ui:Button>
         </WrapPanel>
 
+        <!--
+            One line of room is there from the start, so the dialog does not jump when the line comes (BHV-UI-320). Only a long reason of
+            a failure takes more.
+        -->
         <!--  A live region: WPF tells a screen reader only when the event is raised, which the code behind does.  -->
-        <DockPanel Margin="0,8,0,0">
+        <DockPanel MinHeight="20" Margin="0,8,0,0">
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding Status}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Setter Property="Visibility" Value="Hidden" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>

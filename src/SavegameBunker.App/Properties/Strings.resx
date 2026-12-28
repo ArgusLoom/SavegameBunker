@@ -1801,7 +1801,7 @@
     <comment>Line in the About dialog after the offline guide beside the app was opened.</comment>
   </data>
   <data name="About_GuideOnline" xml:space="preserve">
-    <value>Opened the online user guide — no offline copy was found next to the SavegameBunker executable.</value>
+    <value>Opened the online user guide.</value>
     <comment>Line in the About dialog after the guide on the web was opened.</comment>
   </data>
   <data name="About_GuideFailed" xml:space="preserve">
@@ -1813,11 +1813,11 @@
     <comment>Link in the About dialog that copies the version for a problem report.</comment>
   </data>
   <data name="About_Copied" xml:space="preserve">
-    <value>Copied: {0}</value>
-    <comment>Line in the About dialog after the version was copied; {0} is the copied text.</comment>
+    <value>Version copied.</value>
+    <comment>Line in the About dialog after the version was copied.</comment>
   </data>
   <data name="About_CopyFailed" xml:space="preserve">
-    <value>Couldn't copy the version. Another program is using the clipboard. Try again.</value>
+    <value>Couldn't copy: another program is using the clipboard.</value>
     <comment>Line in the About dialog, in the error colour.</comment>
   </data>
   <data name="About_Close" xml:space="preserve">

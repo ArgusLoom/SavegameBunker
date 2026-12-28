@@ -33,7 +33,7 @@ internal sealed class AboutViewModel : ObservableObject
         CopyVersionCommand = new RelayCommand(() =>
         {
             bool copied = copy(ReportText);
-            Say(copied ? Format(Strings.About_Copied, ReportText) : Strings.About_CopyFailed, isError: !copied);
+            Say(copied ? Strings.About_Copied : Strings.About_CopyFailed, isError: !copied);
         });
         OpenLogFolderCommand = new RelayCommand(openLogFolder);
     }

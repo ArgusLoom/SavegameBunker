@@ -3713,7 +3713,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Opened the online user guide — no offline copy was found next to the SavegameBunker executable.
+        ///   Looks up a localized string similar to Opened the online user guide.
         /// </summary>
         public static string About_GuideOnline {
             get {
@@ -3737,7 +3737,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Copied: {0}.
+        ///   Looks up a localized string similar to Version copied.
         /// </summary>
         public static string About_Copied {
             get {
@@ -3745,7 +3745,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Couldn't copy the version. Another program is using the clipboard. Try again..
+        ///   Looks up a localized string similar to Couldn't copy: another program is using the clipboard.
         /// </summary>
         public static string About_CopyFailed {
             get {

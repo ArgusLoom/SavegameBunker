@@ -774,7 +774,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `AboutTests.The_link_asks_the_platform_and_About_stays_open_with_nothing_said_outside_it`
 - **Test:** `AboutTests.About_shows_the_guide_link_beside_the_log_link_and_its_line_under_them_in_both_themes`
 - **Test:** `ScalingTests.At_150_percent_the_line_of_the_guide_link_is_scrolled_into_view_when_it_appears`
-- **Why it matters:** APP-13, [BHV-UI-052](ui-dialogs.md#bhv-ui-052--the-user-guide-link-in-about). "Open the user guide" leaves About open and puts one line under the links: "Opened the user guide.", "Opened the online user guide — no offline copy was found next to the SavegameBunker executable." or, in the error colour, "Couldn't open the user guide: {reason}". The window behind the dialog is out of reach, so nothing is said there, neither in the status bar nor in the snackbar. A further press replaces the line, the dialog keeps its width, and the line is a polite live region that is announced on every press. Where the dialog is too low to show the line, as in the smallest window at 150 percent, it is scrolled into view. That a screen reader speaks it is an owner check.
+- **Why it matters:** APP-13, [BHV-UI-052](ui-dialogs.md#bhv-ui-052--the-user-guide-link-in-about). "User guide" leaves About open and puts one line under the links: "Opened the user guide.", "Opened the online user guide." or, in the error colour, "Couldn't open the user guide: {reason}". The window behind the dialog is out of reach, so nothing is said there, neither in the status bar nor in the snackbar. A further press replaces the line, the dialog keeps its width and, for a line that fits on one row, its height, and the line is a polite live region that is announced on every press. Where the dialog is too low to show the line, as in the smallest window at 150 percent, it is scrolled into view. That a screen reader speaks it is an owner check.
 
 ### BHV-UI-298 — The guide link starts the help index beside the app or an address of the guide site, nothing else
 - **Test:** `AboutTests.The_offline_guide_beside_the_app_is_the_file_that_is_started`
@@ -871,7 +871,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-320 — Copy version copies what a problem report needs
 - **Test:** `AboutTests.Copy_version_copies_product_build_and_Windows_and_says_whether_it_worked` (App tests)
-- **Why it matters:** Owner decision, acceptance of Phase 7, 2026-12-28. The link in About copies "SavegameBunker {version} · Built {date} · {Windows version}", with no path and no name of a person or a game, and the line under the links repeats what was copied. When another program holds the clipboard the line says so with the error icon, and nothing else happens.
+- **Why it matters:** Owner decision, acceptance of Phase 7, 2026-12-28. The link in About copies "SavegameBunker {version} · Built {date} · {Windows version}", with no path and no name of a person or a game, and the line under the links says "Version copied.". When another program holds the clipboard the line says so with the error icon, and nothing else happens. The line has its room from the start, so About does not change its height when it comes (`AboutTests.About_shows_the_guide_link_beside_the_log_link_and_its_line_under_them_in_both_themes`); only a long failure reason takes more.
 
 ### BHV-UI-321 — Every dialog has the same gap of 24 on all four sides
 - **Test:** `DialogHostTests.A_dialog_has_the_same_gap_of_24_on_every_side_and_a_border_of_one` (App tests)

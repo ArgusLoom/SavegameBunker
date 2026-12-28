@@ -205,15 +205,17 @@ Walk the window as the owner, not as a checklist of green marks. Compare it with
 
 What to judge: layout, colours, text, spacing and the three zones agree with the spec and the artboards; nothing is cut off; every button is reachable without scrolling the title out of view.
 
-result: pending
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole.
 
 ### 4.2 Default size, dark theme
 
 What to judge: layout, colours, text, spacing and the three zones agree with the spec and the artboards; nothing is cut off; every button is reachable without scrolling the title out of view.
 
-result: pending
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole.
 
 ### 4.3 Smallest size 1000 x 500, light theme
 
@@ -250,16 +252,16 @@ The script is `docs/wiki/behaviors/ui-acceptance-script.md`. The script has 66 i
 #### UIA-001: Window title, size and icon
 
 script: UIA-001
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole.
 
 #### UIA-002: The startup reminder, declined
 
 script: UIA-002
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole.
 
 #### UIA-003: The startup reminder, accepted
 
@@ -320,9 +322,9 @@ observed:
 #### UIA-012: Each game shows its state, group, facts and backups
 
 script: UIA-012
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole.
 
 #### UIA-013: A note for paths that could not be read
 
@@ -348,9 +350,9 @@ observed:
 #### UIA-016: The status bar
 
 script: UIA-016
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole.
 
 #### UIA-017: Refresh re-reads the games list
 
@@ -509,9 +511,9 @@ observed: Carried over from 08-UAT.md test 17: the owner accepted the automated 
 #### UIA-048: The About dialog
 
 script: UIA-048
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole. Changed during the step: the layout of About, "Copy version", and the title "{n} games need a backup". The last finding, the dialog jumped when its line came, was fixed after the answer.
 
 #### UIA-050: Tooltips on the buttons and menus
 
@@ -523,9 +525,9 @@ observed: Carried over from 08-UAT.md test 12: "ok" (translated).
 #### UIA-052: The theme follows Windows
 
 script: UIA-052
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: "then test: pass" (translated), given for step 1 as a whole.
 
 #### UIA-054: The start asks in one order
 
@@ -1170,9 +1172,9 @@ observed:
 ## Summary
 
 total: 128
-passed: 12
+passed: 20
 issues: 0
-pending: 116
+pending: 108
 skipped: 0
 blocked: 0
 
