@@ -321,9 +321,9 @@ date: 2026-12-27
 
 **Expected:** every control that has the focus shows a focus frame you can see.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated).
+date: 2026-12-28
 
 ### 17. UIA-047: the unexpected-failure report
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 11
-- pass or confirm: 14
+- pending: 10
+- pass or confirm: 15
 - fail or change: 1
 - not possible: 0
 
