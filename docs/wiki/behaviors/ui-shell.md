@@ -87,7 +87,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-116 — A path error and a layout verdict come before the root and the verdict
 - **Test:** `GameStateTests.A_path_error_is_Attention_with_every_verdict_every_layout_and_every_root` (App tests; the overlap, unchecked-layout and offline-root theories sit beside it)
-- **Why it matters:** APP-03, G7, G8, T-07-15. The order is path error, overlap, layout unknown, root offline or missing, root not chosen, then the verdict. A save folder whose path does not work on this PC reads "Needs attention", never "No saves yet", and wins over a layout that could not be checked; an overlap names its relation and both paths; an offline or missing backup folder keeps the last backup time seen in this session.
+- **Why it matters:** APP-03, G7, G8, T-07-15. The order is path error, overlap, root offline, layout unknown, root missing, root not chosen, then the verdict. An offline drive comes before an unknown layout, because no path on it can be resolved: a disconnected drive read "No backups yet" for a game that had backups (found in the acceptance of Phase 7, 2026-12-28). A save folder whose path does not work on this PC reads "Needs attention", never "No saves yet", and wins over a layout that could not be checked; an overlap names its relation and both paths; an offline or missing backup folder keeps the last backup time seen in this session.
 
 ### BHV-UI-117 — A partial backup names the number of files it missed when the archive says it
 - **Test:** `GameStateTests.A_partial_backup_names_the_number_of_files_it_missed_only_when_the_archive_says_it` (App tests)
@@ -203,7 +203,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-145 — Ctrl+B and Ctrl+R work from the list, the detail pane and the search box; the menu key opens the menu of the focused game
 - **Test:** `MenuAndShortcutTests.Ctrl_B_works_with_the_focus_in_the_list_the_detail_pane_and_the_search_box` (App tests; `Ctrl_R_works_with_the_focus_in_the_list_the_detail_pane_and_the_search_box`, `Shift_F10_and_the_Menu_key_open_the_menu_of_the_selected_game` and `Tab_visits_the_search_box_the_list_the_detail_pane_and_then_the_status_bar` sit beside it)
-- **Why it matters:** APP-03, UI-SPEC sections 8 and 12.8. The shortcut is a window input binding, so it does not depend on which control has the focus; the key table of the thread carries the Ctrl state, because WPF reads the modifiers from the system. The menu key arrives as a window message, as it does from the keyboard. Ctrl+R asks the restore question of the focused game from the same three places; it never restores without that answer.
+- **Why it matters:** APP-03, UI-SPEC sections 8 and 12.8. The shortcut is a window input binding, so it does not depend on which control has the focus; the key table of the thread carries the Ctrl state, because WPF reads the modifiers from the system. The menu key arrives as a window message, as it does from the keyboard. Ctrl+R asks the restore question of the focused game from the same three places; it never restores without that answer. A plain list of notices, backups or buttons only holds its items and is no Tab stop: as one it took a Tab press and showed no focus (found in the acceptance of Phase 7, 2026-12-28).
 
 ### BHV-UI-146 — While an operation runs, every menu item that starts something is disabled, also in a menu that is already open
 - **Test:** `MenuAndShortcutTests.While_a_backup_runs_every_item_that_starts_something_is_disabled_also_in_an_open_menu` (App tests)
@@ -880,3 +880,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-322 — A click on Cancel is not lost while the progress moves
 - **Test:** `VerdictBandViewModelTests.A_progress_report_leaves_the_cancel_button_alone` (App tests)
 - **Why it matters:** Owner acceptance of Phase 7, 2026-12-28: Cancel did nothing during a backup of 1 GB. Every progress report gave the band a new list of buttons, so the view built a new Cancel button several times a second, and a click that began on one button and ended on the next was no click. The list now changes only when a button does.
+
+### BHV-UI-323 — The keyboard works in the dialog after the folder picker closes
+- **Test:** `BackupFolderChooserTests.Browse_stays_on_while_the_picker_is_open` (App tests)
+- **Why it matters:** Found in the acceptance of Phase 7, 2026-12-28. Browse… went off while the Windows picker was open, and a button that goes off loses the keyboard focus. When the picker closed, the window had no focus, so Esc and Enter did nothing until a click. The button stays on; the picker is modal, so it cannot be pressed twice.

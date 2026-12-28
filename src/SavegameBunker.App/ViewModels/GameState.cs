@@ -99,9 +99,9 @@ internal enum GameStateTone
 /// the detail pane, the verdict band and the counts cannot tell different stories (UI-SPEC section 3, T-07-15).
 /// </summary>
 /// <remarks>
-/// The facts are decided in a fixed order: a save folder path that does not work (G7), an overlap (APP-07), a layout
-/// that could not be checked (G8), a backup folder that is offline or missing (PA-14), a backup folder that is not
-/// chosen yet (PA-16), and only then the status verdict. A state that overstates safety is the failure this order
+/// The facts are decided in a fixed order: a save folder path that does not work (G7), an overlap (APP-07), a backup
+/// drive that is offline (PA-14; no path on it resolves, so its layout is unknown too), a layout that could not be checked
+/// (G8), a backup folder that is missing (PA-14), a backup folder that is not chosen yet (PA-16), and only then the status verdict. A state that overstates safety is the failure this order
 /// prevents: a path error or a game that was not fully read never reads as fine.
 /// </remarks>
 internal sealed record GameState
@@ -209,7 +209,9 @@ internal sealed record GameState
                 SaveFolder = overlap.SaveFolder,
                 BackupFolder = overlap.BackupFolder,
             },
-            unknown => new GameState(GameStateKind.Unknown) { Reason = GameStateReason.Layout, LayoutPath = unknown.Path, LastBackupAt = lastKnownBackup ?? verdict.NewestTakenAt });
+            unknown => root == BackupRootPresence.VolumeOffline
+                ? null
+                : new GameState(GameStateKind.Unknown) { Reason = GameStateReason.Layout, LayoutPath = unknown.Path, LastBackupAt = lastKnownBackup ?? verdict.NewestTakenAt });
         if (fromLayout is not null)
             return fromLayout;
 

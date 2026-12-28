@@ -181,7 +181,13 @@ internal sealed class ShellPlatform : IShellPlatform
         };
 
         // The picker needs the UI thread; the caller is on it (a flow awaits this from a command).
-        return Task.FromResult(dialog.ShowDialog() == true ? dialog.FolderName : null);
+        System.Windows.IInputElement? focused = System.Windows.Input.Keyboard.FocusedElement;
+        string? folder = dialog.ShowDialog() == true ? dialog.FolderName : null;
+
+        // Windows activates the window again but gives it no keyboard focus, so Esc and Enter reached nothing (BHV-UI-323).
+        System.Windows.Input.Keyboard.ClearFocus();
+        System.Windows.Input.Keyboard.Focus(focused);
+        return Task.FromResult(folder);
     }
 
     /// <inheritdoc />

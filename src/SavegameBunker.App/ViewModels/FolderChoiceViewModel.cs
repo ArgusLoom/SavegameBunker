@@ -32,7 +32,10 @@ internal sealed partial class FolderChoiceViewModel : ObservableObject
         _pick = pick;
         _ui = ui;
         UseState = new DialogButtonState { IsEnabled = false };
-        BrowseCommand = new AsyncRelayCommand(BrowseAsync);
+
+        // The button stays on while the picker is open, which is modal anyway. A button that goes off loses the keyboard focus, and
+        // then the window has none when the picker closes: Esc and Enter did nothing (BHV-UI-323).
+        BrowseCommand = new AsyncRelayCommand(BrowseAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
     }
 
     /// <summary>The text of the folder field.</summary>

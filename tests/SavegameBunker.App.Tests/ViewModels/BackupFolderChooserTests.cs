@@ -261,6 +261,23 @@ public sealed class BackupFolderChooserTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-323")]
+    public async Task Browse_stays_on_while_the_picker_is_open()
+    {
+        var answer = new TaskCompletionSource<string?>();
+        var vm = new FolderChoiceViewModel(
+            (_, _) => Task.FromResult(new FolderCheck(FolderCheckKind.Usable, "ok")),
+            _ => answer.Task,
+            new InlineDispatcher());
+
+        Task browsing = vm.BrowseCommand.ExecuteAsync(null);
+        Assert.True(vm.BrowseCommand.CanExecute(null));
+
+        answer.SetResult(null);
+        await browsing;
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-154")]
     public async Task The_first_backup_dialog_has_the_texts_of_the_spec_and_gives_the_stored_text_for_Use_this_folder()
     {

@@ -2,6 +2,22 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | a disconnected backup drive no longer reads as "No backups yet"
+
+Found in the acceptance of Phase 7. BHV-UI-116 puts the offline drive before the layout that could not be checked. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | the acceptance script says what the window does, and no Tab press is lost
+
+Found in the acceptance of Phase 7. Corrected UIA-008, 014, 015, 017, 025, 026, 044 and 061, whose steps no longer fitted the window. BHV-UI-145 now says that a plain list is no Tab stop. Pages touched: `behaviors/ui-acceptance-script.md`, `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | a locked backup is named when the copy to a new folder fails
+
+Found in the acceptance of Phase 7. Added BHV-BACKUP-358. Pages touched: `behaviors/archive-relocation.md`.
+
+## [2026-12-28] update | Esc works after the folder picker
+
+Found in the acceptance of Phase 7. Added BHV-UI-323. Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-28] update | Cancel works while the progress moves
 
 Found by the owner in the acceptance of Phase 7. Added BHV-UI-322. Pages touched: `behaviors/ui-shell.md`.

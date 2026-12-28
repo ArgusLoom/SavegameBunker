@@ -105,6 +105,7 @@
                 Grid.Column="2"
                 Margin="16,0,0,0"
                 VerticalAlignment="Center"
+                Focusable="False"
                 ItemsSource="{Binding Buttons}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

@@ -108,7 +108,7 @@
             </Grid>
         </Border>
 
-        <ItemsControl x:Name="RecoveryCards" ItemsSource="{Binding Cards}" KeyboardNavigation.TabNavigation="Continue">
+        <ItemsControl x:Name="RecoveryCards" Focusable="False" ItemsSource="{Binding Cards}" KeyboardNavigation.TabNavigation="Continue">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Button

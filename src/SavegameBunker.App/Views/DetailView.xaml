@@ -226,7 +226,7 @@
                     </Grid>
 
                     <!--  The InfoBar slot: a list of notices, none until a flow adds one (UI-SPEC section 6).  -->
-                    <ItemsControl x:Name="DetailNotices" ItemsSource="{Binding Notices}">
+                    <ItemsControl x:Name="DetailNotices" Focusable="False" ItemsSource="{Binding Notices}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:DetailNotice}">
                                 <StackPanel Margin="0,0,0,16">
@@ -369,7 +369,7 @@
                             </Style>
                         </ui:Card.Style>
                         <StackPanel>
-                            <ItemsControl ItemsSource="{Binding ShownBackups}">
+                            <ItemsControl Focusable="False" ItemsSource="{Binding ShownBackups}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:BackupEntry}">
                                         <Grid MinHeight="56" Margin="16,0">
@@ -548,7 +548,7 @@
                             Content="{x:Static p:Strings.Detail_Multi_Restore}" />
                     </StackPanel>
                     <ui:Card Margin="0,0,0,16" Padding="0">
-                        <ItemsControl x:Name="MultiList" ItemsSource="{Binding MultiItems}">
+                        <ItemsControl x:Name="MultiList" Focusable="False" ItemsSource="{Binding MultiItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:MultiEntry}">
                                     <Grid Height="40" Margin="16,0">

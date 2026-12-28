@@ -451,7 +451,9 @@ public sealed class ArchiveRelocator
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return await DiscardAsync(attempt, OperationError.Of(ErrorCode.WriteFailed, target).WithDetail(ex.Message)).ConfigureAwait(false);
+            // The copy reads and writes in one call, so ask the original which side failed: one that cannot be read is named itself.
+            Result<string> original = await HashAsync(source.FullPath, ct).ConfigureAwait(false);
+            return await DiscardAsync(attempt, original.Error ?? OperationError.Of(ErrorCode.WriteFailed, target).WithDetail(ex.Message)).ConfigureAwait(false);
         }
     }
 

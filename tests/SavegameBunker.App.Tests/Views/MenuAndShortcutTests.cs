@@ -877,6 +877,9 @@ public sealed class MenuAndShortcutTests(StaHost host)
             rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
             await rig.SettleAsync();
 
+            // A plain list only holds its items; as a stop of its own it takes a Tab press and shows nothing.
+            Assert.DoesNotContain(Visuals.All(rig.Window), element => element.GetType() == typeof(ItemsControl) && ((ItemsControl)element).Focusable);
+
             // Document order is Tab order here: nothing sets a TabIndex, and the list is one stop, at its selected row.
             string[] visited =
             [

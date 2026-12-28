@@ -168,11 +168,11 @@ games", and the caption says that Charlie has no save data yet.
 - **Covers:** FI-020
 - **Precondition:** the three-game test data; a second empty folder on the same drive as the save folders.
 - **Steps:**
-  1. Read the caption at the top of the Settings menu, then use "Change backup folder…" and cancel the picker.
-  2. Use it again, choose the second folder and answer the offer that follows with "Start empty".
+  1. Read the caption at the top of the Settings menu, then use "Change backup folder…", press Browse…, cancel the picker and close the dialog with Esc.
+  2. Use it again, enter the second folder and answer the offer that follows with "Start empty".
   3. Use it once more and choose the folder that is already the backup folder.
-- **Expected:** the Settings menu starts with the caption "Backups go to {current folder}". The picker is titled "Choose the backup
-  folder"; cancelling writes nothing and shows no message. The second folder is accepted without any warning, although it
+- **Expected:** the Settings menu starts with the caption "Backups go to {current folder}". The entry opens the dialog "Where should backups go?", and its Browse… opens a picker titled "Choose the backup
+  folder"; cancelling both writes nothing and shows no message. The second folder is accepted without any warning, although it
   is on the save data's own volume. "Start empty" shows "Backups now go to {new}. Your earlier backups are still in {old};
   switch back to restore from them." Nothing already backed up is moved, the status bar and the caption now name the new
   folder, and every game is checked again against it (all three now read "Never backed up" or "No saves yet"). The
@@ -254,7 +254,7 @@ games", and the caption says that Charlie has no save data yet.
 - **Precondition:** the three-game test data.
 - **Steps:**
   1. Read the search box before typing.
-  2. Type "BRA", then clear the box with its clear button.
+  2. Type "BRA", then delete the text.
   3. Type "zzz" and press "Clear search".
 - **Expected:** the box shows the placeholder "Search 3 games". Only Bravo is listed, whatever the letter case, and a group with no
   match disappears with its header. Clearing shows every game again. "zzz" replaces the list with "No game matches “zzz”" and the buttons
@@ -267,7 +267,7 @@ games", and the caption says that Charlie has no save data yet.
 - **Steps:**
   1. Select Alpha, then Ctrl+click Bravo. Read the rows and the detail pane.
   2. Type "bra" so only Bravo is visible, then clear the search box.
-  3. Press Shift+click on Charlie, then press Refresh.
+  3. Ctrl+click Charlie, then use Refresh in the Settings menu.
   4. Click one game without Ctrl or Shift, then repeat step 1 and press Esc.
 - **Expected:** the selected games show a tick in place of their monogram and the detail pane switches to "{n} games selected" with a
   card per game, "Back up selected" and "Restore newest backups…". A search that hides a ticked game does not untick it, and
@@ -292,7 +292,7 @@ games", and the caption says that Charlie has no save data yet.
   1. Use Refresh in the Settings menu and watch the rows and the band.
   2. Break the games list file so it is no longer valid JSON and use Refresh again.
 - **Expected:** the list is rebuilt, every game returns to "Checking…" and settles again, Delta appears in its group, and Alpha stays
-  selected. With the broken file the problem is reported as at startup (UIA-005), and the file is not touched. Refresh is disabled
+  selected. With the broken file the problem is shown in the middle of the window with Refresh, without a dialog, and the file is not touched. Refresh is disabled
   while a backup, a restore or a copy runs (BHV-UI-138, BHV-UI-147, BHV-UI-026).
 
 ### UIA-018 — The commands enable by state
@@ -384,9 +384,9 @@ games", and the caption says that Charlie has no save data yet.
 
 ### UIA-025 — Back up the selected games, including hidden ones
 - **Covers:** FI-009
-- **Precondition:** the three-game test data; Alpha selected.
+- **Precondition:** the three-game test data; Alpha and Bravo selected with Ctrl+click (a single selected game that a search hides is no longer selected).
 - **Steps:**
-  1. Type "bra" in the search box and Ctrl+click Bravo.
+  1. Type "bra" in the search box.
   2. Read the pane and press "Back up selected".
 - **Expected:** the pane reads "2 games selected" and "About {size} to back up. Restore asks about each game first.", counting Alpha, who is
   hidden by the search. Both games are backed up whatever their states, the result counts both, and the selection is kept afterwards
@@ -394,8 +394,8 @@ games", and the caption says that Charlie has no save data yet.
 
 ### UIA-026 — A bulk backup with one failed game
 - **Covers:** FI-009, FI-038
-- **Precondition:** the three-game test data; Alpha and Bravo selected; after the states have settled, put a plain file named like Alpha's archive
-  folder (the game's id) into the backup folder, so Alpha's backup cannot be written.
+- **Precondition:** the three-game test data; Alpha and Bravo selected; after the states have settled, hold every save file of Alpha open
+  in another program without sharing, so none of them can be read.
 - **Steps:**
   1. Press "Back up selected".
 - **Expected:** Alpha fails and the run goes on to Bravo, which is backed up. The result reads "This run: 1 backed up · … · 1 failed …" and
@@ -629,7 +629,7 @@ games", and the caption says that Charlie has no save data yet.
 - **Steps:**
   1. Back up Bravo and watch the surface that reports the result.
   2. Rest the pointer on the message, then move away. Back up Alpha while the first message is still shown.
-  3. Use "Change backup folder…" and cancel the picker.
+  3. Use "Change backup folder…", press Browse…, cancel the picker and close the dialog with Esc.
 - **Expected:** the result shows as a snackbar at the bottom of the window for six seconds. The timer stops while the pointer is over it or it has
   the keyboard focus, and a new message replaces the old one with a full six seconds. It has a dismiss button (tooltip "Dismiss") and Esc
   closes it; it needs no click and never blocks the window. A long text wraps and keeps its buttons. A cancelled picker shows nothing
@@ -843,7 +843,7 @@ that v1 did not have (APP-xx).
 - **Precondition:** the application ran before against a second games list (so a settings file holds it as the last list); start it now against the three-game list.
 - **Steps:**
   1. Open the Settings menu and read "Reopen last games list" and its tooltip, then choose it.
-  2. Open the menu again; delete the second file and read the entry.
+  2. Close the application, delete the file that the entry offers, start the application with the other list and read the entry (the file is looked for at the start and after each reopen).
   3. Start the application with the same list as last time and read the entry.
 - **Expected:** the entry names the file as its gesture text and shows the path as its tooltip. Choosing it loads that list through the steps of the start (report of damaged entries included, no recovery, no reminder), the status bar
   names the new file, and the list that was open becomes the offer. The entry is off, with the reason as its tooltip, when there is no offer ("No earlier games list is known."), when it is the list that is open ("That is

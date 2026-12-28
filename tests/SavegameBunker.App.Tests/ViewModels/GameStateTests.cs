@@ -143,13 +143,27 @@ public sealed class GameStateTests
     [Theory]
     [MemberData(nameof(Roots))]
     [Trait("Behavior", "BHV-UI-116")]
-    public void An_unchecked_layout_without_a_path_error_is_Unknown_for_the_layout_before_any_root_or_verdict(BackupRootPresence root)
+    public void An_unchecked_layout_without_a_path_error_is_Unknown_for_the_layout_before_any_verdict_and_any_root_but_an_offline_one(BackupRootPresence root)
     {
+        if (root == BackupRootPresence.VolumeOffline)
+            return;
+
         GameState state = State(Report(StatusVerdictKind.Changed, newest: TwoDaysAgo), Unknown(), root);
 
         Assert.Equal(GameStateKind.Unknown, state.Kind);
         Assert.Equal(GameStateReason.Layout, state.Reason);
         Assert.Equal("Z:/saves/alpha", state.LayoutPath);
+    }
+
+    // A path on a drive that is gone cannot be resolved, so both facts arrive together on a real PC.
+    [Fact]
+    [Trait("Behavior", "BHV-UI-116")]
+    public void An_offline_backup_drive_wins_over_the_layout_that_could_not_be_checked_because_of_it()
+    {
+        GameState state = State(Report(StatusVerdictKind.BackupFolderNotAvailable), Unknown(), BackupRootPresence.VolumeOffline, TwoDaysAgo);
+
+        Assert.Equal(GameStateReason.RootOffline, state.Reason);
+        Assert.Equal(TwoDaysAgo, state.LastBackupAt);
     }
 
     [Theory]
