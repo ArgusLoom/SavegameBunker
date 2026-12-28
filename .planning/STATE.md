@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 08
-current_phase_name: Remaining UI
+current_phase: 7
+current_phase_name: App shell
 status: executing
-stopped_at: 08-18 Tasks 1 and 2 done; Task 3 (owner acceptance of Phase 8, 08-UAT.md) open
-last_updated: "2026-12-23T15:54:36.912Z"
-last_activity: 2026-12-22
-last_activity_desc: Phase 08 execution started
-state_head: 5b714bd63e4f6dec747b36ae55b10c37447d29c8
+stopped_at: Phase 8 complete; 07-14 Tasks 2 and 3 (owner acceptance of Phase 7, 07-UAT.md) open
+last_updated: "2026-12-28T00:51:42.004Z"
+last_activity: 2026-12-28
+last_activity_desc: Phase 8 complete, transitioned to Phase 7
+state_head: 55646b0a7e278c154ce0623b6643243c61a20650
 progress:
   total_phases: 9
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 95
   completed_plans: 94
-  percent: 67
+  percent: 88
 ---
 
 # Project State
@@ -25,19 +25,19 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 08 — Remaining UI
+**Current focus:** Phase 07 — App shell, owner acceptance (07-14 Tasks 2 and 3)
 
 ## Current Position
 
-Phase: 08 (Remaining UI) — EXECUTING. Phase 07 still waits for the owner acceptance (07-14 Tasks 2–3), which the owner moved after Phase 8
-Plan: 18 of 18
-Status: waits for the owner: 08-18 Task 3, acceptance of Phase 8 (`08-UAT.md`). Owner feedback 2026-12-23: UAT follows later; design somewhat imprecise and overloaded (gap G-1 in that file)
-Last activity: 2026-12-22 — Phase 08 execution started. Before that, 2026-12-21: interim review; three defects fixed red-first
+Phase: 7 — App shell
+Plan: 14
+Status: waits for the owner: 07-14 Tasks 2 and 3, 14 steps in `07-UAT.md`, starting with the proposals P1 to P4
+Last activity: 2026-12-28 — Phase 8 complete, transitioned to Phase 7. Before that, 2026-12-21: interim review; three defects fixed red-first
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [███████░░░] 67% of phases
+Progress: [█████████░] 88% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
@@ -489,7 +489,7 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 ## Session
 
 **Last Date:** 2026-12-23T15:54:35.055Z
-**Stopped At:** 08-18 Tasks 1 and 2 done; Task 3 (owner acceptance of Phase 8, 08-UAT.md) open
+**Stopped At:** Phase 8 complete; 07-14 Tasks 2 and 3 (owner acceptance of Phase 7, 07-UAT.md) open
 **Resume File:** .planning/phases/08-remaining-ui/08-UAT.md
 
 ## Operator Next Steps

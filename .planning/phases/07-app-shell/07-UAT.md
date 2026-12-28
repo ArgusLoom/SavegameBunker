@@ -3,7 +3,7 @@ status: testing
 phase: 07-app-shell
 source: [07-14-PLAN.md, 07-10-SUMMARY.md to 07-13-SUMMARY.md, 06-UI-SPEC.md, ui-acceptance-script.md]
 started: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-28
 ---
 
 # Phase 7 UAT: what only the owner can do
@@ -12,15 +12,11 @@ Every result below starts as `pending`. Nothing in this file was run, simulated 
 
 ## Gate before this file
 
-Run on 2026-12-18 at commit `b60a606`, Release configuration, before the file was written:
+CI run 52196417356 on commit `3cf80c9`, 2026-12-28 (the commits after it change only `.planning/`):
 
-- `dotnet build SavegameBunker.sln -c Release -warnaserror`: 0 Warning(s), 0 Error(s).
-- `dotnet test SavegameBunker.sln -c Release`, exit 0:
-  - Acceptance (V2): Passed 420, Failed 0, Skipped 6, Total 426.
-  - Acceptance.V1: Passed 348, Failed 0, Skipped 25, Total 373.
-  - App.Tests: Passed 1000, Failed 0, Skipped 8, Total 1008.
-  - Core.Tests: Passed 1468, Failed 0, Skipped 22, Total 1490.
-- `pwsh -NoProfile -File scripts/lint-wiki.ps1`: 0 error(s), 0 warning(s).
+- Windows: Acceptance (V2) 426 passed, 1 skipped; Acceptance.V1 352 passed, 22 skipped; Core.Tests 1528 passed, 3 skipped; App.Tests 1407 passed, 0 skipped. No failure.
+- Linux: Core.Tests 1464 passed, 67 skipped; Acceptance (V2) 374 passed, 53 skipped. No failure.
+- `pwsh -NoProfile -File scripts/lint-wiki.ps1`, local: 0 errors, 0 warnings.
 
 A green gate is not your acceptance. The steps below are.
 
@@ -29,7 +25,68 @@ A green gate is not your acceptance. The steps below are.
 - Answer each `result:` with `pass`, `fail` or `not possible` (for assumptions and drafts: `confirm` or `change`). Add one sentence under `observed:` and the date under `date:`.
 - **Test data only.** Every restore in this file replaces a folder. Run it only against the test folders named here, never against a folder that holds real saves, and never with the games list of your daily use.
 - Start the app with a test games list as its argument, so your real `games.json` is never touched: `dotnet run -c Release --project src/SavegameBunker.App -- <games list>`. The app still writes its own settings and log under `%LOCALAPPDATA%\SavegameBunker`; that is by design.
+- The three-game data and Heavy exist already in the test folder of the Phase 8 walk-through (`phase8/three.json`, `phase8/heavy.json`); they are reset before the first step.
 - Close any other copy of the app first: a second copy is turned away by the single-instance guard.
+
+## Order of the walk-through (updated 2026-12-28)
+
+Phase 8 was accepted on 2026-12-28, so this file was brought up to date and its items were put into steps that share one state of the test data. The sections below keep every item and its own result; an answer to a step is written to each item it covers, and an item the answer does not cover stays pending.
+
+| Step | What you do | Items |
+|------|-------------|-------|
+| 0 | Decide the proposals P1 to P4 below | P1 to P4 |
+| 1 | Start, reminder, list, facts, status bar, About, theme; look at the default size in light and dark | UIA-001, 002, 012, 016, 048, 052; 4.1, 4.2 |
+| 2 | Back up one game, small and large; unchanged game; cancel; close while it runs | UIA-020, 021, 022, 023, 044, 058, 059 (step 1) |
+| 3 | Back up several games, from the reminder, the band and a selection; one that fails | UIA-003, 015, 024, 025, 026, 027, 059 (step 2) |
+| 4 | Restore one game and several; decline; a refused restore | UIA-028 to 034, 046 |
+| 5 | First backup folder, change it, copy the backups, a failed backup | UIA-008, 019, 045, 055 |
+| 6 | The games list file: absent, broken, damaged entry, changed outside, Refresh, reopen | UIA-004 to 007, 017, 060, 061 |
+| 7 | Save folder of a game, open it, search, notes, switched-off buttons | UIA-009, 011, 013, 014, 018 |
+| 8 | Interrupted restore, leftover folder, closing during long work | UIA-054, 056, 057, 063, 064 |
+| 9 | Keyboard, shortcuts behind a dialog, window place and settings file | UIA-062, 065, 066 |
+| 10 | Smallest window, 250 games, five start times | 4.3 to 4.6; 5 |
+| 11 | Restore cases on the real file system | 1 (case 9), 2 (case 10), 3 (case 7) |
+| 12 | A copy of a v1 backup folder | 6 |
+| 13 | Assumptions, open points, texts, lines for CLAUDE.md | 7.1 to 7.3; 8 |
+| 14 | Acceptance of the window | UI review findings; 4.8 |
+
+Already answered in the Phase 8 walk-through and carried over below: UIA-047 and UIA-050.
+
+### Proposals (you decide; nothing here is applied yet)
+
+Every item of the script names behaviour entries that have automated v2 tests, so the tests alone are no reason to skip an item. The proposals pick the parts that are hard to do by hand or repeat another item.
+
+#### P1: one theme per item
+
+Run the items in the theme you use every day instead of twice. Light and dark are compared in 4.1 to 4.4 and UIA-052, and `ScalingTests` checks the dialogs and menus in both themes.
+
+result: pending
+date:
+observed:
+
+#### P2: items accepted on their automated tests
+
+UIA-022 and UIA-027 (buttons off while something runs), UIA-029 and UIA-030 (several-games restore declined, or one game without a backup), UIA-065 (shortcuts behind an open dialog), and these parts: UIA-007 step 2 (no editor for `.json`), UIA-056 step 3 (folder changed while the question is open), UIA-062 step 2 (second screen removed), UIA-063 steps 2 to 4 (closing in a bulk run, a copy and the final step). Everything else is done by hand.
+
+result: pending
+date:
+observed:
+
+#### P3: another way to make an interrupted restore
+
+For UIA-054, 056 and 064, end the process while Heavy is being restored and rename its save folder before the next start, as in 08-UAT.md test 2, instead of hitting the short moment of the swap. This shows only the choices that this state allows; the other choices then rest on the tests of BHV-UI-188 to 192.
+
+result: pending
+date:
+observed:
+
+#### P4: no separate UI review of Phase 7
+
+The separate `/gsd-ui-review` for Phase 7 was not run. `08-UI-REVIEW.md` audited the Phase 8 surfaces and the parts of the window, menu and dialogs they share, not the whole main window. Either accept that together with your own look in 4.1 to 4.4, or have the review run before step 14.
+
+result: pending
+date:
+observed:
 
 ### 0. Test folder, helper and the generated worlds
 
@@ -119,6 +176,8 @@ observed:
 
 **Needs:** a Windows account whose Documents folder is redirected into OneDrive (Known Folder Move) with the OneDrive client running. Check: `[Environment]::GetFolderPath("MyDocuments")` points into your OneDrive folder (write down only yes or no, not the path). Without that, record `not possible` and the reason.
 
+> **Note 2026-12-28:** on the development PC, Documents is not inside OneDrive and the OneDrive client was not running. Case 7 is `not possible` there unless you turn the folder backup of OneDrive on, which would move your real Documents; do not do that for this test. Case 9 needs the client started and signed in.
+
 **Expected:** the restore works (the saves are the backup's files), or it fails with a dialog that names the locked file and leaves the saves as they were.
 
 **Steps:**
@@ -186,7 +245,7 @@ observed:
 
 ### 4.7 Every main-window item of the acceptance script
 
-The script is `docs/wiki/behaviors/ui-acceptance-script.md`. The 53 items below are the ones of the window as built; the 13 items marked Phase 8 in the script are not run now. Use the "Test data" section of the script (three games and a heavy one) and run each item in light and dark. The result is `pass` only if both pass, and `observed:` names the theme that failed. UIA-047 cannot run without a diagnostic hook; record `not possible` and see open point OP-15.
+The script is `docs/wiki/behaviors/ui-acceptance-script.md`. The script has 66 items. The 53 below belong to this phase; the other 13 were answered in 08-UAT.md. Read the texts from the script, which was updated with Phase 8. Use the "Test data" section of the script (three games and a heavy one) and run each item in light and dark. The result is `pass` only if both pass, and `observed:` names the theme that failed. P1 proposes one theme per item.
 
 #### UIA-001: Window title, size and icon
 
@@ -443,9 +502,9 @@ observed:
 #### UIA-047: An unexpected failure is reported and the app stays up
 
 script: UIA-047
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Carried over from 08-UAT.md test 17: the owner accepted the automated tests (BHV-UI-227, BHV-UI-228) instead of a diagnostic hook. The owner also saw the real dialog in test 3.
 
 #### UIA-048: The About dialog
 
@@ -457,9 +516,9 @@ observed:
 #### UIA-050: Tooltips on the buttons and menus
 
 script: UIA-050
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Carried over from 08-UAT.md test 12: "ok" (translated).
 
 #### UIA-052: The theme follows Windows
 
@@ -569,9 +628,7 @@ observed:
 
 ## UI review findings
 
-The orchestrator runs `/gsd-ui-review` against 06-UI-SPEC.md separately and writes its findings here before you start section 4. Read them together with section 4; each finding you agree with becomes a change under 4.8.
-
-Findings: (to be written by the orchestrator)
+Not run for Phase 7; see P4. The findings of `08-UI-REVIEW.md` were handled in Phase 8 (08-UAT.md tests 16 to 24).
 
 result: pending
 observed:
@@ -642,6 +699,8 @@ Answer each entry with `confirm` or `change` (and what to change). PA-15 was wit
 
 Phase 8 entry points (Add game, Find games, Remove from list, delete a backup, Theme) are on the window but disabled, with one tooltip "Not available yet"; dropping a folder is not accepted. Owners of these surfaces: APP-13 and Phase 8 criteria 1 and 2
 
+note 2026-12-28: out of date. Phase 8 built these surfaces; every entry point works and the text "Not available yet" is gone. Nothing is left to confirm except that the assumption is retired.
+recommendation: confirm
 result: pending
 observed:
 
@@ -649,6 +708,7 @@ observed:
 
 "One-click backup and restore per row" means one click in the detail pane or the row menu: UI-SPEC section 5 allows no buttons in rows
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -656,6 +716,8 @@ observed:
 
 Change save folder works in this phase (criterion 4, APP-07, G2): dialog with the current folder and its problem, Browse, live check, Use this folder. The PCGamingWiki link of that dialog and the rest of APP-13 stay in Phase 8; the typed Note is cut (G13)
 
+note 2026-12-28: the PCGamingWiki link of this dialog exists since Phase 8. The typed Note stays cut.
+recommendation: confirm
 result: pending
 observed:
 
@@ -663,6 +725,8 @@ observed:
 
 About is small in this phase: icon, name, version, build date, one sentence, log folder link, Close. The user guide link is Phase 8
 
+note 2026-12-28: the user guide link exists since Phase 8.
+recommendation: confirm
 result: pending
 observed:
 
@@ -670,6 +734,7 @@ observed:
 
 Bulk counts: Created and Partial are "backed up" (Partial adds "· n incomplete"), Reused and NothingToProtect are "already up to date", layout errors and BackupRootUnavailable are "blocked", every other Failed is "failed", Cancelled is "cancelled"
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -677,6 +742,8 @@ observed:
 
 G14 (scan hit time, scan progress) is Phase 8, with its only consumer, the Find games dialog
 
+note 2026-12-28: Find games and its progress exist since Phase 8, so this assumption is retired.
+recommendation: confirm
 result: pending
 observed:
 
@@ -684,6 +751,7 @@ observed:
 
 The VM-boundary test is one ordinary App test that the ROADMAP requires, not a new guard under the tooling freeze
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -691,6 +759,7 @@ observed:
 
 `settings.json` entries: `windowState` (left, top, width, height, maximized, lastGame), `lastCatalog`, `logLevel`. Log file `savegamebunker.log`, rotated at 1 MB, newest 5 files kept
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -698,6 +767,7 @@ observed:
 
 MB/s appears once two reports at least one second apart exist. While hashing, the line reads "Checking what changed… · bytes · MB/s" over an indeterminate bar, because APP-05 asks for the figure there and UI-SPEC section 4 shows only the words
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -705,6 +775,7 @@ observed:
 
 R2-IN-03 (hidden and system attributes of a copied archive) stays an accepted note
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -712,6 +783,7 @@ observed:
 
 The "This folder contains links" text of table F is left out, as the table allows: it would need a Core walker change
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -719,6 +791,7 @@ observed:
 
 A sweep result reaches the observer as `StatusChecked : GameOutcome` holding the `StatusReport`. The research default `StatusReport : GameOutcome` does not compile, because a record can inherit only from a record
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -726,6 +799,7 @@ observed:
 
 The gate allows a start while a status sweep runs, since the queue pre-empts a sweep. The research sample (`Idle` only) would lock every button during the first sweep and break APP-11
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -733,6 +807,7 @@ observed:
 
 A backup folder that does not exist on a connected volume is told apart from a disconnected volume (R2-IN-04). Back up stays available for the first, because the engine creates the folder; nothing is offered for copying
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -740,6 +815,7 @@ observed:
 
 With no backup folder chosen yet, a game with save data reads "Never backed up" and Back up asks for the folder
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -747,6 +823,7 @@ observed:
 
 Assumption-delta on "1 second" and "every entry optional": `no-change` for both, no value in the criteria is altered
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -754,6 +831,7 @@ observed:
 
 `IFileOperations.CopyNewAsync` gains a byte-progress parameter, so a single large archive does not look like a hang while it is copied
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -761,6 +839,7 @@ observed:
 
 The probe's unclassified edge rows (RST-08, APP-01, APP-03, APP-04, APP-05, APP-08, APP-11) are flagged assumptions in the plan that owns each
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -768,6 +847,7 @@ observed:
 
 The DataGrid sort-glyph spike is dismissed: UI-SPEC section 5 chose ListView
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -775,6 +855,7 @@ observed:
 
 "Reopen last games list" offers the list recorded by the previous run when it differs from the open one, and is never loaded by itself
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -782,6 +863,7 @@ observed:
 
 New texts without an approved wording are drafts marked as such in UI-SPEC section 16; the owner confirms them at acceptance. A later plan that needs a text neither the spec nor section 16 words writes a draft, lists it under "Draft texts" in its SUMMARY, and 07-13 adds it to section 16
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -789,6 +871,7 @@ observed:
 
 Closing the window while a restore or recovery question is open cancels that question, writes nothing and closes; for a recovery question that equals Not now. While a `Recovery` operation checks or finishes an interrupted restore (Running or Finishing) the window cannot be closed. "Cancel and close" waits without a limit in the final step of a restore and at most 10 seconds otherwise
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -796,6 +879,7 @@ observed:
 
 At start the settings file gets 500 ms before the defaults are used. A recovery question whose folder changes three times in a row is left for the next start. Reopen asks no reminder
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -803,6 +887,7 @@ observed:
 
 CLAUDE.md is the owner's file: the plans do not edit it, 07-14 lists proposed lines for the App architecture
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -810,6 +895,7 @@ observed:
 
 Cancel in the band during a recovery run ends the whole run: the open question and those not yet asked count as Not now. A restore that was cancelled with `RecoveryPending` shows the same sentence as one that failed with it
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -819,6 +905,7 @@ observed:
 
 Dates follow the Windows culture while the texts are English, so a German Windows shows "25 Nov. 2026" beside English sentences. This holds for every date in the app.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -826,6 +913,7 @@ observed:
 
 While the games are checked at the start, every row sits under "Needs you".
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -833,6 +921,7 @@ observed:
 
 If the player cancels the start-up check, the startup reminder is never shown in that launch.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -840,6 +929,7 @@ observed:
 
 Changing a backup folder that is already set shows the first-run chooser ("Where should backups go? ... You can change it later in Settings") and does not name the current folder.
 
+recommendation: confirm. The caption at the top of the Settings menu names the current folder right above the entry.
 result: pending
 observed:
 
@@ -847,6 +937,7 @@ observed:
 
 Sizes follow the Windows culture ("2,2 GB" on a German Windows) beside English texts, as the dates do.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -854,6 +945,8 @@ observed:
 
 The PCGamingWiki link of the Change save folder dialog (APP-13) is not built; it goes to Phase 8. Confirm.
 
+note 2026-12-28: built in Phase 8.
+recommendation: confirm
 result: pending
 observed:
 
@@ -861,6 +954,7 @@ observed:
 
 "Show details" in the unexpected-error dialog opens the log folder; the label promises the details themselves.
 
+recommendation: change. Word the button "Open the log folder", as About does, because that is what it does.
 result: pending
 observed:
 
@@ -868,6 +962,7 @@ observed:
 
 The status bar also says "The operation stopped because of an unexpected error." while the unexpected-error dialog is open.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -875,6 +970,7 @@ observed:
 
 The operation-specific wording of artboard 39 ("The backup of X stopped because of an unexpected error. Your save folder wasn't changed.") is not built; the dialog is the generic report of v1.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -882,6 +978,7 @@ observed:
 
 The title bar and About show the version as "2.0" (assembly version 2.0.0.0); the artboard shows "2.0.0".
 
+recommendation: confirm. The code shows the third number only when it is not zero, so 2.0.1 would read "2.0.1".
 result: pending
 observed:
 
@@ -889,6 +986,7 @@ observed:
 
 The window placement keeps the window on the union of the screens; an L-shaped gap between monitors is not detected.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -896,6 +994,7 @@ observed:
 
 The status after a restore of a v1 archive reads "Changed" (known limit of SPEC section 4, BHV-STATUS-146): the safety copy is the first archive with a manifest. One Back up press settles it and no data is at risk. Is that acceptable on the upgrade path, or should it read "up to date"? Changing it is a Core change.
 
+recommendation: confirm. No data is at risk and one press settles it; the other way would open every archive at each check (BHV-STATUS-146).
 result: pending
 observed:
 
@@ -903,6 +1002,8 @@ observed:
 
 The "This folder contains links" text of the restore prompt (PA-11) and the scan hit time, scan progress and dropped administrator-rights reason of Find games (G14) are not built; they are Phase 8 or later. Confirm.
 
+note 2026-12-28: Find games shows scan progress since Phase 8. The "contains links" text is not built.
+recommendation: confirm
 result: pending
 observed:
 
@@ -910,6 +1011,7 @@ observed:
 
 R-05: no test fails when the flush to disk of an archive is removed, because process death is not power loss. Accept?
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -917,13 +1019,14 @@ observed:
 
 UIA-047 (an unexpected failure is reported and the app stays up) needs a diagnostic hook that the Phase 7 build does not have. Record it as blocked, or ask for a small hook in Phase 8 or later.
 
-result: pending
-observed:
+result: confirm
+observed: Carried over from 08-UAT.md test 17, 2026-12-28: the automated tests are accepted, no hook.
 
 #### OP-16 (from 07-13)
 
 The leftover scan runs beside the check of the games. A restore started in that moment could in theory get a "left behind" notice for its own staging folder; the notice only offers Open folder and deletes nothing, and goes away at the next start. Accept?
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -931,6 +1034,7 @@ observed:
 
 Leftover-folder warnings are posted once at the start; a later Refresh drops them until the next start.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -938,12 +1042,13 @@ observed:
 
 With a slow or unreachable volume the window is usable at once, but the end of the start (the reminder) waits for the scan of left-behind folders; the modelled numbers were 12 s for 4 slow volumes. A real network share was not measured.
 
+recommendation: confirm
 result: pending
 observed:
 
 ### 7.3 Draft texts of UI-SPEC section 16
 
-Section 16 of `.planning/phases/06-design/06-UI-SPEC.md` holds every text that no decision worded, written in Phase 7. They are drafts until you confirm or reword them. For each group say `confirm`, or `change` and list the keys that change with the wording you want.
+Section 16 of `.planning/phases/06-design/06-UI-SPEC.md` holds every text that no decision worded, written in Phase 7. They are drafts until you confirm or reword them. Recommendation: `confirm` for every group; you see most of these texts in steps 1 to 9. The texts reworded in Phase 8 (`Recovery_What`, `Open_Failed`; 08-UAT.md questions 20 and 22) are not in these groups. For each group say `confirm`, or `change` and list the keys that change with the wording you want.
 
 #### First table of section 16
 
@@ -1009,6 +1114,7 @@ CLAUDE.md is your file; no plan edited it. Each proposal is a line the App archi
 
 **App layers:** Views hold XAML and view-only code-behind; ViewModels name no WPF type (`ViewModelBoundaryTests`, BHV-UI-101); `Infrastructure` is the one folder that may name the dispatcher and other Windows types.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -1016,6 +1122,7 @@ observed:
 
 **Commands:** `CommandGate` is the only command factory; a command that starts work asks `Gate.CanStart`, and every command raises its state again on each change of the queue. The queue stays single-slot and its current item is the UI state.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -1023,6 +1130,7 @@ observed:
 
 **Dialogs:** one dialog at a time through the dialog host; nothing starts behind an open dialog (BHV-UI-235); a second question of the window (the close question) goes through `YieldingDialogs`.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -1030,6 +1138,7 @@ observed:
 
 **Threads:** never read the disk on the UI thread, not even one folder; use the pattern of `ShellViewModel.ListThen` (thread pool, then one UI turn that re-checks catalog, version and `Gate.CanStart`).
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -1037,6 +1146,7 @@ observed:
 
 **Texts:** only from `Strings.resx`; a text that no decision worded is a marked draft listed in UI-SPEC section 16. A failure goes to `StatusText` (red), a neutral message to the `Snackbar`.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -1044,6 +1154,7 @@ observed:
 
 **Settings and log:** `settings.json` (`windowState`, `lastCatalog`, `logLevel`) never chooses which catalog loads and is never written when it does not parse; the log (`logs/savegamebunker.log`, 1 MB, 5 files) holds ids, paths, counts and codes, never file contents.
 
+recommendation: confirm
 result: pending
 observed:
 
@@ -1051,15 +1162,16 @@ observed:
 
 **App tests:** wait for a state, never for a time; a view test asserts what the window shows; never assert a shown size above 1000 x 500; format expected dates and numbers with the app's own formatter (CI runs in en-US).
 
+recommendation: confirm
 result: pending
 observed:
 
 ## Summary
 
-total: 124
-passed: 0
+total: 128
+passed: 3
 issues: 0
-pending: 124
+pending: 125
 skipped: 0
 blocked: 0
 

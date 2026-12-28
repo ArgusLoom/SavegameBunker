@@ -43,7 +43,7 @@ Active milestone. Everything from here to the History section belongs to v2.0.
 - [x] **Phase 5: Restore** - Ask first, safety copy, swap at a link's target, write-once journal, recovery state table, crash-point tests; `legacy/` stays until Phase 9 (completed 2026-12-16)
 - [x] **Phase 6: Design** - Screenshot inventory, main-window variants, owner decision and an approved `UI-SPEC.md` (completed 2026-12-10)
 - [ ] **Phase 7: App shell** - Operation queue as state, main window, Cancel, crash-recovery prompt, overlap fix, root change with copy offer, settings and log
-- [ ] **Phase 8: Remaining UI** - Add Game, Scan, restore picker, change save folder, About, theme, shortcuts and 125-150 % scaling
+- [x] **Phase 8: Remaining UI** - Add Game, Scan, restore picker, change save folder, About, theme, shortcuts and 125-150 % scaling (completed 2026-12-28)
 - [ ] **Phase 9: Cutover** - v2 documentation, deterministic release build, v2.0.0 with a v1 fallback note, merge to `main`
 
 ## Cross-Phase Rules
@@ -463,7 +463,7 @@ Plans:
   3. Every dialog and menu popup is usable at 125-150 % text scaling (APP-14)
   4. Ctrl+B and Ctrl+R act on the selection with a focused search box and after filtering, never on a stale selection (APP-14)
   5. The UI acceptance script passes completely against the current approved copy and the wiki's UI pitfalls for these dialogs each have an App test or a dated deferral, closing the checklist APP-12 opened (APP-13, APP-14)
-**Plans**: 17/18 plans executed, run one after another
+**Plans**: 18/18 plans complete, run one after another
 Plans:
 **Wave 1**
 - [x] 08-01-PLAN.md — tracer: Add a game end to end, ShellContext, the save-folder probe for a new game
@@ -517,7 +517,7 @@ Plans:
 - [x] 08-17-PLAN.md — wiki deferrals, pitfall checklist, acceptance script
 
 **Wave 18** *(blocked on Wave 17 completion)*
-- [ ] 08-18-PLAN.md — whole-solution gate, real app, UI review, owner acceptance (blocking)
+- [x] 08-18-PLAN.md — whole-solution gate, real app, UI review, owner acceptance (blocking)
 **Process**:
   - Standard patterns. Keyboard shortcut tests (Ctrl+B and Ctrl+R with a focused search box and a stale selection after filtering) and menu-popup scaling checks come from P-21. `/gsd-ui-review` against `UI-SPEC.md` closes the phase.
   - XAML copied from `legacy/` only after its view model exists. Wiki marks High Contrast, screen-reader support and Alt access keys as deferred; SPEC says so.
@@ -552,7 +552,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 5. Restore | 11/11 | Complete    | 2026-12-16 |
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 13/14 | In Progress | - |
-| 8. Remaining UI | 17/18 | In Progress | - |
+| 8. Remaining UI | 18/18 | Complete    | 2026-12-28 |
 | 9. Cutover | 0/0 | Not started | - |
 
 ## History
