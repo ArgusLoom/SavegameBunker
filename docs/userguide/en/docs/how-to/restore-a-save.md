@@ -1,56 +1,109 @@
 # Restore a save
 
-## Restore one game
+Restoring replaces the whole save folder of a game with the content of one backup. Close the game
+first.
 
-Click **Restore** on that game's row. This opens the **Restore — _game name_** window, listing
-every backup for that game, newest first. Pick one. SavegameBunker then:
+## Restore one backup
 
-1. Writes a safety backup of your **current** saves first.
-2. Extracts the backup you picked into a temporary folder next to your saves.
-3. Renames the old save folder aside.
-4. Renames the new one into place, then removes the renamed-aside copy.
+1. Select the game. Its backups are listed on the right, newest first. **Show older backups** shows the
+   rest of a long list.
+2. Click **Restore…** next to the backup you want.
+3. Read the question and click **Restore backup**.
 
-That order matters: your current saves are only ever deleted after a safety copy of them has
-already been written to the backup volume.
+To restore the newest complete backup, right-click the game and choose **Restore newest backup…**, or
+press **Ctrl+R**.
 
-Before step 2, SavegameBunker asks you to confirm. Choose **Cancel** there and nothing changes: your
-saves stay as they are, and the safety backup from step 1 is removed again.
+## What the question says
 
-SavegameBunker won't restore a game whose save folder contains your backup folder — restoring replaces
-the whole save folder, which would delete the backups with it. Move the backup folder somewhere
-else first ([Change the backup folder](change-the-backup-folder.md)).
+The question names the backup with its date, age and size, and the folder that will be replaced. It can
+also warn you:
 
-If the save files on disk are newer than the backup you picked, SavegameBunker warns you before
-continuing — you could be about to overwrite more recent progress. That check compares file
-timestamps, not file contents, so an incorrect system clock can occasionally trigger it when
-nothing is actually wrong.
+- that restoring undoes everything you played since the backup, when your saves are newer;
+- that the save folder is a link, and which folder it points to;
+- that the backup is incomplete, so the files that could not be read will be missing;
+- that the list of files in the backup does not match its files.
 
-## Delete an old backup
+The default button is **Cancel**. After **Cancel** nothing has been written.
 
-Each row in the restore window has a delete button. It asks for confirmation and then removes
-exactly that one archive from the backup folder — the ZIP file on disk is deleted, not just the
-list entry. This is permanent. Nothing else is touched: other backups of the game, and the game's
-saves, stay as they are.
+## What happens after Restore backup
 
-The delete button is greyed out while a restore is running in that window.
+1. The safety copy: The app backs up your current saves first. If a backup already holds them, that
+   one serves as the copy. If the copy fails, the restore stops and nothing changes.
+2. Unpack and check: The chosen backup is unpacked beside your save folder and checked.
+3. Swap: The old folder is moved aside and the new one takes its place.
+4. Clean up: The old folder is deleted only when the safety copy is shown to hold every file in it.
 
-## Restore several games at once
+You can click **Cancel** up to the swap. The swap takes a few seconds and can't be stopped.
 
-1. Check the games you want to restore.
-2. Click **Restore**.
+## What the result says
 
-SavegameBunker restores each checked game's newest backup, one at a time, and asks you to confirm
-each one individually. Approving one game's restore does not silently start the next — you stay
-in control of every single game that gets touched.
+After a restore the app names the game and the backup it restored from. When there was something to
+copy, it also says that your saves from before the restore are kept as the newest backup.
+**Show in folder** opens that copy, and the backup list marks it until you close the app.
 
-## Keyboard shortcut
+If the old folder could not be shown to be fully in the safety copy, or could not be deleted, it stays
+beside the save folder. The game's details name it and offer **Open folder**. It may hold saves that are
+in no backup, so check it before you delete it.
 
-**Ctrl+R** restores whichever row is currently focused.
+If the restore fails, the app says why. A failure before the swap leaves your saves as they were.
 
-## Moving saves between PCs or accounts
+## When a restore doesn't go ahead
 
-Restoring on the **same PC and account** the backup was made on always works. A save restored
-onto a different machine or a different Steam account may be rejected by the game itself — many
-games bind saves to a Steam ID or checksum. SavegameBunker puts the files back exactly as they were
-backed up; it cannot make the game accept them. See
-[Move to a new PC](move-to-a-new-pc.md) for what's worth trying.
+- The backup drive isn't connected.
+- The save folder is the root of a drive, or the folder that should contain it is missing. On a new PC,
+  start the game once, so that it can create its folders.
+- The save folder overlaps the backup folder. See
+  [Change the backup folder](change-the-backup-folder.md).
+- A game still has the save folder open. Close it and try again.
+
+## Restore several games
+
+1. Select the games with **Ctrl+click** or **Shift+click**.
+2. Click **Restore newest backups…**.
+3. Answer for each game: **Restore backup**, **Skip this game** or **Cancel all**.
+
+**Cancel all** is the default. Each game gets its newest complete backup. A game without one, or with an
+unfinished restore, is left out and named.
+
+## After an interruption
+
+If a crash or a power cut stops a restore, the next start says **A restore was interrupted**. Depending
+on what it finds on disk, the app offers some of these:
+
+- **Finish restore** puts the chosen backup in place.
+- **Put old saves back** returns to the saves you had before the restore.
+- **Keep the folders and stop asking** leaves every folder where it is. This is always offered.
+
+**Open folder** lets you look first. **Not now** changes nothing, and the question comes back at the next
+start. Until you have dealt with it, you can't restore that game, but you can still back it up. When
+nothing can be lost, the app tidies up without asking.
+
+## Delete one backup
+
+1. Click the delete button (the bin) next to the backup.
+2. Click **Delete backup**.
+
+This removes that one ZIP file from the backup folder for good. Your other backups and your saves stay
+as they are. The app does not delete old backups by itself. While a restore of the game is unfinished,
+its backups can't be deleted.
+
+## If you went back to version 1
+
+### The list of files does not match
+
+The question may have one more line: "The list of files in this backup does not match its files." This
+happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup,
+and other causes are possible. The app then ignores the list: it can check each file for damage, but not
+whether files are missing or were replaced.
+
+### The folder .savegamebunker
+
+When version 1 restores a version 2 backup, it leaves a folder `.savegamebunker` in the save folder.
+Delete that folder before you restore with version 2. Otherwise the app keeps your old save folder
+beside the new one.
+
+## Other PCs and accounts
+
+A game can refuse a save from another PC or another account, because many games tie saves to an account.
+The app puts the files back exactly; it cannot make the game accept them. See
+[Move to a new PC](move-to-a-new-pc.md).
