@@ -64,7 +64,7 @@ public sealed class ThemeTokensTests(StaHost host)
         string[] dark = Keys("Dark");
 
         Assert.Equal(light, dark);
-        Assert.True(light.Length >= 58, "the token table and the eight monogram hues are defined");
+        Assert.True(light.Length >= 60, "the token table and the eight monogram hues are defined");
         foreach (string theme in new[] { "Light", "Dark" })
         {
             foreach (string colorKey in Colors(theme).Keys)
@@ -83,10 +83,10 @@ public sealed class ThemeTokensTests(StaHost host)
         List<(string Foreground, string Background)> pairs =
         [
             .. surfaces.Select(surface => ("Text", surface)),
-            ("Text", "Sel"), ("Text", "Ctl"), ("Text", "AccBg"),
+            ("Text", "Sel"), ("Text", "Ctl"), ("Text", "AccBg"), ("Text", "Snack"),
             .. surfaces.Select(surface => ("T2", surface)),
             .. surfaces.Select(surface => ("Accent", surface)),
-            ("Accent", "Sel"), ("Accent", "AccBg"),
+            ("Accent", "Sel"), ("Accent", "AccBg"), ("Accent", "Snack"),
             ("OnAcc", "Accent"), ("OnBad", "Bad"),
             .. Statuses.SelectMany(status => surfaces.Select(surface => (status, surface))),
             ("Ok", "OkBg"), ("Warn", "WarnBg"), ("Bad", "BadBg"), ("Mute", "MuteBg"),

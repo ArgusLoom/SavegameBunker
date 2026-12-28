@@ -98,6 +98,7 @@ indigo, the same in both themes for brand recognition; status colours never doub
 | sel | #E8E7F8 | #37344F | Selected row |
 | accent / onAcc | #4F46C8 / #FFFFFF | #ADA4FF / #17133A | Primary button, selection bar, links |
 | accBg | #EEEDFB | #322E52 | Running-state tint |
+| snack | #DCDAF4 | #403C5E | Snackbar, with a border in accent (owner, 2026-12-28) |
 | ok / okBg | #1F7A3D / #E6F4EA | #72D08F / #1E3326 | Backed up |
 | warn / warnBg | #8F5600 / #FFF4E0 | #F2B85C / #3A2E17 | Changed, never, incomplete |
 | bad / badBg / onBad | #B42318 / #FDECEA / #FFFFFF | #FF8F85 / #3E2222 / #2A0D0A | Attention, errors, Delete |

@@ -17,8 +17,8 @@
         x:Name="SnackbarBorder"
         MaxWidth="640"
         Padding="16,8,8,8"
-        Background="{DynamicResource SavegameBunkerSurfBrush}"
-        BorderBrush="{DynamicResource SavegameBunkerBdBrush}"
+        Background="{DynamicResource SavegameBunkerSnackBrush}"
+        BorderBrush="{DynamicResource SavegameBunkerAccentBrush}"
         BorderThickness="1"
         CornerRadius="8"
         Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">

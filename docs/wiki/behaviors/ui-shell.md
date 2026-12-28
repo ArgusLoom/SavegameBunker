@@ -387,7 +387,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-250 — A long snackbar shows its whole text and keeps its buttons
 - **Test:** `RestoreWindowTests.The_longest_snackbar_shows_its_whole_text_and_keeps_both_buttons_inside_the_bar` (App tests)
-- **Why it matters:** UI-SPEC sections 9 and 12.6. The sentence after a restore is wider than the bar. The text wraps, so "Show in folder" and the dismiss button stay reachable.
+- **Why it matters:** UI-SPEC sections 9 and 12.6. The sentence after a restore is wider than the bar. The text wraps, so "Show in folder" and the dismiss button stay reachable. The bar has a tint of its own and a border in the accent colour, so it stands out from the detail pane in both themes (owner, acceptance of Phase 7, 2026-12-28).
 
 ### BHV-UI-251 — The first-run icon is shown at 256 and shrinks before anything is cut
 - **Test:** `MainWindowBindingTests.The_first_run_icon_is_256_wide_and_gives_way_when_the_window_is_at_its_minimum_height` (App tests)

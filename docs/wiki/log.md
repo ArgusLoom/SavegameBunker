@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | the snackbar stands out
+
+Owner decision in the acceptance of Phase 7: a tint of its own and an accent border (BHV-UI-250). Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-28] update | About reworked, and one gap for every dialog
 
 Owner decisions in the acceptance of Phase 7. About shows icon and name as its title, the version in the line under it, and the links under a thin line. Added BHV-UI-320 (Copy version) and BHV-UI-321 (24 on all four sides); updated BHV-UI-226 and BHV-UI-264. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.

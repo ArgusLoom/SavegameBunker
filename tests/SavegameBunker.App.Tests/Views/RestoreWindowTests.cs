@@ -146,6 +146,10 @@ public sealed class RestoreWindowTests(StaHost host)
             await rig.SettleAsync();
 
             var bar = Visuals.Get<Border>(rig.Window, "SnackbarBorder");
+
+            // A colour of its own: on the colour of the detail pane the message is easily missed.
+            Assert.Same(Application.Current.Resources["SavegameBunkerSnackBrush"], bar.Background);
+            Assert.Same(Application.Current.Resources["SavegameBunkerAccentBrush"], bar.BorderBrush);
             foreach (string name in (string[])["SnackbarText", "SnackbarAction", "SnackbarDismiss"])
             {
                 var part = Visuals.Get<FrameworkElement>(rig.Window, name);
