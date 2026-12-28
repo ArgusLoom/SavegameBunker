@@ -782,6 +782,151 @@ public sealed class StatusEngineTests : IDisposable
         Assert.Equal(matches ? wanted.Archive.FullPath : null, report.Verdict.MatchedArchive?.FullPath);
     }
 
+    // ------------------------------------------------------------------ a list of files that does not fit its archive (D-04)
+
+    // The game id the lists inside the v1-over-v2 fixtures name, and the names v1.0.2 gave those archives.
+    private const string Listed = "fixture-game";
+    private const string FlatName = "2026-12-28_203846.zip";
+    private const string TreeName = "2026-12-28_203847.zip";
+
+    [Theory]
+    [InlineData("changed-flat.zip", FlatName, null)]
+    [InlineData("changed-tree.zip", TreeName, null)]
+    [InlineData("unchanged.zip", TreeName, "profile/settings.cfg")]
+    [InlineData("unchanged-empty-folder.zip", TreeName, null)]
+    [Trait("Behavior", "BHV-STATUS-152")]
+    public async Task Saves_that_equal_only_a_list_that_does_not_fit_its_archive_are_not_fully_checked_until_a_backup(
+        string fixture, string v1Name, string? deleted)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartListedAsync();
+        string placed = PlaceStale(fixture, v1Name);
+        await WriteListedStateAsync(engine, placed);
+        if (deleted is not null)
+        {
+            // A v1 backup whose only change is a deleted file.
+            await using ZipArchive zip = await ZipFile.OpenAsync(placed, ZipArchiveMode.Update, Ct);
+            zip.GetEntry(deleted)!.Delete();
+        }
+
+        StatusReport report = await ListedStatusAsync(engine, load);
+        EnsureBackupResult pressed = await BackupWorld.BackupAsync(engine, load, Listed, EnsureBackupOptions.ForBackupButton, ct: Ct);
+        StatusReport afterwards = await ListedStatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.NotFullyChecked, report.Verdict.Kind);
+        Assert.True(BackupNeed.Of(report.Verdict.Kind));
+        Assert.IsType<EnsureBackupCreated>(pressed);
+        Assert.Equal(StatusVerdictKind.UpToDate, afterwards.Verdict.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-152")]
+    public async Task Saves_that_equal_the_files_of_an_archive_with_a_stale_list_are_not_fully_checked()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartListedAsync();
+        string placed = PlaceStale("changed-flat.zip", FlatName);
+        await ZipFile.ExtractToDirectoryAsync(placed, _world.SaveFolder(Listed), Ct);
+        Directory.Delete(Path.Combine(_world.SaveFolder(Listed), ".savegamebunker"), recursive: true);
+
+        StatusReport report = await ListedStatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.NotFullyChecked, report.Verdict.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-152")]
+    public async Task An_older_archive_that_fits_its_list_answers_behind_a_newer_one_that_does_not()
+    {
+        // The v2 backup is taken first, on the earlier day the world starts on.
+        (EngineServices engine, CatalogLoad load) = (_world.Engine(), await _world.LoadAsync(Listed));
+        string placed = PlaceStale("changed-flat.zip", FlatName);
+        await WriteListedStateAsync(engine, placed);
+        File.Move(placed, placed + ".aside");
+        EnsureBackupCreated holds = Assert.IsType<EnsureBackupCreated>(
+            await BackupWorld.BackupAsync(engine, load, Listed, ct: Ct));
+        File.Move(placed + ".aside", placed);
+        Stamp(holds.Archive.FullPath, new DateTime(2026, 12, 11, 8, 0, 0, DateTimeKind.Utc));
+
+        PassTheFixtureDay();
+
+        StatusReport report = await ListedStatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+        Assert.Equal(placed, report.Newest!.FullPath);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-152")]
+    public async Task The_search_for_an_older_match_does_not_trust_a_list_that_does_not_fit_its_archive()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartListedAsync();
+        string placed = PlaceStale("changed-flat.zip", FlatName);
+        await File.WriteAllTextAsync(Path.Combine(Directory.CreateDirectory(_world.SaveFolder(Listed)).FullName, "other.sav"), "newer saves", Ct);
+        EnsureBackupCreated newer = Assert.IsType<EnsureBackupCreated>(
+            await BackupWorld.BackupAsync(engine, load, Listed, ct: Ct));
+        Stamp(newer.Archive.FullPath, new DateTime(2026, 12, 29, 9, 0, 0, DateTimeKind.Utc));
+        Directory.Delete(_world.SaveFolder(Listed), recursive: true);
+        await WriteListedStateAsync(engine, placed);
+
+        StatusReport report = await ListedStatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.Changed, report.Verdict.Kind);
+        Assert.Null(report.Verdict.MatchedArchive);
+        Assert.Equal(newer.Archive.FullPath, report.Newest!.FullPath);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-STATUS-152")]
+    public async Task A_v1_backup_that_matches_its_list_is_still_the_baseline()
+    {
+        (EngineServices engine, CatalogLoad load) = await StartListedAsync();
+        string placed = PlaceStale("unchanged.zip", TreeName);
+        await WriteListedStateAsync(engine, placed);
+
+        StatusReport report = await ListedStatusAsync(engine, load);
+
+        Assert.Equal(StatusVerdictKind.UpToDate, report.Verdict.Kind);
+    }
+
+    // The clock stands after the day the fixtures' names say, so their archives are not dated ahead.
+    private async Task<(EngineServices Engine, CatalogLoad Load)> StartListedAsync()
+    {
+        PassTheFixtureDay();
+        return (_world.Engine(), await _world.LoadAsync(Listed));
+    }
+
+    private void PassTheFixtureDay() =>
+        _world.Clock.Advance(new DateTimeOffset(2026, 12, 29, 8, 0, 0, TimeSpan.Zero) - _world.Clock.GetUtcNow());
+
+    private static Task<StatusReport> ListedStatusAsync(EngineServices engine, CatalogLoad load) =>
+        engine.Status.CheckAsync(load, GameId.Create(Listed)!, null, Ct);
+
+    // A copy of a v1-over-v2 fixture under the name v1 gave it, which is part of what the engine reads.
+    private string PlaceStale(string fixture, string v1Name)
+    {
+        Directory.CreateDirectory(_world.ArchiveFolder(Listed));
+        string target = Path.Combine(_world.ArchiveFolder(Listed), v1Name);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "v1-over-v2", fixture), target);
+        Stamp(target, new DateTime(2026, 12, 28, 20, 40, 0, DateTimeKind.Utc));
+        return target;
+    }
+
+    // The saves as the list inside the archive describes them: its files by name, length and time, and its empty folders.
+    private async Task WriteListedStateAsync(EngineServices engine, string archivePath)
+    {
+        StoredArchive archive = engine.Archives.List(_world.BackupFolder, GameId.Create(Listed)!)
+            .Archives.Single(candidate => candidate.FullPath == archivePath);
+        Manifest list = (await engine.Archives.ReadManifestAsync(archive, Ct)).Value!;
+        foreach (ManifestFile file in list.Files)
+        {
+            Stamp(_world.WriteSave(file.Path, new string('o', (int)file.Length), Listed), file.LastWriteUtc);
+        }
+
+        foreach (string folder in list.EmptyDirectories)
+        {
+            Directory.CreateDirectory(Path.Combine(_world.SaveFolder(Listed), folder));
+        }
+    }
+
     private static string ListEverything(string folder) =>
         string.Join('\n', Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories)
             .Order(StringComparer.Ordinal)
