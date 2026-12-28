@@ -32,6 +32,43 @@ ROADMAP Phase 9 and MILESTONE-CONTEXT §5.
 - SPEC.md and README say that save folders with online-only OneDrive files were not checked with a real
   client.
 
+### D-04 v2 restores a v1 backup that carries a stale v2 manifest, after a confirmation (owner, 2026-12-28, after research)
+- Case, reproduced in research: v1.0.2 restores a v2 archive and extracts `.savegamebunker/` into the save
+  folder, the saves change, v1 backs the folder up. Today v2 refuses to restore that archive, because the
+  stale manifest does not match the files.
+- Decision: change the code. v2 recognises such an archive and restores it after the user confirmed a
+  question that says what is different about it.
+- Bounds: this relaxes the rule that a broken manifest always means a refusal, so it stays as narrow as
+  possible. Everything that cannot be told to be such a v1 backup is still refused. Such an archive never
+  counts as verified against its manifest, is never reused as a safety copy, and the extracted
+  `.savegamebunker/` stays out of the live save folder. The restore order (ask, `EnsureBackup`, stage, swap)
+  does not change. New tests cover the accepted case and the refused neighbours.
+- SPEC.md, docs/DECISIONS.md and the wiki behaviour entry change in the same plan as the code.
+
+### D-05 The 39 "planner default, owner to confirm" rows in docs/DECISIONS.md are confirmed
+- The owner confirms them as a block (2026-12-28). The marker is removed and the decisions stay as written;
+  a row that D-04 changes is updated.
+
+### D-06 License file: all package notices plus links to the Microsoft licenses
+- The download carries the unchanged license and notice files of every package inside the exe (WPF-UI,
+  WPF-UI.Abstractions, CommunityToolkit.Mvvm, both .NET runtime packs), the notices of `dotnet/wpf`, and a
+  header that names and links the .NET Library License and the Windows SDK license.
+- The exe stays self-contained. Whether links are legally enough was not settled by research; the owner
+  chose this form knowing that.
+
+### D-07 to D-11: research questions decided by Claude on the recommendation; the owner may revise them at the checkpoint
+- **D-07 Reproducibility claim:** the wording stays "rebuild on the same CI image" (REL-02) and covers the
+  exe only. The release notes record the SDK version and the runner image. No exact SDK pin.
+- **D-08 Branch-only hashes:** the hashes in wiki `sources:` and prose and in the fixtures README are
+  replaced by an accepted form that needs no branch commit, before the checkpoint of D-02. Whether
+  `origin/dev/refactoring` is kept is asked at that checkpoint.
+- **D-09 No `games.json` in the v2 download:** unzipping v2 over a v1 folder must never overwrite a catalog.
+  The app seeds the template when none exists.
+- **D-10 Reference machine:** SPEC records the measured figures with a generic hardware description that the
+  owner confirms at the checkpoint; no computer or user name.
+- **D-11 MILESTONE-CONTEXT §5 case (1):** one acceptance test drives restore over a matching manifest with a
+  corrupt payload. It is a product test, not a guard, so the tooling freeze does not apply.
+
 ### Carried forward (decided earlier, not reopened)
 - `legacy/`, `V1Driver` and `Acceptance.V1` are deleted with every dependent as the cutover's last code
   commit (owner, 2026-12-12; ROADMAP Phase 9 criterion 4).
