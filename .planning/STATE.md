@@ -5,17 +5,17 @@ milestone_name: Architecture rebuild
 current_phase: 09
 current_phase_name: Cutover
 status: executing
-stopped_at: Completed 09-04-PLAN.md
-last_updated: "2026-12-28T21:11:35.126Z"
+stopped_at: Completed 09-05-PLAN.md
+last_updated: "2026-12-28T21:54:05.761Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: 0235cddf816b9e99741738c73c456efd472507d0
+state_head: 01aae608af91eec230e7de3551b0a31deac3a138
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 99
-  percent: 92
+  completed_plans: 100
+  percent: 93
 ---
 
 # Project State
@@ -30,14 +30,14 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 5 of 15
+Plan: 6 of 15
 Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [█████████░] 92% of phases
+Progress: [█████████░] 93% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
@@ -264,6 +264,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 09]: 09-03: branch-only hashes in tracked documents are replaced by plan summaries and reviews (D-08), so the history options of D-02 keep wiki lint green
 - [Phase 09]: No PackageId is set on the App project: restore and build reported no clash with the legacy project of the same assembly name (09-04)
 - [Phase 09]: Every text file except the solution is checked out with LF; the release exe is SavegameBunker.exe from src/SavegameBunker.App, version 2.0.0 (09-04)
+- [Phase 09]: The release build no longer builds the whole solution before the publish; test.yml covers it
+- [Phase 09]: release, attest and pages have never run in their new form; 09-15 checks what the owner's tag publishes
 
 ## Pending Todos
 
@@ -496,8 +498,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-28T21:11:30.621Z
-**Stopped At:** Completed 09-04-PLAN.md
+**Last Date:** 2026-12-28T21:54:01.755Z
+**Stopped At:** Completed 09-05-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -613,3 +615,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 09 P02 | 25min | 3 tasks | 10 files |
 | Phase 09 P03 | 14min | 3 tasks | 25 files |
 | Phase 09 P04 | 19min | 2 tasks | 7 files |
+| Phase 09 P05 | 42min | 3 tasks | 4 files |
