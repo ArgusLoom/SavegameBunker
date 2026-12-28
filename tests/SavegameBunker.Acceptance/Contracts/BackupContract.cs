@@ -689,7 +689,7 @@ public abstract class BackupContract : AcceptanceContract
     }
 
     // OD8: v1 wrote a new archive on every request; v2 reuses the newest archive when the saves have
-    // not changed since it was taken. Asserts the v2 expectation, so V1 skips it.
+    // not changed since it was taken. Asserts the v2 expectation.
     [Fact]
     [Trait("Behavior", "BHV-BACKUP-034")]
     [Trait("Slice", "Backup")]

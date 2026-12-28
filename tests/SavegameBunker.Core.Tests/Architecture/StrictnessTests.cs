@@ -1,8 +1,8 @@
 namespace SavegameBunker.Core.Tests.Architecture;
 
 /// <summary>
-/// ARCH-03 / OD21: strictness is on for every v2 project and off for v1, proven from what MSBuild
-/// evaluates rather than from the props file text. A new project outside <c>src/</c> and
+/// ARCH-03 / OD21: strictness is on for every project under <c>src/</c> and <c>tests/</c>, proven from what
+/// MSBuild evaluates rather than from the props file text. A new project outside <c>src/</c> and
 /// <c>tests/</c>, or a props file that stops importing the root first, makes a row fail here.
 /// </summary>
 public sealed class StrictnessTests
@@ -34,21 +34,10 @@ public sealed class StrictnessTests
     }
 
     [Fact]
-    public void Legacy_v1_evaluates_non_strict()
-    {
-        string legacyProject = Path.Combine(RepoPaths.Legacy, "SavegameBunker", "SavegameBunker.csproj");
-
-        IReadOnlyDictionary<string, string> values = MsBuildProbe.GetProperties(
-            legacyProject, "TreatWarningsAsErrors", "AnalysisLevel");
-
-        Assert.Equal("false", values["TreatWarningsAsErrors"]);
-        Assert.Equal("latest", values["AnalysisLevel"]);
-    }
-
-    [Fact]
     public void Root_props_stay_free_of_strictness()
     {
-        // The root file is imported by legacy/ as well, so strictness there would reach v1.
+        // Strictness is decided per tree, in src/ and tests/. A value in the root file would also reach every
+        // project outside both, which nobody decided.
         string rootProps = File.ReadAllText(Path.Combine(RepoPaths.Root, "Directory.Build.props"));
 
         Assert.DoesNotContain("TreatWarningsAsErrors", rootProps, StringComparison.Ordinal);

@@ -7,6 +7,4 @@ namespace SavegameBunker.Acceptance.V2;
 public sealed class BackupContract_V2 : BackupContract
 {
     protected override IEngineDriver CreateDriver() => new V2Driver();
-
-    protected override bool IsLegacy => false;
 }

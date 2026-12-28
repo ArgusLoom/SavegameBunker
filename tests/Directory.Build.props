@@ -3,8 +3,8 @@
   <!--
     Strictness for every v2 test project under tests/ (ARCH-03, OD21); the same block as
     src/Directory.Build.props. It lives here and not in the repository-root Directory.Build.props
-    because legacy/ chains to the root only, so a root setting would reach the frozen v1 code
-    (ARCH-01).
+    because strictness is decided per tree, and a value at the root would also reach every project
+    outside both.
 
     MSBuild takes only the nearest Directory.Build.props, so this file imports the root first and
     sets the strict values after it, which makes them win over anything the root defines.

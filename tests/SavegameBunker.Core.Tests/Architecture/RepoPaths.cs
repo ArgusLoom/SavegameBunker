@@ -18,9 +18,6 @@ internal static class RepoPaths
     /// <summary>The v2 test projects.</summary>
     public static string Tests => Path.Combine(Root, "tests");
 
-    /// <summary>The frozen v1 code (ARCH-01).</summary>
-    public static string Legacy => Path.Combine(Root, "legacy");
-
     /// <summary>
     /// Every v2 project file: each <c>*.csproj</c> under <c>src/</c> and <c>tests/</c> except
     /// <c>tests/fixtures/**</c>, whose projects are deliberately broken inputs of other tests and

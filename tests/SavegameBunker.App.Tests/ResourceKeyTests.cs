@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using SavegameBunker.Core.Tests.Architecture;
 
@@ -72,26 +71,6 @@ public sealed class ResourceKeyTests
         // matching SolidColorBrush or the trigger that uses it does nothing at all.
         Assert.Contains(@"x:Key=""SavegameBunkerDangerBrush""", appXaml, StringComparison.Ordinal);
         Assert.Contains(@"x:Key=""SavegameBunkerCautionBrush""", appXaml, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// The icon dictionary and two of the three icon files are copies, not rewrites (ARCH-07): the v1 artwork carries
-    /// over untouched. <c>Themes/Styles.xaml</c> left this list in plan 07-05, which cut it down to the text roles
-    /// of the v2 window on the indigo tokens. <c>empty-state-icon.png</c> left it on 2026-12-17: v2 carries the same artwork at 256 px
-    /// (owner). Remove this fact when <c>legacy/</c> is deleted.
-    /// </summary>
-    [Theory]
-    [InlineData("Icons/SavegameBunkerIcons.xaml")]
-    [InlineData("app.ico")]
-    [InlineData("titlebar-icon.png")]
-    public void Copied_resource_files_are_byte_identical_to_their_legacy_originals(string relative)
-    {
-        string original = Path.Combine(RepoPaths.Legacy, "SavegameBunker", relative);
-        string copy = Path.Combine(AppDir, relative);
-
-        Assert.Equal(
-            Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(original))),
-            Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(copy))));
     }
 
     /// <summary>Every <c>.xaml</c> source under the App project, leaving the build output out.</summary>

@@ -1023,7 +1023,7 @@ public abstract class RestoreContract : AcceptanceContract
     // folder whose only files sit in an unreadable subfolder can read as "nothing to protect". v1 then skips
     // the safety backup and goes on to swap the folder. v2 treats "access denied" as never "empty": the
     // restore stops before the swap and the saves, the unreadable subfolder and every archive are left as
-    // they were. No v1 test covers this and v1 is not investigated, so the test is skipped there.
+    // they were. No v1 test covers this, and v1 was not investigated.
     [Fact]
     [Trait("Behavior", "BHV-RESTORE-040")]
     [Trait("Slice", "Restore")]
@@ -1059,7 +1059,7 @@ public abstract class RestoreContract : AcceptanceContract
     // OD17: v1 swaps by moving the save folder itself aside. When the save folder is a junction that moves
     // the link, and a plain folder takes its place, so the link is gone and its target keeps the old files.
     // v2 swaps at the resolved target: the link stays a link to the same target, and the target holds the
-    // archive's files. No v1 test covers this and v1 is not investigated, so the test is skipped there.
+    // archive's files. No v1 test covers this, and v1 was not investigated.
     [Fact]
     [Trait("Behavior", "BHV-RESTORE-041")]
     [Trait("Slice", "Restore")]

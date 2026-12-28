@@ -19,8 +19,8 @@ public enum ComparisonKind
     BackupFolderNotAvailable,
 
     /// <summary>
-    /// Some of the save folder could not be read, so it is not known to be unchanged. v2 only: v1 compares the newest
-    /// write time with the newest archive and has no such verdict, so the V1 driver never returns it.
+    /// Some of the save folder could not be read, so it is not known to be unchanged. v2 only: v1 compared the newest
+    /// write time with the newest archive and had no such verdict.
     /// </summary>
     NotFullyChecked,
 }

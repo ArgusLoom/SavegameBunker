@@ -3,7 +3,6 @@ namespace SavegameBunker.Acceptance.Driver;
 /// <summary>Which engine a driver adapts.</summary>
 public enum DriverKind
 {
-    V1,
     V2,
 }
 

@@ -4,10 +4,9 @@ using SavegameBunker.Acceptance.Contracts;
 namespace SavegameBunker.Acceptance.Infrastructure;
 
 /// <summary>
-/// The rule behind both completeness guards (<c>_V1</c> in Acceptance.V1, <c>_V2</c> in this
-/// project): a contract that no engine runs would give the skip gate zero results for it and still
-/// look green (T-01-05). One method with the engine suffix as a parameter keeps the two guards from
-/// drifting apart.
+/// The rule behind the completeness guard of the <c>_V2</c> subclasses: a contract that no engine runs
+/// would give the skip gate zero results for it and still look green (T-01-05). The engine suffix is a
+/// parameter, so the guard is the same for any engine that runs the contracts.
 /// </summary>
 public static class ContractCompleteness
 {
@@ -19,7 +18,7 @@ public static class ContractCompleteness
     /// </summary>
     /// <param name="contracts">The abstract contract classes that must each be run.</param>
     /// <param name="candidates">The types to search for the engine subclasses.</param>
-    /// <param name="suffix">The engine suffix a subclass must carry, for example <c>_V1</c> or <c>_V2</c>.</param>
+    /// <param name="suffix">The engine suffix a subclass must carry, for example <c>_V2</c>.</param>
     public static IReadOnlyList<string> FindProblems(IEnumerable<Type> contracts, IEnumerable<Type> candidates, string suffix)
     {
         var concrete = candidates.Where(t => t is { IsClass: true, IsAbstract: false }).ToList();

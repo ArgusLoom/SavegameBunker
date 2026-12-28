@@ -76,11 +76,10 @@ public sealed class CiWorkflowTests
         Assert.Equal(expected, IsShaPinned(reference));
 
     [Fact]
-    public void The_windows_gate_requires_at_least_one_v1_and_one_v2_result()
+    public void The_windows_gate_requires_at_least_one_v2_result()
     {
         string gate = GateLine(JobBlock(WorkflowLines(), WindowsJob));
 
-        Assert.Contains("-MinV1Results 1", gate, StringComparison.Ordinal);
         Assert.Contains("-MinV2Results 1", gate, StringComparison.Ordinal);
         Assert.Contains("-AllowanceFile scripts/skip-allowance.json", gate, StringComparison.Ordinal);
     }
@@ -101,10 +100,9 @@ public sealed class CiWorkflowTests
             }
         }
 
-        // The Windows-only projects (WPF App, the solution, the V1 suite) cannot build on this runner.
+        // The Windows-only projects (WPF App and the solution that holds it) cannot build on this runner.
         Assert.DoesNotContain(commands, command => command.Contains(".sln", StringComparison.Ordinal)
-            || command.Contains("SavegameBunker.App", StringComparison.Ordinal)
-            || command.Contains("Acceptance.V1", StringComparison.Ordinal));
+            || command.Contains("SavegameBunker.App", StringComparison.Ordinal));
 
         string gate = GateLine(job);
         Assert.Contains("-MinV2Results 1", gate, StringComparison.Ordinal);

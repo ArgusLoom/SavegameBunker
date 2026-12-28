@@ -37,7 +37,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The release date About shows next to the version, stamped only when the build is given BuildDate (as v1 does): a clock-derived
+    <!-- The release date About shows next to the version, stamped only when the build is given BuildDate: a clock-derived
          value would change the generated AssemblyInfo, and so recompile the project, on every build. Without it About omits the date. -->
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(BuildDate)' != ''">
       <_Parameter1>BuildDate</_Parameter1>
