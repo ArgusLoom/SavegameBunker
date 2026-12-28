@@ -495,8 +495,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 ## Operator Next Steps
 
 - Next: `/gsd-plan-phase 9` (Cutover). Phase 7 was accepted by the owner on 2026-12-28; known points without a change are listed in `07-14-SUMMARY.md`.
-- Not done for Phase 7: the security audit (`/gsd-secure-phase 7`) and the validation audit (`/gsd-validate-phase 7`; `07-VALIDATION.md` is a draft).
-- Open from the interim review (2026-12-21): a formal code review of 07-08 to 07-13 (`07-REVIEW-INTERIM.md` covers 07-01 to 07-07); Phase 8 adds its flows as their own classes instead of widening `ShellStartup` (28 constructor parameters) and `ShellActions` (21).
+- Phase 7 audits (2026-12-28): `07-SECURITY.md` (59 of 59 threats closed) and `07-REVIEW.md` (plans 07-08 to 07-13; five warnings fixed in `e94b56d`, four notes). Not done: the validation audit (`/gsd-validate-phase 7`; `07-VALIDATION.md` is a draft).
+- From the interim review (2026-12-21): Phase 8 adds its flows as their own classes instead of widening `ShellStartup` (28 constructor parameters) and `ShellActions` (21).
 - Phase 5 is complete (2026-12-16): verification passed 12/12, UAT 10 of 10. UAT tests 7, 9 and 10 were accepted without a test run and move to the Phase 7 UAT.
 - Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
 - Phases 1 to 8 are complete.

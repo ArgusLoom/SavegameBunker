@@ -37,5 +37,5 @@ CI run 52284032515 on `52b98c1`; the commits after it change only `.planning/`.
 ## Not covered
 
 - Restore over online-only OneDrive files and under a redirected Documents folder was never run for real. Unit tests cover the parts that they can.
-- Plans 07-08 to 07-13 have no formal code review (`07-REVIEW-INTERIM.md` covers 07-01 to 07-07).
+- The validation audit was not run. The code review of plans 07-08 to 07-13 and the security audit followed on 2026-12-28, after the acceptance (`07-REVIEW.md`, `07-SECURITY.md`); the defects they found are fixed in `e94b56d`, which the CI run above does not cover.
 - The known points without a change are in `07-14-SUMMARY.md`.
