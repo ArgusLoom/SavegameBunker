@@ -1,20 +1,20 @@
 # Format der Spieleliste
 
-Alles, was SavegameBunker weiß — welche Spiele verfolgt werden und wohin Sicherungen gehen — steht in
-einer einzigen JSON-Datei, `games.json`, neben der `.exe`. SavegameBunker nennt diese Datei Ihre
-**games list** (Spieleliste); die Oberfläche bearbeitet sie für Sie, über **Add game**,
-**Change save folder** und die anderen Dialoge. Manuelles Bearbeiten funktioniert ebenfalls, aber
-Kommentare, die Sie von Hand hinzufügen, überleben nicht die nächste Nutzung von **Add game** über
-die Oberfläche.
+Ihre Spiele und Ihr Sicherungsordner stehen in einer einzigen JSON-Datei, der Spieleliste.
+Standardmäßig ist das `games.json` neben `SavegameBunker.exe`. Die App bearbeitet sie für Sie; Sie
+können sie auch von Hand bearbeiten.
+
+Der Download enthält keine Spieleliste. Wenn keine vorhanden ist, schreibt die App beim Start eine
+kommentierte.
 
 ```json
 {
   "backupRoot": "SavegameBunkerBackups",
   "games": [
     {
-      "id": "witcher3",
-      "displayName": "The Witcher 3: Wild Hunt",
-      "saveDirTemplate": "%DOCUMENTS%/The Witcher 3/gamesaves"
+      "id": "example-quest",
+      "displayName": "Example Quest",
+      "saveDirTemplate": "%DOCUMENTS%/Example Quest/Saves"
     }
   ]
 }
@@ -24,46 +24,69 @@ die Oberfläche.
 
 | Feld | Bedeutung |
 |---|---|
-| `backupRoot` | Der Sicherungsordner. Ein relativer Pfad wird relativ zur Spieleliste-Datei aufgelöst — das macht einen portablen USB-Stick-Aufbau über mehrere Rechner hinweg möglich. |
-| `games[].id` | Eine stabile interne Kennung für das Spiel. Ändern Sie diese bei einem vorhandenen Eintrag nicht — darüber ordnet SavegameBunker ein Spiel seinen vorhandenen Sicherungen zu. |
-| `games[].displayName` | Der im SavegameBunker-Fenster angezeigte Name — der **Name**, den Sie im Dialog Add game eingegeben haben. |
-| `games[].saveDirTemplate` | Der Pfad zum Spielstand-Ordner, mit optionalen Platzhaltervariablen (unten). |
+| `backupRoot` | Der Sicherungsordner. Ein vollständiger Pfad wie `E:/Backups` oder ein relativer, der neben der Spieleliste gesucht wird. Platzhalter funktionieren auch hier. Optional: Fehlt er, fragt die erste Sicherung danach. |
+| `games[].id` | Der Name des Ordners dieses Spiels im Sicherungsordner. Nur `a-z`, `0-9` und `-`. Ändern Sie ihn nicht, sonst verliert das Spiel seine Sicherungen. |
+| `games[].displayName` | Der im Fenster angezeigte Name. |
+| `games[].saveDirTemplate` | Der eine Spielstand-Ordner des Spiels. Ein Spiel mit zwei Spielstand-Ordnern braucht zwei Einträge. |
 
 ## Pfad-Platzhalter
 
-`saveDirTemplate` akzeptiert diese Platzhalter sowie Schrägstriche, damit Sie beim manuellen
-Bearbeiten keine Backslashes verdoppeln müssen:
-
-- `%DOCUMENTS%` — der Dokumente-Ordner des Benutzers. Bevorzugen Sie dies gegenüber einem fest
-  codierten `%USERPROFILE%\Documents`, da die Windows-Funktion "Bekannte Ordner verschieben" (oft
-  mit OneDrive genutzt) den Dokumente-Ordner aus dem Benutzerprofil heraus verlegen kann.
-- `%SAVEDGAMES%`
+- `%DOCUMENTS%`: Ihr Dokumente-Ordner, auch wenn OneDrive ihn verschoben hat
+- `%SAVEDGAMES%`: Ihr Ordner „Gespeicherte Spiele“
 - `%APPDATA%`
 - `%LOCALAPPDATA%`
 - `%USERPROFILE%`
 
-## Die Spieleliste öffnen
+Andere Variablen werden nicht ersetzt. Schrägstriche funktionieren überall. Ein Backslash muss in
+JSON verdoppelt werden.
 
-Klicken Sie in der Symbolleiste auf **Open the games list**, um `games.json` direkt zu öffnen,
-wenn Sie die Datei selbst einsehen oder bearbeiten möchten.
+## Die Datei von Hand bearbeiten
+
+Klicken Sie auf **Settings** (Einstellungen) und dann auf **Open games list in editor** (Spieleliste
+im Editor öffnen). Klicken Sie nach dem Speichern auf **Settings** und dann auf **Refresh**
+(Aktualisieren).
+
+- Wenn die App die Liste ändert, gehen Ihre Kommentare verloren. Die Datei, wie sie vorher war,
+  bleibt als `games.json.bak` erhalten.
+- Einträge, die die App nicht kennt, bleiben erhalten.
+- Wurde die Datei geändert, seit die App sie geladen hat, überschreibt die App sie nicht. Sie lädt
+  die Liste neu, und Sie wiederholen Ihre Änderung.
+- Ist ein Eintrag beschädigt, überspringt die App ihn und ändert nichts an der Datei, bis Sie ihn
+  reparieren.
 
 ## Eine andere Spieleliste verwenden
 
-Übergeben Sie den Pfad einer anderen Spieleliste als Kommandozeilenargument, um SavegameBunker damit
-statt mit der Standard-`games.json` zu starten:
-
 ```powershell
-SavegameBunker.exe D:\retro-games.json
+SavegameBunker.exe E:\retro-games.json
 ```
 
-Ein relatives `backupRoot` in dieser Datei wird relativ zu `D:\retro-games.json` aufgelöst, nicht
-relativ zur `.exe`. Dadurch können eine Spieleliste und ihre Sicherungen gemeinsam auf einem
-portablen Laufwerk liegen.
+Die Leiste unten nennt die geöffnete Liste. Ein normaler Start lädt nie die Liste vom letzten Mal.
+**Settings**, dann **Reopen last games list** (letzte Spieleliste wieder öffnen), öffnet sie erneut.
 
-## Fehlend vs. fehlerhaft
+## Wenn die Datei fehlt oder fehlerhaft ist
 
-- **Keine Spieleliste gefunden**: SavegameBunker schreibt eine neue Vorlagendatei und startet mit
-  einer leeren Liste.
-- **Spieleliste vorhanden, aber nicht lesbar**: SavegameBunker meldet den Fehler und lässt die Datei
-  unverändert. Eine möglicherweise von Hand bearbeitete Datei wird niemals überschrieben, selbst
-  wenn sie nicht gelesen werden kann.
+- Sie fehlt: Die App schreibt eine neue kommentierte Liste und startet leer.
+- Sie ist fehlerhaft: Die App sagt das und lässt die Datei, wie sie ist. Sie überschreibt sie nie.
+- Ihr Ordner fehlt oder ist nicht erreichbar: Die App sagt das und legt nichts an.
+
+## Einstellungen und Protokoll
+
+Die App führt auf jedem PC einige eigene Dateien unter `%LOCALAPPDATA%\SavegameBunker`:
+
+| Datei oder Ordner | Inhalt |
+|---|---|
+| `settings.json` | Position des Fensters und ausgewähltes Spiel, die letzte Spieleliste (nur als Angebot, sie wieder zu öffnen) und die Protokollstufe (`error`, `warning`, `info` oder `debug`) |
+| `logs` | Das Protokoll: Pfade, Spiel-Kennungen, Anzahlen und Fehlercodes, nie Dateiinhalte. **Settings**, dann **Open log folder** (Protokollordner öffnen), öffnet es. |
+| `journals` | Aufzeichnungen zu Wiederherstellungen, die nicht abgeschlossen sind |
+| `proven-equal.txt` | Welche Spielstände bereits gegen eine Sicherung geprüft wurden, als Hashwerte |
+| `open-catalog.txt` | Die geöffnete Spieleliste, nur während die App läuft |
+
+Fügen Sie in `settings.json` keine Kommentare ein. Die App kann die Datei dann nicht lesen, verwendet
+die Standardwerte und lässt die Datei, wie sie ist.
+
+Das Farbschema wird nicht gespeichert. **Settings**, dann **Theme** (Farbschema), bietet
+**Follow Windows** (wie Windows), **Light** (hell) und **Dark** (dunkel); Ihre Wahl gilt, bis Sie die
+App schließen.
+
+Ein Start von einem USB-Stick hinterlässt diese Dateien auf jedem PC, auf dem die App läuft. Außerdem
+entpackt die `.exe` einige ihrer eigenen Dateien unter `%TEMP%\.net`.

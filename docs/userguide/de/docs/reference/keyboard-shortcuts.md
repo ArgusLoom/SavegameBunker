@@ -1,21 +1,19 @@
 # Tastenkombinationen
 
-| Tastenkombination | Aktion |
+| Tasten | Was passiert |
 |---|---|
-| **Ctrl+B** | Sichert die gerade fokussierte Zeile |
-| **Ctrl+R** | Stellt die gerade fokussierte Zeile wieder her |
-| **Alt, A** | **Add game** |
-| **Alt, S** | **Scan** |
-| **Alt, R** | **Refresh** |
-| **Alt, O** | **Open the games list** |
-| **Alt, F** | **Backup folder** |
-| **Alt, B** | **Back up** |
-| **Alt, T** | **Restore** |
-| **Alt, U** | **About** |
+| **Ctrl+B** | Sichert das fokussierte Spiel |
+| **Ctrl+R** | Stellt die neueste Sicherung des fokussierten Spiels wieder her, nach einer Rückfrage |
+| **Ctrl+Klick** | Nimmt ein Spiel in die Auswahl auf oder entfernt es daraus |
+| **Shift+Klick** | Wählt einen Bereich von Spielen aus |
+| **Shift+F10** oder die Menütaste | Öffnet das Menü des fokussierten Spiels |
+| **Enter** | Drückt in einem Dialog die hervorgehobene Schaltfläche, sofern nicht eine andere Schaltfläche den Fokus hat |
+| **Esc** | Bricht in einem Dialog ab. In der Liste beendet es eine Auswahl mehrerer Spiele. |
 
-Drücken Sie zuerst **Alt**, dann den Buchstaben — jeder Buchstabe ist auch auf der Beschriftung
-der zugehörigen Schaltfläche unterstrichen. **Back up all changed** und **Switch theme**
-haben keine Alt-Tastenkombination; nutzen Sie dafür Maus oder Tab.
+**Ctrl+B** und **Ctrl+R** wirken nur, solange das Spiel sichtbar ist. Ein Spiel, das die Suche
+ausblendet, ist nie ihr Ziel. Solange ein Dialog offen ist, bewirken sie nichts.
 
-Alle Dialoge in SavegameBunker bleiben auch bei größeren Windows-Textgrößen bis 150 % lesbar und
-nutzbar, sodass diese Tastenkombinationen auch bei hochskalierter Anzeige weiter funktionieren.
+In den Fragen zum Wiederherstellen, zum Löschen einer Sicherung und zum Entfernen eines Spiels ist die
+hervorgehobene Schaltfläche diejenige, die nichts ändert.
+
+Es gibt keine Alt-Zugriffstasten.

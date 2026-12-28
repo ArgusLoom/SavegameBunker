@@ -19,8 +19,8 @@ Klicken Sie auf die Schaltfläche oben, zum Beispiel **Back up 3 games** (3 Spie
 jedes Spiel, das geändert, noch nie gesichert, unvollständig gesichert oder nicht vollständig geprüft
 ist.
 
-Ein fehlgeschlagenes Spiel hält die anderen nicht auf. Eine Zeile oben zählt danach, was gesichert
-wurde, und nennt die Spiele, bei denen es nicht geklappt hat. Sie bleibt stehen, bis Sie sie
+Schlägt die Sicherung eines Spiels fehl, hält das die anderen nicht auf. Eine Zeile oben zählt danach,
+was gesichert wurde, und nennt die Spiele, bei denen es nicht geklappt hat. Sie bleibt stehen, bis Sie sie
 schließen oder etwas anderes starten.
 
 ## Die erste Sicherung
