@@ -230,5 +230,5 @@ call in-process.
 - **Why it matters:** CI finding, 2026-12-18. The tests run side by side, each with its own engine, but every V2 driver kept its restore journals in one shared folder. One restore then read a journal another was writing or deleting and ended `SwapFailed` or `JournalFolderUnavailable`. Each driver now has its own journals folder. The app is unaffected: one copy runs per user and its queue runs one restore at a time.
 
 ### BHV-RESTORE-155 — A file dated 1601-01-01 does not stop a restore
-- **Test:** `PhysicalFileOperationsTests.ExtractArchive_sets_the_first_time_Windows_can_hold_instead_of_leaving_the_time_of_the_extraction` (Core tests, skipped with `platform: windows-file-time` off Windows)
+- **Test:** `PhysicalFileOperationsTests.ExtractArchive_sets_the_first_time_Windows_can_hold_instead_of_leaving_the_time_of_the_extraction` (Core tests; the time on disk is asserted on Windows only)
 - **Why it matters:** Found in the review of 2026-12-28. Windows takes the file time zero as "leave the time alone", so the extracted file kept the time of its extraction, the check of the staging folder found a difference of more than 2 seconds, and every restore of that backup was refused. The file now gets the next time Windows can hold, 100 ns later.

@@ -899,7 +899,6 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     [Trait("Behavior", "BHV-RESTORE-155")]
     public async Task ExtractArchive_sets_the_first_time_Windows_can_hold_instead_of_leaving_the_time_of_the_extraction()
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "platform: windows-file-time");
         PhysicalFileOperations ops = new(TimeProvider.System);
         string archive = MakeArchive(("a.txt", Alpha));
         string destination = _temp.Combine("restored");
@@ -907,8 +906,14 @@ public sealed class PhysicalFileOperationsTests : IDisposable
 
         await ops.ExtractArchiveAsync(archive, destination, new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length)], []), null, CancellationToken.None);
 
-        // The check of the extracted files allows 2 seconds.
-        Assert.True((File.GetLastWriteTimeUtc(Path.Combine(destination, "a.txt")) - stamp).Duration() < TimeSpan.FromSeconds(2));
+        Assert.Equal(stamp.AddTicks(1), PhysicalFileOperations.Settable(stamp));
+        Assert.Equal(stamp.AddTicks(2), PhysicalFileOperations.Settable(stamp.AddTicks(2)));
+
+        // Other file systems cannot hold a time that early. The check of the extracted files allows 2 seconds.
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.True((File.GetLastWriteTimeUtc(Path.Combine(destination, "a.txt")) - stamp).Duration() < TimeSpan.FromSeconds(2));
+        }
     }
 
     [Fact]
@@ -1261,8 +1266,10 @@ public sealed class PhysicalFileOperationsTests : IDisposable
 
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
+            // Counted once it is registered: a test that sees the count advances the clock, and a later timer would never fire.
+            ITimer timer = base.CreateTimer(callback, state, dueTime, period);
             Interlocked.Increment(ref _timersCreated);
-            return base.CreateTimer(callback, state, dueTime, period);
+            return timer;
         }
     }
 

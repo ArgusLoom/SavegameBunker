@@ -398,7 +398,7 @@ public sealed class PhysicalFileOperations : IFileOperations
 
     // Windows takes the file time zero, 1601-01-01, as "leave the time alone", so such a file would keep the time of its extraction
     // and the restore would be refused. The next time it can hold is 100 ns later.
-    private static DateTime Settable(DateTime utc) => utc.Ticks == DateTime.FromFileTimeUtc(0).Ticks ? utc.AddTicks(1) : utc;
+    internal static DateTime Settable(DateTime utc) => utc.Ticks == DateTime.FromFileTimeUtc(0).Ticks ? utc.AddTicks(1) : utc;
 
     // FileShare.ReadWrite | FileShare.Delete: a game may still hold the file open for writing, and
     // v1's FileShare.Read refused such a file. The rule lives here, in one file (CONT-08).
