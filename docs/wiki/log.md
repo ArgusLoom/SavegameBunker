@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | restore, the window and error handling in SPEC.md describe version 2
+
+The two UI sections are one section `UI`, and the blocks that started with v2.0 are folded in. The seven citations of the v1 window section now name its line range at the tag `v1.0.2`. Pages touched: `behaviors/ui-dialogs.md`, `behaviors/ui-main-window.md`.
+
 ## [2026-12-28] update | status, backup and backup destination in SPEC.md describe version 2
 
 The blocks that started with v2.0 in these sections are folded in, and sentences version 2 replaced are gone. No wiki page changed besides this log.

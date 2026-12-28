@@ -240,37 +240,41 @@ cannot make safe.
   silently renumbered, because the `id` is the name of the folder that will hold their backups. When
   the backup folder already holds backups under that `id`, the dialog says that they will show up with
   this game.
-- **Finding the save folder**: a folder picker only helps someone who already knows the path, and
-  most players do not. SavegameBunker therefore ships an embedded table of known games — display name and
+- **Finding the save folder**: a folder picker only helps someone who already knows the path, and most
+  players do not. SavegameBunker therefore ships an embedded table of known games — display name and
   aliases mapped to a `saveDirTemplate` — that the name field suggests from, the games found on this PC
   first. A game that is already in the list is marked "In your list" and cannot be picked. Picking a
   suggestion fills in the folder; it does not replace a folder the user typed unless that folder was
-  refused. Two properties keep this honest. It is never the only route: browsing is always
-  available, and a game missing from the table costs nothing but a manual pick. And it is never
-  trusted blindly: the folder is checked while the dialog is open and the dialog reports what is
-  actually there (file count and size, or no files yet), so an outdated or simply wrong entry is
-  visible before it is saved rather than discovered at the first backup. A folder that does not exist
-  is accepted only when a suggestion filled it in, and the dialog says it does not exist yet. A file, a
-  folder that cannot be read and a folder that overlaps the backup folder are refused; a folder that
-  another game shares, the top of a drive or share and the whole Windows folder get a warning. A link,
-  "Look up the save location on PCGamingWiki", opens a web search in the browser and changes nothing in
-  the form.
+  refused. Up to eight games are suggested: those whose folder is on this PC, then names that start with
+  the text, then the rest by name. Letter case, punctuation and a leading "the", "a" or "an" do not
+  matter. "Add game" stays off until the name and the folder can be used. Two properties keep this honest.
+  It is never the only route: browsing is always available, and a game missing from the table costs
+  nothing but a manual pick. And it is never trusted blindly: the folder is checked while the dialog is
+  open and the dialog reports what is actually there (file count and size, or no files yet), so an
+  outdated or simply wrong entry is visible before it is saved rather than discovered at the first backup.
+  A folder that does not exist is accepted only when a suggestion filled it in, and the dialog says it
+  does not exist yet. A file, a folder that cannot be read and a folder that overlaps the backup folder
+  are refused; a folder that another game shares, the top of a drive or share and a whole Windows folder such as Documents
+  get a warning. A link, "Look up the save location on PCGamingWiki", opens a web search in the browser
+  and changes nothing in the form.
 
   This is deliberately close to a non-goal. *Automatic detection of unknown games* stays out of
   scope — nothing outside the table is guessed or matched against the machine. A static shipped
   table is a starting point for typing, and it is the one artifact in the project that decays on its
   own as games change where they save.
-- **Find games**: checks every known-games entry on this PC, shows how many are checked and found, and
-  can be cancelled. It lists the games whose folder holds at least one file it can read, most recently
-  played first, each ticked. Entries already in the catalog, and entries whose folder is shared with
-  other titles, are left out (and can be shown on demand). The user adds the ticked games in one
-  step; a game that is in the list by then, or whose folder overlaps the backup folder, is left out and
-  named. Find games only reads; it never adds anything without that confirmation, and it never looks
-  beyond the table. When it finds nothing new, it offers "Add a game manually…".
-- **Drop a folder**: one folder dropped onto the window opens "Add a game" with that folder filled in. A
-  file or several items are not accepted.
+- **Find games**: checks every known-games entry on this PC, shows how many are checked and found, and can
+  be cancelled. It lists the games whose folder holds at least one file it can read, most recently played
+  first, each ticked, with "Select all" and "Select none". Entries already in the catalog, and entries
+  whose folder is shared with other titles, are left out (and can be shown on demand). The user adds the
+  ticked games in one step; a game that is in the list by then, or whose folder overlaps the backup
+  folder, is left out and named. Find games only reads; it never adds anything without that confirmation,
+  and it never looks beyond the table. When it finds nothing new, it offers "Add a game manually…".
+- **Drop a folder**: one folder dragged over the window shows "Drop to add this save folder as a game",
+  and dropping it opens "Add a game" with that folder filled in. A file, several items, or a moment at
+  which "Add game" is off are not accepted.
 - **Change save folder…**: gives a game another save folder and keeps its `id` and name, so its backups
-  stay with it. The folder must exist, be readable and not overlap the backup folder.
+  stay with it. The folder must exist, be readable and not overlap the backup folder. The dialog has the
+  same PCGamingWiki link.
 - **Remove from list…**: after a question, removes the entry from the catalog and nothing else. Save
   data and backups are not deleted.
 - **Open games list**: opens `games.json` in the system default editor for hand editing. When no
@@ -470,211 +474,229 @@ copying in either case.
 pick a sensible starting folder in the picker and to name the kind of drive beside its free space.
 
 ### 4. Restore
-- Source: `<backupRoot>\<id>\`, the same destination the backups were written to.
-- List the backups present for that game, newest first, by timestamp and size. **v2.0:** the archive file's last-write time (UTC) and the stamp in its name decide what is newest. Where the two give different orders (a zone change or the repeated hour of daylight saving time bends the stamp; a sync client, unpacking or a new PC resets the file time), an archive whose stamp and file time lie more than a day apart counts by its stamp, and any other by the creation time in its manifest, or by its file time without a readable manifest. An archive dated more than a day after the PC's clock was made with a wrong clock and is listed last.
-- User picks one; cancelling the selection restores nothing.
-- **Before anything is written, the current save directory is backed up automatically.** This is an
-  ordinary backup written to the backup folder with a `-pre-restore` suffix, so it appears in the
-  restore list like any other. If that safety backup fails, the restore aborts and nothing changes.
-  The same holds when the safety backup succeeded but could not read every file (a locked or
-  access-denied path): it would not cover what the restore is about to delete, so it is removed
-  again, the restore aborts and nothing changes.
-- The user confirms an explicit prompt naming the save directory, the safety backup that was just
-  taken, and **the direction of the change**: when the current save data is newer than the selected
-  backup, the prompt says so with the elapsed time ("your saves have changed in the last 2 days —
-  restoring this backup undoes that"). Declining changes nothing: the save directory is untouched
-  and the safety backup written for the declined restore is removed again.
-- The archive is extracted into a temporary sibling directory, the old save directory is renamed
-  aside (never recursively deleted — a locked file partway through a delete would leave a mixture
-  of old and new content), and the new one is renamed into its place. The save directory is
-  therefore never left half-written, and afterwards it holds exactly the archive contents — no
-  leftovers from the previous save set mixed in with the restored one. If that final rename fails
-  (the save folder is in use), the old directory is renamed straight back rather than left aside
-  under a temporary name, so a failed restore leaves the save directory exactly as it was.
-- Unreachable `backupRoot`, no backups for that game, or a corrupt archive: distinct visible error,
-  save directory untouched.
-- Each entry in the restore list has a delete button that removes exactly that one archive after a
-  confirmation. It is the only way the app deletes a backup; there is no automatic pruning.
+Restore replaces a game's save folder with the content of one backup. It is the step that destroys data,
+so it carries this guarantee: at every moment the save folder is either the old one or the complete new
+one, or a record on disk says how to get there. The order below is what gives the guarantee.
 
-Deleting the current save set is only acceptable because the step before it put that set on the
-backup destination. The safety backup is what makes "exactly the archive contents" a safe promise.
+**The backups of a game.** The detail pane lists the backups in `<backupRoot>\<id>`, newest first, with
+their time and size. The archive file's last-write time (UTC) and the time stamp in its name decide what is
+newest. Where the two give different orders (a zone change or the repeated hour of daylight saving time
+bends the stamp; a sync client, unpacking or a new PC resets the file time), an archive whose stamp and
+file time lie more than a day apart counts by its stamp, and any other by the creation time in its
+manifest, or by its file time without a readable manifest. An archive dated more than a day after the PC's
+clock was made with a wrong clock and is listed last. "Restore…" on a backup restores exactly that one.
+"Restore newest backup…" and Ctrl+R take the newest backup that is neither partial nor a `-pre-restore`
+copy of v1.
 
-> **v2.0: restore (RST-01 to RST-07, RST-09 to RST-13).** The list above describes the shipped v1 app
-> (`legacy/`). v2 (`src/`) restores as follows, and where the two differ this block holds for v2.
->
-> **Order.** The steps are: ask first, then `EnsureBackup`, then extract to a staging sibling, move the
-> live folder aside, move the new one in, prove by content that the safety copy holds the aside folder,
-> rename the aside folder to trash, and delete it;
-> without that proof the aside folder stays and is named in the result.
->
-> - **Ask first (OD13).** The question comes before anything is written. A declined restore writes
->   nothing, and restore never deletes an archive.
-> - **Refused before the question.** A save folder that is a volume root or whose parent folder is
->   missing. An archive that declares more than 100,000 files outside `.savegamebunker/`, more than
->   100,000 folder entries or more than 32 GiB. A refused entry name, duplicate destination paths, a
->   file and a folder under one name, an empty archive, entries that do not match the manifest, an
->   unsupported or broken manifest, or an archive whose manifest names another game. An archive that
->   only cannot be read right now (a lock, access denied, an offline cloud file) does not stop the
->   question; it is inspected again after the safety copy.
-> - **A v1 backup with a stale list.** One kind of archive whose entries do not match its manifest is
->   not refused: a backup v1.0.2 made of saves it had restored from a v2 archive. It is recognised only
->   when the ZIP is built the way v1 builds one (no folder entry; the files of a folder before its
->   subfolders, one subfolder after the other) and one of two things holds. Either a save is newer than
->   the list and not newer than the time in the archive's name, which must be a name the app gives. Or
->   only the empty folders of the list are missing: no save is newer than the list, and every file
->   matches it in name, spelling, count and length. The manifest must still parse, be supported and
->   name this game. The question says that the list does not match and is ignored, and, when the name
->   says partial, that files are missing. When such an archive could only be read after the safety copy,
->   the restore fails there, before the journal, and the next try asks. The status passes such an
->   archive over, because its list is not about its files. An older v2 backup that fits its list may
->   answer instead, so the game can read "changed" although nothing changed since the last v1 backup.
->   Without one the game reads "not fully checked". It never reads "backed up" because of the old list.
->   "Back up" writes a new archive in each case and settles it. A change of the backup folder leaves
->   such an archive in the old folder and names it.
-> - **Readability probe (OD20).** After yes, every save file is opened once. A file that cannot be
->   opened stops the restore before any write and is named.
-> - **Safety copy (OD15).** It is an ordinary backup through `EnsureBackup`, often a reused one, never
->   named `-pre-restore`. The result names the archive that served. If it cannot cover the current
->   saves, nothing is restored.
-> - **Journal (RST-06).** After the safety copy and before the first restore mutation, a write-once
->   journal is flushed to `%LOCALAPPDATA%\SavegameBunker\journals\`. It is deleted when the restore
->   ends. An open journal for the same save folder, or a journals folder that cannot be listed, refuses
->   a new restore, and so does a journal that cannot be read; recovery never deletes such a file without asking.
-> - **Extraction and verification (RST-03).** The app uses its own extractor, never
->   `ExtractToDirectory`, into a staging folder beside the save folder, and skips `.savegamebunker/`.
->   Each file gets its last-write time from the manifest. The staging tree is checked against the
->   manifest by SHA-256, with times within 2 s for FAT and exFAT volumes. A legacy archive has no
->   manifest, so each extracted file is checked by length and CRC-32 against the ZIP central directory.
->   A v1 backup with a stale list and changed saves is checked by length and CRC-32 like a legacy
->   archive (by SHA-256 when only the empty folders are missing). It is never counted as verified
->   against its manifest and is never reused as a safety copy.
-> - **Linked save folder (OD17, RST-04).** The swap runs at the resolved target of a junction or
->   directory symlink, and the link itself is never moved. The folder is resolved again right before the
->   swap; a different target ends the restore with the saves untouched.
-> - **Late writes.** A save written after the safety copy and before the old folder is moved aside puts
->   the old folder back, and the restore fails.
-> - **Before the old folder is deleted** its content is checked against the safety copy. A folder that
->   is not fully in it stays beside the save folder and is named in the result. Links inside the save
->   folder and a top-level `.savegamebunker` entry are never in the safety copy, so a folder that holds
->   one stays too; the restored folder does not get them back.
-> - **The trash rename.** The old folder is renamed to `<name>.savegamebunker-restore-trash-<id>` before
->   the delete. A folder still under its "old saves" name is therefore always complete, and a
->   half-deleted folder is never put back.
-> - **Cancel (RST-13).** Cancel works up to the swap. Once the swap has begun it is ignored.
-> - **A failed cleanup** after the swap is a successful restore with a named leftover, not a failed
->   restore (RST-12).
-> - **Leftovers (RST-10).** Staging, old and trash folders of earlier restores, v1's included, are
->   reported and never swept.
->
-> **Interrupted restore (RST-07, RST-09).** Recovery decides from the journal and the folders on disk
-> only; it never resolves the catalog again. The prompt is asked at the next start (RST-08, Phase 7), see
-> below. Until it is settled, no restore runs into the same save folder, a folder containing it or a folder inside it.
->
-> - Cleanup without asking happens only where nothing can be lost: an unused staging folder, a journal
->   with nothing left to do, or an old or trash folder beside the restored save folder that the verified
->   safety archive provably holds.
-> - Otherwise the choices are those the state allows: finish the restore, put the old saves back, or
->   keep every folder and forget the journal. The last is offered at every prompt, so no state blocks a
->   game for good.
-> - "Put old saves back" uses the old folder while it exists. Without it, it uses the safety archive, and
->   only when that archive is verified and a live folder existed before; with only a trash folder left,
->   the archive must also hold the trash. A trash folder is never a source.
-> - An aside folder is deleted, without asking or after a choice, only when the verified safety archive
->   provably holds it. Otherwise it stays and is named, so finishing a restore can leave the old saves in
->   their folder. Recovery checks the folder again right before it deletes it.
-> - An unreadable journal, two journals for one folder, a folder that cannot be observed and a
->   combination the swap never produces are preserved and reported.
->
-> **The recovery prompt and the lock (RST-08, R-01, Phase 7).** The prompt is the first dialog of a start, one for each
-> interrupted restore, the older one first. It states what was interrupted and, only when the safety archive is proven, that the saves from before the
-> restore are safe. It draws exactly the choices the state allows as cards, with no default card, and the link "Keep the folders and stop asking" at every prompt. Only a
-> pressed choice runs, with the assessment just shown; when the folders changed while the dialog was open the prompt says so and shows what it finds now. "Not now", Cancel and
-> closing the window change nothing, and the question is asked again at the next start. An unreadable journal, a journals folder that cannot be listed and
-> folders that keep changing are said in plain words and change nothing. **An open interrupted restore disables only Restore of its game**, on every route (the pane, the row
-> menu, Ctrl+R and the several-games restore, which leaves the game out and names it), with the reason as the tooltip; Back up of that game, and every other game, stays enabled,
-> because a backup does not change the saves (owner, 2026-12-17). The reminder and the other dialogs of the start follow the order of the UI section below.
->
-> **Restore in the window.** The question comes first and defaults to Cancel; it leads with what is lost, names the backup and the folder that is replaced and says whether a safety copy is made. Cancel is offered
-> until the final step, which says "This step takes a few seconds and can't be stopped." and in which the window does not close. A folder that an earlier restore left behind is a warning in the pane of its game with "Open folder", never a startup dialog,
-> so a player who chose "stop asking" is not asked again at every start.
->
-> **Status after a restore.** Restored saves read "up to date" and name the restored archive, even though
-> the safety copy is newer. The search covers complete v2 archives no more than 1 h 1 s older than the
-> newest save, and reads at most 20 manifests. Three limits are known and each costs one Backup press: a
-> restored legacy archive, a save file dated in the future, and a save folder on FAT32 or exFAT (which
-> rounds times) still read "changed".
+**Deleting a backup.** Each backup has a delete button. The question names the date, size, game and folder,
+defaults to Cancel, and removes exactly that one file. It is the only way the app deletes a finished
+backup; there is no automatic pruning. The delete is one operation, so nothing else runs beside it. It is
+refused while a restore of the game is unfinished. It is also refused, for every game, while the restore
+journals cannot be listed or one of them cannot be read or is not accepted, because the app then cannot
+rule out an unfinished restore.
 
-## UI (v1, minimal)
-- One list of all games from `games.json`
-- Per row: name, a merged Status cell (plain-language comparison plus relative time of the newest
-  backup / last play, exact timestamp on hover), buttons: Backup, Restore, and an overflow for
-  Open save folder / Change save folder. File count and size remain as their own columns; last
-  modified does not — it lives in the Status cell's relative-time subline
-- Save-directory status is gathered on a background thread as the window opens; rows appear
-  immediately and fill themselves in. Startup is never blocked by a slow or absent volume
-- Window actions: Add game, Scan, Refresh, Open the games list, Backup folder, Back up all
-  changed, Back up, Restore, Switch theme (light/dark for the session) and About
-  — the rightmost button, opening a small window with the app name, version, build date and a link
-  to the user guide (the offline copy, falling back to the same guide on GitHub Pages when no
-  offline copy is installed next to the executable). The header shows the catalog file name (full
-  path in the tooltip) and the current backup folder path, since every error message in the app
-  names one of the two
-- Each row has a checkbox (with a select-all header) feeding the two "selected" actions, and a search
-  box above the list filters rows by name without changing which ones are ticked
-- Row buttons never depend on installation status; Restore is disabled only while `backupRoot` is
-  unset or unreachable
-- The window refuses to close while a backup, restore or bulk backup is running; it shows an info
-  message and the user waits rather than the process being torn down mid-write
-- No onboarding, no settings screen in v1
+**Refused before the question.** These are checked first, and nothing is written:
 
-### UI (v2.0, Phases 7 and 8)
-> **The window of `src/` (APP-01 to APP-14, UI-SPEC `06-UI-SPEC.md`).** The list above describes the shipped v1 app. v2 is one window in three zones: a verdict band that answers
-> "is everything safe?" and carries the one main action ("Back up n games", Cancel while it runs), a middle with the grouped game list (Needs you, Can't check right now,
-> No save data yet, Backed up) with search on the left and the detail pane of the selected game on the right, and a status bar with the backup folder and its free space, the games list file and the Settings menu. A row has no buttons.
-> Back up and Restore are in the detail pane and the menus, and Ctrl+B backs up and Ctrl+R restores the newest backup of the selected game. Add game and Find games are under the list. Ctrl or Shift selects several games;
-> the pane then offers "Back up selected" and "Restore newest backups…", and the restore asks before each game. The Settings menu holds the backup folder caption and Change backup folder…, Refresh,
-> Open games list in editor, Reopen last games list, Open log folder, the theme entries and About.
->
-> - **The window is usable first.** It is shown before the games are checked; the list is filled and can be searched and selected while the check runs. The scan for left-behind restore folders runs beside the check, so a save folder that does not answer holds nothing back. The log records the time to the first rendered frame.
-> - **Order of the start's questions:** recovery of an interrupted restore, then the report of the games list (damaged entries, or "The games list couldn't be loaded"), then the reminder. The reminder asks once per launch, last, after every game has a result, lists the games that changed or were never backed up and
->   offers "Back up n games" and "Not now"; it is skipped when an earlier dialog appeared, when the backup folder cannot be reached and when nothing needs a backup, and nothing about it is stored.
-> - **A dialog is the only thing in play.** While one is open, no shortcut and no menu command of the window starts anything, also over an idle queue (O-01, owner rule, 2026-12-17).
-> - **Closing.** With nothing running, or only a background check, the window closes at once. Work that can be stopped (a backup, a restore before its final step, a run of several games, a copy to a new backup folder) asks "Stop … and close?" with "Cancel and close" and "Keep waiting" (the default),
->   and the wait after "Cancel and close" ends after ten seconds at the latest, never inside the final step, where a dialog says the app can't close yet.
-> - **Place.** The window opens where and as large as it was closed, and the game selected at close is selected again; a place that is gone gives the default size, centred.
-> - **Theme.** The window follows Windows, also while it runs. The Settings menu offers "Follow Windows" (the default), "Light" and "Dark". The choice holds for the running session and is never saved, as in v1
->   (Phase 8 D-01).
-> - **Add a game.** A dialog with the name and the save folder. While a name is typed, up to eight games of the known-games table are suggested: games whose folder is on this PC come first, then names that start with the text, then
->   the rest by name. Letter case, punctuation and a leading "the", "a" or "an" do not matter, other names of a game match too, and a game already in the list cannot be picked. A picked suggestion fills the folder, but never replaces a folder the user typed, unless that folder was refused because it is missing, invalid or overlaps the backup folder.
->   The folder is checked while the dialog is open (found, with file count and size, or why it cannot be used), and "Add game" stays off until name and folder can be used. A folder that does not exist is refused, except when a known-game
->   suggestion filled it in, because that game may not have saved yet (Phase 8 D-03).
-> - **PCGamingWiki.** "Look up the save location on PCGamingWiki", in Add a game and in Change save folder, opens a search for the game in the browser. It never changes the form, also not for a known game: v1 filled the folder instead of opening the browser, which the link does not say.
-> - **Dropping a folder.** One existing folder dragged over the window shows "Drop to add this save folder as a game", and dropping it opens Add a game with the folder filled in. A file, several items, or a moment at which Add game is off
->   are not accepted.
-> - **Find games** (v1: Scan) checks the known-games table against this PC in a dialog that shows how many games are checked and found, and can be cancelled. The found games are listed, most recently played first (the newest file in
->   the save folder), each ticked, with "Select all" and "Select none". Games already in the list are only counted ("Already in your list"), and games left out because they share a save folder with another game are named
->   (Phase 8 D-06). The ticked games are added in one write, and nothing is added without that. A game that got into the list in the meantime is left out and named, and so is one whose save folder and the backup folder overlap. With nothing to offer, the dialog says so and offers to add a game by hand.
-> - **Remove from list…**, in the menu of a game, asks first and removes the entry from the games list only. Saves and backups are not deleted.
-> - **Deleting one backup.** Each backup in the detail pane has a delete button. The question names the date, size, game and folder, defaults to Cancel, and removes exactly that one file. The delete is one operation of the queue, so
->   nothing else runs beside it (Phase 8 D-05). It is refused while a restore of the game is unfinished. It is also refused, for every game, while the restore journals cannot be listed or one of them cannot be read or is not accepted, because
->   the app then cannot rule out an unfinished restore (Phase 8 D-02).
-> - **Shortcuts.** Ctrl+B and Ctrl+R act only on the focused game while it is in view. A game the search hides is never their target, also when it was selected or ticked before (Phase 8 D-04).
-> - **About** shows the version and build date, "User guide", "Open log folder" and "Copy version", which copies the product, its version, the build date and the Windows version for a problem report. The guide is the offline copy in the `help` folder beside the executable, else the same guide on GitHub Pages; the v2 build does not carry
->   an offline copy, so it opens the web guide.
-> - **Small windows and large text.** Dialogs scroll between their title and their buttons, and a menu that is higher than the screen allows scrolls too.
-> - **Deferred.** High Contrast, screen-reader support and Alt access keys are deferred (owner, 2026-12-07): v2 does not promise any of them.
-> - **Status words** come from one function per game (Checking, Never backed up, Changed, Last backup incomplete, Not fully checked, No saves yet, Can't check, Blocked, Backed up), and unknown or blocked games are never folded into the backed-up number.
-> - **A catalog is never overwritten** by the window when it was changed outside while open, or has damaged entries: the change is refused, the dialog names what was refused ("Please … again.") and the window shows the reloaded list.
+- A backup folder that is not set or cannot be reached, and a layout in which the folders overlap (see
+  *Backup destination*).
+- A save folder that is the root of a drive or whose parent folder is missing: there is no place beside it
+  to prepare the restore.
+- An interrupted restore of this folder, of a folder around it or of a folder inside it. A journals folder
+  that cannot be listed, or a journal that cannot be read, refuses every restore.
+- An archive that declares more than 100,000 files outside `.savegamebunker/`, more than 100,000 folder
+  entries, more than 16 entries in `.savegamebunker/` or more than 32 GiB.
+- A refused entry name, two entries for one destination path, a file and a folder under one name, an empty
+  archive, entries that do not match the manifest, an unsupported or broken manifest, or an archive whose
+  manifest names another game.
+
+An archive that only cannot be read right now (a lock, access denied, an offline cloud file) does not stop
+the question; it is inspected again after the safety copy.
+
+**Ask first.** The question comes before anything is written. A declined restore writes nothing, and
+restore never deletes an archive. The question says, in this order:
+
+- "Restoring undoes everything you played since <time> (<elapsed time>)." This line appears only when the
+  saves are newer than the backup.
+- The backup's time, age and size.
+- The folder that is replaced. When the save folder is a link, the question names the link and the folder
+  it points to.
+- "Your current saves are backed up first. If that fails, nothing changes.", or "There are no current
+  saves to back up first."
+- For an incomplete backup, that the files that could not be read when it was made will be missing.
+- For a backup with a stale list of files (below), that the list does not match and is ignored.
+
+The default button is Cancel. A restore of several games ("Restore newest backups…") asks before each game,
+in list order, with "Restore backup", "Skip this game" and "Cancel all", the last being the default. A game
+without a backup to restore, or with an unfinished restore, is left out and named. A game that fails does
+not stop the others, and the closing line counts what was restored, so declined games are never counted as
+restored.
+
+**After yes.** The steps are: check that the saves can be read, make sure a safety copy exists, record what
+is about to happen, extract beside the save folder and check the result, move the old folder aside, move
+the new one in, prove that the safety copy holds the old folder, and only then delete it.
+
+1. **Read check.** Every save file is opened once. A file that cannot be opened stops the restore before
+   any write and is named.
+2. **Safety copy.** It is an ordinary backup of the current saves, often an existing one that already holds
+   them (see *Backup*), and it is never named `-pre-restore`. It must cover the saves completely: a backup
+   that would be partial is not kept, and the restore stops with nothing changed. With no saves there is
+   nothing to copy.
+3. **Journal.** After the safety copy and before the first restore mutation, a write-once journal is
+   flushed to `%LOCALAPPDATA%\SavegameBunker\journals\`. It is deleted when the restore ends.
+4. **Extraction.** The app uses its own extractor, never `ExtractToDirectory`, into a staging folder beside
+   the save folder, and skips `.savegamebunker/`. Each file of a v2 archive gets its last-write time from
+   the manifest.
+5. **Check.** The staging folder is compared with the manifest by SHA-256, with times within 2 s for FAT
+   and exFAT volumes. A backup of 1.0.x has no manifest, so each extracted file is checked by length and
+   CRC-32 against the ZIP central directory. Nothing has moved yet if a check fails.
+6. **The folder, once more.** The save folder is resolved and the layout checked again right before the
+   swap. A different target ends the restore with the saves untouched.
+7. **Move the old folder aside.** A folder that is in use is not moved, and the restore fails with the
+   saves unchanged. A save that was added or changed since the read check puts the old folder back, and the
+   restore fails.
+8. **Move the new folder in.** If that fails, the old folder is moved back; where that is not possible, the
+   journal stays and the next start takes over. After a success the save folder holds exactly the archive
+   contents, with no leftover of the previous saves mixed in.
+9. **Proof.** Each file of the old folder is compared with the safety copy by path, length and SHA-256. A
+   folder that is not fully in it stays beside the save folder and is named in the result. Links inside the
+   save folder and a top-level `.savegamebunker` entry are never in the safety copy, so a folder that holds
+   one stays too; the restored folder does not get them back.
+10. **Delete.** A proven old folder is renamed to `<name>.savegamebunker-restore-trash-<id>` and then
+    deleted. A folder still named `…restore-old-<id>` is therefore always complete, and a half-deleted folder is
+    never put back.
+
+Deleting the old saves is acceptable only because a step before it proved that the safety copy holds them.
+
+**A linked save folder.** The swap runs at the resolved target of a junction or directory symlink, and the
+link itself is never moved.
+
+**Cancel.** Cancel works up to the swap. Once the swap has begun it is ignored; the window says "This step
+takes a few seconds and can't be stopped." and does not close.
+
+**The result.** After a success the app says from which backup it restored and, when there is a safety copy,
+that the saves from before are kept as the newest backup, with "Show in folder"; that copy is marked in the
+backup list until the app is closed. A cleanup that fails after the swap is a successful restore with a
+named leftover, not a failed restore. A folder left by this or by an earlier restore, v1's included, is a
+warning in the detail pane of its game with "Open folder"; it is reported and never removed by a sweep.
+A restore stopped because the safety copy could not be made says that nothing was changed, and a failed one
+says why.
+
+**A v1 backup with a stale list.** One kind of archive whose entries do not match its manifest is not
+refused: a backup v1.0.2 made of saves it had restored from a v2 archive. It is recognised only when the ZIP
+is built the way v1 builds one (no folder entry; the files of a folder before its subfolders, one subfolder
+after the other) and one of two things holds. Either a save is newer than the list and not newer than the
+time in the archive's name, which must be a name the app gives. Or only the empty folders of the list are
+missing: no save is newer than the list, and every file matches it in name, spelling, count and length. The
+manifest must still parse, be supported and name this game. The question says that the list does not match
+and is ignored, and, when the name says partial, that files are missing. Each file is then checked by
+length and CRC-32 (by SHA-256 when only the empty folders are missing). Such an archive never counts as
+verified against its manifest and is never reused as a safety copy. When it could only be read after the
+safety copy, the restore fails there, before the journal, and the next try asks. The status passes it over,
+because its list is not about its files. An older v2 backup that fits its list may answer instead, so the
+game can read "Changed since last backup" although nothing changed since the last v1 backup. Without one the
+game reads "Not fully checked". "Back up" writes a new archive in each case and settles it. A change of the
+backup folder leaves such an archive in the old folder and names it.
+
+**Interrupted restore.** After a crash or a power cut, the next start finds the journal. What can be done is
+decided from the journal and the folders on disk only; the games list is not consulted.
+
+- Cleanup without asking happens only where nothing can be lost: an unused staging folder, a journal with
+  nothing left to do, or an old or trash folder beside the restored save folder that the verified safety
+  archive provably holds.
+- Otherwise the choices are those the state allows: "Finish restore", "Put old saves back", or "Keep the
+  folders and stop asking". The last is offered at every prompt, so no state blocks a game for good.
+- "Put old saves back" uses the old folder while it exists. Without it, it uses the safety archive, and
+  only when that archive is verified and a live folder existed before; with only a trash folder left, the
+  archive must also hold the trash. A trash folder is never a source.
+- An aside folder is deleted, without asking or after a choice, only when the verified safety archive
+  provably holds it. Otherwise it stays and is named, so finishing a restore can leave the old saves in
+  their folder. The folder is checked again right before it is deleted.
+- An unreadable journal, two journals for one folder, a folder that cannot be observed and a combination
+  the swap never produces are preserved and reported.
+
+The prompt is the first dialog of a start, one for each interrupted restore, the older one first. It states
+what was interrupted and, only when the safety archive is proven, that the saves from before the restore are
+safe. No choice is the default, and only a pressed choice runs; when the folders changed while the dialog
+was open, it says so and shows what it finds now. "Not now" and closing the window change nothing, and the
+question comes again at the next start. A journal that cannot be read is said in plain words and is deleted
+only when the user chooses to keep the folders. A journals folder that cannot be listed and folders that
+keep changing are said too, and nothing is changed. An unfinished restore
+disables only Restore of its game, on every route, with the reason as the tooltip; Back up of that game and
+every other game stay enabled, because a backup does not change the saves.
+
+**Status after a restore.** Restored saves read "Backed up" and name the restored backup, even though the
+safety copy is newer. A later check finds that backup again by its manifest: it looks at complete v2
+archives no more than 1 h 1 s older than the newest save and reads at most 20 manifests. Three limits are
+known, and each costs one press of Back up: a restored backup of 1.0.x (it has no manifest), a save file
+dated in the future, and a save folder on FAT32 or exFAT (which rounds times) can read "Changed since last
+backup".
+
+## UI
+One window in three zones:
+
+- A band at the top answers whether everything is safe and carries the one main action, "Back up n games",
+  with its progress and Cancel while it runs. The result of a run of several games stays there, with "Show in
+  folder", until it is dismissed or the next action starts.
+- The middle holds the list of games on the left, with a search box, and the detail pane of the selected
+  game on the right. The list is grouped: "Needs you", "Can't check right now", "Backed up", "No save data
+  yet". A row has no buttons. "Add game" and "Find games" are under the list.
+- A status bar names the backup folder and its free space and the games list file, and holds the Settings
+  menu.
+
+The detail pane shows the save folder, the save data and the backups of the game (the 50 newest, with "Show
+older backups" for more). Back up and Restore are in the pane and in the menu of a game, which also holds
+"Back up anyway", "Open save folder", "Change save folder…" and "Remove from list…". Ctrl+B backs up and
+Ctrl+R restores the newest backup of the focused game while it is in view; a game the search hides is never
+their target, also when it was selected before. Ctrl or Shift with a click selects several games, and the
+pane then offers "Back up selected" and "Restore newest backups…".
+
+The Settings menu holds the caption "Backups go to <folder>", "Change backup folder…", "Refresh", "Open
+games list in editor", "Reopen last games list", "Open log folder", the theme entries and "About
+SavegameBunker".
+
+- **First run.** With no game in the list, the window shows "Keep your game saves safe" with "Find games on
+  this PC", "Add a game manually…" and the hint that a save folder can be dropped onto the window.
+- **The window is usable first.** It is shown before the games are checked; the list can be searched and
+  selected while the check runs. The search for folders that earlier restores left behind runs beside the
+  check, so a save folder that does not answer holds nothing back.
+- **Order of the start's questions.** Recovery of an interrupted restore, then the report of the games list
+  (damaged entries, or "The games list couldn't be loaded"), then the backup reminder (see *Backup*).
+- **A dialog is the only thing in play.** While one is open, no shortcut and no menu command of the window
+  starts anything, also when nothing else is running.
+- **Closing.** With nothing running, or only a background check, the window closes at once. Work that can
+  be stopped (a backup, a restore before its final step, a run of several games, a copy to a new backup
+  folder) asks first, with "Cancel and close" and "Keep waiting" (the default). The wait after "Cancel and
+  close" ends after ten seconds at the latest, but never inside the final step of a restore or a recovery,
+  where the window says that it can't close yet.
+- **Place.** The window opens where and as large as it was closed, and the game selected at close is
+  selected again; a place that is gone gives the default size, centred.
+- **Theme.** The window follows Windows, also while it runs. The Settings menu offers "Follow Windows" (the
+  default), "Light" and "Dark". The choice holds for the running session and is never saved.
+- **About** shows the version and build date, "User guide", "Open log folder" and "Copy version", which
+  copies the product, its version, the build date and the Windows version for a problem report. The
+  download carries the guide in the `help` folder, so "User guide" opens that offline copy, in German or
+  English as Windows runs; without it, it opens the same guide on the web.
+- **Small windows and large text.** Dialogs scroll between their title and their buttons, and a menu that is
+  higher than the screen allows scrolls too.
+- **Not included.** High Contrast, screen-reader support and Alt access keys (see *Known limits*).
 
 ## Error Handling
-- All filesystem operations: guarded, errors shown as MessageBox or status line, app must never crash
-- No silent failures – every failed action must give visible feedback
-- Every operation that touches the filesystem runs off the UI thread, with a visible busy state
-
-> **v2.0 (APP-03, APP-10, APP-12, Phase 7).** Services return typed results and error codes with parameters; the words come from the App's `Strings.resx` only. A success is a snackbar (six seconds, stopped by the pointer or the focus); a failure is a blocking dialog drawn inside the window that names the
-> cause and, where one exists, offers one fix; a cancelled action says nothing. An action that failed never leaves a command disabled. An unexpected failure on any thread
-> becomes the dialog "Something went wrong" (what was being done, the innermost message, that the app is still running, and "Open log folder", which opens the log folder), in the order it came and once while the same report is open or waiting, and the app stays up; the full
-> exception goes to the log, whose entry may name a path. A step of the start that throws is reported and the later steps still run.
+- All filesystem operations are guarded; the app must never crash.
+- No silent failures: every failed action gives visible feedback. A success or a neutral message is a short
+  message at the bottom of the window (six seconds, held while the pointer or the focus is on it). A failed
+  backup, restore, delete or change of the games list is a dialog inside the window that names the cause
+  and, where one exists, offers one fix. A games list that cannot be loaded is reported in a dialog; a
+  folder or file that cannot be opened is said in red in the status bar.
+- A cancelled or declined backup or restore that left nothing open raises no dialog, and an action that
+  failed never leaves a command disabled.
+- Every operation that touches the filesystem runs off the UI thread, with a visible busy state.
+- The engine returns typed results and error codes with parameters; the words come from one string
+  resource file only.
+- An unexpected failure on any thread becomes the dialog "Something went wrong", which says what was being
+  done, the innermost message and that the app is still running, and offers "Open log folder". Several come
+  one after the other, the same one only once while its report is open or waiting, and the app stays up. The
+  full exception goes to the log, whose entry may name a path. A step of the start that throws is reported
+  and the later steps still run.
 
 ## Non-Goals (explicitly out of scope)
 - **Launching games** — the Steam library, the Start menu and the desktop already do this. Keeping it

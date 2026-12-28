@@ -66,7 +66,7 @@ verdict and the per-game actions.
 - **Given:** the user presses Restore on a game whose backup folder is unset or unreachable, that has no backup, or whose save folder and backup folder overlap in a way restore refuses
 - **When:** the Restore action starts
 - **Then:** an error dialog names the reason and the game and no picker opens, checked in this order: "Can't restore {0} — no backup folder is set yet. Use Backup folder to point SavegameBunker at one."; "Can't restore {0} — the backup folder isn't available right now ({1})."; "No backups found for {0}. Back it up before you can restore."; then the two layout refusals (the save folder holds backups this app made, or the backup folder is inside the save folder). The Restore button itself stays enabled in these cases, although SPEC says it is disabled while the backup folder is unset or unreachable: the code at the tag wins
-- **Evidence:** `src/SavegameBunker/ViewModels/GameActions.cs#L56-L103@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L284-L289@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
+- **Evidence:** `src/SavegameBunker/ViewModels/GameActions.cs#L56-L103@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L284-L289@v1.0.2`, `SPEC.md#L312-L333@v1.0.2`
 - **v2 coverage:** v2 does not open a dialog before the question: a game without a backup, with an unavailable backup folder or with a blocked layout has Restore disabled with the reason as its tooltip, and an open interrupted restore adds [BHV-UI-236](ui-shell.md#bhv-ui-236--an-open-interrupted-restore-disables-restore-of-that-game-and-never-back-up) (2026-12-17).
 
 ### BHV-UI-006 — Open a game's save folder from its menu
@@ -122,7 +122,7 @@ verdict and the per-game actions.
 - **Given:** a list of games
 - **When:** the user ticks a row's tick box, or presses the select-all box in the column header
 - **Then:** the tick is kept per game across a search: a game ticked while the search hid its neighbours is still ticked after the search is cleared; the header box ticks every visible game when not all are ticked and clears every visible game when all are ticked, and never touches a game the search hides; the header box itself reads the visible games only: ticked when every visible game is ticked, empty when none is (and when no game is visible), and in a mixed state in between; a Refresh, a removal, a change of a game's save folder and an Add game that moves a row to its name-order position keep the ticks of the games that remain. v1 had a defect where a tick made under a search came back unticked, fixed by committing the tick on its own checked and unchecked events
-- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L408-L443@v1.0.2`, `tests/SavegameBunker.Tests/MainViewModelBusyTests.cs#L220-L261@v1.0.2`, `tests/SavegameBunker.Tests/MainViewModelRowListTests.cs#L85-L99@v1.0.2`, `src/SavegameBunker/MainWindow.xaml.cs#L54-L74@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L354-L375@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
+- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L408-L443@v1.0.2`, `tests/SavegameBunker.Tests/MainViewModelBusyTests.cs#L220-L261@v1.0.2`, `tests/SavegameBunker.Tests/MainViewModelRowListTests.cs#L85-L99@v1.0.2`, `src/SavegameBunker/MainWindow.xaml.cs#L54-L74@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L354-L375@v1.0.2`, `SPEC.md#L312-L333@v1.0.2`
 - **v2 coverage:** ticks are the multi-selection of v2 (BHV-UI-124, BHV-UI-232); UI acceptance script UIA-015. The header select-all box does not exist in v2.
 
 ### BHV-UI-014 — Search games by name
@@ -150,7 +150,7 @@ verdict and the per-game actions.
 - **Given:** a game row whose backups have been compared with its saves
 - **When:** the comparison settles
 - **Then:** the cell shows one icon and one sentence, with the newest backup's age as a second line: "Up to date"; "{0} of play not backed up yet" (warning); "Last backup is missing some files" (warning); "Never backed up" (warning); "No save data yet", or "No save data right now — you can still restore" when an archive exists; "Backup folder unavailable" (error); "Checking…" while it runs; on the second line, "backed up {relative time}" appears whenever a backup exists, except that the words "backed up" are dropped when the verdict is "Up to date"; hovering the cell shows the exact time of the newest backup as `yyyy-MM-dd HH:mm`. The classification itself is held by the status contract
-- **Evidence:** `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L240-L290@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L450-L500@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L111-L119@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
+- **Evidence:** `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L240-L290@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L450-L500@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L111-L119@v1.0.2`, `SPEC.md#L312-L333@v1.0.2`
 - **v2 coverage:** BHV-UI-115 and BHV-UI-120: one state per game from one function, with its group and words; UI acceptance script UIA-012.
 
 ### BHV-UI-018 — Files, Size and Last changed columns
@@ -185,14 +185,14 @@ verdict and the per-game actions.
 - **Given:** the window is open
 - **When:** it shows the persistent facts
 - **Then:** the strip shows "Games list: {file name}" with the full path as a tooltip and "Backup folder: {last folder name}" with the full resolved path as a tooltip; a backup folder that has no last segment (a drive root or a share root) shows the whole trimmed path instead of an empty name; without a backup folder it reads "Backup folder: not set" and has no tooltip; both update after Refresh, Backup folder and the first-backup folder pick
-- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L670-L704@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L167-L217@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L96-L99@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
+- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L670-L704@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L167-L217@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L96-L99@v1.0.2`, `SPEC.md#L312-L333@v1.0.2`
 - **v2 coverage:** BHV-UI-135 and BHV-UI-022 (view-model tests); UI acceptance script UIA-016.
 
 ### BHV-UI-023 — The window refuses to close while an operation runs
 - **Given:** a backup, a restore, a bulk run or its folder preparation is in flight
 - **When:** the user closes the window
 - **Then:** the window stays open and a brief message reads "Can't close SavegameBunker while a backup or restore is running — wait for it to finish first."; closing works again as soon as the operation has ended; nothing is torn down mid-write, because restore swaps the save folder in two renames
-- **Evidence:** `src/SavegameBunker/MainWindow.xaml.cs#L110-L125@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L351-L360@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L793-L797@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L297@v1.0.2`, `SPEC.md#ui-v1-minimal@v1.0.2`
+- **Evidence:** `src/SavegameBunker/MainWindow.xaml.cs#L110-L125@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L351-L360@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L793-L797@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L297@v1.0.2`, `SPEC.md#L312-L333@v1.0.2`
 - **v2 coverage:** superseded by APP-06 on 2026-12-17: v2 does not refuse every close while work runs. It asks "Stop the backup and close?" and its variants for work that can be stopped ([BHV-UI-180](ui-shell.md#bhv-ui-180--closing-the-window-asks-what-the-queues-kind-and-phase-call-for-and-every-pair-has-exactly-one-answer)), refuses only in the final step of a restore and while a recovery works ([BHV-UI-181](ui-shell.md#bhv-ui-181--in-the-final-step-of-a-restore-and-while-a-recovery-works-the-window-cannot-be-closed)), cancels once and waits at most ten seconds outside that step ([BHV-UI-182](ui-shell.md#bhv-ui-182--cancel-and-close-cancels-once-waits-for-the-end-and-a-second-close-asks-nothing), [BHV-UI-184](ui-shell.md#bhv-ui-184--the-wait-after-cancel-and-close-ends-after-ten-seconds-and-never-in-the-final-step)).
 
 ### BHV-UI-024 — The startup reminder for games with unsaved changes
