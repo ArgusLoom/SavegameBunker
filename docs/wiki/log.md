@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | shorter title of the band and the reminder, one left edge in About
+
+Owner decisions in the acceptance of Phase 7: "{n} games need a backup" replaces "{n} games have play that isn't backed up" (BHV-UI-194), and the shield, the sentence and the links of About start on one edge (BHV-UI-226). Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.
+
 ## [2026-12-28] update | wording decided in the acceptance of Phase 8
 
 Owner decisions: a path, the guide or PCGamingWiki that does not open is said with "Couldn't open", and the recovery question says "The restore started {date and time}." in a sentence of its own. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-acceptance-script.md`.

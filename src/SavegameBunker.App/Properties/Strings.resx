@@ -689,11 +689,11 @@
     <comment>Added to the blocked band title when more games need a backup; {0} is the count (UI-SPEC section 4).</comment>
   </data>
   <data name="Band_Needs_One" xml:space="preserve">
-    <value>1 game has play that isn't backed up</value>
+    <value>1 game needs a backup</value>
     <comment>Band title when one game needs a backup (UI-SPEC section 4).</comment>
   </data>
   <data name="Band_Needs_Many" xml:space="preserve">
-    <value>{0} games have play that isn't backed up</value>
+    <value>{0} games need a backup</value>
     <comment>Band title when several games need a backup; {0} is the count (UI-SPEC section 4).</comment>
   </data>
   <data name="Band_Unknown_One" xml:space="preserve">

@@ -120,7 +120,7 @@ public sealed class VerdictBandViewModelTests(StaHost host)
         Status(rows, "f", StatusVerdictKind.NoSaveData);
 
         Assert.Equal(BandKind.NeedsBackup, band.Kind);
-        Assert.Equal(Fmt(Strings.Band_Needs_Many, "3"), band.Title);
+        Assert.Equal("3 games need a backup", band.Title);
         Assert.Equal(Fmt(Strings.Band_Cap_Counts, "2", "5") + " \u00B7 " + Fmt(Strings.Band_Cap_NoSaves_One, "Starfall Drift"), band.Caption);
         Assert.Equal(BandTone.Warn, band.Tone);
         Assert.Equal("ShieldError24", band.IconName);

@@ -1489,7 +1489,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to 1 game has play that isn't backed up.
+        ///   Looks up a localized string similar to 1 game needs a backup.
         /// </summary>
         public static string Band_Needs_One {
             get {
@@ -1497,7 +1497,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to {0} games have play that isn't backed up.
+        ///   Looks up a localized string similar to {0} games need a backup.
         /// </summary>
         public static string Band_Needs_Many {
             get {

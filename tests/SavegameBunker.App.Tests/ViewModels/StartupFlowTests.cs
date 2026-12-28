@@ -422,7 +422,7 @@ public sealed class StartupFlowTests(StaHost host)
         await FinishAsync(shell.StartAsync(), ui, engine);
 
         DialogRequest reminder = Assert.Single(dialogs.Requests);
-        Assert.Equal(Strings.Band_Needs_One, reminder.Title);
+        Assert.Equal("1 game needs a backup", reminder.Title);
         Assert.Equal(Strings.Reminder_Body_One, Assert.Single(reminder.Body));
         Assert.Equal(Strings.Band_BackUp_One, reminder.Buttons[0].Text);
     }

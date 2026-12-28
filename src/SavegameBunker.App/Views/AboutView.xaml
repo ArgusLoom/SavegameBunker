@@ -9,7 +9,8 @@
         The body of the About dialog (UI-SPEC section 9, artboard 40): the app icon at 88 DIP beside the name with its version and the
         build line, one sentence, the links to the user guide and the log folder, and under them the line that says what the guide
         link opened. The icon is the 256 px file scaled down, so it is drawn with high
-        quality scaling; the dialog's own title, icon row and Close button come from the one dialog template.
+        quality scaling; about 15 DIP on each side of it are clear, which its margins take back so that the shield, the sentence and the
+        links start on one edge (BHV-UI-226). The dialog's own title, icon row and Close button come from the one dialog template.
     -->
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
@@ -26,7 +27,7 @@
                 x:Name="AboutIcon"
                 Width="88"
                 Height="88"
-                Margin="0,0,16,0"
+                Margin="-15,0,1,0"
                 VerticalAlignment="Top"
                 RenderOptions.BitmapScalingMode="HighQuality"
                 Source="pack://application:,,,/SavegameBunker.App;component/empty-state-icon.png" />
@@ -52,7 +53,7 @@
             Text="{x:Static p:Strings.About_Sentence}"
             TextWrapping="Wrap" />
 
-        <WrapPanel Margin="0,16,0,0">
+        <WrapPanel Margin="-4,16,0,0">
             <ui:Button
                 Margin="0,0,16,0"
                 AutomationProperties.AutomationId="AboutOpenGuide"

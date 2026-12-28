@@ -53,7 +53,7 @@ the application with the games list path as its argument so the real `games.json
 - The list shows the games in the groups "Needs you" (Alpha, Bravo), "No save data yet" (Charlie) and, once a game is
   backed up, "Backed up"; inside a group the games are in name order.
 
-With this data a clean start settles on the band title "2 games have play that isn't backed up" with the button "Back up 2
+With this data a clean start settles on the band title "2 games need a backup" with the button "Back up 2
 games", and the caption says that Charlie has no save data yet.
 
 ## Startup
@@ -75,7 +75,7 @@ games", and the caption says that Charlie has no save data yet.
   1. Start the application and wait until the band has settled and every game has its state.
   2. Read the question that appears, then answer it with "Not now".
   3. Press Refresh in the Settings menu and wait until the games are checked again.
-- **Expected:** one question, the last of the start, is titled "2 games have play that isn't backed up". It says "These games
+- **Expected:** one question, the last of the start, is titled "2 games need a backup". It says "These games
   changed since their last backup, or were never backed up.", lists Alpha and Bravo with the size of their save data in a
   box that scrolls after about six rows, and adds "About {size} · {free} free on {drive}". The buttons are "Back up 2 games"
   (the accent button, which Enter presses) and "Not now". Not now does nothing: no backup starts and no archive is

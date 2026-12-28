@@ -497,6 +497,14 @@ public sealed class AboutTests(StaHost host)
             Assert.Contains(Strings.About_Sentence, texts);
             Assert.Contains(texts, text => text.StartsWith(Strings.About_Name + " ", StringComparison.Ordinal));
             Assert.Contains(Strings.About_LogFolder, texts);
+
+            // One left edge: the drawn shield (15 DIP of the 88 are clear on its left), the sentence and the symbol of the first link.
+            TextBlock sentence = Visuals.All(dialog).OfType<TextBlock>().Single(text => text.Text == Strings.About_Sentence);
+            Wpf.Ui.Controls.Button guide = Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "AboutOpenGuide");
+            FrameworkElement symbol = Visuals.All(guide).OfType<Wpf.Ui.Controls.SymbolIcon>().First();
+            double edge = sentence.TranslatePoint(default, dialog).X;
+            Assert.Equal(edge, icon.TranslatePoint(default, dialog).X + 15, 1.0);
+            Assert.Equal(edge, symbol.TranslatePoint(default, dialog).X, 1.0);
             Wpf.Ui.Controls.Button close = Visuals.All(dialog).OfType<Wpf.Ui.Controls.Button>().Single(button => AutomationProperties.GetAutomationId(button) == "DialogButton:close");
             Assert.Equal(Wpf.Ui.Controls.ControlAppearance.Primary, close.Appearance);
 

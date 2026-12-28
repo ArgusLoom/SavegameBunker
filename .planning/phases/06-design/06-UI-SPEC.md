@@ -177,7 +177,7 @@ Rules:
 
 | Situation | Icon tile | Title | Caption | Buttons |
 |-----------|-----------|-------|---------|---------|
-| Some need a backup | shield ! (warn) | "3 games have play that isn't backed up" | "2 of 5 games backed up · Starfall Drift has no save data yet" | **Back up 3 games** (Primary) |
+| Some need a backup | shield ! (warn) | "3 games need a backup" | "2 of 5 games backed up · Starfall Drift has no save data yet" | **Back up 3 games** (Primary) |
 | A game is blocked | shield ! (bad) | "Lantern Road is blocked, and 2 games need a backup" | "… · 1 needs attention · …" | **Back up 2 games** |
 | All backed up | shield ✓ (ok) | "All 5 games are backed up" | names what is left out | — |
 | Drive missing | drive crossed (mute) | "Can't check your games right now" | "Backup drive E: isn't connected. Connect it, or choose another backup folder." | Choose backup folder… · **Check again** |
@@ -326,7 +326,7 @@ All dialogs are `ui:ContentDialog` over the dimmed window. Rules:
 | Find games: scanning | Looking for games on this PC | "‹n› of ‹m› known games checked · ‹k› found so far" (‹m› is the size of the bundled table, read at run time), current game | Cancel |
 | Find games: results | Find games on this PC | §10 | **Add n games** · Cancel |
 | Find games: nothing | No new games found | How many were checked; honest reason; no controls for a list that isn't there | Add a game manually… · **Close** |
-| Startup reminder | n games have play that isn't backed up | Which games, size, free space | **Back up n games** · Not now |
+| Startup reminder | n games need a backup | Which games, size, free space | **Back up n games** · Not now |
 | Damaged games list | Some games couldn't be loaded | Which entries (line and reason), how many loaded, that the file was left as it is and the app won't change it until the entries are fixed (literal copy below) | Open games list · **Continue with ‹n› games** |
 | Games list changed outside | The games list was changed outside SavegameBunker | Literal copy below (Phase 3 D-01, D-02) | Open games list · **Close** |
 | Games list has damaged entries | The games list can't be changed right now | Literal copy below (Phase 3 D-06) | **Open games list** · Close |
