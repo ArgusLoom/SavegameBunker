@@ -913,6 +913,7 @@ observed:
 
 While the games are checked at the start, every row sits under "Needs you".
 
+note 2026-12-28: out of date. A game that has a backup starts under "Backed up" and moves when its check is done; only a game without a backup starts under "Needs you". So with no settings file the first start selects Bravo, not Alpha, in the three-game data.
 recommendation: confirm
 result: pending
 observed:
