@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | recovery, reuse and relocation of a v1 backup with a stale list
+
+D-04. Added BHV-RESTORE-160, BHV-BACKUP-359 and 360; SPEC.md says what the status does with such an archive. Pages touched: `behaviors/restore-recovery.md`, `behaviors/backup-engine.md`, `behaviors/archive-relocation.md`.
+
 ## [2026-12-28] update | the status trusts no list that does not fit its archive
 
 D-04. Added BHV-STATUS-152. Pages touched: `behaviors/status-diff.md`, `concepts/wall-clock-comparison.md`.

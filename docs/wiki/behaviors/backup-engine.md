@@ -350,3 +350,7 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-340 — A failed verification names the archive folder and keeps the verifier's cause
 - **Test:** `BackupEngineTests.A_failed_verification_names_the_archive_folder_and_keeps_the_verifiers_cause` (Core tests)
 - **Why it matters:** Review finding IN-05. `VerificationFailed` carried the staging file's name, a hidden `.<guid>.zip.tmp` the user never saw, and the verifier's code only inside the log text, so a scanner holding the new file read the same as a damaged archive. The argument is now the game's archive folder, and `OperationError.Cause` holds the verifier's own `ErrorCode` (locked, corrupt, unreadable) for a view to word; `Detail` still holds the reason for the log. The relocator's `VerificationFailed` (BHV-BACKUP-327) carries the same cause. No text changed: wording the causes apart is Phase 7.
+
+### BHV-BACKUP-359 — A v1 backup with a stale list never stands in for the saves
+- **Test:** `ReuseTests.A_v1_backup_with_a_stale_list_never_stands_in_for_the_saves` (Core tests; saves equal to the archive's files, and saves in the state the old list describes)
+- **Why it matters:** D-04. A backup that was never checked against a list could otherwise stand in for the current saves: "Back up" writes a new archive instead of answering "already backed up", and the old archive stays byte-identical. A restore's safety copy goes the same way ([BHV-RESTORE-156](restore-limits.md)).

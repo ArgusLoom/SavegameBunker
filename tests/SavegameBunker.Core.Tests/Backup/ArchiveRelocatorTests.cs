@@ -439,6 +439,30 @@ public sealed class ArchiveRelocatorTests : IDisposable
         Assert.Empty(StagingFiles(TargetFolder));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-360")]
+    public async Task A_v1_backup_with_a_stale_list_is_not_copied_stays_where_it_is_and_the_others_are_copied()
+    {
+        const string Listed = "fixture-game";
+        string source = Path.Combine(OldRoot, Listed);
+        Directory.CreateDirectory(source);
+        string stale = Path.Combine(source, "2026-12-28_203846.zip");
+        string fits = Path.Combine(source, "2026-12-28_203847.zip");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "v1-over-v2", "changed-flat.zip"), stale);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "v1-over-v2", "unchanged.zip"), fits);
+        Dictionary<string, byte[]> originals = ReadAll(OldRoot);
+
+        Result<RelocationReport> result = await RelocateAsync(_world.Engine(), OldRoot, NewRoot, Listed);
+
+        GameRelocation game = Assert.Single(result.Value!.Games);
+        OperationError problem = Assert.Single(game.Problems);
+        Assert.Equal(ErrorCode.VerificationFailed, problem.Code);
+        Assert.Equal(ErrorCode.ArchiveCorrupt, problem.Cause);
+        Assert.Equal(1, game.Copied);
+        Assert.Equal([Path.Combine(NewRoot, Listed, Path.GetFileName(fits))], Directory.GetFiles(Path.Combine(NewRoot, Listed)));
+        AssertSame(originals, OldRoot);
+    }
+
     // ------------------------------------------------------------------ faults at every counted call
 
     // One stale staging file at the target, as a killed run leaves; the sweep must remove it.

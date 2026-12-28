@@ -255,6 +255,42 @@ public sealed class ReuseTests : IDisposable
         Assert.Equal(0, engine.ProvenEqual.Count);
     }
 
+    // ------------------------------------------------------------------ a v1 backup with a stale list (D-04)
+
+    [Theory]
+    [InlineData("its files")]
+    [InlineData("the state its old list describes")]
+    [Trait("Behavior", "BHV-BACKUP-359")]
+    public async Task A_v1_backup_with_a_stale_list_never_stands_in_for_the_saves(string saves)
+    {
+        const string Listed = "fixture-game";
+        _world.Clock.Advance(new DateTimeOffset(2026, 12, 29, 8, 0, 0, TimeSpan.Zero) - _world.Clock.GetUtcNow());
+        (EngineServices engine, CatalogLoad load) = await StartAsync(Listed);
+        Directory.CreateDirectory(_world.ArchiveFolder(Listed));
+        string path = Path.Combine(_world.ArchiveFolder(Listed), "2026-12-28_203846.zip");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "v1-over-v2", "changed-flat.zip"), path);
+        byte[] original = await File.ReadAllBytesAsync(path, Ct);
+        StoredArchive stale = Assert.Single(engine.Archives.List(_world.BackupFolder, GameId.Create(Listed)!).Archives);
+        if (saves == "its files")
+        {
+            await ZipFile.ExtractToDirectoryAsync(path, _world.SaveFolder(Listed), Ct);
+            Directory.Delete(Path.Combine(_world.SaveFolder(Listed), ".savegamebunker"), recursive: true);
+        }
+        else
+        {
+            Manifest list = (await engine.Archives.ReadManifestAsync(stale, Ct)).Value!;
+            foreach (ManifestFile file in list.Files)
+            {
+                File.SetLastWriteTimeUtc(_world.WriteSave(file.Path, new string('o', (int)file.Length), Listed), file.LastWriteUtc);
+            }
+        }
+
+        EnsureBackupCreated created = Assert.IsType<EnsureBackupCreated>(await ButtonAsync(engine, load, Listed, ct: Ct));
+
+        Assert.NotEqual(path, created.Archive.FullPath);
+        Assert.Equal(original, await File.ReadAllBytesAsync(path, Ct));
+    }
+
     // Rewrites the archive stored, with one payload byte changed and the manifest entry untouched.
     private static void FlipOnePayloadByte(string archive)
     {

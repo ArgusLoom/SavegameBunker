@@ -515,7 +515,12 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   matches it in name, spelling, count and length. The manifest must still parse, be supported and
 >   name this game. The question says that the list does not match and is ignored, and, when the name
 >   says partial, that files are missing. When such an archive could only be read after the safety copy,
->   the restore fails there, before the journal, and the next try asks.
+>   the restore fails there, before the journal, and the next try asks. The status passes such an
+>   archive over, because its list is not about its files. An older v2 backup that fits its list may
+>   answer instead, so the game can read "changed" although nothing changed since the last v1 backup.
+>   Without one the game reads "not fully checked". It never reads "backed up" because of the old list.
+>   "Back up" writes a new archive in each case and settles it. A change of the backup folder leaves
+>   such an archive in the old folder and names it.
 > - **Readability probe (OD20).** After yes, every save file is opened once. A file that cannot be
 >   opened stops the restore before any write and is named.
 > - **Safety copy (OD15).** It is an ordinary backup through `EnsureBackup`, often a reused one, never

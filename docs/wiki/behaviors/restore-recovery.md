@@ -232,3 +232,7 @@ call in-process.
 ### BHV-RESTORE-155 — A file dated 1601-01-01 does not stop a restore
 - **Test:** `PhysicalFileOperationsTests.ExtractArchive_sets_the_first_time_Windows_can_hold_instead_of_leaving_the_time_of_the_extraction` (Core tests; the time on disk is asserted on Windows only)
 - **Why it matters:** Found in the review of 2026-12-28. Windows takes the file time zero as "leave the time alone", so the extracted file kept the time of its extraction, the check of the staging folder found a difference of more than 2 seconds, and every restore of that backup was refused. The file now gets the next time Windows can hold, 100 ns later.
+
+### BHV-RESTORE-160 — An interrupted restore of a v1 backup with a stale list is finished by recovery
+- **Test:** `RestoreRecoveryTests.An_interrupted_restore_of_a_v1_backup_with_a_stale_list_is_finished_only_from_an_intact_staging_folder` (Core tests; both rows)
+- **Why it matters:** D-04. Recovery inspects the journal's archive again and must reach the same verdict as the running restore: the list is ignored and the staging folder is checked by CRC-32 and length. If recovery asked the list instead, an interrupted restore of such a backup could never be finished and would block the game. A staging folder changed in between is refused, and the old saves can be put back.
