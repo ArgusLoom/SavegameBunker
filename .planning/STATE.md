@@ -5,17 +5,17 @@ milestone_name: Architecture rebuild
 current_phase: 09
 current_phase_name: Cutover
 status: executing
-stopped_at: Completed 09-06-PLAN.md
-last_updated: "2026-12-28T22:12:50.534Z"
+stopped_at: Completed 09-07-PLAN.md
+last_updated: "2026-12-28T22:24:48.253Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: f5e1aa578fff6eb6aed0282896ff692270d8210c
+state_head: 0ec30c88d1488936322aa95f95725c947c3f5c55
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 101
-  percent: 93
+  completed_plans: 102
+  percent: 94
 ---
 
 # Project State
@@ -30,14 +30,14 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 7 of 15
+Plan: 8 of 15
 Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [█████████░] 93% of phases
+Progress: [█████████░] 94% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
@@ -267,6 +267,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 09]: The release build no longer builds the whole solution before the publish; test.yml covers it
 - [Phase 09]: release, attest and pages have never run in their new form; 09-15 checks what the owner's tag publishes
 - [Phase 09]: 09-06: SPEC.md first half is one v2 text; where old text and code disagreed it describes the code, nine cases listed in 09-06-SUMMARY for the owner
+- [Phase 09]: SPEC.md describes v2 to its end; where an old sentence and the code disagreed it now describes the code (cases for the owner in 09-07-SUMMARY, hardware wording marked as draft until 09-13)
 
 ## Pending Todos
 
@@ -499,8 +500,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-28T22:12:46.629Z
-**Stopped At:** Completed 09-06-PLAN.md
+**Last Date:** 2026-12-28T22:24:44.390Z
+**Stopped At:** Completed 09-07-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -618,3 +619,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 09 P04 | 19min | 2 tasks | 7 files |
 | Phase 09 P05 | 42min | 3 tasks | 4 files |
 | Phase 09 P06 | 12min | 2 tasks | 3 files |
+| Phase 09 P07 | 12min | 2 tasks | 4 files |

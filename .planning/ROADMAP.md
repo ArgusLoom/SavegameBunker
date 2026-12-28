@@ -534,7 +534,7 @@ Plans:
   3. A user can still download v1.0.x from the releases page, and the v2.0.0 release notes say how to go back and what a downgrade loses (REL-03)
   4. The whole acceptance suite passes against `V2Driver` with zero pending, the UI acceptance script passes, wiki lint passes with the exit-gate rules, `legacy/`, `V1Driver` and `Acceptance.V1` are deleted with every dependent (solution, CI V1 job and `-MinV1Results`, release workflow repointed to `src/`, CLAUDE.md catalog and command lines, legacy-only App test facts), and v2.0.0 is released and merged to `main` (REL-04)
   5. The v2.0.0 download carries the license notices (MIT and the `ThirdPartyNotices.txt` of each package) of WPF-UI and CommunityToolkit.Mvvm as a file, and the notices of the .NET runtime in the self-contained exe are checked and added where its license asks for them (owner, 2026-12-28)
-**Plans**: 6/15 plans executed, run one after another
+**Plans**: 7/15 plans executed, run one after another
 Plans:
 **Wave 1**
 - [x] 09-01-PLAN.md — real v1.0.2 backups over a v2 manifest as fixtures, and the restore question that can name the case (D-04) (REL-03)
@@ -555,7 +555,7 @@ Plans:
 - [x] 09-06-PLAN.md — SPEC.md for v2, up to backup and backup destination (REL-01)
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 09-07-PLAN.md — SPEC.md for v2, restore, UI, known limits, performance, reproducibility claim (REL-01, REL-02)
+- [x] 09-07-PLAN.md — SPEC.md for v2, restore, UI, known limits, performance, reproducibility claim (REL-01, REL-02)
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 09-08-PLAN.md — DECISIONS without open markers, new screenshot, README (REL-01, REL-02)
@@ -599,7 +599,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 14/14 | Complete    | 2026-12-28 |
 | 8. Remaining UI | 18/18 | Complete    | 2026-12-28 |
-| 9. Cutover | 6/15 | In Progress | - |
+| 9. Cutover | 7/15 | In Progress | - |
 
 ## History
 
