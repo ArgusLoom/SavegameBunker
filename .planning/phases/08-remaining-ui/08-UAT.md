@@ -331,9 +331,9 @@ The item needs a build with a diagnostic hook that raises an error on purpose. T
 
 **Question:** do you accept the automated tests for UIA-047, or do you want a diagnostic hook so you can try it yourself?
 
-result: pending
-observed:
-date:
+result: confirm
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". The automated tests are accepted. The owner also saw the real dialog in test 3.
+date: 2026-12-28
 
 ### 18. Texts of Phase 8 that section 16 of the UI-SPEC does not list (review item 11, section 16)
 
@@ -408,25 +408,25 @@ These are drafts until you confirm or reword them. `{0}` marks a value.
 | `Delete_Busy` | SavegameBunker is busy. Delete the backup again when it has finished. |
 | `Delete_Tip` | Delete the backup from {0} |
 
-result: pending
-observed:
-date:
+result: confirm
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". The texts stay as they are, except the two of question 20.
+date: 2026-12-28
 
 ### 19. Find games does not name the games already in the list (review item 12, section 10)
 
 "Already in your list {n}" opens to "Not added again." without the games' names, while "Left out {n}" names its games. The reason given in the code is decision D-06. **Question:** keep it, or list the names?
 
-result: pending
-observed:
-date:
+result: confirm
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". Keep it without the names.
+date: 2026-12-28
 
 ### 20. Wording of the guide and wiki failures (review item 13, section 9)
 
 They say "Could not open ..." where the rest of the app writes "couldn't", append the raw Windows error text and give no next step. The tooltip of the wiki link ("Find game on PCGamingWiki") words the act differently from its label ("Look up the save location on PCGamingWiki"). **Question:** keep or reword?
 
-result: pending
-observed:
-date:
+result: change
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". `Wiki_Failed` and `About_GuideFailed` now read "Couldn't open ...". `Open_Failed` had the same wording and was changed with them. The Windows error text and the tooltip stay. Done on 2026-12-28.
+date: 2026-12-28
 
 ### 21. Spacing off the 4/8/12/16/24/32 scale (review item 9, section 2)
 
@@ -434,41 +434,41 @@ Only the gap in the delete question was changed (it is now 8). Gaps and padding 
 
 **Changed on 2026-12-24, owner: "fix the spacing".** The gaps are on the scale: in every dialog 16 under the title, 16 before content and note, 24 before the buttons, and the text starts at 32, under the title. Kept off the scale on purpose: the 2 that sets a small icon on its line of text, the overlap of the stacked monograms, and the library's own 3 in the menus.
 
-result: pending
-observed:
-date:
+result: confirm
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". The spacing of 2026-12-24 stays.
+date: 2026-12-28
 
 ### 22. The recovery question shows the time the restore began
 
 The question reads "SavegameBunker closed while it was restoring {game} from the {date} backup ({date and time})." The time in brackets is when the restore began, not when the backup was made; it is right, but it reads like the backup's time. **Question:** keep the sentence, or change it (for example "... from the {date} backup. The restore started {date and time}.")?
 
-result: pending
-observed:
-date:
+result: change
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". The question now reads "... from the {date} backup. The restore started {date and time}." Done on 2026-12-28.
+date: 2026-12-28
 
 ### 23. A very small save shows "0,0 KB"
 
 A save folder of a few bytes shows "0.0 KB" (with your decimal sign). UI-SPEC section 12.3 asks for KB with one decimal below 10, so it was left. **Question:** keep it, or show small sizes differently (for example "0.1 KB" at least)?
 
-result: pending
-observed:
-date:
+result: confirm
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". At least "0.1 KB" for a folder that is not empty. That was already built on 2026-12-24 (commit 82c3046), so nothing had to be changed; the question above describes the state before it.
+date: 2026-12-28
 
 ### 24. The drop overlay at the smallest window
 
 In the smallest window the dashed border of the drop overlay runs through the text of the status bar and the window buttons (seen in the review's picture, without a finding number). **Question:** acceptable, or change it?
 
-result: pending
-observed:
-date:
+result: confirm
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". Acceptable as it is.
+date: 2026-12-28
 
 ### 25. Ctrl+B and Ctrl+R on a game in a folded group (code review IN-02, decision D-04)
 
 A game the search hides is never the target of the two shortcuts. A selected game whose group is folded still is: the detail pane shows it, but its row is not in view. **Question:** keep it, or should a folded group switch the shortcuts off too?
 
-result: pending
-observed:
-date:
+result: confirm
+observed: The owner agreed with the recommendation (translated): "ok, I agree with all recommendations". Keep it: the shortcuts work on the game the detail pane shows.
+date: 2026-12-28
 
 ### 26. Do you accept Phase 8 as complete?
 
@@ -481,9 +481,9 @@ date:
 ## Summary
 
 - total: 26
-- pending: 10
-- pass or confirm: 15
-- fail or change: 1
+- pending: 1
+- pass or confirm: 22
+- fail or change: 3
 - not possible: 0
 
 ## Owner feedback before the walk-through
