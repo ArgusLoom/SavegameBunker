@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | four archives written by v1.0.2 over restored v2 archives
+
+Added `archives/v1-over-v2` to the fixture corpus while v1 still exists (D-04): v1.0.2 restored a v2 archive and backed the folder up again, so each holds a stale manifest as an ordinary file. Pages touched: `concepts/fixture-corpus.md`.
+
 ## [2026-12-28] update | fourteen defects from a review of the whole v2 code
 
 Added BHV-CATALOG-069, BHV-RESTORE-155 and BHV-UI-324 to 329. Extended BHV-CATALOG-051, BHV-RESTORE-118, BHV-SETTINGS-003, BHV-UI-209, BHV-UI-220 and BHV-UI-224. Pages touched: `behaviors/catalog-save.md`, `behaviors/restore-recovery.md`, `behaviors/settings-and-log.md`, `behaviors/ui-shell.md`.
