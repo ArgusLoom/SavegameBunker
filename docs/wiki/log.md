@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | known limits, performance and release build in SPEC.md describe version 2
+
+The known limits are grouped and name what version 2 has; SPEC.md gained the sections `Performance` and, under the tech stack, `Release build`. No wiki page changed besides this log.
+
 ## [2026-12-28] update | restore, the window and error handling in SPEC.md describe version 2
 
 The two UI sections are one section `UI`, and the blocks that started with v2.0 are folded in. The seven citations of the v1 window section now name its line range at the tag `v1.0.2`. Pages touched: `behaviors/ui-dialogs.md`, `behaviors/ui-main-window.md`.

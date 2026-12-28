@@ -25,6 +25,15 @@ This file describes version 2. The text that describes version 1.0.x is `SPEC.md
 - WPF (desktop GUI)
 - Target platform: Windows 11
 
+### Release build
+The download of a release is one ZIP with `SavegameBunker.exe` (one self-contained file, no .NET runtime
+to install, not trimmed), the user guide in `help/en` and `help/de`, `LICENSE.txt` and
+`THIRD-PARTY-NOTICES.txt`. It holds no games list (see *Catalog bootstrap*).
+
+The exe of a release can be rebuilt byte for byte from its tag on the same CI image with the same SDK
+version; the release notes name the SDK version and the image. The help pages and the ZIP are not part of
+this claim, and neither is a build on another system.
+
 ## Data Model: games.json
 
 A catalog file holding where backups go and which games exist. By default it lives next to the
@@ -254,9 +263,9 @@ cannot make safe.
   outdated or simply wrong entry is visible before it is saved rather than discovered at the first backup.
   A folder that does not exist is accepted only when a suggestion filled it in, and the dialog says it
   does not exist yet. A file, a folder that cannot be read and a folder that overlaps the backup folder
-  are refused; a folder that another game shares, the top of a drive or share and a whole Windows folder such as Documents
-  get a warning. A link, "Look up the save location on PCGamingWiki", opens a web search in the browser
-  and changes nothing in the form.
+  are refused; a folder that another game shares, the top of a drive or share and a whole Windows folder
+  such as Documents get a warning. A link, "Look up the save location on PCGamingWiki", opens a web search
+  in the browser and changes nothing in the form.
 
   This is deliberately close to a non-goal. *Automatic detection of unknown games* stays out of
   scope — nothing outside the table is guessed or matched against the machine. A static shipped
@@ -562,8 +571,8 @@ the new one in, prove that the safety copy holds the old folder, and only then d
    save folder and a top-level `.savegamebunker` entry are never in the safety copy, so a folder that holds
    one stays too; the restored folder does not get them back.
 10. **Delete.** A proven old folder is renamed to `<name>.savegamebunker-restore-trash-<id>` and then
-    deleted. A folder still named `…restore-old-<id>` is therefore always complete, and a half-deleted folder is
-    never put back.
+    deleted. A folder still named `…restore-old-<id>` is therefore always complete, and a half-deleted
+    folder is never put back.
 
 Deleting the old saves is acceptable only because a step before it proved that the safety copy holds them.
 
@@ -698,98 +707,132 @@ SavegameBunker".
   full exception goes to the log, whose entry may name a path. A step of the start that throws is reported
   and the later steps still run.
 
+## Performance
+The targets:
+
+- The window is usable within 1 second of the start with 100 games in the list. The check of the games goes
+  on in the background.
+- The check of the games never runs on the thread that draws the window.
+- While a backup hashes and copies, the window shows progress with a throughput figure (MB/s), so "working"
+  is never mistaken for "hung".
+
+Measured with 100 games, five starts: 511, 517, 448, 473 and 471 ms against the target of 1000 ms. One start
+with 250 games took 1330 ms; no target covers that size. The times run from the first line of the start to
+the first drawn frame, with a release build and test games of three small files each (every tenth game had
+no save folder). No start right after a reboot was measured.
+
+Reference machine (draft wording): a mobile x86-64 processor with 4 cores and 8 threads, 32 GB of memory and
+an NVMe solid-state drive, Windows 11.
+
 ## Non-Goals (explicitly out of scope)
 - **Launching games** — the Steam library, the Start menu and the desktop already do this. Keeping it
   would require the whole registry layer for one redundant button.
-- **Uninstalling games** — Windows' own Apps & Features does this. Removed 2026-07-24.
-- **Installation detection / registry scanning** — nothing left in the product needs it.
+- **Uninstalling games** — Windows' own Apps & Features does this.
+- **Installation detection / registry scanning** — nothing in the product needs it.
 - Automatic detection of unknown games
 - Cloud backup and cloud sync
-- Backup management beyond the restore window (in v2, the detail pane): listing a game's backups and
-  deleting a single archive there are part of restore; automatic pruning or retention rules are not
+- Backup management beyond the detail pane: listing a game's backups and deleting a single one there are
+  part of restore; automatic pruning or retention rules are not
 - Scheduled or continuous automatic backup (the startup reminder only asks; it never backs up by itself)
 - Support for other operating systems
 - Save data encryption — plain ZIP keeps manual recovery possible, which is the point of the backup
 
 ## Known limits of the promise
-- Restoring a save on a *different* machine or account can fail at the game's own level: several
-  titles bind saves to a Steam ID or checksum them (Elden Ring keeps saves under
-  `%APPDATA%\EldenRing\<steamid64>\`). SavegameBunker restores the bytes faithfully; whether the game
-  accepts them is outside its control. Same-machine reinstall is the case that always works.
-- A backup stored on the same disk as the saves does not survive that disk failing. SavegameBunker states
-  that limit here rather than at runtime; it is the user's trade-off to make, and it still covers the
-  more common ways save data is lost.
-- The known-games table is a hand-curated snapshot, not a maintained database. Entries can be wrong
-  on a given machine (different store, modded install, relocated folder) and go stale as games change
-  where they save. It is a shortcut past typing a path, and the dialog's resolve-and-report step is
-  what keeps a wrong entry from becoming a wrong backup.
-- A game writing to its save directory during a backup can produce an inconsistent archive. Locked
-  files surface as a visible backup failure rather than a silent one, but the user is expected to
-  close the game first.
-- The save-vs-backup comparison uses local wall-clock times: the save directory's modification time
-  and the timestamp in the backup's file name. Backups taken on another machine, or across a system
-  clock change, can therefore compare wrongly. The comparison informs a decision; it never gates one,
-  and every restore is preceded by a safety backup regardless of what it says.
-- A save folder that contains a reparse point (a junction or symlink) is not followed into: the
-  empty-check, the status scanner and the archive writer all skip a directory reparse point only
-  when `FileSystemInfo.LinkTarget` proves it is a junction or directory symlink, and a *file*
-  reparse point only when it proves it is an actual symbolic link. A OneDrive cloud folder is
-  reparse-flagged too but resolves no link target, so it is walked and backed up like any folder —
-  skipping it would leave it out of every backup while restore still replaces it.
-  An all-junction save folder reads as empty and is refused. A mixed folder is backed up without
-  the junction's target — so a link sitting next to the saves cannot silently pack Documents or SSH
-  keys into the zip. A OneDrive Files On-Demand placeholder file also sets the reparse-point
-  attribute but is not a symlink, so it is backed up like any other file — the OS transparently
-  downloads it on read. Restore of an older archive that *did* follow junctions (built before this
-  rule) still extracts whatever that archive holds.
-- A restore whose archive declares more than 100,000 files or 32 GB uncompressed is refused before
-  extraction. That cap is a zip-bomb guard, not a size limit on legitimate saves; SavegameBunker's own
-  backups of a normal save folder sit far under it. .NET's `ExtractToDirectory` also refuses
-  entries that would write outside the extraction folder (zip slip). Backup itself enforces no such
-  cap — it never refuses to protect data because it is large — but a just-written archive that
-  exceeds Restore's own caps gets a warning appended to its success message, since an archive this
-  app can never restore back is worth flagging when it is created rather than when a later restore
-  refuses it.
-- A games list file or backup zip from someone else is untrusted input. SavegameBunker will not
-  shell-execute a path that looks like a program (`.exe`, `.bat`, shortcuts, …) when you click Open.
-  It will restore bytes from a zip you pick. Don't run SavegameBunker against a catalog or backup folder
-  you would not open in Explorer.
-- Backup verification of a **v2 archive** reads every entry to the end and checks its SHA-256 against the
-  archive's `manifest.json`: .NET 10 does not validate an entry's CRC-32 on read (that arrived in .NET
-  11), so the manifest is what makes a flipped bit visible at write time. **Legacy archives** (v1, no
-  manifest) are still checked by entry names and uncompressed lengths only, so a bit flip inside an
-  otherwise structurally valid legacy archive passes. **v2.0:** a restore of a legacy archive checks
-  each extracted file by CRC-32 and length (§4 *Restore*); v1 keeps the name-and-length check. What stays
-  uncovered at write time: silent bit rot on the storage medium afterwards (a v2 restore detects it
-  before it swaps anything), and a manifest and archive that were edited together by hand. An
-  incomplete or truncated write is covered on both sides.
-- **v2.0:** a completed swap has no undo, and the engine has no bulk restore. The archive limits of §4
-  also apply to the safety copy of a very large save folder: it stays a standard ZIP, but this app would
-  refuse to restore it. Restore and recovery prove by content what they delete; a write between the hash
+
+### Backups and what they hold
+- **Another machine or account.** Restoring a save on a *different* machine or account can fail at the
+  game's own level: several titles bind saves to a Steam ID or checksum them (Elden Ring keeps saves under
+  `%APPDATA%\EldenRing\<steamid64>\`). SavegameBunker restores the bytes faithfully; whether the game accepts
+  them is outside its control. Same-machine reinstall is the case that always works.
+- **Same disk.** A backup stored on the same disk as the saves does not survive that disk failing. That is
+  the user's trade-off to make, and it still covers the more common ways save data is lost. Choose a second
+  drive if the disk matters.
+- **A game that writes during a backup.** Correct hashes do not make a consistent snapshot: each file can
+  be verified and the set still not fit together. A locked file makes the backup partial and is named; a
+  file that changed while it was read is listed in the manifest only, and the app does not report it. Close
+  the game first.
+- **What an archive does not carry.** A backup holds the content and the last-write time of files, and the
+  empty folders. It does not carry an alternate data stream, hard links (each name is packed as its own
+  file), file attributes or access lists (ACLs).
+- **Unzipping by hand.** A backup is a plain ZIP, but a manual restore in Explorer can fail on paths over
+  260 characters. Restore with the app, or unzip into a short path.
+- **Times in the ZIP.** ZIP entry times are local DOS times with two-second steps and can be changed by any
+  tool, so they are not trusted; the manifest is the truth for a v2 archive.
+- **Checking a backup later.** A v2 archive holds a SHA-256 per file, so the app reads it again and compares
+  before it skips a backup as unchanged and when it restores it. A backup of 1.0.x has no manifest: only
+  length and CRC-32 can be checked, and only at a restore. .NET 10 does not check a CRC-32 on read, which is
+  why the app relies on its own hashes and compares the CRC-32 itself. Silent bit rot on the storage medium
+  is found at a restore before anything is swapped, and a manifest and archive that were edited together by
+  hand are not found.
+- **Wall-clock comparison.** A backup without a manifest is compared by local wall-clock times: the save
+  folder's modification time and the time in the backup's name. Backups made on another machine, or across a
+  change of the system clock, can therefore compare wrongly. The comparison informs a decision; it never
+  gates one, and a restore makes its safety copy whatever it says.
+- **Status of a backup with an odd list.** The status reads no file bytes from an archive. A backup that
+  differs from its list only in the content of files of the same length, with times no newer than the list,
+  is taken as fitting, so a game whose saves equal the list reads "Backed up". "Back up anyway" writes a new
+  archive.
+- **Untrusted files.** A games list or a backup ZIP from someone else is untrusted input. Only a folder and
+  a `.json` file are handed to Windows to open; any other file is shown selected in Explorer and never
+  started. The app will restore bytes from a ZIP you pick. Do not run SavegameBunker against a games list or
+  a backup folder you would not open in Explorer.
+- **The known-games table** is a hand-curated snapshot, not a maintained database. Entries can be wrong on a
+  given machine (different store, modded install, relocated folder) and go stale as games change where they
+  save. It is a shortcut past typing a path, and the check of the folder in "Add a game" is what keeps a
+  wrong entry from becoming a wrong backup.
+
+### Restore
+- **Size.** A restore refuses an archive that declares more than 100,000 files or 32 GiB, a guard against
+  zip bombs that sits far above a normal save folder. Backup enforces no such cap and gives no warning, so
+  the safety copy or backup of a very large save folder is a standard ZIP that this app will not restore;
+  unzip it by hand.
+- **No undo.** A finished swap has no undo button; the earlier saves are in the safety copy, which can be
+  restored like any backup. Restore and recovery prove by content what they delete; a write between the hash
   of a file and its delete is not seen.
-- **v2.0:** the app cannot prove who made an archive: entry times, entry order and file names can all
-  be imitated. The same question, with the line about the list, therefore also restores a v2 archive
-  that was changed later, keeps an order v1 could have written, has no folder entry and carries a
-  changed save whose time lies between the list and the file name (the file renamed to a later name,
-  a date set by hand, a file written while the backup ran); a v2 archive from which only the folder
-  entries were removed; and a v1 backup that was edited or lost files in a repair, since v1 wrote no
-  list of its own. The current saves are backed up first, and with changed saves each file is checked
-  by CRC-32 and length instead of SHA-256. In the other direction, a v1 backup over a restored v2
-  archive can stay refused: when its only change is deleted files, when its saves changed and the file
-  was renamed, when a changed save carries an older time than the list, or when it was made after the
-  clock was set back. Its files can still be copied out of the ZIP in Explorer.
-- High Contrast support covers only dark contrast schemes: WPF-UI's `HighContrast` theme applies a
-  single dark dictionary, so a user on a light contrast scheme still gets SavegameBunker's dark
-  window rather than the OS palette. Adopting the light case properly means replacing the shell
-  library's high-contrast dictionary rather than tinting it — out of scope for v1.
-- The cross-process save guard (a catalog write refuses when the file's own last-write time no longer
-  matches what this session last read, so a second running copy of SavegameBunker can't silently discard
-  the first's change) compares a filesystem timestamp, not content. Two consequences follow from
-  that choice: on a volume with coarser time resolution than NTFS — FAT32, the format most USB
-  sticks ship pre-formatted with, records to 2 seconds — two processes that each load and then save
-  within the same 2-second window can still collide undetected, because both see the identical
-  stamp. And a background process that touches the file's timestamp without changing its meaning
-  (a sync client, a search indexer) can trip the guard into refusing a save that was never actually
-  in conflict. Both are the honest edges of a timestamp-based check; a content hash would close the
-  first without helping the second, and closing both fully would need either a real file lock held
-  for the session's lifetime or a merge strategy, neither of which fits a single-file, no-daemon tool.
+- **A folder `.savegamebunker/`.** v1.0.2 restoring a v2 backup leaves it in the save folder. v2 does not
+  pack it into the next backup. While it is there, a v2 restore cannot prove that the old save folder is
+  fully backed up, so it keeps that folder beside the new one and says so. Delete `.savegamebunker/` first
+  to avoid that.
+- **A v1 backup with a stale list** (see *Restore*). The app cannot prove who made an archive: entry times,
+  entry order and file names can all be imitated. The same question, with the line about the list, therefore
+  also restores a v2 archive that was changed later, keeps an order v1 could have written, has no folder
+  entry and carries a changed save whose time lies between the list and the file name (the file renamed to a
+  later name, a date set by hand, a file written while the backup ran); a v2 archive from which only the
+  folder entries were removed; and a v1 backup that was edited or lost files in a repair, since v1 wrote no
+  list of its own. The current saves are backed up first, and with changed saves each file is checked by
+  CRC-32 and length instead of SHA-256. In the other direction, a v1 backup over a restored v2 archive can
+  stay refused: when its only change is deleted files, when its saves changed and the file was renamed, when
+  a changed save carries an older time than the list, or when it was made after the clock was set back. Its
+  files can still be copied out of the ZIP in Explorer. A backup that only lost its empty folders is also
+  passed over by the status, so the game can read "Not fully checked" although nothing changed.
+- **Synced folders.** A restore into a folder that a sync client watches makes the client upload the change
+  again.
+
+### Folders and volumes
+- **Three folders apart.** The backup folder, a game's archive folder and a save folder must not be equal
+  to, inside or contain one another. The same volume is fine.
+- **Links.** A save folder that contains a junction or symlink is not followed into: the empty check, the
+  status check and the archive writer skip a directory reparse point only when `FileSystemInfo.LinkTarget`
+  proves it is a junction or directory symlink, and a *file* reparse point only when it proves it is an
+  actual symbolic link. A save folder that holds only junctions reads as empty. A mixed folder is backed up
+  without the junction's target, so a link next to the saves cannot silently pack Documents or SSH keys into
+  the ZIP. A v1 backup that did follow junctions still restores what it holds.
+- **OneDrive.** Save folders with online-only OneDrive files were not checked with a real client. A cloud
+  folder and a Files On-Demand placeholder carry the reparse attribute but resolve no link target, so they
+  are walked and backed up like any folder or file; reading such a file downloads it.
+- **Power loss.** Files are flushed to disk, but folder entries are not forced to disk, because .NET has no
+  portable way to do it. exFAT and FAT32 have no journal that would repair them after a power cut.
+- **Case-sensitive folders.** Folders with per-directory case sensitivity switched on are not supported: the
+  app compares names without regard to letter case.
+
+### This machine
+- **A portable run** (the games list on a USB stick) still writes to each machine it runs on. Under
+  `%LOCALAPPDATA%\SavegameBunker\` it leaves `settings.json`, `proven-equal.txt` (finished checks), restore
+  records and logs, and while it runs the path of the open games list. The single-file exe also unpacks its
+  native files under `%TEMP%\.net`.
+- **Going back to 1.0.x.** When 1.0.x saves the games list, comments and entries it does not know are lost.
+  v2 keeps unknown entries (comments survive in the `.bak` copy).
+
+### Not supported
+- High Contrast, screen-reader support and Alt access keys are deferred. 1.0.x had Alt keys and followed
+  dark High Contrast themes. Ctrl+B and Ctrl+R still back up and restore.
