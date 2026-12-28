@@ -3809,11 +3809,11 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Show details.
+        ///   Looks up a localized string similar to Open log folder.
         /// </summary>
-        public static string Crash_ShowDetails {
+        public static string Crash_OpenLogFolder {
             get {
-                return ResourceManager.GetString("Crash_ShowDetails", resourceCulture);
+                return ResourceManager.GetString("Crash_OpenLogFolder", resourceCulture);
             }
         }
         /// <summary>

@@ -145,6 +145,16 @@ implementations of small Core interfaces (`WindowsPathCanonicalizer`, `KnownFold
   The swap runs at the resolved target of a linked save folder. A write-once journal is flushed
   after `EnsureBackup` and before the first restore mutation. The order stays load-bearing.
 
+App architecture (Phase 7, PA-25):
+
+- **App layers:** Views hold XAML and view-only code-behind; ViewModels name no WPF type (`ViewModelBoundaryTests`, BHV-UI-101); `Infrastructure` is the one folder that may name the dispatcher and other Windows types.
+- **Commands:** `CommandGate` is the only command factory; a command that starts work asks `Gate.CanStart`, and every command raises its state again on each change of the queue. The queue stays single-slot and its current item is the UI state.
+- **Dialogs:** one dialog at a time through the dialog host; nothing starts behind an open dialog (BHV-UI-235); a second question of the window (the close question) goes through `YieldingDialogs`.
+- **Threads:** never read the disk on the UI thread, not even one folder; use the pattern of `ShellViewModel.ListThen` (thread pool, then one UI turn that re-checks catalog, version and `Gate.CanStart`).
+- **Texts:** only from `Strings.resx`; a text that no decision worded is a marked draft listed in UI-SPEC section 16. A failure goes to `StatusText` (red), a neutral message to the `Snackbar`.
+- **Settings and log:** `settings.json` (`windowState`, `lastCatalog`, `logLevel`) never chooses which catalog loads and is never written when it does not parse; the log (`logs/savegamebunker.log`, 1 MB, 5 files) holds ids, paths, counts and codes, never file contents.
+- **App tests:** wait for a state, never for a time; a view test asserts what the window shows; never assert a shown size above 1000 x 500; format expected dates and numbers with the app's own formatter (CI runs in en-US).
+
 The engine slices were built in phases 3–5 and have all landed (2026-12-16): `V2Driver` reports no
 slice "not implemented" any more, and `scripts/skip-allowance.json` allows no `pending:` skip.
 

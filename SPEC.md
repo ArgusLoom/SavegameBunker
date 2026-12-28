@@ -642,7 +642,7 @@ backup destination. The safety backup is what makes "exactly the archive content
 
 > **v2.0 (APP-03, APP-10, APP-12, Phase 7).** Services return typed results and error codes with parameters; the words come from the App's `Strings.resx` only. A success is a snackbar (six seconds, stopped by the pointer or the focus); a failure is a blocking dialog drawn inside the window that names the
 > cause and, where one exists, offers one fix; a cancelled action says nothing. An action that failed never leaves a command disabled. An unexpected failure on any thread
-> becomes the dialog "Something went wrong" (what was being done, the innermost message, that the app is still running, and "Show details", which opens the log folder), in the order it came and once while the same report is open or waiting, and the app stays up; the full
+> becomes the dialog "Something went wrong" (what was being done, the innermost message, that the app is still running, and "Open log folder", which opens the log folder), in the order it came and once while the same report is open or waiting, and the app stays up; the full
 > exception goes to the log, whose entry may name a path. A step of the start that throws is reported and the later steps still run.
 
 ## Non-Goals (explicitly out of scope)

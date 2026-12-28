@@ -332,7 +332,7 @@ All dialogs are `ui:ContentDialog` over the dimmed window. Rules:
 | Games list changed outside | The games list was changed outside SavegameBunker | Literal copy below (Phase 3 D-01, D-02) | Open games list · **Close** |
 | Games list has damaged entries | The games list can't be changed right now | Literal copy below (Phase 3 D-06) | **Open games list** · Close |
 | Failure with a fix | ‹game› can't be backed up | What failed, the fix in plain words | **‹fix›** · Close |
-| Unexpected error | Something went wrong | What stopped, that nothing was changed, that the log has details | Show details (opens log folder) · **Close** |
+| Unexpected error | Something went wrong | What stopped, that nothing was changed, that the log has details | Open log folder (opens log folder) · **Close** |
 | About | SavegameBunker (icon and name in the content, no title row; owner, 2026-12-28) | App icon left (`empty-state-icon.png`, 88 DIP, §2) as in v1; line "Version · Built · © 2026"; one-sentence description; under a thin line the links User guide (accent), Open log folder and Copy version (`t2`) | **Close** |
 | Second copy | SavegameBunker (plain Windows `MessageBox`) | "already running with the games list ‹path›" | OK |
 
@@ -760,6 +760,8 @@ decided in the probe and are rules like the rest of this spec.
 | First run (§11) | all | explicit | Literal copy (§11). |
 
 ## 16. Phase 7 drafts, owner to confirm at acceptance
+
+**Confirmed by the owner on 2026-12-28, all groups, without a change (07-UAT.md 7.3).**
 
 Texts and small rules that no decision worded, written in Phase 7 so the surfaces can be built (PA-22).
 They are drafts: the owner confirms or rewords them at acceptance. ‹…› marks a value filled in at run

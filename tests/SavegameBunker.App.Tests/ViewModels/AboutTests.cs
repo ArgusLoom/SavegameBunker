@@ -591,7 +591,7 @@ public sealed class AboutTests(StaHost host)
             Assert.True(topLeft.Y >= 0, "The dialog starts above the window.");
             Assert.True(topLeft.Y + dialog.ActualHeight <= rig.Window.ActualHeight, "The dialog runs past the bottom of the window.");
             Assert.True(topLeft.X + dialog.ActualWidth <= rig.Window.ActualWidth, "The dialog runs past the right edge of the window.");
-            Assert.True(details.TranslatePoint(default, rig.Window).Y + details.ActualHeight <= rig.Window.ActualHeight, "Show details runs past the bottom of the window.");
+            Assert.True(details.TranslatePoint(default, rig.Window).Y + details.ActualHeight <= rig.Window.ActualHeight, "Open log folder runs past the bottom of the window.");
             Assert.Contains(Strings.Crash_Hint, Visuals.All(dialog).OfType<TextBlock>().Select(text => text.Text));
             Assert.Empty(host.Binding.Errors);
 

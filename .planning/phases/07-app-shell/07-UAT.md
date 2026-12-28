@@ -705,16 +705,18 @@ Phase 8 entry points (Add game, Find games, Remove from list, delete a backup, T
 
 note 2026-12-28: out of date. Phase 8 built these surfaces; every entry point works and the text "Not available yet" is gone. Nothing is left to confirm except that the assumption is retired.
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-02
 
 "One-click backup and restore per row" means one click in the detail pane or the row menu: UI-SPEC section 5 allows no buttons in rows
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-03
 
@@ -722,8 +724,9 @@ Change save folder works in this phase (criterion 4, APP-07, G2): dialog with th
 
 note 2026-12-28: the PCGamingWiki link of this dialog exists since Phase 8. The typed Note stays cut.
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-04
 
@@ -731,16 +734,18 @@ About is small in this phase: icon, name, version, build date, one sentence, log
 
 note 2026-12-28: the user guide link exists since Phase 8.
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-05
 
 Bulk counts: Created and Partial are "backed up" (Partial adds "· n incomplete"), Reused and NothingToProtect are "already up to date", layout errors and BackupRootUnavailable are "blocked", every other Failed is "failed", Cancelled is "cancelled"
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-06
 
@@ -748,160 +753,180 @@ G14 (scan hit time, scan progress) is Phase 8, with its only consumer, the Find 
 
 note 2026-12-28: Find games and its progress exist since Phase 8, so this assumption is retired.
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-07
 
 The VM-boundary test is one ordinary App test that the ROADMAP requires, not a new guard under the tooling freeze
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-08
 
 `settings.json` entries: `windowState` (left, top, width, height, maximized, lastGame), `lastCatalog`, `logLevel`. Log file `savegamebunker.log`, rotated at 1 MB, newest 5 files kept
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-09
 
 MB/s appears once two reports at least one second apart exist. While hashing, the line reads "Checking what changed… · bytes · MB/s" over an indeterminate bar, because APP-05 asks for the figure there and UI-SPEC section 4 shows only the words
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-10
 
 R2-IN-03 (hidden and system attributes of a copied archive) stays an accepted note
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-11
 
 The "This folder contains links" text of table F is left out, as the table allows: it would need a Core walker change
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-12
 
 A sweep result reaches the observer as `StatusChecked : GameOutcome` holding the `StatusReport`. The research default `StatusReport : GameOutcome` does not compile, because a record can inherit only from a record
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-13
 
 The gate allows a start while a status sweep runs, since the queue pre-empts a sweep. The research sample (`Idle` only) would lock every button during the first sweep and break APP-11
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-14
 
 A backup folder that does not exist on a connected volume is told apart from a disconnected volume (R2-IN-04). Back up stays available for the first, because the engine creates the folder; nothing is offered for copying
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-16
 
 With no backup folder chosen yet, a game with save data reads "Never backed up" and Back up asks for the folder
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-17
 
 Assumption-delta on "1 second" and "every entry optional": `no-change` for both, no value in the criteria is altered
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-18
 
 `IFileOperations.CopyNewAsync` gains a byte-progress parameter, so a single large archive does not look like a hang while it is copied
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-19
 
 The probe's unclassified edge rows (RST-08, APP-01, APP-03, APP-04, APP-05, APP-08, APP-11) are flagged assumptions in the plan that owns each
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-20
 
 The DataGrid sort-glyph spike is dismissed: UI-SPEC section 5 chose ListView
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-21
 
 "Reopen last games list" offers the list recorded by the previous run when it differs from the open one, and is never loaded by itself
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-22
 
 New texts without an approved wording are drafts marked as such in UI-SPEC section 16; the owner confirms them at acceptance. A later plan that needs a text neither the spec nor section 16 words writes a draft, lists it under "Draft texts" in its SUMMARY, and 07-13 adds it to section 16
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-23
 
 Closing the window while a restore or recovery question is open cancels that question, writes nothing and closes; for a recovery question that equals Not now. While a `Recovery` operation checks or finishes an interrupted restore (Running or Finishing) the window cannot be closed. "Cancel and close" waits without a limit in the final step of a restore and at most 10 seconds otherwise
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-24
 
 At start the settings file gets 500 ms before the defaults are used. A recovery question whose folder changes three times in a row is left for the next start. Reopen asks no reminder
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-25
 
 CLAUDE.md is the owner's file: the plans do not edit it, 07-14 lists proposed lines for the App architecture
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### PA-26
 
 Cancel in the band during a recovery run ends the whole run: the open question and those not yet asked count as Not now. A restore that was cancelled with `RecoveryPending` shows the same sentence as one that failed with it
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### 7.2 Open points gathered from the summaries of 07-10 to 07-13
 
@@ -910,8 +935,9 @@ observed:
 Dates follow the Windows culture while the texts are English, so a German Windows shows "25 Nov. 2026" beside English sentences. This holds for every date in the app.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-02 (from 07-10)
 
@@ -919,32 +945,36 @@ While the games are checked at the start, every row sits under "Needs you".
 
 note 2026-12-28: out of date. A game that has a backup starts under "Backed up" and moves when its check is done; only a game without a backup starts under "Needs you". So with no settings file the first start selects Bravo, not Alpha, in the three-game data.
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-03 (from 07-10)
 
 If the player cancels the start-up check, the startup reminder is never shown in that launch.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-04 (from 07-11)
 
 Changing a backup folder that is already set shows the first-run chooser ("Where should backups go? ... You can change it later in Settings") and does not name the current folder.
 
 recommendation: confirm. The caption at the top of the Settings menu names the current folder right above the entry.
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-05 (from 07-11)
 
 Sizes follow the Windows culture ("2,2 GB" on a German Windows) beside English texts, as the dates do.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-06 (from 07-11)
 
@@ -952,56 +982,63 @@ The PCGamingWiki link of the Change save folder dialog (APP-13) is not built; it
 
 note 2026-12-28: built in Phase 8.
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-07 (from 07-12)
 
 "Show details" in the unexpected-error dialog opens the log folder; the label promises the details themselves.
 
 recommendation: change. Word the button "Open log folder", as About and the Settings menu do, because that is what it does.
-result: pending
-observed:
+result: change
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated). Done the same day.
 
 #### OP-08 (from 07-12)
 
 The status bar also says "The operation stopped because of an unexpected error." while the unexpected-error dialog is open.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-09 (from 07-12)
 
 The operation-specific wording of artboard 39 ("The backup of X stopped because of an unexpected error. Your save folder wasn't changed.") is not built; the dialog is the generic report of v1.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-10 (from 07-12)
 
 The title bar and About show the version as "2.0" (assembly version 2.0.0.0); the artboard shows "2.0.0".
 
 recommendation: confirm. The code shows the third number only when it is not zero, so 2.0.1 would read "2.0.1".
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-11 (from 07-12)
 
 The window placement keeps the window on the union of the screens; an L-shaped gap between monitors is not detected.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-12 (from 07-13)
 
 The status after a restore of a v1 archive reads "Changed" (known limit of SPEC section 4, BHV-STATUS-146): the safety copy is the first archive with a manifest. One Back up press settles it and no data is at risk. Is that acceptable on the upgrade path, or should it read "up to date"? Changing it is a Core change.
 
 recommendation: confirm. No data is at risk and one press settles it; the other way would open every archive at each check (BHV-STATUS-146).
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-13 (from 07-13)
 
@@ -1009,16 +1046,18 @@ The "This folder contains links" text of the restore prompt (PA-11) and the scan
 
 note 2026-12-28: Find games shows scan progress since Phase 8. The "contains links" text is not built.
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-14 (from 07-13)
 
 R-05: no test fails when the flush to disk of an archive is removed, because process death is not power loss. Accept?
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-15 (from 07-13)
 
@@ -1032,24 +1071,27 @@ observed: Carried over from 08-UAT.md test 17, 2026-12-28: the automated tests a
 The leftover scan runs beside the check of the games. A restore started in that moment could in theory get a "left behind" notice for its own staging folder; the notice only offers Open folder and deletes nothing, and goes away at the next start. Accept?
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-17 (from 07-10)
 
 Leftover-folder warnings are posted once at the start; a later Refresh drops them until the next start.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 #### OP-18 (from 07-13)
 
 With a slow or unreachable volume the window is usable at once, but the end of the start (the reminder) waits for the scan of left-behind folders; the modelled numbers were 12 s for 4 slow volumes. A real network share was not measured.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### 7.3 Draft texts of UI-SPEC section 16
 
@@ -1059,57 +1101,65 @@ Section 16 of `.planning/phases/06-design/06-UI-SPEC.md` holds every text that n
 
 The eleven texts of the first table (disabled hint, unreadable journal, journals folder, missing backup folder caption, three folder-change messages, closing during a recovery, tooltip and caption of a Restore blocked by an open restore, running line while hashing, sort of "Not fully checked").
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 #### Plan 07-05 (8 texts)
 
 Keys: `State_Unknown_List`, `State_Unknown_ListNoTime`, `State_Current_Restored`, `State_NoSaves_Detail`, `Note_UnusuallyLarge`, `Note_UnreadablePath`, `Note_UnreadablePaths`, `Note_NamesAndMore`.
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 #### Plan 07-06 (51 texts)
 
 Keys: `Band_Checking_Title`, `Band_Running_CheckingBytes`, `Band_Running_CheckingRate`, `Progress_TimeLeftSeconds`, `Progress_TimeLeftMinutes`, `Progress_TimeLeftHours`, `Band_Unknown_One`, `Band_Unknown_Many`, `Band_NoSaves_Title`, `Band_AllBackedUp_One`, `Band_Cap_Counts`, `Band_Cap_Counts_One`, `Band_Cap_Attention_One`, `Band_Cap_Attention_Many`, `Band_Cap_Unknown_One`, `Band_Cap_Unknown_Many`, `Band_Cap_NoSaves_One`, `Band_Cap_NoSaves_Many`, `Band_Blocked_One`, `Band_Blocked_Many`, `Band_AndNeed_One`, `Band_AndNeed_Many`, `Band_Drive_Missing`, `Detail_Empty`, `Detail_NoBackups_Save`, `Detail_NoBackups_Blocked`, `Detail_NoBackups_NoSaves`, `Detail_NoBackups_Drive`, `Detail_Multi_Title`, `Detail_Multi_Caption`, `Detail_Multi_CaptionOne`, `Detail_Multi_CaptionMany`, `Reason_Checking`, `Reason_NoSaves`, `Reason_Blocked`, `Reason_CantCheck`, `Reason_DriveOffline`, `Reason_NoBackup`, `Row_Waiting`, `Row_Restoring`, `Row_NoChanges`, `Group_NeedsYou`, `Group_CantCheck`, `Group_NoSaveData`, `Group_BackedUp`, `List_SearchPlaceholder`, `StatusBar_Folder`, `StatusBar_FolderFree`, `StatusBar_NotChosen`, `StatusBar_FolderOffline`, `StatusBar_GamesList`.
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 #### Plan 07-08 (12 texts)
 
 Keys: `FolderChoice_Invalid`, `FolderChoice_CannotCheck`, `FolderChoice_OverlapInside`, `FolderChoice_OverlapContains`, `Dialog_CatalogNotSaved_Title`, `Dialog_BackupFolderOverlap`, `CatalogDamagedLine_Unknown`, `Result_Nothing_Missing`, `Result_Nothing_Empty`, `Bulk_Summary_Incomplete`, `Bulk_Summary_Failed`, `Band_Dismiss_Tooltip`.
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 #### Plan 07-09 (24 texts)
 
 Keys: `Restore_Prompt_Incomplete`, `Restore_Stopped_ReasonPartial`, `Restore_Stopped_ReasonCancelled`, `Restore_Cancelled_Title`, `Restore_Pending`, `Reason_RestoreOpen`, `Band_Cancel_FinalStep`, `Restore_Bulk_Single`, `Restore_Bulk_All`, `Restore_Bulk_Partial`, `Restore_Bulk_Failed`, `Restore_Bulk_Skipped`, `Restore_Bulk_NoBackup_One`, `Restore_Bulk_NoBackup_Many`, `Restore_Bulk_Unavailable_One`, `Restore_Bulk_Unavailable_Many`, `Restore_Bulk_Locked_One`, `Restore_Bulk_Locked_Many`, `Band_BulkRestoring_Title`, `Band_Restoring_From`, `Close_BulkRestore_Body`, `Close_Relocation_BodyNoFolders`, `Close_Final_BodyNoGame`, `Close_Recovery_Body`.
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 #### Plan 07-10 (24 texts)
 
 Keys: `NotLoaded_Hint`, `Damaged_Loaded_None`, `Damaged_Reason_DuplicateId`, `Damaged_Reason_UnsafeId`, `Damaged_Reason_MissingId`, `Damaged_Reason_MissingDisplayName`, `Damaged_Continue_None`, `Recovery_Changed`, `Recovery_Unreadable_Body`, `Recovery_ListFailed_Title`, `Recovery_ListFailed_Body`, `Recovery_Failed_Title`, `Recovery_Failed_TitleNoGame`, `Recovery_Failed_Next`, `Recovery_Unsettled_Title`, `Recovery_Unsettled_Body`, `Band_Recovery_Title`, `Band_Recovery_Waiting`, `Reminder_Body_One`, `Reminder_Body_Many`, `Reminder_Entry`, `Reminder_Note`, `Reminder_NoteFree`, `Reminder_NotNow`.
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 #### Plan 07-11 (46 texts)
 
 Keys: `Notice_Overlap_Contains`, `Notice_Overlap_Inside`, `Notice_PathError`, `Notice_ChooseOtherBackupFolder`, `ChangeSave_Title`, `ChangeSave_Current`, `ChangeSave_New`, `ChangeSave_PickTitle`, `SaveFolder_FoundOne`, `SaveFolder_FoundMany`, `SaveFolder_FoundEmpty`, `SaveFolder_Missing`, `SaveFolder_Unreadable`, `ChangeSave_Saved`, `RootChange_Switched`, `RootChange_StartedEmpty`, `RootChange_Offline`, `RootChange_Same`, `RootChange_Busy`, `RootChange_Refused_Title`, `RootChange_Offer_Title`, `RootChange_Offer_New`, `RootChange_Offer_Current`, `RootChange_Offer_Copy`, `RootChange_Offer_Empty`, `RootChange_Offer_Facts`, `RootChange_Backups_One`, `RootChange_Backups_Many`, `RootChange_Games_One`, `RootChange_Games_Many`, `RootChange_Offer_Note`, `RootChange_Offer_Unreadable`, `RootChange_Copying_Title`, `RootChange_Copying_Start`, `RootChange_Copying_Items`, `RootChange_Copying_Note`, `RootChange_Copied`, `RootChange_CopyCancelled`, `RootChange_Problems_Title`, `RootChange_Problems_Counts`, `RootChange_Problems_Note`, `RootChange_Problems_Use`, `RootChange_Problems_Keep`, `RootChange_Problems_Kept`, `Menu_ChangeSaveFolder`, `Menu_ChangeBackupFolder`.
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 #### Plan 07-12 (8 texts)
 
 Keys: `Reopen_NoOffer`, `Reopen_SameList`, `Reopen_Gone`, `About_Sentence`, `Crash_Hint`, `Settings_Unparsable`, `Settings_OpenFolder`, `Menu_BackupsGoTo`.
 
-result: pending
-keys to change:
+result: confirm
+date: 2026-12-28
+keys to change: none. "yes, agree with all recommendations" (translated).
 
 ## 8. Proposed lines for CLAUDE.md, App architecture (PA-25)
 
@@ -1120,63 +1170,70 @@ CLAUDE.md is your file; no plan edited it. Each proposal is a line the App archi
 **App layers:** Views hold XAML and view-only code-behind; ViewModels name no WPF type (`ViewModelBoundaryTests`, BHV-UI-101); `Infrastructure` is the one folder that may name the dispatcher and other Windows types.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### CP-02
 
 **Commands:** `CommandGate` is the only command factory; a command that starts work asks `Gate.CanStart`, and every command raises its state again on each change of the queue. The queue stays single-slot and its current item is the UI state.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### CP-03
 
 **Dialogs:** one dialog at a time through the dialog host; nothing starts behind an open dialog (BHV-UI-235); a second question of the window (the close question) goes through `YieldingDialogs`.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### CP-04
 
 **Threads:** never read the disk on the UI thread, not even one folder; use the pattern of `ShellViewModel.ListThen` (thread pool, then one UI turn that re-checks catalog, version and `Gate.CanStart`).
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### CP-05
 
 **Texts:** only from `Strings.resx`; a text that no decision worded is a marked draft listed in UI-SPEC section 16. A failure goes to `StatusText` (red), a neutral message to the `Snackbar`.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### CP-06
 
 **Settings and log:** `settings.json` (`windowState`, `lastCatalog`, `logLevel`) never chooses which catalog loads and is never written when it does not parse; the log (`logs/savegamebunker.log`, 1 MB, 5 files) holds ids, paths, counts and codes, never file contents.
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ### CP-07
 
 **App tests:** wait for a state, never for a time; a view test asserts what the window shows; never assert a shown size above 1000 x 500; format expected dates and numbers with the app's own formatter (CI runs in en-US).
 
 recommendation: confirm
-result: pending
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes, agree with all recommendations" (translated).
 
 ## Summary
 
 total: 128
-passed: 63
+passed: 120
 issues: 0
-pending: 65
+pending: 8
 skipped: 0
 blocked: 0
 

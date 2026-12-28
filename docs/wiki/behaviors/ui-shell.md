@@ -550,13 +550,13 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-227 — The unexpected-error dialog is worded for the player and its details are in the log
 - **Test:** `CrashReportTests.The_report_holds_the_activity_the_innermost_message_and_the_reassurance_and_nothing_a_developer_wrote`
 - **Test:** `CrashReportTests.A_failure_without_a_message_says_so_and_a_missing_failure_is_refused`
-- **Test:** `CrashReportTests.The_dialog_offers_Show_details_that_leaves_it_open_and_a_default_Close`
+- **Test:** `CrashReportTests.The_dialog_offers_Open_log_folder_that_leaves_it_open_and_a_default_Close`
 - **Test:** `AboutTests.The_unexpected_error_dialog_fits_the_smallest_window_in_both_themes_with_its_buttons_in_view`
-- **Why it matters:** APP-10, UI-SPEC section 9. The dialog "Something went wrong" says what was going on ("carrying out that action" or "finishing something in the background"), the innermost message of the failure (or that there is none), and that SavegameBunker is still running; a muted sentence points at the log. No stack frame, no type name and no outer message reach it. Show details opens the log folder and leaves the dialog open; Close is the default and dismisses.
+- **Why it matters:** APP-10, UI-SPEC section 9. The dialog "Something went wrong" says what was going on ("carrying out that action" or "finishing something in the background"), the innermost message of the failure (or that there is none), and that SavegameBunker is still running; a muted sentence points at the log. No stack frame, no type name and no outer message reach it. Open log folder opens the log folder and leaves the dialog open; Close is the default and dismisses.
 
 ### BHV-UI-228 — Every unexpected failure becomes this dialog, in the order it came, once while the same report is open, and never closes the app
 - **Test:** `CrashReportTests.A_fault_of_an_operation_shows_the_dialog_keeps_the_status_text_and_writes_the_exception_to_the_log`
-- **Test:** `CrashReportTests.Two_faults_show_two_dialogs_in_the_order_they_came_and_Show_details_opens_the_log_folder_without_closing_the_dialog`
+- **Test:** `CrashReportTests.Two_faults_show_two_dialogs_in_the_order_they_came_and_Open_log_folder_opens_the_log_folder_without_closing_the_dialog`
 - **Test:** `CrashReportTests.The_same_fault_again_while_its_report_is_open_shows_no_second_dialog_and_after_it_was_closed_a_new_one`
 - **Test:** `CrashReportTests.A_step_of_the_start_that_throws_ends_the_checking_state_and_shows_the_dialog`
 - **Test:** `CrashReportTests.A_failure_while_the_dialog_is_shown_is_swallowed_after_it_was_logged`

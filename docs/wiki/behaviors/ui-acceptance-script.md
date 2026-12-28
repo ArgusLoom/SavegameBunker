@@ -667,7 +667,7 @@ games", and the caption says that Charlie has no save data yet.
   2. Raise the faulted background task, and then both at once.
 - **Expected:** a dialog titled "Something went wrong" reads "Something went wrong while carrying out that action." (and "…while finishing something in the background."),
   then the innermost error message (or "No further detail was given."), then "SavegameBunker is still running. Check that the last thing you did came out the way you
-  expected before carrying on.", then "The log has the details. If it happens again, include it when you report the problem." The buttons are "Show details" (opens
+  expected before carrying on.", then "The log has the details. If it happens again, include it when you report the problem." The buttons are "Open log folder" (opens
   the log folder and leaves the dialog open) and "Close". Two reports come one after the other in the order they came. The application does not close and shows no stack
   frame (BHV-UI-227, BHV-UI-228, BHV-UI-057).
 

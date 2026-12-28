@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | the unexpected-error dialog says "Open log folder"
+
+Owner decision (07-UAT.md OP-07). The button was "Show details" and opened the log folder. Changed BHV-UI-227. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.
+
 ## [2026-12-28] update | a disconnected backup drive no longer reads as "No backups yet"
 
 Found in the acceptance of Phase 7. BHV-UI-116 puts the offline drive before the layout that could not be checked. Pages touched: `behaviors/ui-shell.md`.

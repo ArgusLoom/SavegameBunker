@@ -1848,8 +1848,8 @@
     <value>The log has the details. If it happens again, include it when you report the problem.</value>
     <comment>Muted closing sentence of the unexpected-error dialog (UI-SPEC artboard 39). Phase 7 draft.</comment>
   </data>
-  <data name="Crash_ShowDetails" xml:space="preserve">
-    <value>Show details</value>
+  <data name="Crash_OpenLogFolder" xml:space="preserve">
+    <value>Open log folder</value>
     <comment>Button of the unexpected-error dialog that opens the log folder and leaves the dialog open.</comment>
   </data>
   <data name="Crash_Close" xml:space="preserve">
