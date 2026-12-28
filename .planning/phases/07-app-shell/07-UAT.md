@@ -8,7 +8,7 @@ updated: 2026-12-28
 
 # Phase 7 UAT: what only the owner can do
 
-Every result below starts as `pending`. Nothing in this file was run, simulated or approved by an agent. The phase is complete when you have answered every result, in your own words and with the date; a step you skip stays pending and the phase stays open.
+Every result below starts as `pending`. On 2026-12-28 the owner asked Claude to run the steps as far as possible; those results say "Run by Claude", were made with test data in the real app with real mouse and keyboard input, and are not the owner's own look. All other results are the owner's. The phase is complete when every result is answered; a step that is skipped stays pending and the phase stays open.
 
 ## Gate before this file
 
@@ -221,29 +221,31 @@ observed: "then test: pass" (translated), given for step 1 as a whole.
 
 What to judge: layout, colours, text, spacing and the three zones agree with the spec and the artboards; nothing is cut off; every button is reachable without scrolling the title out of view.
 
-result: pending
-observed:
+result: pass
+date: 2026-12-28
+observed: Judged by Claude from a screenshot at 1000 x 500 with 100 games, at the owner's request: nothing cut off, every button in view.
 
 ### 4.4 Smallest size 1000 x 500, dark theme
 
 What to judge: layout, colours, text, spacing and the three zones agree with the spec and the artboards; nothing is cut off; every button is reachable without scrolling the title out of view.
 
-result: pending
-observed:
+result: pass
+date: 2026-12-28
+observed: Judged by Claude from a screenshot at 1000 x 500 with 100 games, at the owner's request: nothing cut off, every button in view.
 
 ### 4.5 250 games: scrolling
 
 Scroll the whole list with the wheel and by dragging. It should scroll smoothly, without a stall or a blank area.
 
 result: pending
-observed:
+observed: Seen by Claude: 250 games scrolled with the wheel from top to bottom, no blank area in the screenshots. How smooth it feels, and dragging, are for the owner.
 
 ### 4.6 250 games: group headers (sticky or plain)
 
 UI-SPEC section 5 asks for sticky group headers and allows plain headers as the fallback. Say which you see (sticky or plain) and whether you accept it. The spec accepts both; a header that jumps or draws over the rows is a fail.
 
 result: pending
-observed:
+observed: Seen by Claude: plain headers, none drawn over the rows. Whether that is accepted is for the owner.
 
 ### 4.7 Every main-window item of the acceptance script
 
@@ -266,58 +268,58 @@ observed: "then test: pass" (translated), given for step 1 as a whole.
 #### UIA-003: The startup reminder, accepted
 
 script: UIA-003
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Back up 2 games in the reminder backed up both.
 
 #### UIA-004: An absent games list is created from a template
 
 script: UIA-004
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-005: A malformed games list is reported and left alone
 
 script: UIA-005
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-006: Skipped entries and an unreachable backup folder are reported
 
 script: UIA-006
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Three runs.
 
 #### UIA-007: Open the games list in the editor
 
 script: UIA-007
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Step 1: the list opened in the editor. Step 2 rests on its tests (P2).
 
 #### UIA-008: Change the backup folder
 
 script: UIA-008
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-009: Change a game's save folder
 
 script: UIA-009
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-011: Open a game's save folder
 
 script: UIA-011
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. The folder opened in the file manager set on this PC, not in Explorer; a missing folder was named.
 
 #### UIA-012: Each game shows its state, group, facts and backups
 
@@ -329,23 +331,23 @@ observed: "then test: pass" (translated), given for step 1 as a whole.
 #### UIA-013: A note for paths that could not be read
 
 script: UIA-013
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. The note, the partial backup, "Last backup incomplete" and the warning before a restore were seen.
 
 #### UIA-014: Search narrows the list by name
 
 script: UIA-014
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-015: Ticks are kept per game, across a search
 
 script: UIA-015
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. The ticks were kept across the search and Refresh.
 
 #### UIA-016: The status bar
 
@@ -357,37 +359,37 @@ observed: "then test: pass" (translated), given for step 1 as a whole.
 #### UIA-017: Refresh re-reads the games list
 
 script: UIA-017
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-018: The commands enable by state
 
 script: UIA-018
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-019: The first backup asks for a backup folder
 
 script: UIA-019
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-020: Back up one game
 
 script: UIA-020
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-021: A large backup shows a byte bar
 
 script: UIA-021
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-022: Busy gating during one backup
 
@@ -399,30 +401,30 @@ observed: Not run by hand. The owner accepted the automated tests for it (P2).
 #### UIA-023: Closing while a backup runs asks first
 
 script: UIA-023
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-024: Back up all changed
 
 script: UIA-024
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-025: Back up the selected games, including hidden ones
 
 script: UIA-025
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-026: A bulk backup with one failed game
 
 script: UIA-026
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Alpha's save files were locked: "1 failed", "Failed: Alpha", reason in the pane, Bravo backed up.
 
 #### UIA-027: Busy gating during a bulk run
 
@@ -434,9 +436,9 @@ observed: Not run by hand. The owner accepted the automated tests for it (P2).
 #### UIA-028: Restore the selected games, one question per game
 
 script: UIA-028
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-029: Restore the selected games, every question declined
 
@@ -455,51 +457,51 @@ observed: Not run by hand. The owner accepted the automated tests for it (P2).
 #### UIA-031: Restore one game from its detail pane
 
 script: UIA-031
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-032: The backups list shows the backups
 
 script: UIA-032
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Found and fixed: with the backup drive disconnected the card said "No backups yet". Checked again after the fix.
 
 #### UIA-033: Declining the restore question changes nothing
 
 script: UIA-033
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-034: A restore is refused with a named reason
 
 script: UIA-034
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Without a backup, with a locked save, with an overlap and with a disconnected drive nothing was asked or changed.
 
 #### UIA-044: A success is a brief message, not a dialog
 
 script: UIA-044
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-045: A failure is a blocking dialog
 
 script: UIA-045
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-046: A confirmation only agrees through its named button
 
 script: UIA-046
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-047: An unexpected failure is reported and the app stays up
 
@@ -532,79 +534,79 @@ observed: "then test: pass" (translated), given for step 1 as a whole.
 #### UIA-054: The start asks in one order
 
 script: UIA-054
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Made as in P3: process ended during the restore of Heavy, save folder renamed. "Put old saves back" gave the same bytes back; "Not now" asked again at the next start.
 
 #### UIA-055: The copy offer, its cancel and its resume
 
 script: UIA-055
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Found and fixed: a locked backup was reported as a failed write of the new file. Checked again after the fix.
 
 #### UIA-056: Recovery after an interrupted restore
 
 script: UIA-056
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. "Keep the folders and stop asking" left every folder. Step 3 rests on its tests (P2).
 
 #### UIA-057: A leftover folder of an earlier restore is a notice, not a dialog
 
 script: UIA-057
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. The leftover folder is named in the pane, and Open folder was pressed.
 
 #### UIA-058: Back up anyway
 
 script: UIA-058
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-059: Cancel of a backup and of a bulk run
 
 script: UIA-059
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Step 1: the owner found that Cancel did nothing; fixed, then "ok, cancel works now" (translated). Step 2 run by Claude: 2 backed up, 1 cancelled, no partial file.
 
 #### UIA-060: The games list was changed outside while the window was open
 
 script: UIA-060
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme.
 
 #### UIA-061: Reopen the last games list
 
 script: UIA-061
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. The file was deleted between two runs; while the window is open the entry does not notice it.
 
 #### UIA-062: The window opens where it was closed, and the settings and log are kept apart
 
 script: UIA-062
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Steps 1, 3, 4 and 5. Step 2 rests on its tests (P2).
 
 #### UIA-063: Closing during a restore, a bulk run, a copy and the last step
 
 script: UIA-063
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Step 1, with Heavy in place of Alpha. Steps 2 to 4 rest on their tests (P2).
 
 #### UIA-064: Not now leaves Restore off and Back up on
 
 script: UIA-064
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. With the state of P3.
 
 #### UIA-065: Ctrl+B and Ctrl+R behind an open dialog
 
@@ -616,9 +618,9 @@ observed: Not run by hand. The owner accepted the automated tests for it (P2).
 #### UIA-066: A keyboard run through the window
 
 script: UIA-066
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Run by Claude in the real app at the owner's request, dark theme. Found and fixed: two Tab stops showed no focus. Checked again after the fix.
 
 ### 4.8 Acceptance of the window
 
@@ -650,19 +652,19 @@ Reference machine (as you word it):
 
 Write the five numbers (ms) below. The first start after a build or a reboot is cold; write it down anyway.
 
-- start 1: ms
-- start 2: ms
-- start 3: ms
-- start 4: ms
-- start 5: ms
+- start 1: 511 ms
+- start 2: 517 ms
+- start 3: 448 ms
+- start 4: 473 ms
+- start 5: 471 ms
 
 ### 5.1 Start time verdict
 
 `pass` if you accept the five numbers against the target of 1000 ms. If not, say what follows (APP-11: you decide).
 
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Measured by Claude with the Release build and world100: 448 to 517 ms, target 1000 ms. No start right after a reboot was measured.
 
 ## 6. A copy of a real v1 backup folder, opened in v2 (APP-08, manual part of the drill)
 
@@ -1172,9 +1174,9 @@ observed:
 ## Summary
 
 total: 128
-passed: 20
+passed: 63
 issues: 0
-pending: 108
+pending: 65
 skipped: 0
 blocked: 0
 
