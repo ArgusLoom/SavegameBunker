@@ -49,7 +49,7 @@ that touches your saves. Your games list and your backups carry over.
 - A save folder that is a link to another place keeps its link: the restore happens where the link
   points. 1.0.2 replaced the link with an ordinary folder.
 - Status now compares your save files one by one with the list inside the latest backup, by name,
-  size and time, instead of the newest file date with the time of the backup.
+  size and time. 1.0.2 only compared the newest date in the save folder with the time of the backup.
 
 ### Upgrading from 1.0.x
 
@@ -74,12 +74,12 @@ and keeps working with your games list and your backups. Before and after you sw
   before your first restore in 2.0.0 — otherwise that restore keeps the old save folder beside the
   new one and says that it may hold saves that are in no backup.
 - If you did not delete it and backed up in 1.0.2 again, 2.0.0 can still restore that backup. If the
-  saves changed in between, it asks first and says what is different about it. It cannot restore it if files were only deleted since the 2.0.0
-  backup, if you renamed the backup file, if a changed save carries an older time than the 2.0.0
-  backup, or if the PC's clock was set back in between. You can then still copy the files out of the
-  ZIP by hand.
-- The safety copies 2.0.0 makes look like ordinary backups to 1.0.2, so restoring several
-  games in 1.0.2 can pick one as the latest backup. Check the list when you restore.
+  saves changed in between, it asks first and says what is different about it. It cannot restore it
+  if files were only deleted since the 2.0.0 backup, if you renamed the backup file, if a changed
+  save carries an older time than the 2.0.0 backup, or if the PC's clock was set back in between.
+  You can then still copy the files out of the ZIP by hand.
+- The safety copies 2.0.0 makes look like ordinary backups to 1.0.2, so restoring several games in
+  1.0.2 can pick one as the latest backup. Check the list when you restore.
 
 ### Good to know
 
