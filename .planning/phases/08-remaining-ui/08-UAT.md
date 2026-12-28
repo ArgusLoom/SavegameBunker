@@ -301,9 +301,9 @@ date: 2026-12-28
 
 **Live change of the Windows theme** (steps 3 and 4) was not tried by an agent.
 
-result: pending
-observed:
-date:
+result: pass
+observed: "ok, everything fits" (translated), also for the live change of the Windows theme.
+date: 2026-12-28
 
 ### 15. D-02: a restore was interrupted, so nothing of that game is deleted
 
@@ -481,8 +481,8 @@ date:
 ## Summary
 
 - total: 26
-- pending: 12
-- pass or confirm: 13
+- pending: 11
+- pass or confirm: 14
 - fail or change: 1
 - not possible: 0
 
