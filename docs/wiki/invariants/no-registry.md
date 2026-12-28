@@ -8,7 +8,7 @@ sources:
   - src/SavegameBunker/Services/KnownGamesScanner.cs#L7-L22@v1.0.2
   - src/SavegameBunker/Services/PathResolver.cs#L6-L24@v1.0.2
   - src/SavegameBunker/Services/KnownFolders.cs#L5-L19@v1.0.2
-  - SPEC.md#scope-v1
+  - SPEC.md#scope
   - SPEC.md#non-goals-explicitly-out-of-scope
   - docs/DECISIONS.md#scope
 verified_by:
@@ -25,7 +25,7 @@ Backup, restore and every other action work the same whether or not the game is 
 
 ## Why
 
-[SPEC, scope](../../../SPEC.md#scope-v1) says save data outlives an uninstall and that archiving the saves
+[SPEC, scope](../../../SPEC.md#scope) says save data outlives an uninstall and that archiving the saves
 of a game you just removed is a primary use case. The
 [non-goals](../../../SPEC.md#non-goals-explicitly-out-of-scope) drop launching (the Steam library, the
 Start menu and the desktop already do it), uninstalling (Windows Apps and Features does it) and

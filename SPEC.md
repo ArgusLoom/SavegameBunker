@@ -1,18 +1,20 @@
 # SavegameBunker – Specification
 
-**Revised 2026-12-23.**
+**Revised 2026-12-28.**
 
 ## Purpose
 Windows 11 application that keeps a list of PC games in one window and does two things with each of
 them: back up its save data as a ZIP to a folder the user chooses, and restore a chosen backup again.
 
-## Scope (v1)
-- Game list maintained by the user, from the UI or by hand. The only detection is **Scan**, which
+## Scope
+This file describes version 2. The text that describes version 1.0.x is `SPEC.md` at tag `v1.0.2`.
+
+- Game list maintained by the user, from the UI or by hand. The only detection is **Find games**, which
   checks the bundled known-games table against this PC and offers what it finds; games outside that
   table are never detected.
 - The backup destination is user-configurable and may be any folder, including one on the same disk
   as the save data.
-- Backup and restore are both in v1. A backup that has never been restored is an unverified backup,
+- Backup and restore ship together. A backup that has never been restored is an unverified backup,
   so the round trip is the core feature and ships as one unit.
 - Every action works regardless of whether the game is currently installed. Save data outlives an
   uninstall, and archiving the saves of a game you just removed is a primary use case.
@@ -46,17 +48,16 @@ number of catalogs.
 
 Fields:
 - `backupRoot`: destination folder for all backups. Absolute (`E:/SavegameBunkerBackups`) or relative to
-  the catalog file. Supports the same variables as `saveDirTemplate`. Optional. A path with a root but
-  no drive (`/backups`) or a drive but no root (`E:backups`) is neither: Windows resolves it against the
-  app's current drive or that drive's current folder, so the result depends on how the app was started.
-  This is v1's behaviour and stays so by owner decision (2026-12-10, code review WR-03); write a full
-  path such as `E:/backups`, or a relative one such as `backups`.
+  the catalog file. Supports the same variables as `saveDirTemplate`. Optional. A drive without a root
+  (`E:backups`) is refused as not a full path. A root without a drive (`/backups`) is resolved against
+  the drive the app is currently on, so the result depends on how the app was started; write a full path
+  such as `E:/backups`, or a relative one such as `backups`.
 - `games[].id`: stable internal key, used as the backup subfolder name. Restricted to `a-z`, `0-9`
   and `-`, so it can never escape `backupRoot`.
 - `games[].displayName`: name shown in the UI
-- `games[].saveDirTemplate`: absolute path with Windows environment variables (`%APPDATA%`,
-  `%LOCALAPPDATA%`, `%USERPROFILE%`) and the pseudo-variables `%DOCUMENTS%` and `%SAVEDGAMES%`.
-  It names **one** directory — see *Why one save directory per entry* below
+- `games[].saveDirTemplate`: absolute path, optionally with `%APPDATA%`, `%LOCALAPPDATA%`,
+  `%USERPROFILE%`, `%DOCUMENTS%` or `%SAVEDGAMES%`. No other variable is expanded: a path that names
+  one is reported as unusable. It names **one** directory — see *Why one save directory per entry* below
 
 **Forward slashes are accepted and preferred in every path.** Windows APIs take `/` as a separator,
 and it removes JSON's one genuine hand-editing hazard: `"C:\\Users\\..."` requires doubling every
@@ -64,9 +65,8 @@ backslash and is the mistake everyone makes. Both forms work; the seeded templat
 form. Paths are normalised on load.
 
 `%DOCUMENTS%` is not a Windows environment variable. It is substituted from
-`SpecialFolder.MyDocuments` before the rest is expanded, because Windows 11 with OneDrive Known
-Folder Move relocates Documents to `%USERPROFILE%\OneDrive\Documents` — a hardcoded
-`%USERPROFILE%\Documents` is wrong on those machines.
+`SpecialFolder.MyDocuments`, because Windows 11 with OneDrive Known Folder Move relocates Documents to
+`%USERPROFILE%\OneDrive\Documents` — a hardcoded `%USERPROFILE%\Documents` is wrong on those machines.
 
 `%SAVEDGAMES%` is not one either, and unlike Documents it has no `SpecialFolder` member at all — it
 is read from `SHGetKnownFolderPath(FOLDERID_SavedGames)`, a P/Invoke into `shell32`. It exists for
@@ -80,7 +80,7 @@ normally sit *inside* the profile and the longest match is the portable one.
 `saveDirTemplate` names a single directory. Some games do split their data — saves in Documents,
 settings in `%LOCALAPPDATA%` — and a list of named sources was designed for this: one archive per
 backup with a subfolder per source and an in-archive manifest mapping subfolders back to templates.
-It was rejected for v1 on two grounds. Most apparent splits are not splits: Bethesda, Paradox,
+It is rejected on two grounds. Most apparent splits are not splits: Bethesda, Paradox,
 Larian and the `Saved Games` titles all keep everything under one parent folder, and naming that
 parent covers both. The genuine exceptions hold *settings*, whose loss costs a few adjusted sliders
 rather than progress. Against that, N directories mean N swaps during restore, and restore's
@@ -93,44 +93,44 @@ The file supports `//` comments and trailing commas, so the seeded template can 
 **Comments do not survive a write from the app** (adding a game re-serialises the file); the
 template says so where the user will read it.
 
-> **v2.0 writer rules (D-01 to D-07, CAT-05).** The app rewrites the catalog only when that cannot lose
-> a hand edit.
-> - **A changed file is never overwritten (D-01, D-02).** A save goes ahead only when the file on disk is
->   byte-identical to what the session loaded or last wrote. Otherwise nothing is written or merged, the
->   change is not applied, and the catalog is reloaded so the user sees the other edit and repeats the
->   action. Refusing and reloading cannot silently merge two states, which re-applying onto the fresh file
->   could.
-> - **A safety copy comes first (D-03 to D-05).** Before the first write to an existing catalog, and again
->   before the first write after a reload adopts a version of the file the session did not write (a hand
->   edit made while the app runs), the current file is copied byte for byte to `<catalog file name>.bak`
->   beside it, replacing an older one, so the comments the rewrite drops stay in the `.bak`. Other writes
->   leave it alone, and a reload that finds the bytes the session itself wrote does not count as a new
->   version, so the `.bak` always holds the file as it was before the app last changed a version of it. It
->   is written through a temp file and a rename like the catalog itself, and if it cannot be written the
->   catalog is not written either. Seeding an absent catalog needs no `.bak`.
-> - **Unknown fields are kept.** A field this version does not know, in the file or in a game's entry, is
->   written back unchanged; it may be the user's note or belong to a newer version.
-> - **Damaged entries block a save (D-06).** If the last load dropped an entry, every save is refused: a
->   rewrite would drop the entry for good, which is a lost hand edit. The refusal names the damaged lines.
->   A reload that comes back clean lifts the block. The changed-file check runs first, so a user who fixed
->   the file and did not refresh gets the reload instead of a stale refusal. An unresolvable `backupRoot`
->   alone does not block, because it is written back unchanged.
-> - **A malformed catalog is never written (D-07).** The session has no games and no baseline, so no save
->   can arise.
-> - **A catalog that is a link is written at its target** and the link stays a link; a read-only or locked
->   catalog is refused with the file left as it was (CAT-05).
->
-> Documented limit (F3): the byte comparison runs once at the start of a save and again right before the
-> first write, after the slow layout check, and the safety copy is cut from the bytes the second comparison
-> read. An editor that saves between that second comparison and the replace is not detected; the window is a
-> few milliseconds, and the `.bak` still holds the bytes that were on disk when the comparison passed.
+The app rewrites the catalog only when that cannot lose a hand edit:
+
+- **A changed file is never overwritten.** A save goes ahead only when the file on disk is
+  byte-identical to what the session loaded or last wrote. Otherwise nothing is written or merged, the
+  change is not applied, and the catalog is reloaded so the user sees the other edit and repeats the
+  action. Refusing and reloading cannot silently merge two states, which re-applying onto the fresh file
+  could.
+- **A safety copy comes first.** Before the first write to an existing catalog, and again before the
+  first write after a reload adopts a version of the file the session did not write (a hand edit made
+  while the app runs), the current file is copied byte for byte to `<catalog file name>.bak` beside it,
+  replacing an older one, so the comments the rewrite drops stay in the `.bak`. Other writes leave it
+  alone, and a reload that finds the bytes the session itself wrote does not count as a new version, so
+  the `.bak` always holds the file as it was before the app last changed a version of it. It is written
+  through a temp file and a rename like the catalog itself, and if it cannot be written the catalog is
+  not written either. Seeding an absent catalog needs no `.bak`.
+- **Unknown fields are kept.** A field this version does not know, in the file or in a game's entry, is
+  written back unchanged; it may be the user's note or belong to a newer version.
+- **Damaged entries block a save.** If the last load dropped an entry, every save is refused: a
+  rewrite would drop the entry for good, which is a lost hand edit. The refusal names the damaged lines.
+  A reload that comes back clean lifts the block. The changed-file check runs first, so a user who fixed
+  the file and did not refresh gets the reload instead of a stale refusal. An unresolvable `backupRoot`
+  alone does not block, because it is written back unchanged.
+- **A malformed catalog is never written.** The session has no games and nothing to compare with, so no
+  save can arise.
+- **A catalog that is a link is written at its target** and the link stays a link; a read-only or locked
+  catalog is refused with the file left as it was.
+
+Documented limit: the byte comparison runs once at the start of a save and again right before the
+first write, after the slow layout check, and the safety copy is cut from the bytes the second comparison
+read. An editor that saves between that second comparison and the replace is not detected; the window is a
+few milliseconds, and the `.bak` still holds the bytes that were on disk when the comparison passed.
 
 ### Why JSON and not XML or INI
 XML removes the backslash problem but costs roughly three times the typing per entry and introduces
 its own escaping (`&`, `<`). INI would be the most hand-editable format for a flat list of two-field
 records — no quoting, no escaping, native comments, section name *is* the id — but there is no INI
-parser in the BCL, and the zero-dependency rule would mean hand-rolling one. Given that the in-app
-"Add game" dialog makes hand-editing optional rather than mandatory, hand-editing ergonomics is a
+parser in the BCL, and the engine takes no package, so it would mean hand-rolling one. Given that the
+"Add a game" dialog makes hand-editing optional rather than mandatory, hand-editing ergonomics is a
 second-order criterion, and accepting forward slashes removes the only first-order JSON problem at a
 cost of two lines. JSON also keeps `System.Text.Json`, universal editor support and validation.
 
@@ -140,48 +140,49 @@ Resolution is stateless, in this order:
 1. A path passed on the command line — `SavegameBunker.exe D:\retro-games.json`
 2. Otherwise `games.json` next to the executable
 
-The loaded path is always visible in the UI, so it is never ambiguous which catalog is being edited
-or backed up. One executable therefore drives any number of independent catalogs, each with its own
-`backupRoot` and its own backups.
+The status bar names the loaded file, with the full path as its tooltip, so it is never ambiguous which
+catalog is being edited or backed up. One executable therefore drives any number of independent
+catalogs, each with its own `backupRoot` and its own backups.
 
-> **v2.0: Reopen, never an automatic load (OD2, APP-09, Phase 7).** The order above does not change. The previous
-> run's catalog is kept in `settings.json` only to be offered: the Settings menu has "Reopen last games list",
-> which names the file and is off when there is no offer, when the offer is the list that is open, when its
-> file is gone and while something runs. A start never reads the offer, so a settings file can never choose
-> which catalog loads. Choosing it loads that list through the steps of the start (the report of damaged
-> entries included, no recovery, no reminder) and turns the list that was open into the offer.
+The previous run's catalog is only offered again, never loaded by itself. The Settings menu has "Reopen
+last games list", which names the file and is off when there is no offer, when the offer is the list
+that is open, when its file is gone and while something runs. A start never reads the offer, so a
+settings file can never choose which catalog loads. Choosing it loads that list through the steps of the
+start (the report of damaged entries included, no recovery, no reminder) and turns the list that was
+open into the offer.
 
-### Why there is no settings.json
-Separating settings from data is right as soon as settings exist. In v1 the only configurable value
-is `backupRoot`, and that belongs to the catalog rather than to the machine: pointing the app at a
-different catalog should bring that catalog's backup destination with it. The one genuinely
-machine-level candidate — "remember the last catalog opened" — does not exist because resolution is
-stateless by design. A `settings.json` in v1 would be a file with nothing correct to put in it.
-It earns its existence in v2, when machine-level preferences (window state, logging, a remembered
-catalog) actually appear.
+### Settings and the log
+Preferences that belong to the machine live in `%LOCALAPPDATA%\SavegameBunker\settings.json`. It holds
+`windowState` (`left`, `top`, `width`, `height`, `maximized`, `lastGame`), `lastCatalog` (the Reopen
+offer) and `logLevel` (`error`, `warning`, `info` or `debug`, default `info`), and nothing else.
+`backupRoot` is not in it, because it belongs to the catalog and not to the machine: pointing the app at
+a different catalog brings that catalog's backup destination with it. No setting chooses which catalog
+loads.
 
-> **v2.0: `settings.json` and the log (OD2, OD23, APP-09, APP-10, Phase 7).** The machine-level preferences now
-> exist, so v2 adds `%LOCALAPPDATA%\SavegameBunker\settings.json`. It holds `windowState` (`left`, `top`, `width`,
-> `height`, `maximized`, `lastGame`), `lastCatalog` and `logLevel` (`error`, `warning`, `info` or `debug`, default
-> `info`), and nothing else. `backupRoot` stays in the catalog, because it belongs to the catalog and not to the
-> machine, and no setting chooses which catalog loads.
->
-> - Every entry is optional, so a first start, a hand-trimmed file and a file written by a later version load without a message.
-> - An invalid value falls back to the default of that entry alone, and the log names the entry, never its value.
-> - An entry the app does not know survives a save with its value and its place. A save that changes nothing changes no byte, and the file is replaced atomically, so a crash leaves the old file or the new one.
-> - **No comments (OD23).** The file is documented as comment-free: it is read strictly and written back
->   through a JSON object that cannot keep a comment, so a comment would be lost without a word at the next save. A file with a comment or a
->   trailing comma therefore counts as a file that cannot be read. Such a file is reported once ("The settings file
->   couldn't be read, so default settings are used. The file was left as it is."), the defaults are used, and the file is never written, because
->   the player may have it open in an editor.
-> - A settings file that takes longer than 500 ms to read does not hold the start: the run uses the defaults. The save at exit then reads the
->   file again and changes only what the run noted, so those defaults never replace an entry.
-> - A settings file or a log that cannot be written never keeps the window open and never stops a backup.
->
-> The log is `%LOCALAPPDATA%\SavegameBunker\logs\savegamebunker.log`, written by hand without a logging library, rotated at 1 MB with the newest five files kept, one whole line per entry
-> even from many threads, at the level `logLevel` names. It holds no personal data beyond paths. "Open log folder" in the Settings menu and the link in About open
-> the folder, also before the first entry. The log also holds one `window usable` line per start with the milliseconds from the first line of the start to the first
-> rendered frame.
+- Every entry is optional, so a first start, a hand-trimmed file and a file written by a later version
+  load without a message.
+- An invalid value falls back to the default of that entry alone, and the log names the entry, never its
+  value.
+- An entry the app does not know survives a save with its value and its place. A save that changes
+  nothing changes no byte, and the file is replaced atomically, so a crash leaves the old file or the
+  new one.
+- **No comments.** The file is documented as comment-free: it is read strictly and written back through
+  a JSON object that cannot keep a comment, so a comment would be lost without a word at the next save.
+  A file with a comment or a trailing comma therefore counts as a file that cannot be read. Such a file
+  is reported once ("The settings file couldn't be read, so default settings are used. The file was left
+  as it is."), the defaults are used, and the file is never written, because the player may have it open
+  in an editor.
+- A settings file that takes longer than 500 ms to read does not hold the start: the run uses the
+  defaults. The save at exit then reads the file again and changes only what the run noted, so those
+  defaults never replace an entry.
+- A settings file or a log that cannot be written never keeps the window open and never stops a backup.
+
+The log is `%LOCALAPPDATA%\SavegameBunker\logs\savegamebunker.log`, written by hand without a logging
+library, rotated at 1 MB with the newest five files kept, one whole line per entry even from many
+threads, at the level `logLevel` names. It holds paths, game ids, counts and codes, never file contents,
+and no personal data beyond paths. "Open log folder" in the Settings menu and the link in About open the
+folder, also before the first entry. The log also holds one `window usable` line per start with the
+milliseconds from the first line of the start to the first rendered frame.
 
 ### Catalog bootstrap
 Three cases, deliberately distinct:
@@ -195,66 +196,89 @@ Three cases, deliberately distinct:
 A malformed file is never overwritten by the template. Absent and broken are different situations,
 and silently replacing a broken catalog would destroy the user's own configuration.
 
-> **v2.0: a missing or unreachable folder (CAT-02).** When the catalog's folder does not exist or does not
-> answer, the app reports it and neither creates the folder nor seeds a file somewhere else, because a
-> catalog path on a disconnected drive is the user's catalog, not an empty start. Resolving the path runs
-> behind a time limit (CAT-04), so a dead network share reads as an unreachable folder instead of freezing
-> startup. A catalog file over 4 MiB is reported as malformed before it is read, so a wrong file cannot
-> exhaust memory.
+The download holds no `games.json`: unzipping a new version over an old folder must never replace the
+user's list. A first start therefore finds the file absent and writes the template.
 
-### One copy per user (v2.0)
-> **CAT-06, OD14, OD25, OD22.** Only one copy of the app runs per Windows user. The guard is a named
-> mutex, `Global\SavegameBunker.<user SID>`, so it holds across sessions and two users on one machine do not
-> block each other; a copy that cannot open the mutex because an elevated or other-session copy owns it
-> counts as a second copy. The second copy shows a plain warning box, "SavegameBunker is already running
-> with the games list <path>", and exits with code 0. The path comes from `open-catalog.txt` under
-> `%LOCALAPPDATA%\SavegameBunker`, which the first copy writes at start and removes at exit; a copy that
-> crashed leaves a stale marker until the next start rewrites it, and the notice then names the previous
-> catalog. The box goes through the one file allowed to call `MessageBoxW`, because no window or dispatcher
-> exists yet when it is shown. Two copies would both write the catalog and run operations on one save
-> folder, which the writer rules above cannot make safe.
+A missing folder is a different case again. When the catalog's folder does not exist or does not answer,
+the app reports it and neither creates the folder nor seeds a file somewhere else, because a catalog
+path on a disconnected drive is the user's catalog, not an empty start. Resolving the path runs behind a
+time limit, so a dead network share reads as an unreachable folder instead of freezing startup. A catalog
+file over 4 MiB is reported as malformed before it is read, so a wrong file cannot exhaust memory.
+
+### One copy per user
+Only one copy of the app runs per Windows user. The guard is a named mutex,
+`Global\SavegameBunker.<user SID>`, so it holds across sessions and two users on one machine do not
+block each other; a copy that cannot open the mutex because an elevated or other-session copy owns it
+counts as a second copy. The second copy shows a plain warning box, "SavegameBunker is already running
+with the games list <path>." (or "SavegameBunker is already running." when the path is not known), and
+exits with code 0. The path comes from `open-catalog.txt` under `%LOCALAPPDATA%\SavegameBunker`, which
+the first copy writes at start and clears at exit; a copy that crashed leaves a stale marker until the
+next start rewrites it, and the notice then names the previous catalog. The box goes through the one
+file allowed to call `MessageBoxW`, because no window or dispatcher exists yet when it is shown. Two
+copies would both write the catalog and run operations on one save folder, which the writer rules above
+cannot make safe.
 
 ## Features
 
 ### 1. Catalog
 - The list of games comes from the loaded catalog file and nowhere else.
-- **Backup folder**: the user picks `backupRoot` in a folder dialog and it is written back to the
-  catalog. Until one is set, the first backup asks for it. It can be changed at any time; existing
-  backups under the old root are not moved.
-- **Add game**: the user types a display name and picks the save folder in a folder dialog.
-  SavegameBunker derives an `id` from the name (or takes the known-games table's stored `id` verbatim
-  when the user picked a suggestion), converts the picked path back into a template
+- **Backup folder**: `backupRoot` is written into the catalog. Until one is set, the status bar reads
+  "Backups: not chosen yet · the first backup asks for a folder", and the first backup asks "Where
+  should backups go?"; cancelling that question cancels the backup. A folder that is a save folder, lies
+  inside one or contains one is refused, naming the folder and the game. The folder can be changed at any
+  time with "Change backup folder…". Existing backups are never moved or deleted; the app offers to copy
+  those the new folder lacks (see *Backup destination*).
+- **Add game**: the button opens "Add a game", which asks for a name and a save folder, typed or
+  picked with "Browse…". SavegameBunker derives an `id` from the name (or takes the known-games table's stored `id` verbatim when the user
+  picked a suggestion or typed a known game's name exactly), converts the folder back into a template
   (`%SAVEDGAMES%`, `%DOCUMENTS%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%USERPROFILE%`, longest match
   wins) so the entry stays portable, and appends it to `games.json`. The `id` is not shown or
   edited in the UI — it is an implementation key, and implementation keys stay off the screen. It is
   still validated against `a-z0-9-` (and against Windows reserved device names) and against the
-  ids already in the catalog; a collision is refused by asking for a different display name, never
-  silently renumbered, because the `id` is the name of the folder that will hold their backups.
+  ids already in the catalog; a collision is refused by asking for a different name, never
+  silently renumbered, because the `id` is the name of the folder that will hold their backups. When
+  the backup folder already holds backups under that `id`, the dialog says that they will show up with
+  this game.
 - **Finding the save folder**: a folder picker only helps someone who already knows the path, and
   most players do not. SavegameBunker therefore ships an embedded table of known games — display name and
-  aliases mapped to a `saveDirTemplate` — that the name field autocompletes against; picking a match
-  fills the template. Two properties keep this honest. It is never the only route: browsing is always
+  aliases mapped to a `saveDirTemplate` — that the name field suggests from, the games found on this PC
+  first. A game that is already in the list is marked "In your list" and cannot be picked. Picking a
+  suggestion fills in the folder; it does not replace a folder the user typed unless that folder was
+  refused. Two properties keep this honest. It is never the only route: browsing is always
   available, and a game missing from the table costs nothing but a manual pick. And it is never
-  trusted blindly: the filled template is resolved immediately and the dialog reports what is
-  actually there (file count, size, or "does not exist yet"), so an outdated or simply wrong entry is
-  visible before it is saved rather than discovered at the first backup.
+  trusted blindly: the folder is checked while the dialog is open and the dialog reports what is
+  actually there (file count and size, or no files yet), so an outdated or simply wrong entry is
+  visible before it is saved rather than discovered at the first backup. A folder that does not exist
+  is accepted only when a suggestion filled it in, and the dialog says it does not exist yet. A file, a
+  folder that cannot be read and a folder that overlaps the backup folder are refused; a folder that
+  another game shares, the top of a drive or share and the whole Windows folder get a warning. A link,
+  "Look up the save location on PCGamingWiki", opens a web search in the browser and changes nothing in
+  the form.
 
   This is deliberately close to a non-goal. *Automatic detection of unknown games* stays out of
   scope — nothing outside the table is guessed or matched against the machine. A static shipped
   table is a starting point for typing, and it is the one artifact in the project that decays on its
   own as games change where they save.
-- **Scan**: resolves every known-games entry on this PC and lists the ones whose folder holds at
-  least one file. Entries already in the catalog, and entries whose folder is shared with other
-  titles, are skipped (and can be shown on demand). The user ticks the hits and adds them in one
-  step. Scan only reads; it never adds anything without that confirmation, and it never looks
-  beyond the table.
-- **Open the games list**: opens `games.json` in the system default editor for hand editing. When no
+- **Find games**: checks every known-games entry on this PC, shows how many are checked and found, and
+  can be cancelled. It lists the games whose folder holds at least one file it can read, most recently
+  played first, each ticked. Entries already in the catalog, and entries whose folder is shared with
+  other titles, are left out (and can be shown on demand). The user adds the ticked games in one
+  step; a game that is in the list by then, or whose folder overlaps the backup folder, is left out and
+  named. Find games only reads; it never adds anything without that confirmation, and it never looks
+  beyond the table. When it finds nothing new, it offers "Add a game manually…".
+- **Drop a folder**: one folder dropped onto the window opens "Add a game" with that folder filled in. A
+  file or several items are not accepted.
+- **Change save folder…**: gives a game another save folder and keeps its `id` and name, so its backups
+  stay with it. The folder must exist, be readable and not overlap the backup folder.
+- **Remove from list…**: after a question, removes the entry from the catalog and nothing else. Save
+  data and backups are not deleted.
+- **Open games list**: opens `games.json` in the system default editor for hand editing. When no
   application is associated with `.json`, SavegameBunker opens Explorer with the file selected instead of
   reporting a failure the user can do nothing with.
-- **Refresh**: reloads the catalog from disk and re-reads save-directory status, without restarting.
-  One action, because "does the screen match the file" is one question. Problems in an edited file
-  are reported exactly as they are at startup, and a file that has become malformed leaves the
-  previously loaded list on screen rather than emptying it.
+- **Refresh**: reloads the catalog from disk and checks the games again, without restarting.
+  One action, because "does the screen match the file" is one question. A file that has become
+  malformed or cannot be reached empties the list, and the window says why. Refresh shows no report of
+  damaged entries: they are missing from the list, and the next save is refused with their lines.
 
 ### 2. Save status and backup comparison
 - Per game, resolve `saveDirTemplate` and report whether that directory exists, with file count,

@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | the first half of SPEC.md describes version 2
+
+Purpose to the catalog features are one text; the blocks that started with v2.0 are folded in. The heading `Scope (v1)` is now `Scope`. Pages touched: `invariants/no-registry.md` (two links).
+
 ## [2026-12-28] update | no commit of the v2 branch is named outside the planning files
 
 D-08. Sources and prose name the plan summary, the spike or the date instead, so the pages resolve whatever happens to the history of the branch. Pages touched: the `sources:` of eight pages, `behaviors/restore-swap.md`, `pitfalls/folder-swap-on-windows.md`, `log.md`.
