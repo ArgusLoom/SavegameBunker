@@ -13,7 +13,7 @@ nav = [
   { "Anleitungen" = [
     { "Spielstände sichern" = "how-to/back-up-your-saves.md" },
     { "Einen Spielstand wiederherstellen" = "how-to/restore-a-save.md" },
-    { "Ein Spiel hinzufügen, das Scan nicht findet" = "how-to/add-a-game.md" },
+    { "Ein Spiel hinzufügen" = "how-to/add-a-game.md" },
     { "Den Sicherungsordner ändern" = "how-to/change-the-backup-folder.md" },
     { "Umzug auf einen neuen PC" = "how-to/move-to-a-new-pc.md" },
   ] },

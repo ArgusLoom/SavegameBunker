@@ -1,37 +1,63 @@
 # Spielstände sichern
 
-## Alles sichern, was sich geändert hat
-
-Klicken Sie in der Symbolleiste auf **Back up all changed**. SavegameBunker sichert jedes Spiel, dessen
-**Status**-Spalte anzeigt, dass es seit der letzten Sicherung ungesicherte Änderungen gibt, und
-jedes Spiel, das noch nie gesichert wurde. Bereits aktuelle Spiele werden übersprungen.
-
-## Bestimmte Spiele sichern
-
-1. Markieren Sie die Kontrollkästchen der gewünschten Zeilen, oder nutzen Sie das Kontrollkästchen
-   in der Kopfzeile, um alle sichtbaren Spiele auf einmal zu markieren oder zu entmarkieren.
-2. Klicken Sie auf **Back up**.
-
-Nur die markierten Spiele werden gesichert, unabhängig von ihrem Status.
+Schließen Sie das Spiel, bevor Sie es sichern, damit es keinen Spielstand schreibt, während die App
+liest.
 
 ## Ein einzelnes Spiel sichern
 
-Klicken Sie auf **Back up** in der Zeile dieses Spiels. Das funktioniert unabhängig davon, ob das
-Spiel ausgewählt ist.
+Wählen Sie das Spiel aus und klicken Sie auf **Back up** (Sichern). Sie können auch mit der rechten
+Maustaste auf das Spiel klicken und **Back up** wählen oder **Ctrl+B** drücken.
 
-## Fortschritt beobachten
+## Mehrere Spiele sichern
 
-Bei großen Sicherungen füllt sich ein Fortschrittsbalken entsprechend der tatsächlich
-geschriebenen Bytes, statt nur zu rotieren. Vor dem Start einer Sicherung zeigt SavegameBunker einen
-Hinweis zum freien Speicherplatz, der den freien Platz im Sicherungsordner mit der zu kopierenden
-Datenmenge vergleicht. Das ist rein informativ — es blockiert oder warnt niemals vor einer
-Sicherung, ein knapper Sicherungsordner hält Sie also nicht auf.
+1. Wählen Sie die Spiele mit **Ctrl+Klick** oder **Shift+Klick** aus.
+2. Klicken Sie auf **Back up selected** (ausgewählte sichern).
 
-## Tastenkombination
+## Alle Spiele sichern, die es brauchen
 
-**Ctrl+B** sichert die gerade fokussierte Zeile — ganz ohne Maus.
+Klicken Sie auf die Schaltfläche oben, zum Beispiel **Back up 3 games** (3 Spiele sichern). Sie nimmt
+jedes Spiel, das geändert, noch nie gesichert, unvollständig gesichert oder nicht vollständig geprüft
+ist.
 
-## Wenn noch kein Sicherungsordner festgelegt ist
+Ein fehlgeschlagenes Spiel hält die anderen nicht auf. Eine Zeile oben zählt danach, was gesichert
+wurde, und nennt die Spiele, bei denen es nicht geklappt hat. Sie bleibt stehen, bis Sie sie
+schließen oder etwas anderes starten.
 
-Beim ersten Sichern fragt SavegameBunker, wohin gesichert werden soll, und merkt sich die Antwort.
-Siehe [Den Sicherungsordner ändern](change-the-backup-folder.md).
+## Die erste Sicherung
+
+Wenn noch kein Sicherungsordner festgelegt ist, fragt die App **Where should backups go?** (Wohin
+sollen die Sicherungen?). Wählen Sie mit **Browse…** (Durchsuchen) einen Ordner und klicken Sie auf
+**Use this folder** (diesen Ordner verwenden). Wenn Sie abbrechen, wird nichts gesichert.
+
+## „Already backed up“
+
+Wenn die Spielstände genau mit denen der neuesten Sicherung übereinstimmen, schreibt die App keine
+neue („Already backed up“ heißt „bereits gesichert“). Sie sagt das, zum Beispiel
+**Already backed up · nothing in Example Quest changed since 25 Nov. 2026, 18:30** (bereits
+gesichert, seit diesem Zeitpunkt hat sich in Example Quest nichts geändert).
+
+**Back up anyway** (trotzdem sichern) schreibt auf jeden Fall eine neue Sicherung. Sie finden es in
+dieser Meldung und im Rechtsklick-Menü des Spiels. Nutzen Sie es, wenn Sie eine weitere Kopie mit
+dem heutigen Datum möchten oder der letzten nicht trauen.
+
+## Fortschritt und Abbrechen
+
+Während eine Sicherung läuft, zeigt der obere Bereich des Fensters, wie viel erledigt ist und wie
+schnell es geht. Klicken Sie auf **Cancel** (Abbrechen), um sie zu stoppen. Eine abgebrochene
+Sicherung hinterlässt keine halb geschriebene ZIP-Datei.
+
+## Wenn eine Datei nicht gelesen werden kann
+
+Ein laufendes Spiel oder fehlende Zugriffsrechte können eine Datei gesperrt halten. Die Sicherung
+enthält dann die anderen Dateien, und die App sagt das, zum Beispiel
+**Backed up Example Quest, but 2 files couldn't be read.** (Example Quest wurde gesichert, aber 2
+Dateien konnten nicht gelesen werden).
+
+- Das Spiel zeigt dann **Last backup incomplete** (letzte Sicherung unvollständig) oder
+  **Not fully checked** (nicht vollständig geprüft), es sei denn, eine frühere vollständige Sicherung
+  stimmt noch mit Ihren Spielständen überein.
+- Die Sicherung bleibt in der Liste und Sie können sie wiederherstellen, aber sie zählt nie als
+  vollständige Sicherung.
+- Schließen Sie das Spiel und sichern Sie erneut.
+
+Wenn gar keine Datei gelesen werden kann, wird keine Sicherung erstellt.

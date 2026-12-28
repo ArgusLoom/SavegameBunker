@@ -1,60 +1,128 @@
 # Einen Spielstand wiederherstellen
 
-## Ein einzelnes Spiel wiederherstellen
+Beim Wiederherstellen wird der gesamte Spielstand-Ordner eines Spiels durch den Inhalt einer
+Sicherung ersetzt. Schließen Sie vorher das Spiel.
 
-Klicken Sie auf **Restore** in der Zeile dieses Spiels. Es öffnet sich das Fenster
-**Restore — _Spielname_** mit allen Sicherungen für dieses Spiel, neueste zuerst. Wählen Sie eine
-aus. SavegameBunker geht dann so vor:
+## Eine Sicherung wiederherstellen
 
-1. Schreibt zuerst eine Sicherheitskopie Ihrer **aktuellen** Spielstände.
-2. Entpackt die gewählte Sicherung in einen temporären Ordner neben Ihren Spielständen.
-3. Benennt den alten Spielstand-Ordner beiseite.
-4. Benennt den neuen Ordner an dessen Stelle und entfernt danach die beiseitegelegte Kopie.
+1. Wählen Sie das Spiel aus. Seine Sicherungen stehen rechts, die neueste zuerst. Eine lange Liste
+   ist gekürzt; eine Schaltfläche wie **Show older backups (12 more)** (ältere Sicherungen anzeigen,
+   12 weitere) zeigt den Rest.
+2. Klicken Sie neben der gewünschten Sicherung auf **Restore…** (Wiederherstellen).
+3. Lesen Sie die Frage und klicken Sie auf **Restore backup** (Sicherung wiederherstellen).
 
-Diese Reihenfolge ist wichtig: Ihre aktuellen Spielstände werden erst gelöscht, nachdem bereits
-eine Sicherheitskopie davon im Sicherungsordner geschrieben wurde.
+Um die neueste vollständige Sicherung wiederherzustellen, klicken Sie mit der rechten Maustaste auf
+das Spiel und wählen Sie **Restore newest backup…** (neueste Sicherung wiederherstellen) oder drücken
+Sie **Ctrl+R**.
 
-Vor Schritt 2 fragt SavegameBunker nach einer Bestätigung. Wählen Sie dort **Cancel**, ändert sich
-nichts: Ihre Spielstände bleiben, wie sie sind, und die Sicherheitskopie aus Schritt 1 wird wieder
-entfernt.
+## Was die Frage sagt
 
-SavegameBunker stellt kein Spiel wieder her, dessen Spielstand-Ordner Ihren Sicherungsordner enthält —
-eine Wiederherstellung ersetzt den gesamten Spielstand-Ordner und würde die Sicherungen mit
-löschen. Verlegen Sie den Sicherungsordner vorher an einen anderen Ort
-([Sicherungsordner ändern](change-the-backup-folder.md)).
+Die Frage nennt die Sicherung mit Datum, Alter und Größe sowie den Ordner, der ersetzt wird. Sie kann
+Sie außerdem warnen:
 
-Falls die Spielstand-Dateien auf der Festplatte neuer sind als die gewählte Sicherung, warnt
-SavegameBunker vor dem Fortfahren — Sie könnten gerade aktuelleren Fortschritt überschreiben. Diese
-Prüfung vergleicht Dateizeitstempel, nicht den Inhalt, sodass eine falsch eingestellte Systemuhr
-diese Warnung gelegentlich auslösen kann, obwohl eigentlich alles in Ordnung ist.
+- dass das Wiederherstellen alles rückgängig macht, was Sie seit der Sicherung gespielt haben, wenn
+  Ihre Spielstände neuer sind;
+- dass der Spielstand-Ordner eine Verknüpfung ist, und auf welchen Ordner sie zeigt;
+- dass die Sicherung unvollständig ist, sodass die Dateien fehlen werden, die nicht gelesen werden
+  konnten;
+- dass die Dateiliste in der Sicherung nicht zu ihren Dateien passt.
 
-## Ein altes Backup löschen
+Die Standardschaltfläche ist **Cancel** (Abbrechen). Nach **Cancel** wurde nichts geschrieben.
 
-Jede Zeile im Wiederherstellen-Fenster hat eine Lösch-Schaltfläche. Nach einer Bestätigung wird
-genau dieses eine Archiv aus dem Sicherungsordner entfernt — die ZIP-Datei auf der Festplatte
-wird gelöscht, nicht nur der Listeneintrag. Das ist endgültig. Sonst wird nichts angerührt:
-andere Sicherungen des Spiels und die Spielstände des Spiels bleiben, wie sie sind.
+## Was nach Restore backup passiert
 
-Die Lösch-Schaltfläche ist deaktiviert, solange in diesem Fenster eine Wiederherstellung läuft.
+1. Die Sicherheitskopie: Die App sichert zuerst Ihre aktuellen Spielstände. Wenn eine Sicherung sie
+   bereits enthält, dient diese als Kopie. Schlägt die Kopie fehl, bricht die Wiederherstellung ab
+   und nichts ändert sich.
+2. Entpacken und prüfen: Die gewählte Sicherung wird neben Ihrem Spielstand-Ordner entpackt und
+   geprüft.
+3. Tauschen: Der alte Ordner wird beiseitegeschoben und der neue tritt an seine Stelle.
+4. Aufräumen: Der alte Ordner wird nur dann gelöscht, wenn nachgewiesen ist, dass die
+   Sicherheitskopie jede Datei darin enthält.
 
-## Mehrere Spiele auf einmal wiederherstellen
+Bis zum Tausch können Sie auf **Cancel** klicken. Der Tausch dauert ein paar Sekunden und kann nicht
+gestoppt werden.
 
-1. Markieren Sie die gewünschten Spiele.
-2. Klicken Sie auf **Restore**.
+## Was das Ergebnis sagt
 
-SavegameBunker stellt für jedes markierte Spiel die jeweils neueste Sicherung wieder her, eine nach
-der anderen, und fragt für jede einzeln um Bestätigung. Das Bestätigen eines Spiels startet nicht
-im Stillen das nächste — Sie behalten bei jedem einzelnen Spiel die Kontrolle.
+Nach einer Wiederherstellung nennt die App das Spiel und die Sicherung, aus der wiederhergestellt
+wurde. Wenn es etwas zu kopieren gab, sagt sie auch, dass Ihre Spielstände von vor der
+Wiederherstellung als neueste Sicherung aufbewahrt werden. **Show in folder** (im Ordner anzeigen)
+öffnet diese Kopie, und die Liste der Sicherungen markiert sie, bis Sie die App schließen.
 
-## Tastenkombination
+Wenn nicht nachgewiesen werden konnte, dass der alte Ordner vollständig in der Sicherheitskopie
+steckt, oder wenn er sich nicht löschen ließ, bleibt er neben dem Spielstand-Ordner liegen. Die
+Details des Spiels nennen ihn und bieten **Open folder** (Ordner öffnen) an. Er kann Spielstände
+enthalten, die in keiner Sicherung stehen. Prüfen Sie ihn deshalb, bevor Sie ihn löschen.
 
-**Ctrl+R** stellt die gerade fokussierte Zeile wieder her.
+Schlägt die Wiederherstellung fehl, sagt die App, warum. Ein Fehler vor dem Tausch lässt Ihre
+Spielstände so, wie sie waren.
 
-## Spielstände zwischen PCs oder Konten verschieben
+## Wenn eine Wiederherstellung nicht startet
 
-Die Wiederherstellung auf **demselben PC und demselben Konto**, auf dem die Sicherung erstellt
-wurde, funktioniert immer. Ein auf einem anderen PC oder einem anderen Steam-Konto
-wiederhergestellter Spielstand kann vom Spiel selbst abgelehnt werden — viele Spiele binden
-Spielstände an eine Steam-ID oder eine Prüfsumme. SavegameBunker legt die Dateien exakt so zurück, wie
-sie gesichert wurden; es kann das Spiel nicht dazu bringen, sie zu akzeptieren. Siehe
-[Umzug auf einen neuen PC](move-to-a-new-pc.md) für Ansätze, die einen Versuch wert sind.
+- Das Sicherungslaufwerk ist nicht angeschlossen.
+- Der Spielstand-Ordner ist das Stammverzeichnis eines Laufwerks, oder der Ordner, der ihn enthalten
+  soll, fehlt. Starten Sie auf einem neuen PC das Spiel einmal, damit es seine Ordner anlegen kann.
+- Der Spielstand-Ordner überschneidet sich mit dem Sicherungsordner. Siehe
+  [Den Sicherungsordner ändern](change-the-backup-folder.md).
+- Ein Spiel hat den Spielstand-Ordner noch geöffnet. Schließen Sie es und versuchen Sie es erneut.
+
+## Mehrere Spiele wiederherstellen
+
+1. Wählen Sie die Spiele mit **Ctrl+Klick** oder **Shift+Klick** aus.
+2. Klicken Sie auf **Restore newest backups…** (neueste Sicherungen wiederherstellen).
+3. Antworten Sie für jedes Spiel: **Restore backup**, **Skip this game** (dieses Spiel überspringen)
+   oder **Cancel all** (alle abbrechen).
+
+**Cancel all** ist die Standardschaltfläche. Jedes Spiel erhält seine neueste vollständige Sicherung.
+Ein Spiel ohne eine solche oder mit einer unterbrochenen Wiederherstellung wird ausgelassen und
+genannt.
+
+## Nach einer Unterbrechung
+
+Wenn ein Absturz oder ein Stromausfall eine Wiederherstellung unterbricht, meldet der nächste Start
+**A restore was interrupted** (eine Wiederherstellung wurde unterbrochen). Je nachdem, was die App auf
+der Festplatte vorfindet, bietet sie einige dieser Möglichkeiten an:
+
+- **Finish restore** (Wiederherstellung abschließen) setzt die gewählte Sicherung ein.
+- **Put old saves back** (alte Spielstände zurücklegen) kehrt zu den Spielständen zurück, die Sie vor
+  der Wiederherstellung hatten.
+- **Keep the folders and stop asking** (Ordner behalten und nicht mehr fragen) lässt jeden Ordner, wo
+  er ist. Diese Möglichkeit wird immer angeboten.
+
+Mit **Open folder** (Ordner öffnen) können Sie zuerst nachsehen. **Not now** (jetzt nicht) ändert
+nichts, und die Frage kommt beim nächsten Start wieder. Solange Sie die Sache nicht erledigt haben,
+können Sie dieses Spiel nicht wiederherstellen, aber weiterhin sichern. Wenn nichts verloren gehen
+kann, räumt die App auf, ohne zu fragen.
+
+## Eine Sicherung löschen
+
+1. Klicken Sie neben der Sicherung auf die Lösch-Schaltfläche (den Papierkorb).
+2. Klicken Sie auf **Delete backup** (Sicherung löschen).
+
+Das entfernt genau diese eine ZIP-Datei endgültig aus dem Sicherungsordner. Ihre anderen Sicherungen
+und Ihre Spielstände bleiben, wie sie sind. Die App löscht alte Sicherungen nicht von selbst. Solange
+eine Wiederherstellung des Spiels nicht abgeschlossen ist, können seine Sicherungen nicht gelöscht
+werden.
+
+## Wenn Sie zur Version 1 zurückgegangen sind
+
+### Die Dateiliste passt nicht
+
+Die Frage kann eine weitere Zeile enthalten: „The list of files in this backup does not match its
+files.“ (Die Dateiliste dieser Sicherung passt nicht zu ihren Dateien.) Das passiert zum Beispiel,
+wenn Version 1 der App Spielstände sichert, die sie aus einer Sicherung der Version 2
+wiederhergestellt hat, und auch andere Ursachen sind möglich. Die App ignoriert die Liste dann: Sie
+kann jede Datei auf Beschädigung prüfen, aber nicht, ob Dateien fehlen oder ersetzt wurden.
+
+### Der Ordner .savegamebunker
+
+Wenn Version 1 eine Sicherung der Version 2 wiederherstellt, hinterlässt sie im Spielstand-Ordner
+einen Ordner `.savegamebunker`. Löschen Sie diesen Ordner, bevor Sie mit Version 2 wiederherstellen.
+Sonst behält die App Ihren alten Spielstand-Ordner neben dem neuen.
+
+## Andere PCs und Konten
+
+Ein Spiel kann einen Spielstand von einem anderen PC oder einem anderen Konto ablehnen, weil viele
+Spiele Spielstände an ein Konto binden. Die App legt die Dateien exakt zurück; sie kann das Spiel
+nicht dazu bringen, sie zu akzeptieren. Siehe [Umzug auf einen neuen PC](move-to-a-new-pc.md).
