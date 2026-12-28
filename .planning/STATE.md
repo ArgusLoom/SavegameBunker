@@ -5,17 +5,17 @@ milestone_name: Architecture rebuild
 current_phase: 09
 current_phase_name: Cutover
 status: executing
-stopped_at: Completed 09-02-PLAN.md
-last_updated: "2026-12-28T20:17:40.880Z"
+stopped_at: Completed 09-03-PLAN.md
+last_updated: "2026-12-28T20:45:14.693Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: dd866bcc6bade5132cadf02dd26a8d5d8d1f54f8
+state_head: 6a3b5a293a65a347ad1a54593d1e7162633935cc
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 97
-  percent: 90
+  completed_plans: 98
+  percent: 91
 ---
 
 # Project State
@@ -30,14 +30,14 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 3 of 15
+Plan: 4 of 15
 Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [█████████░] 90% of phases
+Progress: [█████████░] 91% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
@@ -260,6 +260,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 09]: 09-01: Restore_Prompt_StaleManifest is a draft in UI-SPEC section 16 until the Phase 9 checkpoint
 - [Phase 09]: v2 restores a v1 backup with a stale manifest only in two shapes (changed saves: newer than the manifest, not newer than the archive name; or only empty folders missing), both with no folder entry and v1 walk order (D-04, 09-02)
 - [Phase 09]: 09-13 must list in 09-UAT.md the three kinds of archive the D-04 rule still lets through (BHV-RESTORE-162); its case 6 names only the question
+- [Phase 09]: 09-03: the status reads a manifest only when it fits its ZIP and is not recognised as a v1 backup with a stale list; otherwise it counts as unreadable (D-04)
+- [Phase 09]: 09-03: branch-only hashes in tracked documents are replaced by plan summaries and reviews (D-08), so the history options of D-02 keep wiki lint green
 
 ## Pending Todos
 
@@ -492,8 +494,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-28T20:17:36.901Z
-**Stopped At:** Completed 09-02-PLAN.md
+**Last Date:** 2026-12-28T20:45:10.794Z
+**Stopped At:** Completed 09-03-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -607,3 +609,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P17 | 20min | 1 tasks | 10 files |
 | Phase 09 P01 | 14min | 2 tasks | 16 files |
 | Phase 09 P02 | 25min | 3 tasks | 10 files |
+| Phase 09 P03 | 14min | 3 tasks | 25 files |
