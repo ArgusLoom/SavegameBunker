@@ -876,3 +876,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-321 — Every dialog has the same gap of 24 on all four sides
 - **Test:** `DialogHostTests.A_dialog_has_the_same_gap_of_24_on_every_side_and_a_border_of_one` (App tests)
 - **Why it matters:** Owner decision, acceptance of Phase 7, 2026-12-28. The library keeps room for a title and a scroll bar this window draws itself, so its gaps were 24 left, 36 right, 42 above and 30 below. The dialog host evens them out, draws the one-unit border in the stronger border colour and dims the window behind by half instead of 30 percent. The surface behind the content still reaches the border, so there is no second frame.
+
+### BHV-UI-322 — A click on Cancel is not lost while the progress moves
+- **Test:** `VerdictBandViewModelTests.A_progress_report_leaves_the_cancel_button_alone` (App tests)
+- **Why it matters:** Owner acceptance of Phase 7, 2026-12-28: Cancel did nothing during a backup of 1 GB. Every progress report gave the band a new list of buttons, so the view built a new Cancel button several times a second, and a click that began on one button and ended on the next was no click. The list now changes only when a button does.

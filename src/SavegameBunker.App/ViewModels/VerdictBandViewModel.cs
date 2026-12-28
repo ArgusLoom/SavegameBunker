@@ -644,7 +644,14 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         Caption = string.IsNullOrEmpty(caption) ? null : caption;
         IconName = icon;
         Tone = tone;
-        Buttons = buttons;
+
+        // Progress comes several times a second. A new list makes the view build new buttons, and a click that began on the old
+        // one is lost, so the list changes only when a button does (BHV-UI-322).
+        if (!Buttons.SequenceEqual(buttons))
+        {
+            Buttons = buttons;
+        }
+
         IsIndeterminate = indeterminate;
         if (kind is not (BandKind.NeedsBackup or BandKind.Blocked))
         {

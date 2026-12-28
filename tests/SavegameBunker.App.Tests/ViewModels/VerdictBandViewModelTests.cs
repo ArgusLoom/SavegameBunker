@@ -243,6 +243,23 @@ public sealed class VerdictBandViewModelTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-322")]
+    public void A_progress_report_leaves_the_cancel_button_alone()
+    {
+        (RowListViewModel rows, VerdictBandViewModel band, _) = Loaded([("a", "Alpha")]);
+        Status(rows, "a", StatusVerdictKind.Changed);
+        band.Apply(Running(OperationKind.Backup, "a"));
+        IReadOnlyList<BandButton> pressed = band.Buttons;
+
+        // A new list makes the view build a new button, and a click that began on the old one is lost.
+        band.Report(new OperationProgress(new OperationId(1), OperationPhase.Packing, 100, 1000, false));
+        band.Report(new OperationProgress(new OperationId(1), OperationPhase.Packing, 200, 1000, false));
+
+        Assert.StartsWith(Fmt(Strings.Row_Percent, "20"), band.Caption, StringComparison.Ordinal);
+        Assert.Same(pressed, band.Buttons);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-131")]
     public void Restoring_names_the_game_and_shows_a_cancel_button()
     {

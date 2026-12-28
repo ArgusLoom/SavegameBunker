@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | Cancel works while the progress moves
+
+Found by the owner in the acceptance of Phase 7. Added BHV-UI-322. Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-28] update | the snackbar stands out
 
 Owner decision in the acceptance of Phase 7: a tint of its own and an accent border (BHV-UI-250). Pages touched: `behaviors/ui-shell.md`.
