@@ -5,16 +5,16 @@ milestone_name: Architecture rebuild
 current_phase: 09
 current_phase_name: Cutover
 status: executing
-stopped_at: Completed 09-09-PLAN.md
-last_updated: "2026-12-28T22:47:42.046Z"
+stopped_at: Completed 09-10-PLAN.md
+last_updated: "2026-12-28T22:54:22.609Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: e85a91292b1b4884266082e3ee6ae54c593a32c7
+state_head: 29194f56e8ea5178bd2e076c713d66db7317dc69
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 104
+  completed_plans: 105
   percent: 96
 ---
 
@@ -30,7 +30,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 10 of 15
+Plan: 11 of 15
 Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
@@ -271,6 +271,7 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 09]: No decision row needed a change for D-04; DECISIONS.md holds the cutover rows and no open marker
 - [Phase 09]: The free-space figure of the build machine is removed from docs/screenshot.png; dates in the picture follow the capturing PC, a retake on en-US would change that
 - [Phase 09]: User guide: bold marks only app texts, keys and the SmartScreen words; 09-10 takes the German texts by the keys listed in 09-09-SUMMARY
+- [Phase 09]: German guide shows the SmartScreen words of a German Windows with the English ones in brackets, and the app's example date in German form
 
 ## Pending Todos
 
@@ -503,8 +504,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-28T22:47:37.548Z
-**Stopped At:** Completed 09-09-PLAN.md
+**Last Date:** 2026-12-28T22:54:15.219Z
+**Stopped At:** Completed 09-10-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -625,3 +626,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 09 P07 | 12min | 2 tasks | 4 files |
 | Phase 09 P08 | 15min | 3 tasks | 6 files |
 | Phase 09 P09 | 10min | 2 tasks | 11 files |
+| Phase 09 P10 | 6min | 2 tasks | 11 files |
