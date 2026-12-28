@@ -229,8 +229,9 @@ cannot make safe.
   time with "Change backup folder…". Existing backups are never moved or deleted; the app offers to copy
   those the new folder lacks (see *Backup destination*).
 - **Add game**: the button opens "Add a game", which asks for a name and a save folder, typed or
-  picked with "Browse…". SavegameBunker derives an `id` from the name (or takes the known-games table's stored `id` verbatim when the user
-  picked a suggestion or typed a known game's name exactly), converts the folder back into a template
+  picked with "Browse…". SavegameBunker derives an `id` from the name (or takes the known-games
+  table's stored `id` verbatim when the user picked a suggestion or typed a known game's name exactly),
+  converts the folder back into a template
   (`%SAVEDGAMES%`, `%DOCUMENTS%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%USERPROFILE%`, longest match
   wins) so the entry stays portable, and appends it to `games.json`. The `id` is not shown or
   edited in the UI — it is an implementation key, and implementation keys stay off the screen. It is
@@ -283,157 +284,132 @@ cannot make safe.
 ### 2. Save status and backup comparison
 - Per game, resolve `saveDirTemplate` and report whether that directory exists, with file count,
   total size and **last-modified date** (the newest modification time inside it).
-- Per game, report when the **newest backup** was taken, read from `backupRoot`.
+- Per game, report when the **newest backup** was taken, read from `backupRoot`. Which archive is the
+  newest is decided as in *Restore*.
 - Per game, compare the two and state the result in plain language, so the user can judge *before*
   acting whether either operation is worth doing:
 
 | Situation | Shown as | What it means |
 |---|---|---|
-| Newest backup taken at or after the save directory's last change | **Up to date** | Backup already holds the current state; a restore would change nothing meaningful |
-| Save directory changed after the newest backup | **2 days of play not backed up yet** | Backing up captures those changes; restoring rolls them back by that much |
-| No backup for this game | **Never backed up** | Restore is not possible |
-| No save directory | **No save data yet** (or *No save data right now — you can still restore* when backups exist) | Restore would recreate it from scratch |
-| `backupRoot` unset or unreachable | **Backup folder unavailable** | Backup state is unknown, not "missing" |
-| Template unresolvable | **No save data yet** (name cell is the error) | The comparison column does not grow a sixth kind; the Game cell already names a path error, and a second, possibly contradictory sentence here would be worse than sharing the no-save-data bucket |
+| The save folder's files are those of a complete backup, the newest one or an older one, as after a restore of it | **Backed up** | A backup holds the current state; no play is waiting to be backed up |
+| The save folder differs from the backup it is compared with | **Changed since last backup** | Backing up captures those changes; restoring rolls them back |
+| The newest backup is missing files and the save folder matches no complete one | **Last backup was incomplete** | The newest backup does not hold everything |
+| A save file or folder cannot be read, or the game has v2 backups but none with a list of files that can be used | **Not fully checked** | The app cannot see enough to say that nothing changed |
+| No backup for this game, or no backup folder chosen yet | **Never backed up** | Restore is not possible |
+| No save directory, or no file in it | **No save data yet** | A restore from an existing backup recreates it |
+| `backupRoot` or the game's backups cannot be reached or read, or the folder layout cannot be checked | **Can't check right now** | Backup state is unknown, not "missing" |
+| The template cannot be resolved, or the save folder overlaps a backup folder | **Needs attention** | Something has to be changed before the game can be backed up or restored. It never reads "No save data yet" |
 
-  The comparison is `save directory last-modified` vs `time the backup was taken` (the backup's
-  own timestamp, which is exactly the state it captured). A backup can never hold *newer* data than
-  the saves it was made from, so the only two meaningful directions are "up to date" and "saves have
-  moved on since".
+  The list groups the games under "Needs you", "Can't check right now", "No save data yet" and
+  "Backed up". A game that reads changed, incomplete, not fully checked or never backed up counts as
+  needing a backup.
 
-  This is an honest heuristic, not an oracle: a save directory that was corrupted or reset a minute
-  ago also reads as "saves changed since backup", and there a restore is exactly right. What the
-  comparison reliably answers is *how much recent play a restore would undo* — which is the question
-  the user actually has, and the risk the automatic pre-restore backup covers.
+  The check of all games runs in the background after the window is shown. The list is usable while it
+  runs, and a game reads "Checking…" until its result is there.
 
-> **v2.0: status reads the manifest, never a file (BAK-09, OD24, A1, A8).** For a game whose newest
-> complete archive is a v2 archive, status compares the save folder's files with that archive's
-> `manifest.json` by path, length and the exact last-write time, and never opens a save file, so a
-> status sweep neither fails on a running game nor downloads an online-only OneDrive file. The time is
-> compared exactly because the manifest keeps the source file's own time rather than the ZIP's
-> two-second entry time; a false "changed" costs one Backup press, whereas a tolerance could call a
-> same-length edit up to date (planner default A1, owner to confirm). Legacy archives keep the rule
-> above until the first v2 backup, because a v1 archive holds no per-file times to compare; a game
-> with a v2 archive whose manifest cannot be read (locked, corrupt, offline) shows **not fully checked**
-> instead of falling back to that rule. A save folder
-> with a path the walk could not read shows **not fully checked** instead of "up to date", and it
-> counts as needing a backup (planner default A8, owner to confirm), because a status that cannot see
-> part of the data must not say nothing changed. A content proof is stronger than this hint: when a
-> Backup press has just proved a game equal to its newest archive by SHA-256, the game reads "up to
-> date" from then on, remembered by path, length and last-write time (OD24), so the row, the summary and
-> the startup reminder agree and the hint does not contradict the proof the user just watched. The proof
-> outlives the session (owner decision 2026-12-24): it is kept as hashes, with no name and no path, in
-> `%LOCALAPPDATA%\SavegameBunker\proven-equal.txt`, a cache whose loss costs one re-check. Any changed
-> length or time is a new key.
+  **What is compared.** For a game with a complete v2 archive, status compares the save folder's files
+  with that archive's `manifest.json` by path, length and the exact last-write time, and never opens a
+  save file, so a status check neither fails on a running game nor downloads an online-only OneDrive
+  file. The time is compared exactly because the manifest keeps the source file's own time rather than
+  the ZIP's two-second entry time; a false "changed" costs one Backup press, whereas a tolerance could
+  call a same-length edit up to date. A complete v2 archive is preferred over a newer legacy one. An
+  archive whose list does not fit its files is passed over (see *Restore*). When a v2 archive exists but
+  none has a list that can be used (locked, corrupt, offline), the game reads **not fully checked**
+  instead of being judged by time. A save folder with a path the walk could not read reads not fully
+  checked instead of "backed up", because a status that cannot see part of the data must not say that
+  nothing changed.
+
+  **Proof by content.** A content proof is stronger than these hints: when a Backup press has just
+  proved a game equal to its newest archive by SHA-256, the game reads "backed up" from then on,
+  remembered by path, length and last-write time, so the row, the summary and the startup reminder agree
+  and the hint does not contradict the proof the user just watched. The proof outlives the session: it is
+  kept as hashes, with no name and no path, in `%LOCALAPPDATA%\SavegameBunker\proven-equal.txt`, a cache
+  whose loss costs one re-check. Any changed length or time is a new key.
+
+  **Backups without a list.** A v1 archive holds no per-file times to compare. Until a game has its
+  first v2 backup, it is judged by time: `save directory last-modified` vs `time the backup was taken`
+  (the backup's own timestamp, which is exactly the state it captured). A backup can never hold *newer*
+  data than the saves it was made from. A partial archive never counts as covering the saves. This is an
+  honest heuristic, not an oracle: a save directory that was corrupted or reset a minute ago also reads
+  as changed since the backup, and there a restore is exactly right.
 
 - Installation status is not shown. It is irrelevant to backing up save data.
 
 ### 3. Backup
-- Resolve `saveDirTemplate`. Missing or empty directory → error naming the path, abort, write nothing.
-  A save directory whose only content is the backup folder counts as empty too: the backup fails
-  and no archive is written, because an archive with nothing in it would otherwise verify and be
-  reported as a backup.
-- Resolve `backupRoot`. If none is configured, ask for one via a folder dialog; cancelling aborts the
-  backup cleanly. The folder dialog opens on a detected external volume when one is present, so the
-  common case stays one click.
-- Target path: `<backupRoot>\<id>\<yyyy-MM-dd_HHmmss>.zip`. The folder is created if missing. The
-  timestamp is taken after the archive is written and verified, not before, so a long backup never
-  dates itself earlier than the save files it just captured.
-- The destination's volume is never inspected: a `backupRoot` on the save data's own volume is
-  written to exactly like any other. See *Backup destination* below.
-- If `backupRoot` is unreachable (drive not connected, path gone, not writable), say which path
-  failed and abort without writing.
-- The archive is written under a temporary name and renamed only after it is complete, so a failed
-  or interrupted backup leaves no partial `.zip` behind.
-- After writing, the archive is reopened and its entries checked against the source before success
-  is reported. An archive nobody can read is not a backup.
+A backup checks the save folder, then either skips because nothing changed, or writes a temporary file,
+verifies every entry and publishes it:
 
-> **v2.0: manifest, content verification, skip-if-unchanged (BAK-01, BAK-04, BAK-06, BAK-08, BAK-10, OD8,
-> OD12, OD15, OD18).**
->
-> - **Manifest (OD12).** A v2 archive holds the game's files at its root and one reserved entry,
->   `.savegamebunker/manifest.json`, that lists every packed file with its length, source time and
->   SHA-256, plus the empty folders, the unreadable paths and the files that changed while they were
->   read. The reserved path keeps the v1 layout intact, so a v1 reader still sees the same files. A
->   `.savegamebunker` folder at the save-folder root is never packed (it would collide with the
->   manifest), and the success message names it in a plain note, as it names a left-out backup folder.
->   v1.0.2 does not know the reserved path: v1.0.2 restoring a v2 archive leaves `.savegamebunker/` in
->   the save folder and packs it into its next backup, whose list of files is then about another backup
->   (§4 *Restore* says when such a backup is restored).
-> - **Staging.** The archive is staged in the destination folder under a hidden `.zip.tmp` name,
->   flushed to disk and renamed into place without overwriting an existing file, so an interrupted run
->   never leaves a half-written `.zip` and two backups in the same second never replace each other.
->   Stale staging files of a game (the exact `.<32 hex digits>.zip.tmp` names the app writes, nothing else
->   ending in `.zip.tmp`) are deleted at the start of that game's next backup.
-> - **Verification by content.** After staging, the archive is reopened, every entry is read to the
->   end and its SHA-256 is compared with the manifest, and the manifest is checked against the entries.
->   The check is independent of the writer: it trusts nothing the writer computed in memory. Name and
->   length checks alone cannot see a flipped bit, and .NET 10 does not check an entry's CRC-32 on read.
-> - **Unchanged means no new archive (OD8).** When the save folder's files equal, by full SHA-256, those
->   of the newest archive of the game, no archive is written and the result reads "Already backed up —
->   nothing changed since <time>". The newest archive must be a complete, verified v2 archive; the
->   decision is never taken against a legacy, `-partial`, renamed or broken-manifest archive, so a
->   skipped backup is only ever justified by an archive that can be restored. Only a content check may
->   say "unchanged": time and length are used to prove "changed" without reading a file, never to
->   prove "same". **Back up anyway** skips only this check; the new archive is still verified (the
->   reading of BAK-07 recorded as a planner default). An online-only OneDrive file is downloaded to be
->   hashed (OD18) rather than guessed at, because a placeholder's length proves nothing about content;
->   a file that cannot be downloaded makes the backup partial like any other unreadable file.
-> - **No new `-pre-restore` names (OD15).** The safety backup before a restore is an ordinary archive
->   with an ordinary name. Archives named `-pre-restore` by v1 stay listed and restorable. Why: the
->   file name is the only statement of what an archive is, and a second marker inside the manifest
->   could only disagree with it.
-> - **Unreadable files and access denied.** A file the backup cannot read is named in the manifest and
->   in the warning, the archive is named `-partial`, and the cause is kept (access denied, sharing
->   violation, cloud file unavailable, other). Access denied on a save folder or a subfolder is a
->   partial backup or a failure that names the path, never an empty archive and never silence.
-> - **Relocating archives.** A relocator copies a game's archives to a new backup folder: each copy is
->   staged, verified and published without overwriting, a file already present with identical content is
->   counted as present, and a different file under the same name is reported as a conflict and left
->   alone. One bad archive never stops the others.
-- A file the backup cannot read (locked by a running game, access denied) is left out with a
-  warning naming it, and the archive's name carries `-partial`. A partial archive stays listed and
-  restorable by hand, but it never makes a game "up to date" and bulk restore never picks it
-  automatically. When no file at all could be read, the backup fails and writes nothing: an empty
-  archive would otherwise become the newest backup. A bulk backup keeps those warnings, and the
-  one for an archive larger than restore accepts: its closing message lists each affected game's
-  warning, so "Backed up all N games" is never the whole story for a game that was only partly
-  captured.
-- A `backupRoot` inside the game's own save directory, or equal to it, is honoured for Backup —
-  the archive walk leaves out exactly the folders that hold backups: the subfolder that is
-  `backupRoot` or the game's archive folder `<backupRoot>\<id>`, and, when the save directory is
-  itself `backupRoot`, every subfolder of it, because other games' archive
-  folders cannot be told apart from save data there. A subfolder that merely contains `backupRoot`
-  (save folder `S`, backup folder `S\data\Backups`) is walked, so save files beside the backup
-  folder (`S\data\slot.sav`) are archived — pruning the whole `data` folder would leave them out
-  of every archive while verification still passed. Nothing else is left out, so a save
-  directory that merely sits inside `backupRoot` (backup folder `Documents`, save folder
-  `Documents\My Games\X`) or inside its own archive folder (`<backupRoot>\<id>\saves`) is archived
-  with all its subfolders, since no archive of this app lives below it. The success message names
-  each left-out backup folder in a plain note (example: "Left out: backups (backup folder).") which
-  describes what the archive holds and is not a warning about the destination, so the *Backup
-  destination* rule still holds; left-out backup folders are not unreadable paths and never raise
-  the "NOT in this backup" warning. Subfolders left out only because the save directory is itself
-  the backup folder are different: they may be real save data, so they are named in a warning
-  ("… subfolder(s) are NOT in this backup: …") and never called backup folders; when they are all
-  the save directory holds, the backup fails and names them. When the save directory is the game's
-  own archive folder `<backupRoot>\<id>`, the archives and staging files this app writes directly
-  in it (timestamp-named `.zip` files, `.zip.tmp` files) are never packed, so a backup never
-  contains the earlier ones, while any other file there — a game's own `slot1.zip` — is save data
-  and is archived; its subfolders are all archived, since this app never writes subfolders there.
-- Restore is refused for a game whose archive folder `<backupRoot>\<id>` lies inside, or is, its
-  save directory — this covers every `backupRoot` inside or equal to the save directory — because
-  restore renames the save directory aside and deletes it, which would delete the archives with
-  it, including the safety backup taken a moment earlier. The same refusal applies when the save
-  directory sits directly in `backupRoot` and holds archives this app wrote — another game's
-  archive folder — so restoring one game never deletes another game's backups; a save directory
-  that merely sits inside `backupRoot` and holds no archives stays restorable. Backing up in such a
-  layout stays supported; the error names the cause and the fix (move the backup folder).
-- **Startup reminder.** Once per start, after the first status scan, if any game has saves changed
-  since its last backup or has never been backed up, one confirmation asks whether to back those
-  games up now. Yes runs the same bulk backup as *Back up all changed*; No does nothing and is not
-  asked again until the next start. This is a one-time nudge, not a schedule: the tool still never
-  backs up on its own.
+- **Where to.** Resolve `saveDirTemplate` and `backupRoot`. If no backup folder is configured, ask for
+  one first (see *Catalog*); cancelling aborts the backup cleanly. "Browse…" in that question starts on
+  an external or second drive when there is one. The destination's volume is never inspected: a
+  `backupRoot` on the save data's own volume is written to exactly like any other. A layout in which the
+  folders overlap is refused before anything is written. See *Backup destination* below. If the backup
+  folder cannot be reached or written to, the app says which folder failed and writes no archive.
+- **Nothing to back up.** A save folder that is missing or holds no file is not an error: the app says
+  that there was nothing to back up and writes nothing, because an archive with nothing in it would
+  otherwise verify and be reported as a backup.
+- **Unchanged means no new archive.** When the save folder's files equal, by full SHA-256, those of the
+  newest archive of the game, no archive is written and the result reads "Already backed up · nothing in
+  <game> changed since <time>". The newest archive must be a complete v2 archive under a name the app
+  wrote, and it is read back and verified first; the decision is never taken against a legacy,
+  `-partial`, renamed or broken-manifest archive, so a skipped backup is only ever justified by an
+  archive that can be restored. Only a content check may say "unchanged": time and length are used to
+  prove "changed" without reading a file, never to prove "same". **Back up anyway** skips only this
+  check; the new archive is still verified. An online-only OneDrive file is downloaded to be hashed
+  rather than guessed at, because a placeholder's length proves nothing about content; a file that cannot
+  be downloaded makes the backup partial like any other unreadable file.
+- **Writing.** The archive is staged in the game's folder `<backupRoot>\<id>` under a hidden `.zip.tmp`
+  name, flushed to disk and renamed into place without overwriting an existing file, so a failed,
+  cancelled or interrupted backup leaves no partial `.zip` behind and two backups in the same second
+  never replace each other. The folder is created if missing. Stale staging files of a game (the exact
+  `.<32 hex digits>.zip.tmp` names the app writes, nothing else ending in `.zip.tmp`) are deleted at the
+  start of that game's next backup.
+- **Verification by content.** After staging, the archive is reopened, every entry is read to the end
+  and its SHA-256 is compared with the manifest, and the manifest is checked against the entries. The
+  check is independent of the writer: it trusts nothing the writer computed in memory. Name and length
+  checks alone cannot see a flipped bit, and .NET 10 does not check an entry's CRC-32 on read. A new
+  archive that does not pass is removed. An archive nobody can read is not a backup.
+- **Name.** Target path: `<backupRoot>\<id>\<yyyy-MM-dd_HHmmss>.zip`. The timestamp is taken after the
+  archive is written and verified, not before, so a long backup never dates itself earlier than the save
+  files it just captured. Backup does not check the limits that restore puts on an archive (see
+  *Restore*).
+
+**Manifest.** A v2 archive holds the game's files at its root and one reserved entry,
+`.savegamebunker/manifest.json`, that lists every packed file with its length, source time and SHA-256,
+plus the empty folders, the unreadable paths and the files that changed while they were read. The
+reserved path keeps the v1 layout intact, so a v1 reader still sees the same files. A `.savegamebunker`
+folder at the save-folder root is never packed, because it would collide with the manifest. v1.0.2 does
+not know the reserved path: v1.0.2 restoring a v2 archive leaves `.savegamebunker/` in the save folder
+and packs it into its next backup, whose list of files is then about another backup (*Restore* says when
+such a backup is restored).
+
+**Partial archives.** A file the backup cannot read (locked by a running game, access denied) is named
+in the manifest and left out, the archive's name carries `-partial`, the result says how many files
+could not be read, and the cause is kept (access denied, sharing violation, cloud file unavailable,
+other). A partial archive stays listed and restorable by hand, but it never makes a game "backed up" and
+bulk restore never picks it automatically. Access denied on a save folder or a subfolder is a partial
+backup or a failure that names the path, never an empty archive and never silence. When no file at all
+could be read, the backup fails and writes nothing: an empty archive would otherwise become the newest
+backup.
+
+**Safety copies and v1 names.** The safety backup before a restore is an ordinary archive with an
+ordinary name. Archives named `-pre-restore` by v1 stay listed and restorable. Why: the file name is the
+only statement of what an archive is, and a second marker inside the manifest could only disagree with
+it.
+
+**Progress.** While a backup runs, the window shows how far it is, with the bytes and a throughput
+figure (MB/s), and offers Cancel, so "working" is never mistaken for "hung".
+
+**Several games.** "Back up n games" takes every game that needs a backup, "Back up selected" the
+selected ones. One game that fails does not stop the others. The result line counts the games backed up,
+already up to date, blocked, failed, cancelled and incomplete, and names the failed ones, so a run with a
+partly captured game never reads as complete.
+
+**Startup reminder.** Once per start, after every game has a result, if any game needs a backup, one
+question asks whether to back those games up now. "Back up n games" runs the same bulk backup as the
+button in the window; "Not now" does nothing and is not asked again until the next start. It is left out
+when the start has already asked something or the backup folder cannot be reached. This is a one-time
+nudge, not a schedule: the tool still never backs up on its own.
 
 #### Backup destination
 The destination is a plain folder the user chooses. Any folder: a USB stick, an external SSD, a NAS
@@ -446,42 +422,52 @@ something. The one thing they do not survive is the disk itself failing — the 
 Refusing them would trade the common cases for the rare one.
 
 SavegameBunker states the trade-off here, in this document, and respects the choice at runtime without
-comment: it never warns, never silently redirects and never blocks.
+comment: it never warns about the volume of the chosen folder, never silently redirects and never blocks
+a folder for the volume it is on. The question for the first backup folder carries one general
+recommendation of a second drive, the same whatever folder is chosen.
 
-> **v2.0: overlapping folders are refused (OD1, CAT-03, CAT-04).** One layout is refused. The backup root, a
-> game's archive folder `<backupRoot>\<id>` and a save folder must not be equal to, inside or contain one
-> another. The rule compares resolved paths, so a junction, a `subst` drive, an 8.3 name, a link or a loopback
-> share gives the verdict of the plain path, and `Backup` is not inside `Backups`. v1 stepped over the
-> backup folder while packing; that exclusion took nine review passes to get right, and refusing the layout
-> removes the whole class. A save is refused when it would add or change an overlapping game, and a backup
-> or restore is refused before any file is touched. The verdict has three states. Unknown means a path
-> could not be resolved within the time limit (3 seconds); it never blocks a load or a save and never drops
-> a game, but it blocks an action that would move save data, because an action never runs on a layout it
-> could not check. Same-volume layouts stay fine: the rule above is unchanged, and volume type is still
-> never a rule.
+**Overlapping folders are refused.** One layout is refused. The backup root, a game's archive folder
+`<backupRoot>\<id>` and a save folder must not be equal to, inside or contain one another. The rule
+compares resolved paths, so a junction, a `subst` drive, an 8.3 name, a link or a loopback share gives
+the verdict of the plain path, and `Backup` is not inside `Backups`. v1 stepped over the backup folder
+while packing; that exclusion took nine review passes to get right, and refusing the layout removes the
+whole class. A save is refused when it would add or change an overlapping game, and a backup or restore
+is refused before any file is touched. The verdict has three states. Unknown means a path could not be resolved within the time limit
+(3 seconds); it never blocks a load or a save and never drops a game, but it blocks an action that would
+move save data, because an action never runs on a layout it could not check. Same-volume layouts stay
+fine, and volume type is never a rule. The notice of a blocked game offers "Change save folder…"
+as the guided fix and "Choose another backup folder…" as a link.
 
-> **v2.0: changing the backup folder (APP-08, OD1, G11, G17, PA-14, Phase 7).** The first backup of a catalog with no folder asks
-> "Where should backups go?" and stores the answer with forward slashes; the Settings menu, the verdict band, the notice of an
-> overlap and the fix of a failed backup offer "Change backup folder…" as one command. A folder that overlaps a save folder is
-> refused with a text that names both paths, and the notice of the blocked game offers "Change save folder…" as the guided
-> fix and "Choose another backup folder…" as a link. A folder on the save data's own volume is accepted without a word.
->
-> When the folder changes, the app compares the old and the new folder. **The copy is offered whenever the new folder lacks at least one
-> archive of the old one**, compared by game and file name, so a cancelled or incomplete copy is resumed by choosing the folder again. A
-> same-named archive with other contents counts as present: it is never overwritten and does not bring the offer back every time. Nothing is offered when the
-> old folder is gone, offline or already covered. The offer has "Copy backups" (the default), "Start empty" and "Cancel"; Cancel changes
-> nothing, "Start empty" switches without copying and says where the earlier backups stay, and switching back finds them. The copy is one operation of the queue
-> with a dialog that shows its progress and cancels; it only adds archives, never deletes, moves or rewrites one in the old folder, and a cancelled copy leaves what it
-> copied. Archives that were not copied are listed with their reasons, and "Keep current folder" is the default. Closing the window during a copy asks "Stop copying and
-> close?" and names both folders.
->
-> A backup folder that does not exist on a connected drive is told apart from a disconnected drive (PA-14): the first says "The backup folder {0} isn't there. A backup
-> creates it, or choose another backup folder." and Back up stays available, because the engine creates the folder; the second says "Backup drive {0} isn't connected" and
-> disables Back up and Restore until the drive is back. Nothing is offered for copying in either case.
+**Changing the backup folder.** The first backup of a catalog with no folder asks "Where should backups
+go?" and stores the answer with forward slashes. The Settings menu, the band above the list, the notice
+of a blocked game and the fix of a failed backup all lead to the same change of folder. A folder that
+overlaps a save folder is refused with a text that names the folder and the game.
+
+When the folder changes, the app compares the old and the new folder. **The copy is offered whenever the
+new folder lacks at least one archive of the old one**, compared by game and file name, so a cancelled or
+incomplete copy is resumed by choosing the folder again. A same-named archive with other contents counts
+as present: it is never overwritten and does not bring the offer back every time. Nothing is offered when
+the old folder is gone, offline or already covered. The offer has "Copy backups" (the default), "Start
+empty" and "Cancel"; Cancel changes nothing, "Start empty" switches without copying and says where the
+earlier backups stay, and switching back finds them.
+
+The copy is one operation with a dialog that shows its progress and cancels. Each archive is staged,
+verified and published without overwriting; a file already present with identical content is counted as
+present, and a different file under the same name is reported as a conflict and left alone. One bad
+archive never stops the others. The copy only adds archives, never deletes, moves or rewrites one in the
+old folder, and a cancelled copy leaves what it copied. Archives that were not copied are listed with
+their reasons, and "Keep current folder" is the default. Closing the window during a copy asks "Stop
+copying and close?" and names both folders.
+
+A backup folder that does not exist on a connected drive is told apart from a disconnected drive: the
+first says "The backup folder <folder> isn't there. A backup creates it, or choose another backup
+folder." and Back up stays available, because a backup creates the folder; the second says "Backup drive
+<drive> isn't connected" and disables Back up and Restore until the drive is back. Nothing is offered for
+copying in either case.
 
 `DriveType.Removable` is deliberately not a rule anywhere: external USB SSDs and HDDs report as
 `DriveType.Fixed`, so it would reject the most common backup medium. Volume type is used only to
-pick a sensible starting folder in the picker.
+pick a sensible starting folder in the picker and to name the kind of drive beside its free space.
 
 ### 4. Restore
 - Source: `<backupRoot>\<id>\`, the same destination the backups were written to.

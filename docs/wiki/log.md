@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | status, backup and backup destination in SPEC.md describe version 2
+
+The blocks that started with v2.0 in these sections are folded in, and sentences version 2 replaced are gone. No wiki page changed besides this log.
+
 ## [2026-12-28] update | the first half of SPEC.md describes version 2
 
 Purpose to the catalog features are one text; the blocks that started with v2.0 are folded in. The heading `Scope (v1)` is now `Scope`. Pages touched: `invariants/no-registry.md` (two links).
