@@ -58,7 +58,8 @@ ROADMAP Phase 9 and MILESTONE-CONTEXT §5.
 
 ### D-07 to D-11: research questions decided by Claude on the recommendation; the owner may revise them at the checkpoint
 - **D-07:** Reproducibility claim. The wording stays "rebuild on the same CI image" (REL-02) and covers the
-  exe only. The release notes record the SDK version and the runner image. No exact SDK pin.
+  exe only. The release notes record the SDK version and the runner image. No exact SDK pin. The texts add "with the
+  same SDK version", because the image alone is not enough (09-REVIEWS.md).
 - **D-08:** Branch-only hashes. The hashes in wiki `sources:` and prose and in the fixtures README are
   replaced by an accepted form that needs no branch commit, before the checkpoint of D-02. Whether
   `origin/dev/refactoring` is kept is asked at that checkpoint.

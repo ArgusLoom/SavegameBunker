@@ -543,7 +543,7 @@ Plans:
 - [ ] 09-02-PLAN.md — tracer: v2 recognises and restores such a backup after the question; neighbours stay refused; SPEC, DECISIONS, wiki (D-04) (REL-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 09-03-PLAN.md — D-04 in recovery, reuse and relocation; the corrupt-payload acceptance test (D-11); branch-only hashes replaced (D-08) (REL-03, REL-04)
+- [ ] 09-03-PLAN.md — D-04 in recovery, status, reuse and relocation; the corrupt-payload acceptance test (D-11); branch-only hashes replaced (D-08) (REL-03, REL-04)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 09-04-PLAN.md — publishable v2 exe with its final name, LF line endings (REL-02)
@@ -576,7 +576,7 @@ Plans:
 - [ ] 09-13-PLAN.md — owner re-run and decisions (blocking), the approved history built locally (REL-01, REL-04)
 
 **Wave 14** *(blocked on Wave 13 completion)*
-- [ ] 09-14-PLAN.md — owner's OK for `main` (blocking), push and check (REL-04)
+- [ ] 09-14-PLAN.md — owner's OK for `main` (blocking), push, check, dry run on `main` and upgrade with its exe (REL-02, REL-04)
 
 **Wave 15** *(blocked on Wave 14 completion)*
 - [ ] 09-15-PLAN.md — owner tags v2.0.0 (blocking), the published release checked (REL-02, REL-03, REL-04)
