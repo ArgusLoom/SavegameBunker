@@ -7,7 +7,7 @@ applies_to: v2
 sources:
   - .planning/phases/07-app-shell/07-01-PLAN.md
   - .planning/phases/06-design/06-UI-SPEC.md
-  - 52fbd5a
+  - .planning/phases/07-app-shell/07-01-SUMMARY.md
   - .planning/phases/07-app-shell/07-05-PLAN.md
   - .planning/phases/07-app-shell/07-08-PLAN.md
   - .planning/phases/07-app-shell/07-10-PLAN.md
@@ -22,7 +22,7 @@ sources:
   - .planning/phases/08-remaining-ui/08-07-PLAN.md
   - .planning/phases/08-remaining-ui/08-08-PLAN.md
   - .planning/phases/08-remaining-ui/08-10-PLAN.md
-  - 11887e8
+  - .planning/phases/07-app-shell/07-13-SUMMARY.md
 ---
 
 # UI shell (v2 window)

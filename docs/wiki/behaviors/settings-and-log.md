@@ -7,8 +7,7 @@ applies_to: v2
 sources:
   - .planning/phases/07-app-shell/07-04-PLAN.md
   - .planning/MILESTONE-CONTEXT.md
-  - 64b7e6b
-  - f1b0377
+  - .planning/phases/07-app-shell/07-04-SUMMARY.md
 ---
 
 # Settings and log

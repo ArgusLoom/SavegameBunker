@@ -7,7 +7,7 @@ applies_to: v2
 sources:
   - .planning/phases/05-restore/05-01-PLAN.md
   - .planning/phases/05-restore/05-DECISION-INPUTS.md
-  - 18b69dd
+  - .planning/phases/05-restore/05-REVIEWS.md
 ---
 
 # Restore recovery

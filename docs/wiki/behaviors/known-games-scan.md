@@ -9,7 +9,7 @@ sources:
   - tests/SavegameBunker.Tests/KnownGamesScannerTests.cs@v1.0.2
   - SPEC.md#1-catalog
   - .planning/phases/04-backup-and-status/04-RESEARCH.md
-  - 17132a6
+  - .planning/phases/04-backup-and-status/04-09-SUMMARY.md
 ---
 
 # Known-games scan

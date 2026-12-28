@@ -9,7 +9,7 @@ sources:
   - tests/SavegameBunker.Tests/GameCatalogTests.cs#L251-L563@v1.0.2
   - SPEC.md#data-model-gamesjson
   - .planning/phases/03-catalog/03-CONTEXT.md
-  - f54aa8d
+  - .planning/phases/03-catalog/03-01-SUMMARY.md
 ---
 
 # Catalog save

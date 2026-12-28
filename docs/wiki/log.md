@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | no commit of the v2 branch is named outside the planning files
+
+D-08. Sources and prose name the plan summary, the spike or the date instead, so the pages resolve whatever happens to the history of the branch. Pages touched: the `sources:` of eight pages, `behaviors/restore-swap.md`, `pitfalls/folder-swap-on-windows.md`, `log.md`.
+
 ## [2026-12-28] update | a corrupt payload behind a matching manifest, on restore
 
 D-11. Added BHV-RESTORE-161, the acceptance row of MILESTONE-CONTEXT section 5 case 1. Pages touched: `behaviors/restore-safety-backup.md`.
@@ -221,7 +225,7 @@ Added BHV-UI-254 to `behaviors/ui-shell.md`: a game added from the list footer r
 
 ## [2026-12-21] update | phase 7 interim review, folder switch, close and settings
 
-`behaviors/ui-shell.md` updates three entries after the interim review (fix `11887e8`). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.
+`behaviors/ui-shell.md` updates three entries after the interim review (fix of plan 07-13). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.
 
 ## [2026-12-18] update | phase 7 plan 13, acceptance script, spec and decisions
 
@@ -529,7 +533,7 @@ New page `pitfalls/final-paths-on-windows.md`. It is written from spike 02, whic
 
 ## [2026-12-10] create | folder swap on Windows
 
-New page `pitfalls/folder-swap-on-windows.md`. It is written from the restore swap spike (`f9d07f6`), which ran the swap through the v2 `PhysicalFileOperations` on NTFS and recorded the HResults Windows returns. Two findings matter for Phase 5. A held file makes a folder move fail with `0x80070005` whatever its share mode, so a retry keyed on sharing violations never fires. A tree delete that fails part-way leaves a half-deleted folder. Pages touched: `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.
+New page `pitfalls/folder-swap-on-windows.md`. It is written from the restore swap spike of 2026-12-10, which ran the swap through the v2 `PhysicalFileOperations` on NTFS and recorded the HResults Windows returns. Two findings matter for Phase 5. A held file makes a folder move fail with `0x80070005` whatever its share mode, so a retry keyed on sharing violations never fires. A tree delete that fails part-way leaves a half-deleted folder. Pages touched: `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.
 
 ## [2026-12-10] create | build enforcement
 
@@ -704,7 +708,7 @@ Created nine invariant pages from `SPEC.md`, `docs/DECISIONS.md` and the code at
 
 ## [2026-12-08] create | fixture corpus
 
-Created `concepts/fixture-corpus.md`: one row per fixture under `tests/SavegameBunker.Acceptance/Fixtures` (six archives written by v1's own `BackupService`, four crafted archives, five catalogs) with how it was made and what it proves for v2, the hash manifest and binary-marking rules, and the rule that the corpus changes only by a deliberate decision. Commit of the corpus: `9b57a7a`.
+Created `concepts/fixture-corpus.md`: one row per fixture under `tests/SavegameBunker.Acceptance/Fixtures` (six archives written by v1's own `BackupService`, four crafted archives, five catalogs) with how it was made and what it proves for v2, the hash manifest and binary-marking rules, and the rule that the corpus changes only by a deliberate decision. The corpus is the work of plan 01-07.
 
 ## [2026-12-08] ingest | PathResolverTests.cs@v1.0.2 (tracer)
 

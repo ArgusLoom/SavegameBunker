@@ -7,7 +7,7 @@ applies_to: v2
 sources:
   - .planning/MILESTONE-CONTEXT.md
   - .planning/phases/04-backup-and-status/04-RESEARCH.md
-  - 126ea80
+  - .planning/phases/04-backup-and-status/04-09-SUMMARY.md
 ---
 
 # Archive relocation

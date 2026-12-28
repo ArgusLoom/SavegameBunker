@@ -9,7 +9,7 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L261-L300@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L517-L526@v1.0.2
   - src/SavegameBunker/Models/BackupArchive.cs#L38-L55@v1.0.2
-  - 9b57a7a2caa1be2ebe265af2b9135128afa512f2
+  - .planning/phases/01-knowledge-capture/01-07-SUMMARY.md
 ---
 
 # Fixture corpus
