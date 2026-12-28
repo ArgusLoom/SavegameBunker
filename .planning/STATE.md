@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 9
+current_phase: 09
 current_phase_name: Cutover
-status: planned
+status: executing
 stopped_at: Phase 9 planned, ready to execute
-last_updated: "2026-12-28T16:38:10.915Z"
+last_updated: "2026-12-28T19:36:36.824Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 7 complete, transitioned to Phase 9
-state_head: 4ba0ceb211b83366835a66f32224289b193a7d7e
+last_activity_desc: Phase 09 execution started
+state_head: 36086f3a8bb961c7a9af5cd0b7c06221511b46a7
 progress:
   total_phases: 9
   completed_phases: 8
@@ -25,14 +25,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 09 — Cutover, to be planned
+**Current focus:** Phase 09 — Cutover
 
 ## Current Position
 
-Phase: 9 (Cutover) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-28 — Phase 7 complete, transitioned to Phase 9
+Phase: 09 (Cutover) — EXECUTING
+Plan: 1 of 15
+Status: Executing Phase 09
+Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
