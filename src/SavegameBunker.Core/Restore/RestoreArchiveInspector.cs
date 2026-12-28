@@ -23,7 +23,11 @@ internal enum InspectionVerdict
 
 /// <summary>The result of one inspection.</summary>
 /// <param name="Verdict">Whether the archive is usable, refused, or could not be judged now.</param>
-/// <param name="Manifest">The manifest of a v2 archive; <c>null</c> for a legacy archive, for a stale manifest beside changed saves and for any verdict but <see cref="InspectionVerdict.Usable"/>.</param>
+/// <param name="Manifest">
+/// The manifest of a v2 archive; <c>null</c> for a legacy archive, for a stale manifest beside changed saves and for any verdict
+/// but <see cref="InspectionVerdict.Usable"/>. A stale manifest that only lost its empty folders is kept as a copy without them,
+/// so its files are still checked against their SHA-256.
+/// </param>
 /// <param name="Plan">What to extract; <c>null</c> unless <see cref="InspectionVerdict.Usable"/>.</param>
 /// <param name="Error">Why the archive was refused or could not be judged; <c>null</c> when usable.</param>
 /// <param name="HasStaleManifest">
@@ -56,8 +60,9 @@ internal sealed record ArchiveInspection(InspectionVerdict Verdict, Manifest? Ma
 /// A manifest that does not match its files means a refusal, with one narrow exception (D-04). v1.0.2 restoring a v2
 /// archive leaves <c>.savegamebunker/manifest.json</c> in the save folder and packs it into its next backup, and a player
 /// who returns to v2 must not lose the backups made in between. Such an archive is recognised only when the ZIP is built
-/// the way v1 builds one and a save is newer than the list and not newer than the archive's name. Nothing proves who made
-/// an archive; whatever cannot be told to be such a backup is refused.
+/// the way v1 builds one and either a save is newer than the list and not newer than the archive's name, or only the empty
+/// folders of the list are missing (v1 writes no folder entry). Nothing proves who made an archive; whatever cannot be told
+/// to be such a backup is refused.
 /// </remarks>
 internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvider clock)
 {
@@ -232,10 +237,18 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
         // Asked before the membership check: a save overwritten with the same length passes it, and its restore would then
         // end as a failed verification.
         ZipArchiveEntry list = fileEntries.Single(file => WindowsPathComparer.Instance.Equals(file.Key, ArchivePayload.ManifestEntryName)).Entry;
-        if (IsBuiltAsV1Builds(fileEntries, directoryKeys)
-            && HasSaveChangedSince(manifest, list, expected, legacyFiles, path))
+        if (IsBuiltAsV1Builds(fileEntries, directoryKeys))
         {
-            return ArchiveInspection.Stale(LegacyPlan(legacyFiles, folderNames));
+            DateTime listWritten = PhysicalFileOperations.EntryWallClock(list);
+            if (HasSaveChangedSince(manifest, listWritten, expected, legacyFiles, path))
+            {
+                return ArchiveInspection.Stale(LegacyPlan(legacyFiles, folderNames));
+            }
+
+            if (LostOnlyItsEmptyFolders(manifest, listWritten, expected, legacyFiles, payload, path))
+            {
+                return WithoutEmptyFolders(manifest, path);
+            }
         }
 
         Result<VerifiedArchive>? membership = ArchiveVerifier.CheckMembership(path, manifest, expected, payload, directoryKeys);
@@ -301,7 +314,7 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
     // v1 and v2 both write local ones, so no time zone is computed.
     private static bool HasSaveChangedSince(
         Manifest manifest,
-        ZipArchiveEntry list,
+        DateTime listWritten,
         Dictionary<string, ManifestFile> expected,
         List<(ZipArchiveEntry Entry, ArchiveEntryPath Name)> saves,
         string path)
@@ -311,17 +324,49 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
             return false;
         }
 
-        DateTime listWritten = PhysicalFileOperations.EntryWallClock(list);
         return saves.Any(save =>
-        {
-            DateTime written = PhysicalFileOperations.EntryWallClock(save.Entry);
-            return written > listWritten && written <= name.TakenAt && IsNewerThanItsListing(manifest, expected, save.Name);
-        });
+            PhysicalFileOperations.EntryWallClock(save.Entry) <= name.TakenAt && IsNewerThanTheList(manifest, listWritten, expected, save));
     }
 
-    // A file the list gives a time after its own creation had that time already when the list was made: no sign of play.
-    private static bool IsNewerThanItsListing(Manifest manifest, Dictionary<string, ManifestFile> expected, ArchiveEntryPath save) =>
-        !expected.TryGetValue(string.Join('/', save.Segments), out ManifestFile? listed) || listed.LastWriteUtc <= manifest.CreatedUtc;
+    // Newer than the entry of the list, and not only because the file had a time after the list's creation already when the
+    // list was made: that would be no sign of play.
+    private static bool IsNewerThanTheList(
+        Manifest manifest,
+        DateTime listWritten,
+        Dictionary<string, ManifestFile> expected,
+        (ZipArchiveEntry Entry, ArchiveEntryPath Name) save) =>
+        PhysicalFileOperations.EntryWallClock(save.Entry) > listWritten
+        && (!expected.TryGetValue(string.Join('/', save.Name.Segments), out ManifestFile? listed) || listed.LastWriteUtc <= manifest.CreatedUtc);
+
+    // v1 writes no folder entry, so an unchanged v1 backup misses exactly the empty folders its stale list names. Everything
+    // else must match the list: no newer file, and every file by name, spelling, count and length.
+    private static bool LostOnlyItsEmptyFolders(
+        Manifest manifest,
+        DateTime listWritten,
+        Dictionary<string, ManifestFile> expected,
+        List<(ZipArchiveEntry Entry, ArchiveEntryPath Name)> saves,
+        List<(ZipArchiveEntry Entry, string Key)> payload,
+        string path) =>
+        manifest.EmptyDirectories.Count > 0
+        && !saves.Any(save => IsNewerThanTheList(manifest, listWritten, expected, save))
+        // The list's own folders as the archive's folder keys: the one difference this shape allows.
+        && ArchiveVerifier.CheckMembership(path, manifest, expected, payload, [.. manifest.EmptyDirectories]) is null
+        && payload.All(file => expected[file.Key].Length == file.Entry.Length);
+
+    // The list keeps the SHA-256 of every file, so those are still checked after extraction; only its empty folders are ignored.
+    private static ArchiveInspection WithoutEmptyFolders(Manifest manifest, string path)
+    {
+        Manifest files = Manifest.Create(
+            manifest.GameId,
+            manifest.SaveDirTemplate,
+            manifest.CreatedUtc,
+            manifest.Files,
+            [],
+            manifest.Skipped,
+            manifest.ChangedWhileRead);
+        ArchiveInspection planned = PlanOf(files, path);
+        return planned.Verdict == InspectionVerdict.Usable ? planned with { HasStaleManifest = true } : planned;
+    }
 
     // From the central directory alone: file and folder entries outside the app's own folder are counted separately and
     // counting stops at the first entry past a cap; the declared sizes are summed without ever overflowing.

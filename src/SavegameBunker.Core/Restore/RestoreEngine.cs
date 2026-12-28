@@ -185,6 +185,15 @@ internal sealed class RestoreEngine : IRestoreEngine
             {
                 return RestoreOutcome.Failed(inspection.Error!);
             }
+
+            // The question could not say that the archive's list does not match its files. Asking again now would change the
+            // order (ask, safety copy, stage, swap), and nothing is restored that was not asked about (D-04): the next try asks.
+            if (inspection.HasStaleManifest)
+            {
+                OperationError unasked = OperationError.Of(ErrorCode.ArchiveUnreadable, ready.Archive.FullPath)
+                    .WithDetail("The archive could not be read before the question, and it needs a new one: its list of files does not match its files.");
+                return await FailCleanAsync(attempt, unasked).ConfigureAwait(false);
+            }
         }
 
         // Step 11: register, then publish the journal, the first restore mutation.

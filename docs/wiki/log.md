@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | unchanged v1 backups restore, and the neighbours of the exception are pinned
+
+D-04. Added BHV-RESTORE-157, 158, 159 and 162; BHV-RESTORE-083 names the exception. Pages touched: `behaviors/restore-limits.md`.
+
 ## [2026-12-28] update | v2 restores a v1 backup that carries a stale list of files and changed saves
 
 D-04. Added BHV-RESTORE-156. Pages touched: `behaviors/restore-limits.md`.
