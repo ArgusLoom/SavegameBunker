@@ -177,7 +177,7 @@ internal sealed class ShellPlatform : IShellPlatform
         var dialog = new Microsoft.Win32.OpenFolderDialog
         {
             Title = title,
-            InitialDirectory = PickerFolder(startFolder) ?? DriveHints.SuggestBackupStartFolder() ?? string.Empty,
+            InitialDirectory = PickerFolder(startFolder) ?? string.Empty,
         };
 
         // The picker needs the UI thread; the caller is on it (a flow awaits this from a command).
@@ -189,6 +189,9 @@ internal sealed class ShellPlatform : IShellPlatform
         System.Windows.Input.Keyboard.Focus(focused);
         return Task.FromResult(folder);
     }
+
+    /// <inheritdoc />
+    public string? SuggestBackupStartFolder() => DriveHints.SuggestBackupStartFolder();
 
     /// <inheritdoc />
     public DriveFacts? InspectDrive(string folder)

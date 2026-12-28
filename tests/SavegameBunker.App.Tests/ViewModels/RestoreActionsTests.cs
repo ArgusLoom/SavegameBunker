@@ -659,4 +659,32 @@ public sealed class RestoreActionsTests(StaHost host)
             Assert.Equal(2, Directory.GetFiles(Path.Combine(world.BackupRoot, "alpha"), "*.zip").Length);
         });
     }
+
+    [Theory]
+    [MemberData(nameof(FailureCases))]
+    [Trait("Behavior", "BHV-UI-324")]
+    public async Task A_restore_that_did_not_end_well_checks_its_game_again(string name)
+    {
+        FakeEngine engine = Games(("alpha", "Alpha Quest"));
+        engine.RestoreResult = _ => Failure(name);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SelectedRow = shell.Rows.Rows[0];
+        dialogs.Answer = request => request.Buttons.Any(button => button.Id == RestorePromptText.RestoreId) ? RestorePromptText.RestoreId : request.DefaultId ?? request.DismissId;
+
+        // The safety copy is written by then, so the game counts as backed up.
+        engine.StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: Newest, game: game.Value);
+        shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
+        DateTime end = DateTime.UtcNow.AddSeconds(30);
+        while (shell.Rows.Rows[0].State.Kind != GameStateKind.Current)
+        {
+            Assert.True(DateTime.UtcNow < end, "The game was not checked again.");
+            await Task.Delay(1, Ct);
+            ui.RunPending();
+        }
+
+        Assert.Equal(2, engine.CheckCalls("alpha"));
+        Assert.Empty(engine.RestoreChecks);
+    }
 }

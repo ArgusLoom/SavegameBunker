@@ -348,4 +348,28 @@ public sealed class BulkRestoreTests(StaHost host)
             Assert.Null(engine.Queue.Current.Kind);
         });
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-325")]
+    public async Task The_reason_a_game_of_a_run_was_stopped_stays_in_its_detail_pane()
+    {
+        FakeEngine engine = Games(("alpha", "Alpha Quest"), ("beta", "Beta Run"));
+        OperationError error = OperationError.Of(ErrorCode.WriteFailed, "E:/backups");
+        engine.RestoreResult = request => request.Game.Value == "beta"
+            ? RestoreOutcome.Stopped(EnsureBackupResult.Failed(error))
+            : RestoreOutcome.Cancelled(recoveryPending: true);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SetSelection([Id("alpha"), Id("beta")], Id("alpha"));
+        dialogs.Answer = _ => RestorePromptText.RestoreId;
+
+        await RunAsync(shell, ui, engine);
+
+        shell.Rows.SelectOnly(Id("beta"));
+        DetailNotice stopped = Assert.Single(shell.Detail.Notices);
+        Assert.Equal(NoticeSeverity.Error, stopped.Severity);
+        Assert.Equal(Strings.Restore_Stopped_Body + " " + Messages.Describe(error), stopped.Message);
+        shell.Rows.SelectOnly(Id("alpha"));
+        Assert.Equal(Fmt(Strings.Restore_Pending, "Alpha Quest"), Assert.Single(shell.Detail.Notices).Message);
+    }
 }

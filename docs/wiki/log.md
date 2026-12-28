@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | fourteen defects from a review of the whole v2 code
+
+Added BHV-CATALOG-069, BHV-RESTORE-155 and BHV-UI-324 to 329. Extended BHV-CATALOG-051, BHV-RESTORE-118, BHV-SETTINGS-003, BHV-UI-209, BHV-UI-220 and BHV-UI-224. Pages touched: `behaviors/catalog-save.md`, `behaviors/restore-recovery.md`, `behaviors/settings-and-log.md`, `behaviors/ui-shell.md`.
+
 ## [2026-12-28] update | defects from the code review of the later Phase 7 plans
 
 A change of the games list is never written into another list that was opened meanwhile (BHV-UI-156). A game whose old backup folder cannot be read is named before the switch in every case (BHV-UI-206). The switch after a copy does not wait for the check of the games (BHV-UI-209). Reopen is off while a Refresh reads, and ends the result of a bulk backup (BHV-UI-224). Pages touched: `behaviors/ui-shell.md`.

@@ -917,4 +917,25 @@ public sealed class MenuAndShortcutTests(StaHost host)
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-328")]
+    public async Task A_screen_reader_or_voice_control_can_select_a_game()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games([]));
+            rig.Shell.Rows.SelectOnly(GameId.Create("alpha")!);
+            await rig.SettleAsync();
+            ListView list = Visuals.Get<ListView>(rig.Window, "GameList");
+            var peer = (System.Windows.Automation.Peers.ItemsControlAutomationPeer)System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(list);
+            var item = new System.Windows.Automation.Peers.ListBoxItemAutomationPeer(rig.Shell.Rows.Find(GameId.Create("beta")!)!, (System.Windows.Automation.Peers.SelectorAutomationPeer)peer);
+
+            ((System.Windows.Automation.Provider.ISelectionItemProvider)item).Select();
+            await rig.SettleAsync();
+
+            Assert.Equal("beta", rig.Shell.Rows.SelectedGameId?.Value);
+            Assert.Equal("beta", Assert.Single(list.SelectedItems.OfType<RowViewModel>()).Id.Value);
+        });
+    }
 }

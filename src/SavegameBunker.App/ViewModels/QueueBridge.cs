@@ -67,8 +67,9 @@ internal sealed class QueueBridge : IOperationObserver
         LogState(state);
         _ui.Post(() =>
         {
-            _gate.Refresh(state);
+            // The rows first: the commands ask them when the gate tells them to look again.
             _rows.ApplyOperation(state);
+            _gate.Refresh(state);
             _band.Apply(state);
         });
     }

@@ -8,6 +8,7 @@ using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Logging;
 using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
 using SavegameBunker.Core.Settings;
@@ -45,6 +46,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     // How many Refreshes still read the games list. Reopen waits for them: a read that ends late would put the list before into the
     // session, under the name of the one just opened. UI thread.
     private int _refreshing;
+
+    // The games list the rows belong to; null before the first one was shown.
+    private string? _shownPath;
     private readonly RelayCommand<object> _openLog;
     private readonly RelayCommand<object> _about;
 
@@ -371,6 +375,21 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     // A step of the start that threw: a load that failed leaves the "checking" state. UI thread.
     private void EndLoadingAfterFault()
     {
+        if (IsLoading && _catalog is not null)
+        {
+            // The list before is gone from the window and the one that was chosen could not be read: say so and leave Refresh.
+            _catalog = null;
+            _sweep.Invalidate();
+            Rows.Clear();
+            Detail.ForgetResults();
+            Detail.SetCatalog(null, null);
+            ListNotLoadedText = Messages.Describe(OperationError.Of(ErrorCode.CatalogUnreadable, _catalogPath));
+            ListNotLoadedHint = Strings.NotLoaded_Hint;
+            ShowListNotLoaded = true;
+            IsLoading = false;
+            return;
+        }
+
         IsLoading = false;
         ShowColumns = _catalog is null || ShowColumns;
     }
@@ -448,6 +467,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         _ui.Post(() =>
         {
+            if (_shownPath is { } shown && !SettingsKeeper.SamePath(shown, _catalogPath))
+            {
+                Rows.Clear();
+                Detail.ForgetResults();
+            }
+
+            _shownPath = _catalogPath;
             _catalog = load;
             StatusText = null;
             Rows.Load(games, load.Layout);

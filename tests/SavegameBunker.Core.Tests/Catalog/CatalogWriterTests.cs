@@ -447,7 +447,9 @@ public sealed class CatalogWriterTests : IDisposable
 
         await _world.WriteAsync(_world.Standard("alpha"), Ct);
         var before = await _world.ReadAsync(Ct);
-        var session = await _world.Engine().Catalog.OpenAsync(_world.CatalogPath, Ct);
+
+        // The real clock: the save waits a moment for the other program before it gives up.
+        var session = await _world.Engine(clock: TimeProvider.System).Catalog.OpenAsync(_world.CatalogPath, Ct);
 
         CatalogSaveResult result;
         await using (new FileStream(_world.CatalogPath, FileMode.Open, FileAccess.Read, FileShare.Read))

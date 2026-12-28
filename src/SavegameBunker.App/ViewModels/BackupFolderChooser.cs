@@ -133,15 +133,10 @@ internal sealed class BackupFolderChooser
         return answer == "use" && content.UseState.IsEnabled ? ToStoredText(content.Folder) : null;
     }
 
-    // The picker starts in the typed folder when it exists, else where DriveHints suggests. The existence check runs off the UI thread.
+    // The picker starts in the typed folder when it exists, else where DriveHints suggests. Both read the disk, so they run off the UI thread.
     private async Task<string?> PickAsync(string? current)
     {
-        string? start = null;
-        if (!string.IsNullOrWhiteSpace(current))
-        {
-            start = await Task.Run(() => Directory.Exists(current) ? current : null);
-        }
-
+        string? start = await Task.Run(() => Directory.Exists(current) ? current : _platform.SuggestBackupStartFolder());
         return await _platform.PickFolderAsync(Strings.FolderChoice_PickTitle, start);
     }
 

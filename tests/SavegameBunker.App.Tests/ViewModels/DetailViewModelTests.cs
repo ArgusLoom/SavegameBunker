@@ -386,4 +386,41 @@ public sealed class DetailViewModelTests
         Assert.Null(shell.Detail.NoBackupsText);
         Assert.Equal(GameStateKind.Current, shell.Rows.Rows.Single().State.Kind);
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-327")]
+    public async Task The_result_of_another_game_and_a_new_age_leave_the_buttons_of_the_pane_alone()
+    {
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(new DateTimeOffset(2026, 12, 17, 12, 0, 0, TimeSpan.Zero));
+        DateTime taken = clock.GetLocalNow().DateTime.AddMinutes(-2);
+        var engine = new FakeEngine(("g1", "Iron Meridian"), ("g2", "Beta Run"))
+        {
+            StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: taken, game: game.Value),
+            Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, taken)]),
+        };
+        var ui = new ManualDispatcher();
+        using ShellViewModel shell = ShellRig.Create(engine, ui, clock, "C:/fake/games.json");
+        await shell.LoadAsync(Ct);
+        ui.RunPending();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        await SelectAsync(shell, ui, "g1");
+        shell.Rows.SetLeftovers(GameId.Create("g1")!, [new LeftoverNotice("C:/fake/saves/g1.old", FromThisRestore: false)]);
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        IReadOnlyList<DetailNotice> notices = shell.Detail.Notices;
+        BackupEntry entry = Assert.Single(shell.Detail.ShownBackups);
+        string age = entry.AgeText;
+        int rebuilt = 0;
+        shell.Detail.ShownBackups.CollectionChanged += (_, _) => rebuilt++;
+
+        shell.Rows.Complete(GameId.Create("g2")!, StatusChecked.Of(Reports.Of(StatusVerdictKind.Changed, newest: taken, game: "g2")));
+        clock.Advance(TimeSpan.FromMinutes(5));
+        ui.RunPending();
+
+        Assert.Same(notices, shell.Detail.Notices);
+        Assert.Equal(0, rebuilt);
+        Assert.Same(entry, shell.Detail.ShownBackups[0]);
+        Assert.NotEqual(age, entry.AgeText);
+    }
 }

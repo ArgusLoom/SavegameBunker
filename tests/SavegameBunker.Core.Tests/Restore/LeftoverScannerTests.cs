@@ -72,6 +72,17 @@ public sealed class LeftoverScannerTests : IDisposable
 
     [Fact]
     [Trait("Behavior", "BHV-RESTORE-118")]
+    public async Task Nothing_is_reported_while_a_journal_cannot_be_read()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "platform: file-lock");
+        RecoveryScene scene = await _world.ArrangeAsync(new SceneLayout(true, true, true, false), true, true);
+        await using FileStream held = new(scene.Entry.Path, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Assert.Empty(await scene.Engine.Leftovers.FindAsync(scene.Load, Ct));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-118")]
     public async Task Nothing_is_reported_while_the_journals_cannot_be_listed()
     {
         CatalogLoad load = await _world.Backup.LoadAsync();

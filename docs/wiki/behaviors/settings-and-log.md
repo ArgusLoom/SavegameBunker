@@ -30,8 +30,8 @@ Valid values: `left` and `top` between -100000 and 100000, `width` and `height` 
 - **Why it matters:** APP-09, T-07-10. One wrong value never costs the user the rest of the file. The load names the entry, never the value, so the App can log it at warning level without echoing a path.
 
 ### BHV-SETTINGS-003 — A file that does not parse is reported and never written
-- **Test:** `SettingsStoreTests.A_file_that_does_not_parse_is_reported_and_stays_byte_identical` (Core tests, nine cases: truncated JSON, zero bytes, an array, `null`, a number, a line comment, a block comment, a trailing comma at the top and inside `windowState`)
-- **Why it matters:** APP-09, T-07-11, review R-03. The file may be open in the user's editor. `LoadAsync` reports it as unparsable and `SaveAsync` returns false with the bytes and the folder untouched, so the App can say so once and carry on with the defaults.
+- **Test:** `SettingsStoreTests.A_file_that_does_not_parse_is_reported_and_stays_byte_identical` (Core tests, eleven cases: truncated JSON, zero bytes, an array, `null`, a number, a line comment, a block comment, a trailing comma or a repeated entry at the top and inside `windowState`)
+- **Why it matters:** APP-09, T-07-11, review R-03. The file may be open in the user's editor. `LoadAsync` reports it as unparsable and `SaveAsync` returns false with the bytes and the folder untouched, so the App can say so once and carry on with the defaults. A repeated entry counts as "does not parse" because the reader would throw at the first look at it, and the app did not start any more.
 
 ### BHV-SETTINGS-004 — Entries the app does not know survive a save with their values and their order
 - **Test:** `SettingsStoreTests.Unknown_entries_survive_a_save_with_their_values_and_their_order` (Core tests, at the top level and inside `windowState`)

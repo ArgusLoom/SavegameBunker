@@ -319,6 +319,7 @@ public sealed class AddGameFlowTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-256")]
+    [Trait("Behavior", "BHV-UI-329")]
     public async Task Browse_puts_the_picked_folder_into_the_field_where_it_is_checked()
     {
         var engine = new FakeEngine(("alpha-quest", "Alpha Quest"));
@@ -334,10 +335,13 @@ public sealed class AddGameFlowTests(StaHost host)
             },
             Answer = request => request.DismissId,
         };
-        using ShellViewModel shell = FlowOver(engine, dialogs, new FakePlatform { PickedFolder = "D:/Picked" });
+        var platform = new FakePlatform { PickedFolder = "D:/Picked", SuggestedStart = "E:/" };
+        using ShellViewModel shell = FlowOver(engine, dialogs, platform);
 
         await shell.AddGame.RunAsync(engine.Catalog, null, Ct).WaitAsync(Timeout, Ct);
 
+        // The drive that suits a backup folder is no place to look for saves (BHV-UI-329).
+        Assert.Equal([null], platform.PickerStarts);
         Assert.Equal(["new-game:D:/Picked"], engine.SaveProbes);
         Assert.Empty(engine.Saves);
     }

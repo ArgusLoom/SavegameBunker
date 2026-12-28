@@ -278,6 +278,23 @@ public sealed class BackupFolderChooserTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-329")]
+    public async Task Browse_for_the_backup_folder_starts_on_the_suggested_drive()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"));
+        var platform = new FakePlatform { SuggestedStart = "E:/" };
+        var dialogs = new FakeDialogs
+        {
+            WhileOpen = (request, _) => ((FolderChoiceViewModel)request.Content!).BrowseCommand.ExecuteAsync(null),
+            Answer = request => request.DismissId,
+        };
+
+        await ChooserOver(engine, platform, dialogs).ChooseAsync(engine.Catalog, Ct);
+
+        Assert.Equal(["E:/"], platform.PickerStarts);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-154")]
     public async Task The_first_backup_dialog_has_the_texts_of_the_spec_and_gives_the_stored_text_for_Use_this_folder()
     {

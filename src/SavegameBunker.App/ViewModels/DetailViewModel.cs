@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -35,8 +36,31 @@ internal enum DetailMode
 /// <param name="Note">What the backup is for this session, such as "your saves from before the restore"; null for none (D-06).</param>
 /// <param name="IsNewest">True for the backup Ctrl+R restores, so its tooltip says so (UI-SPEC section 12.8).</param>
 /// <param name="RestoreTip">The tooltip of its Restore button when nothing disables it.</param>
-internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText, string? Note = null, bool IsNewest = false, string RestoreTip = "")
+internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText, string? Note = null, bool IsNewest = false, string RestoreTip = "") : INotifyPropertyChanged
 {
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Line 1: the age, relative ("14 days ago"). It moves on in place, so the buttons of the row stay the same ones.</summary>
+    public string AgeText { get; private set; } = AgeText;
+
+    /// <summary>Takes the age of <paramref name="other"/> when nothing else differs; false when it is another entry.</summary>
+    internal bool TryReword(BackupEntry other)
+    {
+        if (Archive != other.Archive || DateText != other.DateText || SizeText != other.SizeText || Note != other.Note || IsNewest != other.IsNewest || RestoreTip != other.RestoreTip)
+        {
+            return false;
+        }
+
+        if (AgeText != other.AgeText)
+        {
+            AgeText = other.AgeText;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AgeText)));
+        }
+
+        return true;
+    }
+
     /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
     public override string ToString() => DateText;
 }
@@ -299,9 +323,12 @@ internal sealed partial class DetailViewModel : ObservableObject
         }
     }
 
+    /// <summary>Forgets every remembered failure, because another games list is shown and its ids name other games.</summary>
+    internal void ForgetResults() => _failures.Clear();
+
     /// <summary>
-    /// Remembers what a restore of <paramref name="game"/> came to: a failure stays in the pane as an error notice with its reason until
-    /// the game's next restore ends well; every other end changes nothing here (UI-SPEC section 12.4 reasoning, as for a backup).
+    /// Remembers what a restore of <paramref name="game"/> came to: a failure, a stop before the swap and a cancel that left the restore
+    /// open stay in the pane as an error notice with the reason until the game's next restore ends well; every other end changes nothing here (UI-SPEC section 12.4 reasoning, as for a backup).
     /// </summary>
     internal void RecordRestoreResult(GameId game, string name, RestoreOutcome outcome)
     {
@@ -310,13 +337,25 @@ internal sealed partial class DetailViewModel : ObservableObject
         bool changed = outcome.Match(
             restored: _ => _failures.Remove(game),
             declined: _ => false,
-            stopped: _ => false,
+            stopped: stopped =>
+            {
+                _failures[game] = new DetailNotice(NoticeSeverity.Error, string.Join(" ", RestoreActions.StoppedLines(stopped)));
+                return true;
+            },
             failed: failed =>
             {
                 _failures[game] = new DetailNotice(NoticeSeverity.Error, string.Join(" ", RestoreActions.FailureLines(name, failed)));
                 return true;
             },
-            cancelled: _ => false);
+            cancelled: cancelled =>
+            {
+                if (cancelled.RecoveryPending)
+                {
+                    _failures[game] = new DetailNotice(NoticeSeverity.Error, Format(Strings.Restore_Pending, name));
+                }
+
+                return cancelled.RecoveryPending;
+            });
         if (changed && _shown == game)
         {
             Update(relist: false);
@@ -495,7 +534,13 @@ internal sealed partial class DetailViewModel : ObservableObject
             Format(leftover.FromThisRestore ? Strings.Restore_Leftover_Restored : Strings.Restore_Leftover_Earlier, row.Name, leftover.Path),
             Strings.Restore_OpenFolder,
             leftover.Path)));
-        Notices = notices;
+
+        // Only a real change: the view builds new buttons for a new list, and a click that began on an old one would be lost (BHV-UI-327).
+        if (!notices.SequenceEqual(Notices))
+        {
+            Notices = notices;
+        }
+
         _shown = row.Id;
         if (clearBackups)
         {
@@ -549,7 +594,7 @@ internal sealed partial class DetailViewModel : ObservableObject
         DateTimeOffset utcNow = _clock.GetUtcNow();
         DateTime now = _clock.GetLocalNow().DateTime;
         StoredArchive? newest = RestoreActions.NewestRestorable(listing.Archives);
-        Backups =
+        BackupEntry[] entries =
         [
             .. listing.Archives.Select(archive => new BackupEntry(
                 archive,
@@ -562,6 +607,13 @@ internal sealed partial class DetailViewModel : ObservableObject
                 ReferenceEquals(archive, newest),
                 ReferenceEquals(archive, newest) ? Strings.Detail_Backup_RestoreTipNewest : Strings.Detail_Backup_RestoreTip)),
         ];
+
+        // The same backups keep their entries, and with them the buttons the player may be on; only the ages move on.
+        if (entries.Length != Backups.Count || !Backups.Zip(entries).All(pair => pair.First.TryReword(pair.Second)))
+        {
+            Backups = entries;
+        }
+
         NoBackupsText = listing.Readable && listing.Archives.Count == 0 ? NoBackupsSentence(row) : null;
     }
 

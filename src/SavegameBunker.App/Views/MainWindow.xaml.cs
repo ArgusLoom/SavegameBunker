@@ -171,7 +171,7 @@ public sealed partial class MainWindow : FluentWindow
     private void ApplyPlacement(WindowPlacement? saved)
     {
         var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
-        WindowPlacement placed = WindowPlacer.Place(saved, screen, SystemParameters.WorkArea, new Size(MinWidth, MinHeight), new Size(Width, Height));
+        WindowPlacement placed = WindowPlacer.Place(saved, Screens.InUnitsOf(screen), SystemParameters.WorkArea, new Size(MinWidth, MinHeight), new Size(Width, Height));
         WindowStartupLocation = WindowStartupLocation.Manual;
         Left = placed.Left;
         Top = placed.Top;

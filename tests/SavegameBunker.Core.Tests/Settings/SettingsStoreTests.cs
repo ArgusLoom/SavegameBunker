@@ -166,6 +166,8 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("/* a comment */ { \"logLevel\": \"debug\" }")]
     [InlineData("""{ "logLevel": "debug", }""")]
     [InlineData("""{ "windowState": { "left": 1, }, "logLevel": "debug" }""")]
+    [InlineData("""{ "logLevel": "debug", "logLevel": "info" }""")]
+    [InlineData("""{ "windowState": { "left": 1, "left": 2 } }""")]
     public async Task A_file_that_does_not_parse_is_reported_and_stays_byte_identical(string content)
     {
         var path = Write(content);

@@ -86,7 +86,10 @@ internal interface IShellPlatform
     /// <summary>True when <paramref name="path"/> is a file that exists now. Reads the disk, so a caller asks it off the UI thread.</summary>
     bool FileExists(string path);
 
-    /// <summary>Asks for a folder, starting at <paramref name="startFolder"/>; null when the user cancels.</summary>
+    /// <summary>Where the picker for the backup folder starts when no folder is typed, or null. Reads the drives, so a caller asks it off the UI thread.</summary>
+    string? SuggestBackupStartFolder();
+
+    /// <summary>Asks for a folder, starting at <paramref name="startFolder"/>, or where Windows was last when it is null; null when the user cancels.</summary>
     Task<string?> PickFolderAsync(string title, string? startFolder);
 
     /// <summary>The drive <paramref name="folder"/> is on, for display; null when it cannot be told. Never read for a decision.</summary>

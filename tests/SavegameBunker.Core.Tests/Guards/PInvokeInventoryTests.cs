@@ -21,6 +21,9 @@ public sealed partial class PInvokeInventoryTests
         "src/SavegameBunker.App/Infrastructure/KnownFolders.cs | CoTaskMemFree",
         "src/SavegameBunker.App/Infrastructure/KnownFolders.cs | SHGetKnownFolderPath",
 
+        // APP-09: the place of the window is checked against each screen, which WPF does not name.
+        "src/SavegameBunker.App/Infrastructure/Screens.cs | EnumDisplayMonitors",
+
         // CONT-09: the path canonicalizer opens an access-0 handle and asks for its final path.
         "src/SavegameBunker.App/Infrastructure/WindowsPathCanonicalizer.cs | CreateFileW",
         "src/SavegameBunker.App/Infrastructure/WindowsPathCanonicalizer.cs | GetFinalPathNameByHandleW",

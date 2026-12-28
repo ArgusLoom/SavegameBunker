@@ -513,4 +513,26 @@ public sealed class BulkBackupTests(StaHost host)
 
     private static void Invoke(Button button) =>
         ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke)!).Invoke();
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-326")]
+    public async Task Back_up_selected_is_on_again_after_a_run_that_found_nothing_changed()
+    {
+        FakeEngine engine = Scripted(game => EnsureBackupResult.Reused(Archive(game)), _ => StatusVerdictKind.UpToDate, Four);
+        (ShellViewModel shell, ManualDispatcher ui, _, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SetSelection([Id("one"), Id("two")], Id("one"));
+        bool enabled = false;
+        shell.BackUpSelectedCommand.CanExecuteChanged += (_, _) => enabled = shell.BackUpSelectedCommand.CanExecute(null);
+
+        shell.BackUpSelectedCommand.Execute(null);
+        await EndAsync(ui, engine);
+
+        // What a button shows is the answer at the last change it was told of.
+        Assert.True(enabled);
+        string caption = shell.Detail.MultiCaption;
+        shell.Rows.SelectOnly(Id("one"));
+        shell.Rows.SetSelection([Id("one"), Id("two")], Id("one"));
+        Assert.Equal(shell.Detail.MultiCaption, caption);
+    }
 }

@@ -25,7 +25,7 @@ public sealed partial class GameListView : UserControl
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
 
-        // A selection change that the user causes happens inside one of these inputs; any other change is the collection's.
+        // A selection change that the user causes happens inside one of these inputs, or comes from UI Automation with a row it selects.
         GameList.PreviewMouseDown += (_, _) => MarkGesture();
         GameList.PreviewMouseMove += (_, e) =>
         {
@@ -110,9 +110,10 @@ public sealed partial class GameListView : UserControl
             return;
         }
 
-        if (!_gesture)
+        if (!_gesture && e.AddedItems.Count == 0)
         {
-            // Not the user: the collection moved or removed a row. The view model's selection stands, so put it back.
+            // Not the user: the collection moved or removed a row, which only takes rows out of the selection. The view model's selection
+            // stands, so put it back. A row that is added without an input was selected by a screen reader or by voice (BHV-UI-328).
             SyncFromViewModel();
             return;
         }

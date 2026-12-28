@@ -256,7 +256,8 @@ public sealed class CatalogSession
     /// Writes <paramref name="content"/> to a unique temp beside <paramref name="target"/>, then replaces the
     /// target or publishes a new one. Each step is its own <c>IFileOperations</c> call, so a crash at any of
     /// them leaves the old or the new complete file, never a torn one (D-05). Returns null on success,
-    /// otherwise the failure detail for the log, after deleting the temp.
+    /// otherwise the failure detail for the log, after deleting the temp. When the failed replace has cost the
+    /// target, the temp is the only copy left and stays.
     /// </summary>
     private async Task<string?> WriteThroughTempAsync(byte[] content, string target, bool replace, CancellationToken cancellationToken)
     {
@@ -278,7 +279,11 @@ public sealed class CatalogSession
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await DeleteQuietlyAsync(temp).ConfigureAwait(false);
+            if (!replace || File.Exists(target))
+            {
+                await DeleteQuietlyAsync(temp).ConfigureAwait(false);
+            }
+
             return ex.Message;
         }
         catch (OperationCanceledException)

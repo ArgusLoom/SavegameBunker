@@ -100,7 +100,20 @@ internal sealed class FakePlatform : IShellPlatform
     public bool FileExists(string path) => !MissingFiles.Contains(path);
 
     /// <inheritdoc />
-    public Task<string?> PickFolderAsync(string title, string? startFolder) => Task.FromResult(PickedFolder);
+    public Task<string?> PickFolderAsync(string title, string? startFolder)
+    {
+        PickerStarts.Add(startFolder);
+        return Task.FromResult(PickedFolder);
+    }
+
+    /// <summary>Where each folder picker was to start, in order; null leaves it to Windows.</summary>
+    public List<string?> PickerStarts { get; } = [];
+
+    /// <summary>What <see cref="SuggestBackupStartFolder"/> answers.</summary>
+    public string? SuggestedStart { get; set; }
+
+    /// <inheritdoc />
+    public string? SuggestBackupStartFolder() => SuggestedStart;
 
     /// <inheritdoc />
     public DriveFacts? InspectDrive(string folder) => Drive;

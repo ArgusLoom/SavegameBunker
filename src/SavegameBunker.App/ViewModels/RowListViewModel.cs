@@ -253,6 +253,22 @@ internal sealed class RowListViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Takes every game out, before another games list is shown: a game of the same id there is another game, so nothing the session
+    /// knew of this one may stay on its row. The locks of interrupted restores stay, as in <see cref="Load"/>.
+    /// </summary>
+    internal void Clear()
+    {
+        SelectedGameId = null;
+        foreach (RowViewModel row in _all.ToList())
+        {
+            Remove(row);
+        }
+
+        _filled = false;
+        RebuildGroups();
+    }
+
+    /// <summary>
     /// Applies the outcome of one game's operation. A status check sets the row's state; a backup that wrote or reused an
     /// archive sets the row's newest backup (its own check follows as a second completion); every other outcome, and a
     /// game that is not listed, leaves the list as it was. The outcome of a recovery changes the lock of Restore for its game and nothing
@@ -481,7 +497,8 @@ internal sealed class RowListViewModel : ObservableObject
             return;
         }
 
-        foreach (GameId id in _bulkIds)
+        GameId[] marked = [.. _bulkIds.Where(id => _byId.TryGetValue(id, out RowViewModel? row) && row.Activity != RowActivity.None)];
+        foreach (GameId id in marked)
         {
             SetActivity(id, RowActivity.None, null);
         }
@@ -490,6 +507,12 @@ internal sealed class RowListViewModel : ObservableObject
         _bulkDone.Clear();
         _bulkStarted = false;
         _activeGame = null;
+
+        // Whoever counts the games that are not busy, such as the caption of several selected games, counts again.
+        foreach (GameId id in marked)
+        {
+            StateApplied?.Invoke(this, id);
+        }
     }
 
     /// <summary>Shows the percent of the running backup on its row; nothing changes when no backup runs.</summary>
