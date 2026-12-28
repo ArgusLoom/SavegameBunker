@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | the decisions page states version 2 with no open marker
+
+D-05: every row the planner had marked for confirmation is a decision now, text unchanged. New rows record the cutover: v1 removed, no games list in the download, notices, the limits of the reproducibility claim, LF and the OneDrive limit. Rows about the version 1 window start with `v1:`. No wiki page changed besides this log.
+
 ## [2026-12-28] update | known limits, performance and release build in SPEC.md describe version 2
 
 The known limits are grouped and name what version 2 has; SPEC.md gained the sections `Performance` and, under the tech stack, `Release build`. No wiki page changed besides this log.
