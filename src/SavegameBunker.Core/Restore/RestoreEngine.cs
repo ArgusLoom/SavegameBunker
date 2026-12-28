@@ -128,7 +128,8 @@ internal sealed class RestoreEngine : IRestoreEngine
             game.SaveFolder,
             target,
             ready.LiveNewestWriteUtc,
-            ready.Inspection.Manifest?.IsComplete);
+            CompletenessOf(ready.Inspection, ready.Archive),
+            ready.Inspection.HasStaleManifest);
         if (!await confirm(prompt, ct).ConfigureAwait(false))
         {
             return RestoreOutcome.Declined();
@@ -291,7 +292,19 @@ internal sealed class RestoreEngine : IRestoreEngine
         attempt.Journal = [];
         RestoreOutcome swapped = await SwapAsync(plan, journalPath, probeSnapshot, safetyRef, game, request.Game, liveExisted).ConfigureAwait(false);
         // Judged after the question too, so an archive that could not be read then is still announced as partial.
-        return swapped is RestoreRestored restored ? restored.WithArchiveCompleteness(inspection.Manifest?.IsComplete) : swapped;
+        return swapped is RestoreRestored restored ? restored.WithArchiveCompleteness(CompletenessOf(inspection, ready.Archive)) : swapped;
+    }
+
+    // A stale list says whether another backup was complete. For such an archive only its own name speaks: v1 marked a
+    // backup partial when it had to leave a locked file out (D-04).
+    private static bool? CompletenessOf(ArchiveInspection inspection, StoredArchive archive)
+    {
+        if (!inspection.HasStaleManifest)
+        {
+            return inspection.Manifest?.IsComplete;
+        }
+
+        return archive.Kind == ArchiveKind.Partial ? false : null;
     }
 
     private async Task<RestoreOutcome> SwapAsync(

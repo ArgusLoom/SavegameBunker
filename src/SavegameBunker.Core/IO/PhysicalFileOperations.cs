@@ -663,6 +663,10 @@ public sealed class PhysicalFileOperations : IFileOperations
         }
     }
 
+    // The wall-clock digits of an entry's DOS time, unconverted, so they compare with the digits in an archive's name and
+    // with another entry's (D-04). Core cannot read an entry time: only this file may.
+    internal static DateTime EntryWallClock(ZipArchiveEntry source) => source.LastWriteTime.DateTime;
+
     // The entry's own time, for a plan that carries none (a legacy archive): DOS time, 2-second floor, the wall-clock
     // digits of the local time that CreateArchive wrote through ToZipTime. Core cannot read it: only this file may.
     private static DateTime EntryTimeUtc(ZipArchiveEntry source) =>
