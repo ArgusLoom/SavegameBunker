@@ -1,9 +1,9 @@
 ---
-status: testing
+status: complete
 phase: 08-remaining-ui
 source: [08-18-PLAN.md, 08-UI-REVIEW.md, 08-18-SUMMARY.md, ui-acceptance-script.md]
 started: 2026-12-23
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Phase 8 UAT: what only the owner can do
@@ -106,7 +106,7 @@ date: 2026-12-27
 **Expected:** the dialog is titled "Add a game", with "Name", "Save folder", "Browse…", "Add game" and "Cancel"; the window behind it takes no input. "Add game" is off while the name is blank or the folder cannot be used. "***" says "SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.", and "alpha" says "A game with a very similar name is already in your list. Try a slightly different name.", both with an error icon. The line under the folder reads "This folder isn't there." or the overlap text that names the backup folder. The picker is titled "Choose the save folder of the new game", and the picked folder reads "Folder found · 1 file, {size}". Esc leaves the games list file as it was. Adding says "Added Delta test.", lists and selects the game ("Never backed up") and writes it to the games list. In the smallest window at 150 percent "Browse…" is reached by scrolling inside the dialog (known limit, UIA-051).
 
 result: fail
-observed: (translated from German) "When C:/Dev/SavegameBunker-UAT/phase8 is in Save folder I cannot click Browse, only after I clear it first. Is that right? Everything else is fine from my side." Not right: gap G-08-3. After the dialog closed: "I just had an error message, something went wrong, with a link to the log file, that I had to click away several times, about 5 times, before I got back into the app": gap G-08-3-2. The games list file was unchanged after Esc (checked). Steps 4 (add) and 5: ok (owner); Delta test is in the games list file.
+observed: (translated from German) "When <test folder>/phase8 is in Save folder I cannot click Browse, only after I clear it first. Is that right? Everything else is fine from my side." Not right: gap G-08-3. After the dialog closed: "I just had an error message, something went wrong, with a link to the log file, that I had to click away several times, about 5 times, before I got back into the app": gap G-08-3-2. The games list file was unchanged after Esc (checked). Steps 4 (add) and 5: ok (owner); Delta test is in the games list file.
 date: 2026-12-27
 
 ### 4. UIA-037: Suggestions while typing a game name
@@ -161,7 +161,7 @@ date: 2026-12-28
 **Drag from Explorer:** an agent tried the drop with a drag source of its own, not with Explorer.
 
 result: pass
-observed: "ok, everything fits" (translated). Dragged from C:\Dev\SavegameBunker-UAT\drop, with the list that holds Heavy.
+observed: "ok, everything fits" (translated). Dragged from <test folder>\drop, with the list that holds Heavy.
 date: 2026-12-28
 
 ### 7. UIA-040: Find known games: list the hits and add the ticked ones
@@ -474,15 +474,15 @@ date: 2026-12-28
 
 Answer `confirm` to accept, or `change` with the list of changes.
 
-result: pending
-observed:
-date:
+result: confirm
+observed: "confirm"
+date: 2026-12-28
 
 ## Summary
 
 - total: 26
-- pending: 1
-- pass or confirm: 22
+- pending: 0
+- pass or confirm: 23
 - fail or change: 3
 - not possible: 0
 
@@ -503,7 +503,7 @@ A failed case or a requested change becomes a gap for `/gsd-plan-phase 8 --gaps`
   truth: "Browse… opens the folder picker whatever the Save folder field holds, and starts in the typed folder when it exists"
   status: resolved
   resolved: "2026-12-27, by request of the owner. PickerFolder turns the start folder into a full path with backslashes (BHV-UI-319); checked in the real app with /, \\\\?\\ and \\ paths: the picker opens each time, no error in the log. Confirmed by the owner on 2026-12-27."
-  reason: "User reported (translated): when C:/Dev/SavegameBunker-UAT/phase8 is in Save folder I cannot click Browse, only after I clear it first"
+  reason: "User reported (translated): when <test folder>/phase8 is in Save folder I cannot click Browse, only after I clear it first"
   severity: major
   test: 3
   root_cause: "ShellPlatform.PickFolderAsync passes the typed folder to OpenFolderDialog.InitialDirectory as it is. With forward slashes the shell refuses the path and ShowDialog throws ArgumentException (app log, 5 times on 2026-12-27, 20:32 UTC), so no picker opens. A folder that does not exist is not passed on, so it does not fail."

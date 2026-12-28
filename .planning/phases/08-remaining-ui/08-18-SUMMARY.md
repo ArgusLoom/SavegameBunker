@@ -3,7 +3,7 @@ phase: 08-remaining-ui
 plan: 18
 subsystem: ui
 tags: [wpf, gate, ui-review, uat, real-app]
-status: awaiting-owner
+status: complete
 
 requires:
   - phase: 08-remaining-ui
@@ -15,7 +15,7 @@ provides:
 affects: [08-owner-acceptance]
 
 requirements: [APP-13, APP-14]
-requirements-completed: []
+requirements-completed: [APP-13, APP-14]
 plan_head_before: 34753c5847feee458c8857f99e97d0e2168faafd
 plan_head_after: 5b714bd63e4f6dec747b36ae55b10c37447d29c8
 commits: 13
@@ -151,9 +151,18 @@ See `key-decisions`. One new string: `AddGame_Busy`, in the shape of the existin
 
 None.
 
-## Next
+## Task 3: owner acceptance
 
-The owner follows `08-UAT.md` (Task 3). 08-18, Phase 8, APP-13 and APP-14 stay open until then.
+The owner went through `08-UAT.md` on 2026-12-27 and 2026-12-28 and accepted Phase 8 with "confirm". 23 of 26 results are pass or confirm, 3 are fail or change; all of
+these were fixed during the walk-through at the owner's request.
+
+| Commit | Change |
+|--------|--------|
+| `6080ded` | Browse with forward slashes, one report for a repeated failure, Esc outside the dialog content, a refused folder under a picked suggestion |
+| `088e998` | the PCGamingWiki link of Add a game always opens the search and never changes the form (owner decision, differs from v1) |
+| `089b792` | "Couldn't open ..." and the wording of the recovery question |
+
+G-08-4 (the Esc key of the owner has no effect, cause not found) and G-1 (design overloaded) were closed by the owner.
 
 ## Self-Check: PASSED
 
