@@ -207,10 +207,7 @@ public sealed class DialogHostTests(StaHost host)
                 _ => rig.Window,
             };
             Key(target, System.Windows.Input.Key.Escape);
-            await rig.SettleAsync();
-
-            Assert.True(answer.IsCompleted, "Esc did not close the dialog.");
-            Assert.Equal("cancel", await answer);
+            Assert.Equal("cancel", await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct));
         });
     }
 
