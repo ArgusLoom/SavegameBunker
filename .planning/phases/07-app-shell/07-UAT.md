@@ -25,7 +25,7 @@ A green gate is not your acceptance. The steps below are.
 - Answer each `result:` with `pass`, `fail` or `not possible` (for assumptions and drafts: `confirm` or `change`). Add one sentence under `observed:` and the date under `date:`.
 - **Test data only.** Every restore in this file replaces a folder. Run it only against the test folders named here, never against a folder that holds real saves, and never with the games list of your daily use.
 - Start the app with a test games list as its argument, so your real `games.json` is never touched: `dotnet run -c Release --project src/SavegameBunker.App -- <games list>`. The app still writes its own settings and log under `%LOCALAPPDATA%\SavegameBunker`; that is by design.
-- The three-game data and Heavy exist already in the test folder of the Phase 8 walk-through (`phase8/three.json`, `phase8/heavy.json`); they are reset before the first step.
+- The three-game data and Heavy exist already in the test folder of the Phase 8 walk-through; a fresh copy for this phase is in `phase7` (`phase7/three.json`, `phase7/heavy.json`).
 - Close any other copy of the app first: a second copy is turned away by the single-instance guard.
 
 ## Order of the walk-through (updated 2026-12-28)
@@ -52,7 +52,7 @@ Phase 8 was accepted on 2026-12-28, so this file was brought up to date and its 
 
 Already answered in the Phase 8 walk-through and carried over below: UIA-047 and UIA-050.
 
-### Proposals (you decide; nothing here is applied yet)
+### Proposals (accepted by the owner on 2026-12-28)
 
 Every item of the script names behaviour entries that have automated v2 tests, so the tests alone are no reason to skip an item. The proposals pick the parts that are hard to do by hand or repeat another item.
 
@@ -60,33 +60,33 @@ Every item of the script names behaviour entries that have automated v2 tests, s
 
 Run the items in the theme you use every day instead of twice. Light and dark are compared in 4.1 to 4.4 and UIA-052, and `ScalingTests` checks the dialogs and menus in both themes.
 
-result: pending
-date:
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes to all" (translated).
 
 #### P2: items accepted on their automated tests
 
 UIA-022 and UIA-027 (buttons off while something runs), UIA-029 and UIA-030 (several-games restore declined, or one game without a backup), UIA-065 (shortcuts behind an open dialog), and these parts: UIA-007 step 2 (no editor for `.json`), UIA-056 step 3 (folder changed while the question is open), UIA-062 step 2 (second screen removed), UIA-063 steps 2 to 4 (closing in a bulk run, a copy and the final step). Everything else is done by hand.
 
-result: pending
-date:
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes to all" (translated).
 
 #### P3: another way to make an interrupted restore
 
 For UIA-054, 056 and 064, end the process while Heavy is being restored and rename its save folder before the next start, as in 08-UAT.md test 2, instead of hitting the short moment of the swap. This shows only the choices that this state allows; the other choices then rest on the tests of BHV-UI-188 to 192.
 
-result: pending
-date:
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes to all" (translated).
 
 #### P4: no separate UI review of Phase 7
 
 The separate `/gsd-ui-review` for Phase 7 was not run. `08-UI-REVIEW.md` audited the Phase 8 surfaces and the parts of the window, menu and dialogs they share, not the whole main window. Either accept that together with your own look in 4.1 to 4.4, or have the review run before step 14.
 
-result: pending
-date:
-observed:
+result: confirm
+date: 2026-12-28
+observed: "yes to all" (translated).
 
 ### 0. Test folder, helper and the generated worlds
 
@@ -390,9 +390,9 @@ observed:
 #### UIA-022: Busy gating during one backup
 
 script: UIA-022
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Not run by hand. The owner accepted the automated tests for it (P2).
 
 #### UIA-023: Closing while a backup runs asks first
 
@@ -425,9 +425,9 @@ observed:
 #### UIA-027: Busy gating during a bulk run
 
 script: UIA-027
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Not run by hand. The owner accepted the automated tests for it (P2).
 
 #### UIA-028: Restore the selected games, one question per game
 
@@ -439,16 +439,16 @@ observed:
 #### UIA-029: Restore the selected games, every question declined
 
 script: UIA-029
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Not run by hand. The owner accepted the automated tests for it (P2).
 
 #### UIA-030: Restore the selected games, one without an ordinary backup
 
 script: UIA-030
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Not run by hand. The owner accepted the automated tests for it (P2).
 
 #### UIA-031: Restore one game from its detail pane
 
@@ -607,9 +607,9 @@ observed:
 #### UIA-065: Ctrl+B and Ctrl+R behind an open dialog
 
 script: UIA-065
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: Not run by hand. The owner accepted the automated tests for it (P2).
 
 #### UIA-066: A keyboard run through the window
 
@@ -1169,9 +1169,9 @@ observed:
 ## Summary
 
 total: 128
-passed: 3
+passed: 12
 issues: 0
-pending: 125
+pending: 116
 skipped: 0
 blocked: 0
 
