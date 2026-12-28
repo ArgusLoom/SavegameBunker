@@ -41,6 +41,10 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly FileLog? _log;
     private bool _usableLogged;
     private readonly RelayCommand _reopen;
+
+    // How many Refreshes still read the games list. Reopen waits for them: a read that ends late would put the list before into the
+    // session, under the name of the one just opened. UI thread.
+    private int _refreshing;
     private readonly RelayCommand<object> _openLog;
     private readonly RelayCommand<object> _about;
 
@@ -120,7 +124,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
         BackUpGamesCommand = Gate.MakeStart(_actions.BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
         BackUpSelectedCommand = Gate.MakeStart(_actions.BackUpSelectedGames, () => _catalog is { Fatal: null } && _actions.SelectedTargets().Count > 0);
-        _reopen = Gate.MakeStart(_start.Reopen, () => _start.HasOffer && !IsLoading);
+        _reopen = Gate.MakeStart(_start.Reopen, () => _start.HasOffer && !IsLoading && _refreshing == 0);
         _openLog = Gate.MakeWindowAction<object>(_ => OpenLogFolder(), _ => _log is not null);
         _about = Gate.MakeWindowAction<object>(_ => ShowAbout());
         ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => _actions.ShowBackupFolder());
@@ -356,6 +360,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     // The start shows the "checking" state: the list and the centres are hidden until the games list was read.
     private void BeginLoading()
     {
+        // The result of a bulk run belongs to the list it ran on.
+        Band.DismissResult();
         IsLoading = true;
         ShowColumns = false;
         ShowFirstRun = false;
@@ -630,7 +636,23 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void Refresh()
     {
         Band.DismissResult();
-        RefreshTask = ObserveAsync(() => LoadAsync(CancellationToken.None));
+        _refreshing++;
+        _reopen.NotifyCanExecuteChanged();
+        RefreshTask = ObserveAsync(async () =>
+        {
+            try
+            {
+                await LoadAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            finally
+            {
+                _ui.Post(() =>
+                {
+                    _refreshing--;
+                    _reopen.NotifyCanExecuteChanged();
+                });
+            }
+        });
     }
 
     private void OpenSaveFolder(RowViewModel? row)

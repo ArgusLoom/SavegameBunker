@@ -110,17 +110,17 @@ internal sealed class CatalogChanges
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(edit);
-        var done = new TaskCompletionSource<CatalogSaveResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var done = new TaskCompletionSource<Written>(TaskCreationOptions.RunContinuationsAsynchronously);
         StartResult start = _engine.Queue.TryStart(new OperationRequest(OperationKind.CatalogWrite, (_, token) => RunAsync(change, edit, done, token)));
         if (!start.IsStarted)
         {
             return new CatalogChangeResult(CatalogChangeOutcome.Busy);
         }
 
-        CatalogSaveResult? result;
+        Written written;
         try
         {
-            result = await done.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            written = await done.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -133,38 +133,44 @@ internal sealed class CatalogChanges
             return new CatalogChangeResult(CatalogChangeOutcome.Faulted);
         }
 
-        if (result is null)
+        if (written is { Result: null, ListReplaced: false })
         {
             await _showCatalog(_engine.CurrentCatalog).ConfigureAwait(false);
             return new CatalogChangeResult(CatalogChangeOutcome.Unchanged);
         }
 
-        if (result.IsSaved)
+        if (written.Result is { IsSaved: true })
         {
             await _showCatalog(_engine.CurrentCatalog).ConfigureAwait(false);
             return new CatalogChangeResult(CatalogChangeOutcome.Saved);
         }
 
-        OperationError error = result.Error!;
+        OperationError error = written.Result?.Error ?? OperationError.Of(ErrorCode.CatalogChangedExternally, _catalogPath);
         if (error.Code == ErrorCode.CatalogChangedExternally)
         {
             // The session reloaded the file before it refused: the window shows what is on disk now.
             await _showCatalog(_engine.CurrentCatalog).ConfigureAwait(false);
         }
 
-        await _dialogs.ShowAsync(RefusalDialog(result, edit), cancellationToken).ConfigureAwait(false);
+        await _dialogs.ShowAsync(RefusalDialog(error, written.Result?.DamagedLines ?? [], edit), cancellationToken).ConfigureAwait(false);
         return new CatalogChangeResult(CatalogChangeOutcome.Refused, error);
     }
 
     // The body of the operation. The result, or the failure that stopped it, reaches the caller through the task; a failure is
     // thrown again so the queue reports it to the status text as it does for any operation.
-    private async Task RunAsync(Func<CatalogData, CancellationToken, Task<CatalogData?>> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult?> done, CancellationToken token)
+    private async Task RunAsync(Func<CatalogData, CancellationToken, Task<CatalogData?>> change, CatalogEdit edit, TaskCompletionSource<Written> done, CancellationToken token)
     {
         try
         {
-            done.TrySetResult(await change(_engine.CurrentCatalog.Data, token).ConfigureAwait(false) is { } data
-                ? await _engine.SaveCatalogAsync(data, edit, token).ConfigureAwait(false)
-                : null);
+            CatalogData held = _engine.CurrentCatalog.Data;
+            CatalogData? changed = await change(held, token).ConfigureAwait(false);
+
+            // A Refresh or a Reopen that was still reading may have put another list into the session while the change looked at the disk.
+            // Written now, the games of the list before would replace the ones of the list that is open.
+            done.TrySetResult(
+                !ReferenceEquals(held, _engine.CurrentCatalog.Data) ? new Written(null, ListReplaced: true)
+                : changed is null ? new Written(null, ListReplaced: false)
+                : new Written(await _engine.SaveCatalogAsync(changed, edit, token).ConfigureAwait(false), ListReplaced: false));
         }
         catch (OperationCanceledException)
         {
@@ -180,9 +186,12 @@ internal sealed class CatalogChanges
         }
     }
 
-    private DialogRequest RefusalDialog(CatalogSaveResult result, CatalogEdit edit)
+    // How the write ended: the writer's answer, or null when nothing was handed to it, because the change found nothing to do or because the
+    // session held another list by then.
+    private sealed record Written(CatalogSaveResult? Result, bool ListReplaced);
+
+    private DialogRequest RefusalDialog(OperationError error, IReadOnlyList<int> damagedLines, CatalogEdit edit)
     {
-        OperationError error = result.Error!;
         string file = Path.GetFileName(_catalogPath);
         switch (error.Code)
         {
@@ -194,8 +203,8 @@ internal sealed class CatalogChanges
                     [OpenGamesListButton(isDefault: false), CloseButton(isDefault: true)]);
 
             case ErrorCode.CatalogHasDamagedEntries:
-                string lines = result.DamagedLines.Count > 0
-                    ? string.Join(", ", result.DamagedLines.Select(line => Format(Strings.CatalogDamagedLine, line.ToString(CultureInfo.CurrentCulture))))
+                string lines = damagedLines.Count > 0
+                    ? string.Join(", ", damagedLines.Select(line => Format(Strings.CatalogDamagedLine, line.ToString(CultureInfo.CurrentCulture))))
                     : Strings.CatalogDamagedLine_Unknown;
                 return new DialogRequest(
                     Strings.Dialog_DamagedEntries_Title,

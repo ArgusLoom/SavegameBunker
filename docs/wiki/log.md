@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | defects from the code review of the later Phase 7 plans
+
+A change of the games list is never written into another list that was opened meanwhile (BHV-UI-156). A game whose old backup folder cannot be read is named before the switch in every case (BHV-UI-206). The switch after a copy does not wait for the check of the games (BHV-UI-209). Reopen is off while a Refresh reads, and ends the result of a bulk backup (BHV-UI-224). Pages touched: `behaviors/ui-shell.md`.
+
 ## [2026-12-28] update | the unexpected-error dialog says "Open log folder"
 
 Owner decision (07-UAT.md OP-07). The button was "Show details" and opened the log folder. Changed BHV-UI-227. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.

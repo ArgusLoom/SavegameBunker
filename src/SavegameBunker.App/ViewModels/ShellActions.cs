@@ -328,12 +328,12 @@ internal sealed class ShellActions
         }
     }
 
-    // The write that stored the folder may still be ending when the dialog is gone, so one start that finds the queue busy waits for it to be idle.
+    // The write that stored the folder may still be ending when the dialog is gone, so one start that finds the queue busy waits for it to end.
     private async Task StartWhenIdleAsync(Func<StartResult> start)
     {
         if (!start().IsStarted)
         {
-            await _engine.Queue.Drained.ConfigureAwait(false);
+            await _engine.Queue.UserWorkEnded.ConfigureAwait(false);
             start();
         }
     }

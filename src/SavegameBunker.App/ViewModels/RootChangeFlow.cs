@@ -176,7 +176,8 @@ internal sealed class RootChangeFlow
             return;
         }
 
-        if (comparison.MissingArchives == 0)
+        // A game whose old folder could not be listed may have backups there, so the player is asked, and told its name, before the switch.
+        if (comparison.MissingArchives == 0 && comparison.Unreadable.Count == 0)
         {
             if (await SwitchAsync(chosen, cancellationToken).ConfigureAwait(false))
             {
@@ -245,8 +246,9 @@ internal sealed class RootChangeFlow
             await ShowWhileRunningAsync(CopyRequest(content, target), done.Task).ConfigureAwait(false);
             Result<RelocationReport> result = await done.Task.ConfigureAwait(false);
 
-            // The operation is over for the caller when its result is set; the writer starts its own, so it waits for the queue to go idle.
-            await _engine.Queue.Drained.ConfigureAwait(false);
+            // The operation is over for the caller when its result is set; the writer starts its own, so it waits for this one to leave the
+            // queue. The check of the games that the copy interrupted runs again after it, and the switch does not wait for that.
+            await _engine.Queue.UserWorkEnded.ConfigureAwait(false);
             await FinishCopyAsync(result, chosen, old, target, cancellationToken).ConfigureAwait(false);
         }
         finally

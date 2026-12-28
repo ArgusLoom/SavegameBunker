@@ -251,6 +251,26 @@ public sealed class RootChangeFlowTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-206")]
+    public async Task A_game_whose_old_folder_cannot_be_read_is_named_before_the_switch_also_when_nothing_else_is_missing()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest"), ("beta", "Beta Run"))
+        {
+            Compare = (_, _, _) => Result.Ok(new RootComparison(BackupRootPresence.Available, 4, 8000, 1, 0, 0, [Id("beta")])),
+        };
+        using EngineRig rig = Open(engine);
+        await rig.StartAsync();
+        rig.Answer("F:/GameBackups", offer: "cancel");
+
+        await rig.ChooseAsync();
+
+        DialogRequest offer = rig.Dialogs.Requests[^1];
+        Assert.Equal(Strings.RootChange_Offer_Title, offer.Title);
+        Assert.Contains(Fmt(Strings.RootChange_Offer_Unreadable, "Beta Run"), offer.Body);
+        Assert.Empty(engine.Saves);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-207")]
     public async Task The_comparison_is_one_queued_Relocation_operation_that_switches_every_other_command_off()
     {

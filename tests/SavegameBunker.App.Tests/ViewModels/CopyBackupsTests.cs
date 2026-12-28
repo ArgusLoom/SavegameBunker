@@ -118,6 +118,46 @@ public sealed class CopyBackupsTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-209")]
+    public async Task The_switch_after_a_copy_does_not_wait_for_the_check_of_the_games_that_the_copy_interrupted()
+    {
+        FakeEngine engine = TwoGames();
+        using EngineRig rig = new(engine);
+        await rig.StartAsync();
+        rig.Answer("F:/GameBackups", "copy");
+        Func<DialogRequest, string> answer = rig.Dialogs.Answer!;
+
+        // The check of the games stops at beta each time it runs, so it is still running when the comparison and the copy start.
+        FakeEngine.Gate held = engine.HoldCheck("beta");
+        rig.Dialogs.Answer = request =>
+        {
+            if (request.Content is CopyOfferViewModel)
+            {
+                Assert.True(held.Entered.Task.Wait(Timeout, Ct));
+            }
+
+            return answer(request);
+        };
+        Func<string, string, IReadOnlyList<GameId>, Result<RootComparison>> compare = engine.Compare!;
+        engine.Compare = (from, to, games) =>
+        {
+            held = engine.HoldCheck("beta");
+            return compare(from, to, games);
+        };
+        engine.Relocate = (games, _, _, _) =>
+        {
+            engine.HoldCheck("beta");
+            return Task.FromResult(Result.Ok(new RelocationReport([.. games.Select(game => new GameRelocation(game, 1, 0, []))])));
+        };
+        rig.Shell.RefreshCommand.Execute(null);
+        await held.Entered.Task.WaitAsync(Timeout, Ct);
+
+        await rig.ChooseAsync();
+
+        Assert.Equal("F:/GameBackups", engine.Catalog.Data.BackupRootTemplate);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-209")]
     public async Task Cancel_in_the_copy_dialog_cancels_the_operation_changes_no_list_and_says_what_stays()
     {
         FakeEngine engine = TwoGames();
