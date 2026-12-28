@@ -27,9 +27,9 @@ The driver reports a load as `CatalogLoadResult`: whether the file was seeded, a
 `Unreadable`) with the engine's own report, the valid games and backup folder template, and the dropped
 entries as `CatalogProblem` values. A dropped entry is identified by its kind and its subject, the label the
 problem leads with (the display name, the id when the display name is what is missing, `entry N`, or
-`backupRoot`); the engine's wording is not part of the contract. v1 reports problems and the fatal text as
-prose only, so `V1Driver.Catalog.cs` classifies them with rule tables that cite their `GameCatalog.cs` line and
-throw on text they do not know. The fatal kind is `Malformed` when the content could not be parsed and
+`backupRoot`); the engine's wording is not part of the contract. v1 reported problems and the fatal text as
+prose only, so `V1Driver.Catalog.cs` classified them with rule tables that cited their `GameCatalog.cs` line and
+threw on text they did not know. The fatal kind is `Malformed` when the content could not be parsed and
 `Unreadable` when the file could not be read. Every catalog is written into the test's own world or copied
 there from the fixture corpus first; no fixture is loaded in place.
 

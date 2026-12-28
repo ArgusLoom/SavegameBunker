@@ -69,7 +69,7 @@ covered by reading `LinkTarget`'s documented semantics and the code, not by a ru
 
 Both are read from the code. No v1 test runs either, and owner decision OD17 (2026-12-07) is that v1 is not
 investigated or patched for them; v2 closes both by design and proves it with its own tests, tagged `OD17`
-and skipped against `V1Driver`.
+and was skipped against `V1Driver`.
 
 - **The walk root is entered even if it is a link.** `ForEachFile` checks every subfolder with
   `IsLinkDirectory` but begins at `rootDir` without checking it (`src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2`),

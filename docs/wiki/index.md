@@ -68,7 +68,7 @@ applies_to: both
 - [Layout generators](concepts/layout-generators.md): which filesystem layout each acceptance-suite generator builds, the v1 risk it reproduces, and the layouts that cannot be built (OneDrive placeholder, writer-open).
 - [Reparse points](concepts/reparse-points.md): how junctions, symlinks and OneDrive cloud placeholders differ and how v1 treats each, with the two limits OD17 leaves to v2.
 - [Threading and progress](concepts/threading-and-progress.md): how v1 keeps filesystem work off the UI thread, with Task.Run around synchronous services, progress reporters built on the UI thread and dialogs marshalled by one service.
-- [V1 driver mapping](concepts/v1-driver-mapping.md): how V1Driver turns v1's prose failure messages into neutral codes: derivation order, matching rules, and one reviewed row per message-producing line of the v1 services.
+- [V1 driver mapping](concepts/v1-driver-mapping.md): history: how V1Driver turned v1's prose failure messages into neutral codes: derivation order, matching rules, and one reviewed row per message-producing line of the v1 services.
 - [Wall-clock comparison](concepts/wall-clock-comparison.md): how the save-versus-backup verdict compares two local wall-clock times, the restored-archive hint, the cases where the clock misleads and what v2 keeps of the rule.
 
 ## pitfalls

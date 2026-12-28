@@ -126,8 +126,8 @@ the files back faithfully, but it can't make a game accept them.
   Backups are deleted only one at a time, when you ask for it and confirm.
 - **OneDrive:** save folders with online-only OneDrive files were not checked with a real OneDrive client.
 - **The app keeps a few files on each PC**, under `%LOCALAPPDATA%\SavegameBunker`: its settings, its log,
-  a small file of finished checks and the record of an interrupted restore. It does so also when you run
-  it from a USB stick.
+  a small file of finished checks, the record of an interrupted restore and, while it runs, the path of
+  the open games list. It does so also when you run it from a USB stick.
 - **The built-in game list is hand-maintained and never fetched.** It ships as a fixed snapshot inside
   `SavegameBunker.exe`, so newly released games and games that move their save folder are not in it until
   the next release. **Find games** finds only what that list knows. If an entry looks off, choose

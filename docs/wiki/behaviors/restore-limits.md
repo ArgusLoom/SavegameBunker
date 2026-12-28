@@ -35,8 +35,8 @@ and the edge costs no extraction.
 
 Two layouts that v1 restored into are refused by v2 (OD1, requirement CAT-03: the check runs again before every backup and
 every restore swap). The archive in every layout test of this page is a copy of `Fixtures/archives/v1/plain.zip` placed in the
-game's archive folder, because v2 refuses the backup that v1 used to make one in these layouts. The refusal itself is the same
-in both engines for the layouts v1 also refused.
+game's archive folder, because v2 refuses the backup that v1 used to make one in these layouts. The refusal itself matches
+v1's for the layouts v1 also refused.
 
 ### BHV-RESTORE-007 — A backup folder inside the save folder refuses the restore
 - **Test:** `RestoreContract.Restore_is_refused_when_the_backup_folder_sits_inside_the_save_folder` (acceptance suite)

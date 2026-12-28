@@ -57,32 +57,34 @@ you loop independently; weak criteria ("make it work") require constant clarific
 ```powershell
 dotnet build SavegameBunker.sln                          # build
 dotnet test SavegameBunker.sln                           # run the xUnit suite
-dotnet run --project legacy/SavegameBunker                  # run the shipped v1 app
-dotnet run --project legacy/SavegameBunker -- D:\retro.json  # run it against another catalog
-dotnet run --project src/SavegameBunker.App                 # run the v2 shell (in progress)
+dotnet run --project src/SavegameBunker.App                 # run the app
+dotnet run --project src/SavegameBunker.App -- D:\retro.json  # run it against another games list
 ```
 
-During the v2.0 milestone two apps live side by side: v1 in `legacy/` (shipped, frozen, the oracle
-behind `V1Driver`) and v2 in `src/` (being built). `legacy/` is deleted in Phase 9 (cutover), by owner decision 2026-12-12.
+The v1 app is not in the tree. Its code is at the tag `v1.0.2`, which is never moved or deleted.
 
-The app, the App tests and the V1 suite run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
+The app and the App tests run on Windows only (`net10.0-windows` + WPF). `dotnet build` also
 works on Linux/macOS, because `Directory.Build.props` sets `EnableWindowsTargeting` — that checks
 the compile, including XAML, but `dotnet run` still needs Windows. The Core tests and the V2 acceptance
 suite are portable and also run on Linux (locally through `pwsh -NoProfile -File scripts/test-linux-leg.ps1`,
 which runs them in the .NET SDK container). CI (`.github/workflows/test.yml`) runs on every push to
 `dev/refactoring` and `main` and on pull requests to `main`, with the Core tests and the V2 acceptance
-suite on `ubuntu-latest` and `windows-latest` and the V1 suite and the App tests on `windows-latest`, and
+suite on `ubuntu-latest` and `windows-latest` and the App tests on `windows-latest`, and
 `release.yml` calls it first, so a tag never ships while the suite is red. The test host has no
 `SynchronizationContext`, so `Progress<T>` reports land on the thread pool and can arrive late —
 assert settled state with `WaitForAsync`, not a snapshot right after a command finishes. `global.json` pins the
 .NET 10 LTS SDK so a build does not silently pick up whichever other SDK (8/9/11) is also installed.
 
+A `v*` tag releases through `release.yml`. The shipped exe is `SavegameBunker.exe`, one self-contained file.
+Source files are checked out with LF (`.gitattributes`), because the line endings of multi-line string
+literals reach the exe; the fixtures of the acceptance suite are never normalised. The download carries
+`LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`, which the workflow puts together from `build/notices/` and the
+license files of the restored packages: a new package or runtime pack needs its place in that step.
+
 ## Hard constraints
 
-These constraints describe the shipped product. The v2.0 milestone revises three of them by owner
-decision (`.planning/MILESTONE-CONTEXT.md` §6). Each revision is marked **v2.0** below and applies to
-`src/` only; `legacy/` keeps v1 behaviour. `SPEC.md` and `docs/DECISIONS.md` change in the phase that
-implements each decision.
+These constraints describe the app in `src/`. The `OD` numbers name owner decisions
+(`.planning/MILESTONE-CONTEXT.md` §6).
 
 - **Exactly two shipped packages.** `src/SavegameBunker.App` carries exactly two shipped
   `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no third; `src/SavegameBunker.Core`
@@ -99,31 +101,30 @@ implements each decision.
 - **The app does not touch the registry.** Launching, uninstalling and installation detection are
   deliberately out of scope; nothing reads `InstallLocation` or `UninstallString`. Do not add them back
   — every action is deliberately independent of whether a game is installed.
-- **One catalog file:** `legacy/SavegameBunker/games.json`, copied to the build output
-  (`CopyToOutputDirectory=PreserveNewest`). It is the file the app reads when no path is given on
-  the command line.
-- **The catalog file is the entire configuration.** It holds `backupRoot` next to the games, and the
-  .exe takes a catalog path on the command line (falling back to `games.json` beside itself). Do not
-  add a `settings.json` — `backupRoot` is catalog-level, not machine-level, and v1 has no value that
-  belongs in a machine-level file. Relative `backupRoot` resolves next to the catalog file.
-  **v2.0 (OD2, OD23, APP-09, Phase 7):** v2 adds `%LOCALAPPDATA%\SavegameBunker\settings.json` for
-  machine-level preferences only: window state, the last catalog as a "Reopen" offer, `logLevel`.
-  `backupRoot` stays in the catalog, and a setting never chooses which catalog loads.
+- **One catalog file, and none ships.** The app reads `games.json` beside the exe when no path is given on
+  the command line. Where none is there, it writes the commented template `CatalogFile.SeedTemplate`. The
+  download holds no `games.json`, so unzipping over an older folder never overwrites the user's list.
+- **The catalog file is the configuration.** It holds `backupRoot` next to the games, and the
+  .exe takes a catalog path on the command line (falling back to `games.json` beside itself).
+  `backupRoot` is catalog-level, not machine-level, and stays in the catalog. Relative `backupRoot`
+  resolves next to the catalog file. `%LOCALAPPDATA%\SavegameBunker\settings.json` holds machine-level
+  preferences only: window state, the last catalog as a "Reopen" offer, `logLevel` (OD2, OD23, APP-09). A
+  setting never chooses which catalog loads.
 - **The backup destination is whatever folder the user chose, including one on the save data's own
   volume.** The chosen folder is honoured without comment — no warning fires, by design; see SPEC.md's *Backup destination* section for the reasoning. There must be
   no code path that refuses, redirects or silently relocates a backup based on where it points.
   `DriveType.Removable` is not a rule anywhere — external SSDs report as `Fixed`; volume type only
   picks a starting folder for the picker.
-  **v2.0 (OD1, CAT-03, Phase 3):** v2 refuses one layout. The backup root, a game's archive folder
-  and a save folder must not be equal to, inside, or contain one another, compared on resolved paths.
-  The volume rule above is unchanged: same volume is still fine.
+  One layout is refused (OD1, CAT-03): the backup root, a game's archive folder and a save folder must not
+  be equal to, inside, or contain one another, compared on resolved paths. The volume rule above holds
+  beside it: same volume is still fine.
 - **Forward slashes are valid separators in every path in the catalog** and are the form the seeded
   template shows, because doubled backslashes are JSON's one real hand-editing hazard.
 - **Absent and malformed `games.json` are different.** Absent → write a commented template and start
   empty. Malformed → report the error and leave the file untouched. Never overwrite a file the user
   may have hand-edited.
 
-## Architecture (v2, `src/`)
+## Architecture (`src/`)
 
 Two projects, one real boundary. `SavegameBunker.Core` (`net10.0`, no Windows or WPF API) holds the
 engine; `SavegameBunker.App` (WPF) holds views, view models, `.resx` strings and the Windows-only
@@ -138,7 +139,7 @@ implementations of small Core interfaces (`WindowsPathCanonicalizer`, `KnownFold
 - **Outcomes:** services return typed results and `ErrorCode`s with parameters, never sentences.
   Text comes only from App's `Strings.resx`.
 - **State:** `OperationQueue` is a single-slot runner; its current item is the UI state.
-- **Restore order (v2.0, OD13, Phase 5):** ask first, then `EnsureBackup`, then extract to a
+- **Restore order (OD13):** ask first, then `EnsureBackup`, then extract to a
   staging sibling, move the live folder aside, move the new one in, prove by content that the safety
   copy holds the aside folder, rename the aside folder to trash, and delete it;
   without that proof the aside folder stays and is named in the result.
@@ -157,11 +158,6 @@ App architecture (Phase 7, PA-25):
 
 The engine slices were built in phases 3–5 and have all landed (2026-12-16): `V2Driver` reports no
 slice "not implemented" any more, and `scripts/skip-allowance.json` allows no `pending:` skip.
-
-## Architecture (v1, `legacy/`)
-
-Frozen. It describes the shipped app that `V1Driver` drives. Its architecture notes live in
-`legacy/CLAUDE.md`, which loads when working under `legacy/`.
 
 ## Conventions that differ from defaults
 
@@ -193,8 +189,8 @@ The project's accumulated knowledge lives in `docs/wiki/`. It is secondary to th
 
 - Read `docs/wiki/index.md` first on any question about behaviour or design.
 - A behaviour change updates its test and its `BHV` entry in the same commit.
-- A v1 test is never deleted without being ported or listed in
-  `docs/wiki/behaviors/unmapped-v1-tests.md`.
+- The list of v1 tests stays complete: each one is ported or listed in
+  `docs/wiki/behaviors/unmapped-v1-tests.md`. The tests themselves are at the tag `v1.0.2`.
 - Run `pwsh -NoProfile -File scripts/lint-wiki.ps1` before committing wiki or test changes.
 - The full rules (layout, frontmatter, page types, operations, lint) are in
   [`docs/wiki/about.md`](docs/wiki/about.md).

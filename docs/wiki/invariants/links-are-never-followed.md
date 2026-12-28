@@ -68,7 +68,7 @@ so a user who redirected a save folder to another drive may find the link moved 
 its place, with the saves silently on the link's drive. This is read from the code only; no v1 test
 covers it and v1 is deliberately not investigated or patched. v2 resolves the link once, runs the swap
 at the link's target with staging and aside folders beside the target, and never moves or replaces the
-link itself. The ported acceptance test carries the OD17 trait and is skipped on `V1Driver`.
+link itself. The ported acceptance test carries the OD17 trait and was skipped on `V1Driver`.
 
 The rest of this invariant carries over unchanged: no link is followed, and the cloud-placeholder rule
 stays.

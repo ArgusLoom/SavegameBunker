@@ -1,7 +1,7 @@
 ---
 type: concept
 description: "The static fixture corpus of archives and catalogs: what each file proves for v2, how it was made, and why it is regenerated only by a deliberate decision"
-last_verified: 2026-12-28
+last_verified: 2026-12-29
 status: stable
 applies_to: both
 sources:
@@ -16,7 +16,7 @@ sources:
 
 `tests/SavegameBunker.Acceptance/Fixtures/` holds the static inputs the acceptance suite reads
 instead of generating: ZIP archives and catalog files. It exists because v2 must read archives that
-v1 wrote, and those can only come from v1, and only while v1 still exists. Every file is listed with
+v1 wrote, and those could only come from v1, while v1 still existed. Every file is listed with
 its SHA-256 in `Fixtures/fixtures.sha256`; `FixtureIntegrityTests` checks every hash and that no
 unlisted file sits in the folder, on every run. `Fixtures/README.md` records the generation date,
 runtime, SDK, the v1 commit and the name v1 gave each archive.
@@ -57,24 +57,25 @@ source file uses, so the manifest hash is the same on every machine.
 
 ## How it was made
 
-`legacy/SavegameBunker.FixtureGen` is a one-shot console tool. It is not in `SavegameBunker.sln`, the
-app grants it no `InternalsVisibleTo`, and it calls only the public `BackupService.Backup`
-overloads, so the v1 archives are exactly what a user's v1 install writes. It takes one output folder
-and refuses to run when that folder is not empty. The crafted archives cannot come from v1: v1
-writes only entries a real directory walk found, and NTFS cannot hold a `Save.dat` and `save.dat`
-pair or a name such as `a:b` as plain files, so the walk can never produce them.
+`SavegameBunker.FixtureGen` was a one-shot console tool beside the v1 app. It was not in
+`SavegameBunker.sln`, the app granted it no `InternalsVisibleTo`, and it called only the public
+`BackupService.Backup` overloads, so the v1 archives are exactly what a user's v1 install wrote. It took one
+output folder and refused to run when that folder was not empty. The crafted archives could not come from v1:
+v1 wrote only entries a real directory walk found, and NTFS cannot hold a `Save.dat` and `save.dat`
+pair or a name such as `a:b` as plain files, so the walk could never produce them.
 
-The generator ran against v1 source that differs from tag `v1.0.2` only by the one
-`InternalsVisibleTo` line the acceptance suite needs.
+The generator ran against v1 source that differed from tag `v1.0.2` only by the one
+`InternalsVisibleTo` line the acceptance suite needed. The generator was deleted with v1 at the cutover and is
+not part of that tag.
 
 The four archives under `archives/v1-over-v2` were made on 2026-12-28 by a one-off program that is not in
 the repository: v2 backed up invented saves under a fixed clock, then v1.0.2's `RestoreService` and
 `BackupService` restored and backed them up again. `Fixtures/README.md` holds the recipe and the name v1
-gave each archive. Like `archives/v1`, they cannot be made again once v1 is gone.
+gave each archive. Like `archives/v1`, they cannot be made again.
 
 ## When the corpus may change
 
-Only by a deliberate decision, never as a side effect of a test run. The archives under `archives/v1`
-cannot be recreated after v1 is gone: a new run would write archives from whatever engine exists then.
+Only by a deliberate decision, never as a side effect of a test run. The archives that v1 wrote cannot be
+recreated: the generator and v1 left the tree at the cutover, and anything written now comes from another engine.
 Adding a fixture is allowed (add it to the manifest in the same commit); changing or removing one
 changes what v2 is proven to read, so it needs the same care as changing a decision.

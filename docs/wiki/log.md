@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-29] update | v1 left the tree; the wiki speaks of it as history
+
+`legacy/` and the V1 acceptance suite are deleted; v1's code is at the tag `v1.0.2`. The fixture generator and the V1 adapter are not part of that tag. Pages touched: `about.md`, `index.md`, `concepts/fixture-corpus.md`, `concepts/v1-driver-mapping.md` (past tense, both pages stay), and sentences that spoke of the v1 driver as present in `concepts/reparse-points.md`, `concepts/known-folders.md`, `invariants/links-are-never-followed.md`, `cases/2026-11-18-save-subfolders-silently-left-out.md` and the behaviour pages `backup-archive.md`, `backup-overlap.md`, `catalog-load.md`, `catalog-save.md`, `path-resolution.md`, `restore-limits.md`, `restore-safety-backup.md`, `restore-swap.md`, `robustness.md` (text only, no behaviour changed).
+
 ## [2026-12-28] update | README describes version 2; BHV-UI-298 says where the help folder is
 
 `README.md` is rewritten for the version 2 window. BHV-UI-298 still said that the build ships no `help` folder; the release download carries it. Pages touched: `behaviors/ui-shell.md` (text only).

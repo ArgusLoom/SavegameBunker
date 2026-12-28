@@ -64,7 +64,7 @@ informational note, not as unreadable paths.
 v1 tests `BackupServiceTests.A_save_folder_inside_the_backup_folder_is_archived_with_all_its_subfolders` and
 `BackupServiceTests.A_save_folder_inside_its_own_games_archive_folder_is_archived_in_full`, now held by BHV-BACKUP-122
 and BHV-BACKUP-123 in [Backup overlap](../behaviors/backup-overlap.md). Those contract tests assert the v2 expectation
-(the layout is refused and nothing is written) and are skipped against v1, which still honours the layout.
+(the layout is refused and nothing is written) and were skipped against v1, which still honoured the layout.
 
 ## How to spot this class of problem
 

@@ -28,9 +28,9 @@ save folder is byte-identical to what it was, no staging folder is left beside i
 
 How the tests see a restore: `IRestoreDriver.RestoreAsync` returns a `RestoreOutcome` whose `Kind` is `Restored`,
 `Declined`, `Cancelled` or `Failed`, with `Failure`, `Subject` (what the failure names) and `Detail` (the cause it
-gives). Failure wording is v1 prose and is not part of the contract; the v1 driver maps it through a table that fails
-closed on text it does not know. v1 reports a leftover folder nowhere, so the v1 driver never returns
-`RestoreWarningKind.LeftoverFolder`; a later engine may.
+gives). Failure wording is not part of the contract; the v1 driver mapped v1's prose through a table that failed
+closed on text it did not know. v1 reported a leftover folder nowhere, so its driver never returned
+`RestoreWarningKind.LeftoverFolder`.
 
 The sibling folders keep the names v1 gave them: `<saveDir>.savegamebunker-restore-tmp-<guid>` for the extraction and
 `<saveDir>.savegamebunker-restore-old-<guid>` for the folder moved aside. Both are what a later engine meets as leftovers

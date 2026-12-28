@@ -32,7 +32,7 @@ reason is `Failed` or `Cancelled`, never `Declined`, so the two cannot be confus
 archive that served as the safety copy and still exists, `SafetyNameKind` how its name classifies it.
 
 Four owner decisions of 2026-12-07 change the front of the sequence, and a fifth closes two suspected v1 defects; the tests
-they change assert the v2 expectation and are skipped on v1 with `decision:`:
+they change assert the v2 expectation and were skipped on v1 with `decision:`:
 
 - **OD13**, restore asks first: confirm, then the shared `EnsureBackup` step, then extract. v1 took the safety backup
   first, asked, and deleted the archive again when the answer was no. v2 writes nothing before the answer, so the question
@@ -147,5 +147,5 @@ they change assert the v2 expectation and are skipped on v1 with `decision:`:
 - **Why it matters:** [Untrusted archive limits](../invariants/untrusted-archive-limits.md): the caller's `StoredArchive` is only a path (T-05-10), and a v2 archive carries its game id in the manifest. The engine accepts only a direct child of the game's archive folder (`ArchiveNotInBackupFolder`), reads the manifest from the file, and refuses one that names another game (`ArchiveGameMismatch`, T-05-38), so an archive of game B copied by hand into game A's folder never replaces A's saves. Both refusals come before the question, with the saves, the archive folder, the journals folder and the siblings untouched. Plan 05-05's inspector keeps the check.
 
 ### BHV-RESTORE-161 — A backup with a matching manifest and a corrupt payload is never the safety copy
-- **Test:** `RestoreContract.A_newest_backup_with_a_matching_manifest_and_a_corrupt_payload_is_never_the_safety_copy` (acceptance, both drivers)
+- **Test:** `RestoreContract.A_newest_backup_with_a_matching_manifest_and_a_corrupt_payload_is_never_the_safety_copy` (acceptance suite)
 - **Why it matters:** MILESTONE-CONTEXT section 5, case 1. The list of the newest backup still equals the saves, but one byte of its payload is damaged: taken as the safety copy it would be the only copy of saves about to be replaced, and unreadable. "Back up" writes a new archive instead of answering "already backed up", a restore of an older backup writes a fresh safety copy and names that one, and the damaged archive is left byte-identical. The backup half at engine level is [BHV-BACKUP-305](backup-engine.md).

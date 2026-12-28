@@ -1,7 +1,7 @@
 ---
 type: page
 description: "Origin of the wiki, its layout, page rules, operations and lint, and why each rule differs from the Keystone base"
-last_verified: 2026-12-08
+last_verified: 2026-12-29
 status: stable
 applies_to: both
 ---
@@ -33,8 +33,8 @@ The shape comes from four sources, combined by an owner decision (OD9, 2026-12-0
 
 ### Source-of-truth hierarchy, highest first
 
-1. Source code and tests (v1 in `src/` during phase 1, in `legacy/` until the end of phase 5, v2 from
-   phase 2 on).
+1. Source code and tests: v2 in `src/` and `tests/`. The reference for v1 is the tag `v1.0.2`; v1's code
+   left the tree at the cutover.
 2. [SPEC.md](../../SPEC.md).
 3. [docs/DECISIONS.md](../DECISIONS.md).
 4. `docs/wiki/`, which is secondary and never authoritative.
@@ -123,8 +123,8 @@ superseded_by: ../concepts/archive-manifest.md   # required when status is depre
 ### behaviors/
 
 **Executable first.** A behaviour a test can hold lives as a test in the boundary acceptance suite
-(`tests/SavegameBunker.Acceptance`). It runs against the v1 driver from phase 1 to the end of phase 5 and
-against the v2 driver from phase 2 on. The test is the specification; the wiki does not restate its
+(`tests/SavegameBunker.Acceptance`). It ran against the v1 driver until the cutover, when v1 and its driver
+were deleted, and runs against the v2 driver. The test is the specification; the wiki does not restate its
 Given/When/Then. One page per feature area. Two kinds of entry:
 
 ```markdown
@@ -144,7 +144,8 @@ Given/When/Then. One page per feature area. Two kinds of entry:
 - IDs are stable and never reused: `BHV-<AREA>-<NNN>`.
 - An entry with a **Test** line is an index entry: the title plus links, nothing restated. When a decision
   changes the behaviour, the test asserts the v2 expectation, carries `[Trait("Decision", "OD1")]` and is
-  skipped on the v1 driver; the entry gains a **Replaced v1 behaviour** line saying what v1 did.
+  was skipped on the v1 driver; the entry gains a **Replaced v1 behaviour** line saying what v1 did. A note
+  such as "skipped on v1 with `decision:OD1`" on an entry records what happened until the cutover.
 - An entry with Given, When, Then, Evidence and v2 coverage is a **prose block**, only for behaviour no
   engine test can hold, mostly UI. Prose blocks feed the v2 UI acceptance script.
 - `behaviors/feature-inventory.md` lists every user-visible v1 feature, each linked to its behaviour page.

@@ -27,9 +27,9 @@ bytes, so a contract never reads it. On v2 the stamp is the catalog session that
 is refused when the file no longer holds the bytes that session read (D-01). A null stamp is a caller with nothing
 loaded: `V2Driver` opens one session per path at the first null-stamp save and keeps it, and when that save is
 refused because the file changed, it repeats the save once on the reloaded session (D-02), which is what a user
-does by hand. Core itself has no save that skips the byte check. v1 reports a refusal as prose only, and `V1Driver.Catalog.cs` classifies it
-with a rule that cites its `GameCatalog.cs` line and throws on text it does not know. The v1 driver also checks
-that v1 never reorders the list it was handed, so BHV-CATALOG-018 is not satisfied merely because the driver made
+does by hand. Core itself has no save that skips the byte check. v1 reported a refusal as prose only, and `V1Driver.Catalog.cs` classified it
+with a rule that cited its `GameCatalog.cs` line and threw on text it did not know. The v1 driver also checked
+that v1 never reordered the list it was handed, so BHV-CATALOG-018 is not satisfied merely because the driver made
 a copy.
 
 One v1 test waited 20 ms so that its second write got a distinct timestamp. The contract sets the other writer's
