@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | README describes version 2; BHV-UI-298 says where the help folder is
+
+`README.md` is rewritten for the version 2 window. BHV-UI-298 still said that the build ships no `help` folder; the release download carries it. Pages touched: `behaviors/ui-shell.md` (text only).
+
 ## [2026-12-28] update | the decisions page states version 2 with no open marker
 
 D-05: every row the planner had marked for confirmation is a decision now, text unchanged. New rows record the cutover: v1 removed, no games list in the download, notices, the limits of the reproducibility claim, LF and the OneDrive limit. Rows about the version 1 window start with `v1:`. No wiki page changed besides this log.
