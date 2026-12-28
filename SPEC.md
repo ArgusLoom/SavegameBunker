@@ -313,8 +313,8 @@ cannot make safe.
 | `backupRoot` or the game's backups cannot be reached or read, or the folder layout cannot be checked | **Can't check right now** | Backup state is unknown, not "missing" |
 | The template cannot be resolved, or the save folder overlaps a backup folder | **Needs attention** | Something has to be changed before the game can be backed up or restored. It never reads "No save data yet" |
 
-  The list groups the games under "Needs you", "Can't check right now", "No save data yet" and
-  "Backed up". A game that reads changed, incomplete, not fully checked or never backed up counts as
+  The list groups the games under "Needs you", "Can't check right now", "Backed up" and
+  "No save data yet". A game that reads changed, incomplete, not fully checked or never backed up counts as
   needing a backup.
 
   The check of all games runs in the background after the window is shown. The list is usable while it
