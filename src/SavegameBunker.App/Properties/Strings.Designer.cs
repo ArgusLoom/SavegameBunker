@@ -2329,6 +2329,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced..
+        /// </summary>
+        public static string Restore_Prompt_StaleManifest {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_StaleManifest", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Your current saves are backed up first. If that fails, nothing changes..
         /// </summary>
         public static string Restore_Prompt_SafetyCopy {

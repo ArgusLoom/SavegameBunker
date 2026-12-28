@@ -1108,6 +1108,10 @@
     <value>This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore.</value>
     <comment>Line of the restore question when the backup records skipped files. Phase 7 draft.</comment>
   </data>
+  <data name="Restore_Prompt_StaleManifest" xml:space="preserve">
+    <value>The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced.</value>
+    <comment>Line of the restore question when the backup carries a list of files that does not match its files, which the restore ignores. It says what is seen; the origin is an example only, because nothing proves who made the backup.</comment>
+  </data>
   <data name="Restore_Prompt_SafetyCopy" xml:space="preserve">
     <value>Your current saves are backed up first. If that fails, nothing changes.</value>
     <comment>Line of the restore question when there are current saves (UI-SPEC section 9).</comment>

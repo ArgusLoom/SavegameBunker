@@ -145,6 +145,33 @@ public sealed class RestoreActionsTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-330")]
+    public void A_backup_whose_list_of_files_does_not_match_says_so_after_the_other_lines_and_only_then()
+    {
+        RestorePrompt plain = Prompt(Newest.AddDays(2), complete: null);
+
+        DialogRequest without = RestorePromptText.Single(plain, "Alpha Quest", Now, CultureInfo.CurrentCulture);
+        DialogRequest with = RestorePromptText.Single(plain with { ArchiveHasStaleManifest = true }, "Alpha Quest", Now, CultureInfo.CurrentCulture);
+
+        Assert.DoesNotContain(Strings.Restore_Prompt_StaleManifest, without.Body);
+        Assert.Equal([.. without.Body, Strings.Restore_Prompt_StaleManifest], with.Body);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-330")]
+    public void In_a_restore_of_several_games_the_question_of_that_game_says_so_before_it_names_the_next_one()
+    {
+        RestorePrompt plain = Prompt(null, complete: null);
+
+        DialogRequest without = RestorePromptText.Bulk(plain, "Alpha Quest", 1, 2, "Beta", Now, CultureInfo.CurrentCulture);
+        DialogRequest with = RestorePromptText.Bulk(
+            plain with { ArchiveHasStaleManifest = true }, "Alpha Quest", 1, 2, "Beta", Now, CultureInfo.CurrentCulture);
+
+        Assert.DoesNotContain(Strings.Restore_Prompt_StaleManifest, without.Body);
+        Assert.Equal([.. without.Body.SkipLast(1), Strings.Restore_Prompt_StaleManifest, without.Body[^1]], with.Body);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-170")]
     public async Task Ctrl_R_asks_before_it_writes_anything_and_restores_the_newest_backup_after_the_player_says_yes()
     {

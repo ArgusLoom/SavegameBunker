@@ -35,13 +35,19 @@ public sealed record RestoreRequest(CatalogLoad Catalog, GameId Game, StoredArch
 /// the restored folder will lack them. Null when no manifest was read: a legacy archive, or one that could not be read at
 /// the question.
 /// </param>
+/// <param name="ArchiveHasStaleManifest">
+/// The archive carries a list of files that does not match its files. The engine ignores that list, so the files cannot be
+/// checked against it, and the user must be told before saying yes. A v1 backup of saves restored from a v2 archive is one
+/// way such an archive comes about.
+/// </param>
 public sealed record RestorePrompt(
     GameId Game,
     StoredArchive Archive,
     string SaveFolder,
     string Target,
     DateTime? LiveNewestWriteUtc,
-    bool? ArchiveIsComplete);
+    bool? ArchiveIsComplete,
+    bool ArchiveHasStaleManifest = false);
 
 /// <summary>
 /// The result of a restore: a closed union of five cases built only through the static factories,
