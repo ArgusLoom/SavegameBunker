@@ -46,7 +46,7 @@
     {
       "number": "9",
       "name": "Cutover",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
@@ -54,5 +54,5 @@
     "label": "Debug the blocker",
     "reason": "Blocked · 3 blocker(s) — resolve before continuing"
   },
-  "updated_at": "2026-12-28T19:36:36.902Z"
+  "updated_at": "2026-12-28T19:50:15.268Z"
 }

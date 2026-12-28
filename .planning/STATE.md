@@ -5,17 +5,17 @@ milestone_name: Architecture rebuild
 current_phase: 09
 current_phase_name: Cutover
 status: executing
-stopped_at: Phase 9 planned, ready to execute
-last_updated: "2026-12-28T19:36:36.824Z"
+stopped_at: Completed 09-01-PLAN.md
+last_updated: "2026-12-28T19:50:35.994Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: 36086f3a8bb961c7a9af5cd0b7c06221511b46a7
+state_head: a3cfef665f432644d8ba2a913895b06773b38898
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 95
-  percent: 89
+  completed_plans: 96
+  percent: 90
 ---
 
 # Project State
@@ -30,14 +30,14 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 1 of 15
-Status: Executing Phase 09
+Plan: 2 of 15
+Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [█████████░] 89% of phases
+Progress: [█████████░] 90% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
@@ -256,6 +256,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 08]: 08-17: the acceptance script shows the D-02 delete refusal with a test journal file and with a restore ended during extraction; both are read from the code and are owner checks
 - [Phase 08]: 08-18: both delete refusals say to close the app and start it again; an unfinished restore and an unreadable record are only looked after at the start
 - [Phase 08]: 08-18: the status bar takes the backup folder from the read of the games list; free space follows with the check
+- [Phase 09]: 09-01: the v1-over-v2 fixture generator built from a git archive copy of the two projects, so nothing was written into legacy/
+- [Phase 09]: 09-01: Restore_Prompt_StaleManifest is a draft in UI-SPEC section 16 until the Phase 9 checkpoint
 
 ## Pending Todos
 
@@ -488,9 +490,9 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-23T15:54:35.055Z
-**Stopped At:** Phase 9 planned (15 plans), ready to execute
-**Resume File:** .planning/ROADMAP.md (Phase 9)
+**Last Date:** 2026-12-28T19:50:32.394Z
+**Stopped At:** Completed 09-01-PLAN.md
+**Resume File:** None
 
 ## Operator Next Steps
 
@@ -601,3 +603,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 08 P15 | 75min | 3 tasks | 10 files |
 | Phase 08 P16 | 20min | 2 tasks | 10 files |
 | Phase 08 P17 | 20min | 1 tasks | 10 files |
+| Phase 09 P01 | 14min | 2 tasks | 16 files |
