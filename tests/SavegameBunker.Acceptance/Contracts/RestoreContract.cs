@@ -122,6 +122,88 @@ public abstract class RestoreContract : AcceptanceContract
         Assert.Equal("payload", File.ReadAllText(Path.Combine(game.SaveDir, "save.dat")));
     }
 
+    // A list that still matches the saves says nothing about the bytes behind it: the newest backup of the
+    // saves as they are is damaged in place, so neither "Back up" nor a restore may let it stand for them.
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-161")]
+    [Trait("Slice", "Restore")]
+    public async Task A_newest_backup_with_a_matching_manifest_and_a_corrupt_payload_is_never_the_safety_copy()
+    {
+        var driver = CreateDriver();
+
+        using (var world = TestWorld.Create())
+        {
+            var (game, _, newest, _) = await DamagedNewestAsync(driver, world);
+
+            var again = await driver.BackupAsync(
+                game.CatalogPath, GameId, new BackupRequest(AllowReuse: true), ct: TestContext.Current.CancellationToken);
+
+            Assert.Equal(OutcomeKind.Created, again.Kind);
+            Assert.False(SamePath(newest, again.ArchivePath!));
+        }
+
+        using (var world = TestWorld.Create())
+        {
+            var (game, older, newest, damaged) = await DamagedNewestAsync(driver, world);
+
+            var outcome = await RestoreAsync(driver, game, older);
+
+            AssertRestored(outcome);
+            var safety = outcome.SafetyArchivePath;
+            Assert.NotNull(safety);
+            Assert.False(SamePath(newest, safety));
+            Assert.False(SamePath(older, safety));
+            Assert.Equal(SecondSaves, Encoding.UTF8.GetString(ArchiveInspector.ReadEntryBytes(safety, "save.dat")));
+            Assert.Equal(damaged, File.ReadAllBytes(newest));
+            Assert.Equal(FirstSaves, File.ReadAllText(Path.Combine(game.SaveDir, "save.dat")));
+        }
+    }
+
+    private const string FirstSaves = "the first saves, long enough that one flipped byte of them matters";
+    private const string SecondSaves = "the second saves, long enough that one flipped byte of them matters";
+
+    // Two backups of two states of the saves; then one byte of the newer one's packed save is flipped.
+    private static async Task<(Setup Game, string Older, string Newest, byte[] Damaged)> DamagedNewestAsync(IEngineDriver driver, TestWorld world)
+    {
+        var game = NewGame(world);
+        var save = Path.Combine("saves", GameId, "save.dat");
+        world.WriteFile(save, FirstSaves);
+        var older = await BackUpAsync(driver, game);
+        await driver.NextBackupMomentAsync();
+        world.WriteFile(save, SecondSaves);
+        var newest = await BackUpAsync(driver, game);
+        await driver.NextBackupMomentAsync();
+        FlipPackedByte(newest, "save.dat");
+        return (game, older, newest, File.ReadAllBytes(newest));
+    }
+
+    // One byte in the middle of the entry's packed data, found through its local header: the ZIP still opens and
+    // its list of files is untouched.
+    private static void FlipPackedByte(string archive, string entryName)
+    {
+        var bytes = File.ReadAllBytes(archive);
+        var name = Encoding.UTF8.GetBytes(entryName);
+        for (var offset = 0; offset + 30 + name.Length < bytes.Length; offset++)
+        {
+            if (bytes.AsSpan(offset, 4).SequenceEqual("PK\u0003\u0004"u8)
+                && BitConverter.ToUInt16(bytes, offset + 26) == name.Length
+                && bytes.AsSpan(offset + 30, name.Length).SequenceEqual(name))
+            {
+                int packed;
+                using (var zip = ZipFile.OpenRead(archive))
+                {
+                    packed = (int)zip.GetEntry(entryName)!.CompressedLength;
+                }
+
+                bytes[offset + 30 + name.Length + BitConverter.ToUInt16(bytes, offset + 28) + (packed / 2)] ^= 0x01;
+                File.WriteAllBytes(archive, bytes);
+                return;
+            }
+        }
+
+        Assert.Fail($"The archive has no local entry named {entryName}.");
+    }
+
     // HasAnyFile must not read a symlinked file as "something to protect": the safety backup skips that
     // exact file and would otherwise refuse the folder as empty, aborting before extraction ever runs.
     [Fact]
