@@ -1,10 +1,10 @@
 # Wiki log
 
-Newest entry first. Format: `## [2026-12-28] update | v2 restores a v1 backup that carries a stale list of files and changed saves
+Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
+
+## [2026-12-28] update | v2 restores a v1 backup that carries a stale list of files and changed saves
 
 D-04. Added BHV-RESTORE-156. Pages touched: `behaviors/restore-limits.md`.
-
-## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
 ## [2026-12-28] update | the restore question can say that a backup's list of files does not match
 
