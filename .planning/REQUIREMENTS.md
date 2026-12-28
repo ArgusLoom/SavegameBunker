@@ -87,7 +87,7 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 - [x] **RST-05**: User sees the restore result name the archive that served as the safety copy; new archives carry no `-pre-restore` suffix (OD15)
 - [x] **RST-06**: A write-once `RestorePlan` journal in `%LOCALAPPDATA%\SavegameBunker\journals\` is flushed to disk before the first mutation and deleted when the restore ends; cancellation before the swap deletes it and causes no prompt
 - [x] **RST-07**: Recovery is a pure function from the `RestorePlan` and the folders found on disk (live, old, new, safety archive readable) to the allowed actions, specified as a state table in phase 5's plan before code, covered by a totality test; unknown states are preserved and reported, and recovery never re-resolves the catalog
-- [ ] **RST-08**: User whose restore was interrupted sees a plain-language prompt offering only the actions the state allows ("Finish restore", "Put old saves back", "Not now", "Open folder"); the "previous saves are safe" sentence appears only when the safety archive was fully verified, and the disk state is re-read before acting
+- [x] **RST-08**: User whose restore was interrupted sees a plain-language prompt offering only the actions the state allows ("Finish restore", "Put old saves back", "Not now", "Open folder"); the "previous saves are safe" sentence appears only when the safety archive was fully verified, and the disk state is re-read before acting
 - [x] **RST-09**: A leftover old folder after a completed swap is cleaned silently only when the safety archive is verified and the state is exactly live + old with matching ids; otherwise the user is prompted (OD19)
 - [x] **RST-10**: Startup reports v1's leftover `*.savegamebunker-restore-old-*` folders and stray `*-restore-tmp-*` staging folders without touching them
 - [x] **RST-11**: Call-index crash tests make each mutating call of backup, restore and catalog write fail or crash in turn and assert no data loss and a recoverable state; a recovery drill restarts in a fresh process against a real directory, including a stop during recovery, a torn journal, a missing original folder and an offline backup volume
@@ -104,15 +104,15 @@ numbered 1–9 as in MILESTONE-CONTEXT §4; v1.0.1 used 01–02 and is archived 
 
 - [x] **APP-01**: Command enablement is derived from the operation queue's state, so no row action can start during a bulk run; only the queue writes row state, on the UI thread
 - [x] **APP-02**: View models are small (toolbar and commands, row list with filter and selection, status line, startup flow, dialogs), newed in `App.OnStartup`, thread-agnostic behind dispatcher and timer interfaces, and filter in the view model
-- [ ] **APP-03**: User sees the main window per `UI-SPEC.md` with one-click backup and restore per row, Ctrl+B/Ctrl+R, and an overall summary
+- [x] **APP-03**: User sees the main window per `UI-SPEC.md` with one-click backup and restore per row, Ctrl+B/Ctrl+R, and an overall summary
 - [x] **APP-04**: User can cancel a running bulk operation and a single-row backup while it hashes or writes; finished games in a bulk run stay finished
 - [x] **APP-05**: User sees progress with phase, bytes and a throughput figure (MB/s), so hashing is never mistaken for a hang
 - [x] **APP-06**: User who closes the window during an operation is asked what to do, and a bulk run ends with one count per outcome kind (backed up, already up to date, blocked, failed, cancelled)
 - [x] **APP-07**: User with an overlapping layout sees the affected rows explain why in plain language, naming both paths, with one guided fix (OD1)
-- [ ] **APP-08**: User who picks a new backup root while the old one holds archives is offered a copy per game; declining says where the old archives remain and how to switch back (F4; the copy offer is first in the cut order)
+- [x] **APP-08**: User who picks a new backup root while the old one holds archives is offered a copy per game; declining says where the old archives remain and how to switch back (F4; the copy offer is first in the cut order)
 - [x] **APP-09**: User's window state and last catalog (as a "Reopen" offer only) persist in `%LOCALAPPDATA%\SavegameBunker\settings.json`; every entry is optional, invalid values fall back and are logged, an unparsable file is reported and left untouched, unknown entries survive a save, and the file is comment-free (OD2, OD23)
 - [x] **APP-10**: User can open the log folder from About; a hand-written, rotated file log in `%LOCALAPPDATA%\SavegameBunker\logs` writes at the `logLevel` from settings (default `info`) with no personal data beyond paths
-- [ ] **APP-11**: Startup shows the reminder for games with unbacked-up changes and the backup-destination health check, and the window is usable within 1 second with 100 games while the status sweep continues in the background
+- [x] **APP-11**: Startup shows the reminder for games with unbacked-up changes and the backup-destination health check, and the window is usable within 1 second with 100 games while the status sweep continues in the background
 - [x] **APP-12**: App tests cover the order-sensitive behaviour: actions blocked mid-bulk, per-game confirmation in order, cancel, window close during an operation, rescan with selection kept, partial failure in a bulk run, late progress ignored, menu target versus selection; every UI pitfall in the wiki has an App test or a dated deferral
 - [x] **APP-13**: User can add a game (known-games type-ahead, PCGamingWiki search, drag and drop), scan, use the restore picker with delete, change a save folder, open About and switch theme, as in v1
 - [x] **APP-14**: User can use every dialog at 125–150 % text scaling, and Ctrl+B/Ctrl+R act on the selection with a focused search box and after filtering
@@ -214,7 +214,7 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | RST-05 | Phase 5 | Complete |
 | RST-06 | Phase 5 | Complete |
 | RST-07 | Phase 5 | Complete |
-| RST-08 | Phase 7 | Pending |
+| RST-08 | Phase 7 | Complete |
 | RST-09 | Phase 5 | Complete |
 | RST-10 | Phase 5 | Complete |
 | RST-11 | Phase 5 | Complete |
@@ -225,15 +225,15 @@ Filled by the roadmapper on 2026-12-08. Phases are those of `.planning/ROADMAP.m
 | DSGN-03 | Phase 6 | Complete |
 | APP-01 | Phase 7 | Complete |
 | APP-02 | Phase 7 | Complete |
-| APP-03 | Phase 7 | Pending |
+| APP-03 | Phase 7 | Complete |
 | APP-04 | Phase 7 | Complete |
 | APP-05 | Phase 7 | Complete |
 | APP-06 | Phase 7 | Complete |
 | APP-07 | Phase 7 | Complete |
-| APP-08 | Phase 7 | Pending |
+| APP-08 | Phase 7 | Complete |
 | APP-09 | Phase 7 | Complete |
 | APP-10 | Phase 7 | Complete |
-| APP-11 | Phase 7 | Pending |
+| APP-11 | Phase 7 | Complete |
 | APP-12 | Phase 7 | Complete |
 | APP-13 | Phase 8 | Complete |
 | APP-14 | Phase 8 | Complete |

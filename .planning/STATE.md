@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Architecture rebuild
-current_phase: 7
-current_phase_name: App shell
-status: executing
-stopped_at: Phase 8 complete; 07-14 Tasks 2 and 3 (owner acceptance of Phase 7, 07-UAT.md) open
-last_updated: "2026-12-28T00:51:42.004Z"
+current_phase: 9
+current_phase_name: Cutover
+status: planning
+stopped_at: Phase 7 complete, ready to plan Phase 9
+last_updated: "2026-12-28T11:53:45.808Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 8 complete, transitioned to Phase 7
-state_head: 55646b0a7e278c154ce0623b6643243c61a20650
+last_activity_desc: Phase 7 complete, transitioned to Phase 9
+state_head: a59e0157236daaad0e0f01d837052902d5b3dbe3
 progress:
   total_phases: 9
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 95
-  completed_plans: 94
-  percent: 88
+  completed_plans: 95
+  percent: 89
 ---
 
 # Project State
@@ -25,19 +25,19 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 **Core value:** A user can put a game's save data somewhere safe and get it back again, from one window, and can see at a glance whether either action is worth doing right now.
-**Current focus:** Phase 07 — App shell, owner acceptance (07-14 Tasks 2 and 3)
+**Current focus:** Phase 09 — Cutover, to be planned
 
 ## Current Position
 
-Phase: 7 — App shell
-Plan: 14
-Status: waits for the owner: 07-14 Tasks 2 and 3, 14 steps in `07-UAT.md`, starting with the proposals P1 to P4
-Last activity: 2026-12-28 — Phase 8 complete, transitioned to Phase 7. Before that, 2026-12-21: interim review; three defects fixed red-first
+Phase: 9 — Cutover
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-28 — Phase 7 complete, transitioned to Phase 9
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [█████████░] 88% of phases
+Progress: [█████████░] 89% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
@@ -465,7 +465,7 @@ From the Phase 4 deep review (decided 2026-12-11 on the owner's delegation, ledg
 ## Blockers
 
 - [Phase 08] Flaky on the Windows CI runner, once (2026-12-22, `90582a7`): `RobustnessContract_V2.A_failed_backup_leaves_the_same_driver_working` got Failed where Created was expected, after 4 s; the rerun of the same commit passed and so did six parallel local runs. Suspected, not proven: the 3 s limit of the path resolution (`LayoutChecker.ResolveTimeLimit`) on a loaded runner. If it comes back, record the error code first. Related, seen once locally on 2026-12-23: on a busy machine a resolve can still wait for a pool thread when its limit passes (`LayoutCheckerTests`, the outstanding-resolve test; the test now waits for the start). That supports the suspicion and does not prove it.
-- Owner decision 2026-12-18: 07-14 (owner acceptance) waits until after Phase 8. v2 cannot add games before Phase 8, so an empty catalog allows nothing to try. 07-14 Task 1 (07-UAT.md) is done; Tasks 2 and 3 stay pending.
+- Seen once locally (2026-12-28): `BackupFolderChooserTests.A_games_list_changed_while_the_dialog_was_open_names_the_act_shows_the_new_list_and_runs_no_backup` failed in a whole run and passed in every later run and in CI. Cause unknown.
 - Seen once under load (2026-12-18, after 07-13): `RestoreContract_V2.A_restore_that_needs_no_safety_backup_still_reports_all_three_steps` failed, message not kept, not reproduced in 4 loaded runs.
 
 **Not pursued in v1 (owner, 2026-12-07):** two suspected defects found while planning v2.0 (an
@@ -489,16 +489,17 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 ## Session
 
 **Last Date:** 2026-12-23T15:54:35.055Z
-**Stopped At:** Phase 8 complete; 07-14 Tasks 2 and 3 (owner acceptance of Phase 7, 07-UAT.md) open
-**Resume File:** .planning/phases/08-remaining-ui/08-UAT.md
+**Stopped At:** Phase 7 complete, ready to plan Phase 9
+**Resume File:** .planning/ROADMAP.md (Phase 9)
 
 ## Operator Next Steps
 
-- Next: `/gsd-execute-phase 8` (18 plans, strictly sequential; planned 2026-12-21, plan check passed with 2 advisories; owner skipped discuss-phase, decisions in `08-CONTEXT.md`). Phase 7's owner acceptance (07-14 Tasks 2–3, with restore cases 9, 10 and 7) runs after Phase 8, when the window can add games.
+- Next: `/gsd-plan-phase 9` (Cutover). Phase 7 was accepted by the owner on 2026-12-28; known points without a change are listed in `07-14-SUMMARY.md`.
+- Not done for Phase 7: the security audit (`/gsd-secure-phase 7`) and the validation audit (`/gsd-validate-phase 7`; `07-VALIDATION.md` is a draft).
 - Open from the interim review (2026-12-21): a formal code review of 07-08 to 07-13 (`07-REVIEW-INTERIM.md` covers 07-01 to 07-07); Phase 8 adds its flows as their own classes instead of widening `ShellStartup` (28 constructor parameters) and `ShellActions` (21).
 - Phase 5 is complete (2026-12-16): verification passed 12/12, UAT 10 of 10. UAT tests 7, 9 and 10 were accepted without a test run and move to the Phase 7 UAT.
 - Owner sign-offs open: confirm "Owner assumptions (Phase 5)"; decide whether a second-family review of the restore is still wanted; accept the two arrangement changes to the BHV-RESTORE-026 contract row (`c82e890`, `83f5786`).
-- Phases 1 to 6 are complete. Phase 7 runs against the real engine; acceptance needs the owner's Windows run.
+- Phases 1 to 8 are complete.
 
 ## Performance Metrics
 

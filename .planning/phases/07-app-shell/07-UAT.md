@@ -1,5 +1,5 @@
 ---
-status: testing
+status: complete
 phase: 07-app-shell
 source: [07-14-PLAN.md, 07-10-SUMMARY.md to 07-13-SUMMARY.md, 06-UI-SPEC.md, ui-acceptance-script.md]
 started: 2026-12-18
@@ -628,16 +628,17 @@ observed: Run by Claude in the real app at the owner's request, dark theme. Foun
 
 Do you accept the window as complete for Phase 7, against 06-UI-SPEC.md? Say `accepted`, or list what has to change (each change with its UI-SPEC section).
 
-result: pending
-date:
-observed:
+result: pass
+date: 2026-12-28
+observed: "yes, app accepted, close Phase 7" (translated).
 
 ## UI review findings
 
 Not run for Phase 7; see P4. The findings of `08-UI-REVIEW.md` were handled in Phase 8 (08-UAT.md tests 16 to 24).
 
-result: pending
-observed:
+result: pass
+date: 2026-12-28
+observed: No separate review, as accepted with P4; covered by "yes, app accepted" (translated).
 
 ## 5. Start time on the reference machine (APP-11, target at most 1 second)
 
@@ -1233,9 +1234,9 @@ observed: "yes, agree with all recommendations" (translated).
 ## Summary
 
 total: 128
-passed: 124
+passed: 126
 issues: 0
-pending: 2
+pending: 0
 skipped: 2
 blocked: 0
 
