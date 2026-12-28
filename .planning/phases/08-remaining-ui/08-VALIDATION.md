@@ -2,9 +2,9 @@
 phase: "08"
 slug: "remaining-ui"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-21"
 ---
 
@@ -42,20 +42,20 @@ Use Release: a Debug build fails while the owner has the app open.
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
-| APP-13 | Add game: dialog, write, row appears, duplicate and overlap refused | App integration, STA window | `--filter "FullyQualifiedName~AddGameFlowTests"` | ❌ W0 | ⬜ pending |
-| APP-13 | Known-games ranking and "In your list" | Core unit (portable) | `Core.Tests --filter "FullyQualifiedName~KnownGamesRankingTests"` | ❌ W0 | ⬜ pending |
-| APP-13 | PCGamingWiki button and allowlist | App unit | `--filter "FullyQualifiedName~WikiButtonTests"` | ❌ W0 | ⬜ pending |
-| APP-13 | Drop a folder | App unit and window | `--filter "FullyQualifiedName~DropFolderTests"` | ❌ W0 | ⬜ pending |
-| APP-13 | Find games: progress, last played, results, add several | Core unit and App integration | `Core.Tests --filter "FullyQualifiedName~KnownGamesScanner"`, App `FindGamesFlowTests` | partly | ⬜ pending |
-| APP-13 | Remove from list | App integration | `--filter "FullyQualifiedName~RemoveGameFlowTests"` | ❌ W0 | ⬜ pending |
-| APP-13 | Delete one backup, D-02 refusal while a journal is open | App integration | `--filter "FullyQualifiedName~DeleteBackupFlowTests"` | ❌ W0 | ⬜ pending |
-| APP-13 | Change save folder wiki link | App unit | `--filter "FullyQualifiedName~ChangeSaveFolderFlowTests"` | ✅ extend | ⬜ pending |
-| APP-13 | About guide link | App unit | `--filter "FullyQualifiedName~AboutTests"` | ✅ extend | ⬜ pending |
-| APP-13 | Theme switch, session only, `settings.json` unchanged (D-01) | App window | `--filter "FullyQualifiedName~ThemeSwitchTests|FullyQualifiedName~ThemeTokensTests"` | partly | ⬜ pending |
-| APP-14 | Ctrl+B / Ctrl+R with a focused search box and after a filter | App window | `--filter "FullyQualifiedName~MenuAndShortcutTests|FullyQualifiedName~RestoreWindowTests"` | ✅ extend | ⬜ pending |
-| APP-14 | 125 / 150 % scaling of every dialog and popup | App window | `--filter "FullyQualifiedName~ScalingTests"` | ❌ W0 (after spike) | ⬜ pending |
-| Criteria 4-5 | Acceptance script and pitfalls closed | wiki lint | `pwsh -NoProfile -File scripts/lint-wiki.ps1` | ✅ | ⬜ pending |
-| Guard | V2 acceptance not below 354 of 357 | Acceptance | `dotnet test tests/SavegameBunker.Acceptance -c Release --no-build` | ✅ | ⬜ pending |
+| APP-13 | Add game: dialog, write, row appears, duplicate and overlap refused | App integration, STA window | `--filter "FullyQualifiedName~AddGameFlowTests"` | ✅ | ✅ green |
+| APP-13 | Known-games ranking and "In your list" | Core unit (portable) | `Core.Tests --filter "FullyQualifiedName~KnownGamesRankingTests"` | ✅ | ✅ green |
+| APP-13 | PCGamingWiki button and allowlist | App unit | `--filter "FullyQualifiedName~WikiButtonTests"` | ✅ | ✅ green |
+| APP-13 | Drop a folder | App unit and window | `--filter "FullyQualifiedName~DropFolderTests"` | ✅ | ✅ green |
+| APP-13 | Find games: progress, last played, results, add several | Core unit and App integration | `Core.Tests --filter "FullyQualifiedName~KnownGamesScanner"`, App `FindGamesFlowTests` | ✅ | ✅ green |
+| APP-13 | Remove from list | App integration | `--filter "FullyQualifiedName~RemoveGameFlowTests"` | ✅ | ✅ green |
+| APP-13 | Delete one backup, D-02 refusal while a journal is open | App integration | `--filter "FullyQualifiedName~DeleteBackupFlowTests"` | ✅ | ✅ green |
+| APP-13 | Change save folder wiki link | App unit | `--filter "FullyQualifiedName~ChangeSaveFolderFlowTests"` | ✅ | ✅ green |
+| APP-13 | About guide link | App unit | `--filter "FullyQualifiedName~AboutTests"` | ✅ | ✅ green |
+| APP-13 | Theme switch, session only, `settings.json` unchanged (D-01) | App window | `--filter "FullyQualifiedName~ThemeSwitchTests|FullyQualifiedName~ThemeTokensTests"` | ✅ | ✅ green |
+| APP-14 | Ctrl+B / Ctrl+R with a focused search box and after a filter | App window | `--filter "FullyQualifiedName~MenuAndShortcutTests|FullyQualifiedName~RestoreWindowTests"` | ✅ | ✅ green |
+| APP-14 | 125 / 150 % scaling of every dialog and popup | App window | `--filter "FullyQualifiedName~ScalingTests"` | ✅ | ✅ green |
+| Criteria 4-5 | Acceptance script and pitfalls closed | wiki lint | `pwsh -NoProfile -File scripts/lint-wiki.ps1` | ✅ | ✅ green |
+| Guard | V2 acceptance not below 354 of 357 | Acceptance | `dotnet test tests/SavegameBunker.Acceptance -c Release --no-build` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*. The per-task map is filled from the plans.
 
@@ -63,12 +63,12 @@ Use Release: a Debug build fails while the owner has the app open.
 
 ## Wave 0 Requirements
 
-- [ ] New App test files above, each with `[Trait("Behavior", "BHV-UI-...")]` and its wiki entry in the same commit
-- [ ] `FakeEngine` and `HoldingEngine`: members for the new `IShellEngine` methods (known games, scan with progress, delete archive)
-- [ ] `FakePlatform`: `OpenHttps` / `OpenGuide` recorders
-- [ ] Core: scan progress, last-played and ranking tests
-- [ ] Scaling spike test that decides the technique before later plans rely on it
-- [ ] `WindowRig` / `Visuals` helper that opens a popup root and measures it
+- [x] New App test files above, each with `[Trait("Behavior", "BHV-UI-...")]` and its wiki entry in the same commit
+- [x] `FakeEngine` and `HoldingEngine`: members for the new `IShellEngine` methods (known games, scan with progress, delete archive)
+- [x] `FakePlatform`: `OpenHttps` / `OpenGuide` recorders
+- [x] Core: scan progress, last-played and ranking tests
+- [x] Scaling spike test that decides the technique before later plans rely on it
+- [x] `WindowRig` / `Visuals` helper that opens a popup root and measures it
 
 ---
 
@@ -83,11 +83,19 @@ Use Release: a Debug build fails while the owner has the app open.
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60 s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60 s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** 2026-12-28, CI run 52196417356 green (Windows and Linux). The two manual checks were done by the owner (`08-UAT.md`, steps 6 and 13).
+
+## Validation Audit 2026-12-28
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
