@@ -54,6 +54,19 @@ internal sealed class FakePlatform : IShellPlatform
         return UrlResult;
     }
 
+    /// <summary>What <see cref="CopyText"/> answers.</summary>
+    public bool CopyResult { get; set; } = true;
+
+    /// <summary>The texts that were to be copied; the real clipboard is never touched.</summary>
+    public List<string> Copied { get; } = [];
+
+    /// <inheritdoc />
+    public bool CopyText(string text)
+    {
+        Copied.Add(text);
+        return CopyResult;
+    }
+
     /// <inheritdoc />
     public GuideOpen OpenGuide()
     {

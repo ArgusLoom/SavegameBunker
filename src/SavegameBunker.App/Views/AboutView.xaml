@@ -6,11 +6,11 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
     <!--
-        The body of the About dialog (UI-SPEC section 9, artboard 40): the app icon at 88 DIP beside the name with its version and the
-        build line, one sentence, the links to the user guide and the log folder, and under them the line that says what the guide
-        link opened. The icon is the 256 px file scaled down, so it is drawn with high
+        The body of the About dialog (UI-SPEC section 9): the app icon at 88 DIP beside the product name, which is the title of this
+        dialog, and the line with the version; one sentence; under a thin line the quieter links to the user guide and the log folder and
+        the one that copies the version; and under them the line that says what a link did. The icon is the 256 px file scaled down, so it is drawn with high
         quality scaling; about 15 DIP on each side of it are clear, which its margins take back so that the shield, the sentence and the
-        links start on one edge (BHV-UI-226). The dialog's own title, icon row and Close button come from the one dialog template.
+        links start on one edge (BHV-UI-226). The Close button comes from the one dialog template.
     -->
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
@@ -36,7 +36,7 @@
                 <TextBlock
                     x:Name="AboutHeading"
                     Style="{StaticResource TitleText}"
-                    Text="{Binding Heading, Mode=OneWay}"
+                    Text="{x:Static p:Strings.About_Name}"
                     TextWrapping="Wrap" />
                 <TextBlock
                     x:Name="AboutMeta"
@@ -53,9 +53,16 @@
             Text="{x:Static p:Strings.About_Sentence}"
             TextWrapping="Wrap" />
 
-        <WrapPanel Margin="-4,16,0,0">
+        <Border
+            x:Name="AboutLine"
+            Height="1"
+            Margin="0,24,0,0"
+            Background="{DynamicResource SavegameBunkerBdBrush}" />
+
+        <WrapPanel Margin="0,8,0,0">
             <ui:Button
                 Margin="0,0,16,0"
+                Padding="0,0,4,0"
                 AutomationProperties.AutomationId="AboutOpenGuide"
                 Command="{Binding OpenGuideCommand}"
                 Icon="{ui:SymbolIcon Open16}"
@@ -64,10 +71,20 @@
             </ui:Button>
             <ui:Button
                 AutomationProperties.AutomationId="AboutOpenLogFolder"
+                Margin="0,0,16,0"
                 Command="{Binding OpenLogFolderCommand}"
+                Foreground="{DynamicResource SavegameBunkerT2Brush}"
                 Icon="{ui:SymbolIcon TextBulletListLtr16}"
                 Style="{StaticResource LinkButton}">
                 <TextBlock Text="{x:Static p:Strings.About_LogFolder}" />
+            </ui:Button>
+            <ui:Button
+                AutomationProperties.AutomationId="AboutCopyVersion"
+                Command="{Binding CopyVersionCommand}"
+                Foreground="{DynamicResource SavegameBunkerT2Brush}"
+                Icon="{ui:SymbolIcon Copy16}"
+                Style="{StaticResource LinkButton}">
+                <TextBlock Text="{x:Static p:Strings.About_Copy}" />
             </ui:Button>
         </WrapPanel>
 
@@ -76,31 +93,31 @@
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding GuideStatus}" Value="{x:Null}">
+                        <DataTrigger Binding="{Binding Status}" Value="{x:Null}">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </DockPanel.Style>
-            <!--  Only a guide that did not open is a failure and has the error icon (UI-SPEC section 9).  -->
+            <!--  Only a guide that did not open or a copy that did not work is a failure and has the error icon (UI-SPEC section 9).  -->
             <ui:SymbolIcon
                 Margin="0,2,4,0"
                 VerticalAlignment="Top"
                 FontSize="14"
                 Foreground="{DynamicResource SavegameBunkerBadBrush}"
                 Symbol="ErrorCircle24"
-                Visibility="{Binding GuideStatusIsError, Converter={StaticResource BoolToVisibility}}" />
+                Visibility="{Binding StatusIsError, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock
-                x:Name="AboutGuideStatus"
-                AutomationProperties.AutomationId="AboutGuideStatus"
+                x:Name="AboutStatus"
+                AutomationProperties.AutomationId="AboutStatus"
                 AutomationProperties.LiveSetting="Polite"
-                TargetUpdated="OnGuideStatusShown"
-                Text="{Binding GuideStatus, Mode=OneWay, NotifyOnTargetUpdated=True}"
+                TargetUpdated="OnStatusShown"
+                Text="{Binding Status, Mode=OneWay, NotifyOnTargetUpdated=True}"
                 TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style BasedOn="{StaticResource BodyText}" TargetType="TextBlock">
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding GuideStatusIsError}" Value="True">
+                            <DataTrigger Binding="{Binding StatusIsError}" Value="True">
                                 <Setter Property="Foreground" Value="{DynamicResource SavegameBunkerBadBrush}" />
                             </DataTrigger>
                         </Style.Triggers>

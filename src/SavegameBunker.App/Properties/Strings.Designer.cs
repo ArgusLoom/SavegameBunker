@@ -3649,19 +3649,19 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to About SavegameBunker.
-        /// </summary>
-        public static string About_Title {
-            get {
-                return ResourceManager.GetString("About_Title", resourceCulture);
-            }
-        }
-        /// <summary>
         ///   Looks up a localized string similar to SavegameBunker.
         /// </summary>
         public static string About_Name {
             get {
                 return ResourceManager.GetString("About_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0}.
+        /// </summary>
+        public static string About_Version {
+            get {
+                return ResourceManager.GetString("About_Version", resourceCulture);
             }
         }
         /// <summary>
@@ -3681,7 +3681,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to © ArgusLoom.
+        ///   Looks up a localized string similar to © 2026 ArgusLoom.
         /// </summary>
         public static string About_Copyright {
             get {
@@ -3689,7 +3689,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Open the log folder.
+        ///   Looks up a localized string similar to Open log folder.
         /// </summary>
         public static string About_LogFolder {
             get {
@@ -3697,7 +3697,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Open the user guide.
+        ///   Looks up a localized string similar to User guide.
         /// </summary>
         public static string About_Guide {
             get {
@@ -3726,6 +3726,30 @@ namespace SavegameBunker.App.Properties {
         public static string About_GuideFailed {
             get {
                 return ResourceManager.GetString("About_GuideFailed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copy version.
+        /// </summary>
+        public static string About_Copy {
+            get {
+                return ResourceManager.GetString("About_Copy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Copied: {0}.
+        /// </summary>
+        public static string About_Copied {
+            get {
+                return ResourceManager.GetString("About_Copied", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the version. Another program is using the clipboard. Try again..
+        /// </summary>
+        public static string About_CopyFailed {
+            get {
+                return ResourceManager.GetString("About_CopyFailed", resourceCulture);
             }
         }
         /// <summary>

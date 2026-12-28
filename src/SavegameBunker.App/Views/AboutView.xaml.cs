@@ -7,7 +7,7 @@ namespace SavegameBunker.App.Views;
 
 /// <summary>
 /// The body of the About dialog over an <c>AboutViewModel</c>. It holds no logic; the links run the view model's commands. It only
-/// sees to it that the guide link's line is noticed: it announces it to a screen reader, which WPF does not do for a live region
+/// sees to it that the line under the links is noticed: it announces it to a screen reader, which WPF does not do for a live region
 /// alone, and scrolls to it where the dialog is too low to show it (BHV-UI-297).
 /// </summary>
 public sealed partial class AboutView : UserControl
@@ -15,7 +15,7 @@ public sealed partial class AboutView : UserControl
     /// <summary>Creates the view.</summary>
     public AboutView() => InitializeComponent();
 
-    private void OnGuideStatusShown(object? sender, DataTransferEventArgs e)
+    private void OnStatusShown(object? sender, DataTransferEventArgs e)
     {
         if (sender is TextBlock { Text.Length: > 0 } line)
         {

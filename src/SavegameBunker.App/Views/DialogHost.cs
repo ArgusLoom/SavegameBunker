@@ -21,9 +21,15 @@ namespace SavegameBunker.App.Views;
 /// </remarks>
 internal sealed class DialogHost : IShellDialogs
 {
-    // The maximum width of a dialog (560) less the border and the padding of the library. At 100 percent that leaves 498; at a display
-    // scale of 150 percent the one-unit border takes two device pixels and leaves 497.33, so the content is 497 wide at every scale.
-    private const double FullContentWidth = 497;
+    // The gap between the edge of a dialog and what it shows, the same on every side (UI-SPEC section 2).
+    private const double Inset = 24;
+
+    // The maximum width of a dialog (560) less the border and the two insets. At 100 percent that leaves 510; at a display scale of
+    // 150 percent the one-unit border takes two device pixels and leaves 509.33, so the content is 509 wide at every scale.
+    private const double FullContentWidth = 509;
+
+    // The window behind a dialog is dimmed a little more than the library does it (30 percent), so the dialog stands out.
+    private static readonly SolidColorBrush Smoke = CreateSmoke();
 
     private readonly CommandGate _gate;
     private readonly Dispatcher _dispatcher;
@@ -97,6 +103,67 @@ internal sealed class DialogHost : IShellDialogs
         }
     }
 
+    private static SolidColorBrush CreateSmoke()
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0));
+        brush.Freeze();
+        return brush;
+    }
+
+    // The library leaves room for a title and a scroll bar this window draws itself, so its gaps are 24 left, 36 right, 42 above and
+    // 30 below. Every part between the box and the content gives up its own gap, and the part that lies on the library's surface gets one gap for
+    // all sides; on the box itself the gap would show as a frame around that surface. The box is outlined with the stronger of the two
+    // border colours.
+    private static void FrameContent(ShellDialog view)
+    {
+        DependencyObject child = view;
+        FrameworkElement? onSurface = null;
+        bool inBox = true;
+        while (VisualTreeHelper.GetParent(child) is { } parent)
+        {
+            if (parent is Border { Effect: not null } box)
+            {
+                inBox = false;
+                if (onSurface is not null)
+                {
+                    onSurface.Margin = new Thickness(Inset);
+                }
+
+                box.SetResourceReference(Border.BorderBrushProperty, "SavegameBunkerCtlBdBrush");
+            }
+            else if (parent is Border { Name: "MaskLayer" } mask)
+            {
+                mask.Background = Smoke;
+                return;
+            }
+            else if (inBox && parent is FrameworkElement part)
+            {
+                part.Margin = default;
+
+                // The box holds one grid with the surface and, over it, the part that carries the content.
+                onSurface = child as FrameworkElement;
+                if (part is Control control)
+                {
+                    control.Padding = default;
+                }
+
+                // What stands beside the content in the library's grid is its empty title.
+                if (part is Grid)
+                {
+                    for (int index = 0; index < VisualTreeHelper.GetChildrenCount(part); index++)
+                    {
+                        if (VisualTreeHelper.GetChild(part, index) is ContentPresenter title && title != child)
+                        {
+                            title.Visibility = Visibility.Collapsed;
+                        }
+                    }
+                }
+            }
+
+            child = parent;
+        }
+    }
+
     private async Task<string> ShowOnUiThreadAsync(DialogRequest request, CancellationToken cancellationToken)
     {
         ContentDialogHost host = _host ?? throw new InvalidOperationException("The dialog host is not attached to a window.");
@@ -125,7 +192,11 @@ internal sealed class DialogHost : IShellDialogs
             // scrolling the dialog gets the height there is, and the template scrolls only what lies between title and buttons.
             ScrollViewer.SetVerticalScrollBarVisibility(dialog, ScrollBarVisibility.Disabled);
 
-            dialog.Loaded += (_, _) => RoundBottomCorners(dialog, view);
+            dialog.Loaded += (_, _) =>
+            {
+                RoundBottomCorners(dialog, view);
+                FrameContent(view);
+            };
 
             view.Chosen += id =>
             {

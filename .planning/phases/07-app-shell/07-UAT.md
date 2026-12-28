@@ -955,7 +955,7 @@ observed:
 
 "Show details" in the unexpected-error dialog opens the log folder; the label promises the details themselves.
 
-recommendation: change. Word the button "Open the log folder", as About does, because that is what it does.
+recommendation: change. Word the button "Open log folder", as About and the Settings menu do, because that is what it does.
 result: pending
 observed:
 

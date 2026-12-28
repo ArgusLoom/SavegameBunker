@@ -44,6 +44,16 @@ public sealed partial class ShellDialog : UserControl
             DialogContent.Margin = new Thickness(32, 8, 0, 0);
         }
 
+        // About shows the product's icon and name as its title, in place of the info sign and the title row.
+        if (request.Content is AboutViewModel)
+        {
+            DialogHeader.Visibility = Visibility.Collapsed;
+
+            // The scrolling part starts a little left of the content, so the focus frame of the first link is not cut.
+            DialogScroll.Margin = new Thickness(-4, 0, 0, 0);
+            DialogContent.Margin = new Thickness(4, 0, 0, 0);
+        }
+
         // A command card ends the dialog with the id of its own, as a button does.
         if (request.Content is IDialogChoiceContent choices)
         {

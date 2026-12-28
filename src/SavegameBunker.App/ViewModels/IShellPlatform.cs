@@ -80,6 +80,9 @@ internal interface IShellPlatform
     /// </summary>
     GuideOpen OpenGuide();
 
+    /// <summary>Puts <paramref name="text"/> on the clipboard; false when another program holds it. Called on the UI thread.</summary>
+    bool CopyText(string text);
+
     /// <summary>True when <paramref name="path"/> is a file that exists now. Reads the disk, so a caller asks it off the UI thread.</summary>
     bool FileExists(string path);
 

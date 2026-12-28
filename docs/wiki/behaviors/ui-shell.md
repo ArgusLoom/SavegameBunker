@@ -540,12 +540,12 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Why it matters:** APP-10, UI-SPEC section 7. The log creates its folder only with its first entry, and at the Error level that may be never, so the folder is made before Explorer is asked to open it ([BHV-LOG-010](settings-and-log.md#bhv-log-010--the-log-folder-can-be-created-before-the-first-entry)). A folder that cannot be opened is said in the red status text. The menu lists the caption "Backups go to {folder}", Change backup folder, Refresh, Open games list in editor, Reopen last games list, Open log folder, the theme entries and About. Every entry is a real one; the line "Theme" above the three theme entries is a caption and no entry ([BHV-UI-294](#bhv-ui-294--the-settings-menu-offers-follow-windows-light-and-dark-and-checks-the-one-in-place)).
 
 ### BHV-UI-226 — About shows the product, the version the title bar shows, the build date and the log folder link
-- **Test:** `AboutTests.The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright`
+- **Test:** `AboutTests.The_line_under_the_name_holds_the_version_the_build_date_and_the_copyright`
 - **Test:** `AboutTests.A_part_that_is_unknown_is_left_out_with_its_separator`
 - **Test:** `AboutTests.The_version_is_the_assembly_version_that_the_title_bar_shows`
 - **Test:** `AboutTests.About_is_a_dialog_with_one_default_Close_button_and_its_log_link_opens_the_log_folder`
 - **Test:** `AboutTests.About_shows_the_icon_at_88_the_texts_and_the_link_and_fits_the_smallest_window_in_both_themes`
-- **Why it matters:** UI-SPEC section 9, APP-10. One dialog with the heading "SavegameBunker {version}", the line "Built {date} · © ArgusLoom", one sentence, the app icon at 88 DIP drawn with high quality scaling, the link "Open the log folder" (which leaves the dialog open) and one default Close button. The version is spelled by the helper the title bar uses, and a build date is shown only when the release build stamped one; a part that is unknown is left out with its separator. The link to the user guide stands left of the log folder link ([BHV-UI-297](#bhv-ui-297--the-user-guide-link-in-about-says-inside-about-what-it-opened)). The shield, the sentence and the first link start on one left edge (owner, 2026-12-28). The dialog fits the smallest window in both themes.
+- **Why it matters:** UI-SPEC section 9, APP-10. One dialog with the app icon at 88 DIP (drawn with high quality scaling) and the name "SavegameBunker" as its title, in place of the title row of the other dialogs, the line "Version {version} · Built {date} · © 2026 ArgusLoom", one sentence, a thin line, the links "User guide" (accent), "Open log folder" and "Copy version" (both quieter, [BHV-UI-320](#bhv-ui-320--copy-version-copies-what-a-problem-report-needs)), which leave the dialog open, and one default Close button. The version is spelled by the helper the title bar uses, and a build date is shown only when the release build stamped one; a part that is unknown is left out with its separator. The link to the user guide stands left of the log folder link ([BHV-UI-297](#bhv-ui-297--the-user-guide-link-in-about-says-inside-about-what-it-opened)). The shield, the sentence and the first link start on one left edge (owner, 2026-12-28). The dialog fits the smallest window in both themes.
 
 ### BHV-UI-227 — The unexpected-error dialog is worded for the player and its details are in the log
 - **Test:** `CrashReportTests.The_report_holds_the_activity_the_innermost_message_and_the_reassurance_and_nothing_a_developer_wrote`
@@ -630,7 +630,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-264 — A dialog with content of its own keeps its width
 - **Test:** `AddGameFlowTests.The_dialog_keeps_its_width_while_the_player_types`
-- **Why it matters:** APP-13. The dialog took its width from its content, so Add a game grew under the player's hands as a folder was typed and its status line came, and the suggestion list was narrower than it had to be. A dialog with a content view model now has the full dialog width (560) from the start; a dialog of plain text still fits its text. The content asks for 497 units inside that box, which also fits at a display scale of 150 percent, where the border of the dialog takes more room than at 100.
+- **Why it matters:** APP-13. The dialog took its width from its content, so Add a game grew under the player's hands as a folder was typed and its status line came, and the suggestion list was narrower than it had to be. A dialog with a content view model now has the full dialog width (560) from the start; a dialog of plain text still fits its text. The content asks for 509 units inside that box, which also fits at a display scale of 150 percent, where the border of the dialog takes more room than at 100.
 
 ### BHV-UI-265 — The PCGamingWiki link of Add a game always opens the search and leaves the form as it is
 - **Test:** `WikiButtonTests.Any_other_name_opens_the_search_for_the_trimmed_name_once_and_says_nothing` (and `WikiButtonTests.The_lookup_is_off_while_the_name_is_blank`, `WikiButtonTests.A_known_name_opens_the_search_at_each_press_and_leaves_the_form_as_it_is`, `WikiButtonTests.A_link_that_is_off_has_no_box_behind_it`)
@@ -868,3 +868,11 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-319 — Browse opens the folder picker whatever way the start folder is spelled
 - **Test:** `ShellPlatformTests.The_folder_picker_starts_at_a_full_path_with_backslashes` (App tests)
 - **Why it matters:** The games list allows forward slashes, so a player types them, but the Windows picker throws on a start folder that is not a full path with backslashes. Browse… then did nothing (owner acceptance of Phase 8, 2026-12-27). The start folder is put into that form; a device path (`\\?\`) has none, so the picker starts where it would without a folder.
+
+### BHV-UI-320 — Copy version copies what a problem report needs
+- **Test:** `AboutTests.Copy_version_copies_product_build_and_Windows_and_says_whether_it_worked` (App tests)
+- **Why it matters:** Owner decision, acceptance of Phase 7, 2026-12-28. The link in About copies "SavegameBunker {version} · Built {date} · {Windows version}", with no path and no name of a person or a game, and the line under the links repeats what was copied. When another program holds the clipboard the line says so with the error icon, and nothing else happens.
+
+### BHV-UI-321 — Every dialog has the same gap of 24 on all four sides
+- **Test:** `DialogHostTests.A_dialog_has_the_same_gap_of_24_on_every_side_and_a_border_of_one` (App tests)
+- **Why it matters:** Owner decision, acceptance of Phase 7, 2026-12-28. The library keeps room for a title and a scroll bar this window draws itself, so its gaps were 24 left, 36 right, 42 above and 30 below. The dialog host evens them out, draws the one-unit border in the stronger border colour and dims the window behind by half instead of 30 percent. The surface behind the content still reaches the border, so there is no second frame.

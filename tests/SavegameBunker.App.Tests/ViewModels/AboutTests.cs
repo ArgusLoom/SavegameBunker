@@ -36,23 +36,52 @@ public sealed class AboutTests(StaHost host)
     private static string Failed(string detail) =>
         string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.About_GuideFailed), detail);
 
+    private static bool Copy(string text) => true;
+
+    private static string Text(string format, string value) => string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(format), value);
+
     [Fact]
     [Trait("Behavior", "BHV-UI-226")]
-    public void The_heading_names_the_product_and_the_version_and_the_second_line_the_build_date_and_the_copyright()
+    public void The_line_under_the_name_holds_the_version_the_build_date_and_the_copyright()
     {
-        var about = new AboutViewModel("2.0", "9 Dec 2026", () => { }, Guide);
+        var about = new AboutViewModel("2.0", "9 Dec 2026", () => { }, Guide, Copy);
 
-        Assert.Equal(Strings.About_Name + " 2.0", about.Heading);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.About_Built), "9 Dec 2026") + " · " + Strings.About_Copyright, about.MetaLine);
+        Assert.Equal("Version 2.0 · Built 9 Dec 2026 · © 2026 ArgusLoom", about.MetaLine);
     }
 
     [Fact]
     [Trait("Behavior", "BHV-UI-226")]
     public void A_part_that_is_unknown_is_left_out_with_its_separator()
     {
-        Assert.Equal(Strings.About_Copyright, new AboutViewModel("2.0", null, () => { }, Guide).MetaLine);
-        Assert.Equal(Strings.About_Name, new AboutViewModel(null, "9 Dec 2026", () => { }, Guide).Heading);
-        Assert.Equal(Strings.About_Name, new AboutViewModel(" ", null, () => { }, Guide).Heading);
+        Assert.Equal("Version 2.0 · © 2026 ArgusLoom", new AboutViewModel("2.0", null, () => { }, Guide, Copy).MetaLine);
+        Assert.Equal("Built 9 Dec 2026 · © 2026 ArgusLoom", new AboutViewModel(null, "9 Dec 2026", () => { }, Guide, Copy).MetaLine);
+        Assert.Equal("© 2026 ArgusLoom", new AboutViewModel(" ", " ", () => { }, Guide, Copy).MetaLine);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-320")]
+    public void Copy_version_copies_product_build_and_Windows_and_says_whether_it_worked()
+    {
+        List<string> copied = [];
+        bool works = true;
+        var about = new AboutViewModel("2.0", "9 Dec 2026", () => { }, Guide, text =>
+        {
+            copied.Add(text);
+            return works;
+        });
+
+        about.CopyVersionCommand.Execute(null);
+
+        string expected = "SavegameBunker 2.0 · Built 9 Dec 2026 · " + Environment.OSVersion.VersionString;
+        Assert.Equal([expected], copied);
+        Assert.Equal(Text(Strings.About_Copied, expected), about.Status);
+        Assert.False(about.StatusIsError);
+
+        works = false;
+        about.CopyVersionCommand.Execute(null);
+
+        Assert.Equal(Strings.About_CopyFailed, about.Status);
+        Assert.True(about.StatusIsError);
     }
 
     [Fact]
@@ -61,9 +90,9 @@ public sealed class AboutTests(StaHost host)
     {
         Assembly assembly = typeof(AboutViewModel).Assembly;
 
-        var about = AboutViewModel.FromAssembly(assembly, () => { }, Guide);
+        var about = AboutViewModel.FromAssembly(assembly, () => { }, Guide, Copy);
 
-        Assert.Equal(Strings.About_Name + " " + AboutViewModel.VersionText(assembly.GetName().Version), about.Heading);
+        Assert.StartsWith(Text(Strings.About_Version, AboutViewModel.VersionText(assembly.GetName().Version)!), about.MetaLine, StringComparison.Ordinal);
         Assert.Equal("2.0", AboutViewModel.VersionText(new Version(2, 0, 0, 0)));
         Assert.Equal("2.1.3", AboutViewModel.VersionText(new Version(2, 1, 3, 0)));
     }
@@ -88,7 +117,7 @@ public sealed class AboutTests(StaHost host)
         await shell.FlowTask.WaitAsync(Timeout, Ct);
 
         DialogRequest request = Assert.Single(dialogs.Requests);
-        Assert.Equal(Strings.About_Title, request.Title);
+        Assert.Equal(Strings.About_Name, request.Title);
         Assert.IsType<AboutViewModel>(request.Content);
         DialogButton close = Assert.Single(request.Buttons);
         Assert.Equal(Strings.About_Close, close.Text);
@@ -142,14 +171,14 @@ public sealed class AboutTests(StaHost host)
         {
             asked++;
             return new GuideOpen(OpenOutcome.Opened, online);
-        });
-        Assert.Null(about.GuideStatus);
+        }, Copy);
+        Assert.Null(about.Status);
 
         await about.OpenGuideCommand.ExecuteAsync(null);
 
         Assert.Equal(1, asked);
-        Assert.Equal(online ? Strings.About_GuideOnline : Strings.About_GuideOpened, about.GuideStatus);
-        Assert.False(about.GuideStatusIsError);
+        Assert.Equal(online ? Strings.About_GuideOnline : Strings.About_GuideOpened, about.Status);
+        Assert.False(about.StatusIsError);
     }
 
     [Fact]
@@ -161,20 +190,20 @@ public sealed class AboutTests(StaHost host)
             new GuideOpen(OpenOutcome.Failed, Online: false, "No application is associated."),
             new GuideOpen(OpenOutcome.Opened, Online: true),
         ]);
-        var about = new AboutViewModel("2.0", null, () => { }, answers.Dequeue);
+        var about = new AboutViewModel("2.0", null, () => { }, answers.Dequeue, Copy);
         List<string?> changed = [];
         about.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
         await about.OpenGuideCommand.ExecuteAsync(null);
 
-        Assert.Equal(Failed("No application is associated."), about.GuideStatus);
-        Assert.True(about.GuideStatusIsError);
-        Assert.Contains(nameof(AboutViewModel.GuideStatus), changed);
+        Assert.Equal(Failed("No application is associated."), about.Status);
+        Assert.True(about.StatusIsError);
+        Assert.Contains(nameof(AboutViewModel.Status), changed);
 
         await about.OpenGuideCommand.ExecuteAsync(null);
 
-        Assert.Equal(Strings.About_GuideOnline, about.GuideStatus);
-        Assert.False(about.GuideStatusIsError);
+        Assert.Equal(Strings.About_GuideOnline, about.Status);
+        Assert.False(about.StatusIsError);
     }
 
     [Fact]
@@ -192,7 +221,7 @@ public sealed class AboutTests(StaHost host)
         {
             var about = (AboutViewModel)request.Content!;
             await about.OpenGuideCommand.ExecuteAsync(null);
-            said = about.GuideStatus;
+            said = about.Status;
         };
 
         shell.AboutCommand.Execute(null);
@@ -350,7 +379,13 @@ public sealed class AboutTests(StaHost host)
             Assert.Equal(guideAt.Y, logAt.Y, 0.5);
             Assert.True(guideAt.X + guide.ActualWidth <= logAt.X, "The guide link is not left of the log folder link.");
 
-            var line = Visuals.Get<TextBlock>(dialog, "AboutGuideStatus");
+            // The links stand under a line; the guide is the one in the accent colour, the other two are quieter.
+            Wpf.Ui.Controls.Button copy = Link("AboutCopyVersion");
+            Assert.True(Visuals.Get<Border>(dialog, "AboutLine").TranslatePoint(default, dialog).Y < guideAt.Y, "The line is not above the links.");
+            Assert.Equal(Brush("SavegameBunkerT2Brush"), ((SolidColorBrush)logFolder.Foreground).Color);
+            Assert.Equal(Brush("SavegameBunkerT2Brush"), ((SolidColorBrush)copy.Foreground).Color);
+
+            var line = Visuals.Get<TextBlock>(dialog, "AboutStatus");
             Assert.False(line.IsVisible);
             Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(line));
             int shown = 0;
@@ -493,9 +528,11 @@ public sealed class AboutTests(StaHost host)
             Assert.Equal(88, icon.ActualHeight);
             Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(icon));
             string[] texts = [.. Visuals.All(dialog).OfType<TextBlock>().Select(text => text.Text)];
-            Assert.Contains(Strings.About_Title, texts);
+            Assert.False(Visuals.Get<FrameworkElement>(dialog, "DialogTitle").IsVisible, "The name stands twice: in the title row and in the content.");
+            Assert.Contains(Strings.About_Name, texts);
             Assert.Contains(Strings.About_Sentence, texts);
-            Assert.Contains(texts, text => text.StartsWith(Strings.About_Name + " ", StringComparison.Ordinal));
+            Assert.Contains(texts, text => text.EndsWith(Strings.About_Copyright, StringComparison.Ordinal));
+            Assert.Contains(Strings.About_Copy, texts);
             Assert.Contains(Strings.About_LogFolder, texts);
 
             // One left edge: the drawn shield (15 DIP of the 88 are clear on its left), the sentence and the symbol of the first link.

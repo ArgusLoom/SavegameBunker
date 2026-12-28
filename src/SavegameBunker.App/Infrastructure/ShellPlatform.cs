@@ -47,6 +47,21 @@ internal sealed class ShellPlatform : IShellPlatform
     /// <inheritdoc />
     public GuideOpen OpenGuide() => OpenGuide(AppContext.BaseDirectory, CultureInfo.CurrentUICulture.Name);
 
+    /// <inheritdoc />
+    public bool CopyText(string text)
+    {
+        try
+        {
+            System.Windows.Clipboard.SetText(text);
+            return true;
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            // Another program has the clipboard open; WPF has already tried for about a second.
+            return false;
+        }
+    }
+
     /// <summary><see cref="OpenGuide()"/> over a given app folder and language.</summary>
     internal GuideOpen OpenGuide(string baseDirectory, string uiLanguage)
     {

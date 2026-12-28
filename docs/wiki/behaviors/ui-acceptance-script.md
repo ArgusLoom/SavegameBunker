@@ -677,19 +677,19 @@ games", and the caption says that Charlie has no save data yet.
 - **Steps:**
   1. Use "About SavegameBunker" in the Settings menu and read the dialog.
   2. Close it with the Close button, then open it again and close it with Esc.
-  3. Use "Open the log folder" in it.
+  3. Use "Open log folder" in it, then "Copy version" and paste the text into an editor.
   4. Look for the user guide link (UIA-049 presses it).
-- **Expected:** a dialog titled "About SavegameBunker" shows the app icon, "SavegameBunker {version}" (the version the title bar shows), "Built {date} · © ArgusLoom"
+- **Expected:** a dialog shows the app icon and "SavegameBunker" as its title, "Version {version} · Built {date} · © 2026 ArgusLoom" (the version the title bar shows)
   (an unknown part is left out together with its separator), the sentence "Copies your game saves to a folder you choose and puts them back when you ask. No account,
-  nothing to install.", the links "Open the user guide" and "Open the log folder" and a Close button, which is the default. The log folder opens in Explorer, also when no entry has been
-  written yet. (BHV-UI-226, BHV-UI-225, BHV-UI-051).
+  nothing to install.", under a thin line the links "User guide", "Open log folder" and "Copy version", and a Close button, which is the default. Copy version puts the product, its version and the Windows version on the clipboard and says "Copied: {text}". The log folder opens in Explorer, also when no entry has been
+  written yet. (BHV-UI-226, BHV-UI-225, BHV-UI-320, BHV-UI-051).
 
 ### UIA-049 — Open the user guide from About
 - **Covers:** FI-024
 - **Precondition:** the About dialog is open. A v2 build ships no `help` folder, so it has no offline guide. For the offline run make `help/en/index.html` and `help/de/index.html` with any text next to
   the built `.exe`, and remove them after the test.
 - **Steps:**
-  1. Press "Open the user guide" without the `help` folder, then press it again.
+  1. Press "User guide" without the `help` folder, then press it again.
   2. Make the two files, start the application again and repeat.
 - **Expected:** About stays open and one line under the links says what was opened. Without the files the browser opens the guide on the web in the language Windows runs in (English or German) and the
   line reads "Opened the online user guide — no offline copy was found next to the SavegameBunker executable.". With them the file opens and the line reads "Opened the user guide.". A second press

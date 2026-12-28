@@ -628,7 +628,7 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   nothing else runs beside it (Phase 8 D-05). It is refused while a restore of the game is unfinished. It is also refused, for every game, while the restore journals cannot be listed or one of them cannot be read or is not accepted, because
 >   the app then cannot rule out an unfinished restore (Phase 8 D-02).
 > - **Shortcuts.** Ctrl+B and Ctrl+R act only on the focused game while it is in view. A game the search hides is never their target, also when it was selected or ticked before (Phase 8 D-04).
-> - **About** shows the version and build date, "Open the log folder" and "Open the user guide". The guide is the offline copy in the `help` folder beside the executable, else the same guide on GitHub Pages; the v2 build does not carry
+> - **About** shows the version and build date, "User guide", "Open log folder" and "Copy version", which copies the product, its version, the build date and the Windows version for a problem report. The guide is the offline copy in the `help` folder beside the executable, else the same guide on GitHub Pages; the v2 build does not carry
 >   an offline copy, so it opens the web guide.
 > - **Small windows and large text.** Dialogs scroll between their title and their buttons, and a menu that is higher than the screen allows scrolls too.
 > - **Deferred.** High Contrast, screen-reader support and Alt access keys are deferred (owner, 2026-12-07): v2 does not promise any of them.

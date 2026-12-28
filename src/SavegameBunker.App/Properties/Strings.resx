@@ -1768,13 +1768,13 @@
     <value>The file {0} is not there any more.</value>
     <comment>Tooltip of the disabled Reopen entry when the recorded file is gone; {0} is its path. Phase 7 draft wording.</comment>
   </data>
-  <data name="About_Title" xml:space="preserve">
-    <value>About SavegameBunker</value>
-    <comment>Title of the About dialog (UI-SPEC section 9).</comment>
-  </data>
   <data name="About_Name" xml:space="preserve">
     <value>SavegameBunker</value>
-    <comment>The product name, first in the heading of the About dialog.</comment>
+    <comment>The product name, the title of the About dialog.</comment>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>First part of the line under the title of the About dialog; {0} is the version. Left out when the build has none.</comment>
   </data>
   <data name="About_Sentence" xml:space="preserve">
     <value>Copies your game saves to a folder you choose and puts them back when you ask. No account, nothing to install.</value>
@@ -1785,15 +1785,15 @@
     <comment>Build date in the About dialog; {0} is the date as the release build stamped it. Left out when the build has none.</comment>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© ArgusLoom</value>
+    <value>© 2026 ArgusLoom</value>
     <comment>Copyright part of the About dialog's second line.</comment>
   </data>
   <data name="About_LogFolder" xml:space="preserve">
-    <value>Open the log folder</value>
+    <value>Open log folder</value>
     <comment>Link in the About dialog that opens the folder of the log file (UI-SPEC section 9, APP-10).</comment>
   </data>
   <data name="About_Guide" xml:space="preserve">
-    <value>Open the user guide</value>
+    <value>User guide</value>
     <comment>Link in the About dialog that opens the user guide (UI-SPEC section 9, APP-13).</comment>
   </data>
   <data name="About_GuideOpened" xml:space="preserve">
@@ -1807,6 +1807,18 @@
   <data name="About_GuideFailed" xml:space="preserve">
     <value>Couldn't open the user guide: {0}</value>
     <comment>Line in the About dialog, in the error colour; {0} is the reason the system gave.</comment>
+  </data>
+  <data name="About_Copy" xml:space="preserve">
+    <value>Copy version</value>
+    <comment>Link in the About dialog that copies the version for a problem report.</comment>
+  </data>
+  <data name="About_Copied" xml:space="preserve">
+    <value>Copied: {0}</value>
+    <comment>Line in the About dialog after the version was copied; {0} is the copied text.</comment>
+  </data>
+  <data name="About_CopyFailed" xml:space="preserve">
+    <value>Couldn't copy the version. Another program is using the clipboard. Try again.</value>
+    <comment>Line in the About dialog, in the error colour.</comment>
   </data>
   <data name="About_Close" xml:space="preserve">
     <value>Close</value>

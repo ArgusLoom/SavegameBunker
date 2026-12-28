@@ -332,7 +332,7 @@ All dialogs are `ui:ContentDialog` over the dimmed window. Rules:
 | Games list has damaged entries | The games list can't be changed right now | Literal copy below (Phase 3 D-06) | **Open games list** · Close |
 | Failure with a fix | ‹game› can't be backed up | What failed, the fix in plain words | **‹fix›** · Close |
 | Unexpected error | Something went wrong | What stopped, that nothing was changed, that the log has details | Show details (opens log folder) · **Close** |
-| About | About SavegameBunker | App icon left (`empty-state-icon.png`, 88 DIP, §2) as in v1; version, build date, one-sentence description, user guide link, log folder link | **Close** |
+| About | SavegameBunker (icon and name in the content, no title row; owner, 2026-12-28) | App icon left (`empty-state-icon.png`, 88 DIP, §2) as in v1; line "Version · Built · © 2026"; one-sentence description; under a thin line the links User guide (accent), Open log folder and Copy version (`t2`) | **Close** |
 | Second copy | SavegameBunker (plain Windows `MessageBox`) | "already running with the games list ‹path›" | OK |
 
 **Literal copy for closing and for the backup folder (roadmap criterion 4).** The wording is taken

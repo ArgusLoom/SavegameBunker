@@ -691,12 +691,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         await RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: false).ConfigureAwait(false);
     }
 
-    // About is one dialog with one default Close; its link opens the log folder and leaves the dialog open (UI-SPEC section 9).
+    // About is one dialog with one default Close; its links leave the dialog open (UI-SPEC section 9).
     private void ShowAbout()
     {
-        var about = AboutViewModel.FromAssembly(typeof(ShellViewModel).Assembly, OpenLogFolder, _platform.OpenGuide);
+        var about = AboutViewModel.FromAssembly(typeof(ShellViewModel).Assembly, OpenLogFolder, _platform.OpenGuide, _platform.CopyText);
         var request = new DialogRequest(
-            Strings.About_Title,
+            Strings.About_Name,
             DialogSeverity.Info,
             [],
             [new DialogButton("close", Strings.About_Close, IsDefault: true, IsDismiss: true)],

@@ -54,6 +54,42 @@ public sealed class DialogHostTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-321")]
+    public async Task A_dialog_has_the_same_gap_of_24_on_every_side_and_a_border_of_one()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Three(), Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            var library = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialog>().Single();
+            Border box = Visuals.All(library).OfType<Border>().Single(border => border.Effect is not null && border.IsAncestorOf(dialog));
+            Point at = dialog.TranslatePoint(default, box);
+            double edge = box.BorderThickness.Left;
+            Assert.Equal(1, edge);
+            Assert.Equal(24, at.X - edge, 1.0);
+            Assert.Equal(24, at.Y - edge, 1.0);
+            Assert.Equal(24, box.ActualWidth - edge - at.X - dialog.ActualWidth, 1.0);
+            Assert.Equal(24, box.ActualHeight - edge - at.Y - dialog.ActualHeight, 1.0);
+
+            // The surface the library paints behind the content reaches the border: no second frame inside the dialog.
+            Border[] surfaces = [.. Visuals.All(library).OfType<Border>()
+                .Where(border => border != box && border.IsVisible && border.Background is not null && box.IsAncestorOf(border) && !dialog.IsAncestorOf(border)
+                    && border.ActualHeight > dialog.ActualHeight / 2)];
+            Assert.NotEmpty(surfaces);
+            Assert.All(surfaces, surface =>
+            {
+                Assert.Equal(box.ActualWidth - (2 * edge), surface.ActualWidth, 1.0);
+                Assert.Equal(box.ActualHeight - (2 * edge), surface.ActualHeight, 1.0);
+            });
+            await ClickAsync(rig, dialog, "cancel");
+            await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-263")]
     public async Task A_dialog_is_rounded_at_all_four_corners()
     {
