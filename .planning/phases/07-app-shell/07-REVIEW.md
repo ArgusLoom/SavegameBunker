@@ -60,5 +60,11 @@ WR-01 to WR-03 and WR-05 were reproduced by a test that failed before the fix. W
 
 - **IN-01** `App.xaml.cs`, `SettingsStore.cs`: when the 2 seconds at exit run out, the process ends inside the save. The settings of that run are lost, a hidden `.settings.json.*.tmp` stays and no log line says so; "window closing" without "settings saved" after it is the only sign. Seen once on a busy machine. The old file stays whole.
 - **IN-02** `MainWindow.xaml.cs`: a shutdown of Windows closes the window whatever `OnClosing` answers, so the place of the window and the selected game are not noted then. An interrupted restore is covered by the journal. Read, not tried.
-- **IN-03** `WindowPlacer.cs`: the check uses the rectangle around all screens. With screens of different size a window can lie in a corner that no screen shows.
+- **IN-03** `WindowPlacer.cs`: the check uses the rectangle around all screens. With screens of different size a window can lie in a corner that no screen shows. Fixed later, in `746d6cd`.
 - **IN-04** `StartupReminder.cs`: Back up is the default of the reminder, as specified, so Enter or Space pressed just after the start begins a backup. This may explain the unexpected bulk backup 3 seconds after a start in the acceptance; not proven. A backup changes no saves.
+
+## Follow-up: review of the whole v2 code (2026-12-28)
+
+A second review covered all of `src/`. Its fourteen findings were checked against the code and fixed in `746d6cd`; the behaviour entries are listed in `docs/wiki/log.md` under the same date. Each fix has a test; twelve were seen failing before the fix. The tests for the place of the window and for the start of the folder picker were written together with their fix.
+
+Left as it is: taking one game out of several selected games through UI Automation is still undone by the list (BHV-UI-328).
