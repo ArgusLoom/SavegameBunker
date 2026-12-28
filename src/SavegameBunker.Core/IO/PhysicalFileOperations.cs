@@ -55,6 +55,10 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// </remarks>
     internal static readonly IReadOnlySet<int> FolderMoveLockCodes = new HashSet<int> { 0x0005, 0x0020, 0x0021 };
 
+    // ReplaceFile's own codes, the low 16 bits of an HResult: 1175 leaves both files as they were, 1176 has removed the target already.
+    private const int UnableToRemoveReplaced = 1175;
+    private const int UnableToMoveReplacement = 1176;
+
     private const int BufferSize = 81920;
 
     // \r\n always, never Environment.NewLine: a log reads the same on every host.
@@ -106,8 +110,42 @@ public sealed class PhysicalFileOperations : IFileOperations
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// A sync client or a virus scanner that holds one of the two files for a moment is waited for, as in a move or a delete.
+    /// </remarks>
     public Task ReplaceFileAsync(string sourcePath, string targetPath, CancellationToken cancellationToken) =>
-        Task.Run(() => File.Replace(sourcePath, targetPath, destinationBackupFileName: null), cancellationToken);
+        RetryOnLockAsync(
+            ReplaceStep(
+                () => File.Replace(sourcePath, targetPath, destinationBackupFileName: null),
+                () => File.Move(sourcePath, targetPath, overwrite: false)),
+            exception => IsTransientLock(exception) || (exception.HResult & 0xFFFF) is UnableToRemoveReplaced or UnableToMoveReplacement,
+            cancellationToken);
+
+    /// <summary>
+    /// One try of a replace. Windows can remove the target and then fail to give the source its name (1176); the target is gone then, so
+    /// <paramref name="finish"/> moves the source into place, in this try or, when that fails too, in the next one.
+    /// </summary>
+    internal static Action ReplaceStep(Action replace, Action finish)
+    {
+        bool targetGone = false;
+        return () =>
+        {
+            if (!targetGone)
+            {
+                try
+                {
+                    replace();
+                    return;
+                }
+                catch (IOException exception) when ((exception.HResult & 0xFFFF) == UnableToMoveReplacement)
+                {
+                    targetGone = true;
+                }
+            }
+
+            finish();
+        };
+    }
 
     /// <inheritdoc />
     /// <remarks>
@@ -338,7 +376,7 @@ public sealed class PhysicalFileOperations : IFileOperations
                     cancellationToken.ThrowIfCancellationRequested();
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                     written += await ExtractOneAsync(source, target, planned.Length, written, progress, cancellationToken).ConfigureAwait(false);
-                    File.SetLastWriteTimeUtc(target, planned.LastWriteUtc is { } stamp ? DateTime.SpecifyKind(stamp, DateTimeKind.Utc) : EntryTimeUtc(source));
+                    File.SetLastWriteTimeUtc(target, planned.LastWriteUtc is { } stamp ? Settable(DateTime.SpecifyKind(stamp, DateTimeKind.Utc)) : EntryTimeUtc(source));
                 }
 
                 foreach (string directory in directories)
@@ -357,6 +395,10 @@ public sealed class PhysicalFileOperations : IFileOperations
 
         return new ValueTask<Stream>(OpenSharedReadStream(path));
     }
+
+    // Windows takes the file time zero, 1601-01-01, as "leave the time alone", so such a file would keep the time of its extraction
+    // and the restore would be refused. The next time it can hold is 100 ns later.
+    internal static DateTime Settable(DateTime utc) => utc.Ticks == DateTime.FromFileTimeUtc(0).Ticks ? utc.AddTicks(1) : utc;
 
     // FileShare.ReadWrite | FileShare.Delete: a game may still hold the file open for writing, and
     // v1's FileShare.Read refused such a file. The rule lives here, in one file (CONT-08).

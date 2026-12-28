@@ -57,6 +57,10 @@
     <Color x:Key="SavegameBunkerAccBgColor">#FFEEEDFB</Color>
     <SolidColorBrush x:Key="SavegameBunkerAccBgBrush" Color="{StaticResource SavegameBunkerAccBgColor}" />
 
+    <!--  Snackbar: stands out from the surface under it  -->
+    <Color x:Key="SavegameBunkerSnackColor">#FFDCDAF4</Color>
+    <SolidColorBrush x:Key="SavegameBunkerSnackBrush" Color="{StaticResource SavegameBunkerSnackColor}" />
+
     <!--  Backed up  -->
     <Color x:Key="SavegameBunkerOkColor">#FF1F7A3D</Color>
     <SolidColorBrush x:Key="SavegameBunkerOkBrush" Color="{StaticResource SavegameBunkerOkColor}" />

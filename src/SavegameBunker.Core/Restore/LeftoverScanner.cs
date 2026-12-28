@@ -89,11 +89,11 @@ public sealed class LeftoverScanner
         return found;
     }
 
-    // Null when the journals cannot be listed: no folder can then be called a leftover, because recovery may own it.
+    // Null when the journals cannot be listed or one cannot be read: no folder can then be called a leftover, because recovery may own it.
     private async Task<HashSet<string>?> OwnedByJournalsAsync(CancellationToken ct)
     {
         JournalListing listing = await _journals.ListAsync(ct).ConfigureAwait(false);
-        if (!listing.Readable)
+        if (!listing.Readable || listing.Entries.Any(entry => entry.Unreadable))
         {
             return null;
         }

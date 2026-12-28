@@ -170,7 +170,7 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 
 ### BHV-CATALOG-051 — CAT-05: a catalog held open is refused and leaves no temp
 - **Test:** `CatalogWriterTests.A_catalog_held_open_gives_a_write_failure_keeps_its_bytes_and_leaves_no_temp` (Core tests)
-- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): an editor holding the file with `FileShare.Read` makes the replace fail. The failure is `CatalogWriteFailed`, the catalog keeps its bytes and the hidden temp is deleted. Skipped with `platform: file-lock` off Windows.
+- **Why it matters:** [Absent is not the same as malformed](../invariants/absent-versus-malformed-catalog.md): an editor holding the file with `FileShare.Read` makes the replace fail. The save tries again for a moment (BHV-CATALOG-069), then the failure is `CatalogWriteFailed`, the catalog keeps its bytes and the hidden temp is deleted. Skipped with `platform: file-lock` off Windows.
 
 ### BHV-CATALOG-052 — D-04: a failed safety copy refuses the write and leaves the catalog alone
 - **Test:** `CatalogFaultTests.A_failure_at_any_safety_copy_call_refuses_the_save_and_keeps_the_catalog_identical` (Core tests)
@@ -207,3 +207,13 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 ### BHV-CATALOG-066 — A reload that finds the bytes the session wrote keeps the .bak
 - **Test:** `CatalogWriterTests.A_reload_that_finds_the_bytes_it_wrote_leaves_the_bak_holding_the_pre_session_file` (Core tests)
 - **Why it matters:** BHV-CATALOG-065 resets the safety copy only when a load adopts bytes that differ from what the session last loaded or wrote. A plain Refresh over the session's own output must not make the next write replace the `.bak` with that output, which would lose the pre-session file.
+
+### BHV-CATALOG-068 — Fields the app does not know survive a save
+- **Test:** `CatalogWriterTests.Fields_the_app_does_not_know_survive_a_save` (Core tests)
+- **Why it matters:** The file may hold a note of the user or a field of a newer version. A rewrite used to drop both without a word; only the `.bak` still had them. They are written back at the end of the object they were in. Comments are still lost, as the template says.
+
+### BHV-CATALOG-069 — A short lock does not refuse a save, and a failed replace never costs the only copy
+- **Test:** `PhysicalFileOperationsTests.ReplaceFile_on_a_held_target_waits_one_retry_delay_then_replaces` (Core tests, skipped with `platform: file-lock` off Windows)
+- **Test:** `PhysicalFileOperationsTests.A_replace_that_has_removed_the_target_is_finished_by_a_move_also_in_a_later_try` (Core tests)
+- **Test:** `CatalogFaultTests.A_replace_that_cost_the_games_list_leaves_the_new_list_in_its_hidden_file` (Core tests)
+- **Why it matters:** Found in the review of 2026-12-28. A sync client or a virus scanner often opens a file right after it was written. The replace is now tried up to five times, 200 ms apart, as a move and a delete are. Windows documents one failure of a replace (1176) that has removed the old file already: the new file is then moved into place. When that fails too, the hidden file next to the games list stays, because it is the only copy of the new list; `games.json.bak` holds the list as it was before the first change of the session.

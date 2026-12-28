@@ -13,7 +13,7 @@ namespace SavegameBunker.Core;
 /// Where the app lives and keeps its own files, which only the host can know.
 /// </summary>
 /// <param name="ExeDirectory">The folder of the running program; a relative <c>backupRoot</c> and the default catalog resolve here.</param>
-/// <param name="LocalDataRoot">The per-user folder for journals, logs and settings.</param>
+/// <param name="LocalDataRoot">The per-user folder for journals, logs, settings and the remembered content proofs.</param>
 public sealed record AppLocations(string ExeDirectory, string LocalDataRoot);
 
 /// <summary>
@@ -50,7 +50,7 @@ public sealed class EngineServices
         Catalog = new CatalogService(paths, locations, fileOperations, bounded, Layout);
         SaveFolders = new SaveFolders(paths, Catalog);
         Archives = new ArchiveStore(fileOperations, clock);
-        ProvenEqual = new ProvenEqualCache();
+        ProvenEqual = new ProvenEqualCache(fileOperations, Path.Combine(locations.LocalDataRoot, "proven-equal.txt"));
         Backup = new BackupEngine(Catalog, paths, Layout, SaveFolders, Archives, fileOperations, clock, ProvenEqual);
         Status = new StatusEngine(paths, Catalog, SaveFolders, Archives, ProvenEqual, clock);
         Scanner = new KnownGamesScanner(paths, SaveFolders);
@@ -80,7 +80,7 @@ public sealed class EngineServices
     /// <summary>Lists, reads and deletes a game's archives; every v1 archive lists with no migration (BAK-11).</summary>
     public ArchiveStore Archives { get; }
 
-    /// <summary>What this session has proven equal to a stored archive by content, so a later check need not read the files again (BAK-10, OD24).</summary>
+    /// <summary>What was proven equal to a stored archive by content, in this session or an earlier one, so a later check need not read the files again (BAK-10, OD24).</summary>
     public ProvenEqualCache ProvenEqual { get; }
 
     /// <summary>The backup side of the engine: <c>EnsureBackup</c>, the one function behind the Backup button and the restore safety copy.</summary>

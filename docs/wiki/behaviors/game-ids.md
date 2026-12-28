@@ -51,3 +51,7 @@ and does not restate the Given/When/Then. Path templates have their own page,
 - **Test:** `PathsContract.Id_merely_containing_a_reserved_name_as_a_substring_is_still_safe` (acceptance suite; four ids)
 - **Ported from:** `IdSlugTests.Id_merely_containing_a_reserved_name_as_a_substring_is_still_safe@v1.0.2`
 - **Why it matters:** [SPEC.md](../../../SPEC.md#data-model-gamesjson): only the literal device name is unusable, so `console` or `con-fig` must not be refused.
+
+### BHV-PATHS-030 — A very long name derives an id that can be a folder name
+- **Test:** `GameIdTests.A_very_long_name_derives_an_id_that_can_be_a_folder_name` (Core tests)
+- **Why it matters:** Windows creates no folder with a name over 255 characters, so a game with such a name could be added and every backup of it failed. `GameId.Derive` cuts the id after 100 characters. An id written by hand is not cut.

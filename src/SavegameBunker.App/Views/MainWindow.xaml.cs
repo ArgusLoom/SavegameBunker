@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.Core.Settings;
@@ -20,6 +21,9 @@ public sealed partial class MainWindow : FluentWindow
     private bool _closeAllowed;
     private bool _forceClose;
 
+    /// <summary>What a drag over the window may do; the overlay shows it.</summary>
+    internal DropTarget DropTarget { get; }
+
     /// <summary>Creates the window over the view model the composition root built.</summary>
     internal MainWindow(ShellViewModel shell, DialogHost dialogs)
     {
@@ -29,6 +33,8 @@ public sealed partial class MainWindow : FluentWindow
         DataContext = shell;
         InitializeComponent();
         dialogs.Attach(DialogHostElement);
+        DropTarget = new DropTarget(shell.AddGame.Command, WpfDispatcher.ForCurrentThread());
+        DropOverlay.DataContext = DropTarget;
 
         // Esc closes the snackbar when no dialog is open; a dialog takes Esc for itself before it reaches the window.
         PreviewKeyDown += (_, e) =>
@@ -55,6 +61,15 @@ public sealed partial class MainWindow : FluentWindow
         // The window follows the Windows light or dark setting while it runs; ThemeTokens, attached at start, swaps the
         // token dictionary on each change and keeps the indigo accent, so the Windows accent is not taken over.
         Loaded += (_, _) => SystemThemeWatcher.Watch(this, WindowBackdropType.Mica, updateAccents: false);
+
+        // The theme chosen in the Settings menu, for this run only.
+        shell.Theme.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ThemeSwitcher.Choice))
+            {
+                ThemeApplier.Apply(this, shell.Theme.Choice);
+            }
+        };
     }
 
     /// <summary>
@@ -81,6 +96,48 @@ public sealed partial class MainWindow : FluentWindow
     {
         _forceClose = true;
         Close();
+    }
+
+    // A save folder dragged onto the window (APP-13). The window answers on the way down (the Preview events), because a text box
+    // takes drags itself and would swallow them. Handled and Effects are both needed, or WPF never raises Drop.
+
+    /// <inheritdoc />
+    protected override void OnPreviewDragEnter(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        _ = DropTarget.EnterAsync(DropTarget.PathsOf(e.Data));
+        Answer(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewDragOver(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        DropTarget.Over();
+        Answer(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewDragLeave(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        DropTarget.Leave();
+        e.Handled = true;
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewDrop(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        Answer(e);
+        _ = DropTarget.DropAsync(DropTarget.PathsOf(e.Data));
+    }
+
+    // The cursor of the drag: copy when a drop would be taken, else no-drop.
+    private void Answer(DragEventArgs e)
+    {
+        e.Effects = DropTarget.Accepts ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
     }
 
     /// <inheritdoc />
@@ -114,7 +171,7 @@ public sealed partial class MainWindow : FluentWindow
     private void ApplyPlacement(WindowPlacement? saved)
     {
         var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
-        WindowPlacement placed = WindowPlacer.Place(saved, screen, SystemParameters.WorkArea, new Size(MinWidth, MinHeight), new Size(Width, Height));
+        WindowPlacement placed = WindowPlacer.Place(saved, Screens.InUnitsOf(screen), SystemParameters.WorkArea, new Size(MinWidth, MinHeight), new Size(Width, Height));
         WindowStartupLocation = WindowStartupLocation.Manual;
         Left = placed.Left;
         Top = placed.Top;

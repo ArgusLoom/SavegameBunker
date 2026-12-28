@@ -947,4 +947,35 @@ public sealed class OperationQueueTests
         Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(null!, RestoreOutcome.Declined()));
         Assert.Throws<ArgumentNullException>(() => captured!.ReportGameCompleted(Game("hades"), null!));
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-209")]
+    public async Task A_cancel_while_the_sweep_still_stops_reaches_the_operation_that_waits_for_it()
+    {
+        (OperationQueue queue, RecordingObserver _) = NewQueue();
+        TaskCompletionSource sweepEntered = NewGate();
+        TaskCompletionSource sweepMayExit = NewGate();
+        queue.TryStart(new OperationRequest(OperationKind.StatusSweep, async (_, _) =>
+        {
+            sweepEntered.TrySetResult();
+            await sweepMayExit.Task;
+        }));
+        await sweepEntered.Task;
+        bool? cancelled = null;
+        bool? requested = null;
+        StartResult start = queue.TryStart(new OperationRequest(OperationKind.Relocation, (_, token) =>
+        {
+            cancelled = token.IsCancellationRequested;
+            requested = queue.Current.CancelRequested;
+            return Task.CompletedTask;
+        }));
+        Assert.True(start.IsStarted);
+
+        queue.CancelCurrent();
+        sweepMayExit.SetResult();
+        await queue.Drained;
+
+        Assert.True(cancelled);
+        Assert.True(requested);
+    }
 }

@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "What the v1 main window does that no engine test can hold: row actions, bulk runs, busy gating, status line, startup reminder, drag and drop, theme and scaling"
-last_verified: 2026-12-18
+last_verified: 2026-12-23
 status: stable
 applies_to: v1
 sources:
@@ -88,7 +88,7 @@ verdict and the per-game actions.
 - **When:** the user chooses Remove from list in the row's More actions menu
 - **Then:** a confirmation reads "Remove {0} from the list? Saves and backups stay on disk." with the buttons Remove and Cancel; declining shows "Remove cancelled." and writes nothing; confirming writes the games list, drops the row and its tick, and shows "Removed {0} from the list. Saves and backups were not deleted."; no save file and no archive is deleted; a failed write keeps the row and reports the failure
 - **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1448-L1516@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L186-L190@v1.0.2`, `README.md@v1.0.2`
-- **v2 coverage:** deferred (Phase 8: Remove from list is a disabled menu item with the tooltip "Not available yet", BHV-UI-142; the script item UIA-010 is marked Phase 8, plan 07-13, 2026-12-18)
+- **v2 coverage:** built (plan 08-07): the menu item asks with "Remove {0} from the list?" and the buttons Remove from list and Cancel (UI-SPEC section 9), declining says nothing, and the rest is as above; see [BHV-UI-273](ui-shell.md#bhv-ui-273--remove-from-list-asks-first-and-cancel-is-the-default), 274, 275, 276, 277 and 278. Script item UIA-010
 
 ### BHV-UI-009 — Back up all changed games
 - **Given:** every row's verdict has settled, nothing is running, and at least one game is "changed since the last backup", "never backed up" or "last backup is missing some files"
@@ -116,7 +116,7 @@ verdict and the per-game actions.
 - **When:** the state changes
 - **Then:** Add game and Scan are disabled while a catalog update is in flight (Refresh, Backup folder, Add game, Change save folder, Remove from list, a first-backup folder pick, or the folder preparation of a bulk run), and Scan is also disabled while a scan runs; Refresh and Backup folder are disabled while any backup, restore, bulk run or one of those catalog commands runs; Back up all changed is absent while no game needs a backup and disabled while any verdict is "Checking…" or an operation runs; Back up (N) and Restore (N) are absent without a tick and disabled under the same conditions; Open the games list, Switch theme and About are always available; a running scan blocks only a second scan, so Refresh, Backup folder and the row Back up stay enabled during it, and a running backup does not block Scan
 - **Evidence:** `tests/SavegameBunker.Tests/MainViewModelTests.cs#L605-L653@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L320-L360@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L986-L998@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1131@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1228@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L119-L151@v1.0.2`
-- **v2 coverage:** v2 reads every start command through one gate, so Back up n games, Back up selected, Refresh and the row commands are disabled while an operation runs; see [BHV-UI-159](ui-shell.md#bhv-ui-159--while-a-bulk-run-goes-on-every-command-that-starts-something-is-disabled-and-was-told-so). The buttons that v1 hid while no game qualified are absent in the band for the same reason. View-model test
+- **v2 coverage:** v2 reads every start command through one gate, so Back up n games, Back up selected, Refresh and the row commands are disabled while an operation runs; see [BHV-UI-159](ui-shell.md#bhv-ui-159--while-a-bulk-run-goes-on-every-command-that-starts-something-is-disabled-and-was-told-so). The buttons that v1 hid while no game qualified are absent in the band for the same reason. Unlike v1, Find games is off while any operation runs, as Add a game is ([BHV-UI-283](ui-shell.md#bhv-ui-283--find-games-starts-only-when-it-may-and-a-second-scan-offers-no-added-game-again)). View-model test
 
 ### BHV-UI-013 — Tick games for bulk actions
 - **Given:** a list of games
@@ -235,21 +235,21 @@ verdict and the per-game actions.
 - **When:** the user drags something over the window and drops it
 - **Then:** exactly one existing folder is accepted: the window shows a three-pixel accent border while such a payload is over it, and the border disappears when the pointer leaves or the drop happens; anything else (several items, a file, a shortcut, a missing path) gets a no-drop cursor and no border, and a drop is ignored; dropping an accepted folder opens the Add Game dialog (BHV-UI-037) with that folder in the save-folder field and the name empty; while a catalog update is running the status line reads "The games list is being updated — try again in a moment." instead
 - **Evidence:** `src/SavegameBunker/MainWindow.xaml.cs#L76-L108@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1000-L1017@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L768-L778@v1.0.2`, `src/SavegameBunker/Services/DropFolder.cs#L21-L44@v1.0.2`
-- **v2 coverage:** deferred (Phase 8: the window accepts no dropped folder until then, BHV-UI-142; UIA-039 is marked Phase 8, plan 07-13, 2026-12-18)
+- **v2 coverage:** BHV-UI-268 (which payload), 269 (when it is accepted), 270 (what the window shows: a tint, a dashed accent border and a card, where v1 had a three-pixel border), 271 (the window and its cursor) and 272 (Add a game with the folder). v2 has no status line, so a drop while something runs says nothing and only shows the no-drop cursor. The real drag from Explorer stays the owner's check (UIA-039) (plan 08-06, 2026-12-23)
 
 ### BHV-UI-030 — Dark and light theme
 - **Given:** the application starts
 - **When:** it applies its theme, and when the user presses Switch theme
 - **Then:** the window starts in the light or dark mode that Windows is set to, with the fixed green accent (a darker green in light mode so it stays readable on white); Switch theme flips it for the running session and never saves it, so the next start follows Windows again; switching repaints without a visible flash of the window frame; the window uses the Mica backdrop; the button's tooltip reads "Switch between light and dark for this session"
 - **Evidence:** `src/SavegameBunker/App.xaml.cs#L41-L120@v1.0.2`, `src/SavegameBunker/App.xaml.cs#L160-L169@v1.0.2`, `src/SavegameBunker/MainWindow.xaml.cs#L20-L28@v1.0.2`, `README.md@v1.0.2`, `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` item 4
-- **v2 coverage:** BHV-UI-113 and BHV-UI-114: v2 follows Windows at start and while it runs; UI acceptance script UIA-052. The session switch is deferred (Phase 8: the theme entries are disabled, BHV-UI-225; UIA-053, plan 07-13, 2026-12-18).
+- **v2 coverage:** BHV-UI-113 and BHV-UI-114: v2 follows Windows at start and while it runs; UI acceptance script UIA-052. The session switch is the three entries Follow Windows, Light and Dark of the Settings menu instead of one button that flips: [BHV-UI-294](ui-shell.md#bhv-ui-294--the-settings-menu-offers-follow-windows-light-and-dark-and-checks-the-one-in-place) (the checked entry), [BHV-UI-295](ui-shell.md#bhv-ui-295--a-chosen-theme-is-applied-at-once-and-follow-windows-takes-the-windows-setting-back) (the switch) and [BHV-UI-296](ui-shell.md#bhv-ui-296--the-theme-choice-is-not-saved) (never saved); UIA-053 (plan 08-13, 2026-12-23).
 
 ### BHV-UI-031 — The window stays usable at 125 and 150 percent
 - **Given:** Windows is set to a larger text size or display scale, up to 150%
 - **When:** the main window and every dialog are opened
 - **Then:** nothing is clipped or pushed out of the window: toolbar labels, the row actions, the status cell and each dialog's buttons stay readable and reachable; v1 states the promise as "readable at Windows text sizes up to 150%"; one measured constraint is recorded in the code: the row action column is 128 px wide because 104 px pushed the More actions button outside the window at the minimum width of 1000
 - **Evidence:** `README.md@v1.0.2`, `docs/userguide/en/docs/reference/keyboard-shortcuts.md@v1.0.2`, `CHANGELOG.md@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L599-L610@v1.0.2`
-- **v2 coverage:** deferred (Phase 8: scaling at 125 and 150 percent is checked with the Phase 8 dialogs, UIA-051; the Phase 7 dialogs are rendered at 1000 by 500 in both themes, plan 07-13, 2026-12-18)
+- **v2 coverage:** every dialog, [BHV-UI-258](ui-shell.md#bhv-ui-258--at-125-and-150-percent-a-dialog-keeps-its-title-and-its-buttons-in-view-and-its-middle-scrolls), and the menus and the suggestion popup, [BHV-UI-301](ui-shell.md#bhv-ui-301--the-menus-and-the-suggestion-popup-stay-on-the-screen-with-every-entry-whole-at-125-and-150-percent), at 1.0, 1.25 and 1.5 in both themes, in the form plan 08-02 kept: a layout transform on the window's content and on the root of a popup (plan 08-15, 2026-12-23). The zones of the main window and real Windows text scaling of the whole window stay the owner's check (UIA-051).
 
 ### BHV-UI-032 — Window title and size
 - **Given:** the application is started

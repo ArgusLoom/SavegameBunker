@@ -26,7 +26,7 @@ public sealed class RecoveryDialogTests(StaHost host)
         new(
             Strings.Recovery_Title,
             DialogSeverity.Warning,
-            ["SavegameBunker closed while it was restoring Alpha Quest from the 25 Nov 2026 backup (9 Dec 2026, 15:58)."],
+            ["SavegameBunker closed while it was restoring Alpha Quest from the 25 Nov 2026 backup. The restore started 9 Dec 2026, 15:58."],
             [
                 new DialogButton(RecoveryDialogViewModel.OpenId, Strings.Recovery_OpenFolder, Closes: false),
                 new DialogButton(RecoveryDialogViewModel.NotNowId, Strings.Recovery_NotNow, IsDefault: true, IsDismiss: true),

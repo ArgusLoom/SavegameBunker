@@ -332,8 +332,13 @@ public sealed class BackupEngine : IBackupEngine
 
         throttle.ReportPhaseEnd(new OperationProgress(id, OperationPhase.Verifying, payload, payload, false));
 
-        // Only here, with the content proven equal and the payload read back, is the proof worth remembering (OD24).
-        _provenEqual.Remember(request.Game, candidate, walk.Snapshot);
+        // Only here, with the content proven equal and the payload read back, may the proof be remembered (OD24). Saves whose times
+        // are the manifest's need none: status calls them up to date by itself, and an unchanged game writes nothing at all.
+        if (!Diff.Compare(baseline, walk.Snapshot, DiffOptions.ManifestMetadata).IsEqual)
+        {
+            await _provenEqual.RememberAsync(request.Game, candidate, walk.Snapshot).ConfigureAwait(false);
+        }
+
         return EnsureBackupResult.Reused(new BackupArchiveRef(request.Game, name, candidate.FullPath), walk.Notes);
     }
 

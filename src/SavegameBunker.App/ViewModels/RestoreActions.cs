@@ -113,7 +113,7 @@ internal sealed class RestoreActions
             declined: _ => NoPresentation.Instance,
             stopped: stopped => new DialogPresentation(Dialog(
                 Format(Strings.Restore_Stopped_Title, culture, target.Name),
-                [Strings.Restore_Stopped_Body, .. StoppedReason(stopped.SafetyCopyResult)])),
+                StoppedLines(stopped))),
             failed: failed => new DialogPresentation(Dialog(
                 Format(Strings.Restore_Failed_Title, culture, target.Name),
                 FailureLines(target.Name, failed))),
@@ -122,6 +122,13 @@ internal sealed class RestoreActions
                     Format(Strings.Restore_Cancelled_Title, culture, target.Name),
                     [Format(Strings.Restore_Pending, culture, target.Name)]))
                 : NoPresentation.Instance);
+    }
+
+    /// <summary>The paragraphs that say why a restore was stopped before it changed anything: the safety copy could not be made, and why.</summary>
+    public static IReadOnlyList<string> StoppedLines(RestoreStopped stopped)
+    {
+        ArgumentNullException.ThrowIfNull(stopped);
+        return [Strings.Restore_Stopped_Body, .. StoppedReason(stopped.SafetyCopyResult)];
     }
 
     /// <summary>The paragraphs that say why a restore failed: the sentence about the next start first when the journal stayed, then the cause.</summary>
@@ -280,6 +287,7 @@ internal sealed class RestoreActions
                         failed.Add(target.Name);
                     }
 
+                    CheckAgainAfterStop(target.Id, outcome);
                     if (outcome is RestoreRestored)
                     {
                         restored++;
@@ -298,6 +306,16 @@ internal sealed class RestoreActions
                 string line = ResultText(plan, restored, failed, skipped);
                 _ui.Post(() => onDone(line));
             }));
+    }
+
+    // A restore that stopped, failed or was cancelled may have written the safety copy already, so the game is checked again when the
+    // queue is idle; the token of the operation may be cancelled by now. Only a declined question has changed nothing for certain.
+    private void CheckAgainAfterStop(GameId game, RestoreOutcome outcome)
+    {
+        if (outcome is not (RestoreRestored or RestoreDeclined))
+        {
+            _sweep.CheckAgain(game);
+        }
     }
 
     // A game that was not restored for a reason other than the player's answer: a stop by the safety copy, a failure, or a cancel that left its journal open.
@@ -345,6 +363,7 @@ internal sealed class RestoreActions
                     .ConfigureAwait(false);
                 context.ReportGameCompleted(target.Id, outcome);
                 _ui.Post(() => _onResult(target, outcome));
+                CheckAgainAfterStop(target.Id, outcome);
 
                 // The same operation checks the game against the backup it was restored from, so the row says "backed up" at once. A
                 // cancel recorded in the final step never reaches the token, so the check is not skipped for a restore that happened.

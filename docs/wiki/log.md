@@ -2,6 +2,191 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | fourteen defects from a review of the whole v2 code
+
+Added BHV-CATALOG-069, BHV-RESTORE-155 and BHV-UI-324 to 329. Extended BHV-CATALOG-051, BHV-RESTORE-118, BHV-SETTINGS-003, BHV-UI-209, BHV-UI-220 and BHV-UI-224. Pages touched: `behaviors/catalog-save.md`, `behaviors/restore-recovery.md`, `behaviors/settings-and-log.md`, `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | defects from the code review of the later Phase 7 plans
+
+A change of the games list is never written into another list that was opened meanwhile (BHV-UI-156). A game whose old backup folder cannot be read is named before the switch in every case (BHV-UI-206). The switch after a copy does not wait for the check of the games (BHV-UI-209). Reopen is off while a Refresh reads, and ends the result of a bulk backup (BHV-UI-224). Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | the unexpected-error dialog says "Open log folder"
+
+Owner decision (07-UAT.md OP-07). The button was "Show details" and opened the log folder. Changed BHV-UI-227. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.
+
+## [2026-12-28] update | a disconnected backup drive no longer reads as "No backups yet"
+
+Found in the acceptance of Phase 7. BHV-UI-116 puts the offline drive before the layout that could not be checked. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | the acceptance script says what the window does, and no Tab press is lost
+
+Found in the acceptance of Phase 7. Corrected UIA-008, 014, 015, 017, 025, 026, 044 and 061, whose steps no longer fitted the window. BHV-UI-145 now says that a plain list is no Tab stop. Pages touched: `behaviors/ui-acceptance-script.md`, `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | a locked backup is named when the copy to a new folder fails
+
+Found in the acceptance of Phase 7. Added BHV-BACKUP-358. Pages touched: `behaviors/archive-relocation.md`.
+
+## [2026-12-28] update | Esc works after the folder picker
+
+Found in the acceptance of Phase 7. Added BHV-UI-323. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | Cancel works while the progress moves
+
+Found by the owner in the acceptance of Phase 7. Added BHV-UI-322. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | the snackbar stands out
+
+Owner decision in the acceptance of Phase 7: a tint of its own and an accent border (BHV-UI-250). Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | About reworked, and one gap for every dialog
+
+Owner decisions in the acceptance of Phase 7. About shows icon and name as its title, the version in the line under it, and the links under a thin line. Added BHV-UI-320 (Copy version) and BHV-UI-321 (24 on all four sides); updated BHV-UI-226 and BHV-UI-264. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.
+
+## [2026-12-28] update | shorter title of the band and the reminder, one left edge in About
+
+Owner decisions in the acceptance of Phase 7: "{n} games need a backup" replaces "{n} games have play that isn't backed up" (BHV-UI-194), and the shield, the sentence and the links of About start on one edge (BHV-UI-226). Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.
+
+## [2026-12-28] update | wording decided in the acceptance of Phase 8
+
+Owner decisions: a path, the guide or PCGamingWiki that does not open is said with "Couldn't open", and the recovery question says "The restore started {date and time}." in a sentence of its own. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-acceptance-script.md`.
+
+## [2026-12-27] update | the PCGamingWiki link always opens the search
+
+Owner decision in the acceptance of Phase 8. BHV-UI-265 rewritten: the link of Add a game never fills the form. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.
+
+## [2026-12-27] update | Browse with forward slashes, and one report for a repeated failure
+
+Two more finds of the owner acceptance of Phase 8. Added BHV-UI-319; updated BHV-UI-228 (the same report is shown once while it is open or waits). Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-27] update | Esc on the dialog frame, and a refused folder under a suggestion
+
+Two finds of the owner acceptance of Phase 8. Updated BHV-UI-148 (Esc also works after a click on a free spot of a dialog) and BHV-UI-260 (a picked suggestion replaces a folder the check refused). Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-acceptance-script.md`.
+
+## [2026-12-24] update | content proofs outlive the session, and small finds of a fourth look
+
+Added BHV-BACKUP-357 (owner decision, changes OD24), BHV-CATALOG-068, BHV-UI-317 and BHV-UI-318; updated BHV-BACKUP-303, 311, 312 and 334, BHV-STATUS-122, BHV-UI-112 and 137. Pages touched: `behaviors/backup-engine.md`, `behaviors/backup-listing.md`, `behaviors/status-diff.md`, `behaviors/catalog-save.md`, `behaviors/ui-shell.md`, `concepts/wall-clock-comparison.md`.
+
+## [2026-12-24] update | edge cases found by a third look at Phase 8, and the order of backups
+
+BHV-BACKUP-334 rewritten: where file time and name disagree, the manifest's creation time decides (owner decision, replaces the one of 2026-12-11). Added BHV-BACKUP-356 (a backup dated in the future comes last), BHV-PATHS-030, BHV-PATHS-031 and BHV-UI-314 to 316; updated BHV-UI-260, 286, 288 and 313. Pages touched: `behaviors/backup-listing.md`, `behaviors/game-ids.md`, `behaviors/path-resolution.md`, `behaviors/ui-shell.md`.
+
+## [2026-12-24] update | defects found by a second review of Phase 8
+
+BHV-UI-313 added: a shared save folder and the top of a drive are warned about, not refused. BHV-UI-256, 260, 286, 289 and BHV-SCAN-106 updated, and UIA-036 and UIA-037 with them. Pages touched: `behaviors/ui-shell.md`, `behaviors/known-games-scan.md`, `behaviors/ui-acceptance-script.md`.
+
+## [2026-12-23] update | one place for a button's menu
+
+BHV-UI-312 added: the Settings and the more-actions button open their menu at the same place for a left and a right click. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-23] update | the acceptance script covers Phase 8 (08-17)
+
+UIA-010, 035 to 043, 049, 050, 051 and 053 are rewritten from the built surfaces; no item is marked Phase 8 any more. UIA-004, 014, 032,
+048 and 066 lose their sentences about surfaces that were missing. The v2 coverage lines of BHV-UI-037, 038, 043, 044, 046 and 008 name the
+script items. The five UI pitfall pages name the tests of the Phase 8 dialogs, with two dated deferrals: no forced exception in the Phase 8
+flows (busy gating), and no test of a Find games tick across an open row (read-only grid bindings).
+
+## [2026-12-23] update | the last placeholder (08-16)
+
+BHV-UI-303 added: every band button action has its own style and the fallback carries no text. The "Not available yet" string is gone. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-23] update | menus and the suggestion popup at 125 and 150 percent (08-15)
+
+New entry BHV-UI-301 in `behaviors/ui-shell.md`; the v2 coverage of BHV-UI-031 in `behaviors/ui-main-window.md` now names every dialog and popup.
+
+## [2026-12-23] update | every dialog at 125 and 150 percent (08-15)
+
+BHV-UI-258 now names every dialog of the app and says that no text lies under the scroll bar. Page touched: `behaviors/ui-shell.md`.
+
+## [2026-12-23] update | the shortcuts after a search (08-15)
+
+A game hidden by the search, also by a list read again, is never the target of Ctrl+B or Ctrl+R. New entries BHV-UI-299 and BHV-UI-300; updated BHV-UI-144 and 145 in `behaviors/ui-shell.md`.
+
+## [2026-12-23] update | the user guide link of About (08-14)
+
+About has "Open the user guide" again: the offline copy beside the app, else the guide on the web, with the outcome said inside the
+dialog. Added BHV-UI-297 and BHV-UI-298; updated BHV-UI-051, 052, 226 and 258. Pages touched: `behaviors/ui-shell.md`,
+`behaviors/ui-dialogs.md`.
+
+## [2026-12-23] update | the chosen theme is applied to the window (08-13)
+
+Light, Dark and Follow Windows repaint the window; the choice is never written. New entries BHV-UI-295 and BHV-UI-296 and updated BHV-UI-113 in `behaviors/ui-shell.md`, updated BHV-UI-030 in `behaviors/ui-main-window.md`.
+
+## [2026-12-23] update | the theme entries of the Settings menu are on (08-13)
+
+The three theme entries under "Theme" are menu items with a checked state; every run starts at Follow Windows. New entry BHV-UI-294 in `behaviors/ui-shell.md`; BHV-UI-225 and its test name updated.
+
+## [2026-12-23] update | deleting one backup: the question, the delete and the refusal (08-12)
+
+Deleting one backup asks first, runs as a `Delete` operation and is refused while a restore of the game is, or may be, unfinished (D-02). Pages touched: `behaviors/ui-shell.md` (BHV-UI-288 to 291), `behaviors/ui-dialogs.md` (BHV-UI-048 and 049 v2 coverage), `pitfalls/ui-dialog-thread-marshalling.md` (checklist line 3 dismissed: v2 has no modal child window).
+
+## [2026-12-23] update | deleting one backup as a queue operation
+
+`behaviors/ui-shell.md` gains BHV-UI-287: a delete is its own queue operation, closing the window waits for it, and the engine call deletes only an archive the listing of the game holds. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-23] update | Find games at 125 and 150 percent (08-10)
+
+`behaviors/ui-shell.md`: BHV-UI-258 covers the three dialogs of Find games, BHV-UI-285 says that an open row takes the place of the list, BHV-UI-264 names the width the content asks for.
+
+## [2026-12-23] update | Find games: left out, nothing found, taken meanwhile (08-10)
+
+New entries BHV-UI-285 and BHV-UI-286 in `behaviors/ui-shell.md`; BHV-UI-281 and 282 changed. A scan with no new hit is a dialog with "Add a game manually…" instead of a message, a cancelled scan says so, and the writer says "Please add the games again" also after a refused layout. `behaviors/ui-dialogs.md`: BHV-UI-044 to 046 name their v2 coverage.
+
+## [2026-12-23] update | Find games results order (08-10)
+
+New entry BHV-UI-284 in `behaviors/ui-shell.md`: the results list the last played game first, count the games, and offer Select all and Select none.
+
+## [2026-12-23] update | Find games: gating, cancel and the second scan
+
+Added BHV-UI-283 (Find games starts only when it may; a second scan offers no added game again). Extended BHV-UI-279 to 281 with the tests for Esc, an add answer without a tick and a games list changed outside. BHV-UI-044, 046 and 012 say what v2 builds and what plan 08-10 adds.
+
+## [2026-12-23] update | Find games in the v2 window
+
+Added BHV-UI-279 to 282 to `behaviors/ui-shell.md`: the scanning dialog and its figures, the results with one write, cancel, failure, busy and closing, and what is left out of the write. Rewrote BHV-UI-142 and 143, which described Find games as not available.
+
+## [2026-12-23] update | Remove from list
+
+Added BHV-UI-273 (the question), 274 (selection after the removal), 275 (a removal the detail pane does not follow), 276 (last game), 277 (saves and backups untouched) and 278 (when it is off, refusal) to `behaviors/ui-shell.md`; BHV-UI-258 names the long-path test; the v2 coverage of BHV-UI-008 in `behaviors/ui-main-window.md` names the entries.
+
+## [2026-12-23] update | drop a save folder onto the window
+
+Added BHV-UI-270 (the overlay), 271 (the window answers a drag everywhere and a drop opens Add a game) and 272 (folder filled in, name empty, nothing over an open dialog) to `behaviors/ui-shell.md`; BHV-UI-142 now says the window takes a dropped folder; the v2 coverage of BHV-UI-029 in `behaviors/ui-main-window.md` names the entries.
+
+## [2026-12-23] update | drop a save folder, the rule
+
+Added BHV-UI-268 (only one existing folder) and 269 (checked off the window thread, only while Add game could start, late answers ignored) to `behaviors/ui-shell.md`.
+
+## [2026-12-23] update | PCGamingWiki lookup
+
+Added BHV-UI-265 (the link of Add a game), 266 (only PCGamingWiki addresses, failure said in the dialog) and 267 (the link of Change save folder) to `behaviors/ui-shell.md`; BHV-UI-043 in `behaviors/ui-dialogs.md` names them.
+
+## [2026-12-23] update | corners and width of the dialogs
+
+Added BHV-UI-263 (a dialog is round at all corners) and 264 (a dialog with content of its own keeps its width) to `behaviors/ui-shell.md`, both found on renders after plan 08-04.
+
+## [2026-12-23] update | known-games suggestions in Add a game
+
+Added BHV-UI-259 (the ranked list), 260 (taking a suggestion), 261 (a suggested folder that does not exist yet) and 262 (keys and closing) to `behaviors/ui-shell.md`; BHV-UI-036, 038, 039 and 040 in `behaviors/ui-dialogs.md` name them.
+
+## [2026-12-23] update | scan progress and last played
+
+Added BHV-SCAN-109 (progress of the scan, order of the reports, cancel) and 110 (last played of a hit) to `behaviors/known-games-scan.md`.
+
+## [2026-12-23] update | known-games suggestions
+
+Added the section "Known-games suggestions" to `behaviors/known-games-scan.md`: BHV-SCAN-106 (what is compared), 107 (rank order and tie-break), 108 (limit, total, blank text).
+
+## [2026-12-23] update | dialogs at 125 and 150 percent
+
+Added BHV-UI-258 to `behaviors/ui-shell.md`: the dialogs keep title and buttons in view at 1.0, 1.25 and 1.5, checked with a layout transform on the window content (a higher DPI alone changes no layout and was rejected). The v2 coverage of BHV-UI-031 in `behaviors/ui-main-window.md` names it.
+
+## [2026-12-23] update | Add a game, its rules and its other entry points
+
+`behaviors/ui-shell.md`: added BHV-UI-255 (name and id rules), 256 (folder check, overlap, a missing folder is refused, newest answer only) and 257 (footer, first run and no-match entry points and when they are off); BHV-UI-254 gained the cases that write nothing; BHV-UI-142 and 143 keep only what stays off. `behaviors/ui-dialogs.md`: the v2 coverage of BHV-UI-037, 039, 040 and 041 names the new entries and what waits for 08-04 to 08-06.
+
+## [2026-12-22] update | Add a game, the tracer of Phase 8
+
+Added BHV-UI-254 to `behaviors/ui-shell.md`: a game added from the list footer reaches games.json, the list and the selection, and its save folder is checked against the backup folder by the real engine before Add game is enabled.
+
 ## [2026-12-21] update | phase 7 interim review, folder switch, close and settings
 
 `behaviors/ui-shell.md` updates three entries after the interim review (fix `11887e8`). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.

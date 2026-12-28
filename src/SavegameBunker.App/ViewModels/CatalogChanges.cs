@@ -25,9 +25,12 @@ internal enum CatalogChangeOutcome
 
     /// <summary>The operation threw; the status text says so and nothing is known to be written.</summary>
     Faulted,
+
+    /// <summary>The change found nothing to do: nothing was written and the window shows the list the session holds.</summary>
+    Unchanged,
 }
 
-/// <summary>The result of <see cref="CatalogChanges.ApplyAsync"/>.</summary>
+/// <summary>The result of <see cref="CatalogChanges.ApplyAsync(Func{CatalogData, CatalogData?}, CatalogEdit, CancellationToken)"/>.</summary>
 /// <param name="Outcome">How it ended.</param>
 /// <param name="Error">Why the writer refused, or null.</param>
 internal sealed record CatalogChangeResult(CatalogChangeOutcome Outcome, OperationError? Error = null);
@@ -81,7 +84,9 @@ internal sealed class CatalogChanges
         return edit.Kind switch
         {
             CatalogEditKind.AddGame => Format(Strings.Edit_Again_AddGame, edit.GameName ?? string.Empty),
-            CatalogEditKind.AddGames => Format(Strings.Edit_Again_AddGames, edit.Count.ToString(CultureInfo.CurrentCulture)),
+            CatalogEditKind.AddGames => edit.Count == 1
+                ? Strings.Edit_Again_AddGames_One
+                : Format(Strings.Edit_Again_AddGames, edit.Count.ToString(CultureInfo.CurrentCulture)),
             CatalogEditKind.ChangeSaveFolder => Format(Strings.Edit_Again_ChangeSaveFolder, edit.GameName ?? string.Empty),
             CatalogEditKind.RemoveGame => Format(Strings.Edit_Again_RemoveGame, edit.GameName ?? string.Empty),
             CatalogEditKind.ChangeBackupFolder => Strings.Edit_Again_ChangeBackupFolder,
@@ -91,23 +96,31 @@ internal sealed class CatalogChanges
 
     /// <summary>
     /// Applies <paramref name="change"/> to the catalog the session holds and writes the result, in a queued operation of kind
-    /// CatalogWrite. A busy queue does not start it and nothing changes. A refusal is a dialog that is closed when this returns.
+    /// CatalogWrite. A busy queue does not start it and nothing changes. A refusal is a dialog that is closed when this returns. A change
+    /// that returns null found nothing to do, and nothing is written.
     /// </summary>
-    public async Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CatalogData> change, CatalogEdit edit, CancellationToken cancellationToken = default)
+    public Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CatalogData?> change, CatalogEdit edit, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return ApplyAsync((data, _) => Task.FromResult(change(data)), edit, cancellationToken);
+    }
+
+    /// <summary>The same for a change that has to look at the disk first: it does so inside the operation, so nothing else starts meanwhile.</summary>
+    public async Task<CatalogChangeResult> ApplyAsync(Func<CatalogData, CancellationToken, Task<CatalogData?>> change, CatalogEdit edit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(edit);
-        var done = new TaskCompletionSource<CatalogSaveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var done = new TaskCompletionSource<Written>(TaskCreationOptions.RunContinuationsAsynchronously);
         StartResult start = _engine.Queue.TryStart(new OperationRequest(OperationKind.CatalogWrite, (_, token) => RunAsync(change, edit, done, token)));
         if (!start.IsStarted)
         {
             return new CatalogChangeResult(CatalogChangeOutcome.Busy);
         }
 
-        CatalogSaveResult result;
+        Written written;
         try
         {
-            result = await done.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            written = await done.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -120,31 +133,44 @@ internal sealed class CatalogChanges
             return new CatalogChangeResult(CatalogChangeOutcome.Faulted);
         }
 
-        if (result.IsSaved)
+        if (written is { Result: null, ListReplaced: false })
+        {
+            await _showCatalog(_engine.CurrentCatalog).ConfigureAwait(false);
+            return new CatalogChangeResult(CatalogChangeOutcome.Unchanged);
+        }
+
+        if (written.Result is { IsSaved: true })
         {
             await _showCatalog(_engine.CurrentCatalog).ConfigureAwait(false);
             return new CatalogChangeResult(CatalogChangeOutcome.Saved);
         }
 
-        OperationError error = result.Error!;
+        OperationError error = written.Result?.Error ?? OperationError.Of(ErrorCode.CatalogChangedExternally, _catalogPath);
         if (error.Code == ErrorCode.CatalogChangedExternally)
         {
             // The session reloaded the file before it refused: the window shows what is on disk now.
             await _showCatalog(_engine.CurrentCatalog).ConfigureAwait(false);
         }
 
-        await _dialogs.ShowAsync(RefusalDialog(result, edit), cancellationToken).ConfigureAwait(false);
+        await _dialogs.ShowAsync(RefusalDialog(error, written.Result?.DamagedLines ?? [], edit), cancellationToken).ConfigureAwait(false);
         return new CatalogChangeResult(CatalogChangeOutcome.Refused, error);
     }
 
     // The body of the operation. The result, or the failure that stopped it, reaches the caller through the task; a failure is
     // thrown again so the queue reports it to the status text as it does for any operation.
-    private async Task RunAsync(Func<CatalogData, CatalogData> change, CatalogEdit edit, TaskCompletionSource<CatalogSaveResult> done, CancellationToken token)
+    private async Task RunAsync(Func<CatalogData, CancellationToken, Task<CatalogData?>> change, CatalogEdit edit, TaskCompletionSource<Written> done, CancellationToken token)
     {
         try
         {
-            CatalogData data = change(_engine.CurrentCatalog.Data);
-            done.TrySetResult(await _engine.SaveCatalogAsync(data, edit, token).ConfigureAwait(false));
+            CatalogData held = _engine.CurrentCatalog.Data;
+            CatalogData? changed = await change(held, token).ConfigureAwait(false);
+
+            // A Refresh or a Reopen that was still reading may have put another list into the session while the change looked at the disk.
+            // Written now, the games of the list before would replace the ones of the list that is open.
+            done.TrySetResult(
+                !ReferenceEquals(held, _engine.CurrentCatalog.Data) ? new Written(null, ListReplaced: true)
+                : changed is null ? new Written(null, ListReplaced: false)
+                : new Written(await _engine.SaveCatalogAsync(changed, edit, token).ConfigureAwait(false), ListReplaced: false));
         }
         catch (OperationCanceledException)
         {
@@ -160,9 +186,12 @@ internal sealed class CatalogChanges
         }
     }
 
-    private DialogRequest RefusalDialog(CatalogSaveResult result, CatalogEdit edit)
+    // How the write ended: the writer's answer, or null when nothing was handed to it, because the change found nothing to do or because the
+    // session held another list by then.
+    private sealed record Written(CatalogSaveResult? Result, bool ListReplaced);
+
+    private DialogRequest RefusalDialog(OperationError error, IReadOnlyList<int> damagedLines, CatalogEdit edit)
     {
-        OperationError error = result.Error!;
         string file = Path.GetFileName(_catalogPath);
         switch (error.Code)
         {
@@ -174,8 +203,8 @@ internal sealed class CatalogChanges
                     [OpenGamesListButton(isDefault: false), CloseButton(isDefault: true)]);
 
             case ErrorCode.CatalogHasDamagedEntries:
-                string lines = result.DamagedLines.Count > 0
-                    ? string.Join(", ", result.DamagedLines.Select(line => Format(Strings.CatalogDamagedLine, line.ToString(CultureInfo.CurrentCulture))))
+                string lines = damagedLines.Count > 0
+                    ? string.Join(", ", damagedLines.Select(line => Format(Strings.CatalogDamagedLine, line.ToString(CultureInfo.CurrentCulture))))
                     : Strings.CatalogDamagedLine_Unknown;
                 return new DialogRequest(
                     Strings.Dialog_DamagedEntries_Title,
@@ -195,7 +224,8 @@ internal sealed class CatalogChanges
                 return new DialogRequest(
                     Strings.Dialog_CatalogNotSaved_Title,
                     DialogSeverity.Error,
-                    [Messages.Describe(error)],
+                    // Find games adds several games in one write, so it says that they all have to be added again.
+                    [edit.Kind == CatalogEditKind.AddGames ? Messages.Describe(error) + " " + Again(edit) : Messages.Describe(error)],
                     [CloseButton(isDefault: true)]);
         }
     }

@@ -57,6 +57,22 @@ public sealed class CatalogChangesTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-154")]
+    [Trait("Behavior", "BHV-UI-286")]
+    public async Task A_change_that_finds_nothing_to_do_writes_nothing_and_shows_the_list_the_session_holds()
+    {
+        using var setup = await Setup.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
+        byte[] before = setup.Bytes();
+
+        CatalogChangeResult result = await setup.Changes.ApplyAsync(_ => null, AddEmber, Ct);
+
+        Assert.Equal(CatalogChangeOutcome.Unchanged, result.Outcome);
+        Assert.Equal(before, setup.Bytes());
+        Assert.Same(setup.Engine.CurrentCatalog, Assert.Single(setup.Shown));
+        Assert.Empty(setup.Dialogs.Requests);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-154")]
     public async Task A_change_cannot_start_while_another_operation_runs_and_the_file_stays_as_it_was()
     {
         using var setup = await Setup.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
@@ -112,6 +128,33 @@ public sealed class CatalogChangesTests
 
         CatalogLoad shown = Assert.Single(setup.Shown);
         Assert.Equal("Alpha Quest II", Assert.Single(shown.Data.Games).DisplayName);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-156")]
+    public async Task A_list_that_was_opened_while_the_change_looked_at_the_disk_does_not_get_the_games_of_the_list_before()
+    {
+        using var setup = await Setup.OpenAsync(AppWorld.Create(("alpha", "Alpha Quest")));
+        string other = Path.Combine(setup.World.Root, "other.json");
+        await File.WriteAllTextAsync(other, (await File.ReadAllTextAsync(setup.World.CatalogPath, Ct)).Replace("Alpha Quest", "Retro One", StringComparison.Ordinal), Ct);
+        byte[] before = setup.Bytes();
+        byte[] otherBefore = await File.ReadAllBytesAsync(other, Ct);
+
+        CatalogChangeResult result = await setup.Changes.ApplyAsync(
+            async (data, token) =>
+            {
+                await setup.Engine.LoadCatalogAsync(other, token);
+                return data with { Games = [.. data.Games, new CatalogGame("ember", "Ember Hollow", "C:/saves/ember")] };
+            },
+            AddEmber,
+            Ct);
+
+        Assert.Equal(CatalogChangeOutcome.Refused, result.Outcome);
+        Assert.Equal(ErrorCode.CatalogChangedExternally, result.Error!.Code);
+        Assert.Equal(otherBefore, await File.ReadAllBytesAsync(other, Ct));
+        Assert.Equal(before, setup.Bytes());
+        Assert.EndsWith("Please add Ember Hollow again.", Assert.Single(Assert.Single(setup.Dialogs.Requests).Body), StringComparison.Ordinal);
+        Assert.Equal("Retro One", Assert.Single(Assert.Single(setup.Shown).Data.Games).DisplayName);
     }
 
     [Fact]

@@ -132,6 +132,57 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-069")]
+    public async Task ReplaceFile_on_a_held_target_waits_one_retry_delay_then_replaces()
+    {
+        RequireWindowsLock();
+        CountingTimeProvider clock = new();
+        PhysicalFileOperations ops = new(clock);
+        string temp = _temp.Combine(".games.json.tmp");
+        string target = _temp.Combine("games.json");
+        await File.WriteAllBytesAsync(temp, Beta, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(target, Alpha, TestContext.Current.CancellationToken);
+
+        FileStream hold = new(target, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Task replace = ops.ReplaceFileAsync(temp, target, CancellationToken.None);
+        await WaitForAsync(() => clock.TimersCreated == 1 || replace.IsCompleted);
+
+        Assert.False(replace.IsCompleted);
+        await hold.DisposeAsync();
+        clock.Advance(PhysicalFileOperations.RetryDelay);
+        await replace;
+
+        Assert.False(File.Exists(temp));
+        Assert.Equal(Beta, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-CATALOG-069")]
+    public void A_replace_that_has_removed_the_target_is_finished_by_a_move_also_in_a_later_try()
+    {
+        List<string> calls = [];
+        Action step = PhysicalFileOperations.ReplaceStep(
+            () =>
+            {
+                calls.Add("replace");
+                throw new IOException("The replacement file could not be renamed.", unchecked((int)0x80070498));
+            },
+            () =>
+            {
+                calls.Add("move");
+                if (calls.Count == 2)
+                {
+                    throw new IOException("held", unchecked((int)0x80070020));
+                }
+            });
+
+        Assert.Throws<IOException>(step);
+        step();
+
+        Assert.Equal(["replace", "move", "move"], calls);
+    }
+
+    [Fact]
     public async Task CopyNew_on_an_exclusively_held_source_waits_one_retry_delay_then_copies()
     {
         RequireWindowsLock();
@@ -845,6 +896,27 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-RESTORE-155")]
+    public async Task ExtractArchive_sets_the_first_time_Windows_can_hold_instead_of_leaving_the_time_of_the_extraction()
+    {
+        PhysicalFileOperations ops = new(TimeProvider.System);
+        string archive = MakeArchive(("a.txt", Alpha));
+        string destination = _temp.Combine("restored");
+        DateTime stamp = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        await ops.ExtractArchiveAsync(archive, destination, new ExtractionPlan([new ExtractionEntry(Entry("a.txt"), stamp, Alpha.Length)], []), null, CancellationToken.None);
+
+        Assert.Equal(stamp.AddTicks(1), PhysicalFileOperations.Settable(stamp));
+        Assert.Equal(stamp.AddTicks(2), PhysicalFileOperations.Settable(stamp.AddTicks(2)));
+
+        // Other file systems cannot hold a time that early. The check of the extracted files allows 2 seconds.
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.True((File.GetLastWriteTimeUtc(Path.Combine(destination, "a.txt")) - stamp).Duration() < TimeSpan.FromSeconds(2));
+        }
+    }
+
+    [Fact]
     public async Task ExtractArchive_creates_planned_empty_directories()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);
@@ -1194,8 +1266,10 @@ public sealed class PhysicalFileOperationsTests : IDisposable
 
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
+            // Counted once it is registered: a test that sees the count advances the clock, and a later timer would never fire.
+            ITimer timer = base.CreateTimer(callback, state, dueTime, period);
             Interlocked.Increment(ref _timersCreated);
-            return base.CreateTimer(callback, state, dueTime, period);
+            return timer;
         }
     }
 

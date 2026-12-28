@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Infrastructure;
@@ -7,6 +8,7 @@ using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Logging;
 using SavegameBunker.Core.Operations;
+using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
 using SavegameBunker.Core.Settings;
@@ -40,6 +42,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly FileLog? _log;
     private bool _usableLogged;
     private readonly RelayCommand _reopen;
+
+    // How many Refreshes still read the games list. Reopen waits for them: a read that ends late would put the list before into the
+    // session, under the name of the one just opened. UI thread.
+    private int _refreshing;
+
+    // The games list the rows belong to; null before the first one was shown.
+    private string? _shownPath;
     private readonly RelayCommand<object> _openLog;
     private readonly RelayCommand<object> _about;
 
@@ -75,6 +84,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         _changes = new CatalogChanges(engine, dialogs, catalogPath, load => ShowCatalogAsync(load, CancellationToken.None), OpenGamesList);
         _chooser = new BackupFolderChooser(engine, platform, dialogs, ui);
         _changeSaveFolder = new ChangeSaveFolderFlow(engine, platform, dialogs, ui, _changes);
+        var context = new ShellContext(
+            engine, ui, dialogs, platform, gate, _changes, Rows, Detail, _sweep, Snackbar, clock, () => _catalog, ObserveAsync, task => FlowTask = task);
+        AddGame = new AddGameFlow(context);
+        RemoveGame = new RemoveGameFlow(context);
+        FindGames = new FindGamesFlow(context, AddGame);
+        DeleteBackup = new DeleteBackupFlow(context);
         _rootChange = new RootChangeFlow(engine, _chooser, _changes, dialogs, ui, text => ui.Post(() => Snackbar.Show(text)), copyYield, clock);
         _actions = new ShellActions(
             engine, ui, clock, dialogs, gate, _sweep, Rows, Band, Detail, Snackbar, _chooser, _changes, _rootChange,
@@ -88,6 +103,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             () => QueueMayStart, _actions.BackUpGames, BeginLoading, EndLoadingAfterFault, ShowOffer,
             OpenFolderAt, OpenGamesList, ReportUnexpected, ObserveAsync, task => FlowTask = task);
         Gate = gate;
+        Theme = new ThemeSwitcher(gate);
         ShowColumns = true;
 
         // A game that has not been checked has no Back up (UI-SPEC section 12.2); the gate adds the queue.
@@ -112,7 +128,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         // The band's "Back up n games" and the several-games view's "Back up selected" start one bulk operation each, over the same rules as their labels.
         BackUpGamesCommand = Gate.MakeStart(_actions.BackUpGames, () => _catalog is { Fatal: null } && BackupActions.ChangedTargets(Rows.InListOrder).Count > 0);
         BackUpSelectedCommand = Gate.MakeStart(_actions.BackUpSelectedGames, () => _catalog is { Fatal: null } && _actions.SelectedTargets().Count > 0);
-        _reopen = Gate.MakeStart(_start.Reopen, () => _start.HasOffer && !IsLoading);
+        _reopen = Gate.MakeStart(_start.Reopen, () => _start.HasOffer && !IsLoading && _refreshing == 0);
         _openLog = Gate.MakeWindowAction<object>(_ => OpenLogFolder(), _ => _log is not null);
         _about = Gate.MakeWindowAction<object>(_ => ShowAbout());
         ShowBackupFolderCommand = Gate.MakeWindowAction<object>(_ => _actions.ShowBackupFolder());
@@ -141,6 +157,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             RestoreCommand.NotifyCanExecuteChanged();
             RestoreRowCommand.NotifyCanExecuteChanged();
             RestoreBackupCommand.NotifyCanExecuteChanged();
+            DeleteBackup.Command.NotifyCanExecuteChanged();
             BackUpGamesCommand.NotifyCanExecuteChanged();
             BackUpSelectedCommand.NotifyCanExecuteChanged();
             RestoreSelectedGamesCommand.NotifyCanExecuteChanged();
@@ -200,6 +217,9 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Shows the About dialog.</summary>
     public RelayCommand<object> AboutCommand => _about;
+
+    /// <summary>The theme choice of the Settings menu, for this run only (D-01).</summary>
+    public ThemeSwitcher Theme { get; }
 
     /// <summary>The games and the selection.</summary>
     public RowListViewModel Rows { get; }
@@ -273,6 +293,18 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Opens the Change save folder dialog of the game of the row a menu or a notice was used on; the row is the parameter (UI-SPEC section 9).</summary>
     public RelayCommand<object> ChangeSaveFolderCommand { get; }
 
+    /// <summary>Add a game: its command opens the dialog (APP-13).</summary>
+    public AddGameFlow AddGame { get; }
+
+    /// <summary>Remove from list: its command asks first and takes the row as the parameter (APP-13).</summary>
+    public RemoveGameFlow RemoveGame { get; }
+
+    /// <summary>Find games on this PC: its command starts the scan (APP-13).</summary>
+    public FindGamesFlow FindGames { get; }
+
+    /// <summary>Delete one backup: its command takes the <see cref="BackupEntry"/> of the pane, asks first and never deletes while a restore of the game is unfinished (APP-13, D-02).</summary>
+    public DeleteBackupFlow DeleteBackup { get; }
+
     /// <summary>Opens the save folder of the row a menu or the Open link was used on; the row is the parameter.</summary>
     public RelayCommand<object> OpenSaveFolderCommand { get; }
 
@@ -332,6 +364,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     // The start shows the "checking" state: the list and the centres are hidden until the games list was read.
     private void BeginLoading()
     {
+        // The result of a bulk run belongs to the list it ran on.
+        Band.DismissResult();
         IsLoading = true;
         ShowColumns = false;
         ShowFirstRun = false;
@@ -341,6 +375,21 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     // A step of the start that threw: a load that failed leaves the "checking" state. UI thread.
     private void EndLoadingAfterFault()
     {
+        if (IsLoading && _catalog is not null)
+        {
+            // The list before is gone from the window and the one that was chosen could not be read: say so and leave Refresh.
+            _catalog = null;
+            _sweep.Invalidate();
+            Rows.Clear();
+            Detail.ForgetResults();
+            Detail.SetCatalog(null, null);
+            ListNotLoadedText = Messages.Describe(OperationError.Of(ErrorCode.CatalogUnreadable, _catalogPath));
+            ListNotLoadedHint = Strings.NotLoaded_Hint;
+            ShowListNotLoaded = true;
+            IsLoading = false;
+            return;
+        }
+
         IsLoading = false;
         ShowColumns = _catalog is null || ShowColumns;
     }
@@ -400,9 +449,11 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         (GameId Id, string Name, DateTime? NewestBackupAt)[] games = [];
         string? backupRoot = null;
+        RootInfo? root = null;
         if (load.Fatal is null)
         {
-            (games, backupRoot) = await Task.Run(() => ReadGames(load), cancellationToken).ConfigureAwait(false);
+            (games, root) = await Task.Run(() => ReadGames(load), cancellationToken).ConfigureAwait(false);
+            backupRoot = root.Path;
         }
 
         if (load.Fatal is { } fatal)
@@ -416,10 +467,23 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         _ui.Post(() =>
         {
+            if (_shownPath is { } shown && !SettingsKeeper.SamePath(shown, _catalogPath))
+            {
+                Rows.Clear();
+                Detail.ForgetResults();
+            }
+
+            _shownPath = _catalogPath;
             _catalog = load;
             StatusText = null;
             Rows.Load(games, load.Layout);
             Detail.SetCatalog(load, backupRoot);
+            if (root is not null)
+            {
+                // The status bar names the folder now; the check of the games, which recovery holds back, adds the free space.
+                StatusBar.SetRoot(root);
+            }
+
             ListNotLoadedText = CatalogReport.NotLoadedText(load);
             ListNotLoadedHint = CatalogReport.NotLoadedHint(load);
             ShowListNotLoaded = load.Fatal is not null;
@@ -427,6 +491,8 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             ShowColumns = !ShowFirstRun && !ShowListNotLoaded;
             IsLoading = false;
             BackUpCommand.NotifyCanExecuteChanged();
+            AddGame.Command.NotifyCanExecuteChanged();
+            FindGames.Command.NotifyCanExecuteChanged();
             if (selectAtStart)
             {
                 _start.SelectAtStart(useLastGame);
@@ -449,7 +515,13 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The last report of an unexpected error in flight, for a test to wait for; completed when none runs.</summary>
     internal Task ReportTask { get; private set; } = Task.CompletedTask;
 
-    /// <summary>Reports a failure nobody expected: to the log, to the window as a dialog, never by closing the app. Callable from any thread.</summary>
+    // The texts of the reports that are open or wait for their turn.
+    private readonly ConcurrentDictionary<string, bool> _openReports = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Reports a failure nobody expected: to the log, to the window as a dialog, never by closing the app. Callable from any thread. The
+    /// same report again, while the first is open or waits behind another dialog, goes to the log only.
+    /// </summary>
     internal void ReportUnexpected(Exception exception, CrashActivity activity)
     {
         ArgumentNullException.ThrowIfNull(exception);
@@ -467,26 +539,38 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
 #pragma warning disable CA1031
     private async Task ShowReportAsync(Exception exception, CrashActivity activity)
     {
+        DialogRequest request = CrashReport.Request(exception, activity, OpenLogFolder);
+        string text = string.Join('\n', request.Body);
+        if (!_openReports.TryAdd(text, true))
+        {
+            return;
+        }
+
         try
         {
-            await Dialogs.ShowAsync(CrashReport.Request(exception, activity, OpenLogFolder)).ConfigureAwait(false);
+            await Dialogs.ShowAsync(request).ConfigureAwait(false);
         }
         catch (Exception)
         {
             // Nothing more to say to the player.
+        }
+        finally
+        {
+            _openReports.TryRemove(text, out _);
         }
     }
 #pragma warning restore CA1031
 
 
     // The newest backup of each game seeds its row until the check arrives; the folder and the listing are read here, off the UI thread.
-    private ((GameId Id, string Name, DateTime? NewestBackupAt)[] Games, string? BackupRoot) ReadGames(CatalogLoad load)
+    private ((GameId Id, string Name, DateTime? NewestBackupAt)[] Games, RootInfo Root) ReadGames(CatalogLoad load)
     {
         var root = _engine.ResolveBackupRoot(load);
         string? backupRoot = root.IsSuccess ? root.Value : null;
 
         // One probe instead of one wait per game: on a share that does not answer every listing would run into its timeout.
-        bool reachable = _engine.ProbeRoot(backupRoot) == BackupRootPresence.Available;
+        BackupRootPresence presence = _engine.ProbeRoot(backupRoot);
+        bool reachable = presence == BackupRootPresence.Available;
         List<(GameId, string, DateTime?)> games = [];
         foreach (CatalogGame game in load.Data.Games)
         {
@@ -501,7 +585,7 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
             games.Add((id, game.DisplayName, newest));
         }
 
-        return ([.. games], backupRoot);
+        return ([.. games], new RootInfo(backupRoot, presence, null));
     }
 
     /// <summary>Stops the minute timer.</summary>
@@ -578,7 +662,23 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void Refresh()
     {
         Band.DismissResult();
-        RefreshTask = ObserveAsync(() => LoadAsync(CancellationToken.None));
+        _refreshing++;
+        _reopen.NotifyCanExecuteChanged();
+        RefreshTask = ObserveAsync(async () =>
+        {
+            try
+            {
+                await LoadAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            finally
+            {
+                _ui.Post(() =>
+                {
+                    _refreshing--;
+                    _reopen.NotifyCanExecuteChanged();
+                });
+            }
+        });
     }
 
     private void OpenSaveFolder(RowViewModel? row)
@@ -639,12 +739,12 @@ internal sealed partial class ShellViewModel : ObservableObject, IDisposable
         await RunOpenAsync(() => _platform.OpenFolder(folder), folder, isFolder: false).ConfigureAwait(false);
     }
 
-    // About is one dialog with one default Close; its link opens the log folder and leaves the dialog open (UI-SPEC section 9).
+    // About is one dialog with one default Close; its links leave the dialog open (UI-SPEC section 9).
     private void ShowAbout()
     {
-        var about = AboutViewModel.FromAssembly(typeof(ShellViewModel).Assembly, OpenLogFolder);
+        var about = AboutViewModel.FromAssembly(typeof(ShellViewModel).Assembly, OpenLogFolder, _platform.OpenGuide, _platform.CopyText);
         var request = new DialogRequest(
-            Strings.About_Title,
+            Strings.About_Name,
             DialogSeverity.Info,
             [],
             [new DialogButton("close", Strings.About_Close, IsDefault: true, IsDismiss: true)],

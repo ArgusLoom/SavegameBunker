@@ -56,13 +56,14 @@ public sealed class CloseFlowTests
         (_, QueuePhase.AwaitingConfirmation) => typeof(CancelQuestionThenClose),
         (OperationKind.Recovery, _) => typeof(Refuse),
         (_, QueuePhase.Finishing) => typeof(Refuse),
-        (OperationKind.CatalogWrite, QueuePhase.Running) => typeof(WaitThenClose),
+        (OperationKind.CatalogWrite or OperationKind.Delete, QueuePhase.Running) => typeof(WaitThenClose),
         _ => typeof(Ask),
     };
 
     [Theory]
     [MemberData(nameof(EveryPair))]
     [Trait("Behavior", "BHV-UI-180")]
+    [Trait("Behavior", "BHV-UI-287")]
     public void Every_kind_and_phase_has_exactly_one_answer_and_it_is_the_one_of_the_spec(OperationKind kind, QueuePhase phase)
     {
         CloseDecision decision = CloseFlow.Decide(State(kind, phase), Facts);

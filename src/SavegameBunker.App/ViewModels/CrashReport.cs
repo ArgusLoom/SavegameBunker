@@ -15,7 +15,7 @@ internal enum CrashActivity
 /// <summary>
 /// The text and the dialog of an unexpected error, written for the player and never for the developer (BHV-UI-057, BHV-UI-061): what was
 /// going on, the failure's own innermost message, and the reassurance that the app still runs. No stack frame and no type name reach
-/// it; those go to the log, which the dialog's Show details opens.
+/// it; those go to the log, which the dialog's Open log folder opens.
 /// </summary>
 internal static class CrashReport
 {
@@ -33,18 +33,18 @@ internal static class CrashReport
     }
 
     /// <summary>
-    /// The dialog (UI-SPEC section 9): Show details runs <paramref name="showDetails"/> and leaves the dialog open, and Close, the default,
+    /// The dialog (UI-SPEC section 9): Open log folder runs <paramref name="openLogFolder"/> and leaves the dialog open, and Close, the default,
     /// dismisses it. The muted closing sentence points at the log.
     /// </summary>
-    public static DialogRequest Request(Exception exception, CrashActivity activity, Action showDetails)
+    public static DialogRequest Request(Exception exception, CrashActivity activity, Action openLogFolder)
     {
-        ArgumentNullException.ThrowIfNull(showDetails);
+        ArgumentNullException.ThrowIfNull(openLogFolder);
         return new DialogRequest(
             Strings.Crash_Title,
             DialogSeverity.Error,
             Body(exception, activity),
             [
-                new DialogButton("details", Strings.Crash_ShowDetails, Closes: false, Run: showDetails),
+                new DialogButton("details", Strings.Crash_OpenLogFolder, Closes: false, Run: openLogFolder),
                 new DialogButton("close", Strings.Crash_Close, IsDefault: true, IsDismiss: true),
             ],
             Note: Strings.Crash_Hint);

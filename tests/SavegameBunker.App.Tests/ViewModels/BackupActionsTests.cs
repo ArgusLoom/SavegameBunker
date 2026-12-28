@@ -460,8 +460,9 @@ public sealed class BackupActionsTests(StaHost host)
             ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(cancel).GetPattern(PatternInterface.Invoke)!).Invoke();
             await rig.SettleAsync();
 
+            // The cancel ends the held backup. Releasing it here could overtake the cancel, which reaches the backup on the pool, and the
+            // backup would then rightly say that it was made.
             Assert.False(cancel.IsEnabled);
-            hold.Release();
             await rig.UntilAsync(() => rig.Engine.Queue.Current.Kind is null);
             Assert.False(rig.Shell.Snackbar.IsVisible);
         });

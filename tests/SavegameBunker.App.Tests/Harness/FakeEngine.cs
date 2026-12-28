@@ -8,6 +8,7 @@ using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.Tests.Harness;
 
@@ -281,6 +282,22 @@ internal sealed class FakeEngine : IShellEngine
         return Listing?.Invoke(game) ?? new ArchiveListing(true, []);
     }
 
+    /// <summary>What a delete of a backup answers; by default it succeeds with the path it was given.</summary>
+    public Func<GameId, string, Result<string>>? DeleteResult { get; set; }
+
+    /// <summary>Every delete that was asked for, in order: the game and the path. The fake deletes nothing.</summary>
+    public ConcurrentQueue<(string Game, string Path)> Deleted { get; } = new();
+
+    /// <inheritdoc />
+    public Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        cancellationToken.ThrowIfCancellationRequested();
+        Deleted.Enqueue((game.Value, archivePath));
+        Events.Enqueue("delete");
+        return Task.FromResult(DeleteResult?.Invoke(game, archivePath) ?? Result.Ok(archivePath));
+    }
+
     /// <inheritdoc />
     public BackupRootPresence ProbeRoot(string? backupRoot)
     {
@@ -313,11 +330,65 @@ internal sealed class FakeEngine : IShellEngine
                 : Reports.Of(StatusVerdictKind.NeverBackedUp, game: game.Value));
     }
 
+    /// <summary>What the probe of the known games answers; by default nothing is on this PC.</summary>
+    public IReadOnlyList<KnownGamePlace> KnownPlaces { get; set; } = [];
+
+    /// <summary>When set, the probe of the known games answers only once it completes.</summary>
+    public TaskCompletionSource? KnownPlacesHeld { get; set; }
+
+    /// <summary>The managed thread of every probe of the known games, in order.</summary>
+    public ConcurrentQueue<int> KnownProbeThreads { get; } = new();
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken)
+    {
+        KnownProbeThreads.Enqueue(Environment.CurrentManagedThreadId);
+        if (KnownPlacesHeld is { } held)
+        {
+            await held.Task.WaitAsync(cancellationToken);
+        }
+
+        return KnownPlaces;
+    }
+
+    /// <summary>
+    /// What the scan of the known games finds, with the catalog it was given and the sink it reports to; by default nothing. It runs before
+    /// <see cref="GamesScanHold"/> holds the scan open.
+    /// </summary>
+    public Func<CatalogLoad, IProgress<ScanProgress>?, ScanResult>? GamesScan { get; set; }
+
+    /// <summary>When set, the next scan of the known games waits here until it is released or cancelled.</summary>
+    public Gate? GamesScanHold { get; set; }
+
+    /// <summary>The token of the last scan of the known games.</summary>
+    public CancellationToken GamesScanToken { get; private set; }
+
+    /// <inheritdoc />
+    public async Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
+    {
+        GamesScanToken = cancellationToken;
+        Events.Enqueue("scan-games");
+        ScanResult result = GamesScan?.Invoke(catalog, progress) ?? new ScanResult([], [], 0);
+        if (GamesScanHold is { } hold)
+        {
+            GamesScanHold = null;
+            hold.Entered.TrySetResult();
+            await hold.Released.Task.WaitAsync(cancellationToken);
+        }
+
+        return result;
+    }
+
     /// <inheritdoc />
     public string? ResolveSaveFolder(string template) => template;
 
     /// <inheritdoc />
-    public Result<string> ResolveBackupRoot(CatalogLoad load) => Result.Ok(load.Data.BackupRootTemplate ?? "C:/fake/backups");
+    public Result<string> ResolveBackupRoot(CatalogLoad load) => BackupRootError is { } error
+        ? Result.Fail<string>(error)
+        : Result.Ok(load.Data.BackupRootTemplate ?? "C:/fake/backups");
+
+    /// <summary>When set, the backup folder cannot be worked out, as for a games list that names none.</summary>
+    public OperationError? BackupRootError { get; set; }
 
     /// <summary>The backup folder the games list names; null is a list with no folder chosen yet.</summary>
     public string? BackupRootTemplate
@@ -427,6 +498,10 @@ internal sealed class FakeEngine : IShellEngine
     }
 
     /// <inheritdoc />
+    public async Task<bool> OverlapsBackupFolderAsync(CatalogLoad catalog, GameId game, string saveFolder, CancellationToken cancellationToken) =>
+        SaveProbe is { } probe && (await probe(game, saveFolder, cancellationToken)).Overlap is not null;
+
+    /// <inheritdoc />
     public string ToSaveTemplate(string absolutePath) => absolutePath.Replace('\\', '/');
 
     /// <inheritdoc />
@@ -437,6 +512,11 @@ internal sealed class FakeEngine : IShellEngine
 
     /// <summary>When set, the scan throws it.</summary>
     public Exception? ScanThrows { get; set; }
+
+    /// <summary>Runs inside a scan before it answers, with the number of the scan (1 is the first): a test changes what is found, or cancels.</summary>
+    public Action<int>? DuringScan { get; set; }
+
+    private int _scans;
 
     /// <summary>The assessment of a journal: the journal and how many times it was assessed before (0 the first time).</summary>
     public Func<JournalEntry, int, RecoveryAssessment>? Assess { get; set; }
@@ -457,6 +537,7 @@ internal sealed class FakeEngine : IShellEngine
     public Task<RecoveryScan> ScanRecoveryAsync(CancellationToken cancellationToken)
     {
         Events.Enqueue("scan");
+        DuringScan?.Invoke(Interlocked.Increment(ref _scans));
         return ScanThrows is { } failure ? Task.FromException<RecoveryScan>(failure) : Task.FromResult(Scan);
     }
 

@@ -25,7 +25,7 @@ public sealed partial class GameListView : UserControl
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
 
-        // A selection change that the user causes happens inside one of these inputs; any other change is the collection's.
+        // A selection change that the user causes happens inside one of these inputs, or comes from UI Automation with a row it selects.
         GameList.PreviewMouseDown += (_, _) => MarkGesture();
         GameList.PreviewMouseMove += (_, e) =>
         {
@@ -35,6 +35,7 @@ public sealed partial class GameListView : UserControl
             }
         };
         GameList.PreviewKeyDown += OnPreviewKeyDown;
+        GameList.PreviewTextInput += (_, _) => MarkGesture();
         GameList.PreviewMouseRightButtonDown += OnPreviewRightButtonDown;
     }
 
@@ -83,10 +84,12 @@ public sealed partial class GameListView : UserControl
 
     private void OnBringIntoViewRequested(object? sender, GameId id) => ScrollIntoView(id);
 
+    // The list selects while it handles the input, so the mark ends right after it. A longer mark also covers a row that moves to another
+    // group just then, for example after Ctrl+B and a small backup, and the selection was lost.
     private void MarkGesture()
     {
         _gesture = true;
-        Dispatcher.BeginInvoke(() => _gesture = false, System.Windows.Threading.DispatcherPriority.Background);
+        Dispatcher.BeginInvoke(() => _gesture = false, System.Windows.Threading.DispatcherPriority.Send);
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
@@ -107,9 +110,10 @@ public sealed partial class GameListView : UserControl
             return;
         }
 
-        if (!_gesture)
+        if (!_gesture && e.AddedItems.Count == 0)
         {
-            // Not the user: the collection moved or removed a row. The view model's selection stands, so put it back.
+            // Not the user: the collection moved or removed a row, which only takes rows out of the selection. The view model's selection
+            // stands, so put it back. A row that is added without an input was selected by a screen reader or by voice (BHV-UI-328).
             SyncFromViewModel();
             return;
         }

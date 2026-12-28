@@ -9,9 +9,10 @@ namespace SavegameBunker.App.Views;
 /// </summary>
 internal static class WindowPlacer
 {
-    // A window of which less than this shows on a screen cannot be reached any more: its title bar is gone.
+    // The strip at the top a window is dragged by. When less than this of it shows on one screen, the window cannot be moved any more.
+    private const double TitleBarHeight = 40;
     private const double MinVisibleWidth = 100;
-    private const double MinVisibleHeight = 40;
+    private const double MinVisibleHeight = 20;
 
     /// <summary>
     /// The placement to apply: the saved one when it is still on a screen and fits it, else the default size centred on the primary
@@ -19,12 +20,13 @@ internal static class WindowPlacer
     /// <paramref name="minimum"/> becomes the minimum. A maximized window stays maximized whatever happens to its normal bounds.
     /// </summary>
     /// <param name="saved">The place the window was left at, or null.</param>
-    /// <param name="screen">Every screen together (the virtual screen), in device-independent units.</param>
+    /// <param name="screens">Each screen, in device-independent units. The rectangle around all of them can hold corners no screen shows.</param>
     /// <param name="primary">The work area of the primary screen.</param>
     /// <param name="minimum">The smallest size of the window.</param>
     /// <param name="normal">The size the window has without a saved place.</param>
-    public static WindowPlacement Place(WindowPlacement? saved, Rect screen, Rect primary, Size minimum, Size normal)
+    public static WindowPlacement Place(WindowPlacement? saved, IReadOnlyList<Rect> screens, Rect primary, Size minimum, Size normal)
     {
+        ArgumentNullException.ThrowIfNull(screens);
         WindowPlacement fallback = Default(primary, minimum, normal);
         if (saved is null)
         {
@@ -33,13 +35,14 @@ internal static class WindowPlacer
 
         double width = Math.Max(saved.Width, minimum.Width);
         double height = Math.Max(saved.Height, minimum.Height);
-        if (width > screen.Width || height > screen.Height)
+        Rect all = screens.Aggregate(Rect.Empty, Rect.Union);
+        if (all.IsEmpty || width > all.Width || height > all.Height)
         {
             return fallback with { Maximized = saved.Maximized };
         }
 
-        Rect visible = Rect.Intersect(new Rect(saved.Left, saved.Top, width, height), screen);
-        if (visible.IsEmpty || visible.Width < MinVisibleWidth || visible.Height < MinVisibleHeight)
+        var titleBar = new Rect(saved.Left, saved.Top, width, TitleBarHeight);
+        if (!screens.Select(screen => Rect.Intersect(titleBar, screen)).Any(visible => !visible.IsEmpty && visible.Width >= MinVisibleWidth && visible.Height >= MinVisibleHeight))
         {
             return fallback with { Maximized = saved.Maximized };
         }

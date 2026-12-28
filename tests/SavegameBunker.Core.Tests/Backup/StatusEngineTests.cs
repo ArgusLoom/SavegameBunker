@@ -131,10 +131,12 @@ public sealed class StatusEngineTests : IDisposable
 
         Assert.IsType<EnsureBackupReused>(await ButtonAsync(engine, load));
         StatusReport afterReuse = await StatusAsync(engine, load);
+        StatusReport afterRestart = await StatusAsync(_world.Engine(), load);
         await File.WriteAllTextAsync(touched, "edited for real", Ct);
         StatusReport afterEdit = await StatusAsync(engine, load);
 
         Assert.Equal(StatusVerdictKind.UpToDate, afterReuse.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.UpToDate, afterRestart.Verdict.Kind);
         Assert.Equal(StatusVerdictKind.Changed, afterEdit.Verdict.Kind);
     }
 
@@ -190,6 +192,11 @@ public sealed class StatusEngineTests : IDisposable
         // provider cannot move its UTC time backwards), so the second name stamp (07:01:00) is earlier than the first (08:00:00).
         _world.Clock.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("sgb-minus1", TimeSpan.FromHours(-1), "minus1", "minus1"));
         EnsureBackupCreated second = Assert.IsType<EnsureBackupCreated>(await ButtonAsync(engine, load));
+
+        // The disk stamped both with the real clock; give them the times they have when the world's clock is the real one.
+        DateTime taken = _world.Clock.GetUtcNow().UtcDateTime;
+        File.SetLastWriteTimeUtc(first.Archive.FullPath, taken.AddMinutes(-1));
+        File.SetLastWriteTimeUtc(second.Archive.FullPath, taken);
         StatusReport report = await StatusAsync(engine, load);
 
         Assert.True(second.Archive.Name.TakenAt < first.Archive.Name.TakenAt);

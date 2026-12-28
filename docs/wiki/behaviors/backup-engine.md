@@ -285,7 +285,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-303 — A new time with the same content is reused and remembered
 - **Test:** `ReuseTests.A_file_with_a_new_time_and_the_same_content_is_reused_and_the_proof_is_remembered_for_the_session` (Core tests)
-- **Why it matters:** BAK-10, OD24. A touched file is hashed (metadata never proves "unchanged"), found equal and reused. The proof is kept for the session under the new time, and the walk from before the touch is a different key.
+- **Why it matters:** BAK-10, OD24. A touched file is hashed (metadata never proves "unchanged"), found equal and reused. The proof is kept under the new time, and the walk from before the touch is a different key.
 
 ### BHV-BACKUP-304 — Only the newest complete v2 archive is a candidate (decision D-R1)
 - **Test:** `ReuseTests.Only_the_newest_complete_v2_archive_is_a_candidate_so_any_other_newest_archive_leads_to_a_new_one` (Core tests, five cases: `-partial`, a legacy archive, a broken manifest, a renamed `.zip`, a `-pre-restore` archive)
@@ -315,13 +315,13 @@ stay on [Backup archive](backup-archive.md).
 - **Test:** `ReuseTests.A_reused_result_carries_the_notes_of_the_walk` (Core tests)
 - **Why it matters:** BAK-05. A left-out `.savegamebunker` folder is told on every backup, including one that wrote nothing.
 
-### BHV-BACKUP-311 — Only a reuse by content enters the session memory
+### BHV-BACKUP-311 — Only a reuse by content enters the memory of proofs
 - **Test:** `ReuseTests.Only_a_reuse_by_content_is_remembered_and_no_other_result_enters_the_cache` (Core tests)
-- **Why it matters:** BAK-10. `Created`, `NothingToProtect`, `Failed` and a changed game leave the cache empty, and so does a cancel that arrives after the content was proven equal but before the archive was read back. Only the finished `Reused` remembers, so a hit always means "equal by content".
+- **Why it matters:** BAK-10. `Created`, `NothingToProtect`, `Failed` and a changed game leave the cache empty, and so does a cancel that arrives after the content was proven equal but before the archive was read back. Only the finished `Reused` of a game with a changed file time remembers (an untouched one needs no proof and writes nothing), so a hit always means "equal by content".
 
 ### BHV-BACKUP-312 — A remembered proof matches the same archive and the same live set
 - **Test:** `ProvenEqualCacheTests.A_remembered_proof_matches_the_same_game_archive_and_live_set` and `Nothing_is_proven_before_a_proof_is_remembered` (Core tests)
-- **Why it matters:** OD24. Status will ask the cache before it reads anything. One proof is kept per game and archive for the session; the next launch checks once again, which is accepted.
+- **Why it matters:** OD24. Status asks the memory before it reads anything. One proof is kept per game and archive, also for the next launch (BHV-BACKUP-357).
 
 ### BHV-BACKUP-313 — A changed live set or archive is a miss
 - **Test:** `ProvenEqualCacheTests.A_live_set_that_differs_in_any_file_or_folder_is_not_proven` (seven cases) and `A_different_archive_or_game_is_not_proven` (four cases) (Core tests)
@@ -334,6 +334,10 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-315 — A newer proof for the same archive replaces the older one
 - **Test:** `ProvenEqualCacheTests.A_newer_proof_for_the_same_archive_replaces_the_older_one` (Core tests)
 - **Why it matters:** The cache holds the latest proven live set per game and archive, so it cannot grow with every touched file and an older live set is not vouched for after a newer one was proven.
+
+### BHV-BACKUP-357 — A content proof outlives the session
+- **Test:** `ProvenEqualCacheTests.A_proof_is_still_known_after_a_restart_and_its_file_names_no_game_and_no_path`, `ProvenEqualCacheTests.A_damaged_file_proves_nothing_and_the_next_proof_replaces_it`, `ProvenEqualCacheTests.A_file_that_cannot_be_written_leaves_the_proof_to_the_session` and `ProvenEqualCacheTests.The_oldest_proof_goes_when_the_file_is_full` (Core tests)
+- **Why it matters:** Owner decision 2026-12-24, which changes OD24. A game whose files a sync client only touched read "Changed" at every start and came up in the reminder, although Back up had nothing to write. The proofs are kept in `%LOCALAPPDATA%\SavegameBunker\proven-equal.txt`: per game and archive one line of two SHA-256 values, no name and no path, at most 1000. The key still holds every length and last write time, so a changed file is a miss. A missing, damaged or unwritable file costs one re-check and is never reported.
 
 ### BHV-BACKUP-335 — A game that is not in the catalog is a failed result, never a throw
 - **Test:** `BackupEngineTests.A_game_that_is_not_in_the_catalog_fails_with_GameNotInCatalog_instead_of_throwing_and_creates_nothing` (Core tests)

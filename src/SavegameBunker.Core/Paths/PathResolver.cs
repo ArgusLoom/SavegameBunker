@@ -95,9 +95,24 @@ public sealed class PathResolver
 
         expanded = expanded.Replace('/', Path.DirectorySeparatorChar);
 
+        // Windows reads "C:" and "C:saves" from the current directory of that drive, which is wherever the process happens to
+        // stand. A bare drive means its top; a name right behind the colon means nothing that could be relied on.
+        if (OperatingSystem.IsWindows() && expanded.Length >= 2 && expanded[1] == ':' && char.IsAsciiLetter(expanded[0]))
+        {
+            if (expanded.Length == 2)
+            {
+                expanded += Path.DirectorySeparatorChar;
+            }
+            else if (expanded[2] != Path.DirectorySeparatorChar)
+            {
+                return Result.Fail<string>(OperationError.Of(ErrorCode.PathNotAbsolute, template));
+            }
+        }
+
         try
         {
-            if (Path.IsPathRooted(expanded))
+            // "\saves" with no base would take the drive of the current directory.
+            if (Path.IsPathRooted(expanded) && (baseDirectory is not null || Path.IsPathFullyQualified(expanded)))
             {
                 return Result.Ok(Path.GetFullPath(expanded));
             }

@@ -118,9 +118,9 @@ mutating call and creates no folder ([137](#bhv-status-137--status-only-looks)).
 - **Test:** `StatusEngineTests.A_touched_file_is_changed_because_the_manifest_time_is_exact_and_nothing_is_remembered_that_was_not_proven` (Core tests)
 - **Why it matters:** Assumption A1: a one-second difference is a change, and the session cache holds nothing for a set that was never proven equal by content (BAK-10 empty case).
 
-### BHV-STATUS-122 — A content-proven set is up to date for the session
+### BHV-STATUS-122 — A content-proven set is up to date, also after a restart
 - **Test:** `StatusEngineTests.A_touched_set_the_backup_press_proved_equal_is_up_to_date_and_a_further_real_edit_is_changed_again` (Core tests)
-- **Why it matters:** After a Backup press returned "reused" the row, the summary and the reminder agree (OD24); a real edit afterwards is a different key and reads "changed" again.
+- **Why it matters:** After a Backup press returned "reused" the row, the summary and the reminder agree (OD24), and so they do at the next start (BHV-BACKUP-357); a real edit afterwards is a different key and reads "changed" again.
 
 ### BHV-STATUS-123 — The Metadata level cannot see a same-length edit with the time put back
 - **Test:** `StatusEngineTests.A_same_length_edit_with_the_time_put_back_reads_up_to_date_at_metadata_level_and_the_backup_button_still_writes_a_new_archive` (Core tests)

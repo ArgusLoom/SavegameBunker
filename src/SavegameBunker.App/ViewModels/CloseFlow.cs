@@ -73,7 +73,7 @@ internal static class CloseFlow
         }
 
         // A short atomic write is waited for, and so is work that was asked to stop already: the second click asks nothing.
-        return kind == OperationKind.CatalogWrite || state.CancelRequested ? new WaitThenClose() : new Ask(Question(kind, facts));
+        return kind is OperationKind.CatalogWrite or OperationKind.Delete || state.CancelRequested ? new WaitThenClose() : new Ask(Question(kind, facts));
     }
 
     private static DialogRequest Notice(string body) =>

@@ -260,6 +260,29 @@ public sealed class ArchiveRelocatorTests : IDisposable
         Assert.Single(reports.Items, report => report.IsFinal);
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-358")]
+    public async Task An_original_that_another_program_holds_is_named_and_not_called_a_failed_write()
+    {
+        await SeedAlphaAsync();
+        string held = Directory.GetFiles(OldRoot, "*.zip", SearchOption.AllDirectories)[0];
+        using FileStream lockOnIt = new(held, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        // The archive opener waits on the injected clock between its tries, so the clock has to run.
+        Task<Result<RelocationReport>> running = RelocateAsync(_world.Engine(), OldRoot, NewRoot, Alpha);
+        for (int tick = 0; tick < 500 && !running.IsCompleted; tick++)
+        {
+            _world.Clock.Advance(PhysicalFileOperations.RetryDelay);
+            await Task.Delay(10, Ct);
+        }
+
+        Result<RelocationReport> result = await running.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+
+        OperationError error = Assert.Single(result.Value!.Games.SelectMany(game => game.Problems));
+        Assert.Equal([held], error.Arguments);
+        Assert.Contains(error.Code, (ErrorCode[])[ErrorCode.ArchiveLocked, ErrorCode.ArchiveUnreadable]);
+    }
+
     // ------------------------------------------------------------------ the roots
 
     [Theory]

@@ -18,6 +18,9 @@ internal enum FolderCheckKind
     /// <summary>The folder can be used.</summary>
     Usable,
 
+    /// <summary>The folder can be used, and the line says what the player should know first.</summary>
+    UsableWithWarning,
+
     /// <summary>The folder overlaps the save folder of a game.</summary>
     Overlap,
 
@@ -84,7 +87,7 @@ internal sealed class BackupFolderChooser
             FolderProbe probe = await _engine.ProbeFolderAsync(catalog, text, cancellationToken).ConfigureAwait(false);
             if (probe.Resolved is not { } resolved)
             {
-                return new FolderCheck(FolderCheckKind.Invalid, Strings.FolderChoice_Invalid);
+                return new FolderCheck(FolderCheckKind.Invalid, SaveFolderCheck.NoFolder(probe.UnknownVariable));
             }
 
             if (probe.Overlap is { } overlap)
@@ -124,20 +127,16 @@ internal sealed class BackupFolderChooser
             ],
             Content: content);
         string answer = await _dialogs.ShowAsync(request, cancellationToken).ConfigureAwait(false);
+        content.StopCheck();
 
         // Enter on a Use button that is off must not store a folder nobody checked.
         return answer == "use" && content.UseState.IsEnabled ? ToStoredText(content.Folder) : null;
     }
 
-    // The picker starts in the typed folder when it exists, else where DriveHints suggests. The existence check runs off the UI thread.
+    // The picker starts in the typed folder when it exists, else where DriveHints suggests. Both read the disk, so they run off the UI thread.
     private async Task<string?> PickAsync(string? current)
     {
-        string? start = null;
-        if (!string.IsNullOrWhiteSpace(current))
-        {
-            start = await Task.Run(() => Directory.Exists(current) ? current : null);
-        }
-
+        string? start = await Task.Run(() => Directory.Exists(current) ? current : _platform.SuggestBackupStartFolder());
         return await _platform.PickFolderAsync(Strings.FolderChoice_PickTitle, start);
     }
 

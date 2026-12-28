@@ -45,6 +45,8 @@ public sealed class SettingsStore
     /// </summary>
     private const double Limit = 100_000;
 
+    private static readonly JsonDocumentOptions StrictOptions = new() { AllowDuplicateProperties = false };
+
     private static readonly JsonSerializerOptions WriteOptions = new()
     {
         WriteIndented = true,
@@ -143,7 +145,9 @@ public sealed class SettingsStore
         {
             // A byte order mark is how some editors save UTF-8; the strict parser refuses it, but it is no reason to call the file damaged.
             ReadOnlySpan<byte> content = bytes.AsSpan().StartsWith(Utf8Bom) ? bytes.AsSpan(Utf8Bom.Length) : bytes;
-            return JsonNode.Parse(content) is JsonObject root ? (root, false) : (null, true);
+
+            // A repeated entry is refused here: the node tree would accept it and throw at the first look at an entry.
+            return JsonNode.Parse(content, documentOptions: StrictOptions) is JsonObject root ? (root, false) : (null, true);
         }
         catch (Exception ex) when (ex is JsonException or ArgumentException)
         {

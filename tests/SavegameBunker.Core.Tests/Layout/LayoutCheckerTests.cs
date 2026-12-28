@@ -262,6 +262,10 @@ public sealed class LayoutCheckerTests : IDisposable
         try
         {
             var first = checker.CheckAsync(_world.Combine("backups"), games, Ct);
+
+            // The resolve runs on the pool. On a busy machine the clock could pass the limit before it had started, and the count below
+            // would be 0.
+            Assert.True(SpinWait.SpinUntil(() => canonicalizer.Calls == 1, TimeSpan.FromSeconds(15)), "the first resolve did not start");
             await CatalogWorld.AdvanceUntilCompletedAsync(clock, first, Ct);
 
             Assert.All(await first, l => Assert.Equal("unknown", Word(l.Verdict)));

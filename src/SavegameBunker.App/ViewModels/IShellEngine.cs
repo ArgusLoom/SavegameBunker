@@ -1,11 +1,13 @@
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.Domain;
+using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Layout;
 using SavegameBunker.Core.Operations;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Scan;
 
 namespace SavegameBunker.App.ViewModels;
 
@@ -17,7 +19,8 @@ internal sealed record FolderOverlap(string GameName, OverlapRelation Relation);
 /// <summary>What looking at a typed or picked backup folder found.</summary>
 /// <param name="Resolved">The folder as the engine expands it, or null when the text is not a folder path it can use.</param>
 /// <param name="Overlap">The first overlap with a save folder, or null. Only an overlap refuses a folder; an unknown layout does not.</param>
-internal sealed record FolderProbe(string? Resolved, FolderOverlap? Overlap);
+/// <param name="UnknownVariable">The <c>%name%</c> in the text that is no known variable, when that is why there is no folder, or null.</param>
+internal sealed record FolderProbe(string? Resolved, FolderOverlap? Overlap, string? UnknownVariable = null);
 
 /// <summary>What the folder walk found at a typed or picked save folder.</summary>
 internal enum SaveFolderKind
@@ -30,6 +33,9 @@ internal enum SaveFolderKind
 
     /// <summary>The folder is there and its top level cannot be listed.</summary>
     Unreadable,
+
+    /// <summary>The path leads to a file.</summary>
+    File,
 }
 
 /// <summary>What looking at a typed or picked save folder found (APP-07, G7).</summary>
@@ -40,6 +46,9 @@ internal enum SaveFolderKind
 /// <param name="Overlap">How the folder and the backup folder overlap, or null when they do not.</param>
 /// <param name="BackupFolder">The backup-side folder the overlap names, or null.</param>
 /// <param name="CannotCheck">True when the overlap check could not finish; the folder is then never offered as usable.</param>
+/// <param name="SharedWith">Another game of the list whose save folder is this one, lies in it or holds it, or null.</param>
+/// <param name="IsWholeFolder">True when the folder is, or holds, a folder Windows gives to every program: a restore would replace it all.</param>
+/// <param name="UnknownVariable">The <c>%name%</c> in the text that is no known variable, when that is why there is no folder, or null.</param>
 internal sealed record SaveFolderProbe(
     string? Resolved,
     SaveFolderKind Kind,
@@ -47,7 +56,16 @@ internal sealed record SaveFolderProbe(
     long TotalBytes,
     FolderOverlap? Overlap,
     string? BackupFolder,
-    bool CannotCheck);
+    bool CannotCheck,
+    string? SharedWith = null,
+    bool IsWholeFolder = false,
+    string? UnknownVariable = null);
+
+/// <summary>Where the save folder of one game of the known-games table would be on this PC.</summary>
+/// <param name="Game">The table entry.</param>
+/// <param name="ResolvedPath">Its save folder as the engine expands it, or null when the template does not expand here.</param>
+/// <param name="Exists">Whether that folder is there: the only meaning of "found on this PC".</param>
+internal sealed record KnownGamePlace(KnownGame Game, string? ResolvedPath, bool Exists);
 
 /// <summary>
 /// The one seam between the view models and Core. A view model depends on this interface and never on
@@ -89,6 +107,15 @@ internal interface IShellEngine
     /// <summary>Lists a game's archives under <paramref name="backupRoot"/>, newest first.</summary>
     ArchiveListing ListArchives(string? backupRoot, GameId game);
 
+    /// <summary>
+    /// Deletes one backup of <paramref name="game"/>, and only one the listing of that game holds now: the path has to equal a
+    /// listed one, ignoring case. A game the catalog does not hold, or a path that is not listed, is <see cref="ErrorCode.ArchiveNotFound"/>;
+    /// an archive folder that cannot be listed is <see cref="ErrorCode.ArchiveUnreadable"/>; a backup folder that cannot be worked out
+    /// keeps its own error. In each of these nothing is deleted. It checks no restore journal: that is the caller's rule (D-02). Call it
+    /// inside a queued operation of kind <see cref="OperationKind.Delete"/>.
+    /// </summary>
+    Task<Result<string>> DeleteArchiveAsync(CatalogLoad catalog, GameId game, string archivePath, CancellationToken cancellationToken);
+
     /// <summary>Expands the backup root of a loaded catalog next to the catalog file.</summary>
     Result<string> ResolveBackupRoot(CatalogLoad load);
 
@@ -100,6 +127,18 @@ internal interface IShellEngine
 
     /// <summary>Checks one game and returns its report; nothing is thrown for a file problem, a cancel throws <see cref="OperationCanceledException"/>.</summary>
     Task<StatusReport> CheckStatusAsync(CatalogLoad catalog, GameId game, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Expands the save folder of every entry of the known-games table and looks whether it is there (APP-13). It reads no
+    /// registry and no installation record, and it writes nothing. The work runs on the thread pool.
+    /// </summary>
+    Task<IReadOnlyList<KnownGamePlace>> ProbeKnownGamesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Looks which games of the known-games table have save data on this PC and are not in <paramref name="catalog"/> yet (APP-13). It
+    /// opens no save file and writes nothing. <paramref name="progress"/> is called on the walking threads and has to return at once.
+    /// </summary>
+    Task<ScanResult> ScanKnownGamesAsync(CatalogLoad catalog, IProgress<ScanProgress>? progress, CancellationToken cancellationToken);
 
     /// <summary>Expands a save folder template as the engine does, or null when it does not expand on this PC.</summary>
     string? ResolveSaveFolder(string template);
@@ -122,9 +161,16 @@ internal interface IShellEngine
     /// <summary>
     /// Looks at <paramref name="folderText"/> as the new save folder of <paramref name="game"/>: expands it, walks it for the count and
     /// size, and checks it against the backup folder of <paramref name="catalog"/> with the candidate in place of the game's own folder,
-    /// as the writer does before it accepts the change. Reads only; call it off the UI thread.
+    /// as the writer does before it accepts the change. A <paramref name="game"/> the list does not hold is checked as one more game,
+    /// which is how Add a game asks before the game exists. Reads only; call it off the UI thread.
     /// </summary>
     Task<SaveFolderProbe> ProbeSaveFolderAsync(CatalogLoad catalog, GameId game, string folderText, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Whether <paramref name="saveFolder"/> as the save folder of <paramref name="game"/> overlaps the backup folder: the comparison
+    /// <see cref="ProbeSaveFolderAsync"/> makes, without the walk of the folder.
+    /// </summary>
+    Task<bool> OverlapsBackupFolderAsync(CatalogLoad catalog, GameId game, string saveFolder, CancellationToken cancellationToken);
 
     /// <summary>
     /// What the new backup folder lacks of the archives the old one holds for <paramref name="games"/>, on resolved paths, and what the old

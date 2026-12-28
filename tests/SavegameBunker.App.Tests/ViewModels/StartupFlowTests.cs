@@ -66,6 +66,28 @@ public sealed class StartupFlowTests(StaHost host)
     private static CatalogProblem Damaged(CatalogProblemKind kind, string? subject, int position, int? line) => new(kind, subject, position, line);
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-311")]
+    public async Task The_status_bar_names_the_backup_folder_while_the_recovery_question_is_open()
+    {
+        var engine = new FakeEngine(("alpha", "Alpha Quest")) { Scan = new(false, []), BackupRootTemplate = "C:/fake/my-backups" };
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        using ShellViewModel owned = shell;
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        dialogs.WhileOpen = (_, token) => release.Task.WaitAsync(token);
+
+        Task start = shell.StartAsync();
+        await UntilAsync(ui, () => dialogs.Requests.Count == 1);
+
+        // The recovery notice is up and holds the check of the games, which brings the free space.
+        Assert.Equal(Strings.Recovery_ListFailed_Title, dialogs.Requests[0].Title);
+        Assert.Contains("my-backups", shell.StatusBar.FolderText, StringComparison.Ordinal);
+        Assert.Contains("my-backups", shell.StatusBar.BackupsGoTo, StringComparison.Ordinal);
+
+        release.SetResult();
+        await FinishAsync(start, ui, engine);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-185")]
     public async Task The_start_runs_load_then_the_list_report_then_the_sweep_and_a_held_step_holds_the_later_ones()
     {
@@ -400,7 +422,7 @@ public sealed class StartupFlowTests(StaHost host)
         await FinishAsync(shell.StartAsync(), ui, engine);
 
         DialogRequest reminder = Assert.Single(dialogs.Requests);
-        Assert.Equal(Strings.Band_Needs_One, reminder.Title);
+        Assert.Equal("1 game needs a backup", reminder.Title);
         Assert.Equal(Strings.Reminder_Body_One, Assert.Single(reminder.Body));
         Assert.Equal(Strings.Band_BackUp_One, reminder.Buttons[0].Text);
     }

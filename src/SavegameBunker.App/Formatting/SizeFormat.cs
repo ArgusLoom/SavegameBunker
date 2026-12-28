@@ -15,7 +15,7 @@ internal static class SizeFormat
     /// <summary>
     /// KB below 1 MB, MB below 1 GB, GB below 1 TB and TB from there: one decimal below 10 ("4.7 MB"), none from
     /// 10 up ("640 MB"), rounded away from zero. A value that rounds up to 1024 of a unit is reported in the
-    /// next one, so 1,048,575 bytes reads "1.0 MB", not "1024 KB". The decimal separator is the one of
+    /// next one, so 1,048,575 bytes reads "1.0 MB", not "1024 KB", and a file of a few bytes reads "0.1 KB". The decimal separator is the one of
     /// <paramref name="culture"/>; the unit texts come from <c>Strings.resx</c>.
     /// </summary>
     /// <param name="bytes">The size.</param>
@@ -34,7 +34,8 @@ internal static class SizeFormat
             unit++;
         }
 
-        double oneDecimal = Math.Round(value, 1, MidpointRounding.AwayFromZero);
+        // A few bytes are not nothing: only 0 reads "0.0 KB".
+        double oneDecimal = Math.Max(Math.Round(value, 1, MidpointRounding.AwayFromZero), bytes > 0 ? 0.1 : 0);
         string number = oneDecimal < 10
             ? oneDecimal.ToString("0.0", culture)
             : Math.Round(value, MidpointRounding.AwayFromZero).ToString("0", culture);

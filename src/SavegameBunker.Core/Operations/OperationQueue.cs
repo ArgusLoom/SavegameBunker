@@ -171,12 +171,14 @@ public sealed class OperationQueue
     /// Asks the running operation to stop: <see cref="OperationState.CancelRequested"/> becomes true in one new
     /// state and the body's token is cancelled. Asking again, or while idle, changes nothing. In the
     /// <see cref="QueuePhase.Finishing"/> phase the request is recorded but the token stays live, because the
-    /// body is past the point where stopping is safe (a restore swapping the save folder).
+    /// body is past the point where stopping is safe (a restore swapping the save folder). A user operation that still waits for a
+    /// pre-empted sweep to stop is what the caller means, so it is cancelled too: its body starts with a cancelled token.
     /// </summary>
     public void CancelCurrent()
     {
         lock (_gate)
         {
+            _pendingUser?.Cancel();
             if (_running is not { } running || _current.CancelRequested)
             {
                 return;
@@ -218,7 +220,8 @@ public sealed class OperationQueue
             _drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         }
 
-        Publish(new OperationState(0, slot.Id, slot.Request.Kind, QueuePhase.Running, null, false, _clock.GetUtcNow()));
+        // The token is cancelled already when the cancel came while the operation waited for a sweep.
+        Publish(new OperationState(0, slot.Id, slot.Request.Kind, QueuePhase.Running, null, slot.Token.IsCancellationRequested, _clock.GetUtcNow()));
     }
 
     private void Launch(Slot slot) => _ = Task.Run(() => RunAsync(slot));

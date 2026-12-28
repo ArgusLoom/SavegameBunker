@@ -169,4 +169,14 @@ public sealed class GameIdTests
 
         Assert.True(created >= ValidIds.Count, "The valid ids themselves must be created.");
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-030")]
+    public void A_very_long_name_derives_an_id_that_can_be_a_folder_name()
+    {
+        string derived = GameId.Derive(new string('a', 99) + " " + new string('b', 300));
+
+        Assert.Equal(new string('a', 99), derived);
+        Assert.True(GameId.IsValid(derived));
+    }
 }

@@ -282,6 +282,9 @@ public sealed class StatusSweepTests
         await shell.SweepSettled.WaitAsync(Timeout, Ct);
         ui.RunPending();
         Assert.True(Row(shell, "g2").CanBackUp);
+        Assert.Equal([BandAction.ChooseBackupFolder, BandAction.BackUpGames], shell.Band.Buttons.Select(button => button.Action));
+        Assert.Equal(5, shell.Band.BackUpCount);
+        Assert.True(shell.BackUpGamesCommand.CanExecute(null));
 
         shell.Rows.SelectedRow = Row(shell, "g1");
         shell.BackUpCommand.Execute(null);
@@ -296,6 +299,30 @@ public sealed class StatusSweepTests
         Assert.All(shell.Rows.Rows, row => Assert.Equal(GameStateKind.Never, row.State.Kind));
         Assert.All(shell.Rows.Rows, row => Assert.True(row.CanBackUp));
         Assert.Equal(2, engine.CheckCalls("g1"));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-137")]
+    public async Task While_the_backup_folder_is_missing_the_band_backs_up_every_game_with_saves_in_one_run()
+    {
+        FakeEngine engine = Five();
+        engine.Presence = BackupRootPresence.FolderMissing;
+        engine.StatusResult = game => engine.Presence == BackupRootPresence.FolderMissing
+            ? Reports.Of(StatusVerdictKind.BackupFolderNotAvailable, game: game.Value)
+            : Reports.Of(StatusVerdictKind.UpToDate, newest: new DateTime(2026, 12, 1), game: game.Value);
+        engine.DuringBackUp = (_, _) => engine.Presence = BackupRootPresence.Available;
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadAsync(engine);
+        await shell.SweepSettled.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+
+        shell.BackUpGamesCommand.Execute(null);
+        for (int i = 0; i < 500 && shell.Rows.Rows.Any(row => row.State.Kind != GameStateKind.Current); i++)
+        {
+            await Task.Delay(10, Ct);
+            ui.RunPending();
+        }
+
+        Assert.All(shell.Rows.Rows, row => Assert.Equal(GameStateKind.Current, row.State.Kind));
     }
 
     [Fact]

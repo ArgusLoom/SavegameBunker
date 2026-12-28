@@ -171,7 +171,7 @@ internal sealed class BackupActions
         List<BulkCandidate> candidates = [];
         foreach (RowViewModel row in rows)
         {
-            var candidate = new BulkCandidate(row.Name, VerdictOf(row.State.Kind), row.Activity != RowActivity.None, IsSelected: true);
+            var candidate = new BulkCandidate(row.Name, VerdictOf(row), row.Activity != RowActivity.None, IsSelected: true);
             byCandidate[candidate] = row;
             candidates.Add(candidate);
         }
@@ -180,8 +180,10 @@ internal sealed class BackupActions
     }
 
     // The kinds that need a backup map to their verdict; every other state maps to a verdict that needs none (BackupNeed.Of says no).
-    private static StatusVerdictKind VerdictOf(GameStateKind kind) => kind switch
+    // While the backup folder isn't there yet, no backup exists in it, so a game that can be backed up was never backed up there (PA-14).
+    private static StatusVerdictKind VerdictOf(RowViewModel row) => row.State.Kind switch
     {
+        GameStateKind.Unknown when row.State.Reason == GameStateReason.RootMissing && row.CanBackUp => StatusVerdictKind.NeverBackedUp,
         GameStateKind.Changed => StatusVerdictKind.Changed,
         GameStateKind.Partial => StatusVerdictKind.LastBackupPartial,
         GameStateKind.NotFullyChecked => StatusVerdictKind.NotFullyChecked,

@@ -1,3 +1,4 @@
+using System.Reflection;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
@@ -138,6 +139,23 @@ public sealed class CatalogFaultTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-CATALOG-069")]
+    public async Task A_replace_that_cost_the_games_list_leaves_the_new_list_in_its_hidden_file()
+    {
+        var (_, newBytes) = await DryRunAsync();
+        Reset();
+        var files = DispatchProxy.Create<IFileOperations, LosingFiles>();
+        ((LosingFiles)(object)files).Lost = _world.CatalogPath;
+
+        var result = await FirstSaveAsync(files, Ct);
+
+        Assert.Equal(ErrorCode.CatalogWriteFailed, result.Error!.Code);
+        Assert.False(File.Exists(_world.CatalogPath));
+        var left = Assert.Single(Directory.EnumerateFiles(_world.CatalogDirectory, "*", new EnumerationOptions { AttributesToSkip = 0 }), path => !path.EndsWith(".bak", StringComparison.Ordinal));
+        Assert.Equal(newBytes, await File.ReadAllBytesAsync(left, Ct));
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-CATALOG-062")]
     public async Task A_cancel_after_the_catalog_is_replaced_still_saves_and_the_next_save_is_not_refused()
     {
@@ -183,5 +201,26 @@ public sealed class CatalogFaultTests : IDisposable
             Assert.DoesNotContain(_world.CatalogFolderFiles(), name => name.EndsWith(".tmp", StringComparison.Ordinal));
             Assert.Equal(original, await _world.ReadAsync(Ct));
         }
+    }
+}
+
+// The real file operations, but the replace of one file removes it and then fails, as Windows can.
+#pragma warning disable CA1812, CA1852 // DispatchProxy makes the instances and derives from this class at run time.
+internal class LosingFiles : DispatchProxy
+#pragma warning restore CA1812, CA1852
+{
+    private readonly PhysicalFileOperations _real = new(TimeProvider.System);
+
+    public string Lost { get; set; } = string.Empty;
+
+    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+    {
+        if (targetMethod!.Name == nameof(IFileOperations.ReplaceFileAsync) && (string)args![1]! == Lost)
+        {
+            File.Delete(Lost);
+            return Task.FromException(new IOException("The replacement file could not be renamed."));
+        }
+
+        return targetMethod.Invoke(_real, args);
     }
 }

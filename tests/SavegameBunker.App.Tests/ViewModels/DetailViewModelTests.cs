@@ -316,6 +316,54 @@ public sealed class DetailViewModelTests
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-318")]
+    public async Task A_backup_dated_in_the_future_says_why_it_is_last()
+    {
+        var engine = new FakeEngine(("g1", "Iron Meridian"))
+        {
+            Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Now.AddHours(-1)), Reports.Archive(game.Value, Now.AddYears(5))]),
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine);
+
+        await SelectAsync(shell, ui, "g1");
+
+        Assert.Equal([null, Strings.Detail_Backup_AheadNote], shell.Detail.Backups.Select(entry => entry.Note));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-314")]
+    public async Task A_long_list_of_backups_is_shown_a_page_at_a_time_and_keeps_its_length_when_it_is_read_again()
+    {
+        var engine = new FakeEngine(("g1", "Iron Meridian"), ("g2", "Lantern Road"))
+        {
+            Listing = game => new ArchiveListing(true, [.. Enumerable.Range(0, game.Value == "g1" ? 120 : 50).Select(i => Reports.Archive(game.Value, Now.AddHours(-i)))]),
+        };
+        (ShellViewModel shell, ManualDispatcher ui) = await LoadedAsync(engine);
+        await SelectAsync(shell, ui, "g1");
+        DetailViewModel detail = shell.Detail;
+
+        Assert.Equal(120, detail.Backups.Count);
+        Assert.Equal(detail.Backups.Take(50), detail.ShownBackups);
+        Assert.Equal(Fmt(Strings.Detail_Backups_ShowOlder, "70"), detail.ShowOlderText);
+
+        detail.ShowOlderCommand.Execute(null);
+        detail.Relist(GameId.Create("g1")!);
+        await detail.ListingTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        Assert.Equal(detail.Backups.Take(100), detail.ShownBackups);
+
+        detail.ShowOlderCommand.Execute(null);
+        Assert.Equal(detail.Backups, detail.ShownBackups);
+        Assert.Null(detail.ShowOlderText);
+
+        await SelectAsync(shell, ui, "g2");
+        Assert.Equal(50, detail.ShownBackups.Count);
+        Assert.Null(detail.ShowOlderText);
+        await SelectAsync(shell, ui, "g1");
+        Assert.Equal(50, detail.ShownBackups.Count);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-130")]
     public async Task A_backup_brings_its_archive_into_the_pane_without_a_refresh()
     {
@@ -337,5 +385,42 @@ public sealed class DetailViewModelTests
         Assert.Single(shell.Detail.Backups);
         Assert.Null(shell.Detail.NoBackupsText);
         Assert.Equal(GameStateKind.Current, shell.Rows.Rows.Single().State.Kind);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-327")]
+    public async Task The_result_of_another_game_and_a_new_age_leave_the_buttons_of_the_pane_alone()
+    {
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(new DateTimeOffset(2026, 12, 17, 12, 0, 0, TimeSpan.Zero));
+        DateTime taken = clock.GetLocalNow().DateTime.AddMinutes(-2);
+        var engine = new FakeEngine(("g1", "Iron Meridian"), ("g2", "Beta Run"))
+        {
+            StatusResult = game => Reports.Of(StatusVerdictKind.UpToDate, newest: taken, game: game.Value),
+            Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, taken)]),
+        };
+        var ui = new ManualDispatcher();
+        using ShellViewModel shell = ShellRig.Create(engine, ui, clock, "C:/fake/games.json");
+        await shell.LoadAsync(Ct);
+        ui.RunPending();
+        await engine.Queue.Drained.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        await SelectAsync(shell, ui, "g1");
+        shell.Rows.SetLeftovers(GameId.Create("g1")!, [new LeftoverNotice("C:/fake/saves/g1.old", FromThisRestore: false)]);
+        await shell.Detail.ListingTask.WaitAsync(Timeout, Ct);
+        ui.RunPending();
+        IReadOnlyList<DetailNotice> notices = shell.Detail.Notices;
+        BackupEntry entry = Assert.Single(shell.Detail.ShownBackups);
+        string age = entry.AgeText;
+        int rebuilt = 0;
+        shell.Detail.ShownBackups.CollectionChanged += (_, _) => rebuilt++;
+
+        shell.Rows.Complete(GameId.Create("g2")!, StatusChecked.Of(Reports.Of(StatusVerdictKind.Changed, newest: taken, game: "g2")));
+        clock.Advance(TimeSpan.FromMinutes(5));
+        ui.RunPending();
+
+        Assert.Same(notices, shell.Detail.Notices);
+        Assert.Equal(0, rebuilt);
+        Assert.Same(entry, shell.Detail.ShownBackups[0]);
+        Assert.NotEqual(age, entry.AgeText);
     }
 }

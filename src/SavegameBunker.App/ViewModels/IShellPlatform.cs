@@ -21,6 +21,12 @@ internal enum OpenOutcome
 /// <param name="Detail">The system's reason for a failure, or null.</param>
 internal sealed record OpenResult(OpenOutcome Outcome, string? Detail = null);
 
+/// <summary>The answer of <see cref="IShellPlatform.OpenGuide"/>: what happened and which copy of the user guide it was.</summary>
+/// <param name="Outcome">What happened.</param>
+/// <param name="Online">True when no offline copy was found and the guide on the web was the target.</param>
+/// <param name="Detail">The reason for a failure, or null.</param>
+internal sealed record GuideOpen(OpenOutcome Outcome, bool Online, string? Detail = null);
+
 /// <summary>The kind of drive a folder is on, for a status line only; nothing decides on it.</summary>
 internal enum DriveKind
 {
@@ -61,10 +67,29 @@ internal interface IShellPlatform
     /// </summary>
     OpenResult OpenInEditor(string path);
 
+    /// <summary>
+    /// Opens <paramref name="url"/> in the default browser. Only an address under https://www.pcgamingwiki.com/ is opened; any other
+    /// answers <see cref="OpenOutcome.NotFound"/> and starts nothing (BHV-UI-043).
+    /// </summary>
+    OpenResult OpenHttps(string url);
+
+    /// <summary>
+    /// Opens the user guide: the offline copy beside the app in the language Windows runs in, else the same guide on the project's
+    /// web page. Nothing but that help index file or an address under the guide's site is ever started (BHV-UI-052). Reads the disk,
+    /// so a caller asks it off the UI thread.
+    /// </summary>
+    GuideOpen OpenGuide();
+
+    /// <summary>Puts <paramref name="text"/> on the clipboard; false when another program holds it. Called on the UI thread.</summary>
+    bool CopyText(string text);
+
     /// <summary>True when <paramref name="path"/> is a file that exists now. Reads the disk, so a caller asks it off the UI thread.</summary>
     bool FileExists(string path);
 
-    /// <summary>Asks for a folder, starting at <paramref name="startFolder"/>; null when the user cancels.</summary>
+    /// <summary>Where the picker for the backup folder starts when no folder is typed, or null. Reads the drives, so a caller asks it off the UI thread.</summary>
+    string? SuggestBackupStartFolder();
+
+    /// <summary>Asks for a folder, starting at <paramref name="startFolder"/>, or where Windows was last when it is null; null when the user cancels.</summary>
     Task<string?> PickFolderAsync(string title, string? startFolder);
 
     /// <summary>The drive <paramref name="folder"/> is on, for display; null when it cannot be told. Never read for a decision.</summary>

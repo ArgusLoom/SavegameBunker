@@ -689,11 +689,11 @@
     <comment>Added to the blocked band title when more games need a backup; {0} is the count (UI-SPEC section 4).</comment>
   </data>
   <data name="Band_Needs_One" xml:space="preserve">
-    <value>1 game has play that isn't backed up</value>
+    <value>1 game needs a backup</value>
     <comment>Band title when one game needs a backup (UI-SPEC section 4).</comment>
   </data>
   <data name="Band_Needs_Many" xml:space="preserve">
-    <value>{0} games have play that isn't backed up</value>
+    <value>{0} games need a backup</value>
     <comment>Band title when several games need a backup; {0} is the count (UI-SPEC section 4).</comment>
   </data>
   <data name="Band_Unknown_One" xml:space="preserve">
@@ -736,13 +736,9 @@
     <value>Games list: {0}</value>
     <comment>Status bar text of the games list; {0} is the file name (UI-SPEC section 7).</comment>
   </data>
-  <data name="Phase8_NotAvailable" xml:space="preserve">
-    <value>Not available yet</value>
-    <comment>Tooltip and hint of an entry point that a later phase builds (Add game, Find games, Remove from list, Theme) and of a button whose flow a later plan of this phase adds (PA-01).</comment>
-  </data>
   <data name="Shell_AddGame" xml:space="preserve">
     <value>Add game</value>
-    <comment>List footer button (UI-SPEC section 5). Disabled until Phase 8.</comment>
+    <comment>List footer button (UI-SPEC section 5); opens Add a game.</comment>
   </data>
   <data name="Shell_FindGames" xml:space="preserve">
     <value>Find games</value>
@@ -780,6 +776,14 @@
     <value>newest first</value>
     <comment>Caption next to the Backups heading (UI-SPEC section 6).</comment>
   </data>
+  <data name="Detail_Backup_AheadNote" xml:space="preserve">
+    <value>Dated in the future, so it is listed last. The clock was probably wrong.</value>
+    <comment>Under a backup dated more than a day after the clock, which the list puts last. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="Detail_Backups_ShowOlder" xml:space="preserve">
+    <value>Show older backups ({0} more)</value>
+    <comment>Button under the list of backups; {0} is how many are not shown. Draft for the owner to confirm.</comment>
+  </data>
   <data name="Detail_Multi_Hint" xml:space="preserve">
     <value>Ctrl+click or Shift+click in the list to change the selection</value>
     <comment>Hint of the multi view (UI-SPEC section 6).</comment>
@@ -802,7 +806,7 @@
   </data>
   <data name="List_AddGameEllipsis" xml:space="preserve">
     <value>Add game…</value>
-    <comment>Second button of the no-match message; opens Add a game in Phase 8 (UI-SPEC section 5).</comment>
+    <comment>Second button of the no-match message; opens Add a game (UI-SPEC section 5).</comment>
   </data>
   <data name="Group_Collapse" xml:space="preserve">
     <value>Collapse {0}</value>
@@ -826,7 +830,7 @@
   </data>
   <data name="FirstRun_Add" xml:space="preserve">
     <value>Add a game manually…</value>
-    <comment>Second button of the first-run centre; its flow is Phase 8 (UI-SPEC section 11).</comment>
+    <comment>Second button of the first-run centre; opens Add a game (UI-SPEC section 11).</comment>
   </data>
   <data name="FirstRun_Hint" xml:space="preserve">
     <value>You can also drop a save folder onto this window.</value>
@@ -846,7 +850,7 @@
   </data>
   <data name="Menu_RemoveFromList" xml:space="preserve">
     <value>Remove from list…</value>
-    <comment>Row menu item; its flow is Phase 8 (UI-SPEC section 8).</comment>
+    <comment>Row menu item (UI-SPEC section 8).</comment>
   </data>
   <data name="Menu_Refresh" xml:space="preserve">
     <value>Refresh</value>
@@ -858,7 +862,7 @@
   </data>
   <data name="Menu_Theme" xml:space="preserve">
     <value>Theme</value>
-    <comment>Caption of the theme entries of the Settings menu; the switch is Phase 8 (UI-SPEC section 7).</comment>
+    <comment>Caption of the theme entries of the Settings menu; the entries under it choose the theme for this run (UI-SPEC section 7).</comment>
   </data>
   <data name="Menu_ThemeFollow" xml:space="preserve">
     <value>Follow Windows</value>
@@ -893,7 +897,7 @@
     <comment>The games list has no editor; {0} is the path (BHV-UI-028).</comment>
   </data>
   <data name="Open_Failed" xml:space="preserve">
-    <value>Could not open {0}: {1}</value>
+    <value>Couldn't open {0}: {1}</value>
     <comment>The shell could not open a path; {0} is the path, {1} the system's reason (BHV-UI-028).</comment>
   </data>
   <data name="Snackbar_Dismiss" xml:space="preserve">
@@ -1413,7 +1417,7 @@
     <comment>Title of the recovery dialog (UI-SPEC section 9).</comment>
   </data>
   <data name="Recovery_What" xml:space="preserve">
-    <value>SavegameBunker closed while it was restoring {0} from the {1} backup ({2}).</value>
+    <value>SavegameBunker closed while it was restoring {0} from the {1} backup. The restore started {2}.</value>
     <comment>{0} game, {1} date of the backup, {2} date and time the restore began.</comment>
   </data>
   <data name="Recovery_Safe" xml:space="preserve">
@@ -1571,6 +1575,26 @@
   <data name="SaveFolder_FoundEmpty" xml:space="preserve">
     <value>Folder found · no files in it yet</value>
     <comment>Live check of a save folder that exists and holds no file. Phase 7 draft.</comment>
+  </data>
+  <data name="SaveFolder_Shared" xml:space="preserve">
+    <value>{0} already uses this folder, a folder in it or one around it. A restore of one game can replace the saves of the other.</value>
+    <comment>Warning under a save folder that can be used and that another game of the list uses too, or that overlaps its save folder; {0} is that game. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="SaveFolder_DriveRoot" xml:space="preserve">
+    <value>This is the top of a drive or share. Backups work, but nothing can be restored to it.</value>
+    <comment>Warning under a save folder that is the root of a drive. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="SaveFolder_WholeFolder" xml:space="preserve">
+    <value>This is a whole Windows folder, not the folder of one game. A restore replaces everything in it.</value>
+    <comment>Warning under a save folder that is, or holds, Documents, Saved Games, AppData or the user profile. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="SaveFolder_IsFile" xml:space="preserve">
+    <value>This is a file. Choose the folder it is in.</value>
+    <comment>Live check of a save folder: the path leads to a file. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="FolderChoice_Variable" xml:space="preserve">
+    <value>SavegameBunker can't use a path with {0} in it.</value>
+    <comment>Status line for a folder path with a %name% that is not one of the known variables; {0} is that part. Draft for the owner to confirm.</comment>
   </data>
   <data name="SaveFolder_Missing" xml:space="preserve">
     <value>This folder isn't there.</value>
@@ -1744,13 +1768,13 @@
     <value>The file {0} is not there any more.</value>
     <comment>Tooltip of the disabled Reopen entry when the recorded file is gone; {0} is its path. Phase 7 draft wording.</comment>
   </data>
-  <data name="About_Title" xml:space="preserve">
-    <value>About SavegameBunker</value>
-    <comment>Title of the About dialog (UI-SPEC section 9).</comment>
-  </data>
   <data name="About_Name" xml:space="preserve">
     <value>SavegameBunker</value>
-    <comment>The product name, first in the heading of the About dialog.</comment>
+    <comment>The product name, the title of the About dialog.</comment>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>First part of the line under the title of the About dialog; {0} is the version. Left out when the build has none.</comment>
   </data>
   <data name="About_Sentence" xml:space="preserve">
     <value>Copies your game saves to a folder you choose and puts them back when you ask. No account, nothing to install.</value>
@@ -1761,12 +1785,40 @@
     <comment>Build date in the About dialog; {0} is the date as the release build stamped it. Left out when the build has none.</comment>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© ArgusLoom</value>
+    <value>© 2026 ArgusLoom</value>
     <comment>Copyright part of the About dialog's second line.</comment>
   </data>
   <data name="About_LogFolder" xml:space="preserve">
-    <value>Open the log folder</value>
+    <value>Open log folder</value>
     <comment>Link in the About dialog that opens the folder of the log file (UI-SPEC section 9, APP-10).</comment>
+  </data>
+  <data name="About_Guide" xml:space="preserve">
+    <value>User guide</value>
+    <comment>Link in the About dialog that opens the user guide (UI-SPEC section 9, APP-13).</comment>
+  </data>
+  <data name="About_GuideOpened" xml:space="preserve">
+    <value>Opened the user guide.</value>
+    <comment>Line in the About dialog after the offline guide beside the app was opened.</comment>
+  </data>
+  <data name="About_GuideOnline" xml:space="preserve">
+    <value>Opened the online user guide.</value>
+    <comment>Line in the About dialog after the guide on the web was opened.</comment>
+  </data>
+  <data name="About_GuideFailed" xml:space="preserve">
+    <value>Couldn't open the user guide: {0}</value>
+    <comment>Line in the About dialog, in the error colour; {0} is the reason the system gave.</comment>
+  </data>
+  <data name="About_Copy" xml:space="preserve">
+    <value>Copy version</value>
+    <comment>Link in the About dialog that copies the version for a problem report.</comment>
+  </data>
+  <data name="About_Copied" xml:space="preserve">
+    <value>Version copied.</value>
+    <comment>Line in the About dialog after the version was copied.</comment>
+  </data>
+  <data name="About_CopyFailed" xml:space="preserve">
+    <value>Couldn't copy: another program is using the clipboard.</value>
+    <comment>Line in the About dialog, in the error colour.</comment>
   </data>
   <data name="About_Close" xml:space="preserve">
     <value>Close</value>
@@ -1796,12 +1848,291 @@
     <value>The log has the details. If it happens again, include it when you report the problem.</value>
     <comment>Muted closing sentence of the unexpected-error dialog (UI-SPEC artboard 39). Phase 7 draft.</comment>
   </data>
-  <data name="Crash_ShowDetails" xml:space="preserve">
-    <value>Show details</value>
+  <data name="Crash_OpenLogFolder" xml:space="preserve">
+    <value>Open log folder</value>
     <comment>Button of the unexpected-error dialog that opens the log folder and leaves the dialog open.</comment>
   </data>
   <data name="Crash_Close" xml:space="preserve">
     <value>Close</value>
     <comment>The default button of the unexpected-error dialog; it only dismisses.</comment>
+  </data>
+  <data name="AddGame_Title" xml:space="preserve">
+    <value>Add a game</value>
+    <comment>Title of the Add a game dialog (UI-SPEC section 9).</comment>
+  </data>
+  <data name="AddGame_NameLabel" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label of the name field of the Add a game dialog.</comment>
+  </data>
+  <data name="AddGame_FolderLabel" xml:space="preserve">
+    <value>Save folder</value>
+    <comment>Label of the folder field of the Add a game dialog (artboard 29).</comment>
+  </data>
+  <data name="AddGame_Add" xml:space="preserve">
+    <value>Add game</value>
+    <comment>Button of the Add a game dialog that writes the game to the games list.</comment>
+  </data>
+  <data name="AddGame_Unusable" xml:space="preserve">
+    <value>SavegameBunker couldn't turn that name into a save-folder name — add a letter or number to it.</value>
+    <comment>Error line under the name field of the Add a game dialog: the name gives no usable id.</comment>
+  </data>
+  <data name="AddGame_Similar" xml:space="preserve">
+    <value>A game with a very similar name is already in your list. Try a slightly different name.</value>
+    <comment>Error line under the name field of the Add a game dialog: the id of the name is taken.</comment>
+  </data>
+  <data name="AddGame_BackupsWaiting_One" xml:space="preserve">
+    <value>Your backup folder already holds 1 backup under this name. It will show up with this game.</value>
+    <comment>Line under the name field of the Add a game dialog: an archive of a removed game is there. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="AddGame_BackupsWaiting_Many" xml:space="preserve">
+    <value>Your backup folder already holds {0} backups under this name. They will show up with this game.</value>
+    <comment>Line under the name field of the Add a game dialog: {0} archives of a removed game are there. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="AddGame_Saved" xml:space="preserve">
+    <value>Added {0}.</value>
+    <comment>Snackbar after a game was added; {0} is the game.</comment>
+  </data>
+  <data name="AddGame_PickTitle" xml:space="preserve">
+    <value>Choose the save folder of the new game</value>
+    <comment>Title of the folder picker opened from the Add a game dialog.</comment>
+  </data>
+  <data name="AddGame_FolderFound" xml:space="preserve">
+    <value>{0} · folder found</value>
+    <comment>Second line of a suggestion in Add a game: {0} is the save folder, which exists.</comment>
+  </data>
+  <data name="AddGame_NoFolderYet" xml:space="preserve">
+    <value>{0} · no folder yet</value>
+    <comment>Second line of a suggestion in Add a game: {0} is the save folder, which does not exist.</comment>
+  </data>
+  <data name="AddGame_AlsoKnownAs" xml:space="preserve">
+    <value>also known as {0}</value>
+    <comment>Line of a suggestion in Add a game when the typed text matched an alias; {0} is the alias.</comment>
+  </data>
+  <data name="AddGame_InYourList" xml:space="preserve">
+    <value>In your list</value>
+    <comment>Mark of a suggestion for a game the games list already holds.</comment>
+  </data>
+  <data name="AddGame_MoreMatches" xml:space="preserve">
+    <value>{0} of {1} matches · keep typing to narrow it down</value>
+    <comment>Last line of the suggestion list; {0} is how many are shown, {1} how many match.</comment>
+  </data>
+  <data name="AddGame_NoMatch" xml:space="preserve">
+    <value>No known game matches. You can still add it by choosing its save folder.</value>
+    <comment>The one row of the suggestion list when nothing matches.</comment>
+  </data>
+  <data name="AddGame_NotSavedYet" xml:space="preserve">
+    <value>This folder doesn't exist yet. That's fine if the game hasn't saved yet.</value>
+    <comment>Line under the folder field of Add a game when the folder of a taken suggestion does not exist yet.</comment>
+  </data>
+  <data name="AddGame_WikiLink" xml:space="preserve">
+    <value>Look up the save location on PCGamingWiki</value>
+    <comment>Link of the Add a game and Change save folder dialogs that looks the game up on PCGamingWiki.</comment>
+  </data>
+  <data name="Wiki_Tooltip" xml:space="preserve">
+    <value>Find game on PCGamingWiki</value>
+    <comment>Tooltip of the PCGamingWiki link.</comment>
+  </data>
+  <data name="Wiki_Refused" xml:space="preserve">
+    <value>SavegameBunker can only open PCGamingWiki in the browser.</value>
+    <comment>Line under the PCGamingWiki link when an address was refused.</comment>
+  </data>
+  <data name="Wiki_Failed" xml:space="preserve">
+    <value>Couldn't open PCGamingWiki: {0}</value>
+    <comment>Line under the PCGamingWiki link when the browser could not be opened; {0} is the reason from Windows.</comment>
+  </data>
+  <data name="Drop_Overlay" xml:space="preserve">
+    <value>Drop to add this save folder as a game</value>
+    <comment>Card shown over the window while a folder is dragged onto it; the path of the folder is under it.</comment>
+  </data>
+  <data name="Remove_Title" xml:space="preserve">
+    <value>Remove {0} from the list?</value>
+    <comment>Title of the Remove from list question; {0} is the game.</comment>
+  </data>
+  <data name="Remove_Body" xml:space="preserve">
+    <value>Nothing is deleted. The saves stay in {0} and the backups stay in {1}.</value>
+    <comment>{0} is the save folder, {1} the backup folder of the game.</comment>
+  </data>
+  <data name="Remove_BodyNoBackups" xml:space="preserve">
+    <value>Nothing is deleted. The saves stay in {0}.</value>
+    <comment>{0} is the save folder; used when no backup folder can be worked out.</comment>
+  </data>
+  <data name="Remove_Confirm" xml:space="preserve">
+    <value>Remove from list</value>
+    <comment>The button that removes the game from the games list.</comment>
+  </data>
+  <data name="Remove_Saved" xml:space="preserve">
+    <value>Removed {0} from the list. Saves and backups were not deleted.</value>
+    <comment>Message after the removal; {0} is the game.</comment>
+  </data>
+  <data name="Find_ScanningTitle" xml:space="preserve">
+    <value>Looking for games on this PC</value>
+    <comment>Title of the dialog of a running scan.</comment>
+  </data>
+  <data name="Find_Progress" xml:space="preserve">
+    <value>{0} of {1} known games checked · {2} found so far</value>
+    <comment>Line of the scanning dialog; {0} checked, {1} the size of the bundled table, {2} found.</comment>
+  </data>
+  <data name="Find_Checking" xml:space="preserve">
+    <value>Checking {0}…</value>
+    <comment>Line under the bar of the scanning dialog; {0} is the game.</comment>
+  </data>
+  <data name="Find_ResultsTitle" xml:space="preserve">
+    <value>Find games on this PC</value>
+    <comment>Title of the results of a scan.</comment>
+  </data>
+  <data name="Find_AddOne" xml:space="preserve">
+    <value>Add 1 game</value>
+    <comment>Button that adds the one ticked game.</comment>
+  </data>
+  <data name="Find_AddMany" xml:space="preserve">
+    <value>Add {0} games</value>
+    <comment>Button that adds the ticked games; {0} is their number.</comment>
+  </data>
+  <data name="Find_Added" xml:space="preserve">
+    <value>Added {0} games.</value>
+    <comment>Snackbar after several games were added; {0} is their number.</comment>
+  </data>
+  <data name="Find_Played" xml:space="preserve">
+    <value>played {0}</value>
+    <comment>When a found game was last played; {0} is a relative time such as "3 days ago".</comment>
+  </data>
+  <data name="AddGame_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Add the game when it has finished.</value>
+    <comment>Tooltip of Add game while another operation runs (UI-SPEC section 12.8). Phase 8 draft.</comment>
+  </data>
+  <data name="Find_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Choose Find games again when it has finished.</value>
+    <comment>Snackbar when the scan or its write could not start.</comment>
+  </data>
+  <data name="Find_NothingTitle" xml:space="preserve">
+    <value>No new games found</value>
+    <comment>Said when a scan has no new game to offer.</comment>
+  </data>
+  <data name="Find_Found" xml:space="preserve">
+    <value>{0} games with save data found</value>
+  </data>
+  <data name="Find_Found_One" xml:space="preserve">
+    <value>1 game with save data found</value>
+  </data>
+  <data name="Find_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Find_SelectNone" xml:space="preserve">
+    <value>Select none</value>
+  </data>
+  <data name="Find_Already" xml:space="preserve">
+    <value>Already in your list {0}</value>
+  </data>
+  <data name="Find_AlreadyNote" xml:space="preserve">
+    <value>Not added again.</value>
+  </data>
+  <data name="Find_LeftOut" xml:space="preserve">
+    <value>Left out {0}</value>
+  </data>
+  <data name="Find_LeftOutShared" xml:space="preserve">
+    <value>Shares its save folder with another game</value>
+  </data>
+  <data name="Find_NothingBody" xml:space="preserve">
+    <value>{0} known games checked.</value>
+  </data>
+  <data name="Find_NothingBody_One" xml:space="preserve">
+    <value>1 known game checked.</value>
+  </data>
+  <data name="Find_NothingReason" xml:space="preserve">
+    <value>No save data for a game that could be added was found.</value>
+  </data>
+  <data name="Find_TakenTitle" xml:space="preserve">
+    <value>Added {0} games</value>
+  </data>
+  <data name="Find_TakenTitle_One" xml:space="preserve">
+    <value>Added 1 game</value>
+  </data>
+  <data name="Find_TakenTitle_Nothing" xml:space="preserve">
+    <value>Nothing was added</value>
+  </data>
+  <data name="Find_TakenBody" xml:space="preserve">
+    <value>Already in your list:</value>
+  </data>
+  <data name="Find_LeftOutBody" xml:space="preserve">
+    <value>Not added:</value>
+    <comment>Body of the report when a pick was left out because of the backup folder; one line per game follows.</comment>
+  </data>
+  <data name="Find_LeftOutOverlap" xml:space="preserve">
+    <value>{0} · its save folder and your backup folder overlap</value>
+    <comment>One line of that report; {0} is the game. Phase 8 draft.</comment>
+  </data>
+  <data name="Find_LeftOutTaken" xml:space="preserve">
+    <value>{0} · already in your list</value>
+    <comment>One line of that report; {0} is the game. Phase 8 draft.</comment>
+  </data>
+  <data name="Find_Cancelled" xml:space="preserve">
+    <value>Scan cancelled.</value>
+  </data>
+  <data name="Edit_Again_AddGames_One" xml:space="preserve">
+    <value>Please add the game again.</value>
+  </data>
+  <data name="Delete_Title" xml:space="preserve">
+    <value>Delete the backup from {0}?</value>
+    <comment>Title of the question before one backup is deleted; {0} is the date and time of the backup.</comment>
+  </data>
+  <data name="Delete_Body" xml:space="preserve">
+    <value>This permanently deletes the {0} backup of {1} from {2}. It can't be undone.</value>
+    <comment>The question before a delete: {0} the size, {1} the game, {2} the folder of the backup.</comment>
+  </data>
+  <data name="Delete_BodyOthers" xml:space="preserve">
+    <value>Your other backups and your current saves are not affected.</value>
+    <comment>The muted second sentence of the delete question.</comment>
+  </data>
+  <data name="Delete_BodyOthersNoSaves" xml:space="preserve">
+    <value>Your other backups are not affected.</value>
+    <comment>The muted second sentence of the delete question while the game has no saves on this PC. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="Delete_OnlyBackup" xml:space="preserve">
+    <value>This is the only backup of {0}. Your current saves are not affected.</value>
+    <comment>Second line of the delete question for the last backup; {0} is the game. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="Delete_OnlyBackupNoSaves" xml:space="preserve">
+    <value>This is the only backup of {0}, and there are no saves on this PC. After this, nothing is left to restore.</value>
+    <comment>Second line of the delete question for the last backup of a game with no saves; {0} is the game. Draft for the owner to confirm.</comment>
+  </data>
+  <data name="Delete_Confirm" xml:space="preserve">
+    <value>Delete backup</value>
+    <comment>The red button of the delete question.</comment>
+  </data>
+  <data name="Delete_Done" xml:space="preserve">
+    <value>Deleted the backup from {0}.</value>
+    <comment>Snackbar after a delete; {0} is the date and time of the backup.</comment>
+  </data>
+  <data name="Delete_LockedTitle" xml:space="preserve">
+    <value>A restore of {0} is unfinished</value>
+    <comment>Title of the refusal to delete while a restore of the game is open (D-02); {0} is the game.</comment>
+  </data>
+  <data name="Delete_LockedBody" xml:space="preserve">
+    <value>Its backups can't be deleted while that restore is unfinished, because one of them may be the only copy of the saves it replaced. To deal with that restore, close SavegameBunker and start it again.</value>
+    <comment>Body of that refusal.</comment>
+  </data>
+  <data name="Delete_CannotCheckTitle" xml:space="preserve">
+    <value>Backups of {0} can't be deleted right now</value>
+    <comment>Title of the refusal when the journals cannot be read; {0} is the game.</comment>
+  </data>
+  <data name="Delete_CannotCheckBody" xml:space="preserve">
+    <value>SavegameBunker couldn't check whether a restore of this game is unfinished, so it deletes nothing. Close SavegameBunker and start it again: it then says what it couldn't read.</value>
+    <comment>Body of that refusal.</comment>
+  </data>
+  <data name="Delete_Failed_Title" xml:space="preserve">
+    <value>The backup of {0} wasn't deleted</value>
+    <comment>Title of the dialog when a delete failed; {0} is the game. The body names the cause.</comment>
+  </data>
+  <data name="Delete_NoAccess" xml:space="preserve">
+    <value>SavegameBunker couldn't get at the file. Check that you may delete files in the backup folder, then try again.</value>
+    <comment>Body of that dialog when access was denied or the folder could not be listed. Phase 8 draft.</comment>
+  </data>
+  <data name="Delete_Busy" xml:space="preserve">
+    <value>SavegameBunker is busy. Delete the backup again when it has finished.</value>
+    <comment>Snackbar when the delete could not start because something else runs.</comment>
+  </data>
+  <data name="Delete_Tip" xml:space="preserve">
+    <value>Delete the backup from {0}</value>
+    <comment>Tooltip and automation name of the delete button of a backup; {0} is the date and time of the backup.</comment>
   </data>
 </root>

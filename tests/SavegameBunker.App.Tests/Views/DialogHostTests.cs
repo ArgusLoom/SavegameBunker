@@ -54,6 +54,64 @@ public sealed class DialogHostTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-321")]
+    public async Task A_dialog_has_the_same_gap_of_24_on_every_side_and_a_border_of_one()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Three(), Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            var library = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialog>().Single();
+            Border box = Visuals.All(library).OfType<Border>().Single(border => border.Effect is not null && border.IsAncestorOf(dialog));
+            Point at = dialog.TranslatePoint(default, box);
+            double edge = box.BorderThickness.Left;
+            Assert.Equal(1, edge);
+            Assert.Equal(24, at.X - edge, 1.0);
+            Assert.Equal(24, at.Y - edge, 1.0);
+            Assert.Equal(24, box.ActualWidth - edge - at.X - dialog.ActualWidth, 1.0);
+            Assert.Equal(24, box.ActualHeight - edge - at.Y - dialog.ActualHeight, 1.0);
+
+            // The surface the library paints behind the content reaches the border: no second frame inside the dialog.
+            Border[] surfaces = [.. Visuals.All(library).OfType<Border>()
+                .Where(border => border != box && border.IsVisible && border.Background is not null && box.IsAncestorOf(border) && !dialog.IsAncestorOf(border)
+                    && border.ActualHeight > dialog.ActualHeight / 2)];
+            Assert.NotEmpty(surfaces);
+            Assert.All(surfaces, surface =>
+            {
+                Assert.Equal(box.ActualWidth - (2 * edge), surface.ActualWidth, 1.0);
+                Assert.Equal(box.ActualHeight - (2 * edge), surface.ActualHeight, 1.0);
+            });
+            await ClickAsync(rig, dialog, "cancel");
+            await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-263")]
+    public async Task A_dialog_is_rounded_at_all_four_corners()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Three(), Ct);
+            ShellDialog dialog = await ShownAsync(rig);
+
+            // The library paints the dialog with surfaces around and behind its content. Each one is round at the bottom as at the top.
+            var box = Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialog>().Single();
+            List<CornerRadius> rounded = [.. Visuals.All(box).OfType<Border>()
+                .Where(border => border.IsVisible && border.Background is not null && !dialog.IsAncestorOf(border) && border.CornerRadius.TopLeft > 0)
+                .Select(border => border.CornerRadius)];
+            Assert.NotEmpty(rounded);
+            Assert.All(rounded, corners => Assert.Equal(new CornerRadius(corners.TopLeft), corners));
+            await ClickAsync(rig, dialog, "cancel");
+            await answer.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-249")]
     public async Task The_button_Enter_presses_is_the_one_accent_button_of_a_dialog()
     {
@@ -125,6 +183,34 @@ public sealed class DialogHostTests(StaHost host)
             dialog = await ShownAsync(rig);
             Key(Visuals.Get<FrameworkElement>(dialog, "DialogBody"), System.Windows.Input.Key.Escape);
             Assert.Equal("later", await escape.WaitAsync(TimeSpan.FromSeconds(30), Ct));
+        });
+    }
+
+    // A click on a free spot of the dialog takes the focus out of the content.
+    [Theory]
+    [Trait("Behavior", "BHV-UI-148")]
+    [InlineData("frame")]
+    [InlineData("host")]
+    [InlineData("window")]
+    public async Task Esc_dismisses_the_dialog_also_when_the_focus_is_outside_its_content(string focused)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(new FakeEngine(("alpha", "Alpha Quest")));
+            Task<string> answer = rig.Dialogs.ShowAsync(Three(), Ct);
+            await ShownAsync(rig);
+
+            FrameworkElement target = focused switch
+            {
+                "frame" => Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialog>().Single(),
+                "host" => Visuals.All(rig.Window).OfType<Wpf.Ui.Controls.ContentDialogHost>().Single(),
+                _ => rig.Window,
+            };
+            Key(target, System.Windows.Input.Key.Escape);
+            await rig.SettleAsync();
+
+            Assert.True(answer.IsCompleted, "Esc did not close the dialog.");
+            Assert.Equal("cancel", await answer);
         });
     }
 

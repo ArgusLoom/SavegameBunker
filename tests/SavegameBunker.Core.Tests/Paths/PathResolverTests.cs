@@ -119,4 +119,23 @@ public sealed class PathResolverTests
         Assert.Equal(ErrorCode.PathUnresolvedVariable, result.Error?.Code);
         Assert.Equal([token], result.Error!.Arguments);
     }
+
+    [Fact]
+    [Trait("Behavior", "BHV-PATHS-031")]
+    public void A_path_that_depends_on_the_current_directory_is_never_resolved_through_it()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: windows-paths drive letters exist only on Windows");
+        }
+
+        PathResolver resolver = ResolverWith(Path.Combine(Root, "Documents"));
+        string drive = Environment.CurrentDirectory[..2];
+
+        Assert.Equal(drive + @"\", resolver.Resolve(drive, baseDirectory: null).Value);
+        Assert.Equal(drive + @"\", resolver.Resolve(drive, baseDirectory: Root).Value);
+        Assert.Equal(ErrorCode.PathNotAbsolute, resolver.Resolve(drive + "saves", baseDirectory: null).Error?.Code);
+        Assert.Equal(ErrorCode.PathNotAbsolute, resolver.Resolve(drive + "saves", baseDirectory: Root).Error?.Code);
+        Assert.Equal(ErrorCode.PathNotAbsolute, resolver.Resolve("/saves", baseDirectory: null).Error?.Code);
+    }
 }

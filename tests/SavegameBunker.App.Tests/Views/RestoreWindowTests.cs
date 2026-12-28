@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
@@ -7,6 +8,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
+using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
@@ -144,6 +146,10 @@ public sealed class RestoreWindowTests(StaHost host)
             await rig.SettleAsync();
 
             var bar = Visuals.Get<Border>(rig.Window, "SnackbarBorder");
+
+            // A colour of its own: on the colour of the detail pane the message is easily missed.
+            Assert.Same(Application.Current.Resources["SavegameBunkerSnackBrush"], bar.Background);
+            Assert.Same(Application.Current.Resources["SavegameBunkerAccentBrush"], bar.BorderBrush);
             foreach (string name in (string[])["SnackbarText", "SnackbarAction", "SnackbarDismiss"])
             {
                 var part = Visuals.Get<FrameworkElement>(rig.Window, name);
@@ -290,6 +296,280 @@ public sealed class RestoreWindowTests(StaHost host)
             Key(Visuals.Get<FrameworkElement>(dialog, "DialogBody"), System.Windows.Input.Key.Enter);
             await rig.UntilAsync(() => Open(rig) is null && engine.Queue.Current.Kind is null);
             Assert.Single(engine.RestoreLog);
+        });
+    }
+
+    // ---- delete one backup (BHV-UI-291)
+
+    private static System.Windows.Controls.Button[] DeleteButtons(Window window) =>
+        [.. Visuals.All(window).OfType<System.Windows.Controls.Button>().Where(button => AutomationProperties.GetAutomationId(button) == "BackupDeleteButton")];
+
+    private static System.Windows.Controls.Button DialogButton(ShellDialog dialog, string id) =>
+        Visuals.All(dialog).OfType<System.Windows.Controls.Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:" + id);
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-291")]
+    public async Task Every_backup_has_a_delete_button_named_for_its_date()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games();
+            engine.Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Newest), Reports.Archive(game.Value, Newest.AddDays(-31))]);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count == 2);
+
+            System.Windows.Controls.Button[] buttons = DeleteButtons(rig.Window);
+            Assert.Equal(2, buttons.Length);
+            foreach (System.Windows.Controls.Button button in buttons)
+            {
+                string expected = Fmt(Strings.Delete_Tip, ((BackupEntry)button.DataContext).DateText);
+                Assert.Equal(expected, button.ToolTip);
+                Assert.Equal(expected, AutomationProperties.GetName(button));
+                Assert.True(ToolTipService.GetShowOnDisabled(button));
+                Assert.True(button.IsVisible && button.IsEnabled && button.Focusable);
+                Assert.NotNull(button.FocusVisualStyle);
+                Assert.Equal(Wpf.Ui.Controls.SymbolRegular.Delete24, Visuals.All(button).OfType<Wpf.Ui.Controls.SymbolIcon>().FirstOrDefault()?.Symbol);
+            }
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-293")]
+    public async Task The_more_button_says_in_its_tooltip_whose_actions_it_opens()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            using WindowRig rig = await WindowRig.OpenAsync(Games());
+            await SelectAlphaAsync(rig);
+
+            System.Windows.Controls.Button more = Visuals.Get<System.Windows.Controls.Button>(rig.Window, "DetailMoreButton");
+            Assert.Equal(Fmt(Strings.Detail_MoreActions, "Alpha Quest"), more.ToolTip);
+            Assert.Equal(more.ToolTip, AutomationProperties.GetName(more));
+        });
+    }
+
+    [Theory]
+    [InlineData(Wpf.Ui.Appearance.ApplicationTheme.Light)]
+    [InlineData(Wpf.Ui.Appearance.ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-292")]
+    public async Task The_delete_question_wears_the_red_of_the_theme_and_the_trash_icon(Wpf.Ui.Appearance.ApplicationTheme theme)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            SavegameBunker.App.Infrastructure.ThemeTokens.Attach(Application.Current);
+            Wpf.Ui.Appearance.ApplicationTheme before = Wpf.Ui.Appearance.ApplicationThemeManager.GetAppTheme();
+            Wpf.Ui.Appearance.ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            try
+            {
+                using WindowRig rig = await WindowRig.OpenAsync(Games());
+                await SelectAlphaAsync(rig);
+                await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count > 0);
+                System.Windows.Media.Color bad = Token("SavegameBunkerBadBrush");
+
+                // Twice: an icon that one button keeps would be missing on the next.
+                for (int i = 0; i < 2; i++)
+                {
+                    Invoke(DeleteButtons(rig.Window)[0]);
+                    ShellDialog dialog = await ShownAsync(rig);
+                    var button = (Wpf.Ui.Controls.Button)DialogButton(dialog, "delete");
+                    await rig.SettleAsync();
+
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)button.Background).Color);
+                    Assert.Equal(Token("SavegameBunkerOnBadBrush"), ((System.Windows.Media.SolidColorBrush)button.Foreground).Color);
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)button.MouseOverBackground).Color);
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)button.PressedBackground).Color);
+                    Assert.Equal(Wpf.Ui.Controls.SymbolRegular.Delete24, Visuals.All(button).OfType<Wpf.Ui.Controls.SymbolIcon>().FirstOrDefault()?.Symbol);
+
+                    Wpf.Ui.Controls.SymbolIcon icon = Visuals.All(dialog).OfType<Wpf.Ui.Controls.SymbolIcon>().First(candidate => candidate.Name == "DialogIcon");
+                    Assert.Equal(Wpf.Ui.Controls.SymbolRegular.Warning24, icon.Symbol);
+                    Assert.Equal(bad, ((System.Windows.Media.SolidColorBrush)icon.Foreground).Color);
+
+                    Invoke(DialogButton(dialog, "cancel"));
+                    await rig.UntilAsync(() => Open(rig) is null && rig.Shell.FlowTask.IsCompleted);
+                }
+            }
+            finally
+            {
+                Wpf.Ui.Appearance.ApplicationThemeManager.Apply(before, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            }
+        });
+
+        static System.Windows.Media.Color Token(string key) => ((System.Windows.Media.SolidColorBrush)Application.Current.FindResource(key)).Color;
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-307")]
+    public async Task A_delete_Add_game_or_Find_games_button_that_is_off_while_a_backup_runs_says_why()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games();
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => DeleteButtons(rig.Window) is [{ IsEnabled: true }]);
+            System.Windows.Controls.Button add = Visuals.Get<System.Windows.Controls.Button>(rig.Window, "AddGameButton");
+            System.Windows.Controls.Button find = Visuals.Get<System.Windows.Controls.Button>(rig.Window, "FindGamesButton");
+            string tip = (string)DeleteButtons(rig.Window)[0].ToolTip;
+            Assert.Null(add.ToolTip);
+            Assert.Null(find.ToolTip);
+            Assert.Equal(1, DeleteButtons(rig.Window)[0].Opacity);
+            FakeEngine.Gate hold = engine.HoldBackUp("alpha");
+
+            rig.Shell.BackUpCommand.Execute(null);
+            await hold.Entered.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.UntilAsync(() => DeleteButtons(rig.Window) is [{ IsEnabled: false }]);
+
+            Assert.Equal(Strings.Delete_Busy, DeleteButtons(rig.Window)[0].ToolTip);
+            Assert.Equal(0.4, DeleteButtons(rig.Window)[0].Opacity);
+            Assert.False(add.IsEnabled);
+            Assert.False(find.IsEnabled);
+            Assert.Equal(Strings.AddGame_Busy, add.ToolTip);
+            Assert.Equal(Strings.Find_Busy, find.ToolTip);
+            Assert.True(ToolTipService.GetShowOnDisabled(add) && ToolTipService.GetShowOnDisabled(find));
+
+            hold.Release();
+            await rig.UntilAsync(() => engine.Queue.Current.Kind is null && DeleteButtons(rig.Window) is [{ IsEnabled: true }]);
+            Assert.Equal(tip, DeleteButtons(rig.Window)[0].ToolTip);
+            Assert.Null(add.ToolTip);
+            Assert.Null(find.ToolTip);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-310")]
+    public async Task The_second_sentence_of_the_delete_question_follows_the_first_after_8()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games();
+            engine.Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Newest), Reports.Archive(game.Value, Newest.AddDays(-31))]);
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => rig.Shell.Detail.Backups.Count > 0);
+
+            Invoke(DeleteButtons(rig.Window)[0]);
+            ShellDialog dialog = await ShownAsync(rig);
+            await rig.SettleAsync();
+
+            var note = Visuals.Get<System.Windows.Controls.TextBlock>(dialog, "DialogNote");
+            Assert.Equal(Strings.Delete_BodyOthers, note.Text);
+            var first = Visuals.All(Visuals.Get<FrameworkElement>(dialog, "DialogBody")).OfType<System.Windows.Controls.TextBlock>().Last();
+            double gap = note.TranslatePoint(default, dialog).Y - first.TranslatePoint(new Point(0, first.ActualHeight), dialog).Y;
+            Assert.Equal(8, gap, 0.6);
+
+            Invoke(DialogButton(dialog, "cancel"));
+            await rig.UntilAsync(() => Open(rig) is null && rig.Shell.FlowTask.IsCompleted);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-291")]
+    public async Task The_delete_button_is_off_while_a_backup_runs()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games();
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => DeleteButtons(rig.Window) is [{ IsEnabled: true }]);
+            FakeEngine.Gate hold = engine.HoldBackUp("alpha");
+
+            rig.Shell.BackUpCommand.Execute(null);
+            await hold.Entered.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            await rig.UntilAsync(() => DeleteButtons(rig.Window) is [{ IsEnabled: false }]);
+
+            hold.Release();
+            await rig.UntilAsync(() => engine.Queue.Current.Kind is null && DeleteButtons(rig.Window) is [{ IsEnabled: true }]);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-291")]
+    [Trait("Behavior", "BHV-UI-307")]
+    public async Task The_delete_button_is_off_while_the_backup_folder_cannot_be_reached()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            FakeEngine engine = Games();
+            engine.Presence = BackupRootPresence.VolumeOffline;
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            await SelectAlphaAsync(rig);
+            await rig.UntilAsync(() => DeleteButtons(rig.Window).Length == 1);
+
+            Assert.False(DeleteButtons(rig.Window)[0].IsEnabled);
+            Assert.Equal(Strings.Reason_DriveOffline, DeleteButtons(rig.Window)[0].ToolTip);
+        });
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-291")]
+    public async Task A_click_on_delete_and_on_Delete_backup_removes_that_file_from_the_disk()
+    {
+        using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"));
+        host.Binding.Clear();
+        await host.InvokeAsync(async () =>
+        {
+            var engine = new ShellEngine(world.Engine);
+            var ui = new ManualDispatcher();
+            var gate = new CommandGate();
+            DialogHost dialogs = DialogHost.ForCurrentThread(gate);
+            using ShellViewModel shell = ShellRig.Create(engine, ui, TimeProvider.System, world.CatalogPath, gate: gate, dialogs: dialogs, log: world.Log);
+            var window = new MainWindow(shell, dialogs);
+            Visuals.ShowOffScreen(window);
+            try
+            {
+                async Task UntilAsync(Func<bool> condition)
+                {
+                    DateTime end = DateTime.UtcNow.AddSeconds(60);
+                    while (true)
+                    {
+                        ui.RunPending();
+                        await Visuals.SettleAsync(window);
+                        ui.RunPending();
+                        if (condition())
+                        {
+                            return;
+                        }
+
+                        Assert.True(DateTime.UtcNow < end, "The condition did not come true in 60 seconds.");
+                        await Task.Delay(10, Ct);
+                    }
+                }
+
+                bool Idle() => engine.Queue.Current.Kind is null && shell.Detail.ListingTask.IsCompleted;
+                await shell.LoadAsync(Ct);
+                await UntilAsync(() => shell.Rows.Rows.Count == 1 && Idle());
+                shell.Rows.SelectOnly(GameId.Create("alpha")!);
+                await UntilAsync(Idle);
+
+                // Two real backups of two different saves.
+                shell.BackUpCommand.Execute(null);
+                await UntilAsync(() => Idle() && shell.Detail.Backups.Count == 1);
+                await File.WriteAllTextAsync(Path.Combine(world.SaveFolder("alpha"), "second.sav"), "more", Ct);
+                await UntilAsync(() => Idle() && shell.BackUpCommand.CanExecute(null));
+                shell.BackUpCommand.Execute(null);
+                await UntilAsync(() => Idle() && shell.Detail.Backups.Count == 2);
+                string newer = shell.Detail.Backups[0].Archive.FullPath;
+                string older = shell.Detail.Backups[1].Archive.FullPath;
+                await UntilAsync(() => Idle() && DeleteButtons(window).Length == 2);
+
+                Invoke(DeleteButtons(window).Single(button => ((BackupEntry)button.DataContext).Archive.FullPath == older));
+                await UntilAsync(() => Visuals.All(window).OfType<ShellDialog>().Any(shown => shown.IsLoaded));
+                Assert.True(File.Exists(older));
+                Invoke(DialogButton(Visuals.All(window).OfType<ShellDialog>().Single(), "delete"));
+                await UntilAsync(() => shell.FlowTask.IsCompleted && Idle() && DeleteButtons(window).Length == 1);
+
+                Assert.False(File.Exists(older));
+                Assert.True(File.Exists(newer));
+                Assert.Equal(newer, Assert.Single(shell.Detail.Backups).Archive.FullPath);
+                Assert.True(shell.Snackbar.IsVisible);
+                Assert.Empty(host.Binding.Errors);
+            }
+            finally
+            {
+                window.CloseWithoutAsking();
+            }
         });
     }
 }

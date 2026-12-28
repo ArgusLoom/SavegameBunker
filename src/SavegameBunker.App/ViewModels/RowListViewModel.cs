@@ -140,6 +140,9 @@ internal sealed class RowListViewModel : ObservableObject
     /// <summary>Every row, visible or not, in the order the list shows them: group, urgency, name, id. A bulk run takes its games in this order.</summary>
     internal IReadOnlyList<RowViewModel> InListOrder => [.. _all.Order(Comparer<RowViewModel>.Create(Compare))];
 
+    /// <summary>True while the last probe found the backup folder; false before the first probe and without one (UI-SPEC section 12.2).</summary>
+    internal bool BackupFolderReachable => _root == BackupRootPresence.Available;
+
     /// <summary>True while an interrupted restore of <paramref name="game"/> is still open (R-01).</summary>
     internal bool IsRestoreLocked(GameId game) => _restoreLocked.Contains(game);
 
@@ -241,8 +244,27 @@ internal sealed class RowListViewModel : ObservableObject
         }
 
         _filled |= _all.Count > 0;
+
+        // A list that was read again can rename the focused game out of the search.
+        DropHiddenSelection();
         OnPropertyChanged(nameof(SearchPlaceholder));
         OnPropertyChanged(nameof(TotalCount));
+        RebuildGroups();
+    }
+
+    /// <summary>
+    /// Takes every game out, before another games list is shown: a game of the same id there is another game, so nothing the session
+    /// knew of this one may stay on its row. The locks of interrupted restores stay, as in <see cref="Load"/>.
+    /// </summary>
+    internal void Clear()
+    {
+        SelectedGameId = null;
+        foreach (RowViewModel row in _all.ToList())
+        {
+            Remove(row);
+        }
+
+        _filled = false;
         RebuildGroups();
     }
 
@@ -475,7 +497,8 @@ internal sealed class RowListViewModel : ObservableObject
             return;
         }
 
-        foreach (GameId id in _bulkIds)
+        GameId[] marked = [.. _bulkIds.Where(id => _byId.TryGetValue(id, out RowViewModel? row) && row.Activity != RowActivity.None)];
+        foreach (GameId id in marked)
         {
             SetActivity(id, RowActivity.None, null);
         }
@@ -484,6 +507,12 @@ internal sealed class RowListViewModel : ObservableObject
         _bulkDone.Clear();
         _bulkStarted = false;
         _activeGame = null;
+
+        // Whoever counts the games that are not busy, such as the caption of several selected games, counts again.
+        foreach (GameId id in marked)
+        {
+            StateApplied?.Invoke(this, id);
+        }
     }
 
     /// <summary>Shows the percent of the running backup on its row; nothing changes when no backup runs.</summary>
@@ -632,12 +661,24 @@ internal sealed class RowListViewModel : ObservableObject
     {
         GameId? successor = _selectedGameId == row.Id ? SuccessorOf(row) : null;
         bool wasSelected = _selectedGameId == row.Id;
+        bool wasTicked = row.IsChecked;
         _all.Remove(row);
         _byId.Remove(row.Id);
         Rows.Remove(row);
         if (wasSelected)
         {
             SelectedGameId = successor;
+        }
+
+        if (wasTicked)
+        {
+            // A multi-select is two games or more: one tick alone ends, and the selection is the focused game again.
+            if (_all.Count(other => other.IsChecked) < 2)
+            {
+                _all.ForEach(other => other.SetChecked(false));
+            }
+
+            NotifySelection();
         }
     }
 
@@ -665,12 +706,18 @@ internal sealed class RowListViewModel : ObservableObject
             Place(row);
         }
 
+        DropHiddenSelection();
+        RebuildGroups();
+    }
+
+    // A game the search hides is not focused any more, so clearing the search does not bring it back as the target of a shortcut
+    // (UI-SPEC section 12.1, D-04).
+    private void DropHiddenSelection()
+    {
         if (_selectedGameId is { } selected && !Rows.Any(row => row.Id == selected))
         {
             SelectedGameId = null;
         }
-
-        RebuildGroups();
     }
 
     private bool Matches(RowViewModel row) =>

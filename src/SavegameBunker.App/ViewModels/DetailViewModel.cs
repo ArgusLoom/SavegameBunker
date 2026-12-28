@@ -1,6 +1,9 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SavegameBunker.App.Formatting;
 using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Properties;
@@ -33,7 +36,34 @@ internal enum DetailMode
 /// <param name="Note">What the backup is for this session, such as "your saves from before the restore"; null for none (D-06).</param>
 /// <param name="IsNewest">True for the backup Ctrl+R restores, so its tooltip says so (UI-SPEC section 12.8).</param>
 /// <param name="RestoreTip">The tooltip of its Restore button when nothing disables it.</param>
-internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText, string? Note = null, bool IsNewest = false, string RestoreTip = "");
+internal sealed record BackupEntry(StoredArchive Archive, string AgeText, string DateText, string SizeText, string? Note = null, bool IsNewest = false, string RestoreTip = "") : INotifyPropertyChanged
+{
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Line 1: the age, relative ("14 days ago"). It moves on in place, so the buttons of the row stay the same ones.</summary>
+    public string AgeText { get; private set; } = AgeText;
+
+    /// <summary>Takes the age of <paramref name="other"/> when nothing else differs; false when it is another entry.</summary>
+    internal bool TryReword(BackupEntry other)
+    {
+        if (Archive != other.Archive || DateText != other.DateText || SizeText != other.SizeText || Note != other.Note || IsNewest != other.IsNewest || RestoreTip != other.RestoreTip)
+        {
+            return false;
+        }
+
+        if (AgeText != other.AgeText)
+        {
+            AgeText = other.AgeText;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AgeText)));
+        }
+
+        return true;
+    }
+
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => DateText;
+}
 
 /// <summary>How serious a notice in the detail pane is; the view turns it into the InfoBar's own severity.</summary>
 internal enum NoticeSeverity
@@ -74,7 +104,11 @@ internal sealed record DetailNotice(
     string? ActionText = null,
     string? ActionPath = null,
     NoticeAction Action = NoticeAction.OpenFolder,
-    string? LinkText = null);
+    string? LinkText = null)
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Message;
+}
 
 /// <summary>One game of the multi view.</summary>
 /// <param name="Id">The game.</param>
@@ -84,7 +118,11 @@ internal sealed record DetailNotice(
 /// <param name="StateText">Its state, in the short words of the list.</param>
 /// <param name="Tone">The colour role of its state.</param>
 /// <param name="SizeText">The size of its save data, or Checking… / a dash.</param>
-internal sealed record MultiEntry(GameId Id, string Name, string Monogram, int HueIndex, string StateText, GameStateTone Tone, string SizeText);
+internal sealed record MultiEntry(GameId Id, string Name, string Monogram, int HueIndex, string StateText, GameStateTone Tone, string SizeText)
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Name + ", " + StateText;
+}
 
 /// <summary>
 /// The detail pane's view model: it reads the selected row and its list of backups and gives plain values, so the view
@@ -99,6 +137,10 @@ internal sealed partial class DetailViewModel : ObservableObject
 {
     // The multi view stacks this many tiles at most; the title says how many games there are.
     private const int MaxTiles = 3;
+
+    // How many backups the pane shows at first and adds with each press. Every one is a drawn row with two buttons, and the list is as
+    // long as the player's history.
+    private const int BackupsPerPage = 50;
 
     // How many unreadable paths the note names before it counts the rest is GameStateText's rule (G9).
     private readonly IShellEngine _engine;
@@ -206,6 +248,13 @@ internal sealed partial class DetailViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<BackupEntry> Backups { get; private set; }
 
+    /// <summary>The newest of <see cref="Backups"/>, as many as the pane shows.</summary>
+    public ObservableCollection<BackupEntry> ShownBackups { get; } = [];
+
+    /// <summary>The text of the button that shows older backups, or null when all are shown.</summary>
+    [ObservableProperty]
+    public partial string? ShowOlderText { get; private set; }
+
     /// <summary>The sentence of the empty backups box, or null while there are backups or the list is not read yet.</summary>
     [ObservableProperty]
     public partial string? NoBackupsText { get; private set; }
@@ -274,9 +323,12 @@ internal sealed partial class DetailViewModel : ObservableObject
         }
     }
 
+    /// <summary>Forgets every remembered failure, because another games list is shown and its ids name other games.</summary>
+    internal void ForgetResults() => _failures.Clear();
+
     /// <summary>
-    /// Remembers what a restore of <paramref name="game"/> came to: a failure stays in the pane as an error notice with its reason until
-    /// the game's next restore ends well; every other end changes nothing here (UI-SPEC section 12.4 reasoning, as for a backup).
+    /// Remembers what a restore of <paramref name="game"/> came to: a failure, a stop before the swap and a cancel that left the restore
+    /// open stay in the pane as an error notice with the reason until the game's next restore ends well; every other end changes nothing here (UI-SPEC section 12.4 reasoning, as for a backup).
     /// </summary>
     internal void RecordRestoreResult(GameId game, string name, RestoreOutcome outcome)
     {
@@ -285,17 +337,51 @@ internal sealed partial class DetailViewModel : ObservableObject
         bool changed = outcome.Match(
             restored: _ => _failures.Remove(game),
             declined: _ => false,
-            stopped: _ => false,
+            stopped: stopped =>
+            {
+                _failures[game] = new DetailNotice(NoticeSeverity.Error, string.Join(" ", RestoreActions.StoppedLines(stopped)));
+                return true;
+            },
             failed: failed =>
             {
                 _failures[game] = new DetailNotice(NoticeSeverity.Error, string.Join(" ", RestoreActions.FailureLines(name, failed)));
                 return true;
             },
-            cancelled: _ => false);
+            cancelled: cancelled =>
+            {
+                if (cancelled.RecoveryPending)
+                {
+                    _failures[game] = new DetailNotice(NoticeSeverity.Error, Format(Strings.Restore_Pending, name));
+                }
+
+                return cancelled.RecoveryPending;
+            });
         if (changed && _shown == game)
         {
             Update(relist: false);
         }
+    }
+
+    // A list read again keeps what the player has opened; the next game starts with the first page.
+    partial void OnBackupsChanged(IReadOnlyList<BackupEntry> value)
+    {
+        int shown = Math.Max(BackupsPerPage, ShownBackups.Count);
+        ShownBackups.Clear();
+        ShowMore(shown);
+    }
+
+    [RelayCommand]
+    private void ShowOlder() => ShowMore(BackupsPerPage);
+
+    private void ShowMore(int count)
+    {
+        foreach (BackupEntry entry in Backups.Skip(ShownBackups.Count).Take(count).ToList())
+        {
+            ShownBackups.Add(entry);
+        }
+
+        int left = Backups.Count - ShownBackups.Count;
+        ShowOlderText = left > 0 ? Format(Strings.Detail_Backups_ShowOlder, SizeFormat.Count(left, CultureInfo.CurrentCulture)) : null;
     }
 
     // The engine and the listing may spell one path with different separators.
@@ -448,13 +534,29 @@ internal sealed partial class DetailViewModel : ObservableObject
             Format(leftover.FromThisRestore ? Strings.Restore_Leftover_Restored : Strings.Restore_Leftover_Earlier, row.Name, leftover.Path),
             Strings.Restore_OpenFolder,
             leftover.Path)));
-        Notices = notices;
+
+        // Only a real change: the view builds new buttons for a new list, and a click that began on an old one would be lost (BHV-UI-327).
+        if (!notices.SequenceEqual(Notices))
+        {
+            Notices = notices;
+        }
+
         _shown = row.Id;
         if (clearBackups)
         {
             _listing = null;
             Backups = [];
             NoBackupsText = null;
+        }
+    }
+
+    /// <summary>Reads the backups of <paramref name="game"/> again while it is the shown one; another game keeps its own list and read.</summary>
+    internal void Relist(GameId game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (_shown == game)
+        {
+            StartListing(game);
         }
     }
 
@@ -489,19 +591,29 @@ internal sealed partial class DetailViewModel : ObservableObject
         }
 
         CultureInfo culture = CultureInfo.CurrentCulture;
+        DateTimeOffset utcNow = _clock.GetUtcNow();
         DateTime now = _clock.GetLocalNow().DateTime;
         StoredArchive? newest = RestoreActions.NewestRestorable(listing.Archives);
-        Backups =
+        BackupEntry[] entries =
         [
             .. listing.Archives.Select(archive => new BackupEntry(
                 archive,
                 RelativeTimeFormat.Describe(archive.TakenAt, now, culture),
                 RelativeTimeFormat.Absolute(archive.TakenAt, culture),
                 SizeFormat.Describe(archive.SizeBytes, culture),
-                row.Restored?.SafetyCopyFile is { } safety && SamePath(safety, archive.FullPath) ? Strings.Detail_Backup_SafetyNote : null,
+                row.Restored?.SafetyCopyFile is { } safety && SamePath(safety, archive.FullPath)
+                    ? Strings.Detail_Backup_SafetyNote
+                    : ArchiveStore.IsDatedAhead(archive, utcNow) ? Strings.Detail_Backup_AheadNote : null,
                 ReferenceEquals(archive, newest),
                 ReferenceEquals(archive, newest) ? Strings.Detail_Backup_RestoreTipNewest : Strings.Detail_Backup_RestoreTip)),
         ];
+
+        // The same backups keep their entries, and with them the buttons the player may be on; only the ages move on.
+        if (entries.Length != Backups.Count || !Backups.Zip(entries).All(pair => pair.First.TryReword(pair.Second)))
+        {
+            Backups = entries;
+        }
+
         NoBackupsText = listing.Readable && listing.Archives.Count == 0 ? NoBackupsSentence(row) : null;
     }
 

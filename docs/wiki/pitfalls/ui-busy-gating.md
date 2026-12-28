@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why one row's action, a bulk run, a Refresh and a folder pick must gate each other through counted state that every command reads, and why a busy flag must be released on every exit path"
-last_verified: 2026-12-18
+last_verified: 2026-12-23
 status: stable
 applies_to: both
 sources:
@@ -58,8 +58,10 @@ Each command has its own enabled rule, and WPF re-reads it only when the command
 The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
 
 - Line 1, every command reads the same gate set: `CommandGateTests.Start_and_cancel_follow_the_table_for_every_kind_and_phase` writes the whole table out, and `CommandGateTests.An_open_dialog_refuses_every_start_over_an_idle_queue_and_a_running_sweep_and_leaves_cancel_alone` holds the dialog rule. Every start command is made by the one `CommandGate`; none has a rule of its own.
-- Line 2, a flipped gate raises a re-query for every command: `CommandGateTests.Every_refresh_raises_CanExecuteChanged_once_on_every_command_also_when_nothing_changed` and `CommandGateTests.A_change_of_the_open_flag_raises_every_command_and_the_same_value_raises_nothing`.
+  The commands of Phase 8 (2026-12-23), each off while something runs or a dialog is open: `MainWindowBindingTests.The_Add_a_game_entry_points_are_off_while_a_backup_runs_and_when_the_games_list_could_not_be_loaded` and `MainWindowBindingTests.Each_Add_a_game_entry_point_opens_the_dialog_and_the_others_are_off_while_it_is_open` (BHV-UI-257), `MainWindowBindingTests.Both_Find_games_entry_points_are_off_while_a_backup_runs_while_a_dialog_is_open_and_without_a_games_list` (BHV-UI-283), `RemoveGameFlowTests.Remove_from_list_is_off_without_a_row_while_something_runs_and_while_a_dialog_is_open` (BHV-UI-278) and `DeleteBackupFlowTests.The_delete_button_is_off_while_something_runs_and_while_a_dialog_is_open` (BHV-UI-288). The theme entries start nothing and stay usable while an operation runs (BHV-UI-294).
+- Line 2, a flipped gate raises a re-query for every command: `CommandGateTests.Every_refresh_raises_CanExecuteChanged_once_on_every_command_also_when_nothing_changed` and `CommandGateTests.A_change_of_the_open_flag_raises_every_command_and_the_same_value_raises_nothing`. In the window, the delete button of a backup goes off and on again around a backup: `RestoreWindowTests.The_delete_button_is_off_while_a_backup_runs` (2026-12-23).
 - Line 3, a busy flag is cleared on every exit path and a test forces the exception: `UiPitfallTests.An_exception_in_any_flow_leaves_no_command_disabled_afterwards` (BHV-UI-233) throws inside a backup, a bulk backup, a restore and a refresh and compares every command with its state before; `QueueBridgeTests.A_body_that_throws_ends_in_a_status_text_the_queue_is_idle_again_and_the_commands_are_enabled` holds the queue side.
+  Deferred for the flows of Phase 8 (2026-12-23): no test forces an exception inside Add a game, Remove from list, Find games or deleting a backup and then compares every command with its state before. These flows keep no busy flag of their own: they are gated by the queue state, which the queue test above covers, and by the open-dialog flag, which the dialog host clears in a `finally`. `FindGamesFlowTests.A_scan_that_fails_closes_its_dialog_and_is_reported_as_an_unexpected_error` holds that a failing scan is reported and writes nothing.
 
 ## Distilled from
 

@@ -98,6 +98,7 @@
                 Click="OnSettingsClick"
                 Content="{x:Static p:Strings.Shell_Settings}"
                 ContextMenu="{DynamicResource SettingsMenu}"
+                ContextMenuService.Placement="Top"
                 Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}">
                 <ui:Button.Icon>
                     <ui:SymbolIcon Symbol="Settings24" />

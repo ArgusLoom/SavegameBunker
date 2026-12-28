@@ -1,7 +1,7 @@
 ---
 type: pitfall
 description: "Why a CheckBox inside a read-only DataGrid cell template never writes its TwoWay binding back to the view model on its own, and the flush that fixes it"
-last_verified: 2026-12-18
+last_verified: 2026-12-23
 status: stable
 applies_to: both
 sources:
@@ -43,7 +43,9 @@ A `DataGrid` commits the bindings of a cell-template control only on incidental 
 The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 2026-12-18 unless a line says otherwise.
 
 - Line 1, no control in a read-only grid's cell template relies on the grid to commit: dismissed (2026-12-16, PA-20). The v2 list is a `ListView` with no edit mode and no `DataGrid` is in the app, so there is no cell template whose binding a grid has to commit; the tick is drawn from `RowViewModel.IsChecked`, which only the view model writes.
+  The results of Find games (2026-12-23) have a `CheckBox` per hit in an `ItemsControl`, not in a grid: `FindGamesViewTests.The_results_dialog_shows_each_hit_and_the_button_follows_the_ticks` unticks one and sees the add button follow (BHV-UI-280).
 - Line 2, a tick under a search filter survives the clear: `RowListViewModelTests.Tick_state_is_kept_per_game_id_hidden_ticked_games_stay_ticked_and_count_and_a_plain_click_ends_it`, and for a check result and a reload as well `MultiSelectStateTests.Ticks_survive_a_search_a_clear_the_results_of_a_check_and_a_reload` and, in a window, `MultiSelectStateTests.The_ticks_the_window_shows_are_the_ticks_of_the_view_model_after_a_search_and_a_clear` (BHV-UI-232).
+  Find games has no search filter; an open row under the results hides the list the same way. Deferred (2026-12-23): no test unticks a hit, opens a row, closes it and reads the tick again. The tick is view model state (`FindGamesHit.IsTicked`), and `FindGamesViewTests.The_results_dialog_has_two_closed_rows_for_what_was_left_out` holds only that the list comes back. Script item UIA-042 step 2 checks the tick by hand.
 
 ## Distilled from
 

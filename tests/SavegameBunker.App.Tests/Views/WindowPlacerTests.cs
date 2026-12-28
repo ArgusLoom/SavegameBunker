@@ -1,4 +1,5 @@
 using System.Windows;
+using SavegameBunker.App.Infrastructure;
 using SavegameBunker.App.Tests.Harness;
 using SavegameBunker.App.ViewModels;
 using SavegameBunker.App.Views;
@@ -21,7 +22,7 @@ public sealed class WindowPlacerTests(StaHost host)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static WindowPlacement Place(WindowPlacement? saved, Rect? screen = null, Rect? primary = null) =>
-        WindowPlacer.Place(saved, screen ?? Screen, primary ?? screen ?? Screen, Minimum, Normal);
+        WindowPlacer.Place(saved, [screen ?? Screen], primary ?? screen ?? Screen, Minimum, Normal);
 
     private static void AssertDefaultCentred(WindowPlacement placed, Rect screen)
     {
@@ -81,6 +82,37 @@ public sealed class WindowPlacerTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-220")]
+    public void A_place_whose_title_bar_is_above_the_screen_gives_the_default_although_its_lower_part_shows()
+    {
+        // Left on a screen above the first one, which is gone now: the last 50 units reach the screen, but nothing to drag the window by.
+        AssertDefaultCentred(Place(new WindowPlacement(100, -900, 1100, 950, false)), Screen);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-220")]
+    public void A_place_in_a_corner_that_no_screen_shows_gives_the_default()
+    {
+        Rect[] screens = [Screen, new Rect(1920, 0, 2560, 1440)];
+        var corner = new WindowPlacement(100, 1150, 1100, 600, false);
+        var beside = new WindowPlacement(2000, 1150, 1100, 600, false);
+
+        AssertDefaultCentred(WindowPlacer.Place(corner, screens, Screen, Minimum, Normal), Screen);
+        Assert.Equal(beside, WindowPlacer.Place(beside, screens, Screen, Minimum, Normal));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-220")]
+    public void The_screens_are_scaled_from_pixels_to_the_units_of_the_window()
+    {
+        Rect[] pixels = [new Rect(0, 0, 3840, 2160), new Rect(-1920, 0, 1920, 1080)];
+
+        Assert.Equal([new Rect(0, 0, 1920, 1080), new Rect(-960, 0, 960, 540)], Screens.Scale(pixels, new Rect(-960, 0, 2880, 1080)));
+        var all = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        Assert.Equal(all, Screens.InUnitsOf(all).Aggregate(Rect.Empty, Rect.Union));
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-220")]
     public void A_window_larger_than_the_screen_gives_the_default_size_centred()
     {
         AssertDefaultCentred(Place(new WindowPlacement(0, 0, 2500, 1500, false)), Screen);
@@ -131,7 +163,7 @@ public sealed class WindowPlacerTests(StaHost host)
             await File.WriteAllTextAsync(world.SettingsFile, json, Ct);
         }
 
-        return await SettingsKeeper.LoadAsync(world.Settings, world.Log, SettingsKeeper.LoadBound, TimeProvider.System, Ct);
+        return await SettingsKeeper.LoadAsync(world.Settings, world.Log, TimeSpan.FromSeconds(60), TimeProvider.System, Ct);
     }
 
     [Fact]

@@ -40,6 +40,16 @@ internal static class Visuals
         }
     }
 
+    /// <summary>True when the row that holds <paramref name="line"/> shows the error icon of a refusal or failure beside it.</summary>
+    public static bool HasErrorIconBeside(FrameworkElement line)
+    {
+        DependencyObject row = VisualTreeHelper.GetParent(line);
+        return Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(row))
+            .Select(index => VisualTreeHelper.GetChild(row, index))
+            .OfType<Wpf.Ui.Controls.SymbolIcon>()
+            .Any(icon => icon.IsVisible && icon.Symbol == Wpf.Ui.Controls.SymbolRegular.ErrorCircle24);
+    }
+
     /// <summary>Lets bindings, layout and rendering of everything queued so far finish.</summary>
     public static async Task SettleAsync(Window window)
     {

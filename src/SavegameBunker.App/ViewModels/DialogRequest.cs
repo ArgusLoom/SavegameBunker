@@ -13,6 +13,9 @@ internal enum DialogSeverity
 
     /// <summary>A failure.</summary>
     Error,
+
+    /// <summary>A question whose answer destroys something for good: the warning sign in red.</summary>
+    Danger,
 }
 
 /// <summary>How a dialog button looks beside the default one: the accent always marks <see cref="DialogButton.IsDefault"/> (UI-SPEC section 9).</summary>
@@ -42,7 +45,11 @@ internal sealed record DialogButton(
     bool Closes = true,
     bool IsDismiss = false,
     Action? Run = null,
-    DialogButtonState? State = null);
+    DialogButtonState? State = null)
+{
+    /// <summary>What a screen reader is told of the item (BHV-UI-317).</summary>
+    public override string ToString() => Text;
+}
 
 /// <summary>
 /// What one dialog shows. Every dialog of the window is one of these, rendered by the one template, so a title, a body, a list and
@@ -56,6 +63,7 @@ internal sealed record DialogButton(
 /// <param name="Entries">A list the dialog shows in a scrolling box of about six rows, or null.</param>
 /// <param name="Content">A view model the dialog template shows under the body (an add-game form, say), or null.</param>
 /// <param name="Note">A muted sentence under the list and the content, or null (the closing line of the damaged-entries report).</param>
+/// <param name="NoteBelowBody">True when the note belongs to the last sentence of the body and follows it closely; the dialog then has no list and no content.</param>
 internal sealed record DialogRequest(
     string Title,
     DialogSeverity Severity,
@@ -63,7 +71,8 @@ internal sealed record DialogRequest(
     IReadOnlyList<DialogButton> Buttons,
     IReadOnlyList<string>? Entries = null,
     object? Content = null,
-    string? Note = null)
+    string? Note = null,
+    bool NoteBelowBody = false)
 {
     /// <summary>The id Esc and a cancelled token give: the flagged button, else the last button that closes, else the last button.</summary>
     public string DismissId =>

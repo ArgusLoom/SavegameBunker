@@ -94,7 +94,8 @@ internal static class CatalogFile
             BackupRoot = data.BackupRootTemplate,
             Games = [.. data.Games
                 .OrderBy(g => g.DisplayName, StringComparer.OrdinalIgnoreCase)
-                .Select(g => new GameEntry { Id = g.Id, DisplayName = g.DisplayName, SaveDirTemplate = g.SaveDirTemplate })],
+                .Select(g => new GameEntry { Id = g.Id, DisplayName = g.DisplayName, SaveDirTemplate = g.SaveDirTemplate, Unknown = g.Unknown })],
+            Unknown = data.Unknown,
         };
         return JsonSerializer.SerializeToUtf8Bytes(document, WriteOptions);
     }
@@ -187,10 +188,10 @@ internal static class CatalogFile
                 continue;
             }
 
-            games.Add(new CatalogGame(entry.Id, entry.DisplayName, entry.SaveDirTemplate));
+            games.Add(new CatalogGame(entry.Id, entry.DisplayName, entry.SaveDirTemplate) { Unknown = entry.Unknown });
         }
 
-        return CatalogParse.Valid(new CatalogData(raw.BackupRoot, games), problems);
+        return CatalogParse.Valid(new CatalogData(raw.BackupRoot, games) { Unknown = raw.Unknown }, problems);
     }
 
     /// <summary>
@@ -299,6 +300,10 @@ internal static class CatalogFile
         // null overwrites it and is reported as malformed.
         [JsonPropertyName("games")]
         public List<GameEntry?>? Games { get; set; } = [];
+
+        // What a newer version or the user added; a rewrite must not drop it (BHV-CATALOG-068).
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; set; }
     }
 
     /// <summary>The JSON shape of one games entry; every field may be missing in a hand-edited file.</summary>
@@ -312,6 +317,10 @@ internal static class CatalogFile
 
         [JsonPropertyName("saveDirTemplate")]
         public string? SaveDirTemplate { get; set; }
+
+        // What a newer version or the user added; a rewrite must not drop it (BHV-CATALOG-068).
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; set; }
     }
 }
 

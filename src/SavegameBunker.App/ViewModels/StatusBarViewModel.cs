@@ -102,8 +102,8 @@ internal sealed partial class StatusBarViewModel : ObservableObject
     private static string DisplayPath(string path) => path.Replace('/', System.IO.Path.DirectorySeparatorChar);
 
     // The front is cut with an ellipsis, because the end of a path is what tells two folders apart.
-    private static string CutAtFront(string path) =>
-        path.Length <= MaxPathCharacters ? path : "\u2026" + path[^(MaxPathCharacters - 1)..];
+    internal static string CutAtFront(string path, int characters = MaxPathCharacters) =>
+        path.Length <= characters ? path : "\u2026" + path[^(characters - 1)..];
 
     private static string Format(string template, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(template), arguments);

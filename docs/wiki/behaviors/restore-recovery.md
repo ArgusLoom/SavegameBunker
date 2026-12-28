@@ -115,7 +115,8 @@ sixth parameter and everything runs on Linux too.
 
 ### BHV-RESTORE-118 — A folder a valid or conflicting journal names is recovery's, not a leftover
 - **Test:** `LeftoverScannerTests.A_sibling_a_valid_journal_names_is_not_reported` and `LeftoverScannerTests.A_sibling_two_conflicting_journals_name_is_not_reported` (Core tests)
-- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the scanner drops any path a valid or conflicting journal lists as its staging, old or trash folder. Recovery owns those. A stray sibling of the same save folder, with an id no journal names, is still reported.
+- **Test:** `LeftoverScannerTests.Nothing_is_reported_while_a_journal_cannot_be_read` (Core tests, skipped with `platform: file-lock` off Windows)
+- **Why it matters:** [Restore ordering](../invariants/restore-ordering.md): the scanner drops any path a valid or conflicting journal lists as its staging, old or trash folder. Recovery owns those. A stray sibling of the same save folder, with an id no journal names, is still reported. While one journal cannot be read (another program holds it), nothing is reported at all: the folder may be the one that journal names, and the warning would invite the player to delete the old saves.
 
 ### BHV-RESTORE-119 — KeepFolders deletes the journal and nothing else
 - **Test:** `RestoreRecoveryTests.KeepFolders_deletes_only_the_journal_and_any_other_choice_is_a_caller_bug`, `RestoreRecoveryTests.A_parent_that_cannot_be_read_offers_only_KeepFolders` (Core tests; the deny-read row skips with `platform: deny-acl` off Windows)
@@ -227,3 +228,7 @@ call in-process.
 ### BHV-RESTORE-154 — Restores in separate engines running side by side all succeed
 - **Test:** `RestoreContract.Restores_in_separate_engines_running_side_by_side_all_succeed` (Acceptance, V1 and V2)
 - **Why it matters:** CI finding, 2026-12-18. The tests run side by side, each with its own engine, but every V2 driver kept its restore journals in one shared folder. One restore then read a journal another was writing or deleting and ended `SwapFailed` or `JournalFolderUnavailable`. Each driver now has its own journals folder. The app is unaffected: one copy runs per user and its queue runs one restore at a time.
+
+### BHV-RESTORE-155 — A file dated 1601-01-01 does not stop a restore
+- **Test:** `PhysicalFileOperationsTests.ExtractArchive_sets_the_first_time_Windows_can_hold_instead_of_leaving_the_time_of_the_extraction` (Core tests; the time on disk is asserted on Windows only)
+- **Why it matters:** Found in the review of 2026-12-28. Windows takes the file time zero as "leave the time alone", so the extracted file kept the time of its extraction, the check of the staging folder found a difference of more than 2 seconds, and every restore of that backup was refused. The file now gets the next time Windows can hold, 100 ns later.
