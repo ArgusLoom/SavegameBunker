@@ -514,23 +514,30 @@ Use a fresh results folder; old `.trx` files in `TestResults/` are read by the g
 | A8 | The Phase 6 capture scripts adapt to v2 | Don't hand-roll | Owner takes the screenshot |
 | A9 | A short notice with links is enough for the Microsoft license terms | Notices | Legal exposure; see Open Questions |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Downgrade-then-upgrade refusal: document only, or change the code before release?**
    - Known: reproduced; data stays readable in Explorer.
    - Unclear: whether the owner accepts it as a named limit.
    - Recommendation: document in release notes and SPEC; no code change.
+   - RESOLVED (D-04): the code changes, v2 restores such a backup after a question.
 2. **Microsoft license terms for the self-contained exe: what goes into the notices?**
    - Known: MIT texts in the packages; Microsoft states .NET Library License and Windows SDK license for the Windows binaries, with flow-down and indemnity clauses.
    - Unclear: how much the owner wants to do.
    - Recommendation: ship all package files, the wpf notices and a header with links to both Microsoft licenses. Framework-dependent publishing would avoid it but breaks "nothing to install".
+   - RESOLVED (D-06): all package notices plus links to both Microsoft licenses.
 3. **Reproducibility wording:** the SDK is downloaded, not part of the image. Keep "rebuild on the same CI image" (locked by REL-02) and add the SDK version to the release notes, or reword to "same image and SDK", or pin the SDK exactly in `global.json`?
    - Recommendation: keep the wording, record both versions.
+   - RESOLVED (D-07): wording stays, exe only, SDK version and runner image recorded.
 4. **History split** (D-02): decided at the checkpoint.
+   - RESOLVED (D-02): owner decides at the blocking checkpoint, not one single commit.
 5. **Is `origin/dev/refactoring` kept after the merge?** It decides whether branch hashes resolve.
    - Recommendation: remove the dependency before the checkpoint so the answer does not matter.
+   - RESOLVED (D-08): the hash dependency is removed first; keeping the branch is asked at the checkpoint.
 6. **Reference machine wording** for the performance figures in SPEC (blank in 07-UAT).
+   - RESOLVED (D-10): generic hardware description, confirmed by the owner at the checkpoint.
 7. **39 "planner default, owner to confirm" rows in the public `docs/DECISIONS.md`:** settle them for v2.0.0 or leave them?
+   - RESOLVED (D-05): confirmed as a block, marker removed.
 
 ## Sources
 

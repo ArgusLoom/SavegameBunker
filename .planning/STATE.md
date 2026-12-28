@@ -4,16 +4,16 @@ milestone: v2.0
 milestone_name: Architecture rebuild
 current_phase: 9
 current_phase_name: Cutover
-status: planning
-stopped_at: Phase 7 complete, ready to plan Phase 9
-last_updated: "2026-12-28T11:53:45.808Z"
+status: planned
+stopped_at: Phase 9 planned, ready to execute
+last_updated: "2026-12-28T16:38:10.915Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 7 complete, transitioned to Phase 9
-state_head: a59e0157236daaad0e0f01d837052902d5b3dbe3
+state_head: 4ba0ceb211b83366835a66f32224289b193a7d7e
 progress:
   total_phases: 9
   completed_phases: 8
-  total_plans: 95
+  total_plans: 110
   completed_plans: 95
   percent: 89
 ---
@@ -29,9 +29,9 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 
 ## Current Position
 
-Phase: 9 — Cutover
+Phase: 9 (Cutover) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-12-28 — Phase 7 complete, transitioned to Phase 9
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
@@ -489,12 +489,12 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 ## Session
 
 **Last Date:** 2026-12-23T15:54:35.055Z
-**Stopped At:** Phase 7 complete, ready to plan Phase 9
+**Stopped At:** Phase 9 planned (15 plans), ready to execute
 **Resume File:** .planning/ROADMAP.md (Phase 9)
 
 ## Operator Next Steps
 
-- Next: `/gsd-plan-phase 9` (Cutover). Phase 7 was accepted by the owner on 2026-12-28; known points without a change are listed in `07-14-SUMMARY.md`.
+- Next: `/gsd-execute-phase 9` (Cutover). Plans 09-13 to 09-15 stop for the owner. Phase 7 was accepted by the owner on 2026-12-28; known points without a change are listed in `07-14-SUMMARY.md`.
 - Phase 7 audits (2026-12-28): `07-SECURITY.md` (59 of 59 threats closed) and `07-REVIEW.md` (plans 07-08 to 07-13; five warnings fixed in `e94b56d`, four notes). A review of all of `src/` followed; its fourteen findings are fixed in `746d6cd`. Not done: the validation audit (`/gsd-validate-phase 7`; `07-VALIDATION.md` is a draft).
 - From the interim review (2026-12-21): Phase 8 adds its flows as their own classes instead of widening `ShellStartup` (28 constructor parameters) and `ShellActions` (21).
 - Phase 5 is complete (2026-12-16): verification passed 12/12, UAT 10 of 10. UAT tests 7, 9 and 10 were accepted without a test run and move to the Phase 7 UAT.
