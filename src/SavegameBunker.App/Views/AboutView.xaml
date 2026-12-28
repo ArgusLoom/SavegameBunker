@@ -30,7 +30,7 @@
                 Margin="-15,0,1,0"
                 VerticalAlignment="Top"
                 RenderOptions.BitmapScalingMode="HighQuality"
-                Source="pack://application:,,,/SavegameBunker.App;component/empty-state-icon.png" />
+                Source="pack://application:,,,/SavegameBunker;component/empty-state-icon.png" />
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock

@@ -73,7 +73,7 @@ public sealed class ThemeSwitchTests(StaHost host)
 
     private static Color Token(ApplicationTheme theme, string name)
     {
-        var tokens = new ResourceDictionary { Source = new Uri($"pack://application:,,,/SavegameBunker.App;component/Themes/Tokens.{theme}.xaml", UriKind.Absolute) };
+        var tokens = new ResourceDictionary { Source = new Uri($"pack://application:,,,/SavegameBunker;component/Themes/Tokens.{theme}.xaml", UriKind.Absolute) };
         return (Color)tokens[$"SavegameBunker{name}Color"];
     }
 

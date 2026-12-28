@@ -5,8 +5,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>SavegameBunker.App</RootNamespace>
-    <!-- The assembly keeps the default name SavegameBunker.App while v1 (legacy/) and v2 coexist;
-         phase 8 names the shipped exe. -->
+    <!-- The shipped exe is SavegameBunker.exe, the name users of 1.0.x already know. -->
+    <AssemblyName>SavegameBunker</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>2.0.0</Version>
     <NeutralLanguage>en</NeutralLanguage>
     <ApplicationIcon>app.ico</ApplicationIcon>
@@ -14,6 +15,25 @@
          and CS1591 stays off because doc comments explain why, not every member. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- The .xml files (App and Core) are a build-time check only; they do not belong in the release zip. -->
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+  </PropertyGroup>
+
+  <!--
+    The shippable single file. Conditioned on PublishSingleFile so it activates only for
+    the documented publish command: an unconditional self-contained build would change every
+    developer command in CLAUDE.md, and `dotnet build`/`dotnet test` stay framework-dependent
+    exactly as they are today. The self-extract switch below is what collapses the output to one
+    file rather than an .exe beside native .dlls.
+
+    Deliberately no trimming property of any kind is set here: WPF-UI resolves its own resource
+    dictionaries reflectively, and a trimmed build degrades silently at runtime rather than
+    failing loudly at publish time. Size is the cheaper thing to pay.
+  -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 
   <ItemGroup>
