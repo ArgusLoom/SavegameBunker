@@ -427,16 +427,16 @@ a folder for the volume it is on. The question for the first backup folder carri
 recommendation of a second drive, the same whatever folder is chosen.
 
 **Overlapping folders are refused.** One layout is refused. The backup root, a game's archive folder
-`<backupRoot>\<id>` and a save folder must not be equal to, inside or contain one another. The rule
-compares resolved paths, so a junction, a `subst` drive, an 8.3 name, a link or a loopback share gives
-the verdict of the plain path, and `Backup` is not inside `Backups`. v1 stepped over the backup folder
-while packing; that exclusion took nine review passes to get right, and refusing the layout removes the
-whole class. A save is refused when it would add or change an overlapping game, and a backup or restore
-is refused before any file is touched. The verdict has three states. Unknown means a path could not be
-resolved within the time limit (3 seconds); it never blocks a load or a save and never drops a game, but it blocks an action that would
-move save data, because an action never runs on a layout it could not check. Same-volume layouts stay
-fine, and volume type is never a rule. The notice of a blocked game offers "Change save folder…"
-as the guided fix and "Choose another backup folder…" as a link.
+`<backupRoot>\<id>` and a save folder must not be equal to, inside or contain one another. The rule compares
+resolved paths, so a junction, a `subst` drive, an 8.3 name, a link or a loopback share gives the verdict of
+the plain path, and `Backup` is not inside `Backups`. v1 stepped over the backup folder while packing; that
+exclusion took nine review passes to get right, and refusing the layout removes the whole class. A save is
+refused when it would add or change an overlapping game, and a backup or restore is refused before any file
+is touched. The verdict has three states. Unknown means a path could not be resolved within the time limit
+(3 seconds); it never blocks a load or a save and never drops a game, but it blocks an action that would
+move save data, because an action never runs on a layout it could not check. Same-volume layouts stay fine,
+and volume type is never a rule. The notice of a blocked game offers "Change save folder…" as the guided fix
+and "Choose another backup folder…" as a link.
 
 **Changing the backup folder.** The first backup of a catalog with no folder asks "Where should backups
 go?" and stores the answer with forward slashes. The Settings menu, the band above the list, the notice
