@@ -1,38 +1,47 @@
 # Move to a new PC
 
-SavegameBunker has no account and no cloud sync, so "moving" means copying files yourself. There are
-two things to move: the **games list** (`games.json` — which games you track, and where their
-saves live) and the **backups** (the actual save data).
+Two things move with you: your games list (`games.json`) and your backup folder. The window settings
+stay on the old PC.
 
-## The portable way: one games list on the USB stick itself
+## The portable way: everything on one stick
 
-Keep `games.json` and your backups on the same USB stick or external drive, and give SavegameBunker a
-relative `backupRoot` (see [the games list file format](../reference/games-list-format.md)). A
-relative `backupRoot` resolves next to the games list file it's defined in, not next to the
-`.exe` — so the same stick works whether it's plugged into the old PC or the new one.
+Keep `SavegameBunker.exe`, `games.json` and the backups on a USB stick or external drive, with a
+relative `backupRoot` in the games list. A relative path is looked up next to the games list, so it
+works whatever drive letter Windows gives the stick. See
+[Games list file format](../reference/games-list-format.md).
 
-On the new PC:
+On the new PC, run the `.exe` on the stick. A games list that is not next to the `.exe` goes on the
+command line:
 
-1. Copy `SavegameBunker.exe` there too (or keep it on the stick alongside the games list).
-2. Run it with the games list's path on the command line: `SavegameBunker.exe D:\games.json`.
-3. Use **Restore** on each game you want set up on the new machine.
+```powershell
+SavegameBunker.exe E:\games.json
+```
 
 ## The manual way
 
-1. On the old PC, make sure every game you care about has a recent backup.
-2. Copy the backup folder to the new PC (or to a drive the new PC can read).
-3. On the new PC, run SavegameBunker and use **Add game** to recreate each entry, pointing it at the
-   save folder location on the new machine.
-4. Click **Backup folder** and point it at the folder you copied over, then **Restore**
-   each game.
+1. On the old PC, back up every game you care about.
+2. Unzip SavegameBunker on the new PC.
+3. Copy `games.json` next to `SavegameBunker.exe`. The download holds no `games.json`. If the app has
+   already written an empty one, close the app and replace it.
+4. Copy the backup folder to the new PC, or connect the drive that holds it.
+5. Start the app. If the backup folder is now in another place, click **Settings**, then
+   **Change backup folder…**, and pick it.
 
-## Whether the game will accept the save
+## Restore your games
 
-SavegameBunker restores the files exactly as they were backed up. Whether the **game** accepts them
-on a new PC depends on the game, not on SavegameBunker:
+1. Install each game and start it once, so that it can create its folders.
+2. Select the game and click **Restore…** next to the backup you want. A game under
+   **No save data yet** can be restored too.
 
-- Same Steam account, same PC: always works.
-- Same Steam account, different PC: usually works.
-- Different Steam account, or a different store (Steam → GOG, for example): often rejected by the
-  game itself, because many games bind saves to an account ID or checksum. There is nothing
-  SavegameBunker can do about this — it puts the files back, and the game decides whether to use them.
+For several games at once, select them and click **Restore newest backups…**. See
+[Restore a save](restore-a-save.md).
+
+If a game keeps its saves in another folder on the new PC, for example because you bought it in another
+store, right-click it and choose **Change save folder…**.
+
+## Will the game accept the save?
+
+The app puts the files back exactly. Whether the game accepts them is up to the game:
+
+- Same PC and same account: this is the case that always works.
+- Another PC or another account: some games refuse the save, because they tie saves to an account.

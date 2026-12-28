@@ -1,19 +1,18 @@
 # Games list file format
 
-Everything SavegameBunker knows — which games to track and where to put backups — lives in one JSON
-file, `games.json`, next to the `.exe`. SavegameBunker calls this file your **games list**; the UI
-edits it for you, through **Add game**, **Change save folder**, and the rest. Hand-editing works
-too, but comments you add by hand won't survive the next time you use **Add game** through the
-UI.
+Your games and your backup folder live in one JSON file, the games list. By default it is `games.json`
+next to `SavegameBunker.exe`. The app edits it for you; you can also edit it by hand.
+
+The download holds no games list. When there is none, the app writes a commented one at the start.
 
 ```json
 {
   "backupRoot": "SavegameBunkerBackups",
   "games": [
     {
-      "id": "witcher3",
-      "displayName": "The Witcher 3: Wild Hunt",
-      "saveDirTemplate": "%DOCUMENTS%/The Witcher 3/gamesaves"
+      "id": "example-quest",
+      "displayName": "Example Quest",
+      "saveDirTemplate": "%DOCUMENTS%/Example Quest/Saves"
     }
   ]
 }
@@ -23,43 +22,65 @@ UI.
 
 | Field | Meaning |
 |---|---|
-| `backupRoot` | The backup folder. A relative path resolves next to the games list file, which is what makes a portable USB-stick setup work across machines. |
-| `games[].id` | A stable internal identifier for the game. Don't change this on an existing entry — it's how SavegameBunker matches a game to its existing backups. |
-| `games[].displayName` | The name shown in the SavegameBunker window — the **Name** you typed in Add game. |
-| `games[].saveDirTemplate` | The save folder's path, with optional placeholder variables (below). |
+| `backupRoot` | The backup folder. A full path such as `E:/Backups`, or a relative one, looked up next to the games list. Placeholders work here too. Optional: without it, the first backup asks. |
+| `games[].id` | The name of the game's folder inside the backup folder. Only `a-z`, `0-9` and `-`. Don't change it, or the game loses its backups. |
+| `games[].displayName` | The name shown in the window. |
+| `games[].saveDirTemplate` | The one save folder of the game. A game with two save folders needs two entries. |
 
 ## Path placeholders
 
-`saveDirTemplate` accepts these placeholders, plus forward slashes so you don't have to double up
-backslashes when editing by hand:
-
-- `%DOCUMENTS%` — the user's Documents folder. Prefer this over a hardcoded
-  `%USERPROFILE%\Documents`, because Windows' Known Folder Move (often used with OneDrive) can
-  relocate Documents outside the user profile.
-- `%SAVEDGAMES%`
+- `%DOCUMENTS%`: your Documents folder, also when OneDrive has moved it
+- `%SAVEDGAMES%`: your Saved Games folder
 - `%APPDATA%`
 - `%LOCALAPPDATA%`
 - `%USERPROFILE%`
 
-## Opening the games list
+No other variable is expanded. Forward slashes work everywhere. A backslash must be doubled in JSON.
 
-Click **Open the games list** in the toolbar to open `games.json` directly, if you want to
-inspect or hand-edit it yourself.
+## Edit the file by hand
 
-## Using a different games list
+Click **Settings**, then **Open games list in editor**. After saving, click **Settings**, then
+**Refresh**.
 
-Pass a different games list's path on the command line to run SavegameBunker against it instead of the
-default `games.json`:
+- When the app changes the list, your comments are lost. The file as it was is kept as
+  `games.json.bak`.
+- Entries the app does not know are kept.
+- If the file changed since the app loaded it, the app does not overwrite it. It reloads the list, and
+  you repeat your change.
+- If an entry is damaged, the app skips it and changes nothing in the file until you fix it.
+
+## Use another games list
 
 ```powershell
-SavegameBunker.exe D:\retro-games.json
+SavegameBunker.exe E:\retro-games.json
 ```
 
-A relative `backupRoot` in that file resolves next to `D:\retro-games.json`, not next to the
-`.exe`. This is what lets a games list and its backups live together on a portable drive.
+The bar at the bottom names the list that is open. A normal start never loads the list from last time.
+**Settings**, then **Reopen last games list** opens it again.
 
-## Absent vs. malformed
+## When the file is missing or broken
 
-- **No games list found**: SavegameBunker writes a fresh template file and starts with an empty list.
-- **Games list exists but can't be parsed**: SavegameBunker reports the error and leaves the file
-  untouched. It will never overwrite a file you may have hand-edited, even if it can't read it.
+- Missing: the app writes a new commented list and starts empty.
+- Broken: the app says so and leaves the file as it is. It never overwrites it.
+- Its folder is missing or can't be reached: the app says so and creates nothing.
+
+## Settings and log
+
+The app keeps a few files of its own on each PC, under `%LOCALAPPDATA%\SavegameBunker`:
+
+| File or folder | What is in it |
+|---|---|
+| `settings.json` | The window's place and selected game, the last games list (only as an offer to reopen it) and the log level (`error`, `warning`, `info` or `debug`) |
+| `logs` | The log: paths, game ids, counts and error codes, never file contents. **Settings**, then **Open log folder** opens it. |
+| `journals` | Records of restores that have not finished |
+| `proven-equal.txt` | Which saves were already checked against a backup, as hashes |
+| `open-catalog.txt` | The open games list, only while the app runs |
+
+Don't add comments to `settings.json`. The app then can't read it, uses the defaults and leaves the file
+as it is.
+
+The theme is not stored. **Settings**, then **Theme** offers **Follow Windows**, **Light** and **Dark**;
+your choice lasts until you close the app.
+
+A run from a USB stick leaves these files on each PC it runs on. The `.exe` also unpacks some of its own
+files under `%TEMP%\.net`.

@@ -1,30 +1,45 @@
 # Change the backup folder
 
-The first time you back up, SavegameBunker asks where to put backups — this is the **backup folder**.
-You can point it at a USB stick, an external drive, a network share, or even the same disk your
-saves are already on. Whatever you choose is honored without comment — SavegameBunker never refuses,
-redirects, or silently relocates a backup based on where it points.
+The first backup asks **Where should backups go?** The folder can be on a USB stick, an external drive,
+a network share or the same drive as your saves. A backup on the same drive protects you from a bad
+patch or an overwritten save, but not from that drive failing.
 
-SavegameBunker remembers your choice and checks on startup whether the backup folder is still
-reachable, rather than only telling you when you try to back up or restore. The header always
-shows **Backup folder: _path_**, or **Backup folder: not set** if you haven't picked one yet.
+The bar at the bottom shows the folder and its free space. Click **Settings** at the bottom right to see
+it in full, for example **Backups go to E:\Backups**.
 
-## Why the backup folder matters
+## Choose another folder
 
-A backup on the **same disk** as your saves protects you from accidentally deleting or
-overwriting the save files themselves, but it dies along with that disk if the drive fails. If
-the whole point of backing up is surviving a dead drive, pick a different volume — an external
-drive, a second internal disk, or a network share.
+1. Click **Settings**, then **Change backup folder…**.
+2. Pick the folder with **Browse…**.
+3. Click **Use this folder**.
 
-## Changing it later
+## Copy the old backups along
 
-Click **Backup folder** in the toolbar. This opens a folder picker titled **Select the
-folder SavegameBunker writes backups to**. Existing backups stay where they are; only new backups go
-to the new location.
+If the new folder lacks backups that the old one has, the app asks **Copy your backups to the new
+folder?**
 
-## What SavegameBunker does not do here
+- **Copy backups** copies them. The originals stay in the old folder.
+- **Start empty** switches without copying. You can restore the old backups after you switch back.
+- **Cancel** changes nothing.
 
-- It does not back up automatically — you decide when to click **Back up all changed**. The only
-  nudge is one question at startup when games have changes not backed up yet.
-- It is not cloud sync and not Steam Cloud. It copies the save folder you pointed it at, to the
-  folder you chose, and nothing else.
+**Cancel** also stops a running copy. The backup folder then stays as it was and nothing is removed. To
+carry on, choose the new folder again.
+
+If some backups can't be copied, the app lists them. **Keep current folder** keeps the old folder, and
+**Use new folder** switches anyway. A file of the same name with other contents is never overwritten.
+
+Nothing is offered when the old folder is gone or its drive is not connected.
+
+## Folders that must be apart
+
+The backup folder and a save folder must not be the same folder, and neither may lie inside the other.
+The app refuses such a choice and names the folder and the game. A game that already overlaps is blocked.
+Its details offer **Change save folder…** and **Choose another backup folder…**.
+
+This is about folders, not drives. The same drive is fine.
+
+## The folder or the drive is missing
+
+- The drive is there but the folder is not: a backup creates the folder.
+- The drive is not connected: backup and restore are off. Connect it and click **Check again**, or click
+  **Choose backup folder…**.

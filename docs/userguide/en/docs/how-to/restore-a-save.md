@@ -5,8 +5,8 @@ first.
 
 ## Restore one backup
 
-1. Select the game. Its backups are listed on the right, newest first. **Show older backups** shows the
-   rest of a long list.
+1. Select the game. Its backups are listed on the right, newest first. A long list is cut; a button such as
+   **Show older backups (12 more)** shows the rest.
 2. Click **Restore…** next to the backup you want.
 3. Read the question and click **Restore backup**.
 
