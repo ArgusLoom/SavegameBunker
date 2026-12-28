@@ -333,6 +333,9 @@ and silently replacing a broken catalog would destroy the user's own configurati
 >   read. The reserved path keeps the v1 layout intact, so a v1 reader still sees the same files. A
 >   `.savegamebunker` folder at the save-folder root is never packed (it would collide with the
 >   manifest), and the success message names it in a plain note, as it names a left-out backup folder.
+>   v1.0.2 does not know the reserved path: v1.0.2 restoring a v2 archive leaves `.savegamebunker/` in
+>   the save folder and packs it into its next backup, whose list of files is then about another backup
+>   (§4 *Restore* says when such a backup is restored).
 > - **Staging.** The archive is staged in the destination folder under a hidden `.zip.tmp` name,
 >   flushed to disk and renamed into place without overwriting an existing file, so an interrupted run
 >   never leaves a half-written `.zip` and two backups in the same second never replace each other.
@@ -503,6 +506,16 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   unsupported or broken manifest, or an archive whose manifest names another game. An archive that
 >   only cannot be read right now (a lock, access denied, an offline cloud file) does not stop the
 >   question; it is inspected again after the safety copy.
+> - **A v1 backup with a stale list.** One kind of archive whose entries do not match its manifest is
+>   not refused: a backup v1.0.2 made of saves it had restored from a v2 archive. It is recognised only
+>   when the ZIP is built the way v1 builds one (no folder entry; the files of a folder before its
+>   subfolders, one subfolder after the other) and one of two things holds. Either a save is newer than
+>   the list and not newer than the time in the archive's name, which must be a name the app gives. Or
+>   only the empty folders of the list are missing: no save is newer than the list, and every file
+>   matches it in name, spelling, count and length. The manifest must still parse, be supported and
+>   name this game. The question says that the list does not match and is ignored, and, when the name
+>   says partial, that files are missing. When such an archive could only be read after the safety copy,
+>   the restore fails there, before the journal, and the next try asks.
 > - **Readability probe (OD20).** After yes, every save file is opened once. A file that cannot be
 >   opened stops the restore before any write and is named.
 > - **Safety copy (OD15).** It is an ordinary backup through `EnsureBackup`, often a reused one, never
@@ -517,6 +530,9 @@ backup destination. The safety backup is what makes "exactly the archive content
 >   Each file gets its last-write time from the manifest. The staging tree is checked against the
 >   manifest by SHA-256, with times within 2 s for FAT and exFAT volumes. A legacy archive has no
 >   manifest, so each extracted file is checked by length and CRC-32 against the ZIP central directory.
+>   A v1 backup with a stale list and changed saves is checked by length and CRC-32 like a legacy
+>   archive (by SHA-256 when only the empty folders are missing). It is never counted as verified
+>   against its manifest and is never reused as a safety copy.
 > - **Linked save folder (OD17, RST-04).** The swap runs at the resolved target of a junction or
 >   directory symlink, and the link itself is never moved. The folder is resolved again right before the
 >   swap; a different target ends the restore with the saves untouched.
@@ -714,6 +730,17 @@ backup destination. The safety backup is what makes "exactly the archive content
   also apply to the safety copy of a very large save folder: it stays a standard ZIP, but this app would
   refuse to restore it. Restore and recovery prove by content what they delete; a write between the hash
   of a file and its delete is not seen.
+- **v2.0:** the app cannot prove who made an archive: entry times, entry order and file names can all
+  be imitated. The same question, with the line about the list, therefore also restores a v2 archive
+  that was changed later, keeps an order v1 could have written, has no folder entry and carries a
+  changed save whose time lies between the list and the file name (the file renamed to a later name,
+  a date set by hand, a file written while the backup ran); a v2 archive from which only the folder
+  entries were removed; and a v1 backup that was edited or lost files in a repair, since v1 wrote no
+  list of its own. The current saves are backed up first, and with changed saves each file is checked
+  by CRC-32 and length instead of SHA-256. In the other direction, a v1 backup over a restored v2
+  archive can stay refused: when its only change is deleted files, when its saves changed and the file
+  was renamed, when a changed save carries an older time than the list, or when it was made after the
+  clock was set back. Its files can still be copied out of the ZIP in Explorer.
 - High Contrast support covers only dark contrast schemes: WPF-UI's `HighContrast` theme applies a
   single dark dictionary, so a user on a light contrast scheme still gets SavegameBunker's dark
   window rather than the OS palette. Adopting the light case properly means replacing the shell

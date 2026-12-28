@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | the exception for a stale manifest is in the public documents
+
+D-04. SPEC.md and docs/DECISIONS.md describe it, and the invariant page no longer says that every mismatching manifest is refused. Pages touched: `invariants/untrusted-archive-limits.md`.
+
 ## [2026-12-28] update | unchanged v1 backups restore, and the neighbours of the exception are pinned
 
 D-04. Added BHV-RESTORE-157, 158, 159 and 162; BHV-RESTORE-083 names the exception. Pages touched: `behaviors/restore-limits.md`.
