@@ -897,7 +897,7 @@
     <comment>The games list has no editor; {0} is the path (BHV-UI-028).</comment>
   </data>
   <data name="Open_Failed" xml:space="preserve">
-    <value>Could not open {0}: {1}</value>
+    <value>Couldn't open {0}: {1}</value>
     <comment>The shell could not open a path; {0} is the path, {1} the system's reason (BHV-UI-028).</comment>
   </data>
   <data name="Snackbar_Dismiss" xml:space="preserve">
@@ -1417,7 +1417,7 @@
     <comment>Title of the recovery dialog (UI-SPEC section 9).</comment>
   </data>
   <data name="Recovery_What" xml:space="preserve">
-    <value>SavegameBunker closed while it was restoring {0} from the {1} backup ({2}).</value>
+    <value>SavegameBunker closed while it was restoring {0} from the {1} backup. The restore started {2}.</value>
     <comment>{0} game, {1} date of the backup, {2} date and time the restore began.</comment>
   </data>
   <data name="Recovery_Safe" xml:space="preserve">
@@ -1805,7 +1805,7 @@
     <comment>Line in the About dialog after the guide on the web was opened.</comment>
   </data>
   <data name="About_GuideFailed" xml:space="preserve">
-    <value>Could not open the user guide: {0}</value>
+    <value>Couldn't open the user guide: {0}</value>
     <comment>Line in the About dialog, in the error colour; {0} is the reason the system gave.</comment>
   </data>
   <data name="About_Close" xml:space="preserve">
@@ -1925,7 +1925,7 @@
     <comment>Line under the PCGamingWiki link when an address was refused.</comment>
   </data>
   <data name="Wiki_Failed" xml:space="preserve">
-    <value>Could not open PCGamingWiki: {0}</value>
+    <value>Couldn't open PCGamingWiki: {0}</value>
     <comment>Line under the PCGamingWiki link when the browser could not be opened; {0} is the reason from Windows.</comment>
   </data>
   <data name="Drop_Overlay" xml:space="preserve">

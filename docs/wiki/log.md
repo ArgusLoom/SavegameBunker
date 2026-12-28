@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-28] update | wording decided in the acceptance of Phase 8
+
+Owner decisions: a path, the guide or PCGamingWiki that does not open is said with "Couldn't open", and the recovery question says "The restore started {date and time}." in a sentence of its own. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-acceptance-script.md`.
+
 ## [2026-12-27] update | the PCGamingWiki link always opens the search
 
 Owner decision in the acceptance of Phase 8. BHV-UI-265 rewritten: the link of Add a game never fills the form. Pages touched: `behaviors/ui-shell.md`, `behaviors/ui-dialogs.md`, `behaviors/ui-acceptance-script.md`.

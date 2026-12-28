@@ -840,7 +840,7 @@ public sealed class MenuAndShortcutTests(StaHost host)
             Assert.Null(await RunAsync(new OpenResult(OpenOutcome.OpenedInExplorer)));
             Assert.Equal("No editor is set up for this file type — opened C:/fake/games.json in Explorer.", rig.Shell.Snackbar.Text);
             Assert.Equal("That path doesn't exist.", await RunAsync(new OpenResult(OpenOutcome.NotFound)));
-            Assert.Equal("Could not open C:/fake/games.json: access denied", await RunAsync(new OpenResult(OpenOutcome.Failed, "access denied")));
+            Assert.Equal("Couldn't open C:/fake/games.json: access denied", await RunAsync(new OpenResult(OpenOutcome.Failed, "access denied")));
         });
     }
 

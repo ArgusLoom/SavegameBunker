@@ -1905,7 +1905,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Could not open {0}: {1}.
+        ///   Looks up a localized string similar to Couldn't open {0}: {1}.
         /// </summary>
         public static string Open_Failed {
             get {
@@ -2945,7 +2945,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to SavegameBunker closed while it was restoring {0} from the {1} backup ({2})..
+        ///   Looks up a localized string similar to SavegameBunker closed while it was restoring {0} from the {1} backup. The restore started {2}..
         /// </summary>
         public static string Recovery_What {
             get {
@@ -3721,7 +3721,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Could not open the user guide: {0}.
+        ///   Looks up a localized string similar to Couldn't open the user guide: {0}.
         /// </summary>
         public static string About_GuideFailed {
             get {
@@ -3969,7 +3969,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Could not open PCGamingWiki: {0}.
+        ///   Looks up a localized string similar to Couldn't open PCGamingWiki: {0}.
         /// </summary>
         public static string Wiki_Failed {
             get {

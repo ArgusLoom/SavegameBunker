@@ -562,7 +562,7 @@ games", and the caption says that Charlie has no save data yet.
   4. Open "Change save folder…" for Alpha and press the same link there. Cancel the dialog.
 - **Expected:** with a blank name the link is greyed and off, and its tooltip reads "Find game on PCGamingWiki". The exact name of a known game and "Zzyzx Test"
   both open the default browser on the PCGamingWiki search for that name, at each press, and the typed folder stays. In "Change save folder…" the link opens the
-  search for Alpha, the dialog stays open and nothing changes. A browser that does not start is said in red, with an error icon, under the link ("Could not open PCGamingWiki: {reason}") (BHV-UI-265, BHV-UI-266,
+  search for Alpha, the dialog stays open and nothing changes. A browser that does not start is said in red, with an error icon, under the link ("Couldn't open PCGamingWiki: {reason}") (BHV-UI-265, BHV-UI-266,
   BHV-UI-267, BHV-UI-043).
 
 ### UIA-039 — Start adding a game by dropping its save folder
@@ -693,7 +693,7 @@ games", and the caption says that Charlie has no save data yet.
   2. Make the two files, start the application again and repeat.
 - **Expected:** About stays open and one line under the links says what was opened. Without the files the browser opens the guide on the web in the language Windows runs in (English or German) and the
   line reads "Opened the online user guide — no offline copy was found next to the SavegameBunker executable.". With them the file opens and the line reads "Opened the user guide.". A second press
-  replaces the line and does not add one. A failure reads "Could not open the user guide: {reason}" in the error colour with an error icon; it cannot be produced by hand here and is held by the About tests (BHV-UI-297,
+  replaces the line and does not add one. A failure reads "Couldn't open the user guide: {reason}" in the error colour with an error icon; it cannot be produced by hand here and is held by the About tests (BHV-UI-297,
   BHV-UI-298, BHV-UI-052).
 
 ## Scaling and theme
@@ -775,7 +775,7 @@ that v1 did not have (APP-xx).
   1. Start the application and read the first dialog.
   2. Answer "Finish restore", then repeat with "Put old saves back", then with "Keep the folders and stop asking".
   3. While the dialog is open, change a folder it names by hand and press the action.
-- **Expected:** the dialog is titled "A restore was interrupted" and says "SavegameBunker closed while it was restoring Alpha from the {date} backup ({age}).", then either "Your saves from
+- **Expected:** the dialog is titled "A restore was interrupted" and says "SavegameBunker closed while it was restoring Alpha from the {date} backup. The restore started {date and time}.", then either "Your saves from
   before the restore are safe: they were backed up just before it started." (only when that is proven) or nothing of the kind. It offers cards with the choices the situation allows, "Finish
   restore", "Put old saves back", a link "Keep the folders and stop asking", "Open folder" and "Not now"; no card is the default. The band reads "Looking after an interrupted restore",
   with the bytes read or "Waiting for your answer". Only a pressed choice runs. If the folders changed while the dialog was open, it says "The folders changed while this was open. This is
