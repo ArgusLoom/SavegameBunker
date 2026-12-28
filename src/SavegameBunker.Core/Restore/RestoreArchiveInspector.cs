@@ -150,10 +150,119 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
             return tooLarge;
         }
 
+        ArchiveInspection? badName = ReadEntries(zip, path, out ArchiveEntries entries);
+        if (badName is not null)
+        {
+            return badName;
+        }
+
+        (List<(ZipArchiveEntry Entry, string Key)> fileEntries, List<string> directoryKeys, List<(ZipArchiveEntry Entry, ArchiveEntryPath Name)> legacyFiles, List<ArchiveEntryPath> folderNames) = entries;
+
+        ArchiveInspection? clash = CheckFileFolderClash(fileEntries, path);
+        if (clash is not null)
+        {
+            return clash;
+        }
+
+        if (legacyFiles.Count == 0 && folderNames.Count == 0)
+        {
+            return ArchiveInspection.Refused(OperationError.Of(ErrorCode.ArchiveEmpty, path));
+        }
+
+        Result<Manifest?> read = await ArchiveStore.ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
+        if (!read.IsSuccess)
+        {
+            return ArchiveInspection.Refused(read.Error!);
+        }
+
+        if (read.Value is not { } manifest)
+        {
+            return ArchiveInspection.Usable(null, LegacyPlan(legacyFiles, folderNames));
+        }
+
+        if (!string.Equals(manifest.GameId, game.Value, StringComparison.Ordinal))
+        {
+            return ArchiveInspection.Refused(OperationError.Of(ErrorCode.ArchiveGameMismatch, path));
+        }
+
+        if (manifest.Files.Select(file => file.Path).Concat(manifest.EmptyDirectories).Any(IsInReservedArea))
+        {
+            // The extractor refuses the reserved area with an exception; the question is not asked for such a manifest.
+            return ArchiveInspection.Refused(
+                OperationError.Of(ErrorCode.ArchiveManifestInvalid, path).WithDetail("An entry lies in the reserved area."));
+        }
+
+        Dictionary<string, ManifestFile> expected = manifest.Files.ToDictionary(file => file.Path, WindowsPathComparer.Instance);
+        List<(ZipArchiveEntry Entry, string Key)> payload = PayloadOf(fileEntries);
+
+        // Asked before the membership check: a save overwritten with the same length passes it, and its restore would then
+        // end as a failed verification.
+        ArchiveInspection? v1Backup = RecogniseV1Backup(manifest, path, entries, expected, payload);
+        if (v1Backup is not null)
+        {
+            return v1Backup;
+        }
+
+        Result<VerifiedArchive>? membership = ArchiveVerifier.CheckMembership(path, manifest, expected, payload, directoryKeys);
+        if (membership is not null)
+        {
+            return ArchiveInspection.Refused(membership.Error!);
+        }
+
+        return PlanOf(manifest, path);
+    }
+
+    /// <summary>
+    /// Why the list of files inside the open ZIP cannot be taken as the description of that ZIP, or null when it fits: the
+    /// files agree in name, spelling, count and length, the folder entries are the listed empty folders, and the archive is
+    /// not recognised as a v1 backup with a stale list (D-04). The status read asks this before it compares saves with a list
+    /// (<see cref="ArchiveStore"/>). Only the central directory is looked at, never an entry's bytes, so a changed file of
+    /// the same length whose time is older than the list cannot be told apart.
+    /// </summary>
+    /// <param name="zip">The open archive.</param>
+    /// <param name="manifest">The list read from it.</param>
+    /// <param name="path">The archive's path; its file name is part of the recognition.</param>
+    internal static OperationError? ListMismatch(ZipArchive zip, Manifest manifest, string path)
+    {
+        ArchiveInspection? badName = ReadEntries(zip, path, out ArchiveEntries entries);
+        if (badName is not null)
+        {
+            return badName.Error;
+        }
+
+        Dictionary<string, ManifestFile> expected = manifest.Files.ToDictionary(file => file.Path, WindowsPathComparer.Instance);
+        List<(ZipArchiveEntry Entry, string Key)> payload = PayloadOf(entries.Files);
+        if (RecogniseV1Backup(manifest, path, entries, expected, payload) is not null)
+        {
+            return Corrupt(path, "The list of files is the one of an older backup.");
+        }
+
+        Result<VerifiedArchive>? membership = ArchiveVerifier.CheckMembership(path, manifest, expected, payload, entries.DirectoryKeys);
+        if (membership is not null)
+        {
+            return membership.Error;
+        }
+
+        return payload.All(file => expected[file.Key].Length == file.Entry.Length)
+            ? null
+            : Corrupt(path, "A file has another length than the list of files says.");
+    }
+
+    // What the central directory holds, every name validated: the inspection and the status read both start from this.
+    private sealed record ArchiveEntries(
+        List<(ZipArchiveEntry Entry, string Key)> Files,
+        List<string> DirectoryKeys,
+        List<(ZipArchiveEntry Entry, ArchiveEntryPath Name)> Saves,
+        List<ArchiveEntryPath> Folders);
+
+    // Null when every entry name is one the app can extract; otherwise the refusal.
+    private static ArchiveInspection? ReadEntries(ZipArchive zip, string path, out ArchiveEntries entries)
+    {
         List<(ZipArchiveEntry Entry, string Key)> fileEntries = [];
         List<ArchiveEntryPath> folderNames = [];
         List<(ZipArchiveEntry Entry, ArchiveEntryPath Name)> legacyFiles = [];
         List<string> directoryKeys = [];
+        entries = new ArchiveEntries(fileEntries, directoryKeys, legacyFiles, folderNames);
         Dictionary<string, string> spellings = new(WindowsPathComparer.Instance);
         foreach (ZipArchiveEntry entry in zip.Entries)
         {
@@ -196,68 +305,36 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
             }
         }
 
-        ArchiveInspection? clash = CheckFileFolderClash(fileEntries, path);
-        if (clash is not null)
+        return null;
+    }
+
+    // Every file but the list itself.
+    private static List<(ZipArchiveEntry Entry, string Key)> PayloadOf(List<(ZipArchiveEntry Entry, string Key)> fileEntries) =>
+        [.. fileEntries.Where(file => !WindowsPathComparer.Instance.Equals(file.Key, ArchivePayload.ManifestEntryName))];
+
+    // The two shapes of a v1 backup with a stale list (D-04), or null for an archive that is neither.
+    private static ArchiveInspection? RecogniseV1Backup(
+        Manifest manifest,
+        string path,
+        ArchiveEntries entries,
+        Dictionary<string, ManifestFile> expected,
+        List<(ZipArchiveEntry Entry, string Key)> payload)
+    {
+        if (!IsBuiltAsV1Builds(entries.Files, entries.DirectoryKeys))
         {
-            return clash;
+            return null;
         }
 
-        if (legacyFiles.Count == 0 && folderNames.Count == 0)
+        ZipArchiveEntry list = entries.Files.Single(file => WindowsPathComparer.Instance.Equals(file.Key, ArchivePayload.ManifestEntryName)).Entry;
+        DateTime listWritten = PhysicalFileOperations.EntryWallClock(list);
+        if (HasSaveChangedSince(manifest, listWritten, expected, entries.Saves, path))
         {
-            return ArchiveInspection.Refused(OperationError.Of(ErrorCode.ArchiveEmpty, path));
+            return ArchiveInspection.Stale(LegacyPlan(entries.Saves, entries.Folders));
         }
 
-        Result<Manifest?> read = await ArchiveStore.ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
-        if (!read.IsSuccess)
-        {
-            return ArchiveInspection.Refused(read.Error!);
-        }
-
-        if (read.Value is not { } manifest)
-        {
-            return ArchiveInspection.Usable(null, LegacyPlan(legacyFiles, folderNames));
-        }
-
-        if (!string.Equals(manifest.GameId, game.Value, StringComparison.Ordinal))
-        {
-            return ArchiveInspection.Refused(OperationError.Of(ErrorCode.ArchiveGameMismatch, path));
-        }
-
-        if (manifest.Files.Select(file => file.Path).Concat(manifest.EmptyDirectories).Any(IsInReservedArea))
-        {
-            // The extractor refuses the reserved area with an exception; the question is not asked for such a manifest.
-            return ArchiveInspection.Refused(
-                OperationError.Of(ErrorCode.ArchiveManifestInvalid, path).WithDetail("An entry lies in the reserved area."));
-        }
-
-        Dictionary<string, ManifestFile> expected = manifest.Files.ToDictionary(file => file.Path, WindowsPathComparer.Instance);
-        List<(ZipArchiveEntry Entry, string Key)> payload =
-            [.. fileEntries.Where(file => !WindowsPathComparer.Instance.Equals(file.Key, ArchivePayload.ManifestEntryName))];
-
-        // Asked before the membership check: a save overwritten with the same length passes it, and its restore would then
-        // end as a failed verification.
-        ZipArchiveEntry list = fileEntries.Single(file => WindowsPathComparer.Instance.Equals(file.Key, ArchivePayload.ManifestEntryName)).Entry;
-        if (IsBuiltAsV1Builds(fileEntries, directoryKeys))
-        {
-            DateTime listWritten = PhysicalFileOperations.EntryWallClock(list);
-            if (HasSaveChangedSince(manifest, listWritten, expected, legacyFiles, path))
-            {
-                return ArchiveInspection.Stale(LegacyPlan(legacyFiles, folderNames));
-            }
-
-            if (LostOnlyItsEmptyFolders(manifest, listWritten, expected, legacyFiles, payload, path))
-            {
-                return WithoutEmptyFolders(manifest, path);
-            }
-        }
-
-        Result<VerifiedArchive>? membership = ArchiveVerifier.CheckMembership(path, manifest, expected, payload, directoryKeys);
-        if (membership is not null)
-        {
-            return ArchiveInspection.Refused(membership.Error!);
-        }
-
-        return PlanOf(manifest, path);
+        return LostOnlyItsEmptyFolders(manifest, listWritten, expected, entries.Saves, payload, path)
+            ? WithoutEmptyFolders(manifest, path)
+            : null;
     }
 
     private static ExtractionPlan LegacyPlan(List<(ZipArchiveEntry Entry, ArchiveEntryPath Name)> legacyFiles, List<ArchiveEntryPath> folderNames) =>

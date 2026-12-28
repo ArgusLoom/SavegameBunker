@@ -7,6 +7,7 @@ using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Paths;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.Core.Backup;
 
@@ -384,7 +385,21 @@ public sealed class ArchiveStore
     /// </remarks>
     /// <param name="archive">The archive from <see cref="List"/>.</param>
     /// <param name="ct">Cancels the open, the retry delay and the read.</param>
-    public async Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, CancellationToken ct)
+    public Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, CancellationToken ct) =>
+        ReadManifestAsync(archive, mustFit: false, ct);
+
+    /// <summary>
+    /// <see cref="ReadManifestAsync(StoredArchive, CancellationToken)"/> for the status check: a list that does not fit its
+    /// own archive is refused as <see cref="ErrorCode.ArchiveCorrupt"/>, because saves equal to such a list may be held by
+    /// no archive (D-04, <see cref="RestoreArchiveInspector.ListMismatch"/>). One open, the central directory and the
+    /// manifest entry; no other entry is read.
+    /// </summary>
+    /// <param name="archive">The archive from <see cref="List"/>.</param>
+    /// <param name="ct">Cancels the open, the retry delay and the read.</param>
+    internal Task<Result<Manifest?>> ReadFittingManifestAsync(StoredArchive archive, CancellationToken ct) =>
+        ReadManifestAsync(archive, mustFit: true, ct);
+
+    private async Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, bool mustFit, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(archive);
         string path = archive.FullPath;
@@ -402,7 +417,10 @@ public sealed class ArchiveStore
                 ZipArchive zip = await ZipArchive.CreateAsync(stream, ZipArchiveMode.Read, leaveOpen: false, EntryNames, ct).ConfigureAwait(false);
                 await using (zip.ConfigureAwait(false))
                 {
-                    return await ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
+                    Result<Manifest?> read = await ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
+                    return mustFit && read.Value is { } manifest && RestoreArchiveInspector.ListMismatch(zip, manifest, path) is { } mismatch
+                        ? Result.Fail<Manifest?>(mismatch)
+                        : read;
                 }
             }
         }
