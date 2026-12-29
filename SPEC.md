@@ -726,7 +726,7 @@ with 250 games took 1330 ms; no target covers that size. The times run from the 
 the first drawn frame, with a release build and test games of three small files each (every tenth game had
 no save folder). No start right after a reboot was measured.
 
-Reference machine (draft wording): a mobile x86-64 processor with 4 cores and 8 threads, 32 GB of memory and
+Reference machine: a mobile x86-64 processor with 4 cores and 8 threads, 32 GB of memory and
 an NVMe solid-state drive, Windows 11.
 
 ## Non-Goals (explicitly out of scope)
