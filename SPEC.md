@@ -391,7 +391,9 @@ verifies every entry and publishes it:
   restore it, names the limits and says that it can be unzipped by hand. The same holds for "Already backed
   up" and for a partial backup, and the result line of several games names the games. The count is the one
   restore makes, so a backup at a limit gets no warning. A restore says the same about a safety copy over a
-  limit: in its result, and in the closing line of a restore of several games, which names the games.
+  limit: in its result, and in the closing line of a restore of several games, which names the games. There is
+  a second, higher limit that is not a warning: the manifest is capped at 64 MiB, so a save folder of several
+  hundred thousand files gets no backup, because the new archive fails its verification.
 
 **Manifest.** A v2 archive holds the game's files at its root and one reserved entry,
 `.savegamebunker/manifest.json`, that lists every packed file with its length, source time and SHA-256,
