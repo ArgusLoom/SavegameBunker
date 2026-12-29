@@ -90,7 +90,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Why it matters:** APP-02, APP-03. "Needs you", "Can't check right now", "Backed up", "No save data yet", with the row count of each and no header for a group without a visible game; inside "Needs you" blocked, incomplete, changed (with not fully checked) and never come first, every other group sorts A to Z. A game that has not been checked yet stays in its last known group, so the list does not jump while the sweep fills it. The view adds only the headers over a ready `Group` value and sorts and filters nothing.
 
 ### BHV-UI-121 — Search filters across the groups at once and clearing it restores everything
-- **Test:** `RowListViewModelTests.Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything` (App tests; the no-match and the hidden-selection cases sit beside it)
+- **Test:** `RowListViewModelTests.Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything` (App tests; the no-match and the hidden-selection cases and `The_search_box_says_game_for_one_game_and_games_for_any_other_count` sit beside it)
 - **Why it matters:** APP-02, BHV-UI-014. A part of the name in any case is enough, there is no delay, and a group fold state is not touched by a search. No match gives no rows, no headers and the no-match state, an empty catalog gives the first-run state instead. A selected game the search hides leaves nothing selected, and clearing the search does not choose another game.
 
 ### BHV-UI-122 — The selection is the game id and survives a search, a reload and a change of group

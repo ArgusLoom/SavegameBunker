@@ -468,6 +468,10 @@
     <value>Backed up</value>
     <comment>Group header of the only group that counts as backed up (UI-SPEC section 3).</comment>
   </data>
+  <data name="List_SearchPlaceholder_One" xml:space="preserve">
+    <value>Search 1 game</value>
+    <comment>Placeholder of the search box when the list holds one game (UI-SPEC section 5).</comment>
+  </data>
   <data name="List_SearchPlaceholder" xml:space="preserve">
     <value>Search {0} games</value>
     <comment>Placeholder of the search box; {0} is the number of games (UI-SPEC section 5).</comment>

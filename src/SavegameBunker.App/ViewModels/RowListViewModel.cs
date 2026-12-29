@@ -87,8 +87,10 @@ internal sealed class RowListViewModel : ObservableObject
         }
     }
 
-    /// <summary>The search box's placeholder: "Search n games".</summary>
-    public string SearchPlaceholder => string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.List_SearchPlaceholder), _all.Count);
+    /// <summary>The search box's placeholder: "Search n games", or "Search 1 game".</summary>
+    public string SearchPlaceholder => _all.Count == 1
+        ? Strings.List_SearchPlaceholder_One
+        : string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.List_SearchPlaceholder), _all.Count);
 
     /// <summary>True when a search is typed, games exist, and none of them matches (the no-match state of UI-SPEC section 5).</summary>
     public bool HasNoMatch => _searchText.Length > 0 && _all.Count > 0 && Rows.Count == 0;

@@ -31,7 +31,6 @@ is a promise to change anything.
   one. A save folder with several hundred thousand files would get no backup ("verification failed") instead of a
   warning. Found by reading the code, not tried.
 - Comments in `scripts/check-test-skips.ps1` still speak of version 1. Its behaviour is unaffected.
-- The search box has no singular form and can read "Search 1 games".
 
 ## Accepted security risks
 

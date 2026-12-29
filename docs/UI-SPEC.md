@@ -193,7 +193,7 @@ Rules:
 
 ## 5. Game list
 
-- Search box with search icon, placeholder "Search ‹n› games" (it has no singular form). It filters across
+- Search box with search icon, placeholder "Search ‹n› games" ("Search 1 game" for one). It filters across
   all groups. No match: the centred message "No game matches “‹text›”" with **Clear search** and
   **Add game…**; the detail pane says "Select a game to see its backups and restore them."
 - One list (`ui:ListView`), `SelectionMode=Extended`, grouped by bucket. Virtualisation on:

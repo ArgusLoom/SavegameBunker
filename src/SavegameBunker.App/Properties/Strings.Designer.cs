@@ -1049,6 +1049,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Search 1 game.
+        /// </summary>
+        public static string List_SearchPlaceholder_One {
+            get {
+                return ResourceManager.GetString("List_SearchPlaceholder_One", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Search {0} games.
         /// </summary>
         public static string List_SearchPlaceholder {
