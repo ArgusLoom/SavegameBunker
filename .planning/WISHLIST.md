@@ -118,3 +118,21 @@ Unordered by design — these are correctness edges, not features.
 - **A note the user types per game** (cut from v2.0 by the owner, 2026-12-12) — one optional line
   about a game's save folder, shown in the detail pane. It needs a new field in the catalog file;
   the design is in `06-UI-SPEC.md` §12.9
+
+## Gaps accepted for 2.0.0
+
+Accepted on 2026-12-29 for a later version (09-UAT.md B6.4; the owner delegated the answer), and the open items of
+Phase 9's `deferred-items.md`.
+
+- **A drive without a slash** (`E:backups`) is refused as the backup folder. Taking it would need a decision on
+  what folder it means.
+- **Refresh on a broken games list** shows an empty list with the reason instead of keeping the previous one, and
+  Refresh shows no report of damaged entries.
+- **The note about a left-out `.savegamebunker` folder** is never shown, although the backup result carries it.
+- **The warning for an incomplete backup** gives the number of files that could not be read, not their names.
+- **The refusal of overlapping folders** names the folder and the game, not both paths.
+- **Files that changed while they were read** are listed in the backup only; the app says nothing.
+- **The language switch of the guide** breaks when a folder above `help/` is named `en` or `de`, because
+  `alternate.html` replaces the first such segment of the path. Seen by reading the script, not tried.
+- **Comments in `scripts/check-test-skips.ps1`** still speak of version 1 (`-MinV1Results`, `DecisionSkipReason`).
+  Its behaviour is unaffected.
