@@ -786,7 +786,7 @@ an NVMe solid-state drive, Windows 11.
   a `.json` file are handed to Windows to open; any other file is shown selected in Explorer and never
   started. The app will restore bytes from a ZIP you pick. Do not run SavegameBunker against a games list or
   a backup folder you would not open in Explorer.
-- **The known-games table** is a hand-curated snapshot, not a maintained database. Entries can be wrong on a
+- **The known-games table** is a curated snapshot, not a maintained database. Entries can be wrong on a
   given machine (different store, modded install, relocated folder) and go stale as games change where they
   save. It is a shortcut past typing a path, and the check of the folder in "Add a game" is what keeps a
   wrong entry from becoming a wrong backup.

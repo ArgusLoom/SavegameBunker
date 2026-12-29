@@ -11,7 +11,7 @@ Diese sind bewusst so getroffen.
   Ordner, den Sie gewählt haben.
 - Sie ist kein Launcher. Sie startet nie Spiele oder Programme aus Ihrer Liste oder Ihren Sicherungen.
 - Sie liest nicht die Windows-Registrierung. Sie muss nicht wissen, ob ein Spiel installiert ist.
-- Die Liste bekannter Spiele ist von Hand geprüft und wird mit der App ausgeliefert. Sie wird nicht
+- Die Liste mit über 1.000 bekannten Spielen wird mit der App ausgeliefert. Sie wird nicht
   online aktualisiert, deshalb fehlen neuere Spiele und verschobene Spielstand-Ordner bis zur
   nächsten Version. Siehe [Ein Spiel hinzufügen](../how-to/add-a-game.md).
 
