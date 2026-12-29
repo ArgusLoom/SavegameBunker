@@ -12,7 +12,7 @@ Hundreds of hours in a save file deserve better than hoping nothing goes wrong. 
 your PC game saves to a folder you choose and puts them back when you ask. One window,
 no account, nothing to install.
 
-![SavegameBunker's main window: the games grouped by what needs you, and the selected game with its backups](docs/screenshot.png)
+![SavegameBunker's main window: the games grouped by what needs you, and the selected game with its backups](docs/screenshot-dark.png)
 
 ## Why you'll like it
 
