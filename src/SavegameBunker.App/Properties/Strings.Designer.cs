@@ -3721,7 +3721,7 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to © 2026 ArgusLoom.
+        ///   Looks up a localized string similar to © ArgusLoom.
         /// </summary>
         public static string About_Copyright {
             get {

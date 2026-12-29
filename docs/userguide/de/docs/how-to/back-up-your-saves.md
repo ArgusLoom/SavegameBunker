@@ -33,7 +33,7 @@ sollen die Sicherungen?). Wählen Sie mit **Browse…** (Durchsuchen) einen Ordn
 
 Wenn die Spielstände genau mit denen der neuesten Sicherung übereinstimmen, schreibt die App keine
 neue („Already backed up“ heißt „bereits gesichert“). Sie sagt das, zum Beispiel
-**Already backed up · nothing in Example Quest changed since 25 Nov. 2026, 18:30** (bereits
+**Already backed up · nothing in Example Quest changed since 25 Nov. 2027, 18:30** (bereits
 gesichert, seit diesem Zeitpunkt hat sich in Example Quest nichts geändert).
 
 **Back up anyway** (trotzdem sichern) schreibt auf jeden Fall eine neue Sicherung. Sie finden es in

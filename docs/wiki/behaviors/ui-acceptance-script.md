@@ -679,7 +679,7 @@ games", and the caption says that Charlie has no save data yet.
   2. Close it with the Close button, then open it again and close it with Esc.
   3. Use "Open log folder" in it, then "Copy version" and paste the text into an editor.
   4. Look for the user guide link (UIA-049 presses it).
-- **Expected:** a dialog shows the app icon and "SavegameBunker" as its title, "Version {version} · Built {date} · © 2026 ArgusLoom" (the version the title bar shows)
+- **Expected:** a dialog shows the app icon and "SavegameBunker" as its title, "Version {version} · Built {date} · © ArgusLoom" (the version the title bar shows)
   (an unknown part is left out together with its separator), the sentence "Copies your game saves to a folder you choose and puts them back when you ask. No account,
   nothing to install.", under a thin line the links "User guide", "Open log folder" and "Copy version", and a Close button, which is the default. Copy version puts the product, its version and the Windows version on the clipboard and says "Version copied."; the dialog keeps its height. The log folder opens in Explorer, also when no entry has been
   written yet. (BHV-UI-226, BHV-UI-225, BHV-UI-320, BHV-UI-051).
