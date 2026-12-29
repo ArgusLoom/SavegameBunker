@@ -101,6 +101,16 @@ tree: 86621c2929d3251ac85c10fca5b0f6b0ca60f991
 
 The candidate is the local branch `cutover/main-candidate`, not pushed. Its tree is that of the source commit without `.planning/` and with three more lines in `.gitignore`, as decided in B1; so the two tree hashes differ by exactly that. The dry run of the source commit (`release.yml` run 52508706655) is green; its zip differs from the accepted one in the exe only, which carries the commit hash.
 
+### Push to main (09-14)
+
+Owner's answer (German, 2026-12-29), to the question that named the seven commits, the hash and that it is final: "ja, push a927d68". The agent ran the ordinary push `git push origin cutover/main-candidate:main`.
+
+main pushed: a927d68347f1b4f82ffcb0ca891c3006944baff0, 2026-12-29
+Runs on `main`: `test` 198 and `wiki-lint` 167 green; `release.yml` 28 as a dry run green (`release`, `attest` and `pages` skipped).
+tested main commit: a927d68347f1b4f82ffcb0ca891c3006944baff0
+tested exe: a3773d5507d44eff338df66e461cbd1cafc3dda4085c8ffc4c8f3982b992b808
+Built with .NET SDK 10.0.405 on runner image ubuntu24 20261129.29.1; zip SHA-256 `27e7d28b51bf5cb3859e34465b4bca4b453c941e9e631c7adbf95e9339a605be`.
+
 ## Part A: a short re-run on the packed exe (about fifteen minutes)
 
 The exe is the one of the dry run above, in `TestResults/09-13-dry-1/release-binaries/` of the repository (not tracked; keep the folder until you have walked this part). Pick an empty folder on a local drive, write it for `<test folder>` and run in PowerShell 7 (`pwsh`) from the repository root. It makes `<test folder>/phase9` with the unzipped app in `app`, save folders, a backup folder, the folder `Delta saves` and two games lists: `three.json` (Alpha, Bravo, Charlie; Charlie has no save folder) and `old.json` (Fixture Game, with a backup 1.0.2 made of saves it had restored from a version 2 backup).

@@ -534,7 +534,7 @@ Plans:
   3. A user can still download v1.0.x from the releases page, and the v2.0.0 release notes say how to go back and what a downgrade loses (REL-03)
   4. The whole acceptance suite passes against `V2Driver` with zero pending, the UI acceptance script passes, wiki lint passes with the exit-gate rules, `legacy/`, `V1Driver` and `Acceptance.V1` are deleted with every dependent (solution, CI V1 job and `-MinV1Results`, release workflow repointed to `src/`, CLAUDE.md catalog and command lines, legacy-only App test facts), and v2.0.0 is released and merged to `main` (REL-04)
   5. The v2.0.0 download carries the license notices (MIT and the `ThirdPartyNotices.txt` of each package) of WPF-UI and CommunityToolkit.Mvvm as a file, and the notices of the .NET runtime in the self-contained exe are checked and added where its license asks for them (owner, 2026-12-28)
-**Plans**: 13/15 plans executed, run one after another
+**Plans**: 14/15 plans executed, run one after another
 Plans:
 **Wave 1**
 - [x] 09-01-PLAN.md — real v1.0.2 backups over a v2 manifest as fixtures, and the restore question that can name the case (D-04) (REL-03)
@@ -576,7 +576,7 @@ Plans:
 - [x] 09-13-PLAN.md — owner re-run and decisions (blocking), the approved history built locally (REL-01, REL-04)
 
 **Wave 14** *(blocked on Wave 13 completion)*
-- [ ] 09-14-PLAN.md — owner's OK for `main` (blocking), push, check, dry run on `main` and upgrade with its exe (REL-02, REL-04)
+- [x] 09-14-PLAN.md — owner's OK for `main` (blocking), push, check, dry run on `main` and upgrade with its exe (REL-02, REL-04)
 
 **Wave 15** *(blocked on Wave 14 completion)*
 - [ ] 09-15-PLAN.md — owner tags v2.0.0 (blocking), the published release checked (REL-02, REL-03, REL-04)
@@ -599,7 +599,7 @@ Phases execute in numeric order 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 
 | 6. Design | 0/0 | Complete    | 2026-12-10 |
 | 7. App shell | 14/14 | Complete    | 2026-12-28 |
 | 8. Remaining UI | 18/18 | Complete    | 2026-12-28 |
-| 9. Cutover | 13/15 | In Progress | - |
+| 9. Cutover | 14/15 | In Progress | - |
 
 ## History
 
