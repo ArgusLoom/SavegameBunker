@@ -17,6 +17,13 @@ Run on 2026-12-29 at commit `fcc599a1d17fa3a9dc0f8eb6a04923b18957dc2f` (the stat
 - `scripts/lint-wiki.ps1` (exit-gate rules on): 0 error(s), 0 warning(s).
 - CI for that commit, pushed to `dev/refactoring`: `test` run 184 and `wiki-lint` run 157, both green.
 
+### The packed download
+
+- Release workflow dispatched twice for that commit (runs 19 and 20, one after the other; .NET SDK 10.0.405, image ubuntu24 20261129.29.1 both times): same exe, SHA-256 `d9fc83defc29486b86e2b538ffa44f7070cf739365b81b34206f7933321318bd`. The two zips are equal too, SHA-256 `b894fc5e99c5c26556e1df35f39dfae37eb3f7ef8aa7c9eeafcaf45ded2bf978`.
+- Two fresh local clones in folders of different length, published with the workflow's flags and the CI setting (`GITHUB_ACTIONS=true`): the same exe. Without that setting the two exes differ (generated regular-expression types carry a hash of the folder path). The reproducibility claim covers the CI image only.
+- Unzipped over a copy of a 1.0.2 folder with an invented games list: games.json unchanged, SHA-256 `837c5f41ccc8d4e25004605ea3a4f98dfd48d41fb6bebbe568926715a943688c` before and after. Started without an argument on this PC, used with invented games and fixture backups; the app's data folder was set aside for the run and was the same afterwards.
+upgrade commit: fcc599a1d17fa3a9dc0f8eb6a04923b18957dc2f
+
 A green gate is not your acceptance. The steps and questions below are.
 
 ## Success criteria of the milestone
@@ -36,7 +43,7 @@ One row for each point of section 5 of the milestone context. "Run above" is the
 | M9 | No service returns preformatted UI text | `ResxCoverageTests.Every_error_code_declares_its_parameters_and_has_a_matching_resx_text`, `MessagesTests.Diagnostic_detail_is_never_part_of_the_text`. Search of Core: English sentences exist only as `Detail` of an error, which the App puts in the log and never in a text | met |
 | M10 | Performance targets measured on the reference machine and recorded in `SPEC.md` | `SPEC.md` "Performance" (measured figures); `07-UAT.md` section 5 (`pass`); `StartupTimeTests.With_100_games_and_a_check_that_is_held_open_the_window_is_shown_filled_and_usable`; `VerdictBandViewModelTests.Other_phases_show_the_percent_the_bytes_the_speed_and_the_time_left`. The hardware wording is still a draft, and the figures were not measured again for this commit | met, one wording open (part B) |
 | M11 | `SPEC.md` and README say that a portable run still writes under `%LOCALAPPDATA%` on each machine | `SPEC.md` "This machine"; `README.md`, "The app keeps a few files on each PC" | met |
-| M12 | A user upgrading from 1.0.x does nothing and sees no new prompt unless something needs one | Upgrade run on the packed download | not yet run |
+| M12 | A user upgrading from 1.0.x does nothing and sees no new prompt unless something needs one | Upgrade run above: games list untouched, old backups listed, the only dialog at the start was the reminder to back up (1.0.2 has one too) | met |
 
 ### UI pitfalls (M3)
 
