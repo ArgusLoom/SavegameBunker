@@ -221,25 +221,25 @@ date:
 
 **Recommendation: keep it.** Nothing in the tracked documents needs it (D-08), but `.planning/` cites its hashes, and `SavegameBunker.FixtureGen` and the version 1 test adapter are not part of the tag `v1.0.2`: they exist only in the history of this branch.
 
-answer: pending
-observed:
-date:
+answer: the owner deletes the branch personally when it suits; nobody else deletes it
+observed: owner's words (German): "den branch lösche ich wenn ich es für richtig halte"
+date: 2026-12-29
 
 ### B3. The hardware wording for the start times in `SPEC.md` (D-10)
 
 **Recommendation: keep the draft** and drop the mark "draft wording", if this is the PC the times were measured on (assumed): "a mobile x86-64 processor with 4 cores and 8 threads, 32 GB of memory and an NVMe solid-state drive, Windows 11".
 
-answer: pending
-observed:
-date:
+answer: yes, that is right
+observed: owner's words (German): "3 ja stimmt"
+date: 2026-12-29
 
 ### B4. The date of the CHANGELOG section
 
 **Recommendation: the day you intend to tag.** It is also the build date the app shows in About. It reads 2026-12-28 today, a placeholder.
 
-answer: pending
-observed:
-date:
+answer: 2027-01-01
+observed: owner's words (German): "4 veröffentlichung 01.01.2027"
+date: 2026-12-29
 
 ### B5. Where the closing planning commits go after the merge
 
@@ -283,9 +283,9 @@ date:
 
 **Recommendation: add both marks before the tag.** 1.0.2 marked a `-pre-restore` archive with "· safety backup" in its restore window; the list of version 2 shows no mark, and no mark for a `-partial` archive either. In the upgrade run five backups of the same minute looked alike except for their size. Restore itself is not affected: "newest" skips both kinds, and the question of an incomplete backup says that files are missing. The approved design does not ask for a mark, so this is your decision.
 
-answer: pending
-observed:
-date:
+answer: no marks
+observed: owner's words (German): "nein brauchen wir keine kennzeichnung denke ich, es gibt keine aktiven benutzer der v1"
+date: 2026-12-29
 
 #### B6.4 Places where the code does less than the old text said (`SPEC.md` now follows the code)
 
