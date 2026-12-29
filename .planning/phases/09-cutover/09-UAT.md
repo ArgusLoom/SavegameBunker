@@ -84,3 +84,262 @@ One row for each point of section 5 of the milestone context. "Run above" is the
 | R12 | A v1 backup with a stale list is restored only when recognised, and asks | `RestoreStaleManifestTests.A_v1_backup_of_changed_saves_is_asked_about_with_the_extra_line_and_restored`, `RestoreStaleManifestTests.What_cannot_be_told_to_be_a_v1_backup_is_refused_before_the_question` |
 | R13 | An interrupted restore is offered again; "Not now" changes nothing | `RecoveryDrillTests.A_restore_killed_mid_swap_is_finished_by_a_fresh_process`, `RecoveryFlowTests.Not_now_changes_nothing_and_the_next_journal_is_still_asked` |
 | R14 | Recovery deletes only what is proven | `RecoveryCrashSweepTests.A_save_the_safety_archive_lacks_survives_every_allowed_action_and_fault` |
+
+## How to use this file
+
+- Answer each `result:` with `pass`, `fail` or `not possible`, and each `answer:` with your decision (or "as recommended"). Add one sentence under `observed:` and the date under `date:`.
+- **Test data only.** A restore replaces a folder. Use only the test folder of part A, never a folder that holds real saves, and never the games list of your daily use.
+- Close any other copy of the app first: a second copy is turned away.
+- **What the app will remember afterwards.** The app will keep the test list as the last games list, and the place of the window. Opening your own games list once and closing the app sets both back.
+
+accepted commit: pending
+
+## Part A: a short re-run on the packed exe (about fifteen minutes)
+
+The exe is the one of the dry run above, in `TestResults/09-12-dry-1/` of the repository (not tracked; keep the folder until you have walked this part). Pick an empty folder on a local drive, write it for `<test folder>` and run in PowerShell 7 (`pwsh`) from the repository root. It makes `<test folder>/phase9` with the unzipped app in `app`, save folders, a backup folder, the folder `Delta saves` and two games lists: `three.json` (Alpha, Bravo, Charlie; Charlie has no save folder) and `old.json` (Fixture Game, with a backup 1.0.2 made of saves it had restored from a version 2 backup).
+
+```powershell
+$T='<test folder>'
+$w="$T/phase9" -replace '\\','/'
+$null = New-Item -ItemType Directory -Force "$w/backups/fixture-game","$w/saves/alpha","$w/saves/bravo","$w/Delta saves"
+foreach($g in 'alpha','bravo'){ foreach($f in 1..3){ Set-Content "$w/saves/$g/slot$f.sav" ("$g slot $f " * 200) } }
+Set-Content "$w/Delta saves/slot1.sav" 'delta'
+$fx='tests/SavegameBunker.Acceptance/Fixtures/archives/v1-over-v2/changed-tree.zip'
+Copy-Item $fx "$w/backups/fixture-game/2026-12-28_203847.zip"
+Expand-Archive $fx "$w/saves/fixture-game"
+Expand-Archive 'TestResults/09-12-dry-1/SavegameBunker-v2.0.0-win-x64.zip' "$w/app"
+$three = foreach($g in 'alpha','bravo','charlie'){ [ordered]@{id=$g; displayName=$g.Substring(0,1).ToUpper()+$g.Substring(1); saveDirTemplate="$w/saves/$g"} }
+[ordered]@{backupRoot="$w/backups"; games=@($three)} | ConvertTo-Json -Depth 4 | Set-Content "$w/three.json"
+$old = [ordered]@{id='fixture-game'; displayName='Fixture Game'; saveDirTemplate="$w/saves/fixture-game"}
+[ordered]@{backupRoot="$w/backups"; games=@($old)} | ConvertTo-Json -Depth 4 | Set-Content "$w/old.json"
+```
+
+Start with `& '<test folder>/phase9/app/SavegameBunker.exe' '<test folder>/phase9/three.json'`. Then give Alpha two backups: select Alpha, press Back up, add a line to a file in `phase9/saves/alpha`, choose Refresh in the Settings menu, press Back up again and change a file once more. To reset, close the app and delete `<test folder>/phase9` (only that folder).
+
+The item numbers are those of `docs/wiki/behaviors/ui-acceptance-script.md`, where each step and its expected text is written out.
+
+### A1. UIA-036: add a game, with Browse
+
+This item was recorded `fail` in Phase 8 and its gap (G-08-3) was fixed without a new walk. Walk all five steps. Above all: with a folder typed with forward slashes in "Save folder", "Browse…" opens the picker and no error appears.
+
+result: pending
+observed:
+date:
+
+### A2. UIA-061: Reopen last games list
+
+Close the app, start it once with `old.json`, and choose "Reopen last games list" in the Settings menu. It offers `three.json` and loads it.
+
+result: pending
+observed:
+date:
+
+### A3. UIA-034, last case: a restore that fails
+
+Hold one of Alpha's files open in a second `pwsh`: `$h=[IO.File]::Open('<test folder>/phase9/saves/alpha/slot1.sav','Open','Read','Read')`. Press "Restore…" on Alpha's older backup and confirm. A dialog says Alpha couldn't be restored and why, and nothing in the save folder changed. Then run `$h.Dispose()`.
+
+result: pending
+observed:
+date:
+
+### A4. The buttons of the detail pane
+
+With Alpha selected, use each once: "Back up", the "…" menu, "Open" beside the save folder, "Restore…" and the trash button of a backup (answer Cancel both times). Each does what its tooltip or label says (UIA-050 lists the tooltips).
+
+result: pending
+observed:
+date:
+
+### A5. UIA-062, steps 1 and 2: the place of the window
+
+Move and resize the window, close it, start it again: it comes back where it was. Repeat maximized. If you have a second screen, close the app on it, disconnect the screen and start again: the window opens on the main screen. Without a second screen, answer for the first part and say so.
+
+result: pending
+observed:
+date:
+
+### A6. The restore question of a backup made after going back to 1.0.2 (D-04)
+
+Start with `old.json`. Press "Restore…" on the backup of Fixture Game. The question ends with the sentence that the list of files does not match and is ignored; Cancel is the default. Read it in the smallest window, in the light and in the dark theme. Then confirm. Expected: the game is restored, and the old save folder stays beside it (it holds `.savegamebunker`), with a notice that names it and says it may hold saves that are in no backup.
+
+result: pending
+observed:
+date:
+
+### A7. The screenshot and the README
+
+Look at `docs/screenshot.png` and read `README.md`. The picture shows German month names and decimal commas, and the free-space figure was removed from its status bar by hand.
+
+result: pending
+observed:
+date:
+
+### A8. One page of each guide
+
+Open `<test folder>/phase9/app/help/en/index.html` and `help/de/index.html`, read one how-to page of each and switch the language once on the page.
+
+result: pending
+observed:
+date:
+
+## Part B: decisions
+
+The recommendation comes first in each.
+
+### B1. How the history lands on `main` (D-02)
+
+**Recommendation: option C**, and keep `origin/dev/refactoring` (B2). It comes closest to one commit per phase without any conflict, and the released tree is identical to the tested one.
+
+A single commit is excluded (your rule). Your preference is one commit per phase. In option C phases 4 and 5, and phases 2 and 6, cannot be separated, because their work overlaps in time. Figures: from `main` (`efa08d1`) to the upgrade commit there are 959 commits and no merge commit; the planning commits that close this phase come on top.
+
+| Option | Commits on `main` | What is lost | Risk | How the final tree is proven identical |
+|---|---|---|---|---|
+| Option A: fast-forward | 959 plus the closing commits | nothing; your preference is not met | none, nothing is rewritten | `main` is the same commit as the branch tip |
+| Option B: merge commit (`--no-ff`) | the same plus 1 (`git log --first-parent` shows one) | nothing; your preference is met only in that view | none | the tree of the merge equals the tree of the tip (`git rev-parse <commit>^{tree}`) |
+| Option C: one squashed commit per range, on the boundary trees | 7 plus the closing commit | the single commits and their messages on `main`; hashes cited in `.planning/` resolve only while the branch is kept | low: `git commit-tree` takes existing trees, so there is no conflict and no new tree | each commit has the tree of its boundary, the last one the tree of the tip |
+| Option D: regroup by phase scope | 9 plus the closing commit | as C, and 39 commits without a phase scope are assigned by hand | high: reordering interleaved commits gives conflicts, and the trees in between are new and untested | only the final tree can be compared with the tip |
+
+The ranges of option C, recomputed for the present tip. Each boundary commit was checked out in a scratch clone and built with `dotnet build -c Release` (tests were not run on them; no commit was created):
+
+| Range | Last commit | Commits | Does it build |
+|---|---|---|---|
+| 1. Phase 1 | `89744a9` | 170 | yes, 0 warnings, 0 errors |
+| 2. Phases 2 and 6 | `ca7ea93` | 126 | yes, 0 warnings, 0 errors |
+| 3. Phase 3 (and 1 commit of phase 5) | `8d91085` | 45 | yes, 0 warnings, 0 errors |
+| 4. Phases 4 and 5 | `0a0a986` | 224 | yes, 0 warnings, 0 errors |
+| 5. Phase 7 (and 1 commit of phase 4) | `8573473` | 136 | yes, 0 warnings, 0 errors |
+| 6. Phase 8 and 7 late commits of phase 7 | `dc50f77` | 191 | yes, 0 warnings, 0 errors |
+| 7. Phase 9 | the tip (code of `fcc599a`) | 67 plus the closing commits | yes, CI green at `fcc599a` |
+
+answer: pending
+observed:
+date:
+
+### B2. Is `origin/dev/refactoring` kept after the merge?
+
+**Recommendation: keep it.** Nothing in the tracked documents needs it (D-08), but `.planning/` cites its hashes, and `SavegameBunker.FixtureGen` and the version 1 test adapter are not part of the tag `v1.0.2`: they exist only in the history of this branch.
+
+answer: pending
+observed:
+date:
+
+### B3. The hardware wording for the start times in `SPEC.md` (D-10)
+
+**Recommendation: keep the draft** and drop the mark "draft wording", if this is the PC the times were measured on (assumed): "a mobile x86-64 processor with 4 cores and 8 threads, 32 GB of memory and an NVMe solid-state drive, Windows 11".
+
+answer: pending
+observed:
+date:
+
+### B4. The date of the CHANGELOG section
+
+**Recommendation: the day you intend to tag.** It is also the build date the app shows in About. It reads 2026-12-28 today, a placeholder.
+
+answer: pending
+observed:
+date:
+
+### B5. Where the closing planning commits go after the merge
+
+**Recommendation:** one commit on `main` that touches `.planning/` only, pushed with your OK after the release.
+
+answer: pending
+observed:
+date:
+
+### B6. Open points of the milestone table and planner defaults
+
+The table above has one open row, M3; part A closes it. The points below are to confirm or to change. A change to code or text comes before the tag, and the tests and the upgrade run are then done again.
+
+#### B6.1 The text of the question about a stale list (D-04)
+
+**Recommendation: confirm it.** "The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced." In the 1000 x 500 window it fits with its buttons in both themes, for one game, together with "files are missing" and in a restore of several games.
+
+answer: pending
+observed:
+date:
+
+#### B6.2 The D-04 rule in plain words
+
+**Recommendation: confirm it.** A backup whose list of files does not fit is restored, after the question, only when its ZIP is built as version 1 builds one (no folder entry, files before subfolders) and either a save is newer than the list and not newer than the time in the file name, or only empty folders are missing. What it still lets through beyond a backup of 1.0.x:
+
+- a version 2 backup changed later whose order fits, with no folder entry, whose changed save lies between the list and the file name (for example after renaming the archive);
+- a version 2 backup that lost only its folder entries;
+- a backup of 1.0.x that was edited afterwards.
+
+Further entries below `.savegamebunker/` are accepted and never written to the save folder. What protects you then: the question with its line, the safety copy of the current saves made first, and a check of every file by length and CRC-32 (SHA-256 when only empty folders are missing).
+
+These backups of 1.0.x stay refused: only files were deleted; the saves were played and the archive renamed by hand; a changed save carries an older time than the list; the clock was set back. Their files can be copied out of the ZIP.
+
+A game whose newest backup carries such a list reads "Not fully checked", or is judged by an older backup. The list alone never makes it "backed up". A change of the backup folder leaves such a backup in the old folder and names it; this also holds for an unchanged backup that only lost its empty folders. A save changed to the same length with an older time than the list is not seen by the status.
+
+answer: pending
+observed:
+date:
+
+#### B6.3 The list of backups marks neither a safety copy of 1.0.x nor an incomplete backup
+
+**Recommendation: add both marks before the tag.** 1.0.2 marked a `-pre-restore` archive with "· safety backup" in its restore window; the list of version 2 shows no mark, and no mark for a `-partial` archive either. In the upgrade run five backups of the same minute looked alike except for their size. Restore itself is not affected: "newest" skips both kinds, and the question of an incomplete backup says that files are missing. The approved design does not ask for a mark, so this is your decision.
+
+answer: pending
+observed:
+date:
+
+#### B6.4 Places where the code does less than the old text said (`SPEC.md` now follows the code)
+
+**Recommendation: ship as described and record the gaps for a later version.**
+
+- `E:backups` (a drive without a slash) as backup folder is refused.
+- Refresh on a broken games list shows an empty list with the reason instead of keeping the previous one, and Refresh shows no report of damaged entries.
+- The note that a `.savegamebunker` folder was left out of a backup is never shown.
+- The warning for an incomplete backup gives a count, not the file names.
+- A backup too large to be restored (100,000 files or 32 GiB) is written without a warning.
+- The refusal of overlapping folders names the folder and the game, not both paths.
+- Files that changed while they were read are listed in the backup only; the app says nothing.
+
+answer: pending
+observed:
+date:
+
+#### B6.5 Further defaults of the planner and of this phase
+
+**Recommendation: confirm all.**
+
+- The first question for a backup folder always recommends a second drive, and the folder dialog names the kind of drive.
+- D-07: the reproducibility claim covers the exe, on the same CI image with the same SDK version. D-08: no hash in the tracked documents needs the branch. D-09: the download holds no games list. D-10: see B3. D-11: the corrupt-payload case is a product test.
+- The marks "planner default" were removed from `docs/DECISIONS.md` (D-05), and planning ids from `SPEC.md`.
+- A comment in the known-games scan still says "an owner assumption to confirm": a game whose save folder holds only unreadable subfolders is not offered by "Find games".
+- The status passes a backup with a stale list over (adopted on the reviewers' recommendation), and a dry run of the release runs on `main` before the tag (the same).
+
+answer: pending
+observed:
+date:
+
+#### B6.6 What has not been tried
+
+**Recommendation: accept as named limits; read the German guide yourself if you can.**
+
+- The German guide was not read by a native speaker for this text, and the German SmartScreen words were not tried.
+- The guide's language switch breaks if a folder above `help/` is named `en` or `de`.
+- The steps of the guide were checked against `SPEC.md` and the view code, not followed one by one in the app.
+- The release jobs that publish, attest and deploy the pages never ran in their new form; they run only for a tag.
+- Save folders with online-only OneDrive files were never tried with a real client (D-03).
+- The first start of the packed exe, which unpacks itself, took 1287 ms to a usable window with three games; the second start took 882 ms. The target of 1 second was measured with a build that was not packed into one file.
+- Comments in `scripts/check-test-skips.ps1` still speak of version 1.
+
+answer: pending
+observed:
+date:
+
+## Part C: what happens after your answers
+
+In this order:
+
+1. Apply the answers (code and texts, red test first for a defect).
+2. Test everything again.
+3. Build the history you approved on a local branch.
+4. Show you the proof that its tree is the tested one.
+5. Your OK for `main`.
+6. CI and a dry run of the release on `main`, with the upgrade over a 1.0.2 folder tried on exactly that exe.
+7. You set the tag `v2.0.0`.
+8. Check the release: files, checksum, notes, guide site.
