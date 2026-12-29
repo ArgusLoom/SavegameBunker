@@ -390,7 +390,8 @@ verifies every entry and publishes it:
   other; it is never refused and no question comes before it. The result then also says that the app cannot
   restore it, names the limits and says that it can be unzipped by hand. The same holds for "Already backed
   up" and for a partial backup, and the result line of several games names the games. The count is the one
-  restore makes, so a backup at a limit gets no warning.
+  restore makes, so a backup at a limit gets no warning. A restore says the same about a safety copy over a
+  limit: in its result, and in the closing line of a restore of several games, which names the games.
 
 **Manifest.** A v2 archive holds the game's files at its root and one reserved entry,
 `.savegamebunker/manifest.json`, that lists every packed file with its length, source time and SHA-256,
@@ -790,7 +791,7 @@ an NVMe solid-state drive, Windows 11.
 - **Size.** A restore refuses an archive that declares more than 100,000 files, 100,000 folder entries or
   32 GiB, a guard against zip bombs that sits far above a normal save folder. A backup of a very large save
   folder is therefore a standard ZIP that this app will not restore; unzip it by hand. A backup says so when
-  it is made. The safety copy that a restore makes gives no such message.
+  it is made, and a restore says so about the safety copy it takes.
 - **No undo.** A finished swap has no undo button; the earlier saves are in the safety copy, which can be
   restored like any backup. Restore and recovery prove by content what they delete; a write between the hash
   of a file and its delete is not seen.

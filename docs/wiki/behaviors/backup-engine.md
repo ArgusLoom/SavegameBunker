@@ -361,7 +361,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-362 — A backup over a restore limit is written and verified, and its result says so
 - **Test:** `BackupEngineTests.A_backup_over_a_restore_limit_is_written_and_verified_and_its_result_says_so` and `An_unchanged_game_and_a_partial_backup_over_a_restore_limit_say_so_too` (Core tests, with lowered limits)
-- **Why it matters:** It is a warning, never a refusal and never a question: the archive is the same as below the limit. `Created`, `Partial` and `Reused` carry the limits in `OverRestoreLimits`; an unchanged game says it too, from the manifest the reuse decision has read anyway. The safety copy of a restore is such a result as well, and the restore does not show it.
+- **Why it matters:** It is a warning, never a refusal and never a question: the archive is the same as below the limit. `Created`, `Partial` and `Reused` carry the limits in `OverRestoreLimits`; an unchanged game says it too, from the manifest the reuse decision has read anyway. The safety copy of a restore is such a result as well, and the restore carries its limits on ([BHV-RESTORE-163](restore-limits.md)).
 
 ### BHV-BACKUP-363 — A complete v2 archive is still reused, whatever the times of its saves say
 - **Test:** `ReuseTests.A_v2_archive_is_reused_whatever_the_times_of_its_saves_say` (Core tests; save times from an hour before the backup to a year after it, to the second and the odd second) and `RestoreStaleManifestTests.The_backup_a_restore_came_from_is_still_reused_afterwards` (Core tests)

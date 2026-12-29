@@ -301,7 +301,9 @@ internal sealed class RestoreEngine : IRestoreEngine
         attempt.Journal = [];
         RestoreOutcome swapped = await SwapAsync(plan, journalPath, probeSnapshot, safetyRef, game, request.Game, liveExisted).ConfigureAwait(false);
         // Judged after the question too, so an archive that could not be read then is still announced as partial.
-        return swapped is RestoreRestored restored ? restored.WithArchiveCompleteness(CompletenessOf(inspection, ready.Archive)) : swapped;
+        return swapped is RestoreRestored restored
+            ? restored.With(CompletenessOf(inspection, ready.Archive), safety.OverRestoreLimits)
+            : swapped;
     }
 
     // A stale list says whether another backup was complete. For such an archive only its own name speaks: v1 marked a

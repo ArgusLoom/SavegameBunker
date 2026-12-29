@@ -938,7 +938,7 @@
   </data>
   <data name="Result_TooLarge" xml:space="preserve">
     <value>This backup is too large for the app to restore (limit: {0} files, {1} empty folders, {2}). You can unzip it by hand.</value>
-    <comment>Second line of the snackbar when the backup is over a limit of the restore: {0} the most files, {1} the most empty folders, {2} the most bytes, already formatted (BHV-UI-331). Draft, the owner asked for the warning and not for these words.</comment>
+    <comment>Second line of the snackbar when the backup, or the safety copy of a restore, is over a limit of the restore: {0} the most files, {1} the most empty folders, {2} the most bytes, already formatted (BHV-UI-331, BHV-UI-333). Draft, the owner asked for the warning and not for these words.</comment>
   </data>
   <data name="Result_Nothing_Missing" xml:space="preserve">
     <value>{0} has no save folder yet, so there was nothing to back up.</value>
@@ -1082,7 +1082,7 @@
   </data>
   <data name="Bulk_TooLarge" xml:space="preserve">
     <value>Too large for the app to restore (limit: {1} files, {2} empty folders, {3}). You can unzip these backups by hand: {0}</value>
-    <comment>Line of the verdict band under the counts of a run when a backup of it is over a limit of the restore: {0} the names of those games, {1} the most files, {2} the most empty folders, {3} the most bytes (BHV-UI-332). The names stand last, so a long list cuts only itself. Draft, the owner asked for the warning and not for these words.</comment>
+    <comment>Line of the verdict band under the counts of a run when a backup of it is over a limit of the restore, and second line of the closing snackbar of a restore of several games when a safety copy is: {0} the names of those games, {1} the most files, {2} the most empty folders, {3} the most bytes (BHV-UI-332, BHV-UI-333). The names stand last, so a long list cuts only itself. Draft, the owner asked for the warning and not for these words.</comment>
   </data>
   <data name="Band_Dismiss" xml:space="preserve">
     <value>×</value>

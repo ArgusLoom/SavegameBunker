@@ -401,14 +401,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     {
         string line = BulkSummary.Line(result.Counts, culture);
         Caption = result.FailedNames.Count > 0 ? line + Format(Strings.Bulk_Summary_Failed, string.Join(", ", result.FailedNames)) : line;
-        Note = result.Limits is { } limits
-            ? Format(
-                Strings.Bulk_TooLarge,
-                string.Join(", ", result.TooLargeNames),
-                SizeFormat.Count(limits.Files, culture),
-                SizeFormat.Count(limits.EmptyFolders, culture),
-                SizeFormat.Describe(limits.Bytes, culture))
-            : null;
+        Note = result.Limits is { } limits ? TooLargeWarning.Many(result.TooLargeNames, limits, culture) : null;
         Buttons =
         [
             new BandButton(BandAction.ShowInFolder, Strings.Result_ShowInFolder, false),

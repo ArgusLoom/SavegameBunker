@@ -476,6 +476,9 @@ folder and a `%name%` that is not a known variable are refused.
   as the follow-up, also for an unchanged game.
 - "Restored ‹game› from ‹date›. Your saves from before the restore are kept as the newest backup." ·
   **Show in folder**. When there was nothing to protect: "Restored ‹game› from ‹date›." (G4).
+- A restore whose safety copy is over a limit of the restore gets the same second line as a backup, and
+  **Show in folder** leads to that copy. A restore of several games ends its line with the line of a run,
+  "Too large for the app to restore (limit: ...). You can unzip these backups by hand: ‹games›".
 - "Copied ‹14 backups› to ‹new›. The originals are still in ‹old›." (G12)
 - "The settings file couldn't be read, so default settings are used. The file was left as it is." ·
   **Open folder** (G11, APP-09)
@@ -671,7 +674,7 @@ Every text in the window is the accepted one, except these, which no decision ha
 
 | Key | Where |
 |-----|-------|
-| `Result_TooLarge`, `Bulk_TooLarge` | The "too large to restore" warning, for one game and for a run (sections 4 and 9) |
+| `Result_TooLarge`, `Bulk_TooLarge` | The "too large to restore" warning of a backup or a restore, for one game and for several (sections 4 and 9) |
 | `SaveFolder_Shared`, `SaveFolder_DriveRoot` | Two warnings under a save folder (section 9) |
 | `Restore_Prompt_ReplacesLink` | The restore question, when the save folder is a link |
 | `FolderChoice_Body` | "Where should backups go?" |

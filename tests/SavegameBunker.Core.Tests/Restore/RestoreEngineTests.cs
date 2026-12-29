@@ -75,6 +75,28 @@ public sealed class RestoreEngineTests : IDisposable
         Assert.Equal(1, run.SwapBegins);
     }
 
+    // ------------------------------------------------------------------ a safety copy too large to restore
+
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    [Trait("Behavior", "BHV-RESTORE-163")]
+    public async Task A_restore_whose_safety_copy_is_over_a_restore_limit_says_so(int fileLimit, bool over)
+    {
+        (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();
+        _world.Backup.WriteSave("more.dat", "a second file, only in the saves on disk");
+        EngineServices engine = _world.Backup.Engine();
+        RestoreLimits limits = new(fileLimit, 100, 1000);
+        ((BackupEngine)engine.Backup).Limits = limits;
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(engine, load, archive);
+
+        RestoreRestored restored = Assert.IsType<RestoreRestored>(run.Outcome);
+        Assert.NotNull(restored.SafetyCopy);
+        Assert.Equal(over ? limits : null, restored.SafetyCopyOverRestoreLimits);
+        Assert.True(restored.ArchiveIsComplete);
+    }
+
     // ------------------------------------------------------------------ helpers of the front gate
 
     private static void RequireWindowsLock()

@@ -329,6 +329,31 @@ public sealed class RestoreActionsTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-333")]
+    public async Task A_restore_whose_safety_copy_is_too_large_to_restore_says_so_under_its_result_and_offers_that_file()
+    {
+        BackupArchiveRef safety = new(Alpha, ArchiveName.ForBackup(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), ArchiveKind.Complete), "C:/fake/backups/alpha/safety.zip");
+        var limits = new RestoreLimits(100_000, 100_000, 32L << 30);
+        FakeEngine engine = Games(("alpha", "Alpha Quest"));
+        engine.RestoreResult = _ => RestoreOutcome.Restored(safety, null, [], limits);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SelectedRow = shell.Rows.Rows[0];
+        dialogs.Answer = _ => RestorePromptText.RestoreId;
+
+        shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
+        await DrainAsync(shell, ui, engine);
+
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        Assert.Equal(
+            Fmt(Strings.Restore_Result_Done, "Alpha Quest", Date(Newest)) + "\n"
+                + Fmt(Strings.Result_TooLarge, SizeFormat.Count(limits.Files, culture), SizeFormat.Count(limits.EmptyFolders, culture), SizeFormat.Describe(limits.Bytes, culture)),
+            shell.Snackbar.Text);
+        Assert.Equal(Strings.Result_ShowInFolder, shell.Snackbar.ActionText);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-172")]
     public async Task A_restore_that_had_no_saves_to_protect_does_not_claim_the_current_saves_were_backed_up()
     {

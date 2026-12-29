@@ -26,7 +26,7 @@ is a promise to change anything.
 - The language switch of the user guide breaks when a folder above `help/` is named `en` or `de`, because
   `alternate.html` replaces the first such segment of the path. Seen by reading the script, not tried.
 - The warning that a backup is too large to restore is a short message; neither the row nor the detail pane keeps
-  it, and the safety copy of a restore gets none.
+  it.
 - The list of files inside an archive is capped at 64 MiB (`Manifest.MaxBytes`), and verification refuses a larger
   one. A save folder with several hundred thousand files would get no backup ("verification failed") instead of a
   warning. Found by reading the code, not tried.

@@ -41,6 +41,9 @@ After a restore the app names the game and the backup it restored from. When the
 copy, it also says that your saves from before the restore are kept as the newest backup.
 **Show in folder** opens that copy, and the backup list marks it until you close the app.
 
+If that copy is [too large for the app to restore](back-up-your-saves.md#very-large-backups), the
+result says so. To get the earlier saves back, unzip the file by hand.
+
 If the old folder could not be shown to be fully in the safety copy, or could not be deleted, it stays
 beside the save folder. The game's details name it and offer **Open folder**. It may hold saves that are
 in no backup, so check it before you delete it.

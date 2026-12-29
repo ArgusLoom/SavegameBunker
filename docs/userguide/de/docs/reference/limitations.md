@@ -34,8 +34,8 @@ Diese sind bewusst so getroffen.
   der App wieder her oder entpacken Sie in einen kurzen Pfad.
 - Sehr große Sicherungen: Die App kann eine Sicherung mit mehr als 100.000 Dateien, mehr als 100.000
   leeren Ordnern oder mehr als 32 GiB nicht wiederherstellen. Die Sicherung wird trotzdem erstellt, und
-  die App sagt das dabei; entpacken Sie sie von Hand. Die Kopie Ihrer jetzigen Spielstände, die eine
-  Wiederherstellung zuerst anlegt, meldet das nicht. Siehe
+  die App sagt das dabei; entpacken Sie sie von Hand. Eine Wiederherstellung sagt es auch, wenn die
+  Kopie, die sie von Ihren jetzigen Spielständen anlegt, so groß ist. Siehe
   [Spielstände sichern](../how-to/back-up-your-saves.md).
 - Verknüpfungen: Einer Junction oder symbolischen Verknüpfung innerhalb eines Spielstand-Ordners wird
   nicht gefolgt. Was sie zeigt, ist also nicht in der Sicherung.

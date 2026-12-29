@@ -50,6 +50,9 @@ wurde. Wenn es etwas zu kopieren gab, sagt sie auch, dass Ihre Spielstände von 
 Wiederherstellung als neueste Sicherung aufbewahrt werden. **Show in folder** (im Ordner anzeigen)
 öffnet diese Kopie, und die Liste der Sicherungen markiert sie, bis Sie die App schließen.
 
+Ist diese Kopie [zu groß, als dass die App sie wiederherstellen kann](back-up-your-saves.md#sehr-groe-sicherungen),
+sagt das Ergebnis das. Um die früheren Spielstände zurückzubekommen, entpacken Sie die Datei von Hand.
+
 Wenn nicht nachgewiesen werden konnte, dass der alte Ordner vollständig in der Sicherheitskopie
 steckt, oder wenn er sich nicht löschen ließ, bleibt er neben dem Spielstand-Ordner liegen. Die
 Details des Spiels nennen ihn und bieten **Open folder** (Ordner öffnen) an. Er kann Spielstände

@@ -29,7 +29,7 @@ These are deliberate.
   unzip into a short path.
 - Very large backups: the app can't restore a backup with more than 100,000 files, more than 100,000
   empty folders or more than 32 GiB. The backup is still made, and the app says so then; unzip it by
-  hand. The copy of your current saves that a restore makes first gives no such message. See
+  hand. A restore says it too when the copy it makes of your current saves is that large. See
   [Back up your saves](../how-to/back-up-your-saves.md).
 - Links: a junction or symbolic link inside a save folder is not followed, so what it points to is not
   in the backup.
