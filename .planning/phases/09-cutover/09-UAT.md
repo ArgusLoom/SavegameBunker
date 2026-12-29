@@ -4,27 +4,24 @@ This file is the owner's. An agent wrote the gate section and the proofs. It fil
 
 ## Gate before this file
 
-The download is built from commit `b5abc31ef720d10ebdaa25e7d97d20bd7c1edb97`. The full local suites below ran on 2026-12-29 at commit `b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d` (the state without v1), Release configuration. After it, nothing under `src/`, `build/` or `tests/` changed: the later commits add the dark screenshot to the guides and change planning files.
+The download is built from commit `56e47d06b9149ce667352a042f7b0711411d032b`. It holds the size warning, the fixes of two code reviews and two security audits, and the guide without web fonts and without a request to GitHub. All figures are of 2026-12-29 and of that commit.
 
-- `dotnet build SavegameBunker.sln -c Release`: 0 Warning(s), 0 Error(s).
-- `dotnet test`, one call per test project at the same time, no failure:
+- Release build with warnings as errors: 0 warnings, 0 errors.
+- Local suites, one call per part at the same time, no failure:
+  - Core.Tests: Passed 1573, Failed 0, Skipped 22, Total 1595.
+  - App.Tests: Passed 1436, Failed 0, Skipped 8, Total 1444.
   - Acceptance: Passed 423, Failed 0, Skipped 6, Total 429.
-  - App.Tests: Passed 1424, Failed 0, Skipped 8, Total 1432.
-  - Core.Tests: Passed 1547, Failed 0, Skipped 22, Total 1569.
-- `scripts/check-test-skips.ps1 -MinV2Results 359` over that run: 3430 results, 3394 passed, 36 skipped, 0 failed. V2 progress: 356 of 359 `_V2` results pass.
-- Linux leg (`scripts/test-linux-leg.ps1`): Acceptance Passed 376, Skipped 53, Total 429; Core.Tests Passed 1499, Skipped 70, Total 1569; 1998 results, 1875 passed, 123 skipped, 0 failed. V2 progress: 317 of 359.
-- `scripts/test-scripts.ps1`: 67 passed, 0 failed.
-- `scripts/lint-wiki.ps1` (exit-gate rules on): 0 error(s), 0 warning(s).
-- The orchestrator's own gate ran all six suites green on the tree of commit `bae8cb8` (the dark screenshot): Acceptance 423 passed, 6 skipped; App 1424 passed, 8 skipped; Core 1547 passed, 22 skipped; wiki lint 0 errors, 0 warnings.
-- CI for `b5abc31`, pushed to `dev/refactoring`: `test` run 187 and `wiki-lint` run 160, both green.
+- `scripts/lint-wiki.ps1`: 0 error(s), 0 warning(s).
+- CI for `56e47d0`: `test` (Linux and Windows) and `wiki-lint`, both green.
+- The Linux leg, `test-scripts.ps1` and the two-clone check of 09-12 ran at `b6e3e2b` and were not repeated locally; CI runs the Linux tests.
 
 ### The packed download
 
-- Release workflow dispatched twice for `b5abc31` (runs 23 and 24, one after the other; the jobs that need a tag, `release`, `attest` and `pages`, were skipped; .NET SDK 10.0.405, image ubuntu-24.04 20261129.29.1 in the package job both times): same exe, SHA-256 `031b786b7763ae580feba07b8c7516b9bf2223687c669006470cd18d93dd5f2e`. The two zips are equal too, SHA-256 `5f1a79dd693d2ec651a83958613897b2e114ae2dbe5dafad97fc96ae12bb6918`.
-- Both zips hold `assets/screenshot.png` and `assets/screenshot-dark.png` in `help/en` and `help/de`, byte for byte the files in `docs/`. In a headless browser with its own empty profile, the start page of both guides, opened from the unzipped folder, shows the picture of the reader's theme and follows the theme button.
-- Two fresh local clones in folders of different length, published with the workflow's flags and the CI setting (`GITHUB_ACTIONS=true`): the same exe. Without that setting the two exes differ (generated regular-expression types carry a hash of the folder path). The reproducibility claim covers the CI image only. Checked at `b6e3e2b`, not repeated.
-- Unzipped over a copy of a 1.0.2 folder with an invented games list: games.json unchanged, SHA-256 `797d0e4968e84e8dc21733de07ce44abb048ee837ad90b99f694394fd43ac943` before and after. Started without an argument on this PC, used with invented games and fixture backups; the app's data folder was set aside for the run and was the same afterwards.
-upgrade commit: b5abc31ef720d10ebdaa25e7d97d20bd7c1edb97
+- Release workflow dispatched twice for `56e47d0` (runs 25 and 26, one after the other; `release`, `attest` and `pages` were skipped): same exe, SHA-256 `45b9cbdc3dd16eb803419cf64ade09fcced01d948ad045fd0040123390457c8d`, and equal zips, SHA-256 `20c7070cc9d5d0082db5f1bf6e9399efc48d13fa9a996309c006488b8f368d2f`.
+- Unzipped over a copy of a 1.0.2 folder with an invented games list: games.json unchanged, SHA-256 `b2698716f69804425df7c0e59952a5014bf811f2572734a78ce2d829f98d8e72` before and after. Started without an argument on this PC with invented games and fixture backups: list, backup, restore of an incomplete 1.0.x backup (question and result say so), D-04 question and restore, About, and closing by the X with About open. The app's data folder was set aside for each run and was the same afterwards.
+- "Open" beside a save folder with a harmless script of the same name next to it: the script did not run. No Explorer window was seen in that session, with or without the change, so step A4 asks you to look.
+- One start of the first run stayed open behind the test driver while the data folder was put back. It was ended by force; the folder was compared again and had not changed.
+upgrade commit: 56e47d06b9149ce667352a042f7b0711411d032b
 
 A green gate is not your acceptance. The steps and questions below are.
 
@@ -35,7 +32,7 @@ One row for each point of section 5 of the milestone context. "Run above" is the
 | # | Criterion | Proof | State |
 |---|---|---|---|
 | M1 | The acceptance suite passes against `V2Driver` (and passed against `V1Driver` until phase 5) | Run above: Acceptance 423 passed, 0 failed; V2 progress 356 of 359, the other 3 are skips the gate allows. The V1 adapter passed its last run before 09-11 deleted it (`09-11-SUMMARY.md`: 375 results, 0 failed) | met |
-| M2 | Wiki lint clean with the exit-gate rules | `scripts/lint-wiki.ps1` above, `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`; CI `wiki-lint` run 160 | met |
+| M2 | Wiki lint clean with the exit-gate rules | `scripts/lint-wiki.ps1` above, `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`; CI `wiki-lint` for `56e47d0` | met |
 | M3 | The UI acceptance script passes completely against the current copy; every UI pitfall has an App test or a dated deferral | Script: 66 items, 53 answered in `07-UAT.md` and 13 in `08-UAT.md`. UIA-036 stands there as `fail`: its gap G-08-3 was fixed, the item was not walked again. Commit `746d6cd` (14 fixes) came after both walk-throughs. Pitfalls: table below | **open: part A of this file** |
 | M4 | Every guarantee of the Backup and Restore sections of `SPEC.md` has a test; restore is covered for every crash point; the recovery drill passes | Table below; `RestoreCrashSweepTests.Every_fault_of_a_restore_over_a_live_folder_recovers_without_losing_a_save`, `RecoveryCrashSweepTests.Every_fault_of_a_recovery_action_lands_in_a_row_the_next_recovery_settles`, `RecoveryDrillTests` (all passed in the run above) | met |
 | M5 | The two named cases pass in the normal flow | (1) `RestoreContract.A_newest_backup_with_a_matching_manifest_and_a_corrupt_payload_is_never_the_safety_copy` and `ReuseTests.A_matching_manifest_over_a_corrupt_payload_is_never_reused_and_the_archive_is_kept`; (2) `RestoreContract.Restore_with_saves_only_in_an_unreadable_subfolder_stops_before_the_swap` | met |
@@ -98,7 +95,7 @@ accepted commit: pending
 
 ## Part A: a short re-run on the packed exe (about fifteen minutes)
 
-The exe is the one of the dry run above, in `TestResults/09-12c-dry-1/release-binaries/` of the repository (not tracked; keep the folder until you have walked this part). Pick an empty folder on a local drive, write it for `<test folder>` and run in PowerShell 7 (`pwsh`) from the repository root. It makes `<test folder>/phase9` with the unzipped app in `app`, save folders, a backup folder, the folder `Delta saves` and two games lists: `three.json` (Alpha, Bravo, Charlie; Charlie has no save folder) and `old.json` (Fixture Game, with a backup 1.0.2 made of saves it had restored from a version 2 backup).
+The exe is the one of the dry run above, in `TestResults/09-13-dry-1/release-binaries/` of the repository (not tracked; keep the folder until you have walked this part). Pick an empty folder on a local drive, write it for `<test folder>` and run in PowerShell 7 (`pwsh`) from the repository root. It makes `<test folder>/phase9` with the unzipped app in `app`, save folders, a backup folder, the folder `Delta saves` and two games lists: `three.json` (Alpha, Bravo, Charlie; Charlie has no save folder) and `old.json` (Fixture Game, with a backup 1.0.2 made of saves it had restored from a version 2 backup).
 
 ```powershell
 $T='<test folder>'
@@ -109,7 +106,7 @@ Set-Content "$w/Delta saves/slot1.sav" 'delta'
 $fx='tests/SavegameBunker.Acceptance/Fixtures/archives/v1-over-v2/changed-tree.zip'
 Copy-Item $fx "$w/backups/fixture-game/2026-12-28_203847.zip"
 Expand-Archive $fx "$w/saves/fixture-game"
-Expand-Archive 'TestResults/09-12c-dry-1/release-binaries/SavegameBunker-v2.0.0-win-x64.zip' "$w/app"
+Expand-Archive 'TestResults/09-13-dry-1/release-binaries/SavegameBunker-v2.0.0-win-x64.zip' "$w/app"
 $three = foreach($g in 'alpha','bravo','charlie'){ [ordered]@{id=$g; displayName=$g.Substring(0,1).ToUpper()+$g.Substring(1); saveDirTemplate="$w/saves/$g"} }
 [ordered]@{backupRoot="$w/backups"; games=@($three)} | ConvertTo-Json -Depth 4 | Set-Content "$w/three.json"
 $old = [ordered]@{id='fixture-game'; displayName='Fixture Game'; saveDirTemplate="$w/saves/fixture-game"}
@@ -146,7 +143,7 @@ date:
 
 ### A4. The buttons of the detail pane
 
-With Alpha selected, use each once: "Back up", the "…" menu, "Open" beside the save folder, "Restore…" and the trash button of a backup (answer Cancel both times). Each does what its tooltip or label says (UIA-050 lists the tooltips).
+With Alpha selected, use each once: "Back up", the "…" menu, "Open" beside the save folder, "Restore…" and the trash button of a backup (answer Cancel both times). Each does what its tooltip or label says (UIA-050 lists the tooltips). "Open" must show the save folder in Explorer; this call changed after the last download, so please look at it.
 
 result: pending
 observed:
@@ -183,6 +180,8 @@ Open `<test folder>/phase9/app/help/en/index.html` and `help/de/index.html`. On 
 result: pending
 observed:
 date:
+
+Not in part A: the recovery after an interrupted restore (UIA-056). Your walk of it in `07-UAT.md` counts, and the crash and drill tests cover it (rows R13 and R14 above).
 
 ## Part B: decisions
 

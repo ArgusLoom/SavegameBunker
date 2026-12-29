@@ -115,3 +115,10 @@ gate exit 0. App suite in the main tree: 270 and 1159 passed, 8 skipped.
 - Many `Strings.resx` comments still say "draft" for texts the owner accepted on 2026-12-28.
 - Some v1 concept pages of the wiki still describe v2 as future work.
 - `.planning/` is not in `.gitignore` yet; the last package for `main` does that.
+
+## Reviews and hardening (2026-12-29)
+
+- First review: fixed in `38b4080`, `bca64a3`, `94714dc`, `8188d1b`; the red gate of `a370e57` in `a67c8e1`, `647ddc3` and `5453b59`.
+- Second review and second audit (requested by the owner): no open blocker after `56e47d0`. Their two reports stay local and uncommitted until 2.0.0 is released.
+- Left for later: hashes for the packages that build the guide, and the order "release before attestation".
+- For the owner: whether 1.0.2 gets a security note when 2.0.0 is out, and the first name in older commits of this branch. The seven packages for `main` must not carry that name: the boundary trees need the two neutral lines of `ac771e3`.
