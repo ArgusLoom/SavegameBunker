@@ -54,7 +54,7 @@ jobs:
           rm -rf user-guide
           for lang in en de; do
             mkdir -p "docs/userguide/$lang/docs/assets"
-            cp docs/screenshot.png "docs/userguide/$lang/docs/assets/screenshot.png"
+            cp docs/screenshot.png docs/screenshot-dark.png "docs/userguide/$lang/docs/assets/"
             (cd "docs/userguide/$lang" && python -m zensical build)
             mkdir -p "user-guide/$lang"
             cp -r "docs/userguide/$lang/site/." "user-guide/$lang/"

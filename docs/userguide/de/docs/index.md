@@ -3,7 +3,8 @@
 Sichert Spielstände von PC-Spielen in einem Ordner Ihrer Wahl und spielt sie zurück.
 Ein Fenster, kein Konto, nichts zu installieren.
 
-![Das Hauptfenster von SavegameBunker: die Spiele, gruppiert nach Handlungsbedarf, und das ausgewählte Spiel mit seinen Sicherungen](assets/screenshot.png)
+![Das Hauptfenster von SavegameBunker: die Spiele, gruppiert nach Handlungsbedarf, und das ausgewählte Spiel mit seinen Sicherungen](assets/screenshot.png#only-light)
+![Das Hauptfenster von SavegameBunker: die Spiele, gruppiert nach Handlungsbedarf, und das ausgewählte Spiel mit seinen Sicherungen](assets/screenshot-dark.png#only-dark)
 
 SavegameBunker ist eine kleine Windows-App mit genau einer Aufgabe: Sie kopiert die
 Spielstand-Ordner Ihrer Spiele an einen sicheren Ort und kopiert sie zurück, wenn Sie das möchten.

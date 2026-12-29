@@ -3,7 +3,8 @@
 Back up PC game saves to a folder you choose, and put them back.
 One window, no account, nothing to install.
 
-![SavegameBunker's main window: the games grouped by what needs you, and the selected game with its backups](assets/screenshot.png)
+![SavegameBunker's main window: the games grouped by what needs you, and the selected game with its backups](assets/screenshot.png#only-light)
+![SavegameBunker's main window: the games grouped by what needs you, and the selected game with its backups](assets/screenshot-dark.png#only-dark)
 
 SavegameBunker is a small Windows app that does one job: it copies your game save folders somewhere
 safe, and copies them back when you ask. It does not launch games, sync to the cloud or watch your
