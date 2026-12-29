@@ -95,8 +95,9 @@ accepted commit: 56e47d06b9149ce667352a042f7b0711411d032b
 
 The owner walked A1 to A8 on 2026-12-29 on the exe of this commit and answered each with ok, A4 with one remark for a later version. The README picture changed afterwards on the owner's wish; the README is not part of the download.
 
-source commit: e131b2c0d430c6d06702b2961d69ca14971102f3
-candidate commit: a927d68347f1b4f82ffcb0ca891c3006944baff0
+source commit: eca17d68c9a6810141ec56b8c992ae4e7e75a626
+candidate commit: a73e7431e939caad758fc7a21814464f2cae385c
+earlier candidate, replaced: a927d68347f1b4f82ffcb0ca891c3006944baff0 (source e131b2c0d430c6d06702b2961d69ca14971102f3)
 tree: 86621c2929d3251ac85c10fca5b0f6b0ca60f991
 
 The candidate is the local branch `cutover/main-candidate`, not pushed. Its tree is that of the source commit without `.planning/` and with three more lines in `.gitignore`, as decided in B1; so the two tree hashes differ by exactly that. The dry run of the source commit (`release.yml` run 52508706655) is green; its zip differs from the accepted one in the exe only, which carries the commit hash.
@@ -107,9 +108,21 @@ Owner's answer (German, 2026-12-29), to the question that named the seven commit
 
 main pushed: a927d68347f1b4f82ffcb0ca891c3006944baff0, 2026-12-29
 Runs on `main`: `test` 198 and `wiki-lint` 167 green; `release.yml` 28 as a dry run green (`release`, `attest` and `pages` skipped).
-tested main commit: a927d68347f1b4f82ffcb0ca891c3006944baff0
-tested exe: a3773d5507d44eff338df66e461cbd1cafc3dda4085c8ffc4c8f3982b992b808
+First tested exe, replaced below: a3773d5507d44eff338df66e461cbd1cafc3dda4085c8ffc4c8f3982b992b808
 Built with .NET SDK 10.0.405 on runner image ubuntu24 20261129.29.1; zip SHA-256 `27e7d28b51bf5cb3859e34465b4bca4b453c941e9e631c7adbf95e9339a605be`.
+
+### Second push to main
+
+Three more commits followed: the copyright without a year and 2027 in the license, the skip gate on every branch, and wording that no longer fit. Owner's words (German, 2026-12-29): "squashe die commits sinnvoll thematisch dann push to main". An ordinary push, no force.
+
+main pushed: a73e7431e939caad758fc7a21814464f2cae385c, 2026-12-29
+Its tree is that of the source commit without `.planning/` and with the three lines in `.gitignore`. The seven earlier commits stay as they are, because the ruleset forbids a rewrite.
+Runs on `main`: `wiki-lint` 52529449780, `test` 52529449778 and the release dry run 52529451205 green. The first attempt of `test` was cancelled by the shared concurrency group of the dry run and was run again.
+tested main commit: a73e7431e939caad758fc7a21814464f2cae385c
+tested exe: bf67bffbca5ec904f963846ce58742104bcc6df6eb98fb2c05a3fe5310bbd748
+Built with .NET SDK 10.0.405 on runner image ubuntu24 20261129.29.1; zip SHA-256 `d87741199421fd77761463665b7d13b8cb0f6bf5a9e0a2e9044958b61fd31a05`.
+Upgrade over 1.0.2 repeated with this exe: games list unchanged, one backup, a plain version 1 restore, the restore with the odd list of files, About "Version 2.0 · Built 1 Jan. 2027 · © ArgusLoom", second start, no error in the log; the owner's data folder is the same afterwards.
+The owner confirmed the last seven draft texts on 2026-12-29.
 
 ## Part A: a short re-run on the packed exe (about fifteen minutes)
 

@@ -126,6 +126,9 @@ Phase 9's `deferred-items.md`.
 
 - **A drive without a slash** (`E:backups`) is refused as the backup folder. Taking it would need a decision on
   what folder it means.
+- **Leftover-folder warnings after a broken games list**: a Refresh on a broken `games.json` empties the list; after the
+  file is fixed, a further Refresh makes new rows without the warnings, which come back at the next start. Read in the
+  code, not tried (2026-12-29).
 - **Refresh on a broken games list** shows an empty list with the reason instead of keeping the previous one, and
   Refresh shows no report of damaged entries.
 - **The note about a left-out `.savegamebunker` folder** is never shown, although the backup result carries it.
