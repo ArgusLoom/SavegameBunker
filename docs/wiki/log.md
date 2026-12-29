@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-29] update | About names the copyright without a year
+
+Owner decision: the build date beside it already names the year. BHV-UI-226 (`behaviors/ui-shell.md`) and the acceptance script follow; the license names 2027.
+
 ## [2026-12-29] review | second code review and hardening before 2.0.0
 
 New: BHV-BACKUP-365 (`behaviors/backup-engine.md`), BHV-RESTORE-164 and 165 (`behaviors/restore-limits.md`), BHV-RESTORE-166 (`behaviors/restore-safety-backup.md`), BHV-UI-334 to 336 (`behaviors/ui-shell.md`). BHV-RESTORE-071 names the rule for an archive without a manifest. The guide no longer asks GitHub for its version when it is opened.

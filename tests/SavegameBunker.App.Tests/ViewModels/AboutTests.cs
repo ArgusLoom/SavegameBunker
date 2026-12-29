@@ -46,16 +46,16 @@ public sealed class AboutTests(StaHost host)
     {
         var about = new AboutViewModel("2.0", "9 Dec 2026", () => { }, Guide, Copy);
 
-        Assert.Equal("Version 2.0 · Built 9 Dec 2026 · © 2026 ArgusLoom", about.MetaLine);
+        Assert.Equal("Version 2.0 · Built 9 Dec 2026 · © ArgusLoom", about.MetaLine);
     }
 
     [Fact]
     [Trait("Behavior", "BHV-UI-226")]
     public void A_part_that_is_unknown_is_left_out_with_its_separator()
     {
-        Assert.Equal("Version 2.0 · © 2026 ArgusLoom", new AboutViewModel("2.0", null, () => { }, Guide, Copy).MetaLine);
-        Assert.Equal("Built 9 Dec 2026 · © 2026 ArgusLoom", new AboutViewModel(null, "9 Dec 2026", () => { }, Guide, Copy).MetaLine);
-        Assert.Equal("© 2026 ArgusLoom", new AboutViewModel(" ", " ", () => { }, Guide, Copy).MetaLine);
+        Assert.Equal("Version 2.0 · © ArgusLoom", new AboutViewModel("2.0", null, () => { }, Guide, Copy).MetaLine);
+        Assert.Equal("Built 9 Dec 2026 · © ArgusLoom", new AboutViewModel(null, "9 Dec 2026", () => { }, Guide, Copy).MetaLine);
+        Assert.Equal("© ArgusLoom", new AboutViewModel(" ", " ", () => { }, Guide, Copy).MetaLine);
     }
 
     [Fact]

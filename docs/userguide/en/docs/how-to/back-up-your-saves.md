@@ -28,7 +28,7 @@ If no backup folder is set yet, the app asks **Where should backups go?** Pick a
 ## "Already backed up"
 
 If the saves are exactly the same as in the newest backup, the app writes no new one. It says so, for
-example **Already backed up · nothing in Example Quest changed since 25 Nov 2026, 18:30**.
+example **Already backed up · nothing in Example Quest changed since 25 Nov 2027, 18:30**.
 
 **Back up anyway** writes a new backup regardless. You find it in that message and in the game's
 right-click menu. Use it when you want another copy with today's date, or when you doubt the last one.

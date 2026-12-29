@@ -336,7 +336,7 @@ All dialogs are `ui:ContentDialog` over the dimmed window, with buttons drawn fr
 | Other save refusals | The games list wasn't changed / Backup folder not changed | What stopped it; nothing was changed | **Close** |
 | Failure with a fix | ‹game› can't be backed up | What failed, the fix in plain words | **‹fix›** · Close |
 | Unexpected error | Something went wrong | What kind of step failed, that the app keeps running, that the player should check the last thing they did, that the log has details | Open log folder (stays open) · **Close** |
-| About | none (icon and name in the content; owner, 2026-12-28) | Icon left at 88 DIP; "Version · Built · © 2026"; one sentence; under a thin line the links User guide (accent), Open log folder and Copy version (t2) | **Close** |
+| About | none (icon and name in the content; owner, 2026-12-28) | Icon left at 88 DIP; "Version · Built · © ArgusLoom"; one sentence; under a thin line the links User guide (accent), Open log folder and Copy version (t2) | **Close** |
 | Second copy | SavegameBunker (plain Windows `MessageBox`) | "SavegameBunker is already running with the games list ‹path›." | OK |
 
 **Literal copy for closing.** Title "Stop the backup and close?"; the rows below replace title or body, the
