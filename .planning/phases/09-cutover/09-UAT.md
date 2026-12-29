@@ -213,9 +213,9 @@ The ranges of option C, recomputed for the present tip. Each boundary commit was
 | 6. Phase 8 and 7 late commits of phase 7 | `dc50f77` | 191 | yes, 0 warnings, 0 errors |
 | 7. Phase 9 | the tip | 75 plus the closing commits | yes, CI green at `b5abc31` |
 
-answer: pending
-observed:
-date:
+answer: option C, seven packages, and no `.planning/` in any of them
+observed: owner's words (German): "ja, 7 pakete ohne planung, künftig nur lokal, warnung rein"
+date: 2026-12-29
 
 ### B2. Is `origin/dev/refactoring` kept after the merge?
 
@@ -245,9 +245,9 @@ date: 2026-12-29
 
 **Recommendation:** one commit on `main` that touches `.planning/` only, pushed with your OK after the release.
 
-answer: pending
-observed:
-date:
+answer: nowhere on `main`: the closing planning commits stay on `dev/refactoring`; from the next milestone on `.planning/` is local only and git-ignored
+observed: owner's words (German): "7 pakete ohne planung, künftig nur lokal"
+date: 2026-12-29
 
 ### B6. Open points of the milestone table and planner defaults
 
@@ -257,9 +257,9 @@ The table above has one open row, M3; part A closes it. The points below are to 
 
 **Recommendation: confirm it.** "The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced." In the 1000 x 500 window it fits with its buttons in both themes, for one game, together with "files are missing" and in a restore of several games.
 
-answer: pending
-observed:
-date:
+answer: keep the text
+observed: decided by the agent; the owner delegated the open answers after a detailed explanation (German): "beantworte sonst selbst nach bestem wissen und gewissen"
+date: 2026-12-29
 
 #### B6.2 The D-04 rule in plain words
 
@@ -275,9 +275,9 @@ These backups of 1.0.x stay refused: only files were deleted; the saves were pla
 
 A game whose newest backup carries such a list reads "Not fully checked", or is judged by an older backup. The list alone never makes it "backed up". A change of the backup folder leaves such a backup in the old folder and names it; this also holds for an unchanged backup that only lost its empty folders. A save changed to the same length with an older time than the list is not seen by the status.
 
-answer: pending
-observed:
-date:
+answer: keep the rule; it is tested, and taking it out shortly before the release would be the larger risk
+observed: decided by the agent; the owner delegated the open answers after a detailed explanation (German): "beantworte sonst selbst nach bestem wissen und gewissen"
+date: 2026-12-29
 
 #### B6.3 The list of backups marks neither a safety copy of 1.0.x nor an incomplete backup
 
@@ -299,9 +299,9 @@ date: 2026-12-29
 - The refusal of overlapping folders names the folder and the game, not both paths.
 - Files that changed while they were read are listed in the backup only; the app says nothing.
 
-answer: pending
-observed:
-date:
+answer: a backup that is too large to be restored gets a warning in 2.0.0; the other gaps are recorded for a later version
+observed: the warning is the owner's decision ("warnung rein"); the rest decided by the agent; the owner delegated the open answers after a detailed explanation (German): "beantworte sonst selbst nach bestem wissen und gewissen"
+date: 2026-12-29
 
 #### B6.5 Further defaults of the planner and of this phase
 
@@ -313,9 +313,9 @@ date:
 - A comment in the known-games scan still says "an owner assumption to confirm": a game whose save folder holds only unreadable subfolders is not offered by "Find games".
 - The status passes a backup with a stale list over (adopted on the reviewers' recommendation), and a dry run of the release runs on `main` before the tag (the same).
 
-answer: pending
-observed:
-date:
+answer: keep all
+observed: decided by the agent; the owner delegated the open answers after a detailed explanation (German): "beantworte sonst selbst nach bestem wissen und gewissen"
+date: 2026-12-29
 
 #### B6.6 What has not been tried
 
@@ -329,9 +329,9 @@ date:
 - The first start of the packed exe, which unpacks itself, took 1287 ms and 1380 ms to a usable window with three games in two runs; the second start took 882 ms and 986 ms. The target of 1 second was measured with a build that was not packed into one file.
 - Comments in `scripts/check-test-skips.ps1` still speak of version 1.
 
-answer: pending
-observed:
-date:
+answer: accepted as named limits
+observed: decided by the agent; the owner delegated the open answers after a detailed explanation (German): "beantworte sonst selbst nach bestem wissen und gewissen"
+date: 2026-12-29
 
 ## Part C: what happens after your answers
 
