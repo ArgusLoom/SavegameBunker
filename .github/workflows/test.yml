@@ -9,9 +9,8 @@
 # Runs on every push to dev/refactoring and main, on every pull request to main, on demand, and is
 # called by release.yml so a tag cannot produce a release while either job is red.
 #
-# Each Test step writes trx files; the pending-skip gate then reads them. The gate step is guarded
-# by hashFiles so a v1.0.x hotfix on main, which has no scripts/, still passes; on dev/refactoring a
-# missing script fails the job instead.
+# Each Test step writes trx files; the pending-skip gate then reads them. A missing gate
+# script fails the job, on every branch.
 
 name: test
 
@@ -69,14 +68,13 @@ jobs:
         shell: pwsh
         run: whoami /groups
 
-      # The hashFiles guard below only exists for hotfix branches off main. On dev/refactoring
-      # (a push, or a pull request from it) the script is required, so a change that deletes or
-      # renames it fails here instead of turning the gate step into a silent skip.
-      - name: Require the pending-skip gate script on dev/refactoring
-        if: hashFiles('scripts/check-test-skips.ps1') == '' && (github.ref_name == 'dev/refactoring' || github.head_ref == 'dev/refactoring')
+      # The script is required, so a change that deletes or renames it fails here instead of turning
+      # the gate step into a silent skip.
+      - name: Require the pending-skip gate script
+        if: hashFiles('scripts/check-test-skips.ps1') == ''
         shell: pwsh
         run: |
-          Write-Host '::error::scripts/check-test-skips.ps1 is missing on dev/refactoring; the skip gate cannot be dropped.'
+          Write-Host '::error::scripts/check-test-skips.ps1 is missing; the skip gate cannot be dropped.'
           exit 1
 
       - name: Pending-skip gate
@@ -117,12 +115,12 @@ jobs:
       - name: Test acceptance suite (V2)
         run: dotnet test tests/SavegameBunker.Acceptance -c Release --no-build --logger trx --results-directory TestResults
 
-      # Same guard pair as the Windows job: the script is optional only on hotfix branches off main.
-      - name: Require the pending-skip gate script on dev/refactoring
-        if: hashFiles('scripts/check-test-skips.ps1') == '' && (github.ref_name == 'dev/refactoring' || github.head_ref == 'dev/refactoring')
+      # Same guard pair as the Windows job.
+      - name: Require the pending-skip gate script
+        if: hashFiles('scripts/check-test-skips.ps1') == ''
         shell: pwsh
         run: |
-          Write-Host '::error::scripts/check-test-skips.ps1 is missing on dev/refactoring; the skip gate cannot be dropped.'
+          Write-Host '::error::scripts/check-test-skips.ps1 is missing; the skip gate cannot be dropped.'
           exit 1
 
       - name: Pending-skip gate
