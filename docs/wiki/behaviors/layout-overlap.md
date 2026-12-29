@@ -5,10 +5,9 @@ last_verified: 2026-12-10
 status: stable
 applies_to: v2
 sources:
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/03-catalog/03-CONTEXT.md
-  - .planning/spikes/02-catalog-paths-and-mutex/README.md
   - SPEC.md#backup-destination
+  - docs/DECISIONS.md#backup-and-restore
+  - docs/wiki/pitfalls/final-paths-on-windows.md
 ---
 
 # Layout overlap
@@ -73,7 +72,7 @@ because the acceptance suite does not reference the App project and the portable
 
 ### BHV-LAYOUT-013 — A save refuses an added overlap and a root change into a save folder
 - **Test:** `LayoutCheckerTests.A_save_refuses_an_added_overlap_and_a_root_change_into_a_save_folder_but_allows_the_rest` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) and OD1: the catalog writer refuses a layout it would create, writes nothing and makes no `.bak`. An Unknown at save time is allowed, because a save moves no save data, and an overlap that already existed and was not touched does not block an unrelated edit (see BHV-LAYOUT-019 for the unchanged game a new archive folder overlaps).
+- **Why it matters:** [Design decisions](../../DECISIONS.md#backup-and-restore), OD1: the catalog writer refuses a layout it would create, writes nothing and makes no `.bak`. An Unknown at save time is allowed, because a save moves no save data, and an overlap that already existed and was not touched does not block an unrelated edit (see BHV-LAYOUT-019 for the unchanged game a new archive folder overlaps).
 
 ### BHV-LAYOUT-014 — A load reports an overlapping game and still returns every game
 - **Test:** `LayoutCheckerTests.A_load_reports_an_overlapping_game_and_still_returns_every_game` (Core tests)

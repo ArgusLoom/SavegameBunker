@@ -8,8 +8,6 @@ sources:
   - src/SavegameBunker/Services/KnownGamesScanner.cs@v1.0.2
   - tests/SavegameBunker.Tests/KnownGamesScannerTests.cs@v1.0.2
   - SPEC.md#1-catalog
-  - .planning/phases/04-backup-and-status/04-RESEARCH.md
-  - .planning/phases/04-backup-and-status/04-09-SUMMARY.md
 ---
 
 # Known-games scan
@@ -173,15 +171,15 @@ The order of the rules matters: a game that is both shared and already known is 
 
 ### BHV-SCAN-109 — The scan reports how far it is, in order, and nothing after a cancel
 - **Test:** `KnownGamesScannerTests.Progress_counts_the_folders_it_walks_and_the_games_it_found`, `KnownGamesScannerTests.Reports_never_go_backwards_while_folders_are_walked_at_the_same_time`, `KnownGamesScannerTests.A_cancelled_scan_stops_and_reports_nothing_more`, `KnownGamesScannerTests.A_scan_without_a_progress_sink_gives_the_same_result` (Core tests)
-- **Why it matters:** APP-13, 06-UI-SPEC section 10: the scanning dialog says how many games it has checked, how many it found and which one it is on. A report goes out when the walk of a folder starts and when it ends. The total is the number of folders to walk; a shared or already known entry is not counted, and with nothing to walk no report goes out. Walks run at the same time, and a figure never goes down.
+- **Why it matters:** APP-13, UI-SPEC section 10: the scanning dialog says how many games it has checked, how many it found and which one it is on. A report goes out when the walk of a folder starts and when it ends. The total is the number of folders to walk; a shared or already known entry is not counted, and with nothing to walk no report goes out. Walks run at the same time, and a figure never goes down.
 
 ### BHV-SCAN-110 — A hit was last played when its newest file was written
 - **Test:** `KnownGamesScannerTests.A_hit_was_last_played_when_its_newest_file_was_written` (Core tests)
-- **Why it matters:** APP-13, 06-UI-SPEC section 10: the results list the most recently played game first. The time comes from the metadata the walk already reads, so no save file is opened.
+- **Why it matters:** APP-13, UI-SPEC section 10: the results list the most recently played game first. The time comes from the metadata the walk already reads, so no save file is opened.
 
 ## Known-games suggestions
 
-`KnownGamesRanking` in `SavegameBunker.Core.KnownGames` is the order of the Add a game type-ahead in v2 (APP-13, 06-UI-SPEC section 10). It is a new function beside `KnownGamesCatalog.Find`, which keeps v1's order.
+`KnownGamesRanking` in `SavegameBunker.Core.KnownGames` is the order of the Add a game type-ahead in v2 (APP-13, UI-SPEC section 10). It is a new function beside `KnownGamesCatalog.Find`, which keeps v1's order.
 
 ### BHV-SCAN-106 — A leading article, punctuation, symbols and letter case are ignored; accents are not
 - **Test:** `KnownGamesRankingTests.A_leading_article_punctuation_and_case_are_ignored`, `KnownGamesRankingTests.Normalise_folds_a_text_to_what_is_compared`, `KnownGamesRankingTests.A_hyphen_may_be_typed_as_it_is_as_a_space_or_left_out`, `KnownGamesRankingTests.Half_of_a_surrogate_pair_in_the_text_is_ignored`, `KnownGamesRankingTests.Accents_are_compared_without_regard_to_case_or_Unicode_form_and_are_not_folded`, `KnownGamesRankingTests.A_match_through_an_alias_reports_the_alias_as_the_table_writes_it_and_the_name_wins`, `KnownGamesRankingTests.Of_several_matching_aliases_the_one_that_starts_with_the_text_is_reported` (Core tests)
@@ -193,4 +191,4 @@ The order of the rules matters: a game that is both shared and already known is 
 
 ### BHV-SCAN-108 — At most the requested number is shown, the total counts every match, and a blank text gives nothing
 - **Test:** `KnownGamesRankingTests.No_more_than_the_requested_number_is_shown_and_the_total_counts_every_match`, `KnownGamesRankingTests.A_text_with_nothing_to_compare_gives_nothing` (Core tests)
-- **Why it matters:** 06-UI-SPEC section 10: the popup says "n of m matches". A text of only spaces or punctuation would otherwise match the whole table.
+- **Why it matters:** UI-SPEC section 10: the popup says "n of m matches". A text of only spaces or punctuation would otherwise match the whole table.

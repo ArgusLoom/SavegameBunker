@@ -5,24 +5,8 @@ last_verified: 2026-12-23
 status: stable
 applies_to: v2
 sources:
-  - .planning/phases/07-app-shell/07-01-PLAN.md
-  - .planning/phases/06-design/06-UI-SPEC.md
-  - .planning/phases/07-app-shell/07-01-SUMMARY.md
-  - .planning/phases/07-app-shell/07-05-PLAN.md
-  - .planning/phases/07-app-shell/07-08-PLAN.md
-  - .planning/phases/07-app-shell/07-10-PLAN.md
-  - .planning/phases/07-app-shell/07-11-PLAN.md
-  - .planning/phases/07-app-shell/07-12-PLAN.md
-  - .planning/phases/08-remaining-ui/08-01-PLAN.md
-  - .planning/phases/08-remaining-ui/08-02-PLAN.md
-  - .planning/phases/08-remaining-ui/08-04-PLAN.md
-  - .planning/phases/08-remaining-ui/08-05-PLAN.md
-  - .planning/phases/08-remaining-ui/08-06-PLAN.md
-  - .planning/phases/08-remaining-ui/08-11-PLAN.md
-  - .planning/phases/08-remaining-ui/08-07-PLAN.md
-  - .planning/phases/08-remaining-ui/08-08-PLAN.md
-  - .planning/phases/08-remaining-ui/08-10-PLAN.md
-  - .planning/phases/07-app-shell/07-13-SUMMARY.md
+  - docs/UI-SPEC.md
+  - docs/DECISIONS.md
 ---
 
 # UI shell (v2 window)

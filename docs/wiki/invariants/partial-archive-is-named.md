@@ -14,7 +14,7 @@ sources:
   - src/SavegameBunker/ViewModels/GameActions.cs#L151-L153@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L100-L123@v1.0.2
   - SPEC.md#3-backup
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#backup-and-restore
 verified_by:
   - BHV-BACKUP-008
   - BHV-BACKUP-009

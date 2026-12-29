@@ -10,7 +10,7 @@ using SavegameBunker.Core.Restore;
 namespace SavegameBunker.Acceptance.V2;
 
 /// <summary>
-/// The upgrade drill (MILESTONE-CONTEXT W3, APP-08): a player who ran v1 opens the backup folder v1 filled, in v2. Two games, three
+/// The upgrade drill (APP-08): a player who ran v1 opens the backup folder v1 filled, in v2. Two games, three
 /// archives written by v1 itself, one of them renamed by the player. The drill lists them, restores from them, copies the whole backup
 /// folder to a new place the way the app's "change backup folder" does, lists them again from there and restores once more. It works on
 /// copies of the fixtures in a temp world and never touches the fixture files, and it takes the real engine from <see cref="V2Driver"/>,

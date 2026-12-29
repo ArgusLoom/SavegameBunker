@@ -9,7 +9,7 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L517-L524@v1.0.2
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L623-L756@v1.0.2
   - SPEC.md#3-backup
-  - .planning/phases/04-backup-and-status/04-RESEARCH.md
+  - docs/DECISIONS.md#backup-and-restore
 ---
 
 # Backup listing

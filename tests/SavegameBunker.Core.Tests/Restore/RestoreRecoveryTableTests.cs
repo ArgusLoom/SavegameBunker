@@ -3,7 +3,7 @@ using SavegameBunker.Core.Restore;
 namespace SavegameBunker.Core.Tests.Restore;
 
 /// <summary>
-/// RST-07: the recovery state table of <c>05-01-PLAN.md</c> as a pure function. The totality test walks the
+/// RST-07: the recovery state table of <c>docs/wiki/concepts/recovery-state-table.md</c> as a pure function. The totality test walks the
 /// whole input space (4 journal conditions x 2 LiveExistedBefore x 3^4 folder presences x 7 safety states x 3 aside
 /// coverages = 13608 inputs) and holds the table's properties over every one of them.
 /// </summary>

@@ -20,7 +20,7 @@ public sealed record GameRelocation(GameId Game, int Copied, int AlreadyPresent,
 public sealed record RelocationReport(IReadOnlyList<GameRelocation> Games);
 
 /// <summary>
-/// Copies each game's archives from the old backup folder to a new one (BAK-15; MILESTONE-CONTEXT F4). Phase 7's
+/// Copies each game's archives from the old backup folder to a new one (BAK-15). Phase 7's
 /// "change backup folder" calls it. It only ever adds files to the new folder: an original is never passed to a
 /// mutating call, and an archive that already sits at the new folder is never replaced.
 /// </summary>

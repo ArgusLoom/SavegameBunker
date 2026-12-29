@@ -5,8 +5,7 @@ last_verified: 2026-12-16
 status: stable
 applies_to: both
 sources:
-  - .planning/spikes/01-restore-swap/README.md
-  - .planning/research/PITFALLS.md
+  - docs/DECISIONS.md#backup-and-restore
 verified_by:
   - BHV-RESTORE-019
   - BHV-RESTORE-023
@@ -83,6 +82,6 @@ denial shares `0x80070005` with a held file, so it is retried too and reported a
 
 ## Distilled from
 
-- The restore swap spike of 2026-12-10; its raw output is kept beside the spike's README.
-- `.planning/research/PITFALLS.md` P-04 predicted the ACCESS_DENIED code. M-07 assumed a complete old folder
-  in the `live + old` state, which the spike shows cannot be relied on.
+- The restore swap spike of 2026-12-10.
+- The research before the spike predicted the ACCESS_DENIED code. It assumed a complete old folder in the
+  `live + old` state, which the spike shows cannot be relied on.

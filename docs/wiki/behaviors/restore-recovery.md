@@ -5,9 +5,8 @@ last_verified: 2026-12-16
 status: stable
 applies_to: v2
 sources:
-  - .planning/phases/05-restore/05-01-PLAN.md
-  - .planning/phases/05-restore/05-DECISION-INPUTS.md
-  - .planning/phases/05-restore/05-REVIEWS.md
+  - docs/wiki/concepts/recovery-state-table.md
+  - docs/DECISIONS.md#backup-and-restore
 ---
 
 # Restore recovery
@@ -15,9 +14,9 @@ sources:
 Entries for `RestoreRecoveryTable.Decide` (RST-07, RST-09): the one function that says what happens after a restore was
 interrupted. It reads only what the journal and the disk show (the journal condition, whether the save folder existed
 before, the presence of the save folder and of its `-old-`, `-tmp-` and `-trash-` siblings, the state of the safety
-archive and whether that archive holds everything in the aside folder) and never the catalog. The state table that is its
-specification lives in `.planning/phases/05-restore/05-01-PLAN.md`; the plan was written before any restore code, so
-the engine and the recovery facade can only agree with it. The tests hold the behaviour and this page maps each ID to its
+archive and whether that archive holds everything in the aside folder) and never the catalog. Its specification is the
+[recovery state table](../concepts/recovery-state-table.md), written before any restore code, so the engine and the
+recovery facade can only agree with it. The tests hold the behaviour and this page maps each ID to its
 test. The sentence a user reads is Phase 7's; the decision carries no text.
 
 The function is pure: the same input gives the same decision, with no I/O, no clock and no catalog. A decision is either

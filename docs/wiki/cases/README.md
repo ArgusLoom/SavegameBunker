@@ -96,6 +96,6 @@ only the commit messages are. The two phase reviews and their dispositions are c
 
 ## Reading the dates
 
-The date is the commit date. Release 1.0.0 shipped on 2026-11-17 (`.planning/RETROSPECTIVE.md@v1.0.2`). The commits of
+The date is the commit date. Release 1.0.0 shipped on 2026-11-17 (`RETROSPECTIVE.md` in the planning files of tag `v1.0.2`). The commits of
 2026-11-17 and 2026-11-18 come from the post-release audit rounds and the audit scan after them
-(`.planning/ROADMAP.md@v1.0.2`); the numbered review-pass commits run from 2026-11-24 to 2026-11-25.
+(`ROADMAP.md` in the planning files of tag `v1.0.2`); the numbered review-pass commits run from 2026-11-24 to 2026-11-25.

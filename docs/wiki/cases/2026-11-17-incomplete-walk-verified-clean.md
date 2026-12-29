@@ -11,7 +11,6 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L140-L184@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L848-L905@v1.0.2
   - src/SavegameBunker/Services/DirectoryWalk.cs#L53-L190@v1.0.2
-  - .planning/ROADMAP.md@v1.0.2
 ---
 
 # An incomplete backup verified clean
@@ -37,7 +36,7 @@ folder.
 
 ## How it was found
 
-By the post-release audit rounds of 2026-11-17 (`.planning/ROADMAP.md@v1.0.2`). A1 and A2 are separate findings: A1 is the
+By the post-release audit rounds of 2026-11-17 (`ROADMAP.md` in the planning files of tag `v1.0.2`). A1 and A2 are separate findings: A1 is the
 silent walk, A2 is `File.OpenRead` sitting outside any recovery, so one locked file threw out of the whole backup. No
 failing user session is recorded for either.
 

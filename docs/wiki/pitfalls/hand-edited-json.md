@@ -10,7 +10,6 @@ sources:
   - src/SavegameBunker/Services/GameCatalog.cs#L136-L245@v1.0.2
   - src/SavegameBunker/Services/GameCatalog.cs#L321-L353@v1.0.2
   - src/SavegameBunker/ViewModels/CatalogSession.cs#L28-L112@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
   - SPEC.md#data-model-gamesjson
   - 4132c95
   - e320396
@@ -41,7 +40,7 @@ types backslashes, and may do so while the app is running; a sync client or a se
   the file does not load. The seeded template therefore shows forward slashes (`SPEC.md#data-model-gamesjson`).
 - The first save from the app rewrites the whole file, and the hand-written comments are gone. The seed text says so
   (`src/SavegameBunker/Services/GameCatalog.cs#L321-L353@v1.0.2`) and the concerns note keeps it as a documented
-  trade-off (`.planning/codebase/CONCERNS.md@v1.0.2`).
+  trade-off (`CONCERNS.md` in the planning files of tag `v1.0.2`).
 - An edit made between the app's load and its save is lost without a guard. The guard compares the file's last-write
   time with the one taken at load. On FAT32 the 2-second resolution can miss a collision, and a sync client that only
   touches the file can cause a false "changed on disk" refusal (concerns note, "Cross-process catalog guard").

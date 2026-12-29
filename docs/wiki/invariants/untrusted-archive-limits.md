@@ -11,7 +11,7 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L141-L166@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L363-L372@v1.0.2
   - SPEC.md#known-limits-of-the-promise
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#backup-and-restore
 verified_by:
   - BHV-RESTORE-008
   - BHV-RESTORE-014

@@ -83,8 +83,8 @@ license files of the restored packages: a new package or runtime pack needs its 
 
 ## Hard constraints
 
-These constraints describe the app in `src/`. The `OD` numbers name owner decisions
-(`.planning/MILESTONE-CONTEXT.md` §6).
+These constraints describe the app in `src/`. The `OD` numbers name owner decisions, listed in
+`docs/DECISIONS.md`.
 
 - **Exactly two shipped packages.** `src/SavegameBunker.App` carries exactly two shipped
   `PackageReference`s — WPF-UI 4.3.0 and CommunityToolkit.Mvvm 8.4.2 — and no third; `src/SavegameBunker.Core`
@@ -96,8 +96,8 @@ These constraints describe the app in `src/`. The `OD` numbers name owner decisi
   source generator do not threaten.
 - **`SPEC.md` is the public specification.** Scope changes revise it, carrying the reasoning
   inline in the relevant section, and `docs/DECISIONS.md` is updated alongside when a design
-  decision changes. During an active milestone a local `.planning/REQUIREMENTS.md` holds that
-  milestone's contract and wins where the two disagree. It is tracked with the rest of `.planning/`.
+  decision changes. During an active milestone the requirements file of the planning folder (see
+  *Planning workflow*) holds that milestone's contract and wins where the two disagree.
 - **The app does not touch the registry.** Launching, uninstalling and installation detection are
   deliberately out of scope; nothing reads `InstallLocation` or `UninstallString`. Do not add them back
   — every action is deliberately independent of whether a game is installed.
@@ -152,7 +152,7 @@ App architecture (Phase 7, PA-25):
 - **Commands:** `CommandGate` is the only command factory; a command that starts work asks `Gate.CanStart`, and every command raises its state again on each change of the queue. The queue stays single-slot and its current item is the UI state.
 - **Dialogs:** one dialog at a time through the dialog host; nothing starts behind an open dialog (BHV-UI-235); a second question of the window (the close question) goes through `YieldingDialogs`.
 - **Threads:** never read the disk on the UI thread, not even one folder; use the pattern of `ShellViewModel.ListThen` (thread pool, then one UI turn that re-checks catalog, version and `Gate.CanStart`).
-- **Texts:** only from `Strings.resx`; a text that no decision worded is a marked draft listed in UI-SPEC section 16. A failure goes to `StatusText` (red), a neutral message to the `Snackbar`.
+- **Texts:** only from `Strings.resx`; a text that no decision worded is a marked draft listed in `docs/UI-SPEC.md` section 16. A failure goes to `StatusText` (red), a neutral message to the `Snackbar`.
 - **Settings and log:** `settings.json` (`windowState`, `lastCatalog`, `logLevel`) never chooses which catalog loads and is never written when it does not parse; the log (`logs/savegamebunker.log`, 1 MB, 5 files) holds ids, paths, counts and codes, never file contents.
 - **App tests:** wait for a state, never for a time; a view test asserts what the window shows; never assert a shown size above 1000 x 500; format expected dates and numbers with the app's own formatter (CI runs in en-US).
 
@@ -162,25 +162,26 @@ slice "not implemented" any more, and `scripts/skip-allowance.json` allows no `p
 ## Conventions that differ from defaults
 
 - **Everything written to disk is English** — code, comments, documentation, commit messages, UI
-  strings, and the contents of `.planning/`. This holds regardless of the language the conversation
+  strings, and the planning files. This holds regardless of the language the conversation
   is being held in; a German chat does not produce German files.
 - Classes are `sealed` unless there is a reason not to be; file-scoped namespaces everywhere.
 - XML doc comments on public types/methods, explaining *why*, referencing SPEC behaviour.
 
 ## Planning workflow
 
-Planning is driven by GSD in a **tracked** `.planning/` directory (owner decision 2026-11-17;
-it was previously git-ignored and local-only). Code, tests and shipped docs must still never
-depend on it. It holds:
+Planning is driven by GSD in a `.planning/` directory. From after v2.0.0 on it is local only and
+git-ignored (owner decision 2026-12-29); up to that release it is still tracked. No tracked file may
+depend on it: code, tests, shipped docs and the wiki must make sense without it. It holds:
 
 - `.planning/ROADMAP.md` — milestone history and the active milestone, if any
 - `.planning/STATE.md` — current position, carried-in concerns and triaged defects (Blockers)
+- `.planning/REQUIREMENTS.md` — the contract of the active milestone
 - `.planning/WISHLIST.md` — unordered pool of deferred ideas and accepted limitations worth
   revisiting; explicitly not a roadmap and not a commitment
 
 Anything a reader of the public repository needs belongs in tracked files instead: behaviour in
-`SPEC.md`, design reasoning in `docs/DECISIONS.md`, shipped changes in `CHANGELOG.md`, user-facing
-limitations in `README.md`.
+`SPEC.md`, design reasoning in `docs/DECISIONS.md`, the window in `docs/UI-SPEC.md`, knowledge in
+`docs/wiki/`, shipped changes in `CHANGELOG.md`, user-facing limitations in `README.md`.
 
 ## The Wiki
 

@@ -9,7 +9,6 @@ sources:
   - src/SavegameBunker/Services/ReparseFile.cs#L5-L77@v1.0.2
   - src/SavegameBunker/Services/DirectoryWalk.cs#L141-L160@v1.0.2
   - CHANGELOG.md#L103-L104@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
   - ../sources/windows-reparse-points-and-cloud-files.md
 ---
 
@@ -34,7 +33,7 @@ OneDrive keeps online-only "were skipped without a word, so they were in no back
 The walk decided "is this a link" from `FileAttributes.ReparsePoint` alone. Junctions and symbolic links set it, and so
 does a OneDrive Files On-Demand placeholder, which is real data. An earlier concerns note already named the shape of
 the risk: OneDrive placeholder files are reparse points, so a file the user can see may be absent from the archive
-(`.planning/codebase/CONCERNS.md@v1.0.2`, "Walk skips reparse points and symlinks without reporting them").
+(`CONCERNS.md` in the planning files of tag `v1.0.2`, "Walk skips reparse points and symlinks without reporting them").
 
 ## How it was found
 

@@ -3,7 +3,7 @@ using SavegameBunker.Core.KnownGames;
 namespace SavegameBunker.Core.Tests.KnownGames;
 
 /// <summary>
-/// The order and the text folding of the Add a game type-ahead (06-UI-SPEC section 10, APP-13).
+/// The order and the text folding of the Add a game type-ahead (UI-SPEC section 10, APP-13).
 /// Every test but the first two builds its own table, so the bundled one can grow without breaking them.
 /// </summary>
 public sealed class KnownGamesRankingTests

@@ -13,8 +13,6 @@ sources:
   - src/SavegameBunker/ViewModels/MainViewModel.cs#L1153-L1171@v1.0.2
   - SPEC.md#catalog-bootstrap
   - docs/DECISIONS.md#catalog-and-configuration
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/03-catalog/03-CONTEXT.md
 verified_by:
   - BHV-CATALOG-001
   - BHV-CATALOG-004

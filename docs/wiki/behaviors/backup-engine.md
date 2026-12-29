@@ -5,9 +5,9 @@ last_verified: 2026-12-11
 status: stable
 applies_to: v2
 sources:
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/04-backup-and-status/04-RESEARCH.md
-  - .planning/spikes/03-compression-level/README.md
+  - docs/DECISIONS.md#backup-and-restore
+  - docs/DECISIONS.md#owner-decisions-od-numbers
+  - docs/wiki/sources/dotnet-zip-and-file-apis.md
 ---
 
 # Backup engine
@@ -65,7 +65,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-223 — An unreadable subfolder is recorded and the walk goes on
 - **Test:** `SnapshotWalkerTests.A_subfolder_the_account_cannot_list_is_recorded_and_the_rest_of_the_walk_continues` and `A_folder_whose_files_sit_only_in_an_unreadable_subfolder_is_not_provably_empty` (Core tests, Windows deny-ACL)
-- **Why it matters:** One denied folder costs only itself, and a save folder whose files all sit in such a folder is not empty (MILESTONE-CONTEXT section 5, acceptance case 2).
+- **Why it matters:** One denied folder costs only itself, and a save folder whose files all sit in such a folder is not empty (v2.0 acceptance case 2).
 
 ### BHV-BACKUP-224 — The walk opens no file
 - **Test:** `SnapshotWalkerTests.A_file_held_with_no_sharing_is_listed_with_its_true_length_because_the_walk_opens_no_file` (Core tests, Windows; platform skip elsewhere)
@@ -293,7 +293,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-305 — A matching manifest over a corrupt payload is never reused and never deleted
 - **Test:** `ReuseTests.A_matching_manifest_over_a_corrupt_payload_is_never_reused_and_the_archive_is_kept` (Core tests)
-- **Why it matters:** MILESTONE-CONTEXT section 5 acceptance case 1, T-04-22. The manifest is a claim until the payload is read back. One flipped payload byte with the manifest untouched makes the live hashes match and the verification fail, so a new archive is written and the damaged one stays on disk, byte-identical, for the user to decide about. Nothing is remembered.
+- **Why it matters:** v2.0 acceptance case 1, T-04-22. The manifest is a claim until the payload is read back. One flipped payload byte with the manifest untouched makes the live hashes match and the verification fail, so a new archive is written and the damaged one stays on disk, byte-identical, for the user to decide about. Nothing is remembered.
 
 ### BHV-BACKUP-306 — A live file that cannot be read is never reused
 - **Test:** `ReuseTests.A_live_file_that_cannot_be_read_is_never_reused_and_the_new_archive_is_partial` (Core tests, Windows lock)

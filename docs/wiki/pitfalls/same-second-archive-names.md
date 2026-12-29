@@ -11,7 +11,6 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L510-L525@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L992-L1038@v1.0.2
   - src/SavegameBunker/Models/BackupArchive.cs#L26-L58@v1.0.2
-  - .planning/phases/01-bugfixing-refactoring/01-REVIEW.md@v1.0.2
   - 89de244
   - 70e0458
   - bfb2920
@@ -49,7 +48,7 @@ treating the name as unique and as the place where the archive's time and kind a
   `before-pre-restore-2024` stays ordinary (`src/SavegameBunker/Models/BackupArchive.cs#L26-L58@v1.0.2`).
 - An archive with a suffix takes its time from the file's last-write time and not from its name, so `TakenAt` is
   slightly earlier than the name says. The review recorded it as an open info finding (IN-03 in
-  `.planning/phases/01-bugfixing-refactoring/01-REVIEW.md@v1.0.2`) and v1 never changed it.
+  `01-REVIEW.md` in the planning files of tag `v1.0.2`) and v1 never changed it.
 
 ## Why it happens
 

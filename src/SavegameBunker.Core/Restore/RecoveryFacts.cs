@@ -3,7 +3,7 @@ namespace SavegameBunker.Core.Restore;
 /// <summary>
 /// What recovery found about one of the four folders around a save folder: the target itself, its
 /// <c>-old-</c> sibling, its <c>-tmp-</c> staging sibling and its <c>-trash-</c> sibling (RST-07, inputs L, O, N, T
-/// of the recovery state table in <c>05-01-PLAN.md</c>). Named <c>FolderPresence</c> because
+/// of the recovery state table, <c>docs/wiki/concepts/recovery-state-table.md</c>). Named <c>FolderPresence</c> because
 /// <c>SavegameBunker.Core.Backup.Presence</c> already exists and the engine imports both namespaces.
 /// </summary>
 public enum FolderPresence

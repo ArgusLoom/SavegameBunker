@@ -48,9 +48,9 @@ wiki, and only a fixed reference keeps a citation checkable.
 - Behaviour contracts: they belong in `SPEC.md`. Design rationale belongs in `docs/DECISIONS.md`. Wiki
   pages link to them and never copy them. A behaviour prose block exists only for behaviour that SPEC
   does not state at that level of detail.
-- Milestone plans, backlog and wishlist: they belong in `.planning/`. The wiki never depends on
-  `.planning/`, because `docs/` is public and must stand alone. A page may cite a `.planning/` file as a
-  historical source and nothing more.
+- Milestone plans, backlog and wishlist: they are local working notes. The wiki never depends on them, because
+  `docs/` is public and must stand alone: what is worth keeping is written into a page, `SPEC.md` or
+  `docs/DECISIONS.md`.
 - Anything the code does not support ("do not invent details").
 
 ## Raw sources
@@ -62,7 +62,6 @@ There is no `raw/` folder: the raw layer is already immutable. Cite sources like
 | v1 code and tests | the full repository path with a line range and the tag, for example `src/SavegameBunker/Services/RestoreService.cs#L96-L234@v1.0.2` (never a bare file name) |
 | Commits | a short hash, optionally with the subject |
 | Specs and decisions | `SPEC.md#anchor`, `docs/DECISIONS.md#anchor`, other repository documents |
-| Planning history | a `.planning/...` path, as a historical source only |
 | External references | a page in `docs/wiki/sources/`, registered there and linked from the index (a Keystone rule, kept) |
 
 Tag `v1.0.2` must never be moved or deleted. It is the archive of record for every v1 citation.

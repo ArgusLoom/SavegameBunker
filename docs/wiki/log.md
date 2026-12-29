@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-29] update | no tracked file depends on the planning folder
+
+The `sources:` entries and links that pointed into the planning folder now point to `docs/UI-SPEC.md`, `docs/DECISIONS.md` or a wiki page, or are dropped where they were only history. Citations of v1.0.2 planning files name the file and the tag. The lint no longer accepts a planning path as a source. Older entries of this log name planning files as history. `last_verified` is unchanged on pages where only references moved.
+
 ## [2026-12-29] create | knowledge of the v2.0 planning files moved into tracked documents
 
 New: `concepts/recovery-state-table.md` (the specification of restore recovery), `concepts/requirement-ids.md`, `concepts/accepted-gaps.md`, `pitfalls/banned-api-list-gaps.md`, `pitfalls/ui-wpfui-style-keys.md`. `sources/dotnet-zip-and-file-apis.md` holds the measured figures. `docs/DECISIONS.md` lists the owner decisions OD1 to OD25 and what was rejected.
@@ -601,11 +605,11 @@ Set `status: stable` and `last_verified: 2026-12-09` on `index.md`, `behaviors/f
 
 ## [2026-12-09] review | phase 1 code review fixes
 
-The phase 1 code review (24 findings, all fixed; `.planning/phases/01-knowledge-capture/01-REVIEW-FIX.md`) changed three pages. `behaviors/status-comparison.md` (BHV-STATUS-004) now requires an elapsed span for a changed-since-backup verdict and none for any other verdict; `behaviors/backup-archive.md` (BHV-BACKUP-013, BHV-BACKUP-022) requires a refused second backup to fail with no second archive, and a same-second archive to avoid the plain timestamp name. `concepts/layout-generators.md` now says the TempRoot sweep removes only folders shaped like a TempRoot and the path-taking generators also refuse a path that runs through a link inside the root, and it records `TransientSharingViolation` as kept for UD-3. Pages touched: `behaviors/status-comparison.md`, `behaviors/backup-archive.md`, `concepts/layout-generators.md`, `log.md`.
+The phase 1 code review (24 findings, all fixed; `01-REVIEW-FIX.md` of phase 1) changed three pages. `behaviors/status-comparison.md` (BHV-STATUS-004) now requires an elapsed span for a changed-since-backup verdict and none for any other verdict; `behaviors/backup-archive.md` (BHV-BACKUP-013, BHV-BACKUP-022) requires a refused second backup to fail with no second archive, and a same-second archive to avoid the plain timestamp name. `concepts/layout-generators.md` now says the TempRoot sweep removes only folders shaped like a TempRoot and the path-taking generators also refuse a path that runs through a link inside the root, and it records `TransientSharingViolation` as kept for UD-3. Pages touched: `behaviors/status-comparison.md`, `behaviors/backup-archive.md`, `concepts/layout-generators.md`, `log.md`.
 
 ## [2026-12-09] lint | phase 1 exit gate passed
 
-Set `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`. The full solution ran in Release with TRX, the skip gate passed with an empty allowance (`pendingAllowedSlices` stays `[]`) and `lint-wiki.ps1 -ExitGate on` reported 0 errors, so the deferred rules (missing tests, unknown trait IDs, `@v1.0.2` files, pending class sections, uncovered features) are errors from now on. All 46 v1 test classes are `Status: ingested`, the tag `v1.0.2` is unchanged and `src/` plus `tests/SavegameBunker.Tests` differ from it by the one `InternalsVisibleTo` line. `.planning/WIKI-SCHEMA.md` was compared with `about.md` and the wiki section of `CLAUDE.md`, found fully carried and removed; remaining references point at `about.md`. Pages touched: `log.md`.
+Set `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`. The full solution ran in Release with TRX, the skip gate passed with an empty allowance (`pendingAllowedSlices` stays `[]`) and `lint-wiki.ps1 -ExitGate on` reported 0 errors, so the deferred rules (missing tests, unknown trait IDs, `@v1.0.2` files, pending class sections, uncovered features) are errors from now on. All 46 v1 test classes are `Status: ingested`, the tag `v1.0.2` is unchanged and `src/` plus `tests/SavegameBunker.Tests` differ from it by the one `InternalsVisibleTo` line. `WIKI-SCHEMA.md`, the planning draft of the schema, was compared with `about.md` and the wiki section of `CLAUDE.md`, found fully carried and removed; remaining references point at `about.md`. Pages touched: `log.md`.
 
 ## [2026-12-09] update | citations in layout generators
 

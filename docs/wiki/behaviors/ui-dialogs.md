@@ -19,7 +19,6 @@ sources:
   - src/SavegameBunker/Services/DialogService.cs@v1.0.2
   - src/SavegameBunker/Services/CrashReport.cs@v1.0.2
   - src/SavegameBunker/Themes/Strings.en.xaml@v1.0.2
-  - .planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2
   - SPEC.md
 ---
 
@@ -121,7 +120,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **Given:** the restore picker is open with two or more backups
 - **When:** the user presses a row's delete button
 - **Then:** a confirmation reads "Delete this archive permanently? This deletes the ZIP file on disk." with the buttons Delete and Cancel and appears inside the picker window, answerable with a real click while the picker is open (in v1 it first appeared hidden behind the modal picker, a defect fixed by giving the picker its own dialog host); Cancel keeps the archive; Delete removes exactly that file and exactly that row, updates the header count and clears the selection when the deleted row was selected; a failed delete shows the failure in an error dialog and keeps the row (an archive that has vanished since the list was built is a failure, "Archive not found: {path}", never a reported success; an archive held open by another program fails with "The archive could not be deleted — it may be open in another program: {path} ({reason})"; neither crashes the picker, and afterwards Restore and every delete button work again); while a delete is pending every delete button and the Restore button are disabled
-- **Evidence:** `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` items 6 and 8, `tests/SavegameBunker.Tests/RestorePickerViewModelTests.cs#L186-L400@v1.0.2`, `src/SavegameBunker/Services/BackupService.cs#L480-L508@v1.0.2`, `src/SavegameBunker/ViewModels/RestorePickerViewModel.cs#L83-L140@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L191-L213@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L310-L312@v1.0.2`
+- **Evidence:** `02-UAT.md` in the planning files of tag `v1.0.2` items 6 and 8, `tests/SavegameBunker.Tests/RestorePickerViewModelTests.cs#L186-L400@v1.0.2`, `src/SavegameBunker/Services/BackupService.cs#L480-L508@v1.0.2`, `src/SavegameBunker/ViewModels/RestorePickerViewModel.cs#L83-L140@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L191-L213@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L310-L312@v1.0.2`
 - **v2 coverage:** covered by the flow since 2026-12-23: the question, the delete and the failure dialog are [BHV-UI-288](ui-shell.md#bhv-ui-288--delete-asks-first-names-the-backup-and-cancel-is-the-default) and [BHV-UI-289](ui-shell.md#bhv-ui-289--a-confirmed-delete-removes-that-one-backup-as-its-own-operation-and-says-so). v2 has no picker window, so the question is asked in the window's one host, and the delete is a queue operation instead of a pending flag (D-05). New in v2: no backup of a game is deleted while a restore of it is unfinished (D-02, [BHV-UI-290](ui-shell.md#bhv-ui-290--nothing-is-deleted-while-a-restore-of-the-game-is-or-may-be-unfinished)). The delete button of each row of the Backups card is [BHV-UI-291](ui-shell.md#bhv-ui-291--every-backup-of-the-card-has-its-own-delete-button).
 
 ### BHV-UI-050 — The restore confirmation
@@ -149,7 +148,7 @@ starting expectation for v2, not a contract on the exact words. What the scan fi
 - **Given:** an action finished successfully, or a bulk run succeeded with warnings
 - **When:** the outcome is reported
 - **Then:** the status line takes the text and a brief message titled "SavegameBunker" in the success style shows it for about four seconds and disappears by itself; it needs no click and never blocks the window; when a bulk run carries per-game details, they follow the message as "- " lines; a cancelled action (a cancelled folder picker, a declined restore) writes the status line only and shows no message
-- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1802-L1829@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L28-L52@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 1
+- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1802-L1829@v1.0.2`, `src/SavegameBunker/Services/DialogService.cs#L28-L52@v1.0.2`, `01-UAT.md` in the planning files of tag `v1.0.2` item 1
 - **v2 coverage:** superseded by the snackbar of BHV-UI-149 and BHV-UI-150: six seconds, stopped by the pointer and the focus, dismissed by its button or Esc; UI acceptance script UIA-044.
 
 ### BHV-UI-054 — A failure is a blocking dialog

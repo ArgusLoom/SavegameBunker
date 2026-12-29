@@ -5,8 +5,7 @@ last_verified: 2026-12-11
 status: stable
 applies_to: v2
 sources:
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/04-backup-and-status/04-RESEARCH.md
+  - docs/DECISIONS.md#backup-and-restore
 ---
 
 # Status diff and need rules

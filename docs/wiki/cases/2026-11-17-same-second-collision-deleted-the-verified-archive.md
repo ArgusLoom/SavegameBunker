@@ -10,7 +10,6 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L246-L303@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L31-L37@v1.0.2
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L1239-L1281@v1.0.2
-  - .planning/ROADMAP.md@v1.0.2
 ---
 
 # A name collision made the backup destroy its own output
@@ -37,7 +36,7 @@ commit message).
 
 ## How it was found
 
-By the post-release audit, as item A4 (`89de244` subject; `.planning/ROADMAP.md@v1.0.2` dates the rounds 2026-11-17). No user report is recorded.
+By the post-release audit, as item A4 (`89de244` subject; `ROADMAP.md` in the planning files of tag `v1.0.2` dates the rounds 2026-11-17). No user report is recorded.
 
 ## Reproduction
 

@@ -16,8 +16,6 @@ sources:
   - src/SavegameBunker/ViewModels/GameActions.cs@v1.0.2
   - src/SavegameBunker/ViewModels/BulkBackupCoordinator.cs@v1.0.2
   - src/SavegameBunker/ViewModels/BulkRunRules.cs@v1.0.2
-  - .planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2
-  - .planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2
   - SPEC.md
 ---
 
@@ -38,7 +36,7 @@ verdict and the per-game actions.
 - **Given:** a game row that is not busy, a backup folder is set, and no bulk run, Refresh or backup-folder change is running
 - **When:** the user presses the row's Back up button, or presses Ctrl+B while keyboard focus is on that row (the shortcut acts on the focused row, never on the ticked games)
 - **Then:** the row turns busy at once and its Back up and Restore buttons disappear; the status line reads "Backing up {0}…"; on success the status line and a brief message read "Backed up {0}." and the row's verdict is checked again; on failure a blocking error dialog carries the failure text; the tick of the row is not changed
-- **Evidence:** `src/SavegameBunker/ViewModels/RowActionsCoordinator.cs#L61-L108@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L321-L332@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L278@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 1
+- **Evidence:** `src/SavegameBunker/ViewModels/RowActionsCoordinator.cs#L61-L108@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L321-L332@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L278@v1.0.2`, `01-UAT.md` in the planning files of tag `v1.0.2` item 1
 - **v2 coverage:** the result texts of v2 differ: a success is a snackbar with a follow-up and a failure a dialog that names the cause and the fix, see [BHV-UI-150, 151 and 153](ui-shell.md#bhv-ui-150--a-backup-ends-in-the-text-the-spec-gives-its-result-a-snackbar-or-a-dialog-that-names-the-cause-and-the-fix); a cancel is [BHV-UI-152](ui-shell.md#bhv-ui-152--cancelling-one-backup-leaves-no-new-file-and-the-row-as-it-was). The clicks are UI acceptance script
 
 ### BHV-UI-002 — Row actions are inert while something else is running
@@ -94,7 +92,7 @@ verdict and the per-game actions.
 - **Given:** every row's verdict has settled, nothing is running, and at least one game is "changed since the last backup", "never backed up" or "last backup is missing some files"
 - **When:** the user presses Back up all changed
 - **Then:** no confirmation appears (backup is additive); the bulk progress panel of BHV-UI-020 counts through the games in list order; a game that fails does not stop the run; the outcome is "Backed up {0}." for one game, "Backed up all {0} games." for several, or an error "Backed up {0} of {1}. Failed: {2}." with one detail line per failure; the warnings of games that succeeded with an incomplete archive are listed in the same message; the games' verdicts are checked again afterwards. The button is absent while no game qualifies and disabled while any verdict is still "Checking…"
-- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1518-L1534@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1595-L1649@v1.0.2`, `src/SavegameBunker/ViewModels/BulkRunRules.cs#L30-L43@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L199-L202@v1.0.2`, `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` item 3
+- **Evidence:** `src/SavegameBunker/ViewModels/MainViewModel.cs#L1518-L1534@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1595-L1649@v1.0.2`, `src/SavegameBunker/ViewModels/BulkRunRules.cs#L30-L43@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L199-L202@v1.0.2`, `02-UAT.md` in the planning files of tag `v1.0.2` item 3
 - **v2 coverage:** v2 backs up in one operation of its own: the verdict band's "Back up n games" takes the games that need a backup in list order and counts them in five words ("This run: 2 backed up · 1 already up to date · 0 blocked · 0 failed · 0 cancelled", plus "· 1 incomplete"), a failed game does not stop the run and is named in the band, and there is no confirmation; see BHV-UI-158, 160, 161, 162 and 163 in [ui-shell.md](ui-shell.md). The wording of v1's outcome sentences is not kept. The clicks are UI acceptance script
 
 ### BHV-UI-010 — Back up the ticked games
@@ -108,7 +106,7 @@ verdict and the per-game actions.
 - **Given:** one or more games are ticked, the gate of BHV-UI-009 is open and a backup folder is set
 - **When:** the user presses Restore (N)
 - **Then:** no picker appears: each game is restored from its newest ordinary backup (never a safety copy and never a partial archive), one game at a time in list order, and the user is asked before each one with the "({1} of {2})" wording of BHV-UI-050; declining a game skips it and goes on; the progress reads "Restoring {0} of {1} — {2}"; the outcome is "Restored {0}." for one game, "Restored all {0} selected games." for several, "Restored {0} of {1} selected. Skipped: {2}." when games were declined, "Restored {0} of {1} selected. Failed: {2}." with detail lines when some failed, or "Restore cancelled." when every game was declined; an unset backup folder gives "Can't restore — no backup folder is set yet. Use Backup folder to point SavegameBunker at one."; a game without an ordinary backup fails with "No restorable backup for {0} — only a safety copy, or none at all."; the ticks are kept afterwards, as after Back up (N), and a ticked game that the search hides is restored too
-- **Evidence:** `tests/SavegameBunker.Tests/MainViewModelBulkTests.cs#L366-L385@v1.0.2`, `src/SavegameBunker/ViewModels/BulkBackupCoordinator.cs#L196-L281@v1.0.2`, `src/SavegameBunker/ViewModels/BulkRunRules.cs#L83-L108@v1.0.2`, `src/SavegameBunker/ViewModels/GameActions.cs#L132-L161@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L216-L222@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 2
+- **Evidence:** `tests/SavegameBunker.Tests/MainViewModelBulkTests.cs#L366-L385@v1.0.2`, `src/SavegameBunker/ViewModels/BulkBackupCoordinator.cs#L196-L281@v1.0.2`, `src/SavegameBunker/ViewModels/BulkRunRules.cs#L83-L108@v1.0.2`, `src/SavegameBunker/ViewModels/GameActions.cs#L132-L161@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L216-L222@v1.0.2`, `01-UAT.md` in the planning files of tag `v1.0.2` item 2
 - **v2 coverage:** v2 takes the selected games, not only ticked ones, through the button "Restore newest backups…" of the several-games view; the order, the questions, skip and Cancel all are [BHV-UI-176](ui-shell.md#bhv-ui-176--a-restore-of-several-games-asks-before-each-game-one-at-a-time-in-list-order-with-the-place-and-the-next-game-named) and [BHV-UI-177](ui-shell.md#bhv-ui-177--skip-leaves-one-game-and-goes-on-cancel-all-stops-the-run-and-a-failed-game-does-not-stop-it), the games left out [BHV-UI-178](ui-shell.md#bhv-ui-178--a-game-with-no-restorable-backup-or-with-an-open-interrupted-restore-is-left-out-and-named), the closing line [BHV-UI-179](ui-shell.md#bhv-ui-179--the-closing-line-follows-the-cores-rules-and-two-runs-in-a-row-do-not-mix). A v2 safety copy is an ordinary backup and can be the newest one (2026-12-17).
 
 ### BHV-UI-012 — Toolbar buttons appear and enable by state
@@ -143,7 +141,7 @@ verdict and the per-game actions.
 - **Given:** a game row whose save folder has been checked
 - **When:** the check settles
 - **Then:** a second line with the game name appears only when there is something to say: "Checking…" while the check runs; "Can't find this game's save folder." in the error colour for an unresolvable template; "No saves yet" for an empty folder; "This folder is unusually large — make sure it's the right one" as a warning; "{0} path(s) could not be read and are not counted here or backed up: {1}" as a warning (unreadable subfolders, shown after startup and after every Refresh); "The save folder is also the backup folder, so {0} subfolder(s) are not counted here or backed up: {1}" as a warning; an oversized note and a left-out note on the same row are both kept; the game name carries its full text as a tooltip. What counts as found, empty or oversized is held by the status contract, not here
-- **Evidence:** `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L175-L238@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L376-L411@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L102-L109@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 3
+- **Evidence:** `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L175-L238@v1.0.2`, `src/SavegameBunker/MainWindow.xaml#L376-L411@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L102-L109@v1.0.2`, `01-UAT.md` in the planning files of tag `v1.0.2` item 3
 - **v2 coverage:** BHV-UI-119 and BHV-UI-117; the notes sit in the facts of the detail pane; UI acceptance script UIA-012 and UIA-013.
 
 ### BHV-UI-017 — Backup verdict in the status cell
@@ -164,14 +162,14 @@ verdict and the per-game actions.
 - **Given:** a game row whose backup or restore is running
 - **When:** the row is busy
 - **Then:** the row's Back up and Restore buttons disappear and the More actions menu is disabled; the status cell swaps its verdict for the progress: a small spinning ring for a backup under 50 MB, a determinate bar of bytes written for a backup of 50 MB or more, and for a restore a three-stage bar with the short step text "1/3 Safety copy", "2/3 Extracting" and "3/3 Replacing" (the full sentence "Step 1 of 3 — Writing a safety backup", "Step 2 of 3 — Extracting the backup" or "Step 3 of 3 — Swapping in the restored saves" on hover); only one of the three shows at a time; none stays visible after the operation ends, whatever its outcome
-- **Evidence:** `src/SavegameBunker/MainWindow.xaml#L501-L598@v1.0.2`, `src/SavegameBunker/Themes/Styles.xaml#L105-L125@v1.0.2`, `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L150-L153@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L334-L344@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` items 1 and 2
+- **Evidence:** `src/SavegameBunker/MainWindow.xaml#L501-L598@v1.0.2`, `src/SavegameBunker/Themes/Styles.xaml#L105-L125@v1.0.2`, `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L150-L153@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L334-L344@v1.0.2`, `01-UAT.md` in the planning files of tag `v1.0.2` items 1 and 2
 - **v2 coverage:** BHV-UI-133 and BHV-UI-242: the band shows percent, bytes, rate and time left and the row a 40 px bar; the three-stage restore bar of v1 is the band of BHV-UI-175; UI acceptance script UIA-021 and UIA-031.
 
 ### BHV-UI-020 — The bulk progress panel
 - **Given:** a bulk backup or bulk restore is running
 - **When:** the run moves from game to game
 - **Then:** a panel with a thin determinate bar appears while the run is active and counts "Backing up {0} of {1} — {2}" or "Restoring {0} of {1} — {2}" with the current game's name (long names are cut with an ellipsis and carry the full text as a tooltip); the panel is gone before the outcome message appears; progress and outcome never share the same surface
-- **Evidence:** `src/SavegameBunker/MainWindow.xaml#L219-L245@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L539-L588@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L199@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L216@v1.0.2`, `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` item 3
+- **Evidence:** `src/SavegameBunker/MainWindow.xaml#L219-L245@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L539-L588@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L199@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L216@v1.0.2`, `02-UAT.md` in the planning files of tag `v1.0.2` item 3
 - **v2 coverage:** v2 shows the run in the verdict band, not in a panel of its own: "Backing up 2 of 4 · name", a bar over the overall bytes with the size and the rate in the caption, and Cancel; it gives way to the run result of BHV-UI-163 when the run ends. See [BHV-UI-162](ui-shell.md#bhv-ui-162--a-run-takes-its-games-in-list-order-the-band-says-which-one-runs-and-the-several-games-view-takes-the-same-games). The look is UI acceptance script
 
 ### BHV-UI-021 — The status line and the free-space hint
@@ -213,7 +211,7 @@ verdict and the per-game actions.
 - **Given:** no backup, restore or other command is running
 - **When:** the user presses Refresh
 - **Then:** the status line reads "Reloading…", the list is rebuilt from the file and every row returns to "Checking…" and then settles again, with the status line reading "Checking save folders…" meanwhile and going back to its earlier text afterwards unless something else claimed it; a malformed file is reported as at startup and the rows already on screen stay, so the user keeps a working view while fixing the file; the tick state of the remaining games is kept; the rows appear in the order of the file (the app writes it sorted by name, a hand-edited file keeps its own order until the next write)
-- **Evidence:** `tests/SavegameBunker.Tests/MainViewModelRowListTests.cs#L125-L149@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1153-L1179@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1250-L1326@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L275@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L327@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 3
+- **Evidence:** `tests/SavegameBunker.Tests/MainViewModelRowListTests.cs#L125-L149@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1153-L1179@v1.0.2`, `src/SavegameBunker/ViewModels/MainViewModel.cs#L1250-L1326@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L275@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L327@v1.0.2`, `01-UAT.md` in the planning files of tag `v1.0.2` item 3
 - **v2 coverage:** BHV-UI-138 and BHV-UI-147; Refresh is an item of the Settings menu; UI acceptance script UIA-017.
 
 ### BHV-UI-027 — Change the backup folder
@@ -241,7 +239,7 @@ verdict and the per-game actions.
 - **Given:** the application starts
 - **When:** it applies its theme, and when the user presses Switch theme
 - **Then:** the window starts in the light or dark mode that Windows is set to, with the fixed green accent (a darker green in light mode so it stays readable on white); Switch theme flips it for the running session and never saves it, so the next start follows Windows again; switching repaints without a visible flash of the window frame; the window uses the Mica backdrop; the button's tooltip reads "Switch between light and dark for this session"
-- **Evidence:** `src/SavegameBunker/App.xaml.cs#L41-L120@v1.0.2`, `src/SavegameBunker/App.xaml.cs#L160-L169@v1.0.2`, `src/SavegameBunker/MainWindow.xaml.cs#L20-L28@v1.0.2`, `README.md@v1.0.2`, `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` item 4
+- **Evidence:** `src/SavegameBunker/App.xaml.cs#L41-L120@v1.0.2`, `src/SavegameBunker/App.xaml.cs#L160-L169@v1.0.2`, `src/SavegameBunker/MainWindow.xaml.cs#L20-L28@v1.0.2`, `README.md@v1.0.2`, `02-UAT.md` in the planning files of tag `v1.0.2` item 4
 - **v2 coverage:** BHV-UI-113 and BHV-UI-114: v2 follows Windows at start and while it runs; UI acceptance script UIA-052. The session switch is the three entries Follow Windows, Light and Dark of the Settings menu instead of one button that flips: [BHV-UI-294](ui-shell.md#bhv-ui-294--the-settings-menu-offers-follow-windows-light-and-dark-and-checks-the-one-in-place) (the checked entry), [BHV-UI-295](ui-shell.md#bhv-ui-295--a-chosen-theme-is-applied-at-once-and-follow-windows-takes-the-windows-setting-back) (the switch) and [BHV-UI-296](ui-shell.md#bhv-ui-296--the-theme-choice-is-not-saved) (never saved); UIA-053 (plan 08-13, 2026-12-23).
 
 ### BHV-UI-031 — The window stays usable at 125 and 150 percent
@@ -283,14 +281,14 @@ verdict and the per-game actions.
 - **Given:** the main window has keyboard focus
 - **When:** the user presses Alt and then a letter
 - **Then:** v1 presses the matching toolbar button: Add game (A), Scan (S), Refresh (R), Open the games list (O), Backup folder (F), Back up (B), Restore (T) and About (U), each with its letter underlined; Back up all changed and Switch theme have no access key and show no underline; v1 checked this by hand on the keyed and unkeyed buttons
-- **Evidence:** `src/SavegameBunker/Themes/Strings.en.xaml#L36-L49@v1.0.2`, `docs/userguide/en/docs/reference/keyboard-shortcuts.md@v1.0.2`, `.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2` item 2
+- **Evidence:** `src/SavegameBunker/Themes/Strings.en.xaml#L36-L49@v1.0.2`, `docs/userguide/en/docs/reference/keyboard-shortcuts.md@v1.0.2`, `02-UAT.md` in the planning files of tag `v1.0.2` item 2
 - **v2 coverage:** deferred (the owner deferred Alt access keys from the rebuild, 2026-12-07)
 
 ### BHV-UI-058 — Which note a game's row shows when several apply
 - **Given:** a game row whose save folder check has settled and more than one note under the game name could apply
 - **When:** the check settles
 - **Then:** a note about paths that could not be read wins over every other note: it replaces "This folder is unusually large — make sure it's the right one" and replaces "No saves yet" (an empty folder with unreadable paths still shows "0" in the Files column), turns the row to the warning colour, and names at most five of the paths, then "and {n} more" ("a, b, c, d, e, and 2 more"), keeping names outside ASCII intact; the note about subfolders left out because the backup folder sits inside the save folder is shown only when no path was unreadable, and then it is added after the oversized note rather than replacing it, so an oversized folder with left-out subfolders shows both sentences; a folder with no problem and no size warning shows no note at all
-- **Evidence:** `tests/SavegameBunker.Tests/GameRowViewModelTests.cs#L182-L243@v1.0.2`, `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L170-L236@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L102-L109@v1.0.2`, `.planning/phases/01-bugfixing-refactoring/01-UAT.md@v1.0.2` item 3
+- **Evidence:** `tests/SavegameBunker.Tests/GameRowViewModelTests.cs#L182-L243@v1.0.2`, `src/SavegameBunker/ViewModels/GameRowViewModel.cs#L170-L236@v1.0.2`, `src/SavegameBunker/Themes/Strings.en.xaml#L102-L109@v1.0.2`, `01-UAT.md` in the planning files of tag `v1.0.2` item 3
 - **v2 coverage:** BHV-UI-119 (one computed note, unreadable paths win); UI acceptance script UIA-013.
 
 ### BHV-UI-059 — A chosen backup folder is stored as picked, with forward slashes

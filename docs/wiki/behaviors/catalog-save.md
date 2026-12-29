@@ -8,8 +8,7 @@ sources:
   - src/SavegameBunker/Services/GameCatalog.cs#L134-L238@v1.0.2
   - tests/SavegameBunker.Tests/GameCatalogTests.cs#L251-L563@v1.0.2
   - SPEC.md#data-model-gamesjson
-  - .planning/phases/03-catalog/03-CONTEXT.md
-  - .planning/phases/03-catalog/03-01-SUMMARY.md
+  - docs/DECISIONS.md#catalog-and-configuration
 ---
 
 # Catalog save
@@ -118,39 +117,39 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 
 ### BHV-CATALOG-039 — D-01: an edit between load and save is refused and the external bytes survive
 - **Test:** `CatalogWriterTests.An_edit_between_load_and_save_is_refused_and_the_external_bytes_survive` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-01: a write goes ahead only when the file is byte-identical to what the session loaded. The test edits the file after the load, saves, and checks the refusal kind, the external bytes and that no temp or safety copy was left.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-01: a write goes ahead only when the file is byte-identical to what the session loaded. The test edits the file after the load, saves, and checks the refusal kind, the external bytes and that no temp or safety copy was left.
 
 ### BHV-CATALOG-040 — D-02: after a refusal the session shows the external content
 - **Test:** `CatalogWriterTests.After_a_refusal_the_session_shows_the_external_content_and_lacks_the_refused_game` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-02: the refused change is not re-applied. The session's current data is the file as the other writer left it, so the user repeats the act on what is really there.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-02: the refused change is not re-applied. The session's current data is the file as the other writer left it, so the user repeats the act on what is really there.
 
 ### BHV-CATALOG-041 — D-03: the first write keeps the original bytes as games.json.bak
 - **Test:** `CatalogWriterTests.The_first_write_creates_a_bak_with_the_original_bytes` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-03. The original carries a hand-written comment, so a `.bak` that was re-serialised instead of copied would differ.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-03. The original carries a hand-written comment, so a `.bak` that was re-serialised instead of copied would differ.
 
 ### BHV-CATALOG-042 — D-03: a second write in the same session leaves the .bak alone
 - **Test:** `CatalogWriterTests.A_second_write_in_the_same_session_leaves_the_bak_unchanged` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-03: the `.bak` is the file as it was before this session changed it, so a later write must not replace it with a state the session itself produced. Amended in v2.0 by BHV-CATALOG-065: this holds as long as the session has not adopted a hand edit.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-03: the `.bak` is the file as it was before this session changed it, so a later write must not replace it with a state the session itself produced. Amended in v2.0 by BHV-CATALOG-065: this holds as long as the session has not adopted a hand edit.
 
 ### BHV-CATALOG-043 — D-03: a new session's first write replaces an older .bak
 - **Test:** `CatalogWriterTests.A_new_sessions_first_write_replaces_an_older_bak` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-03: each session keeps its own pre-write copy. The test checks the `.bak` holds the bytes the second session started from, not the original of the first.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-03: each session keeps its own pre-write copy. The test checks the `.bak` holds the bytes the second session started from, not the original of the first.
 
 ### BHV-CATALOG-044 — D-03 and D-04: a seeded catalog needs no .bak, its first write keeps the seed
 - **Test:** `CatalogWriterTests.A_seeded_catalog_has_no_bak_until_its_first_write_which_keeps_the_seed` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-04: seeding an absent catalog creates no safety copy, because there was nothing to keep. The first write after seeding still makes one, holding the seed bytes.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-04: seeding an absent catalog creates no safety copy, because there was nothing to keep. The first write after seeding still makes one, holding the seed bytes.
 
 ### BHV-CATALOG-045 — D-06: damaged entries block the save with their lines
 - **Test:** `CatalogWriterTests.Damaged_entries_block_the_save_with_their_lines_but_an_unresolvable_backup_root_does_not` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-06: a rewrite would drop the entries that failed to load, which is a lost hand edit. The refusal carries the 1-based lines. An unresolvable `backupRoot` alone does not block, because the template is written back unchanged.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-06: a rewrite would drop the entries that failed to load, which is a lost hand edit. The refusal carries the 1-based lines. An unresolvable `backupRoot` alone does not block, because the template is written back unchanged.
 
 ### BHV-CATALOG-046 — D-06: a clean reload lifts the damaged-entry block
 - **Test:** `CatalogWriterTests.A_clean_reload_lifts_the_damaged_entry_block_and_the_save_then_succeeds` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-06: the block is not permanent. After the user fixes the file, a reload that comes back clean lets the next save through.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-06: the block is not permanent. After the user fixes the file, a reload that comes back clean lets the next save through.
 
 ### BHV-CATALOG-058 — D-01 is checked before D-06: a fix on disk gives the changed refusal, not a stale damaged one
 - **Test:** `CatalogWriterTests.A_fix_on_disk_without_a_reload_gives_the_changed_refusal_first_and_the_next_save_succeeds` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-01 and D-06: a user who fixed the damaged entries in the editor and then changed something in the app without Refresh gets the reload, not a refusal that names entries which are already fixed. The test fails if D-06 is checked first.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-01 and D-06: a user who fixed the damaged entries in the editor and then changed something in the app without Refresh gets the reload, not a refusal that names entries which are already fixed. The test fails if D-06 is checked first.
 
 ### BHV-CATALOG-047 — D-07: a malformed catalog's session refuses every save
 - **Test:** `CatalogWriterTests.A_malformed_catalogs_session_refuses_every_save_and_the_file_keeps_its_bytes` (Core tests)
@@ -158,7 +157,7 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 
 ### BHV-CATALOG-048 — CAT-05: an externally deleted catalog refuses the save and is seeded again
 - **Test:** `CatalogWriterTests.An_externally_deleted_catalog_refuses_the_save_and_the_session_is_seeded_again` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md): a file deleted since the load differs from the loaded bytes, so the save is refused as changed. The reload seeds the file again (CAT-01), and the user repeats the act.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) (D-01): a file deleted since the load differs from the loaded bytes, so the save is refused as changed. The reload seeds the file again (CAT-01), and the user repeats the act.
 
 ### BHV-CATALOG-049 — CAT-05: a symlinked catalog is written at its target
 - **Test:** `CatalogWriterTests.A_symlinked_catalog_is_written_at_its_target_and_the_link_stays_a_link` (Core tests)
@@ -174,19 +173,19 @@ granularity has no place in a contract; an engine that compares bytes sees the c
 
 ### BHV-CATALOG-052 — D-04: a failed safety copy refuses the write and leaves the catalog alone
 - **Test:** `CatalogFaultTests.A_failure_at_any_safety_copy_call_refuses_the_save_and_keeps_the_catalog_identical` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-04: a fault at each call of the safety copy gives `CatalogSafetyCopyFailed` with the catalog byte-identical. A fault at a catalog call gives `CatalogWriteFailed`, again with the old bytes. The test also asserts the safety copy's calls all come before the catalog's.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-04: a fault at each call of the safety copy gives `CatalogSafetyCopyFailed` with the catalog byte-identical. A fault at a catalog call gives `CatalogWriteFailed`, again with the old bytes. The test also asserts the safety copy's calls all come before the catalog's.
 
 ### BHV-CATALOG-053 — D-05: a crash at any call leaves the complete old or new catalog, safety copy first
 - **Test:** `CatalogFaultTests.A_crash_after_any_call_leaves_the_complete_old_or_new_catalog_and_the_safety_copy_first` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-05: a process killed after any counted call leaves the catalog as the complete old or complete new file, and the `.bak` absent or complete. A new catalog without its complete `.bak` fails the test, so a safety copy written in place or after the catalog is caught.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-05: a process killed after any counted call leaves the catalog as the complete old or complete new file, and the `.bak` absent or complete. A new catalog without its complete `.bak` fails the test, so a safety copy written in place or after the catalog is caught.
 
 ### BHV-CATALOG-060 — D-01 holds across the overlap check: a hand edit saved while it runs is refused and survives
 - **Test:** `CatalogWriterTests.A_hand_edit_saved_while_the_overlap_check_is_running_is_refused_and_survives` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-01 and the phase goal "never lose a hand edit": the overlap check resolves paths behind a time limit and can wait seconds on a slow volume, so one byte comparison before it is not enough. The test blocks the canonicalizer during the check, edits the catalog meanwhile, releases it and asserts `CatalogChangedExternally`, the external bytes on disk, no `.bak` and no temp. The safety copy is cut from the bytes of the second comparison, never from the in-memory baseline.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-01 and the phase goal "never lose a hand edit": the overlap check resolves paths behind a time limit and can wait seconds on a slow volume, so one byte comparison before it is not enough. The test blocks the canonicalizer during the check, edits the catalog meanwhile, releases it and asserts `CatalogChangedExternally`, the external bytes on disk, no `.bak` and no temp. The safety copy is cut from the bytes of the second comparison, never from the in-memory baseline.
 
 ### BHV-CATALOG-061 — A game the next load would drop is refused before any write
 - **Test:** `CatalogWriterTests.A_game_the_next_load_would_drop_is_refused_before_anything_is_written` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md) D-06: `CatalogData` is a public record, so a caller can hand the writer an id that is not a folder name, a duplicate id or a blank field. The next load would drop that entry and D-06 would then refuse every later save until a hand repair, and the save-time overlap check skips an invalid id. The writer applies the loader's rules and refuses with `CatalogInvalidEntry` and the entry's position, with the file, the `.bak` and the session untouched.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) D-06: `CatalogData` is a public record, so a caller can hand the writer an id that is not a folder name, a duplicate id or a blank field. The next load would drop that entry and D-06 would then refuse every later save until a hand repair, and the save-time overlap check skips an invalid id. The writer applies the loader's rules and refuses with `CatalogInvalidEntry` and the entry's position, with the file, the `.bak` and the session untouched.
 
 ### BHV-CATALOG-062 — A cancel after the catalog is replaced still completes the save
 - **Test:** `CatalogFaultTests.A_cancel_after_the_catalog_is_replaced_still_saves_and_the_next_save_is_not_refused` (Core tests)

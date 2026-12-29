@@ -2,7 +2,7 @@ namespace SavegameBunker.Core.Restore;
 
 /// <summary>
 /// The row of the recovery state table that an input falls into (RST-07). The table lives in
-/// <c>.planning/phases/05-restore/05-01-PLAN.md</c> and is the specification; each member names its row id there.
+/// <c>docs/wiki/concepts/recovery-state-table.md</c> and is the specification; each member names its row id there.
 /// </summary>
 public enum RecoveryRow
 {
@@ -123,7 +123,7 @@ public sealed record RecoveryDecision(
 /// <summary>
 /// The recovery state table (RST-07) as one pure function: the same input gives the same decision, with no I/O, no
 /// clock and no catalog. The restore engine (plans 05-04 to 05-07) and the recovery facade (05-09) both decide what
-/// may happen next by calling it, so they cannot disagree. The table in <c>05-01-PLAN.md</c> is the source; a needed
+/// may happen next by calling it, so they cannot disagree. The table in <c>recovery-state-table.md</c> is the source; a needed
 /// change goes through the table first (D-12).
 /// </summary>
 /// <remarks>

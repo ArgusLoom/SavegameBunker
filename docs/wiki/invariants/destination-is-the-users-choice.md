@@ -13,7 +13,6 @@ sources:
   - SPEC.md#backup-destination
   - SPEC.md#3-backup
   - docs/DECISIONS.md#backup-and-restore
-  - .planning/MILESTONE-CONTEXT.md
 verified_by:
   - BHV-BACKUP-115
   - BHV-BACKUP-116

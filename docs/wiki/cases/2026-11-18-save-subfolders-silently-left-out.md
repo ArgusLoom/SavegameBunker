@@ -12,15 +12,13 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L302-L361@v1.0.2
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L1289-L1307@v1.0.2
   - CHANGELOG.md#L56-L61@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
-  - .planning/ROADMAP.md@v1.0.2
 ---
 
 # Save subfolders were silently left out of a backup
 
 - **Status:** fixed in v1; in v2 the layout is refused (OD1), so the rule below no longer applies there
 - **Severity:** high: silent partial backups, and data removed by a later restore
-- **Found:** 2026-11-18, in the audit scan of the released app, added as "item 0" when the phase plan was revised (`.planning/ROADMAP.md@v1.0.2`)
+- **Found:** 2026-11-18, in the audit scan of the released app, added as "item 0" when the phase plan was revised (`ROADMAP.md` in the planning files of tag `v1.0.2`)
 - **Fixed in:** `34db26f` (2026-11-18); refined by `f5bcaf8` (2026-11-24) and `68f2372` (2026-11-24)
 - **Area:** directory walk, backup folder exclusions
 
@@ -29,7 +27,7 @@ sources:
 With the backup folder set to `Documents` and a game that saves under `Documents\My Games\X`, a backup held only the
 files at the top of `X`. Every subfolder was skipped and nothing was reported. A restore replaced the whole save folder
 with that archive, so the subfolders were removed, and the safety backup taken just before it had the same gap
-(`CHANGELOG.md#L56-L61@v1.0.2`, `.planning/codebase/CONCERNS.md@v1.0.2`, "Known Bugs").
+(`CHANGELOG.md#L56-L61@v1.0.2`, `CONCERNS.md` in the planning files of tag `v1.0.2`, "Known Bugs").
 
 ## Root cause
 

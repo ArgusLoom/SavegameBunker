@@ -71,8 +71,7 @@ $noSourceTypes = 'index', 'page', 'source'
 $tagSourceForm = '^[\w./-]+(#L\d+(-L\d+)?)?@v1\.0\.2$'
 $hashSourceForm = '^([0-9a-f]{7,40})(\s.*)?$'
 $pathSourceForms = @(
-    '^(SPEC\.md|CHANGELOG\.md|README\.md|docs/[\w./-]+)(#[\w-]+)?$',
-    '^\.planning/[\w./-]+(#[\w-]+)?$'
+    '^(SPEC\.md|CHANGELOG\.md|README\.md|docs/[\w./-]+)(#[\w-]+)?$'
 )
 $siblingSourceForm = '^\.\./sources/[\w./-]+$'
 $proseFields = 'Given', 'When', 'Then', 'Evidence', 'v2 coverage'
@@ -166,7 +165,7 @@ function Get-SourceProblem([string]$S, [string]$PageDir) {
             return $null
         }
     }
-    return "sources entry '$S' matches no accepted form (path@$v1Tag, commit hash, repository document, .planning path or ../sources link)"
+    return "sources entry '$S' matches no accepted form (path@$v1Tag, commit hash, repository document or ../sources link)"
 }
 
 # Entry validation: a Test line, or a complete prose block.

@@ -10,7 +10,6 @@ sources:
   - src/SavegameBunker/Services/DirectoryWalk.cs#L53-L220@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L98-L135@v1.0.2
   - src/SavegameBunker/Services/FileSystemFault.cs@v1.0.2
-  - .planning/phases/01-bugfixing-refactoring/01-REVIEW.md@v1.0.2
   - CHANGELOG.md#L99-L108@v1.0.2
   - 5c94f3c
   - 61a8a6e
@@ -55,7 +54,7 @@ share can drop in the middle of one folder's listing. These are three events, no
 - Restore deleted files its safety backup could not read, because the swap that follows removes them
   (`b8dde53`, `CHANGELOG.md#L99-L108@v1.0.2`).
 - A file that can never be read makes its game a permanent "back up all changed" target; the review left it as an open
-  info finding (IN-01 in `.planning/phases/01-bugfixing-refactoring/01-REVIEW.md@v1.0.2`).
+  info finding (IN-01 in `01-REVIEW.md` in the planning files of tag `v1.0.2`).
 
 ## Why it happens
 

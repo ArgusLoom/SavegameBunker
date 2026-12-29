@@ -9,15 +9,13 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L63-L90@v1.0.2
   - tests/SavegameBunker.Tests/RestoreServiceTests.cs@v1.0.2
   - CHANGELOG.md#L56-L61@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
-  - .planning/ROADMAP.md@v1.0.2
 ---
 
 # Restore could delete the archives it restores from
 
 - **Status:** fixed in v1; v2 refuses more layouts (OD1)
 - **Severity:** high if reached: every backup of the game destroyed in one restore
-- **Found:** 2026-11-18, in the same audit scan as the [lost subfolders](2026-11-18-save-subfolders-silently-left-out.md); recorded as a known bug with a missing test (`.planning/codebase/CONCERNS.md@v1.0.2`)
+- **Found:** 2026-11-18, in the same audit scan as the [lost subfolders](2026-11-18-save-subfolders-silently-left-out.md); recorded as a known bug with a missing test (`CONCERNS.md` in the planning files of tag `v1.0.2`)
 - **Fixed in:** `995d9f7`
 - **Area:** restore guards
 
@@ -31,7 +29,7 @@ including the safety backup written seconds earlier.
 
 Restore checked only whether the backup root was equal to or inside the save folder. It did not check the per-game
 archive folder `<backupRoot>\<id>`, which can be inside the save folder while the backup root is not
-(`.planning/codebase/CONCERNS.md@v1.0.2`, "Restore can delete archives when the game's archive folder is the save
+(`CONCERNS.md` in the planning files of tag `v1.0.2`, "Restore can delete archives when the game's archive folder is the save
 folder"). The restore order is safe only because the safety backup survives the step that deletes the old folder, and
 here that archive was inside the deleted folder.
 

@@ -6,8 +6,6 @@ status: stable
 applies_to: v1
 sources:
   - 1156099
-  - .planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2
-  - .planning/phases/02-audit-follow-ups/02-10-SUMMARY.md@v1.0.2
   - src/SavegameBunker/Services/DialogService.cs@v1.0.2
   - CHANGELOG.md#L75-L77@v1.0.2
 ---
@@ -31,7 +29,7 @@ neither answer could be given. The list stayed open and the archive stayed on di
 The app had exactly one dialog service, bound to the main window's dialog host. The restore picker is a separate modal
 window, and its view model was handed that same service, so its question was drawn in the main window's host, on a
 window the modal picker sits above. UAT gap G-02-6 records the chain from `DialogService.ShowRestorePickerDialog` to
-`RestorePickerViewModel.DeleteArchiveAsync` (`.planning/phases/02-audit-follow-ups/02-UAT.md@v1.0.2`, Gaps).
+`RestorePickerViewModel.DeleteArchiveAsync` (`02-UAT.md` in the planning files of tag `v1.0.2`, Gaps).
 
 ## How it was found
 
@@ -39,7 +37,7 @@ The first manual check passed. It drove the confirmation's Cancel and Delete but
 `InvokePattern`, which runs a control's command inside the process and does not need the control to be visible or
 reachable. A follow-up with a simulated real mouse click (`SetCursorPos` plus `mouse_event`), `WindowFromPoint` and
 screenshots showed the click resolved to the picker's window and that the archive count did not change
-(`.planning/phases/02-audit-follow-ups/02-10-SUMMARY.md@v1.0.2`, plan 02-10 finding). The check had been run with the
+(`02-10-SUMMARY.md` in the planning files of tag `v1.0.2`, plan 02-10 finding). The check had been run with the
 wrong instrument; the defect was the view, not the command.
 
 ## Reproduction

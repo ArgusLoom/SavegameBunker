@@ -10,7 +10,6 @@ sources:
   - src/SavegameBunker/Services/ReparseFile.cs#L33-L76@v1.0.2
   - SPEC.md#4-restore
   - docs/DECISIONS.md#backup-and-restore
-  - .planning/MILESTONE-CONTEXT.md
 verified_by:
   - BHV-RESTORE-002
   - BHV-RESTORE-003
