@@ -389,8 +389,8 @@ public sealed class ArchiveStore
         ReadManifestAsync(archive, mustFit: false, ct);
 
     /// <summary>
-    /// <see cref="ReadManifestAsync(StoredArchive, CancellationToken)"/> for the status check: a list that does not fit its
-    /// own archive is refused as <see cref="ErrorCode.ArchiveCorrupt"/>, because saves equal to such a list may be held by
+    /// <see cref="ReadManifestAsync(StoredArchive, CancellationToken)"/> for the status check and the reuse decision of a backup: a list
+    /// that does not fit its own archive is refused as <see cref="ErrorCode.ArchiveCorrupt"/>, because saves equal to such a list may be held by
     /// no archive (D-04, <see cref="RestoreArchiveInspector.ListMismatch"/>). One open, the central directory and the
     /// manifest entry; no other entry is read.
     /// </summary>

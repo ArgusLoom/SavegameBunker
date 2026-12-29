@@ -266,7 +266,8 @@ public sealed class BackupEngine : IBackupEngine
     /// archive provably holds the saves as they are now, and null in every other case (BAK-06, OD8, OD18, D-R1).
     /// </summary>
     /// <remarks>
-    /// Seven steps, each of which can only answer "no, write a new archive": the newest archive, its manifest, a
+    /// Seven steps, each of which can only answer "no, write a new archive": the newest archive, its manifest (which must
+    /// fit the archive: a v1 backup with a stale list is never reused, D-04), a
     /// metadata check that can only prove "changed" and reads no live file, SHA-256 of every live file with the
     /// manifest's hashes as the expected map (the first mismatch stops it), a content comparison, and a full
     /// re-verification of the archive's payload. Metadata never proves "unchanged"; only content does (OD18). The
@@ -293,7 +294,7 @@ public sealed class BackupEngine : IBackupEngine
             return null;
         }
 
-        Result<Manifest?> read = await _store.ReadManifestAsync(candidate, ct).ConfigureAwait(false);
+        Result<Manifest?> read = await _store.ReadFittingManifestAsync(candidate, ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         if (read.Value is not { IsComplete: true } manifest)
         {

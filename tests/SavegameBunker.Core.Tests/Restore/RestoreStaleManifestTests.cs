@@ -7,6 +7,7 @@ using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Restore;
+using SavegameBunker.Core.Tests.Backup;
 using SavegameBunker.Core.Tests.Faults;
 
 namespace SavegameBunker.Core.Tests.Restore;
@@ -71,19 +72,32 @@ public sealed class RestoreStaleManifestTests : IDisposable
     public async Task A_stale_archive_is_never_reused_as_the_safety_copy_even_when_the_saves_equal_its_files()
     {
         (CatalogLoad load, EngineServices engine) = await StartAsync();
-        StoredArchive archive = Place(engine, "changed-flat.zip", FlatName);
-        foreach ((string name, string? text) in SavesOf(archive.FullPath))
-        {
-            _world.Backup.WriteSave(name, text!, Game);
-        }
+        File.SetLastWriteTimeUtc(Path.Combine(SaveFolder, "now-only.sav"), SaveWritten);
+        StoredArchive first = await _world.BackUpAsync(load, Game);
+        // Every live file equals the archive by content and the archive equals its list, so only the stale-list rule can refuse it.
+        string stale = BackupWorld.V1BackupOfARewrittenSave(first.FullPath, "now-only.sav");
+        File.Delete(first.FullPath);
 
-        File.Delete(Path.Combine(SaveFolder, "now-only.sav"));
+        RestoreRun run = await RestoreWorld.RestoreAsync(engine, load, _world.ArchiveAt(engine, stale, Game));
+
+        Assert.True(Assert.Single(run.Prompts).ArchiveHasStaleManifest);
+        RestoreRestored restored = Assert.IsType<RestoreRestored>(run.Outcome);
+        Assert.NotEqual(stale, Assert.IsType<BackupArchiveRef>(restored.SafetyCopy).FullPath);
+        Assert.Equal(2, ArchiveNames().Length);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-363")]
+    public async Task The_backup_a_restore_came_from_is_still_reused_afterwards()
+    {
+        (CatalogLoad load, EngineServices engine) = await StartAsync();
+        StoredArchive archive = await _world.BackUpAsync(load, Game);
 
         RestoreRun run = await RestoreWorld.RestoreAsync(engine, load, archive);
+        EnsureBackupResult pressed = await BackupWorld.BackupAsync(engine, load, Game, EnsureBackupOptions.ForBackupButton, ct: TestContext.Current.CancellationToken);
 
-        RestoreRestored restored = Assert.IsType<RestoreRestored>(run.Outcome);
-        Assert.NotEqual(archive.FullPath, Assert.IsType<BackupArchiveRef>(restored.SafetyCopy).FullPath);
-        Assert.Equal(2, ArchiveNames().Length);
+        Assert.Equal(archive.FullPath, Assert.IsType<BackupArchiveRef>(Assert.IsType<RestoreRestored>(run.Outcome).SafetyCopy).FullPath);
+        Assert.Equal(archive.FullPath, Assert.IsType<EnsureBackupReused>(pressed).Archive.FullPath);
     }
 
     [Fact]

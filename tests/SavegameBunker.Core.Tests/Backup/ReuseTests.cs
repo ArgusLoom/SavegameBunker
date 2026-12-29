@@ -257,38 +257,58 @@ public sealed class ReuseTests : IDisposable
 
     // ------------------------------------------------------------------ a v1 backup with a stale list (D-04)
 
-    [Theory]
-    [InlineData("its files")]
-    [InlineData("the state its old list describes")]
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-359")]
-    public async Task A_v1_backup_with_a_stale_list_never_stands_in_for_the_saves(string saves)
+    public async Task A_v1_backup_with_a_stale_list_never_stands_in_for_the_saves()
     {
-        const string Listed = "fixture-game";
-        _world.Clock.Advance(new DateTimeOffset(2026, 12, 29, 8, 0, 0, TimeSpan.Zero) - _world.Clock.GetUtcNow());
-        (EngineServices engine, CatalogLoad load) = await StartAsync(Listed);
-        Directory.CreateDirectory(_world.ArchiveFolder(Listed));
-        string path = Path.Combine(_world.ArchiveFolder(Listed), "2026-12-28_203846.zip");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "v1-over-v2", "changed-flat.zip"), path);
-        byte[] original = await File.ReadAllBytesAsync(path, Ct);
-        StoredArchive stale = Assert.Single(engine.Archives.List(_world.BackupFolder, GameId.Create(Listed)!).Archives);
-        if (saves == "its files")
-        {
-            await ZipFile.ExtractToDirectoryAsync(path, _world.SaveFolder(Listed), Ct);
-            Directory.Delete(Path.Combine(_world.SaveFolder(Listed), ".savegamebunker"), recursive: true);
-        }
-        else
-        {
-            Manifest list = (await engine.Archives.ReadManifestAsync(stale, Ct)).Value!;
-            foreach (ManifestFile file in list.Files)
-            {
-                File.SetLastWriteTimeUtc(_world.WriteSave(file.Path, new string('o', (int)file.Length), Listed), file.LastWriteUtc);
-            }
-        }
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        File.SetLastWriteTimeUtc(_world.WriteSave("options.ini"), _world.Clock.GetUtcNow().UtcDateTime.AddDays(-1));
+        _world.WriteSave("slot.dat", "the saved game");
+        EnsureBackupCreated first = await FirstBackupAsync(engine, load);
+        // Every file equals the list by content, so only the stale-list rule can refuse this archive.
+        string stale = BackupWorld.V1BackupOfARewrittenSave(first.Archive.FullPath, "options.ini");
+        File.Delete(first.Archive.FullPath);
+        _world.Clock.Advance(TimeSpan.FromHours(3));
+        File.SetLastWriteTimeUtc(stale, _world.Clock.GetUtcNow().UtcDateTime);
+        byte[] original = await File.ReadAllBytesAsync(stale, Ct);
+        _world.Clock.Advance(TimeSpan.FromDays(1));
 
-        EnsureBackupCreated created = Assert.IsType<EnsureBackupCreated>(await ButtonAsync(engine, load, Listed, ct: Ct));
+        StatusReport before = await engine.Status.CheckAsync(load, GameId.Create(BackupWorld.Game)!, null, Ct);
+        EnsureBackupCreated created = Assert.IsType<EnsureBackupCreated>(await ButtonAsync(engine, load, ct: Ct));
+        StatusReport after = await engine.Status.CheckAsync(load, GameId.Create(BackupWorld.Game)!, null, Ct);
+        Later();
+        EnsureBackupReused again = Assert.IsType<EnsureBackupReused>(await ButtonAsync(engine, load, ct: Ct));
 
-        Assert.NotEqual(path, created.Archive.FullPath);
-        Assert.Equal(original, await File.ReadAllBytesAsync(path, Ct));
+        Assert.Equal(StatusVerdictKind.NotFullyChecked, before.Verdict.Kind);
+        Assert.Equal(StatusVerdictKind.UpToDate, after.Verdict.Kind);
+        Assert.Equal(created.Archive.FullPath, again.Archive.FullPath);
+        Assert.Equal(original, await File.ReadAllBytesAsync(stale, Ct));
+    }
+
+    // A v2 archive of files at the top of the save folder has the shape of a v1 one: no folder entry, the files of a folder
+    // first. Only the times of its files keep it from being taken for one, whatever they say.
+    [Theory]
+    [InlineData(-3600)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(1800)]
+    [InlineData(365 * 24 * 3600)]
+    [Trait("Behavior", "BHV-BACKUP-363")]
+    public async Task A_v2_archive_is_reused_whatever_the_times_of_its_saves_say(int secondsFromTheBackup)
+    {
+        // Names and entry times in one zone, as on a real PC; an odd second, so a time of two-second granularity is below it.
+        _world.Clock.SetLocalTimeZone(TimeZoneInfo.Local);
+        _world.Clock.Advance(TimeSpan.FromSeconds(1));
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        DateTime time = _world.Clock.GetUtcNow().UtcDateTime.AddSeconds(secondsFromTheBackup);
+        File.SetLastWriteTimeUtc(_world.WriteSave("options.ini"), time);
+        File.SetLastWriteTimeUtc(_world.WriteSave("slot.dat"), time);
+        EnsureBackupCreated first = await FirstBackupAsync(engine, load);
+
+        EnsureBackupReused reused = Assert.IsType<EnsureBackupReused>(await ButtonAsync(engine, load, ct: Ct));
+
+        Assert.Equal(first.Archive.FullPath, reused.Archive.FullPath);
     }
 
     // Rewrites the archive stored, with one payload byte changed and the manifest entry untouched.

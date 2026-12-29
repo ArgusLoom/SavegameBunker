@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using Microsoft.Extensions.Time.Testing;
 using SavegameBunker.Acceptance.World;
@@ -80,6 +81,31 @@ internal sealed class BackupWorld : IDisposable
             new EnsureBackupRequest(load, GameId.Create(id)!, options ?? EnsureBackupOptions.ForBackupAnyway, new OperationId(1)),
             progress,
             ct);
+
+    /// <summary>
+    /// What 1.0.2 writes after it restored <paramref name="v2Archive"/> and the game then wrote <paramref name="touched"/> again
+    /// with the same bytes (D-04): no folder entry, the old list of files, every file equal to that list by content, and only one
+    /// save newer than the list. The saves must all be at the top of the save folder, so that the order stays the one of 1.0.2.
+    /// Returns the path of the new archive, beside the old one.
+    /// </summary>
+    public static string V1BackupOfARewrittenSave(string v2Archive, string touched)
+    {
+        using ZipArchive source = ZipFile.OpenRead(v2Archive);
+        DateTimeOffset later = source.GetEntry(".savegamebunker/manifest.json")!.LastWriteTime.AddHours(1);
+        string name = later.DateTime.AddHours(1).ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture) + ".zip";
+        string target = Path.Combine(Path.GetDirectoryName(v2Archive)!, name);
+        using ZipArchive copy = ZipFile.Open(target, ZipArchiveMode.Create);
+        foreach (ZipArchiveEntry entry in source.Entries)
+        {
+            ZipArchiveEntry written = copy.CreateEntry(entry.FullName, CompressionLevel.Optimal);
+            written.LastWriteTime = entry.FullName == touched ? later : entry.LastWriteTime;
+            using Stream from = entry.Open();
+            using Stream to = written.Open();
+            from.CopyTo(to);
+        }
+
+        return target;
+    }
 
     public void Dispose() => _catalog.Dispose();
 }
