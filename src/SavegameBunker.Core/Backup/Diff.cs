@@ -28,7 +28,7 @@ public sealed record DiffOptions(DiffLevel Level, TimeSpan TimeTolerance)
 
     /// <summary>
     /// Compare length and time exactly, for a v2 manifest whose times were recorded from the same file system
-    /// (assumption A1, owner to confirm). A tolerance could call a same-length edit "up to date"; an exact
+    /// (assumption A1). A tolerance could call a same-length edit "up to date"; an exact
     /// comparison can only raise a false alarm, which one Backup press settles, so a false alarm is preferred
     /// to a false "up to date".
     /// </summary>

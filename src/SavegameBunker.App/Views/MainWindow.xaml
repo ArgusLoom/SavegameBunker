@@ -234,7 +234,7 @@
 
         <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0">
             <ui:TitleBar.Icon>
-                <ui:ImageIcon Source="pack://application:,,,/SavegameBunker.App;component/titlebar-icon.png" />
+                <ui:ImageIcon Source="pack://application:,,,/SavegameBunker;component/titlebar-icon.png" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
@@ -334,7 +334,7 @@
                 MaxHeight="256"
                 Margin="0,0,0,24"
                 RenderOptions.BitmapScalingMode="HighQuality"
-                Source="pack://application:,,,/SavegameBunker.App;component/empty-state-icon.png" />
+                Source="pack://application:,,,/SavegameBunker;component/empty-state-icon.png" />
             <StackPanel Grid.Row="1">
                 <TextBlock
                     x:Name="FirstRunTitle"

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using Microsoft.Extensions.Time.Testing;
 using SavegameBunker.Acceptance.World;
@@ -81,6 +82,31 @@ internal sealed class BackupWorld : IDisposable
             progress,
             ct);
 
+    /// <summary>
+    /// What 1.0.2 writes after it restored <paramref name="v2Archive"/> and the game then wrote <paramref name="touched"/> again
+    /// with the same bytes (D-04): no folder entry, the old list of files, every file equal to that list by content, and only one
+    /// save newer than the list. The saves must all be at the top of the save folder, so that the order stays the one of 1.0.2.
+    /// Returns the path of the new archive, beside the old one.
+    /// </summary>
+    public static string V1BackupOfARewrittenSave(string v2Archive, string touched)
+    {
+        using ZipArchive source = ZipFile.OpenRead(v2Archive);
+        DateTimeOffset later = source.GetEntry(".savegamebunker/manifest.json")!.LastWriteTime.AddHours(1);
+        string name = later.DateTime.AddHours(1).ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture) + ".zip";
+        string target = Path.Combine(Path.GetDirectoryName(v2Archive)!, name);
+        using ZipArchive copy = ZipFile.Open(target, ZipArchiveMode.Create);
+        foreach (ZipArchiveEntry entry in source.Entries)
+        {
+            ZipArchiveEntry written = copy.CreateEntry(entry.FullName, CompressionLevel.Optimal);
+            written.LastWriteTime = entry.FullName == touched ? later : entry.LastWriteTime;
+            using Stream from = entry.Open();
+            using Stream to = written.Open();
+            from.CopyTo(to);
+        }
+
+        return target;
+    }
+
     public void Dispose() => _catalog.Dispose();
 }
 
@@ -143,6 +169,56 @@ public sealed class BackupEngineTests : IDisposable
         Assert.True(manifest.IsComplete);
         Assert.Equal(["nested/deep.dat", "slot.dat"], manifest.Files.Select(file => file.Path));
         Assert.Empty(Directory.GetFiles(_world.ArchiveFolder(), "*.tmp"));
+    }
+
+    [Theory]
+    [Trait("Behavior", "BHV-BACKUP-362")]
+    [InlineData(2, 1, 8L, false)]
+    [InlineData(1, 1, 8L, true)]
+    [InlineData(2, 0, 8L, true)]
+    [InlineData(2, 1, 7L, true)]
+    public async Task A_backup_over_a_restore_limit_is_written_and_verified_and_its_result_says_so(int files, int emptyFolders, long bytes, bool over)
+    {
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("a.sav", "aaaa");
+        _world.WriteSave("b.sav", "bbbb");
+        Directory.CreateDirectory(Path.Combine(_world.SaveFolder(), "empty"));
+        RestoreLimits limits = new(files, emptyFolders, bytes);
+        ((BackupEngine)engine.Backup).Limits = limits;
+
+        EnsureBackupResult result = await BackupWorld.BackupAsync(engine, load, ct: Ct);
+
+        EnsureBackupCreated created = Assert.IsType<EnsureBackupCreated>(result);
+        Assert.True(await VerifiesAsync(created.Archive.FullPath));
+        Assert.Equal(over ? limits : null, result.OverRestoreLimits);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-362")]
+    public async Task An_unchanged_game_and_a_partial_backup_over_a_restore_limit_say_so_too()
+    {
+        RequireWindowsLock();
+        (EngineServices engine, CatalogLoad load) = await StartAsync();
+        _world.WriteSave("a.sav");
+        _world.WriteSave("b.sav");
+        RestoreLimits limits = new(1, 100, 1000);
+        ((BackupEngine)engine.Backup).Limits = limits;
+        await BackupWorld.BackupAsync(engine, load, ct: Ct);
+
+        EnsureBackupResult again = await BackupWorld.BackupAsync(engine, load, options: EnsureBackupOptions.ForBackupButton, ct: Ct);
+
+        Assert.IsType<EnsureBackupReused>(again);
+        Assert.Equal(limits, again.OverRestoreLimits);
+
+        string held = _world.WriteSave("held.dat");
+        EnsureBackupResult partial;
+        using (FileStream hold = new(held, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            partial = await BackupWorld.BackupAsync(engine, load, ct: Ct);
+        }
+
+        Assert.IsType<EnsureBackupPartial>(partial);
+        Assert.Equal(limits, partial.OverRestoreLimits);
     }
 
     [Fact]

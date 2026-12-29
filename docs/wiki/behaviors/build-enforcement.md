@@ -5,8 +5,6 @@ last_verified: 2026-12-10
 status: stable
 applies_to: v2
 sources:
-  - .planning/REQUIREMENTS.md
-  - .planning/MILESTONE-CONTEXT.md
   - docs/DECISIONS.md
 ---
 

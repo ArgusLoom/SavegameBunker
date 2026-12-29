@@ -128,7 +128,8 @@ internal sealed class RestoreEngine : IRestoreEngine
             game.SaveFolder,
             target,
             ready.LiveNewestWriteUtc,
-            ready.Inspection.Manifest?.IsComplete);
+            CompletenessOf(ready.Inspection, ready.Archive),
+            ready.Inspection.HasStaleManifest);
         if (!await confirm(prompt, ct).ConfigureAwait(false))
         {
             return RestoreOutcome.Declined();
@@ -183,6 +184,15 @@ internal sealed class RestoreEngine : IRestoreEngine
             if (inspection.Verdict != InspectionVerdict.Usable)
             {
                 return RestoreOutcome.Failed(inspection.Error!);
+            }
+
+            // The question could not say that the archive's list does not match its files. Asking again now would change the
+            // order (ask, safety copy, stage, swap), and nothing is restored that was not asked about (D-04): the next try asks.
+            if (inspection.HasStaleManifest)
+            {
+                OperationError unasked = OperationError.Of(ErrorCode.ArchiveUnreadable, ready.Archive.FullPath)
+                    .WithDetail("The archive could not be read before the question, and it needs a new one: its list of files does not match its files.");
+                return await FailCleanAsync(attempt, unasked).ConfigureAwait(false);
             }
         }
 
@@ -291,7 +301,21 @@ internal sealed class RestoreEngine : IRestoreEngine
         attempt.Journal = [];
         RestoreOutcome swapped = await SwapAsync(plan, journalPath, probeSnapshot, safetyRef, game, request.Game, liveExisted).ConfigureAwait(false);
         // Judged after the question too, so an archive that could not be read then is still announced as partial.
-        return swapped is RestoreRestored restored ? restored.WithArchiveCompleteness(inspection.Manifest?.IsComplete) : swapped;
+        return swapped is RestoreRestored restored
+            ? restored.With(CompletenessOf(inspection, ready.Archive), safety.OverRestoreLimits)
+            : swapped;
+    }
+
+    // Without a list of its own (a v1 backup, one that could not be read yet, or a stale list, which is about another backup)
+    // only the name of the archive speaks: "-partial" says that a file had to be left out (D-04).
+    private static bool? CompletenessOf(ArchiveInspection inspection, StoredArchive archive)
+    {
+        if (!inspection.HasStaleManifest && inspection.Manifest is { } manifest)
+        {
+            return manifest.IsComplete;
+        }
+
+        return archive.Kind == ArchiveKind.Partial ? false : null;
     }
 
     private async Task<RestoreOutcome> SwapAsync(

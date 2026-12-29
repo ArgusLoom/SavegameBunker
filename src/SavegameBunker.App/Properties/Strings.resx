@@ -468,6 +468,10 @@
     <value>Backed up</value>
     <comment>Group header of the only group that counts as backed up (UI-SPEC section 3).</comment>
   </data>
+  <data name="List_SearchPlaceholder_One" xml:space="preserve">
+    <value>Search 1 game</value>
+    <comment>Placeholder of the search box when the list holds one game (UI-SPEC section 5).</comment>
+  </data>
   <data name="List_SearchPlaceholder" xml:space="preserve">
     <value>Search {0} games</value>
     <comment>Placeholder of the search box; {0} is the number of games (UI-SPEC section 5).</comment>
@@ -932,6 +936,10 @@
     <value>Backed up {0}, but {1} files couldn't be read.</value>
     <comment>Snackbar after a partial backup: {0} the game, {1} the number of unreadable files (BHV-UI-150).</comment>
   </data>
+  <data name="Result_TooLarge" xml:space="preserve">
+    <value>This backup is too large for the app to restore (limit: {0} files, {1} empty folders, {2}). You can unzip it by hand.</value>
+    <comment>Second line of the snackbar when the backup, or the safety copy of a restore, is over a limit of the restore: {0} the most files, {1} the most empty folders, {2} the most bytes, already formatted (BHV-UI-331, BHV-UI-333). Draft, the owner asked for the warning and not for these words.</comment>
+  </data>
   <data name="Result_Nothing_Missing" xml:space="preserve">
     <value>{0} has no save folder yet, so there was nothing to back up.</value>
     <comment>Draft text, snackbar when the save folder does not exist: {0} the game (BHV-UI-150).</comment>
@@ -1072,6 +1080,10 @@
     <value> · Failed: {0}</value>
     <comment>Added to the run's counts: the names of the games that failed, so the player knows which. Draft text to confirm in the spec.</comment>
   </data>
+  <data name="Bulk_TooLarge" xml:space="preserve">
+    <value>Too large for the app to restore (limit: {1} files, {2} empty folders, {3}). You can unzip these backups by hand: {0}</value>
+    <comment>Line of the verdict band under the counts of a run when a backup of it is over a limit of the restore, and second line of the closing snackbar of a restore of several games when a safety copy is: {0} the names of those games, {1} the most files, {2} the most empty folders, {3} the most bytes (BHV-UI-332, BHV-UI-333). The names stand last, so a long list cuts only itself. Draft, the owner asked for the warning and not for these words.</comment>
+  </data>
   <data name="Band_Dismiss" xml:space="preserve">
     <value>×</value>
     <comment>Button that closes the run result of the verdict band.</comment>
@@ -1108,6 +1120,10 @@
     <value>This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore.</value>
     <comment>Line of the restore question when the backup records skipped files. Phase 7 draft.</comment>
   </data>
+  <data name="Restore_Prompt_StaleManifest" xml:space="preserve">
+    <value>The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced.</value>
+    <comment>Line of the restore question when the backup carries a list of files that does not match its files, which the restore ignores. It says what is seen; the origin is an example only, because nothing proves who made the backup.</comment>
+  </data>
   <data name="Restore_Prompt_SafetyCopy" xml:space="preserve">
     <value>Your current saves are backed up first. If that fails, nothing changes.</value>
     <comment>Line of the restore question when there are current saves (UI-SPEC section 9).</comment>
@@ -1135,6 +1151,10 @@
   <data name="Restore_Result_Done" xml:space="preserve">
     <value>Restored {0} from {1}. Your saves from before the restore are kept as the newest backup.</value>
     <comment>Snackbar after a restore that protected the current saves; {0} is the game, {1} the date of the backup (UI-SPEC section 9).</comment>
+  </data>
+  <data name="Restore_Result_Incomplete" xml:space="preserve">
+    <value>That backup was incomplete, so files that could not be read when it was made are missing.</value>
+    <comment>Second line of the snackbar after a restore of an incomplete backup (UI-SPEC section 9). Draft.</comment>
   </data>
   <data name="Restore_Result_DoneNoCopy" xml:space="preserve">
     <value>Restored {0} from {1}.</value>

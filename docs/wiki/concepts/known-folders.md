@@ -79,5 +79,5 @@ are the five tokens; the one whose resolved root is the longest prefix of the pi
 Everything on this page is a requirement for the rebuild, because the catalog format is shared: a `games.json`
 written by v1 holds these tokens and v2 must read it. The rebuild must keep the five-variable list closed, the
 unresolved-variable failure, the longest-match template conversion and the lookup through the shell rather than the
-profile path. The tests for them run against both drivers through the acceptance suite, with expected folders taken
+profile path. The tests for them run through the acceptance suite, with expected folders taken
 from the driver and not from the machine.

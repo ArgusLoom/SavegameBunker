@@ -87,7 +87,7 @@ public sealed partial class V2Driver
         }
     }
 
-    // The subject is what the failure tells the user it is about (BackupOutcome.Subject), as V1Driver reports it.
+    // The subject is what the failure tells the user it is about (BackupOutcome.Subject).
     private static BackupOutcome MapFailure(CoreBackup.EnsureBackupFailed failed, string displayName)
     {
         var error = failed.Error;

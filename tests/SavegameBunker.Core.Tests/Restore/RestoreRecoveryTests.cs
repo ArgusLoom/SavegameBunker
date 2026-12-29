@@ -4,7 +4,7 @@ namespace SavegameBunker.Core.Tests.Restore;
 
 /// <summary>
 /// Startup recovery over a journal and the disk (RST-07, RST-09, RST-10). Rows and step sequences are the table in
-/// <c>05-01-PLAN.md</c>. Windows-only rows skip elsewhere with a <c>platform:</c> reason.
+/// <c>docs/wiki/concepts/recovery-state-table.md</c>. Windows-only rows skip elsewhere with a <c>platform:</c> reason.
 /// </summary>
 public sealed partial class RestoreRecoveryTests : IDisposable
 {

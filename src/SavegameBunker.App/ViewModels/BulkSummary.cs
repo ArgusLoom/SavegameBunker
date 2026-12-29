@@ -44,7 +44,9 @@ internal sealed record BulkTarget(GameId Id, string Name, long? SaveBytes);
 /// <summary>What the verdict band keeps of a finished bulk run.</summary>
 /// <param name="Counts">The counts of the run.</param>
 /// <param name="FailedNames">The names of the games that failed, in run order.</param>
-internal sealed record BulkRunResult(BulkCounts Counts, IReadOnlyList<string> FailedNames);
+/// <param name="TooLargeNames">The names of the games whose backup the app cannot restore, in run order.</param>
+/// <param name="Limits">The limits those backups are over, or null when there is none.</param>
+internal sealed record BulkRunResult(BulkCounts Counts, IReadOnlyList<string> FailedNames, IReadOnlyList<string> TooLargeNames, RestoreLimits? Limits);
 
 /// <summary>
 /// The one pure function that turns the results of a bulk backup into counts (PA-05, T-07-25), and the words of the result line.
@@ -183,6 +185,7 @@ internal sealed class BulkRun
     {
         EnsureBackupResult[] outcomes = [.. Targets.Select(target => _results.GetValueOrDefault(target.Id) ?? EnsureBackupResult.Cancelled())];
         string[] failed = [.. Targets.Where(target => _results.TryGetValue(target.Id, out EnsureBackupResult? result) && BulkSummary.Count([result]).Failed == 1).Select(target => target.Name)];
-        return new BulkRunResult(BulkSummary.Count(outcomes), failed);
+        string[] tooLarge = [.. Targets.Where(target => _results.TryGetValue(target.Id, out EnsureBackupResult? result) && result.OverRestoreLimits is not null).Select(target => target.Name)];
+        return new BulkRunResult(BulkSummary.Count(outcomes), failed, tooLarge, outcomes.Select(result => result.OverRestoreLimits).FirstOrDefault(limits => limits is not null));
     }
 }

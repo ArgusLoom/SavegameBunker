@@ -21,7 +21,7 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L808-L814@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L52-L66@v1.0.2
   - src/SavegameBunker/Services/GameCatalog.cs#L72-L76@v1.0.2
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md
 ---
 
 # Threading and progress
@@ -117,8 +117,7 @@ rejected because it would bypass the producer-side throttle (CONT-07).
 
 ## What v2 does differently
 
-Only the decisions recorded in `.planning/MILESTONE-CONTEXT.md` apply, and the code does not exist yet, so none of
-this is a requirement on v2's internals. The milestone fixes services that return typed outcomes instead of prose
+Only the recorded [decisions](../../DECISIONS.md#owner-decisions-od-numbers) apply, so none of this is a requirement on v2's internals. The milestone fixes services that return typed outcomes instead of prose
 (B2), a `TimeProvider` for every clock read and debounce (B4), and a `CancellationToken` through every service
 (D4). A rebuild that follows them removes the reasons for the `Task.Run` wrappers' shape and for the late-report
 tests; what stays is the user-visible rule that the window never blocks on filesystem work and that a confirmation

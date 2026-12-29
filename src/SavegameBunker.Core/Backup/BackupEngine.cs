@@ -87,6 +87,12 @@ public sealed class BackupEngine : IBackupEngine
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
     private const int ProgressStepsPerPhase = 16;
 
+    /// <summary>What a result is measured against; only a test lowers it, so it needs no 100,000 files.</summary>
+    internal RestoreLimits Limits { get; set; } = RestoreLimits.Applied;
+
+    // Backup never refuses or asks: an archive over a limit is written like any other, and only its result says so.
+    private RestoreLimits? OverLimits(Manifest manifest) => Limits.AreExceededBy(manifest) ? Limits : null;
+
     /// <inheritdoc />
     public Task<EnsureBackupResult> EnsureBackupAsync(
         EnsureBackupRequest request,
@@ -245,7 +251,7 @@ public sealed class BackupEngine : IBackupEngine
         // The name is taken now, after the write and the verification, so a long backup never carries a stamp
         // older than the files it holds (BHV-BACKUP-023).
         ArchiveName name = ArchiveName.ForBackup(_clock.GetLocalNow(), manifest.IsComplete ? ArchiveKind.Complete : ArchiveKind.Partial);
-        EnsureBackupResult published = await PublishAsync(request.Game, archiveFolder, name, written.StagingPath, unreadable, walk.Notes, attempt, ct).ConfigureAwait(false);
+        EnsureBackupResult published = await PublishAsync(request.Game, archiveFolder, name, written.StagingPath, unreadable, walk.Notes, OverLimits(manifest), attempt, ct).ConfigureAwait(false);
         if (attempt.StagingPath is null)
         {
             // The producer says this is the end: the archive is in place (never inferred from byte counts).
@@ -256,11 +262,12 @@ public sealed class BackupEngine : IBackupEngine
     }
 
     /// <summary>
-    /// Returns <see cref="EnsureBackupResult.Reused(BackupArchiveRef, IReadOnlyList{BackupNote})"/> when the newest
+    /// Returns <see cref="EnsureBackupResult.Reused(BackupArchiveRef, IReadOnlyList{BackupNote}, RestoreLimits?)"/> when the newest
     /// archive provably holds the saves as they are now, and null in every other case (BAK-06, OD8, OD18, D-R1).
     /// </summary>
     /// <remarks>
-    /// Seven steps, each of which can only answer "no, write a new archive": the newest archive, its manifest, a
+    /// Seven steps, each of which can only answer "no, write a new archive": the newest archive, its manifest (which must
+    /// fit the archive: a v1 backup with a stale list is never reused, D-04), a
     /// metadata check that can only prove "changed" and reads no live file, SHA-256 of every live file with the
     /// manifest's hashes as the expected map (the first mismatch stops it), a content comparison, and a full
     /// re-verification of the archive's payload. Metadata never proves "unchanged"; only content does (OD18). The
@@ -287,7 +294,7 @@ public sealed class BackupEngine : IBackupEngine
             return null;
         }
 
-        Result<Manifest?> read = await _store.ReadManifestAsync(candidate, ct).ConfigureAwait(false);
+        Result<Manifest?> read = await _store.ReadFittingManifestAsync(candidate, ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         if (read.Value is not { IsComplete: true } manifest)
         {
@@ -339,7 +346,7 @@ public sealed class BackupEngine : IBackupEngine
             await _provenEqual.RememberAsync(request.Game, candidate, walk.Snapshot).ConfigureAwait(false);
         }
 
-        return EnsureBackupResult.Reused(new BackupArchiveRef(request.Game, name, candidate.FullPath), walk.Notes);
+        return EnsureBackupResult.Reused(new BackupArchiveRef(request.Game, name, candidate.FullPath), walk.Notes, OverLimits(manifest));
     }
 
     private async Task<EnsureBackupResult> PublishAsync(
@@ -349,6 +356,7 @@ public sealed class BackupEngine : IBackupEngine
         string stagingPath,
         List<UnreadablePath> unreadable,
         IReadOnlyList<BackupNote> notes,
+        RestoreLimits? over,
         StagingAttempt attempt,
         CancellationToken ct)
     {
@@ -373,8 +381,8 @@ public sealed class BackupEngine : IBackupEngine
             attempt.StagingPath = null;
             BackupArchiveRef archive = new(game, candidate, target);
             return unreadable.Count == 0
-                ? EnsureBackupResult.Created(archive, notes)
-                : EnsureBackupResult.Partial(archive, unreadable, notes);
+                ? EnsureBackupResult.Created(archive, notes, over)
+                : EnsureBackupResult.Partial(archive, unreadable, notes, over);
         }
 
         return EnsureBackupResult.Failed(OperationError.Of(ErrorCode.RenameLimitReached, archiveFolder));

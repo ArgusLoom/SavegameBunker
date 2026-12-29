@@ -5,10 +5,8 @@ last_verified: 2026-12-17
 status: stable
 applies_to: v2
 sources:
-  - .planning/phases/07-app-shell/07-04-PLAN.md
-  - .planning/MILESTONE-CONTEXT.md
-  - 64b7e6b
-  - f1b0377
+  - docs/DECISIONS.md#catalog-and-configuration
+  - SPEC.md
 ---
 
 # Settings and log

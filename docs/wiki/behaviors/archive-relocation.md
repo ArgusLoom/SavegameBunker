@@ -5,9 +5,8 @@ last_verified: 2026-12-18
 status: stable
 applies_to: v2
 sources:
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/04-backup-and-status/04-RESEARCH.md
-  - 126ea80
+  - docs/DECISIONS.md#backup-and-restore
+  - docs/DECISIONS.md#owner-decisions-od-numbers
 ---
 
 # Archive relocation
@@ -115,3 +114,7 @@ The two roots are compared on resolved paths (BHV-BACKUP-354), so a link or a ju
 ### BHV-BACKUP-358 — An original that cannot be read is named itself, not the file it should have become
 - **Test:** `ArchiveRelocatorTests.An_original_that_another_program_holds_is_named_and_not_called_a_failed_write` (Core tests)
 - **Why it matters:** Found in the acceptance of Phase 7, 2026-12-28. The copy reads and writes in one call, so a locked archive in the old folder was reported as a file in the new folder that "could not be written", which sends the player to the wrong drive. After a failed copy the original is read once: when that fails too, its own error is reported.
+
+### BHV-BACKUP-360 — A v1 backup with a stale list is not copied by a change of the backup folder
+- **Test:** `ArchiveRelocatorTests.A_v1_backup_with_a_stale_list_is_not_copied_stays_where_it_is_and_the_others_are_copied` (Core tests)
+- **Why it matters:** D-04. A copy is published only after it verified against its list, and this archive never does. It stays in the old folder, the report names it, and the other archives are copied.

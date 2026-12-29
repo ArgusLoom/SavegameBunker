@@ -13,7 +13,7 @@ namespace SavegameBunker.Acceptance.Contracts;
 /// The hostile archive and the malformed catalog come from the fixture corpus and are only ever
 /// restored or loaded as copies inside a <see cref="TestWorld"/>. A game id that is absent from a valid
 /// catalog is not tested here: the neutral outcome types have no code for it and v1's services never
-/// receive an id, so the v1 driver reports it as a test-set-up error (see robustness.md).
+/// receive an id, so it is no outcome of a contract (see robustness.md).
 /// </summary>
 public abstract class RobustnessContract : AcceptanceContract
 {

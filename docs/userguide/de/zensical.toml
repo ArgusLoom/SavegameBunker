@@ -4,8 +4,7 @@
 use_directory_urls = false
 site_name = "SavegameBunker Benutzerhandbuch"
 site_description = "Spielstände von PC-Spielen mit SavegameBunker sichern und wiederherstellen."
-repo_url = "https://github.com/ArgusLoom/SavegameBunker"
-repo_name = "ArgusLoom/SavegameBunker"
+# No repo_url: the theme would ask GitHub for stars and the latest release each time the guide is opened, also offline.
 
 nav = [
   { "Start" = "index.md" },
@@ -13,7 +12,7 @@ nav = [
   { "Anleitungen" = [
     { "Spielstände sichern" = "how-to/back-up-your-saves.md" },
     { "Einen Spielstand wiederherstellen" = "how-to/restore-a-save.md" },
-    { "Ein Spiel hinzufügen, das Scan nicht findet" = "how-to/add-a-game.md" },
+    { "Ein Spiel hinzufügen" = "how-to/add-a-game.md" },
     { "Den Sicherungsordner ändern" = "how-to/change-the-backup-folder.md" },
     { "Umzug auf einen neuen PC" = "how-to/move-to-a-new-pc.md" },
   ] },
@@ -26,6 +25,8 @@ nav = [
 
 [project.theme]
 language = "de"
+# No web fonts: the guide also ships offline, and a reader should not contact a font server.
+font = false
 # Shared with the en config; overrides partials/alternate.html so the language
 # switcher navigates via JavaScript instead of rendering a path href.
 # The help pack ships on file://, where a root-absolute alternate link like

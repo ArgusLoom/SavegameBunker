@@ -7,6 +7,7 @@ using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.IO;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Paths;
+using SavegameBunker.Core.Restore;
 
 namespace SavegameBunker.Core.Backup;
 
@@ -88,7 +89,7 @@ public sealed class ArchiveStore
     /// change or the repeated hour of daylight saving time (the stamp is wrong) and after a sync client, an unpacked copy or
     /// a new PC reset the file times (the file time is wrong). Only for the archives whose two orders disagree, the name's stamp
     /// decides when it lies more than a day from the file time, and otherwise the manifest's <c>createdUtc</c>, or the file
-    /// time where there is no readable manifest (BHV-BACKUP-334). An archive dated more than a day after the
+    /// time where there is no readable manifest or its list does not fit the archive (BHV-BACKUP-334, 364). An archive dated more than a day after the
     /// clock was made while the clock was wrong and comes last (BHV-BACKUP-356). Within one write time the time
     /// shown (the name's stamp, otherwise the local write time) decides, then two parsed names order by
     /// <see cref="ArchiveNameComparer"/> (sequence as a number) and the rest by path, descending without
@@ -215,7 +216,8 @@ public sealed class ArchiveStore
     }
 
     // The manifest's creation time, or null when there is none to be had now. One attempt with no wait: a held archive must not
-    // hold up the list. Only a real answer is remembered.
+    // hold up the list. Only a real answer is remembered. A list that does not fit its archive is about another backup (a v1
+    // backup over restored saves, D-04), so its time says nothing about this one: the answer is "none".
     private async Task<DateTime?> ReadCreatedUtcAsync(Listed file)
     {
         (string, long, DateTime) key = (file.FullPath, file.Length, file.LastWriteUtc);
@@ -243,8 +245,11 @@ public sealed class ArchiveStore
                         return null;
                     }
 
-                    _created[key] = read.Value?.CreatedUtc;
-                    return read.Value?.CreatedUtc;
+                    DateTime? made = read.Value is { } manifest && RestoreArchiveInspector.ListMismatch(zip, manifest, file.FullPath) is null
+                        ? manifest.CreatedUtc
+                        : null;
+                    _created[key] = made;
+                    return made;
                 }
             }
         }
@@ -384,7 +389,21 @@ public sealed class ArchiveStore
     /// </remarks>
     /// <param name="archive">The archive from <see cref="List"/>.</param>
     /// <param name="ct">Cancels the open, the retry delay and the read.</param>
-    public async Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, CancellationToken ct)
+    public Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, CancellationToken ct) =>
+        ReadManifestAsync(archive, mustFit: false, ct);
+
+    /// <summary>
+    /// <see cref="ReadManifestAsync(StoredArchive, CancellationToken)"/> for the status check and the reuse decision of a backup: a list
+    /// that does not fit its own archive is refused as <see cref="ErrorCode.ArchiveCorrupt"/>, because saves equal to such a list may be held by
+    /// no archive (D-04, <see cref="RestoreArchiveInspector.ListMismatch"/>). One open, the central directory and the
+    /// manifest entry; no other entry is read.
+    /// </summary>
+    /// <param name="archive">The archive from <see cref="List"/>.</param>
+    /// <param name="ct">Cancels the open, the retry delay and the read.</param>
+    internal Task<Result<Manifest?>> ReadFittingManifestAsync(StoredArchive archive, CancellationToken ct) =>
+        ReadManifestAsync(archive, mustFit: true, ct);
+
+    private async Task<Result<Manifest?>> ReadManifestAsync(StoredArchive archive, bool mustFit, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(archive);
         string path = archive.FullPath;
@@ -402,7 +421,10 @@ public sealed class ArchiveStore
                 ZipArchive zip = await ZipArchive.CreateAsync(stream, ZipArchiveMode.Read, leaveOpen: false, EntryNames, ct).ConfigureAwait(false);
                 await using (zip.ConfigureAwait(false))
                 {
-                    return await ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
+                    Result<Manifest?> read = await ReadManifestEntryAsync(zip, path, ct).ConfigureAwait(false);
+                    return mustFit && read.Value is { } manifest && RestoreArchiveInspector.ListMismatch(zip, manifest, path) is { } mismatch
+                        ? Result.Fail<Manifest?>(mismatch)
+                        : read;
                 }
             }
         }

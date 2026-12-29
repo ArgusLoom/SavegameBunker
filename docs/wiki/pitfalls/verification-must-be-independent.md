@@ -8,7 +8,6 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L648-L745@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L848-L920@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L141-L168@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
   - ../sources/dotnet-zip-and-file-apis.md
   - 5c94f3c
   - b10d3fa
@@ -48,7 +47,7 @@ not content; and the check threw instead of reporting.
   (`43c065b`); a duplicate entry name made the expected-set dictionary throw (`030053d`, see
   [ZIP entry names](zip-entry-names.md)).
 - A name-and-length-only mode survived in v1 only for tests; production never ran it
-  (`.planning/codebase/CONCERNS.md@v1.0.2`, "Old-format verification helper used only by tests").
+  (`CONCERNS.md` in the planning files of tag `v1.0.2`, "Old-format verification helper used only by tests").
 
 ## Why it happens
 
@@ -67,7 +66,7 @@ cannot, because its callers are inside a `try` that already cleans up.
 - The method returns a detail string for every failure, including an archive that cannot be opened, so the caller's
   cleanup always runs.
 - Verification is deliberate and expensive (the archive is the only copy, and the platform does not check content on
-  read); the concerns note says to keep it (`.planning/codebase/CONCERNS.md@v1.0.2`, "Every backup reads the save data
+  read); the concerns note says to keep it (`CONCERNS.md` in the planning files of tag `v1.0.2`, "Every backup reads the save data
   several times").
 
 ## Rebuild checklist

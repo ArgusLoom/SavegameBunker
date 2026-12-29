@@ -1,5 +1,6 @@
 site/
 .cache/
-# Copied from ../../../screenshot.png by pages.yml/release.yml before build — single source,
+# Copied from ../../../screenshot.png and screenshot-dark.png by pages.yml/release.yml before build — single source,
 # not duplicated across languages.
 docs/assets/screenshot.png
+docs/assets/screenshot-dark.png

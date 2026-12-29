@@ -5,24 +5,8 @@ last_verified: 2026-12-23
 status: stable
 applies_to: v2
 sources:
-  - .planning/phases/07-app-shell/07-01-PLAN.md
-  - .planning/phases/06-design/06-UI-SPEC.md
-  - 52fbd5a
-  - .planning/phases/07-app-shell/07-05-PLAN.md
-  - .planning/phases/07-app-shell/07-08-PLAN.md
-  - .planning/phases/07-app-shell/07-10-PLAN.md
-  - .planning/phases/07-app-shell/07-11-PLAN.md
-  - .planning/phases/07-app-shell/07-12-PLAN.md
-  - .planning/phases/08-remaining-ui/08-01-PLAN.md
-  - .planning/phases/08-remaining-ui/08-02-PLAN.md
-  - .planning/phases/08-remaining-ui/08-04-PLAN.md
-  - .planning/phases/08-remaining-ui/08-05-PLAN.md
-  - .planning/phases/08-remaining-ui/08-06-PLAN.md
-  - .planning/phases/08-remaining-ui/08-11-PLAN.md
-  - .planning/phases/08-remaining-ui/08-07-PLAN.md
-  - .planning/phases/08-remaining-ui/08-08-PLAN.md
-  - .planning/phases/08-remaining-ui/08-10-PLAN.md
-  - 11887e8
+  - docs/UI-SPEC.md
+  - docs/DECISIONS.md
 ---
 
 # UI shell (v2 window)
@@ -106,7 +90,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Why it matters:** APP-02, APP-03. "Needs you", "Can't check right now", "Backed up", "No save data yet", with the row count of each and no header for a group without a visible game; inside "Needs you" blocked, incomplete, changed (with not fully checked) and never come first, every other group sorts A to Z. A game that has not been checked yet stays in its last known group, so the list does not jump while the sweep fills it. The view adds only the headers over a ready `Group` value and sorts and filters nothing.
 
 ### BHV-UI-121 — Search filters across the groups at once and clearing it restores everything
-- **Test:** `RowListViewModelTests.Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything` (App tests; the no-match and the hidden-selection cases sit beside it)
+- **Test:** `RowListViewModelTests.Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything` (App tests; the no-match and the hidden-selection cases and `The_search_box_says_game_for_one_game_and_games_for_any_other_count` sit beside it)
 - **Why it matters:** APP-02, BHV-UI-014. A part of the name in any case is enough, there is no delay, and a group fold state is not touched by a search. No match gives no rows, no headers and the no-match state, an empty catalog gives the first-run state instead. A selected game the search hides leaves nothing selected, and clearing the search does not choose another game.
 
 ### BHV-UI-122 — The selection is the game id and survives a search, a reload and a change of group
@@ -312,7 +296,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 
 ### BHV-UI-170 — The restore question leads with what is lost, names the backup and the folder, and Enter presses Cancel
 - **Test:** `RestoreActionsTests.The_question_leads_with_what_is_lost_then_names_the_backup_and_the_folder_and_the_safety_copy_and_defaults_to_Cancel` (App tests; the cases without newer saves, without any saves, with a linked save folder and with an incomplete backup, Ctrl+R on the real engine and the newest-backup rule sit beside it; `RestoreWindowTests.Ctrl_R_shows_the_question_with_Cancel_as_the_button_Enter_presses_and_Enter_restores_nothing` presses Enter and Esc in a real window)
-- **Why it matters:** APP-03, UI-SPEC section 9, OD13. One function over the engine's prompt words the question, so its order is fixed: the warning "Restoring undoes everything you played since {date} ({elapsed})" first when the saves are newer than the backup, then the backup's date, age and size, the folder that is replaced (the folder the swap acts on, when the save folder is a link), the sentence that the current saves are backed up first, or that there are none, and last a line for a backup that is incomplete. The buttons are Restore backup (primary, never the default) and Cancel (the default and the dismiss button), so Enter and Esc on a question nobody read change nothing. Ctrl+R and the menu take the newest backup that is neither partial nor a v1 `-pre-restore` copy ([BHV-UI-011](ui-main-window.md#bhv-ui-011--restore-the-ticked-games-from-their-newest-backups)); the Restore button of one backup in the detail pane takes exactly that backup. While the question is open every other command is disabled, and Ctrl+R works again once it has closed.
+- **Why it matters:** APP-03, UI-SPEC section 9, OD13. One function over the engine's prompt words the question, so its order is fixed: the warning "Restoring undoes everything you played since {date} ({elapsed})" first when the saves are newer than the backup, then the backup's date, age and size, the folder that is replaced (the folder the swap acts on, when the save folder is a link), the sentence that the current saves are backed up first, or that there are none, then a line for a backup that is incomplete, and last a line for a backup whose list of files does not match its files ([BHV-UI-330](#bhv-ui-330--the-restore-question-says-when-the-list-of-files-in-a-backup-does-not-match-its-files)). The buttons are Restore backup (primary, never the default) and Cancel (the default and the dismiss button), so Enter and Esc on a question nobody read change nothing. Ctrl+R and the menu take the newest backup that is neither partial nor a v1 `-pre-restore` copy ([BHV-UI-011](ui-main-window.md#bhv-ui-011--restore-the-ticked-games-from-their-newest-backups)); the Restore button of one backup in the detail pane takes exactly that backup. While the question is open every other command is disabled, and Ctrl+R works again once it has closed.
 
 ### BHV-UI-171 — A declined question writes nothing and says nothing
 - **Test:** `RestoreActionsTests.A_declined_question_writes_nothing_and_says_nothing_and_checks_nothing` (App tests; `Accepted_declined_and_cancelled_restores_each_run_once_on_the_real_engine_over_test_files` runs the declined, the accepted and the cancelled end once each on the real engine)
@@ -786,7 +770,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Test:** `AboutTests.Without_an_offline_copy_the_guide_on_the_web_is_started_in_the_language_of_Windows`
 - **Test:** `AboutTests.An_address_outside_the_guide_site_is_not_started`
 - **Test:** `AboutTests.The_address_of_the_guide_is_started`
-- **Why it matters:** APP-13, T-08-26. The offline guide is `help/{de|en}/index.html` in the app folder, in the language Windows runs in, with English as the fallback; its path is never built from catalog text. Without it the same guide at `https://argusloom.github.io/SavegameBunker/{de|en}/` is opened. Scheme, host, port and path of the parsed address are compared, not the start of the text, so a look-alike host, a sibling path or a `..` is refused. The tests start nothing; a real start of the browser or of the help file is an owner check. The v2 build does not ship a `help` folder yet, so a build opens the guide on the web until the v2 release packs it (Phase 9).
+- **Why it matters:** APP-13, T-08-26. The offline guide is `help/{de|en}/index.html` in the app folder, in the language Windows runs in, with English as the fallback; its path is never built from catalog text. Without it the same guide at `https://argusloom.github.io/SavegameBunker/{de|en}/` is opened. Scheme, host, port and path of the parsed address are compared, not the start of the text, so a look-alike host, a sibling path or a `..` is refused. The tests start nothing; a real start of the browser or of the help file is an owner check. A local build has no `help` folder, so it opens the guide on the web; the release download carries the folder.
 
 ### BHV-UI-299 — A shortcut never acts on a game the search hides
 - **Test:** `MenuAndShortcutTests.After_a_search_hides_the_focused_game_no_shortcut_starts_anything_also_after_the_search_is_cleared`
@@ -913,3 +897,31 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-329 — Browse starts on the backup drive only for the backup folder
 - **Test:** `BackupFolderChooserTests.Browse_for_the_backup_folder_starts_on_the_suggested_drive` (and `AddGameFlowTests.Browse_puts_the_picked_folder_into_the_field_where_it_is_checked`)
 - **Why it matters:** Found in the review of 2026-12-28. With an empty field, Browse for a save folder also opened on the external or second drive. Windows now chooses the start there, as in v1.
+
+### BHV-UI-330 — The restore question says when the list of files in a backup does not match its files
+- **Test:** `RestoreActionsTests.A_backup_whose_list_of_files_does_not_match_says_so_after_the_other_lines_and_only_then` (App tests; `In_a_restore_of_several_games_the_question_of_that_game_says_so_before_it_names_the_next_one` covers the restore of several games)
+- **Why it matters:** D-04. A backup can carry a list of files that no longer matches what it holds, and the restore then ignores that list. The user has to know that before saying yes: "The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced." The line stands after the other lines of the question, for one game and for several (before the name of the next game). It states what is seen and names version 1 only as an example, because nothing proves who made a backup. It shows only when the engine marks the backup so.
+
+### BHV-UI-331 — A backup too large to restore says so under its result
+- **Test:** `BackupActionsTests.A_backup_too_large_to_restore_says_so_after_its_result_and_offers_its_folder` (App tests; created, already backed up and partial)
+- **Why it matters:** Owner decision 2026-12-29. The snackbar keeps the sentence of the result, so a partial backup says both, and adds a second line: "This backup is too large for the app to restore (limit: {files} files, {folders} empty folders, {bytes}). You can unzip it by hand." The follow-up is "Show in folder", which leads to the file to unzip; on "Already backed up" it takes the place of "Back up anyway", which stays in the menus. Like every snackbar it goes after six seconds, and no row state records it.
+
+### BHV-UI-332 — A run names the backups too large to restore under its counts
+- **Test:** `BulkBackupTests.A_run_names_the_backups_too_large_to_restore_and_the_smallest_window_shows_the_warning_whole` (App tests; 1000 x 500, both themes, the run and then one game)
+- **Why it matters:** The counts of the run stay as they are (a partial one reads "1 incomplete"), and a line under them wraps: "Too large for the app to restore (limit: ...). You can unzip these backups by hand: {names}". The names stand last, so a long list cuts only itself and the tooltip has all of them. The line goes with the result of the run.
+
+### BHV-UI-333 — A restore says that its safety copy is too large to restore
+- **Test:** `RestoreActionsTests.A_restore_whose_safety_copy_is_too_large_to_restore_says_so_under_its_result_and_offers_that_file`, `BulkRestoreTests.The_closing_line_of_a_run_names_the_games_whose_safety_copy_is_too_large_to_restore` and `RestoreWindowTests.The_closing_line_that_names_backups_too_large_to_restore_is_whole_in_the_smallest_window` (App tests; the last at 1000 x 500)
+- **Why it matters:** Code review of 2026-12-29. The result says that the saves from before are kept as the newest backup, and that backup may be one the app refuses. For one game the snackbar gets the second line of [BHV-UI-331](#bhv-ui-331--a-backup-too-large-to-restore-says-so-under-its-result), and "Show in folder" leads to the safety copy. A restore of several games appends the line of [BHV-UI-332](#bhv-ui-332--a-run-names-the-backups-too-large-to-restore-under-its-counts) with the names of those games to its closing line. The wording is that of a backup.
+
+### BHV-UI-334 — A folder is handed to Windows as a folder
+- **Test:** `ShellPlatformTests.A_folder_is_opened_as_a_folder_also_when_a_program_of_its_name_lies_beside_it` (App tests; the start is recorded, nothing opens)
+- **Why it matters:** [SPEC.md](../../../SPEC.md#known-limits-of-the-promise), "Untrusted files": only a folder and a `.json` file are handed to Windows to open. Without a separator at the end of the path, Windows also tries the name with a program extension. The path therefore always ends with one.
+
+### BHV-UI-335 — Explorer is started by its full path
+- **Test:** `ShellPlatformTests.Explorer_is_started_by_its_full_path` (App tests; the start is recorded, nothing opens)
+- **Why it matters:** A bare program name is looked up in the current folder before the Windows folder. The app can be started from any folder, so it names the Explorer of Windows in full.
+
+### BHV-UI-336 — A restore of an incomplete backup says that files are missing
+- **Test:** `RestoreActionsTests.A_restore_of_an_incomplete_backup_says_under_its_result_that_files_are_missing` (App tests)
+- **Why it matters:** `docs/DECISIONS.md`: a partial archive that could not be read at the question is restored, and the result says it was partial. The snackbar adds: "That backup was incomplete, so files that could not be read when it was made are missing." It stands there also when the question has said it before.

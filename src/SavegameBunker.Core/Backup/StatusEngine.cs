@@ -19,7 +19,8 @@ namespace SavegameBunker.Core.Backup;
 /// It walks without opening a save file, so an online-only OneDrive file is never downloaded by a sweep
 /// (BAK-09), writes nothing and creates no folder. It runs no layout check for the same reason: the check
 /// belongs to the actions that mutate (CAT-03), and a status row must not depend on whether the backup folder
-/// is configured sanely. Reading archives is limited to their manifests, which are small.
+/// is configured sanely. Reading archives is limited to their manifests, which are small, and their central directories:
+/// a list of files that does not fit its own archive is read as a manifest that cannot be read (D-04).
 /// </para>
 /// <para>
 /// Verdict precedence, first match wins: (1) a save folder template that does not expand is a path error with
@@ -233,7 +234,7 @@ public sealed class StatusEngine
             }
 
             reads++;
-            Result<Manifest?> read = await _store.ReadManifestAsync(archive, ct).ConfigureAwait(false);
+            Result<Manifest?> read = await _store.ReadFittingManifestAsync(archive, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (read.Value is { IsComplete: true } manifest
                 && Diff.Compare(manifest.ToSnapshot(live.Root), live, DiffOptions.ManifestMetadata).IsEqual)
@@ -249,7 +250,9 @@ public sealed class StatusEngine
 
     // The first archive in listing order that is not partial-named and whose manifest is complete. A legacy
     // archive (no manifest), a broken or locked one and a manifest that lists skipped paths are passed over, so one
-    // bad archive never fails the check and any complete v2 archive beats a newer legacy one. Without a baseline,
+    // bad archive never fails the check and any complete v2 archive beats a newer legacy one. A list that does not fit
+    // its archive (a v1 backup over restored saves, D-04) is one of those: saves equal to it may be in no archive.
+    // Without a baseline,
     // V2WithoutBaseline says whether a passed-over archive is or may be a v2 archive: one whose manifest was read
     // but is not complete, or one that could not be read at all (locked, corrupt, offline), so nobody can say it
     // is a legacy archive.
@@ -263,7 +266,7 @@ public sealed class StatusEngine
                 continue;
             }
 
-            Result<Manifest?> read = await _store.ReadManifestAsync(archive, ct).ConfigureAwait(false);
+            Result<Manifest?> read = await _store.ReadFittingManifestAsync(archive, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (read.Value is { IsComplete: true } manifest)
             {

@@ -25,7 +25,7 @@ refuses them (OD1, requirement CAT-03): the check runs on resolved paths before 
 Each OD1 entry below carries the v2 expectation, asserted through `IBackupDriver`: the backup ends `Failed` with
 `BackupFailureCode.LayoutOverlap`, returns no archive path, and every file that existed before, the earlier archive and
 the saves included, is byte-identical afterwards. No test asserts what v1 did; each entry records that in its
-**Replaced v1 behaviour** line instead, and the tests are skipped on v1 with `decision:OD1`. Several v1 tests with the
+**Replaced v1 behaviour** line instead, and the tests were skipped on v1 with `decision:OD1`. Several v1 tests with the
 same v2 expectation are held by one contract test whose **Ported from** line names all of their keys.
 
 What v2 does not state here: how an overlapping game shows in the status scan, and what its save-data size is. v1 had

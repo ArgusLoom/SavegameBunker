@@ -70,7 +70,7 @@ public sealed partial class V2Driver
         return [.. rows.Select(row => new BulkCandidate(row.Name, ToVerdictKind(row.Kind), row.IsBusy, row.IsSelected))];
     }
 
-    /// <summary>Success and Cancelled follow from the kind, as V1Driver derives them from v1's result: only a failure or a cancel is not a success.</summary>
+    /// <summary>Success and Cancelled follow from the kind: only a failure or a cancel is not a success.</summary>
     private static BulkOutcome ToBulkOutcome(BulkRunOutcome outcome)
     {
         var kind = outcome.Kind switch

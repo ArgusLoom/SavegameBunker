@@ -1,37 +1,52 @@
-# Add a game Scan doesn't find
+# Add a game
 
-**Scan** draws on SavegameBunker's built-in library of hand-curated save paths for popular games.
-The library ships with the app and is not updated online, so it goes stale as games update or
-move their save folder. If Scan misses a game, or a game you already track changed its save
-location, use these instead.
+## Let the app find games
 
-## Add a new game manually
+1. Click **Find games** under the list. With an empty list the button is **Find games on this PC**.
+2. The app looks for the save folders of the games it knows. **Cancel** stops the search.
+3. Untick what you don't want. **Select all** and **Select none** help with a long list.
+4. Click the add button, for example **Add 3 games**.
 
-1. Click **Add game** in the toolbar — this opens the **Add game** dialog.
-2. Fill in **Name** and the save folder.
-3. If you're not sure where a game keeps its saves, use the dialog's **Find game on
-   PCGamingWiki** link — most games' save locations are documented there, including for games not
-   in SavegameBunker's built-in list.
-4. Click **Add** to confirm.
+Only games in the built-in list are found. That list ships with the app and is not updated online, so
+add any other game by hand.
 
-## Drag and drop
+## Add a game by hand
 
-Drag a save folder from File Explorer onto the SavegameBunker window. This opens the **Add game**
-dialog with that folder already filled in, so you only need to type the name.
+1. Click **Add game** under the list. With an empty list the button is **Add a game manually…**.
+2. Type the **Name**. Pick a suggestion if one fits; it fills in the save folder. A game marked
+   **In your list** is there already.
+3. Otherwise choose the **Save folder** with **Browse…**, or type it.
+4. Click **Add game**.
+
+The dialog tells you what it finds in the folder, so a wrong folder shows before you save it. A folder
+that doesn't exist yet is accepted only when a suggestion filled it in. A folder that overlaps your
+backup folder is refused.
+
+## Look up where a game saves
+
+In the dialog, click **Look up the save location on PCGamingWiki**. Your browser opens a web search.
+
+## Drop a folder
+
+Drag one save folder from File Explorer onto the window and drop it. The add dialog opens with the
+folder filled in.
 
 ## A game changed its save folder
 
-Open **More actions** ("⋯") on that game's row and choose **Change save folder**, rather than
-removing and re-adding the game — this keeps its existing backups attached to the same entry.
-In the dialog that opens, pick the new folder and click **Update folder**.
+1. Right-click the game and choose **Change save folder…**.
+2. Pick the new folder.
+3. Click **Use this folder**.
 
-## Opening a game's save folder
+The game keeps its name and its backups. Don't remove the game and add it again for this.
 
-**More actions** ("⋯") also has **Open save folder**, which opens that game's save folder
-directly in File Explorer.
+## Open a save folder
 
-## Removing a game from the list
+Right-click the game and choose **Open save folder**, or click **Open** next to the save folder in the
+game's details.
 
-**More actions** ("⋯") also has **Remove from list**. This only removes the entry from
-SavegameBunker — your save files and any backups you've already made stay exactly where they are on
-disk.
+## Remove a game
+
+1. Right-click the game and choose **Remove from list…**.
+2. Click **Remove from list**.
+
+This removes the entry only. Your saves and backups stay where they are.

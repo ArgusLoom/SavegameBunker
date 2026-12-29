@@ -20,6 +20,17 @@ public sealed record PackedEntry(ArchiveEntryPath EntryPath, long Length, string
 /// <param name="Reason">Why it could not be opened, classified the way a walk classifies a read failure (BAK-12).</param>
 public sealed record SkippedEntry(ArchiveEntryPath EntryPath, UnreadableReason Reason);
 
+/// <summary>A source file was opened, but reading it failed: a locked byte range, a bad sector, a cloud file that does not arrive.</summary>
+/// <param name="entryPath">The archive name the file would have had.</param>
+/// <param name="cause">The failure of the read.</param>
+#pragma warning disable CA1032 // It is only ever thrown with the file and the cause; the standard constructors would lose both.
+internal sealed class SourceReadException(ArchiveEntryPath entryPath, Exception cause) : IOException(cause.Message, cause)
+#pragma warning restore CA1032
+{
+    /// <summary>The archive name the file would have had.</summary>
+    public ArchiveEntryPath EntryPath { get; } = entryPath;
+}
+
 /// <summary>
 /// Everything <see cref="IFileOperations.CreateArchiveAsync"/> needs to write one archive.
 /// </summary>
@@ -29,8 +40,9 @@ public sealed record SkippedEntry(ArchiveEntryPath EntryPath, UnreadableReason R
 /// when a source file changes between the walk and the packing. A source that fails to open (a game holds
 /// it without sharing, it vanished, access is denied) is skipped before its entry is created and handed to
 /// the callback as a <see cref="SkippedEntry"/>, so one locked file never costs the whole backup (BAK-08).
-/// A failure after an entry was created, while reading the source or writing the archive, still fails the
-/// whole call: a half entry must never be published.
+/// A failure after an entry was created still fails the whole call: a half entry must never be published. When it was the
+/// source that could not be read, the call fails with a <see cref="SourceReadException"/>, so the caller can write the
+/// archive again without that file.
 /// ZIP entry times are DOS times: a 2-second floor, the wall-clock digits of the local time and a range
 /// of 1980-01-01 to 2107-12-31, so they are never trusted to carry a time; the manifest is the record.
 /// </remarks>

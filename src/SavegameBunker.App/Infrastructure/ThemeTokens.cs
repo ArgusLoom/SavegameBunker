@@ -16,7 +16,7 @@ namespace SavegameBunker.App.Infrastructure;
 /// </remarks>
 internal static class ThemeTokens
 {
-    private const string Prefix = "pack://application:,,,/SavegameBunker.App;component/Themes/Tokens.";
+    private const string Prefix = "pack://application:,,,/SavegameBunker;component/Themes/Tokens.";
 
     // The application whose dictionary is kept in step, so a second Attach for it adds no second handler.
     private static Application? _attached;

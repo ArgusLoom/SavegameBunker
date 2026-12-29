@@ -21,7 +21,7 @@ maps each ID to its test and does not restate the Given/When/Then. How archives 
 page, [Backup listing](backup-listing.md).
 
 A backup ends in one of a few outcomes (`BackupOutcome`): created, partial (some paths skipped), failed with a
-code, or, in v2, reused. v1 reports a failure as prose only, so the driver maps it to the code with the rule
+code, or, in v2, reused. v1 reported a failure as prose only, so its driver mapped it to the code with the rule
 table `BackupRules` in `V1Driver.Backup.cs`; the message wording itself is not part of the contract. Archive
 contents are compared as sets of entry names at the archive root and a `.savegamebunker/` folder is ignored (OD12),
 so no test depends on entry order, compression, archive size, entry times or the number of a collision suffix.

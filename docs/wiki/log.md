@@ -2,6 +2,86 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-29] review | second code review and hardening before 2.0.0
+
+New: BHV-BACKUP-365 (`behaviors/backup-engine.md`), BHV-RESTORE-164 and 165 (`behaviors/restore-limits.md`), BHV-RESTORE-166 (`behaviors/restore-safety-backup.md`), BHV-UI-334 to 336 (`behaviors/ui-shell.md`). BHV-RESTORE-071 names the rule for an archive without a manifest. The guide no longer asks GitHub for its version when it is opened.
+
+## [2026-12-29] update | no tracked file depends on the planning folder
+
+The `sources:` entries and links that pointed into the planning folder now point to `docs/UI-SPEC.md`, `docs/DECISIONS.md` or a wiki page, or are dropped where they were only history. Citations of v1.0.2 planning files name the file and the tag. The lint no longer accepts a planning path as a source. Older entries of this log name planning files as history. `last_verified` is unchanged on pages where only references moved.
+
+## [2026-12-29] create | knowledge of the v2.0 planning files moved into tracked documents
+
+New: `concepts/recovery-state-table.md` (the specification of restore recovery), `concepts/requirement-ids.md`, `concepts/accepted-gaps.md`, `pitfalls/banned-api-list-gaps.md`, `pitfalls/ui-wpfui-style-keys.md`. `sources/dotnet-zip-and-file-apis.md` holds the measured figures. `docs/DECISIONS.md` lists the owner decisions OD1 to OD25 and what was rejected.
+
+## [2026-12-29] update | a backup too large to be restored says so
+
+Owner decision: the backup is written and kept, and the app says that it cannot restore it. New: BHV-BACKUP-361 and 362 (`behaviors/backup-engine.md`), BHV-UI-331 and 332 (`behaviors/ui-shell.md`).
+
+## [2026-12-29] update | v1 left the tree; the wiki speaks of it as history
+
+`legacy/` and the V1 acceptance suite are deleted; v1's code is at the tag `v1.0.2`. The fixture generator and the V1 adapter are not part of that tag. Pages touched: `about.md`, `index.md`, `concepts/fixture-corpus.md`, `concepts/v1-driver-mapping.md` (past tense, both pages stay), and sentences that spoke of the v1 driver as present in `concepts/reparse-points.md`, `concepts/known-folders.md`, `invariants/links-are-never-followed.md`, `cases/2026-11-18-save-subfolders-silently-left-out.md` and the behaviour pages `backup-archive.md`, `backup-overlap.md`, `catalog-load.md`, `catalog-save.md`, `path-resolution.md`, `restore-limits.md`, `restore-safety-backup.md`, `restore-swap.md`, `robustness.md` (text only, no behaviour changed).
+
+## [2026-12-28] update | README describes version 2; BHV-UI-298 says where the help folder is
+
+`README.md` is rewritten for the version 2 window. BHV-UI-298 still said that the build ships no `help` folder; the release download carries it. Pages touched: `behaviors/ui-shell.md` (text only).
+
+## [2026-12-28] update | the decisions page states version 2 with no open marker
+
+D-05: every row the planner had marked for confirmation is a decision now, text unchanged. New rows record the cutover: v1 removed, no games list in the download, notices, the limits of the reproducibility claim, LF and the OneDrive limit. Rows about the version 1 window start with `v1:`. No wiki page changed besides this log.
+
+## [2026-12-28] update | known limits, performance and release build in SPEC.md describe version 2
+
+The known limits are grouped and name what version 2 has; SPEC.md gained the sections `Performance` and, under the tech stack, `Release build`. No wiki page changed besides this log.
+
+## [2026-12-28] update | restore, the window and error handling in SPEC.md describe version 2
+
+The two UI sections are one section `UI`, and the blocks that started with v2.0 are folded in. The seven citations of the v1 window section now name its line range at the tag `v1.0.2`. Pages touched: `behaviors/ui-dialogs.md`, `behaviors/ui-main-window.md`.
+
+## [2026-12-28] update | status, backup and backup destination in SPEC.md describe version 2
+
+The blocks that started with v2.0 in these sections are folded in, and sentences version 2 replaced are gone. No wiki page changed besides this log.
+
+## [2026-12-28] update | the first half of SPEC.md describes version 2
+
+Purpose to the catalog features are one text; the blocks that started with v2.0 are folded in. The heading `Scope (v1)` is now `Scope`. Pages touched: `invariants/no-registry.md` (two links).
+
+## [2026-12-28] update | no commit of the v2 branch is named outside the planning files
+
+D-08. Sources and prose name the plan summary, the spike or the date instead, so the pages resolve whatever happens to the history of the branch. Pages touched: the `sources:` of eight pages, `behaviors/restore-swap.md`, `pitfalls/folder-swap-on-windows.md`, `log.md`.
+
+## [2026-12-28] update | a corrupt payload behind a matching manifest, on restore
+
+D-11. Added BHV-RESTORE-161, the acceptance row of MILESTONE-CONTEXT section 5 case 1. Pages touched: `behaviors/restore-safety-backup.md`.
+
+## [2026-12-28] update | recovery, reuse and relocation of a v1 backup with a stale list
+
+D-04. Added BHV-RESTORE-160, BHV-BACKUP-359 and 360; SPEC.md says what the status does with such an archive. Pages touched: `behaviors/restore-recovery.md`, `behaviors/backup-engine.md`, `behaviors/archive-relocation.md`.
+
+## [2026-12-28] update | the status trusts no list that does not fit its archive
+
+D-04. Added BHV-STATUS-152. Pages touched: `behaviors/status-diff.md`, `concepts/wall-clock-comparison.md`.
+
+## [2026-12-28] update | the exception for a stale manifest is in the public documents
+
+D-04. SPEC.md and docs/DECISIONS.md describe it, and the invariant page no longer says that every mismatching manifest is refused. Pages touched: `invariants/untrusted-archive-limits.md`.
+
+## [2026-12-28] update | unchanged v1 backups restore, and the neighbours of the exception are pinned
+
+D-04. Added BHV-RESTORE-157, 158, 159 and 162; BHV-RESTORE-083 names the exception. Pages touched: `behaviors/restore-limits.md`.
+
+## [2026-12-28] update | v2 restores a v1 backup that carries a stale list of files and changed saves
+
+D-04. Added BHV-RESTORE-156. Pages touched: `behaviors/restore-limits.md`.
+
+## [2026-12-28] update | the restore question can say that a backup's list of files does not match
+
+D-04, before the engine accepts such a backup. Added BHV-UI-330 and corrected the list of lines in BHV-UI-170. Pages touched: `behaviors/ui-shell.md`.
+
+## [2026-12-28] update | four archives written by v1.0.2 over restored v2 archives
+
+Added `archives/v1-over-v2` to the fixture corpus while v1 still exists (D-04): v1.0.2 restored a v2 archive and backed the folder up again, so each holds a stale manifest as an ordinary file. Pages touched: `concepts/fixture-corpus.md`.
+
 ## [2026-12-28] update | fourteen defects from a review of the whole v2 code
 
 Added BHV-CATALOG-069, BHV-RESTORE-155 and BHV-UI-324 to 329. Extended BHV-CATALOG-051, BHV-RESTORE-118, BHV-SETTINGS-003, BHV-UI-209, BHV-UI-220 and BHV-UI-224. Pages touched: `behaviors/catalog-save.md`, `behaviors/restore-recovery.md`, `behaviors/settings-and-log.md`, `behaviors/ui-shell.md`.
@@ -189,7 +269,7 @@ Added BHV-UI-254 to `behaviors/ui-shell.md`: a game added from the list footer r
 
 ## [2026-12-21] update | phase 7 interim review, folder switch, close and settings
 
-`behaviors/ui-shell.md` updates three entries after the interim review (fix `11887e8`). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.
+`behaviors/ui-shell.md` updates three entries after the interim review (fix of plan 07-13). BHV-UI-182: closing the window does not wait for a background check that starts again after the cancelled work. BHV-UI-207: the switch of the backup folder waits until the comparison has left the queue, and a busy queue is said. BHV-UI-223: after a settings read that ran out of time, the save at close reads the file again and changes only what the run noted. `SPEC.md` carries the settings rule.
 
 ## [2026-12-18] update | phase 7 plan 13, acceptance script, spec and decisions
 
@@ -497,7 +577,7 @@ New page `pitfalls/final-paths-on-windows.md`. It is written from spike 02, whic
 
 ## [2026-12-10] create | folder swap on Windows
 
-New page `pitfalls/folder-swap-on-windows.md`. It is written from the restore swap spike (`f9d07f6`), which ran the swap through the v2 `PhysicalFileOperations` on NTFS and recorded the HResults Windows returns. Two findings matter for Phase 5. A held file makes a folder move fail with `0x80070005` whatever its share mode, so a retry keyed on sharing violations never fires. A tree delete that fails part-way leaves a half-deleted folder. Pages touched: `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.
+New page `pitfalls/folder-swap-on-windows.md`. It is written from the restore swap spike of 2026-12-10, which ran the swap through the v2 `PhysicalFileOperations` on NTFS and recorded the HResults Windows returns. Two findings matter for Phase 5. A held file makes a folder move fail with `0x80070005` whatever its share mode, so a retry keyed on sharing violations never fires. A tree delete that fails part-way leaves a half-deleted folder. Pages touched: `pitfalls/folder-swap-on-windows.md`, `index.md`, `log.md`.
 
 ## [2026-12-10] create | build enforcement
 
@@ -529,11 +609,11 @@ Set `status: stable` and `last_verified: 2026-12-09` on `index.md`, `behaviors/f
 
 ## [2026-12-09] review | phase 1 code review fixes
 
-The phase 1 code review (24 findings, all fixed; `.planning/phases/01-knowledge-capture/01-REVIEW-FIX.md`) changed three pages. `behaviors/status-comparison.md` (BHV-STATUS-004) now requires an elapsed span for a changed-since-backup verdict and none for any other verdict; `behaviors/backup-archive.md` (BHV-BACKUP-013, BHV-BACKUP-022) requires a refused second backup to fail with no second archive, and a same-second archive to avoid the plain timestamp name. `concepts/layout-generators.md` now says the TempRoot sweep removes only folders shaped like a TempRoot and the path-taking generators also refuse a path that runs through a link inside the root, and it records `TransientSharingViolation` as kept for UD-3. Pages touched: `behaviors/status-comparison.md`, `behaviors/backup-archive.md`, `concepts/layout-generators.md`, `log.md`.
+The phase 1 code review (24 findings, all fixed; `01-REVIEW-FIX.md` of phase 1) changed three pages. `behaviors/status-comparison.md` (BHV-STATUS-004) now requires an elapsed span for a changed-since-backup verdict and none for any other verdict; `behaviors/backup-archive.md` (BHV-BACKUP-013, BHV-BACKUP-022) requires a refused second backup to fail with no second archive, and a same-second archive to avoid the plain timestamp name. `concepts/layout-generators.md` now says the TempRoot sweep removes only folders shaped like a TempRoot and the path-taking generators also refuse a path that runs through a link inside the root, and it records `TransientSharingViolation` as kept for UD-3. Pages touched: `behaviors/status-comparison.md`, `behaviors/backup-archive.md`, `concepts/layout-generators.md`, `log.md`.
 
 ## [2026-12-09] lint | phase 1 exit gate passed
 
-Set `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`. The full solution ran in Release with TRX, the skip gate passed with an empty allowance (`pendingAllowedSlices` stays `[]`) and `lint-wiki.ps1 -ExitGate on` reported 0 errors, so the deferred rules (missing tests, unknown trait IDs, `@v1.0.2` files, pending class sections, uncovered features) are errors from now on. All 46 v1 test classes are `Status: ingested`, the tag `v1.0.2` is unchanged and `src/` plus `tests/SavegameBunker.Tests` differ from it by the one `InternalsVisibleTo` line. `.planning/WIKI-SCHEMA.md` was compared with `about.md` and the wiki section of `CLAUDE.md`, found fully carried and removed; remaining references point at `about.md`. Pages touched: `log.md`.
+Set `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`. The full solution ran in Release with TRX, the skip gate passed with an empty allowance (`pendingAllowedSlices` stays `[]`) and `lint-wiki.ps1 -ExitGate on` reported 0 errors, so the deferred rules (missing tests, unknown trait IDs, `@v1.0.2` files, pending class sections, uncovered features) are errors from now on. All 46 v1 test classes are `Status: ingested`, the tag `v1.0.2` is unchanged and `src/` plus `tests/SavegameBunker.Tests` differ from it by the one `InternalsVisibleTo` line. `WIKI-SCHEMA.md`, the planning draft of the schema, was compared with `about.md` and the wiki section of `CLAUDE.md`, found fully carried and removed; remaining references point at `about.md`. Pages touched: `log.md`.
 
 ## [2026-12-09] update | citations in layout generators
 
@@ -672,7 +752,7 @@ Created nine invariant pages from `SPEC.md`, `docs/DECISIONS.md` and the code at
 
 ## [2026-12-08] create | fixture corpus
 
-Created `concepts/fixture-corpus.md`: one row per fixture under `tests/SavegameBunker.Acceptance/Fixtures` (six archives written by v1's own `BackupService`, four crafted archives, five catalogs) with how it was made and what it proves for v2, the hash manifest and binary-marking rules, and the rule that the corpus changes only by a deliberate decision. Commit of the corpus: `9b57a7a`.
+Created `concepts/fixture-corpus.md`: one row per fixture under `tests/SavegameBunker.Acceptance/Fixtures` (six archives written by v1's own `BackupService`, four crafted archives, five catalogs) with how it was made and what it proves for v2, the hash manifest and binary-marking rules, and the rule that the corpus changes only by a deliberate decision. The corpus is the work of plan 01-07.
 
 ## [2026-12-08] ingest | PathResolverTests.cs@v1.0.2 (tracer)
 

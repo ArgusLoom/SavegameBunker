@@ -8,7 +8,6 @@ sources:
   - b10d3fa
   - src/SavegameBunker/Services/BackupService.cs#L648-L745@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L150-L168@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
   - ../sources/dotnet-zip-and-file-apis.md
 ---
 
@@ -30,7 +29,7 @@ corrupt backup in use is recorded; this is the gap the audit found in the check.
 Verification compared entry names and lengths. A file rewritten by its game while the backup read it can be torn, with
 new bytes at the front and old bytes behind, and keep its length. The ZIP format stores a CRC-32 per entry, but .NET
 10 does not validate it when an entry is read, so reading the archive back would not have caught it either
-(`b10d3fa` commit message; `.planning/codebase/CONCERNS.md@v1.0.2`, "Target framework on .NET 10 LTS";
+(`b10d3fa` commit message; `CONCERNS.md` in the planning files of tag `v1.0.2`, "Target framework on .NET 10 LTS";
 [.NET ZIP and file APIs](../sources/dotnet-zip-and-file-apis.md)).
 
 ## How it was found

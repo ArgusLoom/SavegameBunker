@@ -5,9 +5,9 @@ last_verified: 2026-12-11
 status: stable
 applies_to: v2
 sources:
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/04-backup-and-status/04-RESEARCH.md
-  - .planning/spikes/03-compression-level/README.md
+  - docs/DECISIONS.md#backup-and-restore
+  - docs/DECISIONS.md#owner-decisions-od-numbers
+  - docs/wiki/sources/dotnet-zip-and-file-apis.md
 ---
 
 # Backup engine
@@ -65,7 +65,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-223 — An unreadable subfolder is recorded and the walk goes on
 - **Test:** `SnapshotWalkerTests.A_subfolder_the_account_cannot_list_is_recorded_and_the_rest_of_the_walk_continues` and `A_folder_whose_files_sit_only_in_an_unreadable_subfolder_is_not_provably_empty` (Core tests, Windows deny-ACL)
-- **Why it matters:** One denied folder costs only itself, and a save folder whose files all sit in such a folder is not empty (MILESTONE-CONTEXT section 5, acceptance case 2).
+- **Why it matters:** One denied folder costs only itself, and a save folder whose files all sit in such a folder is not empty (v2.0 acceptance case 2).
 
 ### BHV-BACKUP-224 — The walk opens no file
 - **Test:** `SnapshotWalkerTests.A_file_held_with_no_sharing_is_listed_with_its_true_length_because_the_walk_opens_no_file` (Core tests, Windows; platform skip elsewhere)
@@ -293,7 +293,7 @@ stay on [Backup archive](backup-archive.md).
 
 ### BHV-BACKUP-305 — A matching manifest over a corrupt payload is never reused and never deleted
 - **Test:** `ReuseTests.A_matching_manifest_over_a_corrupt_payload_is_never_reused_and_the_archive_is_kept` (Core tests)
-- **Why it matters:** MILESTONE-CONTEXT section 5 acceptance case 1, T-04-22. The manifest is a claim until the payload is read back. One flipped payload byte with the manifest untouched makes the live hashes match and the verification fail, so a new archive is written and the damaged one stays on disk, byte-identical, for the user to decide about. Nothing is remembered.
+- **Why it matters:** v2.0 acceptance case 1, T-04-22. The manifest is a claim until the payload is read back. One flipped payload byte with the manifest untouched makes the live hashes match and the verification fail, so a new archive is written and the damaged one stays on disk, byte-identical, for the user to decide about. Nothing is remembered.
 
 ### BHV-BACKUP-306 — A live file that cannot be read is never reused
 - **Test:** `ReuseTests.A_live_file_that_cannot_be_read_is_never_reused_and_the_new_archive_is_partial` (Core tests, Windows lock)
@@ -350,3 +350,23 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-340 — A failed verification names the archive folder and keeps the verifier's cause
 - **Test:** `BackupEngineTests.A_failed_verification_names_the_archive_folder_and_keeps_the_verifiers_cause` (Core tests)
 - **Why it matters:** Review finding IN-05. `VerificationFailed` carried the staging file's name, a hidden `.<guid>.zip.tmp` the user never saw, and the verifier's code only inside the log text, so a scanner holding the new file read the same as a damaged archive. The argument is now the game's archive folder, and `OperationError.Cause` holds the verifier's own `ErrorCode` (locked, corrupt, unreadable) for a view to word; `Detail` still holds the reason for the log. The relocator's `VerificationFailed` (BHV-BACKUP-327) carries the same cause. No text changed: wording the causes apart is Phase 7.
+
+### BHV-BACKUP-359 — A v1 backup with a stale list never stands in for the saves
+- **Test:** `ReuseTests.A_v1_backup_with_a_stale_list_never_stands_in_for_the_saves` (Core tests; the archive's files equal its list and the saves by content, and only the time of one save is newer than the list)
+- **Why it matters:** D-04. A backup that was never checked against a list could otherwise stand in for the current saves. The reuse decision reads the list the way the status does (`ArchiveStore.ReadFittingManifestAsync`), so "Back up" writes a new archive instead of answering "already backed up", the game reads up to date afterwards, and the old archive stays byte-identical. Without that rule the row never settled: "Back up" reused the archive the status passes over. A restore's safety copy goes the same way ([BHV-RESTORE-156](restore-limits.md)).
+
+### BHV-BACKUP-361 — A backup is measured against the limits restore refuses, counted the same way
+- **Test:** `RestoreArchiveInspectorTests.A_backup_warns_about_the_count_of_files_and_empty_folders_the_inspector_refuses` and `A_backup_warns_about_the_size_the_inspector_refuses` (Core tests; exactly at each limit and one above it)
+- **Why it matters:** Owner decision 2026-12-29: a backup too large to be restored gets a warning. A warning that counted differently from the refusal would be silent about an archive the app will not restore, or alarm about one it will. The numbers are the constants of `RestoreArchiveInspector`; the list of files a backup writes is measured (files, empty folders as folder entries, bytes), and "more than" is the rule on both sides ([restore limits](restore-limits.md)).
+
+### BHV-BACKUP-362 — A backup over a restore limit is written and verified, and its result says so
+- **Test:** `BackupEngineTests.A_backup_over_a_restore_limit_is_written_and_verified_and_its_result_says_so` and `An_unchanged_game_and_a_partial_backup_over_a_restore_limit_say_so_too` (Core tests, with lowered limits)
+- **Why it matters:** It is a warning, never a refusal and never a question: the archive is the same as below the limit. `Created`, `Partial` and `Reused` carry the limits in `OverRestoreLimits`; an unchanged game says it too, from the manifest the reuse decision has read anyway. The safety copy of a restore is such a result as well, and the restore carries its limits on ([BHV-RESTORE-163](restore-limits.md)).
+
+### BHV-BACKUP-363 — A complete v2 archive is still reused, whatever the times of its saves say
+- **Test:** `ReuseTests.A_v2_archive_is_reused_whatever_the_times_of_its_saves_say` (Core tests; save times from an hour before the backup to a year after it, to the second and the odd second) and `RestoreStaleManifestTests.The_backup_a_restore_came_from_is_still_reused_afterwards` (Core tests)
+- **Why it matters:** A v2 archive of files at the top of the save folder has the shape of a v1 one: no folder entry, the files of a folder first. Only the times keep it from being taken for a stale v1 backup: the list entry carries the time the backup began, and a save that was newer than that then is no sign of play. Without this every such game would get a new archive on every "Back up". One rare case remains, as in the status: in the repeated hour after summer time ends, a save written in the first pass can carry later wall-clock digits than the list; that costs one more archive.
+
+### BHV-BACKUP-365 — A file that opens but cannot be read is left out and named
+- **Test:** `ArchiveWriterTests.A_file_that_opens_but_cannot_be_read_is_left_out_and_named_and_the_others_are_archived` (Core tests, Windows; two files with a locked byte range)
+- **Why it matters:** BAK-08. A program can share a file and still lock a part of it, a disk can have a bad sector, and a cloud file can fail to arrive after the open. The whole backup used to fail and to blame the hidden staging file. The half entry cannot be taken out of a ZIP, so `ArchiveWriter` writes the staging file again without that file, which is then listed as unreadable like one that could not be opened (BHV-BACKUP-262). Each turn has one file less, so it ends. A safety copy made this way still stops the restore.

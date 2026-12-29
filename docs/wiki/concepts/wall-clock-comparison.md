@@ -17,7 +17,7 @@ sources:
   - src/SavegameBunker/ViewModels/StatusSweepCoordinator.cs#L115-L122@v1.0.2
   - SPEC.md#known-limits-of-the-promise
   - SPEC.md#2-save-status-and-backup-comparison
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#backup-and-restore
 ---
 
 # Wall-clock comparison
@@ -84,7 +84,7 @@ restore and clear it after the row's next successful backup, and the status swee
 
 The hint is in memory on the row and is not saved anywhere. After a restart that follows a restore of an older archive,
 rule 6 decides alone and can say "up to date" wrongly. This is a known weakness of v1, recorded as a reason for the
-manifest design below (`.planning/MILESTONE-CONTEXT.md`, C2).
+manifest design below (C2 of the milestone's design).
 
 ## Where the clock misleads
 
@@ -101,7 +101,7 @@ manifest design below (`.planning/MILESTONE-CONTEXT.md`, C2).
 
 ## What v2 does with it
 
-Recorded decisions (`.planning/MILESTONE-CONTEXT.md`, C1 and C2), not code:
+Recorded decisions ([Design decisions](../../DECISIONS.md#backup-and-restore)), stated as requirements:
 
 - The manifest stores per-file path, length, last-write time in UTC and SHA-256, and a creation time in UTC. The status
   compares path, length and last-write time against the newest complete archive's manifest, as a provisional answer that
@@ -121,6 +121,6 @@ The v2 `StatusEngine` ([Status diff and need rules](../behaviors/status-diff.md)
 the manifest `Diff` of the newest complete v2 archive, with exact times (assumption A1), so the clock rule above no longer
 decides anything for a game that has one. The legacy rule applies only until the first complete v2 archive exists: it runs
 over every listed archive when none has a manifest, and any complete v2 archive wins even over a newer legacy one
-(BHV-STATUS-124 and 125). It does not run when a listed archive is or may be a v2 archive whose manifest could not be read: that game is "not fully checked" (BHV-STATUS-140). The restored-archive hint is no longer needed once a v2 baseline exists, because the manifest comparison
+(BHV-STATUS-124 and 125). It does not run when a listed archive is or may be a v2 archive whose manifest could not be read: that game is "not fully checked" (BHV-STATUS-140). A list of files that does not fit its own archive, as a v1 backup over restored saves carries it, counts as one that could not be read (BHV-STATUS-152). The restored-archive hint is no longer needed once a v2 baseline exists, because the manifest comparison
 says the same thing exactly; the engine passes it to the legacy rule only and ignores it otherwise (C2, BHV-STATUS-126). A set
 that was proved equal by content reads up to date even when its times moved (BHV-STATUS-122, OD24).

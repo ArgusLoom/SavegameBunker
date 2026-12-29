@@ -5,8 +5,8 @@ last_verified: 2026-12-10
 status: stable
 applies_to: v2
 sources:
-  - .planning/spikes/02-catalog-paths-and-mutex/README.md
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#backup-and-restore
+  - docs/DECISIONS.md#owner-decisions-od-numbers
 verified_by:
   - BHV-LAYOUT-004
   - BHV-LAYOUT-009
@@ -85,5 +85,5 @@ same-machine admin-share spelling is mapped, and any other UNC form on a loopbac
 
 ## Distilled from
 
-- Spike 02, `.planning/spikes/02-catalog-paths-and-mutex/README.md`, with the raw output beside it.
-- `.planning/MILESTONE-CONTEXT.md` F1 (the overlap rule), OD1, OD14, OD22 and OD25.
+- The paths and mutex spike of 2026-12-10 (spike 02).
+- The overlap rule (OD1) and OD14, OD22 and OD25, listed in [Design decisions](../../DECISIONS.md#owner-decisions-od-numbers).

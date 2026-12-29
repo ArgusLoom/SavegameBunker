@@ -349,7 +349,7 @@ public sealed class MainWindowBindingTests(StaHost host)
         {
             FakeEngine engine = name == "FirstRunAddButton" ? new FakeEngine() : ThreeGames();
             // No backup rows: rows of the detail pane that leave the tree on a change of selection write a binding trace of their own
-            // (deferred-items.md of Phase 8), which is not what this test is about.
+            // (a known trace of the detail pane), which is not what this test is about.
             engine.Listing = _ => new ArchiveListing(true, []);
             using WindowRig rig = await WindowRig.OpenAsync(engine);
             if (name == "NoMatchAddButton")

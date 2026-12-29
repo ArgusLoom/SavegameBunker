@@ -4,8 +4,7 @@
 use_directory_urls = false
 site_name = "SavegameBunker User Guide"
 site_description = "Back up and restore PC game saves with SavegameBunker."
-repo_url = "https://github.com/ArgusLoom/SavegameBunker"
-repo_name = "ArgusLoom/SavegameBunker"
+# No repo_url: the theme would ask GitHub for stars and the latest release each time the guide is opened, also offline.
 
 nav = [
   { "Home" = "index.md" },
@@ -13,7 +12,7 @@ nav = [
   { "How-to" = [
     { "Back up your saves" = "how-to/back-up-your-saves.md" },
     { "Restore a save" = "how-to/restore-a-save.md" },
-    { "Add a game Scan doesn't find" = "how-to/add-a-game.md" },
+    { "Add a game" = "how-to/add-a-game.md" },
     { "Change the backup folder" = "how-to/change-the-backup-folder.md" },
     { "Move to a new PC" = "how-to/move-to-a-new-pc.md" },
   ] },
@@ -26,6 +25,8 @@ nav = [
 
 [project.theme]
 language = "en"
+# No web fonts: the guide also ships offline, and a reader should not contact a font server.
+font = false
 # Shared with the de config; overrides partials/alternate.html so the language
 # switcher navigates via JavaScript instead of rendering a path href.
 # The help pack ships on file://, where a root-absolute alternate link like

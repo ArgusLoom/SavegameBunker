@@ -20,7 +20,7 @@ each ID to its test and does not restate the Given/When/Then. Game identifiers h
 
 Expected folder values in these tests come from the driver (`driver.Folders`), not from the machine. A
 failed resolution is reported as a kind (`PathFailureKind`) and, where v1 asserted the message, the
-offending token (`Subject`); v1's prose is mapped to the kind by the rule table in `V1Driver.Paths.cs`.
+offending token (`Subject`); v1's prose was mapped to the kind by the rule table in `V1Driver.Paths.cs`.
 
 ### BHV-PATHS-001 — Forward and back slashes resolve identically
 - **Test:** `PathsContract.Forward_and_back_slashes_resolve_identically` (acceptance suite)

@@ -21,8 +21,8 @@ public enum BackupFailureCode
     WriteFailed,
 
     /// <summary>
-    /// The catalog itself could not be loaded, so no game could be looked up. v2 only: in v1 a catalog that does not
-    /// load is a fixture error of the test, so the V1 driver never returns it.
+    /// The catalog itself could not be loaded, so no game could be looked up. v2 only: in v1 a catalog that did not
+    /// load was a fixture error of the test.
     /// </summary>
     CatalogUnavailable,
 }

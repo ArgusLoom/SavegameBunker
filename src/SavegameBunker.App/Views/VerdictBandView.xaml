@@ -74,6 +74,24 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
+                <!--  It wraps: what to do stands in its middle, and the names at its end are the part a long list may lose.  -->
+                <TextBlock
+                    x:Name="BandNote"
+                    MaxHeight="80"
+                    Text="{Binding Note, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap"
+                    ToolTip="{Binding Note, Mode=OneWay}">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource LabelText}" TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <ProgressBar
                     x:Name="BandProgress"
                     Height="4"

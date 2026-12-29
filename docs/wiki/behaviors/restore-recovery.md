@@ -5,9 +5,8 @@ last_verified: 2026-12-16
 status: stable
 applies_to: v2
 sources:
-  - .planning/phases/05-restore/05-01-PLAN.md
-  - .planning/phases/05-restore/05-DECISION-INPUTS.md
-  - 18b69dd
+  - docs/wiki/concepts/recovery-state-table.md
+  - docs/DECISIONS.md#backup-and-restore
 ---
 
 # Restore recovery
@@ -15,9 +14,9 @@ sources:
 Entries for `RestoreRecoveryTable.Decide` (RST-07, RST-09): the one function that says what happens after a restore was
 interrupted. It reads only what the journal and the disk show (the journal condition, whether the save folder existed
 before, the presence of the save folder and of its `-old-`, `-tmp-` and `-trash-` siblings, the state of the safety
-archive and whether that archive holds everything in the aside folder) and never the catalog. The state table that is its
-specification lives in `.planning/phases/05-restore/05-01-PLAN.md`; the plan was written before any restore code, so
-the engine and the recovery facade can only agree with it. The tests hold the behaviour and this page maps each ID to its
+archive and whether that archive holds everything in the aside folder) and never the catalog. Its specification is the
+[recovery state table](../concepts/recovery-state-table.md), written before any restore code, so the engine and the
+recovery facade can only agree with it. The tests hold the behaviour and this page maps each ID to its
 test. The sentence a user reads is Phase 7's; the decision carries no text.
 
 The function is pure: the same input gives the same decision, with no I/O, no clock and no catalog. A decision is either
@@ -232,3 +231,7 @@ call in-process.
 ### BHV-RESTORE-155 — A file dated 1601-01-01 does not stop a restore
 - **Test:** `PhysicalFileOperationsTests.ExtractArchive_sets_the_first_time_Windows_can_hold_instead_of_leaving_the_time_of_the_extraction` (Core tests; the time on disk is asserted on Windows only)
 - **Why it matters:** Found in the review of 2026-12-28. Windows takes the file time zero as "leave the time alone", so the extracted file kept the time of its extraction, the check of the staging folder found a difference of more than 2 seconds, and every restore of that backup was refused. The file now gets the next time Windows can hold, 100 ns later.
+
+### BHV-RESTORE-160 — An interrupted restore of a v1 backup with a stale list is finished by recovery
+- **Test:** `RestoreRecoveryTests.An_interrupted_restore_of_a_v1_backup_with_a_stale_list_is_finished_only_from_an_intact_staging_folder` (Core tests; both rows)
+- **Why it matters:** D-04. Recovery inspects the journal's archive again and must reach the same verdict as the running restore: the list is ignored and the staging folder is checked by CRC-32 and length. If recovery asked the list instead, an interrupted restore of such a backup could never be finished and would block the game. A staging folder changed in between is refused, and the old saves can be put back.

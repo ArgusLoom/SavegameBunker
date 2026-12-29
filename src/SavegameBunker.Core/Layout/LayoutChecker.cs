@@ -11,7 +11,7 @@ namespace SavegameBunker.Core.Layout;
 /// path that does not resolve in time or at all gives Unknown, never Disjoint (CAT-04).
 /// </summary>
 /// <remarks>
-/// Another game's archive folder counts (MILESTONE-CONTEXT F1): it can be a link to anywhere. Two save
+/// Another game's archive folder counts (CAT-03): it can be a link to anywhere. Two save
 /// folders that overlap each other are not an overlap; that is the user's layout, and backing them up
 /// copies nothing into itself. Same volume is fine: only the folders are compared.
 /// </remarks>

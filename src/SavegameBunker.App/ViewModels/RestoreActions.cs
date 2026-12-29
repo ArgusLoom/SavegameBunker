@@ -106,10 +106,13 @@ internal sealed class RestoreActions
         return outcome.Match<BackupPresentation>(
             restored: restored => restored.SafetyCopy is { } safety
                 ? new SnackbarPresentation(
-                    Format(Strings.Restore_Result_Done, culture, target.Name, Date(target, culture)),
+                    Format(Strings.Restore_Result_Done, culture, target.Name, Date(target, culture))
+                        + Incomplete(restored)
+                        + (restored.SafetyCopyOverRestoreLimits is { } limits ? "\n" + TooLargeWarning.One(limits, culture) : string.Empty),
                     Strings.Result_ShowInFolder,
                     () => showInFolder(safety.FullPath))
-                : new SnackbarPresentation(Format(Strings.Restore_Result_DoneNoCopy, culture, target.Name, Date(target, culture))),
+                : new SnackbarPresentation(
+                    Format(Strings.Restore_Result_DoneNoCopy, culture, target.Name, Date(target, culture)) + Incomplete(restored)),
             declined: _ => NoPresentation.Instance,
             stopped: stopped => new DialogPresentation(Dialog(
                 Format(Strings.Restore_Stopped_Title, culture, target.Name),
@@ -123,6 +126,10 @@ internal sealed class RestoreActions
                     [Format(Strings.Restore_Pending, culture, target.Name)]))
                 : NoPresentation.Instance);
     }
+
+    // The question may not have said it: an archive that could not be read then is judged after the restore (docs/DECISIONS.md).
+    private static string Incomplete(RestoreRestored restored) =>
+        restored.ArchiveIsComplete == false ? "\n" + Strings.Restore_Result_Incomplete : string.Empty;
 
     /// <summary>The paragraphs that say why a restore was stopped before it changed anything: the safety copy could not be made, and why.</summary>
     public static IReadOnlyList<string> StoppedLines(RestoreStopped stopped)
@@ -250,6 +257,8 @@ internal sealed class RestoreActions
                 int restored = 0;
                 List<string> failed = [];
                 List<string> skipped = [];
+                List<string> tooLarge = [];
+                RestoreLimits? limits = null;
                 foreach (RestoreTarget target in plan.Targets)
                 {
                     // A cancel between two games ends the run; the games it never reached are not restored and not named.
@@ -291,6 +300,12 @@ internal sealed class RestoreActions
                     if (outcome is RestoreRestored)
                     {
                         restored++;
+                        if (outcome is RestoreRestored { SafetyCopyOverRestoreLimits: { } over })
+                        {
+                            tooLarge.Add(target.Name);
+                            limits = over;
+                        }
+
                         try
                         {
                             await _sweep.CheckAfterWorkAsync(context, catalog, target.Id, target.Archive.TakenAt, cancellationToken).ConfigureAwait(false);
@@ -304,6 +319,11 @@ internal sealed class RestoreActions
 
                 context.SetCurrentGame(null);
                 string line = ResultText(plan, restored, failed, skipped);
+                if (limits is not null)
+                {
+                    line += "\n" + TooLargeWarning.Many(tooLarge, limits, CultureInfo.CurrentCulture);
+                }
+
                 _ui.Post(() => onDone(line));
             }));
     }

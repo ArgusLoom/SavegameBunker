@@ -1,3 +1,5 @@
+using System.IO.Compression;
+using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Catalog;
 using SavegameBunker.Core.IO;
@@ -803,6 +805,90 @@ public sealed partial class RestoreRecoveryTests
         string other = outer ? Path.GetDirectoryName(scene.Plan.Target)! : Path.Combine(scene.Plan.Target, "profile");
 
         Assert.Equal(JournalBlock.OpenJournal, await scene.Engine.Journals.CheckTargetAsync(other, Ct));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Behavior", "BHV-RESTORE-160")]
+    public async Task An_interrupted_restore_of_a_v1_backup_with_a_stale_list_is_finished_only_from_an_intact_staging_folder(bool damaged)
+    {
+        int movedAside = await MovedAsideIndexAsync();
+        using RestoreWorld world = new();
+        (CatalogLoad load, StoredArchive archive) = await StaleReadyAsync(world);
+        string target = world.Backup.SaveFolder(Listed);
+        SortedDictionary<string, string?> saves = RestoreWorld.TreeOf(target);
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(world.Backup.Clock), FaultPlan.CrashAfter(movedAside));
+
+        await Record.ExceptionAsync(() => RestoreWorld.RestoreAsync(world.Backup.Engine(files), load, archive));
+
+        Assert.True(files.Triggered);
+        Assert.False(Directory.Exists(target));
+        EngineServices engine = world.Backup.Engine();
+        JournalEntry entry = Assert.Single((await engine.Journals.ListAsync(Ct)).Entries);
+        RecoveryAssessment assessment = await engine.Recovery.AssessAsync(entry, null, Ct);
+        Assert.Equal(RecoveryRow.MidSwap, assessment.Decision.Row);
+        Assert.Contains(RecoveryChoice.FinishRestore, assessment.Decision.Choices);
+        RestorePlan plan = entry.Plan!;
+        if (damaged)
+        {
+            string staged = Path.Combine(plan.Staging, "slot1.sav");
+            byte[] bytes = await File.ReadAllBytesAsync(staged, Ct);
+            bytes[^1] ^= 0x1;
+            await File.WriteAllBytesAsync(staged, bytes, Ct);
+        }
+
+        RecoveryOutcome finish = await engine.Recovery.ExecuteAsync(assessment, RecoveryChoice.FinishRestore, null, Ct);
+
+        SortedDictionary<string, string?> expected = saves;
+        if (damaged)
+        {
+            Assert.Equal(ErrorCode.VerificationFailed, Assert.IsType<RecoveryFailed>(finish).Error.Code);
+            Assert.False(Directory.Exists(target));
+            RecoveryAssessment again = await engine.Recovery.AssessAsync(entry, null, Ct);
+            Assert.IsType<RecoveryCompleted>(await engine.Recovery.ExecuteAsync(again, RecoveryChoice.PutOldBack, null, Ct));
+        }
+        else
+        {
+            Assert.Null(Assert.IsType<RecoveryCompleted>(finish).LeftoverPath);
+            expected = new SortedDictionary<string, string?>(StringComparer.Ordinal);
+            using ZipArchive zip = await ZipFile.OpenReadAsync(archive.FullPath, Ct);
+            foreach (ZipArchiveEntry file in zip.Entries.Where(file => !RestoreArchiveInspector.IsInReservedArea(file.FullName)))
+            {
+                using StreamReader reader = new(await file.OpenAsync(Ct));
+                expected[file.FullName] = await reader.ReadToEndAsync(Ct);
+            }
+        }
+
+        Assert.Equal(expected, RestoreWorld.TreeOf(target));
+        Assert.Empty((await engine.Journals.ListAsync(Ct)).Entries);
+        Assert.DoesNotContain(
+            Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(target)!),
+            path => path.Contains(".savegamebunker-restore-", StringComparison.Ordinal));
+    }
+
+    // The game id the list inside the v1-over-v2 fixtures names.
+    private const string Listed = "fixture-game";
+
+    // A v1 backup of changed saves in the game's archive folder under the name v1 gave it, and other saves on disk.
+    private static async Task<(CatalogLoad Load, StoredArchive Archive)> StaleReadyAsync(RestoreWorld world)
+    {
+        CatalogLoad load = await world.Backup.LoadAsync(Listed);
+        world.Backup.WriteSave("slot1.sav", "the saves on disk now", Listed);
+        Directory.CreateDirectory(world.Backup.ArchiveFolder(Listed));
+        string path = Path.Combine(world.Backup.ArchiveFolder(Listed), "2026-12-28_203846.zip");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "v1-over-v2", "changed-flat.zip"), path);
+        return (load, world.ArchiveAt(world.Backup.Engine(), path, Listed));
+    }
+
+    // The call that moves the live folder aside, counted in a run of its own.
+    private static async Task<int> MovedAsideIndexAsync()
+    {
+        using RestoreWorld dry = new();
+        (CatalogLoad load, StoredArchive archive) = await StaleReadyAsync(dry);
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(dry.Backup.Clock), FaultPlan.None);
+        Assert.IsType<RestoreRestored>((await RestoreWorld.RestoreAsync(dry.Backup.Engine(files), load, archive)).Outcome);
+        return files.CallLog.First(call => call.Member == nameof(IFileOperations.MoveDirectoryAsync)).Index;
     }
 
     private async Task AssertSilentAsync(SceneLayout layout, bool liveExistedBefore, bool safety, SilentAction action, bool targetRemains)

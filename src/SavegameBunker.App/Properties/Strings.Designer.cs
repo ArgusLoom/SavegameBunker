@@ -1049,6 +1049,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Search 1 game.
+        /// </summary>
+        public static string List_SearchPlaceholder_One {
+            get {
+                return ResourceManager.GetString("List_SearchPlaceholder_One", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Search {0} games.
         /// </summary>
         public static string List_SearchPlaceholder {
@@ -1977,6 +1985,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to This backup is too large for the app to restore (limit: {0} files, {1} empty folders, {2}). You can unzip it by hand..
+        /// </summary>
+        public static string Result_TooLarge {
+            get {
+                return ResourceManager.GetString("Result_TooLarge", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to {0} has no save folder yet, so there was nothing to back up..
         /// </summary>
         public static string Result_Nothing_Missing {
@@ -2257,6 +2273,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Too large for the app to restore (limit: {1} files, {2} empty folders, {3}). You can unzip these backups by hand: {0}.
+        /// </summary>
+        public static string Bulk_TooLarge {
+            get {
+                return ResourceManager.GetString("Bulk_TooLarge", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to ×.
         /// </summary>
         public static string Band_Dismiss {
@@ -2329,6 +2353,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced..
+        /// </summary>
+        public static string Restore_Prompt_StaleManifest {
+            get {
+                return ResourceManager.GetString("Restore_Prompt_StaleManifest", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Your current saves are backed up first. If that fails, nothing changes..
         /// </summary>
         public static string Restore_Prompt_SafetyCopy {
@@ -2390,6 +2422,14 @@ namespace SavegameBunker.App.Properties {
         public static string Restore_Result_DoneNoCopy {
             get {
                 return ResourceManager.GetString("Restore_Result_DoneNoCopy", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to That backup was incomplete, so files that could not be read when it was made are missing..
+        /// </summary>
+        public static string Restore_Result_Incomplete {
+            get {
+                return ResourceManager.GetString("Restore_Result_Incomplete", resourceCulture);
             }
         }
         /// <summary>

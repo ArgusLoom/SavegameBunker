@@ -605,7 +605,8 @@ public sealed class BackupFolderChooserTests
         public async Task BackUpFirstRowAsync()
         {
             Shell.Rows.SelectedRow = Shell.Rows.Rows[0];
-            Assert.True(Shell.BackUpCommand.CanExecute(null));
+            // The queue is idle one UI turn before the row has its state, so the command is waited for and not looked at once.
+            await UntilAsync(() => Shell.BackUpCommand.CanExecute(null));
             Shell.BackUpCommand.Execute(null);
             await Shell.FlowTask.WaitAsync(Timeout, Ct);
             await UntilAsync(() => Engine.Queue.Current.Phase == QueuePhase.Idle);

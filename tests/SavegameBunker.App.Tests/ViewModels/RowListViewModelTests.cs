@@ -158,6 +158,15 @@ public sealed class RowListViewModelTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-121")]
+    public void The_search_box_says_game_for_one_game_and_games_for_any_other_count()
+    {
+        Assert.Equal("Search 0 games", Loaded([]).SearchPlaceholder);
+        Assert.Equal("Search 1 game", Loaded([("a", "Alpha")]).SearchPlaceholder);
+        Assert.Equal("Search 2 games", Loaded([("a", "Alpha"), ("b", "Beta")]).SearchPlaceholder);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-UI-121")]
     public void Search_matches_a_part_of_the_name_without_regard_to_case_across_groups_at_once_and_clearing_restores_everything()
     {
         RowListViewModel list = Loaded([("one", "Iron Meridian"), ("two", "Starfall Drift"), ("three", "Lantern Road"), ("four", "Meridian Two")]);

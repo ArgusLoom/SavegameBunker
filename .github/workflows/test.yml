@@ -1,10 +1,10 @@
 # Builds and runs the xUnit suites on Windows and on Linux (ARCH-06).
 #
 # Job "test" runs on windows-latest and builds the whole solution: Core.Tests, App.Tests (WPF, so
-# Windows only), the V2 acceptance suite and the V1 acceptance suite against legacy/. Job
-# "test-linux" runs on ubuntu-latest and builds only the portable projects, Core.Tests and the V2
-# acceptance suite; their Windows-only cases skip with a "platform:" reason. The portable engine is
-# proven on the OS it does not ship on, so a host assumption cannot hide.
+# Windows only) and the V2 acceptance suite. Job "test-linux" runs on ubuntu-latest and builds only
+# the portable projects, Core.Tests and the V2 acceptance suite; their Windows-only cases skip with a
+# "platform:" reason. The portable engine is proven on the OS it does not ship on, so a host
+# assumption cannot hide.
 #
 # Runs on every push to dev/refactoring and main, on every pull request to main, on demand, and is
 # called by release.yml so a tag cannot produce a release while either job is red.
@@ -52,7 +52,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'legacy/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Build
@@ -82,11 +82,10 @@ jobs:
       - name: Pending-skip gate
         if: hashFiles('scripts/check-test-skips.ps1') != ''
         shell: pwsh
-        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json -MinV1Results 1 -MinV2Results 1
+        run: ./scripts/check-test-skips.ps1 -ResultsDir TestResults -AllowanceFile scripts/skip-allowance.json -MinV2Results 1
 
   # The Linux leg. The same commands run locally in the .NET SDK container through
-  # scripts/test-linux-leg.ps1. Only the portable projects build here: App and App.Tests are WPF,
-  # and the V1 suite drives the Windows-only v1 app.
+  # scripts/test-linux-leg.ps1. Only the portable projects build here: App and App.Tests are WPF.
   test-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -103,7 +102,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'legacy/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Build Core tests

@@ -1,4 +1,6 @@
-* text=auto
+# LF in every checkout: the compiler takes the line endings of multi-line string literals from the
+# source file, so a CRLF checkout builds a different exe (REL-02).
+* text=auto eol=lf
 
 *.cs      text diff=csharp
 *.csproj  text

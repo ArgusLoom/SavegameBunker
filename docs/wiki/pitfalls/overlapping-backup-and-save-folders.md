@@ -11,7 +11,6 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L63-L90@v1.0.2
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L1289-L1626@v1.0.2
   - CHANGELOG.md#L56-L61@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
   - 34db26f
   - f5bcaf8
   - f8a03ed

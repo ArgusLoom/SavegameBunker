@@ -5,9 +5,7 @@ last_verified: 2026-12-16
 status: stable
 applies_to: both
 sources:
-  - f9d07f6
-  - .planning/spikes/01-restore-swap/README.md
-  - .planning/research/PITFALLS.md
+  - docs/DECISIONS.md#backup-and-restore
 verified_by:
   - BHV-RESTORE-019
   - BHV-RESTORE-023
@@ -28,7 +26,7 @@ Neither holds on NTFS.
 
 ## Symptom
 
-Both were measured on NTFS with the v2 `PhysicalFileOperations`, not elevated (spike `f9d07f6`):
+Both were measured on NTFS with the v2 `PhysicalFileOperations`, not elevated (spike `01-restore-swap`, 2026-12-10):
 
 | Situation while the live folder is moved aside | What Windows returns |
 |------------------------------------------------|----------------------|
@@ -42,7 +40,7 @@ Both were measured on NTFS with the v2 `PhysicalFileOperations`, not elevated (s
 When the aside folder is deleted and a file *later in the walk* is held open, the delete fails with `0x80070020`
 after files earlier in the walk are already gone. What is left is a half-deleted folder under its old name.
 
-The values were measured again on `windows-latest` (CI run `49610465768`, commit `f5cce9d`, BHV-RESTORE-048),
+The values were measured again on `windows-latest` (CI run `49610465768`, BHV-RESTORE-048),
 and every one matched the local run:
 
 | Scenario | Exception type and HResult | Retried by a folder move |
@@ -84,6 +82,6 @@ denial shares `0x80070005` with a held file, so it is retried too and reported a
 
 ## Distilled from
 
-- The restore swap spike, commit `f9d07f6`; its raw output is kept beside the spike's README.
-- `.planning/research/PITFALLS.md` P-04 predicted the ACCESS_DENIED code. M-07 assumed a complete old folder
-  in the `live + old` state, which the spike shows cannot be relied on.
+- The restore swap spike of 2026-12-10.
+- The research before the spike predicted the ACCESS_DENIED code. It assumed a complete old folder in the
+  `live + old` state, which the spike shows cannot be relied on.

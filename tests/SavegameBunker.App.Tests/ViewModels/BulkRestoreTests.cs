@@ -201,6 +201,26 @@ public sealed class BulkRestoreTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-333")]
+    public async Task The_closing_line_of_a_run_names_the_games_whose_safety_copy_is_too_large_to_restore()
+    {
+        var limits = new RestoreLimits(100_000, 100_000, 32L << 30);
+        FakeEngine engine = Games(("alpha", "Alpha Quest"), ("beta", "Beta Run"), ("gamma", "Gamma Ray"));
+        engine.RestoreResult = request => RestoreOutcome.Restored(null, null, [], request.Game.Value == "alpha" ? null : limits);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SetSelection([Id("alpha"), Id("beta"), Id("gamma")], Id("alpha"));
+        dialogs.Answer = _ => RestorePromptText.RestoreId;
+
+        await RunAsync(shell, ui, engine);
+
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        Assert.Equal(
+            Fmt(Strings.Restore_Bulk_All, 3) + "\n" + Fmt(Strings.Bulk_TooLarge, "Beta Run, Gamma Ray", SizeFormat.Count(limits.Files, culture), SizeFormat.Count(limits.EmptyFolders, culture), SizeFormat.Describe(limits.Bytes, culture)),
+            shell.Snackbar.Text);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-178")]
     public async Task A_game_without_a_restorable_backup_or_with_an_open_interrupted_restore_is_left_out_and_named()
     {

@@ -12,7 +12,7 @@ namespace SavegameBunker.Acceptance.Contracts;
 /// A layout where the two are equal, nested or containing is refused in v2 (OD1), so each such test
 /// carries <c>Decision OD1</c>, asserts the refusal through <see cref="IBackupDriver"/> (a failed
 /// backup with <see cref="BackupFailureCode.LayoutOverlap"/>, nothing written, every existing file
-/// byte-identical) and is skipped on v1 by <see cref="AcceptanceContract"/>. What v1 did in those layouts
+/// byte-identical). What v1 did in those layouts
 /// (honoured them and stepped over the backup folder) is recorded in <c>behaviors/backup-overlap.md</c>
 /// and is never asserted here. The one overlap-like layout that is not an overlap, <c>Backup</c> next to
 /// <c>Backups</c>, stays decision-free: OD1 compares resolved paths on segment boundaries, not name prefixes.

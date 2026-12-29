@@ -11,7 +11,7 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L141-L166@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L363-L372@v1.0.2
   - SPEC.md#known-limits-of-the-promise
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#backup-and-restore
 verified_by:
   - BHV-RESTORE-008
   - BHV-RESTORE-014
@@ -74,4 +74,9 @@ The limits and the extraction containment stay. **OD12** adds a manifest at the 
 the swap: supported version, game identity, unique destination paths compared the way Windows compares them
 (ordinal and case-insensitive, with no normalization folding because NTFS keeps NFC and NFD spellings apart, WR-07), and exact membership between payload entries and
 manifest entries. An archive that carries the reserved path with a malformed or unsupported manifest fails
-closed and is never treated as a legacy archive.
+closed and is never treated as a legacy archive. A manifest that parses but does not match the files fails
+closed too, with one exception (D-04): a v1 backup that carries the stale manifest of a v2 archive is
+restored after a question that says so, and is never counted as verified against that manifest. BHV-RESTORE-156
+and BHV-RESTORE-157 say which archives these are, BHV-RESTORE-158 what stays refused, BHV-RESTORE-159 what
+happens when the archive could not be read before the question, and BHV-RESTORE-162 what passes beyond a v1
+backup.

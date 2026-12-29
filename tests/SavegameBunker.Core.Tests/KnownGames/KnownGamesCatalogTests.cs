@@ -1,9 +1,7 @@
-using System.Security.Cryptography;
 using System.Text;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.KnownGames;
 using SavegameBunker.Core.Paths;
-using SavegameBunker.Core.Tests.Architecture;
 
 namespace SavegameBunker.Core.Tests.KnownGames;
 
@@ -11,8 +9,7 @@ namespace SavegameBunker.Core.Tests.KnownGames;
 /// The v1.0.2 <c>KnownGamesCatalogTests</c> ported to the v2 types (ARCH-07; BHV-UI-038,
 /// BHV-SCAN-001). Method names and assertions are v1's; only the calls changed:
 /// <c>FindExact</c> for <c>TryExactMatch</c>, <see cref="GameId.IsValid"/> for <c>IdSlug.IsSafe</c>
-/// and the injected <see cref="PathResolver"/> for v1's static resolver. The last test is new and
-/// pins the embedded table to the reviewed legacy file (T-02-28).
+/// and the injected <see cref="PathResolver"/> for v1's static resolver.
 /// </summary>
 public sealed class KnownGamesCatalogTests
 {
@@ -273,19 +270,5 @@ public sealed class KnownGamesCatalogTests
             .ToList();
 
         Assert.True(collisions.Count == 0, $"Colliding ids: {string.Join(" | ", collisions)}");
-    }
-
-    [Fact]
-    public void The_embedded_table_is_byte_identical_to_the_reviewed_legacy_file()
-    {
-        var legacy = Path.Combine(RepoPaths.Legacy, "SavegameBunker", "Data", "known-games.json");
-        using var embedded = typeof(KnownGamesCatalog).Assembly
-            .GetManifestResourceStream("SavegameBunker.Core.KnownGames.known-games.json");
-        Assert.NotNull(embedded);
-
-        var embeddedHash = Convert.ToHexString(SHA256.HashData(embedded));
-        var legacyHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(legacy)));
-
-        Assert.Equal(legacyHash, embeddedHash);
     }
 }

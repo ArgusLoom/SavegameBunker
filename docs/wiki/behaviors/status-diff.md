@@ -5,8 +5,7 @@ last_verified: 2026-12-11
 status: stable
 applies_to: v2
 sources:
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/04-backup-and-status/04-RESEARCH.md
+  - docs/DECISIONS.md#backup-and-restore
 ---
 
 # Status diff and need rules
@@ -103,11 +102,12 @@ disagree. The first rule that matches wins:
 3. A missing or provably empty save folder: "no save data" ([131](#bhv-status-131--a-missing-or-empty-save-folder-is-no-save-data)). A root that cannot be listed is "no saves" but goes on ([135](#bhv-status-135--an-unreadable-root-is-never-up-to-date)).
 4. No archive: "never backed up" ([133](#bhv-status-133--saves-and-no-archive-is-never-backed-up)).
 5. Any unreadable live path: "not fully checked" ([134](#bhv-status-134--an-unreadable-subfolder-is-not-fully-checked)).
-6. The baseline is the first archive in listing order that is not partial-named and has a complete manifest; any complete v2
+6. The baseline is the first archive in listing order that is not partial-named and has a complete manifest that fits its
+   own ZIP ([152](#bhv-status-152--a-list-that-does-not-fit-its-archive-is-no-baseline)); any complete v2
    archive beats a newer legacy one ([124](#bhv-status-124--a-complete-v2-archive-beats-a-newer-legacy-one)). Without one, v1's rule runs over every listed archive ([125](#bhv-status-125--the-legacy-rule-until-the-first-v2-backup), [126](#bhv-status-126--the-restored-archive-hint-belongs-to-the-legacy-rule), [128](#bhv-status-128--a-partial-newest-is-last-backup-partial-by-the-legacy-rule)).
 7. Against a baseline the live set is compared at `ManifestMetadata` level: equal is up to date ([120](#bhv-status-120--a-v2-backup-with-nothing-touched-is-up-to-date)), so is a set this session proved equal by content ([122](#bhv-status-122--a-content-proven-set-is-up-to-date-for-the-session)), otherwise a newest `-partial` reads "last backup partial" ([127](#bhv-status-127--a-newest-partial-over-a-differing-set-is-last-backup-partial)) and anything else "changed" ([121](#bhv-status-121--a-touched-file-is-changed)).
 
-An archive whose manifest cannot be read is skipped as a baseline and never fails the check ([129](#bhv-status-129--an-unreadable-archive-is-skipped-as-a-baseline)). Status opens no save file, makes no
+An archive whose manifest cannot be read, or does not fit its ZIP, is skipped as a baseline and never fails the check ([129](#bhv-status-129--an-unreadable-archive-is-skipped-as-a-baseline)). Status opens no save file, makes no
 mutating call and creates no folder ([137](#bhv-status-137--status-only-looks)). It gates nothing: a restore always takes a safety copy first.
 
 ### BHV-STATUS-120 — A v2 backup with nothing touched is up to date
@@ -239,3 +239,7 @@ Three limits are known and each costs one Backup press: a restored legacy (v1) a
 ### BHV-STATUS-151 — A v1 partial archive, an unreadable manifest and every other verdict give no number
 - **Test:** `StatusEngineTests.A_newest_v1_partial_archive_gives_no_number_because_it_has_no_manifest` (both paths), `StatusEngineTests.A_newest_partial_archive_whose_manifest_cannot_be_read_gives_no_number_and_the_same_verdict` and `StatusEngineTests.Every_verdict_that_is_not_a_partial_one_has_no_number` (Core tests)
 - **Why it matters:** G16. A v1 archive has no manifest, so there is nothing to count; the row words the verdict without a number instead of inventing one. A manifest that cannot be read is never a failure of the status check (BHV-STATUS-129): the verdict is the one it was and the number is missing. `SkippedCount` is null for every kind but `LastBackupPartial`.
+
+### BHV-STATUS-152 — A list that does not fit its archive is no baseline
+- **Test:** `StatusEngineTests.Saves_that_equal_only_a_list_that_does_not_fit_its_archive_are_not_fully_checked_until_a_backup`, `StatusEngineTests.Saves_that_equal_the_files_of_an_archive_with_a_stale_list_are_not_fully_checked`, `StatusEngineTests.An_older_archive_that_fits_its_list_answers_behind_a_newer_one_that_does_not`, `StatusEngineTests.The_search_for_an_older_match_does_not_trust_a_list_that_does_not_fit_its_archive` and `StatusEngineTests.A_v1_backup_that_matches_its_list_is_still_the_baseline` (Core tests; archives v1.0.2 wrote)
+- **Why it matters:** D-04. v1.0.2 packs the list of an older v2 archive into its backup. Saves that equal that old list may be in no archive, and "up to date" would make "Back up all changed" skip the game. Such an archive is passed over like one whose manifest cannot be read: an older archive that fits may answer, and without one the game is "not fully checked". "Fits" means the same file names, spelling, count and lengths, folder entries equal to the listed empty folders, and not recognised as a v1 backup with a stale list ([BHV-RESTORE-156](restore-limits.md)). The check reads the central directory and the manifest entry, never a file's bytes, so a changed save of the same length whose time is older than the list cannot be seen.

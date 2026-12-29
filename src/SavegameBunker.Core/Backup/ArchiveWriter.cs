@@ -85,6 +85,7 @@ internal sealed class ArchiveWriter(IFileOperations files, TimeProvider clock)
 
         Manifest? manifest = null;
         List<UnreadablePath> unreadable = [];
+        List<UnreadablePath> failedReads = [];
         DateTime stamp = clock.GetUtcNow().UtcDateTime;
         ArchivePayload payload = new(
             entries,
@@ -92,7 +93,7 @@ internal sealed class ArchiveWriter(IFileOperations files, TimeProvider clock)
             stamp,
             (packed, skipped) =>
             {
-                unreadable = [.. snapshot.Unreadable, .. skipped.Select(s => new UnreadablePath(s.EntryPath.ZipName, s.Reason))];
+                unreadable = [.. snapshot.Unreadable, .. failedReads, .. skipped.Select(s => new UnreadablePath(s.EntryPath.ZipName, s.Reason))];
                 manifest = BuildManifest(snapshot, walked, packed, unreadable, gameId, saveDirTemplate, stamp);
                 return ManifestJson.Serialize(manifest);
             });
@@ -103,13 +104,25 @@ internal sealed class ArchiveWriter(IFileOperations files, TimeProvider clock)
         return await Cancellable.RunAsync<StagingResult>(
             async token =>
             {
-                try
+                bool packed = false;
+                while (!packed)
                 {
-                    await files.CreateArchiveAsync(staging, payload, packedBytes, token).ConfigureAwait(false);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    return new StagingResult.Failed(OperationError.Of(ErrorCode.WriteFailed, staging).WithDetail(ex.Message));
+                    try
+                    {
+                        await files.CreateArchiveAsync(staging, payload, packedBytes, token).ConfigureAwait(false);
+                        packed = true;
+                    }
+                    catch (SourceReadException ex) when (entries.RemoveAll(entry => entry.EntryPath == ex.EntryPath) > 0)
+                    {
+                        // The half entry cannot be taken out of the ZIP, so it is written again without that file, which is
+                        // then left out and named like one that could not be opened (BAK-08). Each turn has one file less.
+                        failedReads.Add(new UnreadablePath(ex.EntryPath.ZipName, UnreadableClassifier.Classify(ex.InnerException!)));
+                        await files.DeleteFileAsync(staging, token).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        return new StagingResult.Failed(OperationError.Of(ErrorCode.WriteFailed, staging).WithDetail(ex.Message));
+                    }
                 }
 
                 if (manifest!.Files.Count == 0 && unreadable.Count > 0)

@@ -17,7 +17,7 @@ sources:
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L95-L121@v1.0.2
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L1239-L1281@v1.0.2
   - SPEC.md#3-backup
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#owner-decisions-od-numbers
 ---
 
 # Archive naming
@@ -104,8 +104,8 @@ archived, and a game's own `.autosave.zip.tmp` is not taken for staging. In ever
 
 ## What v2 changes
 
-These are owner decisions recorded in `.planning/MILESTONE-CONTEXT.md` section 6; the code does not exist yet,
-so this is a requirement for the rebuild, not a description.
+These are owner decisions, listed in [Design decisions](../../DECISIONS.md#owner-decisions-od-numbers). They are stated here as requirements of the
+rebuild.
 
 - **OD8, skip if unchanged.** A backup of saves that have not changed since the newest complete archive writes
   no new name; the result names the existing archive (BHV-BACKUP-034). "Back up anyway" forces a new archive.

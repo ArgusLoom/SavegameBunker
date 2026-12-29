@@ -15,7 +15,7 @@ public sealed record RankedGame(KnownGame Game, string? MatchedAlias, bool Found
 public sealed record RankedGames(IReadOnlyList<RankedGame> Shown, int Total);
 
 /// <summary>
-/// The order of the known-games suggestions under the name of Add a game (06-UI-SPEC section 10, APP-13,
+/// The order of the known-games suggestions under the name of Add a game (UI-SPEC section 10, APP-13,
 /// BHV-SCAN-106 to 108). <see cref="KnownGamesCatalog.Find"/> keeps v1's order.
 /// </summary>
 public static class KnownGamesRanking

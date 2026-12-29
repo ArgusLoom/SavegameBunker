@@ -75,6 +75,28 @@ public sealed class RestoreEngineTests : IDisposable
         Assert.Equal(1, run.SwapBegins);
     }
 
+    // ------------------------------------------------------------------ a safety copy too large to restore
+
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    [Trait("Behavior", "BHV-RESTORE-163")]
+    public async Task A_restore_whose_safety_copy_is_over_a_restore_limit_says_so(int fileLimit, bool over)
+    {
+        (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();
+        _world.Backup.WriteSave("more.dat", "a second file, only in the saves on disk");
+        EngineServices engine = _world.Backup.Engine();
+        RestoreLimits limits = new(fileLimit, 100, 1000);
+        ((BackupEngine)engine.Backup).Limits = limits;
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(engine, load, archive);
+
+        RestoreRestored restored = Assert.IsType<RestoreRestored>(run.Outcome);
+        Assert.NotNull(restored.SafetyCopy);
+        Assert.Equal(over ? limits : null, restored.SafetyCopyOverRestoreLimits);
+        Assert.True(restored.ArchiveIsComplete);
+    }
+
     // ------------------------------------------------------------------ helpers of the front gate
 
     private static void RequireWindowsLock()
@@ -152,6 +174,30 @@ public sealed class RestoreEngineTests : IDisposable
 
         RestoreRestored restored = Assert.IsType<RestoreRestored>(run.Outcome);
         Assert.Equal(!partial, restored.ArchiveIsComplete);
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-166")]
+    public async Task A_v1_backup_named_partial_says_so_in_the_question_and_in_the_result()
+    {
+        (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();
+        RemoveManifest(archive.FullPath);
+        string partial = Path.Combine(Path.GetDirectoryName(archive.FullPath)!, Path.GetFileNameWithoutExtension(archive.FullPath) + "-partial.zip");
+        File.Move(archive.FullPath, partial);
+        EngineServices engine = _world.Backup.Engine();
+        StoredArchive v1 = _world.ArchiveAt(engine, partial, archive.Game.Value);
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(engine, load, v1);
+
+        Assert.False(Assert.Single(run.Prompts).ArchiveIsComplete);
+        Assert.False(Assert.IsType<RestoreRestored>(run.Outcome).ArchiveIsComplete);
+    }
+
+    // Without its manifest an archive is one of v1.
+    private static void RemoveManifest(string archivePath)
+    {
+        using ZipArchive zip = ZipFile.Open(archivePath, ZipArchiveMode.Update);
+        zip.GetEntry(ArchivePayload.ManifestEntryName)!.Delete();
     }
 
     // Rewrites the manifest so it records one file as skipped, which is a partial archive under a complete archive's name.

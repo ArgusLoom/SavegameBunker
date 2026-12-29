@@ -450,7 +450,7 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// <remarks>
     /// IN-04: the reparse flag alone does not make an item a link. A OneDrive Files On-Demand placeholder folder
     /// carries it too but is real save content, so <see cref="ReparseRules.IsDirectoryLink"/> and
-    /// <see cref="ReparseRules.IsFileLink"/> decide; a reparse-flagged folder that is not a link is recursed into
+    /// <see cref="ReparseRules.IsFileLink"/> decide; a reparse-flagged folder that is not a link is walked
     /// as content and a reparse-flagged file that is not a link is deleted as a file. No automated test can create a
     /// cloud placeholder folder, so that case is a manual UAT item (05-VALIDATION.md).
     /// <para>
@@ -463,60 +463,74 @@ public sealed class PhysicalFileOperations : IFileOperations
     /// </para>
     /// A missing path is already deleted, and a tree half-deleted by an earlier failed call is finished by the next call.
     /// </remarks>
-    private static void DeleteTree(string path)
+    internal static void DeleteTree(string root)
     {
-        FileAttributes attributes;
-        try
-        {
-            attributes = File.GetAttributes(path);
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return;
-        }
-
-        if (IsLink(path, attributes))
-        {
-            DeleteLink(path, attributes);
-            return;
-        }
-
-        if (!attributes.HasFlag(FileAttributes.Directory))
-        {
-            throw new IOException($"'{path}' is a file, not a folder.");
-        }
-
-        // Before the children go, not after: on POSIX a folder without its write bit refuses to unlink them. Windows ignores
-        // a folder's read-only attribute for its children, so this order is harmless there.
-        if (attributes.HasFlag(FileAttributes.ReadOnly))
-        {
-            File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
-        }
-
         EnumerationOptions everything = new() { AttributesToSkip = 0, IgnoreInaccessible = false };
-        foreach (FileSystemInfo entry in new DirectoryInfo(path).EnumerateFileSystemInfos("*", everything).ToList())
-        {
-            FileAttributes entryAttributes = entry.Attributes;
-            if (IsLink(entry.FullName, entryAttributes))
-            {
-                DeleteLink(entry.FullName, entryAttributes);
-            }
-            else if (entryAttributes.HasFlag(FileAttributes.Directory))
-            {
-                DeleteTree(entry.FullName);
-            }
-            else
-            {
-                if (entryAttributes.HasFlag(FileAttributes.ReadOnly))
-                {
-                    File.SetAttributes(entry.FullName, entryAttributes & ~FileAttributes.ReadOnly);
-                }
 
-                File.Delete(entry.FullName);
+        // A stack of its own, not recursion: an archive can hold thousands of nested folders, and a stack overflow ends the
+        // process, also in the recovery that would have to delete the same folder (BHV-RESTORE-164).
+        Stack<(string Path, bool Emptied)> pending = new();
+        pending.Push((root, false));
+        while (pending.TryPop(out (string Path, bool Emptied) next))
+        {
+            string path = next.Path;
+            if (next.Emptied)
+            {
+                Directory.Delete(path, recursive: false);
+                continue;
+            }
+
+            FileAttributes attributes;
+            try
+            {
+                attributes = File.GetAttributes(path);
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                continue;
+            }
+
+            if (IsLink(path, attributes))
+            {
+                DeleteLink(path, attributes);
+                continue;
+            }
+
+            if (!attributes.HasFlag(FileAttributes.Directory))
+            {
+                throw new IOException($"'{path}' is a file, not a folder.");
+            }
+
+            // Before the children go, not after: on POSIX a folder without its write bit refuses to unlink them. Windows ignores
+            // a folder's read-only attribute for its children, so this order is harmless there.
+            if (attributes.HasFlag(FileAttributes.ReadOnly))
+            {
+                File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+            }
+
+            pending.Push((path, true));
+            foreach (FileSystemInfo entry in new DirectoryInfo(path).EnumerateFileSystemInfos("*", everything).ToList())
+            {
+                FileAttributes entryAttributes = entry.Attributes;
+                if (IsLink(entry.FullName, entryAttributes))
+                {
+                    DeleteLink(entry.FullName, entryAttributes);
+                }
+                else if (entryAttributes.HasFlag(FileAttributes.Directory))
+                {
+                    pending.Push((entry.FullName, false));
+                }
+                else
+                {
+                    if (entryAttributes.HasFlag(FileAttributes.ReadOnly))
+                    {
+                        File.SetAttributes(entry.FullName, entryAttributes & ~FileAttributes.ReadOnly);
+                    }
+
+                    File.Delete(entry.FullName);
+                }
             }
         }
-
-        Directory.Delete(path, recursive: false);
     }
 
     // The reparse flag is necessary, not sufficient: a cloud placeholder carries it without being a link (IN-04).
@@ -633,7 +647,8 @@ public sealed class PhysicalFileOperations : IFileOperations
     }
 
     // Exactly one of the two results is set. Only the open of the source is guarded: it happens before CreateEntry, so
-    // a refused file leaves no half entry behind, while a failure after the entry exists still fails the call (RESEARCH F2).
+    // a refused file leaves no half entry behind, while a failure after the entry exists still fails the call (RESEARCH F2);
+    // a failed read of the source says so.
     private async Task<(PackedEntry? Packed, SkippedEntry? Skipped)> PackAsync(ZipArchive archive, ArchivePayloadEntry entry, long alreadyPacked, IProgress<long>? progress, CancellationToken cancellationToken)
     {
         Stream source;
@@ -656,12 +671,16 @@ public sealed class PhysicalFileOperations : IFileOperations
             Stream target = await zipEntry.OpenAsync(cancellationToken).ConfigureAwait(false);
             await using (target.ConfigureAwait(false))
             {
-                length = await CopyAsync(source, target, hash, alreadyPacked, progress, cancellationToken).ConfigureAwait(false);
+                length = await CopyAsync(source, target, hash, alreadyPacked, progress, cancellationToken, cause => new SourceReadException(entry.EntryPath, cause)).ConfigureAwait(false);
             }
 
             return (new PackedEntry(entry.EntryPath, length, Convert.ToHexStringLower(hash.GetHashAndReset())), null);
         }
     }
+
+    // The wall-clock digits of an entry's DOS time, unconverted, so they compare with the digits in an archive's name and
+    // with another entry's (D-04). Core cannot read an entry time: only this file may.
+    internal static DateTime EntryWallClock(ZipArchiveEntry source) => source.LastWriteTime.DateTime;
 
     // The entry's own time, for a plan that carries none (a legacy archive): DOS time, 2-second floor, the wall-clock
     // digits of the local time that CreateArchive wrote through ToZipTime. Core cannot read it: only this file may.
@@ -701,13 +720,27 @@ public sealed class PhysicalFileOperations : IFileOperations
         }
     }
 
-    private static async Task<long> CopyAsync(Stream source, Stream target, IncrementalHash? hash, long alreadyCopied, IProgress<long>? progress, CancellationToken cancellationToken)
+    private static async Task<long> CopyAsync(Stream source, Stream target, IncrementalHash? hash, long alreadyCopied, IProgress<long>? progress, CancellationToken cancellationToken, Func<Exception, IOException>? readFailure = null)
     {
         byte[] buffer = new byte[BufferSize];
         long copied = 0;
-        int read;
-        while ((read = await source.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) > 0)
+        while (true)
         {
+            int read;
+            try
+            {
+                read = await source.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (readFailure is not null && ex is (IOException or UnauthorizedAccessException))
+            {
+                throw readFailure(ex);
+            }
+
+            if (read == 0)
+            {
+                break;
+            }
+
             hash?.AppendData(buffer, 0, read);
             await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             copied += read;

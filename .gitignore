@@ -22,3 +22,6 @@ TestResults/
 
 # Obsidian is optional for browsing docs/wiki; its vault state stays local.
 .obsidian/
+
+# Planning files stay local
+.planning/

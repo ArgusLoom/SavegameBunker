@@ -17,7 +17,7 @@ deferred function never appears in a **Covers** line.
 Phase 7 built the shell and Phase 8 the remaining surfaces, so the items below describe the v2 window as built: a verdict band on top, the grouped game
 list and the detail pane in the middle, the status bar with the Settings menu at the bottom, and the dialogs for adding, finding, removing and deleting.
 
-The steps are derived from [06-UI-SPEC.md](../../../.planning/phases/06-design/06-UI-SPEC.md) and from the behaviour
+The steps are derived from [UI-SPEC.md](../../UI-SPEC.md) and from the behaviour
 entries of [ui-shell.md](ui-shell.md), and from the two v1 UAT files (`01-UAT.md` items 1 to 3 and `02-UAT.md` items 2, 3,
 6 and 8, read at tag `v1.0.2`) for the functions v2 keeps. The engine behaviour behind each step lives in the engine
 pages the inventory links.

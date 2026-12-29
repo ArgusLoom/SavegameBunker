@@ -11,7 +11,7 @@ sources:
   - tests/SavegameBunker.Tests/GameCatalogTests.cs#L30-L249@v1.0.2
   - tests/SavegameBunker.Tests/GameCatalogTests.cs#L565-L596@v1.0.2
   - SPEC.md#catalog-bootstrap
-  - .planning/phases/03-catalog/03-CONTEXT.md
+  - docs/DECISIONS.md#catalog-and-configuration
 ---
 
 # Catalog load
@@ -27,9 +27,9 @@ The driver reports a load as `CatalogLoadResult`: whether the file was seeded, a
 `Unreadable`) with the engine's own report, the valid games and backup folder template, and the dropped
 entries as `CatalogProblem` values. A dropped entry is identified by its kind and its subject, the label the
 problem leads with (the display name, the id when the display name is what is missing, `entry N`, or
-`backupRoot`); the engine's wording is not part of the contract. v1 reports problems and the fatal text as
-prose only, so `V1Driver.Catalog.cs` classifies them with rule tables that cite their `GameCatalog.cs` line and
-throw on text they do not know. The fatal kind is `Malformed` when the content could not be parsed and
+`backupRoot`); the engine's wording is not part of the contract. v1 reported problems and the fatal text as
+prose only, so `V1Driver.Catalog.cs` classified them with rule tables that cited their `GameCatalog.cs` line and
+threw on text they did not know. The fatal kind is `Malformed` when the content could not be parsed and
 `Unreadable` when the file could not be read. Every catalog is written into the test's own world or copied
 there from the fixture corpus first; no fixture is loaded in place.
 
@@ -146,7 +146,7 @@ What it protects, a fresh build starting with an empty list, is BHV-CATALOG-001 
 
 ### BHV-CATALOG-055 — CAT-02, CAT-04: a catalog path that does not resolve in time is unavailable
 - **Test:** `CatalogLoadTests.A_catalog_path_that_does_not_resolve_within_the_time_limit_is_unavailable_without_waiting` (Core tests)
-- **Why it matters:** [Phase 3 context](../../../.planning/phases/03-catalog/03-CONTEXT.md): a blocked canonicalizer on a fake clock stands in for a dead share. The load ends when the time limit passes, while the resolve is still blocked, and reports `CatalogFolderUnavailable`.
+- **Why it matters:** [Design decisions](../../DECISIONS.md#catalog-and-configuration) (CAT-02): a blocked canonicalizer on a fake clock stands in for a dead share. The load ends when the time limit passes, while the resolve is still blocked, and reports `CatalogFolderUnavailable`.
 
 ### BHV-CATALOG-056 — A damaged entry reports the line its object starts on
 - **Test:** `CatalogLoadTests.A_damaged_entry_reports_the_line_its_object_starts_on_with_a_bom_and_comments_present` (Core tests)

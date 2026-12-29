@@ -8,7 +8,6 @@ sources:
   - src/SavegameBunker/MainWindow.xaml#L360-L376@v1.0.2
   - src/SavegameBunker/MainWindow.xaml.cs#L50-L74@v1.0.2
   - tests/SavegameBunker.Tests/MainViewModelBusyTests.cs#L360-L410@v1.0.2
-  - .planning/RETROSPECTIVE.md@v1.0.2
 verified_by:
   - BHV-UI-013
   - BHV-UI-232
@@ -22,7 +21,7 @@ Binding a `CheckBox` in a `DataGridTemplateColumn.CellTemplate` with `Mode=TwoWa
 
 ## Symptom
 
-A row ticked while a search hid its neighbours came back unticked once the search was cleared. The check box showed the tick, but `GameRowViewModel.IsSelected` was never written, so the next `GamesView.Refresh()` rebuilt the row from the real, still-unset value. It took three attempts to find (`.planning/RETROSPECTIVE.md@v1.0.2`, lesson 6).
+A row ticked while a search hid its neighbours came back unticked once the search was cleared. The check box showed the tick, but `GameRowViewModel.IsSelected` was never written, so the next `GamesView.Refresh()` rebuilt the row from the real, still-unset value. It took three attempts to find (`RETROSPECTIVE.md` in the planning files of tag `v1.0.2`, lesson 6).
 
 ## Why it happens
 
@@ -50,4 +49,4 @@ The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 20
 ## Distilled from
 
 - [UI behaviour of the main window](../behaviors/ui-main-window.md) (BHV-UI-013)
-- `.planning/RETROSPECTIVE.md@v1.0.2` (Key Lessons 6)
+- `RETROSPECTIVE.md` in the planning files of tag `v1.0.2` (Key Lessons 6)

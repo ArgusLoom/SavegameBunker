@@ -5,10 +5,8 @@ last_verified: 2026-12-10
 status: stable
 applies_to: v2
 sources:
-  - .planning/MILESTONE-CONTEXT.md
-  - .planning/phases/03-catalog/03-CONTEXT.md
-  - .planning/spikes/02-catalog-paths-and-mutex/README.md
   - SPEC.md#features
+  - docs/DECISIONS.md#catalog-and-configuration
 ---
 
 # Single instance

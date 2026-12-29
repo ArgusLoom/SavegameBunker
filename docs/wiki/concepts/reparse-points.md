@@ -13,7 +13,7 @@ sources:
   - src/SavegameBunker/Services/RestoreService.cs#L168-L205@v1.0.2
   - SPEC.md#known-limits-of-the-promise
   - ../sources/windows-reparse-points-and-cloud-files.md
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#owner-decisions-od-numbers
 ---
 
 # Reparse points
@@ -69,7 +69,7 @@ covered by reading `LinkTarget`'s documented semantics and the code, not by a ru
 
 Both are read from the code. No v1 test runs either, and owner decision OD17 (2026-12-07) is that v1 is not
 investigated or patched for them; v2 closes both by design and proves it with its own tests, tagged `OD17`
-and skipped against `V1Driver`.
+and was skipped against `V1Driver`.
 
 - **The walk root is entered even if it is a link.** `ForEachFile` checks every subfolder with
   `IsLinkDirectory` but begins at `rootDir` without checking it (`src/SavegameBunker/Services/DirectoryWalk.cs#L186-L190@v1.0.2`),
@@ -86,7 +86,7 @@ and skipped against `V1Driver`.
 ## What v2 keeps and changes
 
 The rule itself carries over unchanged: a junction or symlink is never followed, a placeholder is data. What
-changes (`.planning/MILESTONE-CONTEXT.md` section 6, OD17): a save folder that is itself a link is resolved once
+changes ([Design decisions](../../DECISIONS.md#owner-decisions-od-numbers), OD17): a save folder that is itself a link is resolved once
 and the swap runs at the link's target with the staging and aside folders beside the target, the link itself never
 moved; and "access denied" is never "empty", so a folder counts as having nothing to protect only when it is provably
 missing or every entry was read and none is a file to back up.

@@ -5,6 +5,93 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2027-01-01
+
+SavegameBunker has been rebuilt from the ground up. It does the same job — back up your save
+folders and bring them back — with a new window, and with much stricter checks around every step
+that touches your saves. Your games list and your backups carry over.
+
+### Added
+
+- **A new main window.** A band at the top answers "is everything safe?" and carries the one main
+  button, **Back up n games**. The list is grouped by what needs you, and a panel beside it shows
+  the selected game with its backups.
+- **Cancel.** A running backup, a run over several games and a restore (up to its final step) can
+  be stopped. Closing the window during one of them asks first.
+- **Progress you can read**, with the phase, the amount done and the speed, so a large save folder
+  does not look like a hang.
+- **Already backed up.** If nothing in a save folder changed, no new archive is written and you are
+  told since when it is covered. **Back up anyway** forces one.
+- **Help after an interrupted restore.** If a restore was cut off by a crash or a power failure,
+  the next start says so and offers only the steps that are safe in that state.
+- **Moving the backup folder** offers to copy your backups to the new place. The old ones are never
+  deleted.
+- **A settings file and a log.** The window opens where you closed it, **Reopen last games list**
+  brings back the games list you used last, and **Open log folder** shows the log.
+- **One copy at a time.** A second start says that SavegameBunker is already running.
+
+### Changed
+
+- **Rows no longer have buttons.** Back up and Restore are in the panel of the selected game and in
+  its menu. Select several games with Ctrl or Shift instead of ticking boxes.
+- **Scan is now called Find games.** Theme, Refresh, Change backup folder, the games list and About
+  are in the Settings menu. The theme follows Windows unless you pick one for the session.
+- **Restore asks first.** Only after your answer is a safety copy made, so a declined restore writes
+  nothing. An existing backup that already holds your current saves serves as that copy.
+- **Folders that overlap are refused.** The backup folder and a save folder must not be the same
+  folder or lie inside one another. 1.0.2 accepted some of these layouts; 2.0.0 marks such a game,
+  names both folders and offers to choose another. A backup folder on the same drive is still fine.
+- **Every new backup is verified by content**, not only by file names and sizes, and carries a list
+  of its files inside the ZIP, in a folder named `.savegamebunker`.
+
+### Fixed
+
+- A save folder that is a link to another place keeps its link: the restore happens where the link
+  points. 1.0.2 replaced the link with an ordinary folder.
+- Status now compares your save files one by one with the list inside the latest backup, by name,
+  size and time. 1.0.2 only compared the newest date in the save folder with the time of the backup.
+
+### Upgrading from 1.0.x
+
+Close 1.0.2, then unzip 2.0.0 over the old folder, or unzip it anywhere and copy your `games.json`
+into the new folder. The download holds no `games.json`, so your list and your backups stay as they
+are. Older backups are listed and can be restored.
+
+Unlike 1.0.2, the app now keeps files under `%LOCALAPPDATA%\SavegameBunker`: its settings, its
+log, a small file of finished checks (`proven-equal.txt`) and the record of an interrupted restore.
+It does so also when you run it from a USB stick.
+
+### Going back to 1.0.2
+
+[1.0.2 stays on the releases page](https://github.com/ArgusLoom/SavegameBunker/releases/tag/v1.0.2)
+and keeps working with your games list and your backups. Before and after you switch:
+
+- **Finish an interrupted restore in 2.0.0 first.** 1.0.2 does not know its record.
+- 1.0.2 ignores the settings, the log and the remembered checks (`proven-equal.txt`).
+- When 1.0.2 saves the games list, comments and entries it does not know are lost.
+- **1.0.2 can restore backups made by 2.0.0**, but it then leaves a folder named `.savegamebunker`
+  in the save folder. The game does not need it. Delete it right after the restore, and in any case
+  before your first restore in 2.0.0 — otherwise that restore keeps the old save folder beside the
+  new one and says that it may hold saves that are in no backup.
+- If you did not delete it and backed up in 1.0.2 again, 2.0.0 can still restore that backup. If the
+  saves changed in between, it asks first and says what is different about it. It cannot restore it
+  if files were only deleted since the 2.0.0 backup, if you renamed the backup file, if a changed
+  save carries an older time than the 2.0.0 backup, or if the PC's clock was set back in between.
+  You can then still copy the files out of the ZIP by hand.
+- The safety copies 2.0.0 makes look like ordinary backups to 1.0.2, so restoring several games in
+  1.0.2 can pick one as the latest backup. Check the list when you restore.
+
+### Good to know
+
+- Save folders with online-only OneDrive files were not checked with a real OneDrive client.
+- A backup does not carry alternate data streams, hard links, file attributes or permissions.
+- To restore by hand, you unzip a backup in Explorer. Explorer can fail on paths longer than 260
+  characters.
+- High Contrast, screen reader support and Alt access keys are not part of 2.0.0. 1.0.2 had Alt
+  keys and followed dark High Contrast themes. Ctrl+B and Ctrl+R still back up and restore.
+- The exe can be reproduced by rebuilding on the same CI image with the same SDK version; both are
+  named with the release.
+
 ## [1.0.2] - 2026-11-25
 
 A reliability and polish release. No new way of using SavegameBunker — mainly fixes to backup

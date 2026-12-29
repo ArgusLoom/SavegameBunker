@@ -163,6 +163,46 @@ public sealed class RestoreWindowTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-333")]
+    public async Task The_closing_line_that_names_backups_too_large_to_restore_is_whole_in_the_smallest_window()
+    {
+        await host.InvokeAsync(async () =>
+        {
+            var limits = new RestoreLimits(100_000, 100_000, 32L << 30);
+            var engine = new FakeEngine(("alpha", "Iron Meridian: Siege Edition"), ("beta", "Hollow Lantern Chronicles"))
+            {
+                StatusResult = game => Reports.Of(StatusVerdictKind.Changed, newest: Newest, game: game.Value),
+                Listing = game => new ArchiveListing(true, [Reports.Archive(game.Value, Newest)]),
+                RestoreResult = _ => RestoreOutcome.Restored(null, null, [], limits),
+            };
+            using WindowRig rig = await WindowRig.OpenAsync(engine);
+            rig.Window.Width = 1000;
+            rig.Window.Height = 500;
+            rig.Shell.Rows.SetSelection([GameId.Create("alpha")!, GameId.Create("beta")!], GameId.Create("alpha")!);
+
+            rig.Shell.RestoreSelectedGamesCommand.Execute(null);
+            for (int question = 0; question < 2; question++)
+            {
+                ShellDialog dialog = await ShownAsync(rig);
+                Invoke(Visuals.All(dialog).OfType<System.Windows.Controls.Button>().First(button => AutomationProperties.GetAutomationId(button) == "DialogButton:" + RestorePromptText.RestoreId));
+                await rig.UntilAsync(() => !ReferenceEquals(Open(rig), dialog));
+            }
+
+            await rig.UntilAsync(() => engine.Queue.Current.Kind is null && rig.Shell.Snackbar.IsVisible);
+            await rig.SettleAsync();
+
+            var text = Visuals.Get<System.Windows.Controls.TextBlock>(rig.Window, "SnackbarText");
+            Assert.Contains("Hollow Lantern Chronicles", text.Text, StringComparison.Ordinal);
+            var content = (FrameworkElement)rig.Window.Content;
+            var bar = Visuals.Get<Border>(rig.Window, "SnackbarBorder");
+            Rect place = bar.TransformToAncestor(content).TransformBounds(new Rect(bar.RenderSize));
+            Assert.True(
+                place.Left >= 0 && place.Top >= 0 && place.Right <= content.ActualWidth && place.Bottom <= content.ActualHeight,
+                $"The snackbar is outside the window: {place} of {content.ActualWidth} x {content.ActualHeight}.");
+        });
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-170")]
     public async Task The_restore_button_of_a_backup_wears_the_restore_icon()
     {

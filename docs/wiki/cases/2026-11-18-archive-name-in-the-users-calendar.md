@@ -9,14 +9,13 @@ sources:
   - src/SavegameBunker/Services/BackupService.cs#L196-L201@v1.0.2
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L95-L121@v1.0.2
   - CHANGELOG.md#L62-L66@v1.0.2
-  - .planning/ROADMAP.md@v1.0.2
 ---
 
 # The archive name was written in the user's calendar
 
 - **Status:** fixed in v1 (listed under release 1.0.2 in the changelog)
 - **Severity:** high for the affected users: the app told them their saves were safe when they were not
-- **Found:** 2026-11-18, in the audit scan of the released app (`.planning/ROADMAP.md@v1.0.2` lists "archive timestamp culture" among the quick fixes of that scan)
+- **Found:** 2026-11-18, in the audit scan of the released app (`ROADMAP.md` in the planning files of tag `v1.0.2` lists "archive timestamp culture" among the quick fixes of that scan)
 - **Fixed in:** `bfb2920`
 - **Area:** backup naming, status verdict
 

@@ -9,7 +9,6 @@ sources:
   - src/SavegameBunker/Services/DirectoryWalk.cs#L53-L190@v1.0.2
   - src/SavegameBunker/Services/BackupService.cs#L140-L150@v1.0.2
   - src/SavegameBunker/Services/RestoreService.cs#L98-L110@v1.0.2
-  - .planning/codebase/CONCERNS.md@v1.0.2
   - SPEC.md#known-limits-of-the-promise
   - 84e6292
   - ../sources/windows-reparse-points-and-cloud-files.md
@@ -58,7 +57,7 @@ and either can drift from the other.
   (`src/SavegameBunker/Services/BackupService.cs#L140-L150@v1.0.2`).
 - A placeholder is ordinary data: it is read like any file and the OS fetches the content on read.
 - v1 steps over links without telling the user; the concerns note records that as a fragile area, and v2 should report
-  what was left out by rule (`.planning/codebase/CONCERNS.md@v1.0.2`).
+  what was left out by rule (`CONCERNS.md` in the planning files of tag `v1.0.2`).
 
 ## Rebuild checklist
 

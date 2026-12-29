@@ -1069,6 +1069,13 @@ public sealed class AddGameFlowTests(StaHost host)
         });
     }
 
+    // Types without a wait, so the list is still open when the next key follows.
+    private static void OpenList(TextBox name, Popup list, string text)
+    {
+        name.Text = text;
+        Assert.True(list.IsOpen);
+    }
+
     private static async Task TypeAsync(WindowRig rig, TextBox name, string text)
     {
         name.Text = text;
@@ -1163,6 +1170,10 @@ public sealed class AddGameFlowTests(StaHost host)
             (_, AddGameViewModel content, TextBox name, Popup list) = await OpenDialogAsync(rig);
             await TypeAsync(rig, name, "witcher");
 
+            // Focus taken by another window closes the list, by design (BHV-UI-262), and a second test run on the PC takes it at
+            // any wait. So each set of keys opens the list and follows in the same turn of the UI thread.
+            OpenList(name, list, "witche");
+            OpenList(name, list, "witcher");
             Press(name, Key.Down);
             Assert.Equal(0, Items(list).SelectedIndex);
             Press(name, Key.Up);
@@ -1170,7 +1181,6 @@ public sealed class AddGameFlowTests(StaHost host)
 
             // The first row is in the list already: Enter leaves everything as it is.
             Press(name, Key.Enter);
-            await rig.SettleAsync();
             Assert.True(list.IsOpen);
             Assert.Equal("witcher", name.Text);
 
@@ -1182,7 +1192,7 @@ public sealed class AddGameFlowTests(StaHost host)
             Assert.Equal("D:/KG/Witcher3", content.Choice.Folder);
             Assert.False(rig.Shell.FlowTask.IsCompleted, "Enter on a suggestion closed the dialog.");
 
-            await TypeAsync(rig, name, "witcher");
+            OpenList(name, list, "witcher");
             for (int i = 0; i < 9; i++)
             {
                 Press(name, Key.Down);
@@ -1195,7 +1205,7 @@ public sealed class AddGameFlowTests(StaHost host)
             Assert.False(rig.Shell.FlowTask.IsCompleted, "Esc with the list open closed the dialog.");
 
             // Enter with the list open and nothing highlighted closes the list and presses no button.
-            await TypeAsync(rig, name, "witche");
+            OpenList(name, list, "witche");
             Press(name, Key.Enter);
             await rig.SettleAsync();
             Assert.False(list.IsOpen);

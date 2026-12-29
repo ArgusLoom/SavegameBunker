@@ -77,6 +77,43 @@ public sealed class ArchiveWriterTests : IDisposable
         Assert.Equal([written.StagingPath], Directory.GetFiles(Archives));
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-BACKUP-365")]
+    public async Task A_file_that_opens_but_cannot_be_read_is_left_out_and_named_and_the_others_are_archived()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("platform: file-lock a locked byte range fails a read only on Windows");
+        }
+
+        Write("a.dat", "alpha");
+        Write("b.dat", "locked");
+        Write("c.dat", "gamma");
+        Write("d.dat", "locked too");
+        Directory.CreateDirectory(Archives);
+        WalkResult walk = SnapshotWalker.Walk(Save, CancellationToken.None);
+        using FileStream b = HoldRange("b.dat");
+        using FileStream d = HoldRange("d.dat");
+
+        StagingResult result = await _writer.WriteStagingAsync(Archives, walk, "game", "D:/Save", null, TestContext.Current.CancellationToken);
+
+        StagingResult.Written written = Assert.IsType<StagingResult.Written>(result);
+        Assert.Equal(["a.dat", "c.dat"], written.Manifest.Files.Select(file => file.Path));
+        Assert.Equal(["b.dat", "d.dat"], written.Manifest.Skipped.Select(path => path.RelativePath));
+        Assert.True((await _verifier.VerifyAsync(written.StagingPath, null, TestContext.Current.CancellationToken)).IsSuccess);
+        Assert.Equal([written.StagingPath], Directory.GetFiles(Archives));
+    }
+
+    // Shares everything, so the open works, and locks the bytes, so the read does not.
+    private FileStream HoldRange(string name)
+    {
+        FileStream hold = new(Path.Combine(Save, name), FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+#pragma warning disable CA1416 // The caller skips every system but Windows.
+        hold.Lock(0, hold.Length);
+#pragma warning restore CA1416
+        return hold;
+    }
+
     // ------------------------------------------------------------------ BAK-02: the manifest describes the packed bytes
 
     [Fact]

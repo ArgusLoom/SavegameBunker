@@ -8,7 +8,6 @@ sources:
   - tests/SavegameBunker.Tests/ResourceKeyTests.cs@v1.0.2
   - tests/SavegameBunker.Tests/StringsTests.cs#L36-L90@v1.0.2
   - src/SavegameBunker/Services/Strings.cs#L30-L90@v1.0.2
-  - .planning/RETROSPECTIVE.md@v1.0.2
   - 989cde3
 verified_by:
   - BHV-UI-016
@@ -53,4 +52,4 @@ The v2 app (Phase 7) holds each line of the checklist above as follows. Dated 20
 ## Distilled from
 
 - [UI behaviour of the main window](../behaviors/ui-main-window.md) (BHV-UI-016, BHV-UI-017: error and warning colours)
-- Commit `989cde3`; `.planning/RETROSPECTIVE.md@v1.0.2`
+- Commit `989cde3`; `RETROSPECTIVE.md` in the planning files of tag `v1.0.2`

@@ -15,7 +15,7 @@ sources:
   - tests/SavegameBunker.Tests/BackupServiceTests.cs#L1062-L1079@v1.0.2
   - SPEC.md#3-backup
   - ../sources/dotnet-zip-and-file-apis.md
-  - .planning/MILESTONE-CONTEXT.md
+  - docs/DECISIONS.md#owner-decisions-od-numbers
 ---
 
 # Archive layout
@@ -71,7 +71,7 @@ non-directory entries (`src/SavegameBunker/Services/RestoreService.cs#L249-L276@
 
 ## What v2 changes (OD12)
 
-Owner decision OD12 (`.planning/MILESTONE-CONTEXT.md` section 6) fixes the v2 layout as a requirement.
+Owner decision OD12 ([Design decisions](../../DECISIONS.md#owner-decisions-od-numbers)) fixes the v2 layout as a requirement.
 
 - Every new archive carries a manifest at the reserved path `.savegamebunker/manifest.json`. The game's files stay
   at the archive root, so restoring by hand still works as it does for a v1 archive. A payload subfolder was

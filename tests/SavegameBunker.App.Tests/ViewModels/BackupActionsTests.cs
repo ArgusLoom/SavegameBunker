@@ -468,6 +468,32 @@ public sealed class BackupActionsTests(StaHost host)
         });
     }
 
+    [Theory]
+    [InlineData("created")]
+    [InlineData("reused")]
+    [InlineData("partial")]
+    [Trait("Behavior", "BHV-UI-331")]
+    public void A_backup_too_large_to_restore_says_so_after_its_result_and_offers_its_folder(string name)
+    {
+        var recorder = new Recorder();
+        var limits = new RestoreLimits(100_000, 100_000, 32L << 30);
+        EnsureBackupResult tooLarge = name switch
+        {
+            "created" => EnsureBackupResult.Created(Ref(), [], limits),
+            "reused" => EnsureBackupResult.Reused(Ref(), [], limits),
+            _ => EnsureBackupResult.Partial(Ref(), [new UnreadablePath("a.sav", UnreadableReason.SharingViolation)], [], limits),
+        };
+
+        var plain = (SnackbarPresentation)Present(Result(name), new Recorder());
+        var warned = (SnackbarPresentation)Present(tooLarge, recorder);
+
+        string count = 100_000.ToString("N0", CultureInfo.CurrentCulture);
+        Assert.Equal(plain.Text + "\n" + Fmt(Strings.Result_TooLarge, count, count, SizeFormat.Describe(32L << 30, CultureInfo.CurrentCulture)), warned.Text);
+        Assert.Equal(Strings.Result_ShowInFolder, warned.ActionText);
+        warned.Action!();
+        Assert.Equal([Ref().FullPath], recorder.Shown);
+    }
+
     private sealed class Recorder
     {
         public List<string> Shown { get; } = [];
