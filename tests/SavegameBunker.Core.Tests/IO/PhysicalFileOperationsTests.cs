@@ -596,6 +596,21 @@ public sealed class PhysicalFileOperationsTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-RESTORE-164")]
+    public void DeleteTree_needs_no_more_stack_for_a_deep_tree()
+    {
+        // 1,500 levels fit into one path on Linux too; the small stack stands in for the many more that Windows allows.
+        string tree = _temp.Combine("deep");
+        Directory.CreateDirectory(tree + string.Concat(Enumerable.Repeat(Path.DirectorySeparatorChar + "a", 1500)));
+
+        Thread small = new(() => PhysicalFileOperations.DeleteTree(tree), maxStackSize: 128 * 1024);
+        small.Start();
+        small.Join();
+
+        Assert.False(Directory.Exists(tree));
+    }
+
+    [Fact]
     public async Task DeleteDirectory_removes_a_directory_symlink_as_a_link_and_the_outside_file_survives()
     {
         PhysicalFileOperations ops = new(TimeProvider.System);

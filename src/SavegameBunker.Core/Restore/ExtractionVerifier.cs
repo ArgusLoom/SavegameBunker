@@ -199,18 +199,16 @@ internal sealed class ExtractionVerifier(SaveFolders saveFolders, Hasher hasher,
         }
 
         // A folder of the archive exists when a file or an empty folder lies below it, or it is an empty folder itself.
-        HashSet<string> present = new(walked.EmptyDirectories, WindowsPathComparer.Instance);
+        HashSet<string> emptyOnDisk = new(walked.EmptyDirectories, WindowsPathComparer.Instance);
+        FolderTree above = new();
         foreach (string path in extracted.Keys.Concat(walked.EmptyDirectories))
         {
-            for (int cut = path.IndexOf('/', StringComparison.Ordinal); cut >= 0; cut = path.IndexOf('/', cut + 1))
-            {
-                present.Add(path[..cut]);
-            }
+            above.AddFoldersOf(path);
         }
 
         foreach (string folder in folders)
         {
-            if (!present.Contains(folder))
+            if (!emptyOnDisk.Contains(folder) && above.Find(folder) is null)
             {
                 return Fail(stagingRoot, folder + "/", "the folder is missing from the extracted folder");
             }

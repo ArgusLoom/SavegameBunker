@@ -913,3 +913,15 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 ### BHV-UI-333 — A restore says that its safety copy is too large to restore
 - **Test:** `RestoreActionsTests.A_restore_whose_safety_copy_is_too_large_to_restore_says_so_under_its_result_and_offers_that_file`, `BulkRestoreTests.The_closing_line_of_a_run_names_the_games_whose_safety_copy_is_too_large_to_restore` and `RestoreWindowTests.The_closing_line_that_names_backups_too_large_to_restore_is_whole_in_the_smallest_window` (App tests; the last at 1000 x 500)
 - **Why it matters:** Code review of 2026-12-29. The result says that the saves from before are kept as the newest backup, and that backup may be one the app refuses. For one game the snackbar gets the second line of [BHV-UI-331](#bhv-ui-331--a-backup-too-large-to-restore-says-so-under-its-result), and "Show in folder" leads to the safety copy. A restore of several games appends the line of [BHV-UI-332](#bhv-ui-332--a-run-names-the-backups-too-large-to-restore-under-its-counts) with the names of those games to its closing line. The wording is that of a backup.
+
+### BHV-UI-334 — A folder is handed to Windows as a folder
+- **Test:** `ShellPlatformTests.A_folder_is_opened_as_a_folder_also_when_a_program_of_its_name_lies_beside_it` (App tests; the start is recorded, nothing opens)
+- **Why it matters:** [SPEC.md](../../../SPEC.md#known-limits-of-the-promise), "Untrusted files": only a folder and a `.json` file are handed to Windows to open. Without a separator at the end of the path, Windows also tries the name with a program extension. The path therefore always ends with one.
+
+### BHV-UI-335 — Explorer is started by its full path
+- **Test:** `ShellPlatformTests.Explorer_is_started_by_its_full_path` (App tests; the start is recorded, nothing opens)
+- **Why it matters:** A bare program name is looked up in the current folder before the Windows folder. The app can be started from any folder, so it names the Explorer of Windows in full.
+
+### BHV-UI-336 — A restore of an incomplete backup says that files are missing
+- **Test:** `RestoreActionsTests.A_restore_of_an_incomplete_backup_says_under_its_result_that_files_are_missing` (App tests)
+- **Why it matters:** `docs/DECISIONS.md`: a partial archive that could not be read at the question is restored, and the result says it was partial. The snackbar adds: "That backup was incomplete, so files that could not be read when it was made are missing." It stands there also when the question has said it before.

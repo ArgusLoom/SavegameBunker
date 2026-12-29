@@ -675,6 +675,7 @@ Every text in the window is the accepted one, except these, which no decision ha
 | Key | Where |
 |-----|-------|
 | `Result_TooLarge`, `Bulk_TooLarge` | The "too large to restore" warning of a backup or a restore, for one game and for several (sections 4 and 9) |
+| `Restore_Result_Incomplete` | Second line of the result after a restore of an incomplete backup (section 9) |
 | `SaveFolder_Shared`, `SaveFolder_DriveRoot` | Two warnings under a save folder (section 9) |
 | `Restore_Prompt_ReplacesLink` | The restore question, when the save folder is a link |
 | `FolderChoice_Body` | "Where should backups go?" |

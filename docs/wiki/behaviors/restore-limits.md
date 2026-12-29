@@ -161,3 +161,11 @@ The flipped-byte row uses a stored entry on purpose: the file extracts without a
 ### BHV-RESTORE-163 — A restore whose safety copy is over a limit says so in its outcome
 - **Test:** `RestoreEngineTests.A_restore_whose_safety_copy_is_over_a_restore_limit_says_so` (Core tests, with lowered limits; over and within)
 - **Why it matters:** Code review of 2026-12-29. After the swap the old saves are only in the safety copy. When that copy is over a limit of the restore, the app will refuse it, so `RestoreRestored.SafetyCopyOverRestoreLimits` carries the limits that `EnsureBackup` reported. It is a note on a restore that succeeded and changes nothing about the order.
+
+### BHV-RESTORE-164 — A very deep folder tree is deleted without recursion
+- **Test:** `PhysicalFileOperationsTests.DeleteTree_needs_no_more_stack_for_a_deep_tree` (Core tests, both legs; 1,500 levels on a thread with a small stack)
+- **Why it matters:** [Untrusted archive limits](../invariants/untrusted-archive-limits.md): a small ZIP can hold thousands of nested folders. When such a restore fails, the staging folder is deleted, and a delete that calls itself once per level ends the process with a stack overflow, which no code can catch. The recovery at the next start would delete the same folder and end the same way. `DeleteTree` keeps its own stack.
+
+### BHV-RESTORE-165 — A very deep entry name costs memory in step with its length
+- **Test:** `RestoreArchiveInspectorTests.A_very_deep_name_costs_memory_in_step_with_its_length`, `The_status_check_of_an_archive_with_a_very_deep_name_does_not_use_up_the_memory` (Core tests, both legs)
+- **Why it matters:** [Untrusted archive limits](../invariants/untrusted-archive-limits.md): the status check reads the names of an archive at every start, without a click. A text per parent folder grows with the square of the depth: one name of 32,000 characters allocated 3 GB. `FolderTree` stores each folder once below its parent. No name is refused for its depth, because a backup that was written must stay restorable.

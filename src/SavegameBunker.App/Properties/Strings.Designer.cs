@@ -2425,6 +2425,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to That backup was incomplete, so files that could not be read when it was made are missing..
+        /// </summary>
+        public static string Restore_Result_Incomplete {
+            get {
+                return ResourceManager.GetString("Restore_Result_Incomplete", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to {0} wasn't restored.
         /// </summary>
         public static string Restore_Stopped_Title {

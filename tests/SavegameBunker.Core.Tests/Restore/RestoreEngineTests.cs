@@ -176,6 +176,30 @@ public sealed class RestoreEngineTests : IDisposable
         Assert.Equal(!partial, restored.ArchiveIsComplete);
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-166")]
+    public async Task A_v1_backup_named_partial_says_so_in_the_question_and_in_the_result()
+    {
+        (CatalogLoad load, StoredArchive archive) = await ArchivedAsync();
+        RemoveManifest(archive.FullPath);
+        string partial = Path.Combine(Path.GetDirectoryName(archive.FullPath)!, Path.GetFileNameWithoutExtension(archive.FullPath) + "-partial.zip");
+        File.Move(archive.FullPath, partial);
+        EngineServices engine = _world.Backup.Engine();
+        StoredArchive v1 = _world.ArchiveAt(engine, partial, archive.Game.Value);
+
+        RestoreRun run = await RestoreWorld.RestoreAsync(engine, load, v1);
+
+        Assert.False(Assert.Single(run.Prompts).ArchiveIsComplete);
+        Assert.False(Assert.IsType<RestoreRestored>(run.Outcome).ArchiveIsComplete);
+    }
+
+    // Without its manifest an archive is one of v1.
+    private static void RemoveManifest(string archivePath)
+    {
+        using ZipArchive zip = ZipFile.Open(archivePath, ZipArchiveMode.Update);
+        zip.GetEntry(ArchivePayload.ManifestEntryName)!.Delete();
+    }
+
     // Rewrites the manifest so it records one file as skipped, which is a partial archive under a complete archive's name.
     private static void MarkSkipped(string archivePath, string path)
     {

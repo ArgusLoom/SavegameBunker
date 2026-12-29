@@ -404,7 +404,7 @@ not know the reserved path: v1.0.2 restoring a v2 archive leaves `.savegamebunke
 and packs it into its next backup, whose list of files is then about another backup (*Restore* says when
 such a backup is restored).
 
-**Partial archives.** A file the backup cannot read (locked by a running game, access denied) is named
+**Partial archives.** A file the backup cannot open or read (locked by a running game, access denied) is named
 in the manifest and left out, the archive's name carries `-partial`, the result says how many files
 could not be read, and the cause is kept (access denied, sharing violation, cloud file unavailable,
 other). A partial archive stays listed and restorable by hand, but it never makes a game "backed up" and
@@ -540,7 +540,8 @@ restore never deletes an archive. The question says, in this order:
   it points to.
 - "Your current saves are backed up first. If that fails, nothing changes.", or "There are no current
   saves to back up first."
-- For an incomplete backup, that the files that could not be read when it was made will be missing.
+- For an incomplete backup, that the files that could not be read when it was made will be missing. Without a
+  list of files in the ZIP (a backup by v1), the `-partial` in its name says so.
 - For a backup with a stale list of files (below), that the list does not match and is ignored.
 
 The default button is Cancel. A restore of several games ("Restore newest backups…") asks before each game,

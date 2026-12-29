@@ -32,8 +32,8 @@ public sealed record RestoreRequest(CatalogLoad Catalog, GameId Game, StoredArch
 /// </param>
 /// <param name="ArchiveIsComplete">
 /// What the archive's manifest says, which a renamed file cannot change: false when files were skipped as it was written, so
-/// the restored folder will lack them. Null when no manifest was read: a legacy archive, or one that could not be read at
-/// the question.
+/// the restored folder will lack them. When no manifest speaks for it (a legacy archive, or one that could not be read at the
+/// question), false when its name says "partial" and otherwise null.
 /// </param>
 /// <param name="ArchiveHasStaleManifest">
 /// The archive carries a list of files that does not match its files. The engine ignores that list, so the files cannot be
@@ -65,16 +65,22 @@ public abstract class RestoreOutcome : GameOutcome
     /// is the folder that could not be cleaned up after the swap, or null when cleanup finished
     /// (RST-12). <paramref name="foundLeftovers"/> lists the sibling leftovers of this save folder that still
     /// exist after the restore (RST-10). <paramref name="safetyCopyOverRestoreLimits"/> carries the limits of the restore when
-    /// the safety copy is over one of them, so no restore of this app can bring it back.
+    /// the safety copy is over one of them, so no restore of this app can bring it back. <paramref name="archiveIsComplete"/>
+    /// is what <see cref="RestoreRestored.ArchiveIsComplete"/> says.
     /// </summary>
     public static RestoreOutcome Restored(
         BackupArchiveRef? safetyCopy,
         string? leftoverPath,
         IReadOnlyList<LeftoverFolder> foundLeftovers,
-        RestoreLimits? safetyCopyOverRestoreLimits = null)
+        RestoreLimits? safetyCopyOverRestoreLimits = null,
+        bool? archiveIsComplete = null)
     {
         ArgumentNullException.ThrowIfNull(foundLeftovers);
-        return new RestoreRestored(safetyCopy, leftoverPath, foundLeftovers) { SafetyCopyOverRestoreLimits = safetyCopyOverRestoreLimits };
+        return new RestoreRestored(safetyCopy, leftoverPath, foundLeftovers)
+        {
+            SafetyCopyOverRestoreLimits = safetyCopyOverRestoreLimits,
+            ArchiveIsComplete = archiveIsComplete,
+        };
     }
 
     /// <summary>The user declined the question; nothing was written.</summary>
@@ -156,11 +162,11 @@ public sealed class RestoreRestored : RestoreOutcome
     public IReadOnlyList<LeftoverFolder> FoundLeftovers { get; }
 
     /// <summary>
-    /// False when the restored archive's manifest records skipped files, so the folder lacks them. Null for a legacy
-    /// archive, which has no manifest. It repeats the question's answer and fills it in when the archive could only be
+    /// False when the restored archive's manifest records skipped files, so the folder lacks them, or when an archive
+    /// without a manifest of its own is named partial. Null for any other legacy archive. It repeats the question's answer and fills it in when the archive could only be
     /// read afterwards.
     /// </summary>
-    public bool? ArchiveIsComplete { get; private init; }
+    public bool? ArchiveIsComplete { get; internal init; }
 
     // What the engine knows only outside the swap: how complete the restored archive is, and whether the safety copy is too large.
     internal RestoreRestored With(bool? complete, RestoreLimits? safetyCopyOver) =>

@@ -81,6 +81,40 @@ public sealed class RestoreArchiveInspectorTests : IDisposable
         Assert.True(new FileInfo(eight).Length < 4096, "the archive holds no data of the 30 GiB it declares, so none can have been read");
     }
 
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-165")]
+    public void A_very_deep_name_costs_memory_in_step_with_its_length()
+    {
+        // The two walks over the folders of a name: the order v1 writes, and a file that is also a folder.
+        string key = string.Concat(Enumerable.Repeat("a/", 16_000)) + "save.dat";
+        FolderTree tree = new();
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        tree.AddFoldersOf(key);
+        int? found = tree.Find(key[..^9]);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(16_000, found);
+        Assert.True(allocated < 20_000_000, $"{allocated:N0} bytes for a name of {key.Length:N0} characters");
+    }
+
+    [Fact]
+    [Trait("Behavior", "BHV-RESTORE-165")]
+    public void The_status_check_of_an_archive_with_a_very_deep_name_does_not_use_up_the_memory()
+    {
+        string key = string.Concat(Enumerable.Repeat("a/", 16_000)) + "save.dat";
+        string path = ZipOf("deep.zip", [key, ArchivePayload.ManifestEntryName]);
+        Manifest manifest = Manifest.Create(ThisGame.Value, "D:/Saves", Stamp, [], [], [], []);
+        using ZipArchive zip = ZipFile.OpenRead(path);
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        OperationError? mismatch = RestoreArchiveInspector.ListMismatch(zip, manifest, path);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.NotNull(mismatch);
+        Assert.True(allocated < 50_000_000, $"{allocated:N0} bytes for a name of {key.Length:N0} characters");
+    }
+
     // ------------------------------------------------------------------ names (BHV-RESTORE-082)
 
     public static TheoryData<string, ErrorCode> RefusedNames => new()

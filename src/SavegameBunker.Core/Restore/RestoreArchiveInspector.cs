@@ -351,33 +351,27 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
     // one folder's listing depends on the file system and is not looked at.
     private static bool IsInWalkOrder(IEnumerable<string> keys)
     {
-        HashSet<string> left = new(WindowsPathComparer.Instance);
-        string[] open = [];
+        FolderTree tree = new();
+        HashSet<int> left = [];
+        List<int> open = [];
         foreach (string key in keys)
         {
-            string[] folder = key.Split('/')[..^1];
+            List<int> folder = tree.AddFoldersOf(key);
             int shared = 0;
-            while (shared < open.Length && shared < folder.Length && WindowsPathComparer.Instance.Equals(open[shared], folder[shared]))
+            while (shared < open.Count && shared < folder.Count && open[shared] == folder[shared])
             {
                 shared++;
             }
 
-            if (shared == folder.Length && shared < open.Length)
+            if (shared == folder.Count && shared < open.Count)
             {
                 return false;
             }
 
-            for (int depth = shared + 1; depth <= open.Length; depth++)
+            left.UnionWith(open.Skip(shared));
+            if (folder.Skip(shared).Any(left.Contains))
             {
-                left.Add(string.Join('/', open[..depth]));
-            }
-
-            for (int depth = shared + 1; depth <= folder.Length; depth++)
-            {
-                if (left.Contains(string.Join('/', folder[..depth])))
-                {
-                    return false;
-                }
+                return false;
             }
 
             open = folder;
@@ -504,20 +498,21 @@ internal sealed class RestoreArchiveInspector(IFileOperations files, TimeProvide
     // 'sub/' beside 'sub/file.dat' (the layout 7-Zip writes) stays usable.
     private static ArchiveInspection? CheckFileFolderClash(List<(ZipArchiveEntry Entry, string Key)> fileEntries, string path)
     {
-        Dictionary<string, string> folderOf = new(WindowsPathComparer.Instance);
+        FolderTree tree = new();
+        Dictionary<int, string> firstBelow = [];
         foreach ((_, string key) in fileEntries)
         {
-            for (int cut = key.IndexOf('/', StringComparison.Ordinal); cut >= 0; cut = key.IndexOf('/', cut + 1))
+            foreach (int folder in tree.AddFoldersOf(key))
             {
-                folderOf.TryAdd(key[..cut], key);
+                firstBelow.TryAdd(folder, key);
             }
         }
 
         foreach ((_, string key) in fileEntries)
         {
-            if (folderOf.TryGetValue(key, out string? inside))
+            if (tree.Find(key) is { } folder)
             {
-                return ArchiveInspection.Refused(Corrupt(path, $"The file '{key}' is also a folder: '{inside}' lies below it."));
+                return ArchiveInspection.Refused(Corrupt(path, $"The file '{key}' is also a folder: '{firstBelow[folder]}' lies below it."));
             }
         }
 

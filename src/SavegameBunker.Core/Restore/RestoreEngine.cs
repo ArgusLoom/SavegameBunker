@@ -306,13 +306,13 @@ internal sealed class RestoreEngine : IRestoreEngine
             : swapped;
     }
 
-    // A stale list says whether another backup was complete. For such an archive only its own name speaks: v1 marked a
-    // backup partial when it had to leave a locked file out (D-04).
+    // Without a list of its own (a v1 backup, one that could not be read yet, or a stale list, which is about another backup)
+    // only the name of the archive speaks: "-partial" says that a file had to be left out (D-04).
     private static bool? CompletenessOf(ArchiveInspection inspection, StoredArchive archive)
     {
-        if (!inspection.HasStaleManifest)
+        if (!inspection.HasStaleManifest && inspection.Manifest is { } manifest)
         {
-            return inspection.Manifest?.IsComplete;
+            return manifest.IsComplete;
         }
 
         return archive.Kind == ArchiveKind.Partial ? false : null;

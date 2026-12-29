@@ -134,7 +134,7 @@ internal sealed class ShellPlatform : IShellPlatform
             return new OpenResult(OpenOutcome.NotFound);
         }
 
-        return Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        return StartFolder(path);
     }
 
     /// <inheritdoc />
@@ -146,7 +146,7 @@ internal sealed class ShellPlatform : IShellPlatform
             case PathKind.Missing:
                 return new OpenResult(OpenOutcome.NotFound);
             case PathKind.Folder:
-                return Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                return StartFolder(path);
             case PathKind.OtherFile:
                 return ShowInExplorer(path);
         }
@@ -219,13 +219,20 @@ internal sealed class ShellPlatform : IShellPlatform
     private OpenResult StartAddress(string url, bool allowed) =>
         allowed ? _start(new ProcessStartInfo(url) { UseShellExecute = true }) : new OpenResult(OpenOutcome.NotFound);
 
+    // The separator at the end says "folder". Without it Windows also tries the name with a program extension, and a file
+    // "witcher3.exe" beside the folder "witcher3" would run instead (BHV-UI-334).
+    private OpenResult StartFolder(string path) =>
+        _start(new ProcessStartInfo(Path.TrimEndingDirectorySeparator(path) + Path.DirectorySeparatorChar) { UseShellExecute = true });
+
     // The path is one argument: Explorer gets "/select," and the path, not a string assembled from them and run by a shell.
-    private static OpenResult ShowInExplorer(string path)
+    // Explorer by its full path: by name alone, a program of that name in the current folder would come first (BHV-UI-335).
+    private OpenResult ShowInExplorer(string path)
     {
-        var info = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };
+        string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+        var info = new ProcessStartInfo(explorer) { UseShellExecute = false };
         info.ArgumentList.Add("/select,");
         info.ArgumentList.Add(path);
-        OpenResult result = Start(info);
+        OpenResult result = _start(info);
         return result.Outcome == OpenOutcome.Opened ? new OpenResult(OpenOutcome.OpenedInExplorer) : result;
     }
 

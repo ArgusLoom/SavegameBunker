@@ -107,10 +107,12 @@ internal sealed class RestoreActions
             restored: restored => restored.SafetyCopy is { } safety
                 ? new SnackbarPresentation(
                     Format(Strings.Restore_Result_Done, culture, target.Name, Date(target, culture))
+                        + Incomplete(restored)
                         + (restored.SafetyCopyOverRestoreLimits is { } limits ? "\n" + TooLargeWarning.One(limits, culture) : string.Empty),
                     Strings.Result_ShowInFolder,
                     () => showInFolder(safety.FullPath))
-                : new SnackbarPresentation(Format(Strings.Restore_Result_DoneNoCopy, culture, target.Name, Date(target, culture))),
+                : new SnackbarPresentation(
+                    Format(Strings.Restore_Result_DoneNoCopy, culture, target.Name, Date(target, culture)) + Incomplete(restored)),
             declined: _ => NoPresentation.Instance,
             stopped: stopped => new DialogPresentation(Dialog(
                 Format(Strings.Restore_Stopped_Title, culture, target.Name),
@@ -124,6 +126,10 @@ internal sealed class RestoreActions
                     [Format(Strings.Restore_Pending, culture, target.Name)]))
                 : NoPresentation.Instance);
     }
+
+    // The question may not have said it: an archive that could not be read then is judged after the restore (docs/DECISIONS.md).
+    private static string Incomplete(RestoreRestored restored) =>
+        restored.ArchiveIsComplete == false ? "\n" + Strings.Restore_Result_Incomplete : string.Empty;
 
     /// <summary>The paragraphs that say why a restore was stopped before it changed anything: the safety copy could not be made, and why.</summary>
     public static IReadOnlyList<string> StoppedLines(RestoreStopped stopped)

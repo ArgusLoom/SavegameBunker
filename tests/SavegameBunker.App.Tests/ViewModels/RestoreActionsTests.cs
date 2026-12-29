@@ -354,6 +354,24 @@ public sealed class RestoreActionsTests(StaHost host)
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-UI-336")]
+    public async Task A_restore_of_an_incomplete_backup_says_under_its_result_that_files_are_missing()
+    {
+        FakeEngine engine = Games(("alpha", "Alpha Quest"));
+        engine.RestoreResult = _ => RestoreOutcome.Restored(null, null, [], archiveIsComplete: false);
+        (ShellViewModel shell, ManualDispatcher ui, FakeDialogs dialogs, _) = Create(engine);
+        await SettleAsync(shell, ui, engine);
+        shell.Rows.SelectedRow = shell.Rows.Rows[0];
+        dialogs.Answer = _ => RestorePromptText.RestoreId;
+
+        shell.RestoreCommand.Execute(null);
+        await ListedAsync(shell, ui);
+        await DrainAsync(shell, ui, engine);
+
+        Assert.Equal(Fmt(Strings.Restore_Result_DoneNoCopy, "Alpha Quest", Date(Newest)) + "\n" + Strings.Restore_Result_Incomplete, shell.Snackbar.Text);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-UI-172")]
     public async Task A_restore_that_had_no_saves_to_protect_does_not_claim_the_current_saves_were_backed_up()
     {

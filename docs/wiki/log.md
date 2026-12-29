@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-29] review | second code review and hardening before 2.0.0
+
+New: BHV-BACKUP-365 (`behaviors/backup-engine.md`), BHV-RESTORE-164 and 165 (`behaviors/restore-limits.md`), BHV-RESTORE-166 (`behaviors/restore-safety-backup.md`), BHV-UI-334 to 336 (`behaviors/ui-shell.md`). BHV-RESTORE-071 names the rule for an archive without a manifest. The guide no longer asks GitHub for its version when it is opened.
+
 ## [2026-12-29] update | no tracked file depends on the planning folder
 
 The `sources:` entries and links that pointed into the planning folder now point to `docs/UI-SPEC.md`, `docs/DECISIONS.md` or a wiki page, or are dropped where they were only history. Citations of v1.0.2 planning files name the file and the tag. The lint no longer accepts a planning path as a source. Older entries of this log name planning files as history. `last_verified` is unchanged on pages where only references moved.

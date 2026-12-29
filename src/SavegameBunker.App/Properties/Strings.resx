@@ -1152,6 +1152,10 @@
     <value>Restored {0} from {1}. Your saves from before the restore are kept as the newest backup.</value>
     <comment>Snackbar after a restore that protected the current saves; {0} is the game, {1} the date of the backup (UI-SPEC section 9).</comment>
   </data>
+  <data name="Restore_Result_Incomplete" xml:space="preserve">
+    <value>That backup was incomplete, so files that could not be read when it was made are missing.</value>
+    <comment>Second line of the snackbar after a restore of an incomplete backup (UI-SPEC section 9). Draft.</comment>
+  </data>
   <data name="Restore_Result_DoneNoCopy" xml:space="preserve">
     <value>Restored {0} from {1}.</value>
     <comment>Snackbar after a restore that had no current saves to protect (UI-SPEC section 9, G4).</comment>
