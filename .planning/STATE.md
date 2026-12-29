@@ -5,17 +5,17 @@ milestone_name: Architecture rebuild
 current_phase: 09
 current_phase_name: Cutover
 status: executing
-stopped_at: Completed 09-11-PLAN.md
-last_updated: "2026-12-28T23:38:00.523Z"
+stopped_at: Completed 09-12-PLAN.md
+last_updated: "2026-12-29T00:26:27.680Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: 0a0788c7fb5ff117816e10849cf16fb973f56188
+state_head: 3d2426fc52398b99132c5efd7e3a752bbbee20a8
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 106
-  percent: 97
+  completed_plans: 107
+  percent: 98
 ---
 
 # Project State
@@ -30,14 +30,14 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 12 of 15
+Plan: 13 of 15
 Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [█████████░] 97% of phases
+Progress: [█████████░] 98% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
@@ -274,6 +274,8 @@ v2.0 Phase 2 (Skeleton and contracts) planning decisions (RESEARCH open question
 - [Phase 09]: German guide shows the SmartScreen words of a German Windows with the English ones in brackets, and the app's example date in German form
 - [Phase 09]: v1 is deleted; the self-tests of ContractCompleteness moved from the V1 project to ContractCompletenessV2Tests (09-11)
 - [Phase 09]: FixtureGen and V1Driver are not part of the tag v1.0.2: after 09-11 they exist only in the history of dev/refactoring, which the D-02 history options would condense (09-11, for 09-13)
+- [Phase 09]: 09-12: the owner file recommends squashing the history into seven ranges and keeping origin/dev/refactoring
+- [Phase 09]: 09-12: missing safety-copy and incomplete marks in the backup list are put to the owner, not added
 
 ## Pending Todos
 
@@ -506,8 +508,8 @@ None open. [Phase 02, Item 11] (restore picker delete confirmation hidden behind
 
 ## Session
 
-**Last Date:** 2026-12-28T23:37:56.414Z
-**Stopped At:** Completed 09-11-PLAN.md
+**Last Date:** 2026-12-29T00:26:22.843Z
+**Stopped At:** Completed 09-12-PLAN.md
 **Resume File:** None
 
 ## Operator Next Steps
@@ -630,3 +632,4 @@ v2.0: no plans executed yet. v1.0.1 (archived):
 | Phase 09 P09 | 10min | 2 tasks | 11 files |
 | Phase 09 P10 | 6min | 2 tasks | 11 files |
 | Phase 09 P11 | 45min | 2 tasks | 159 files |
+| Phase 09 P12 | 50min | 3 tasks | 2 files |
