@@ -626,7 +626,7 @@
   </data>
   <data name="Band_Drive_Missing" xml:space="preserve">
     <value>The backup folder {0} isn't there. A backup creates it, or choose another backup folder.</value>
-    <comment>Band caption of a backup folder that is missing on a connected drive; {0} is its path (UI-SPEC section 16, PA-14).</comment>
+    <comment>Band caption of a backup folder that is missing on a connected drive; {0} is its path (PA-14).</comment>
   </data>
   <data name="Band_ChooseFolder" xml:space="preserve">
     <value>Choose backup folder…</value>
@@ -938,7 +938,7 @@
   </data>
   <data name="Result_TooLarge" xml:space="preserve">
     <value>This backup is too large for the app to restore (limit: {0} files, {1} empty folders, {2}). You can unzip it by hand.</value>
-    <comment>Second line of the snackbar when the backup, or the safety copy of a restore, is over a limit of the restore: {0} the most files, {1} the most empty folders, {2} the most bytes, already formatted (BHV-UI-331, BHV-UI-333). Draft, the owner asked for the warning and not for these words.</comment>
+    <comment>Second line of the snackbar when the backup, or the safety copy of a restore, is over a limit of the restore: {0} the most files, {1} the most empty folders, {2} the most bytes, already formatted (BHV-UI-331, BHV-UI-333).</comment>
   </data>
   <data name="Result_Nothing_Missing" xml:space="preserve">
     <value>{0} has no save folder yet, so there was nothing to back up.</value>
@@ -962,7 +962,7 @@
   </data>
   <data name="FolderChoice_Body" xml:space="preserve">
     <value>SavegameBunker keeps a copy of every game's saves in this folder. You can change it later in Settings.</value>
-    <comment>Body of the first-backup dialog (artboard 42). Draft wording taken from the artboard; 07-13 confirms it.</comment>
+    <comment>Body of the first-backup dialog (artboard 42).</comment>
   </data>
   <data name="FolderChoice_Note" xml:space="preserve">
     <value>A second drive is the better place: an external or USB drive keeps your backups if this PC's drive fails.</value>
@@ -1082,7 +1082,7 @@
   </data>
   <data name="Bulk_TooLarge" xml:space="preserve">
     <value>Too large for the app to restore (limit: {1} files, {2} empty folders, {3}). You can unzip these backups by hand: {0}</value>
-    <comment>Line of the verdict band under the counts of a run when a backup of it is over a limit of the restore, and second line of the closing snackbar of a restore of several games when a safety copy is: {0} the names of those games, {1} the most files, {2} the most empty folders, {3} the most bytes (BHV-UI-332, BHV-UI-333). The names stand last, so a long list cuts only itself. Draft, the owner asked for the warning and not for these words.</comment>
+    <comment>Line of the verdict band under the counts of a run when a backup of it is over a limit of the restore, and second line of the closing snackbar of a restore of several games when a safety copy is: {0} the names of those games, {1} the most files, {2} the most empty folders, {3} the most bytes (BHV-UI-332, BHV-UI-333). The names stand last, so a long list cuts only itself.</comment>
   </data>
   <data name="Band_Dismiss" xml:space="preserve">
     <value>×</value>
@@ -1114,7 +1114,7 @@
   </data>
   <data name="Restore_Prompt_ReplacesLink" xml:space="preserve">
     <value>The save folder {0} is a link, so the folder it points to, {1}, is replaced.</value>
-    <comment>Line of the restore question when the save folder is a link; {0} is the save folder, {1} the folder the swap acts on. Phase 7 draft.</comment>
+    <comment>Line of the restore question when the save folder is a link; {0} is the save folder, {1} the folder the swap acts on.</comment>
   </data>
   <data name="Restore_Prompt_Incomplete" xml:space="preserve">
     <value>This backup is incomplete: some files could not be read when it was made, so they will be missing after the restore.</value>
@@ -1154,7 +1154,7 @@
   </data>
   <data name="Restore_Result_Incomplete" xml:space="preserve">
     <value>That backup was incomplete, so files that could not be read when it was made are missing.</value>
-    <comment>Second line of the snackbar after a restore of an incomplete backup (UI-SPEC section 9). Draft.</comment>
+    <comment>Second line of the snackbar after a restore of an incomplete backup (UI-SPEC section 9).</comment>
   </data>
   <data name="Restore_Result_DoneNoCopy" xml:space="preserve">
     <value>Restored {0} from {1}.</value>
@@ -1350,7 +1350,7 @@
   </data>
   <data name="Close_Recovery_Body" xml:space="preserve">
     <value>It is finishing an interrupted restore. This takes a few seconds; closing now could leave the folder half-written.</value>
-    <comment>Body of the notice when the window is closed while the start-up recovery works (UI-SPEC section 16, PA-23).</comment>
+    <comment>Body of the notice when the window is closed while the start-up recovery works (PA-23).</comment>
   </data>
   <data name="Dialog_NotLoaded_Title" xml:space="preserve">
     <value>The games list couldn't be loaded</value>
@@ -1598,11 +1598,11 @@
   </data>
   <data name="SaveFolder_Shared" xml:space="preserve">
     <value>{0} already uses this folder, a folder in it or one around it. A restore of one game can replace the saves of the other.</value>
-    <comment>Warning under a save folder that can be used and that another game of the list uses too, or that overlaps its save folder; {0} is that game. Draft for the owner to confirm.</comment>
+    <comment>Warning under a save folder that can be used and that another game of the list uses too, or that overlaps its save folder; {0} is that game.</comment>
   </data>
   <data name="SaveFolder_DriveRoot" xml:space="preserve">
     <value>This is the top of a drive or share. Backups work, but nothing can be restored to it.</value>
-    <comment>Warning under a save folder that is the root of a drive. Draft for the owner to confirm.</comment>
+    <comment>Warning under a save folder that is the root of a drive.</comment>
   </data>
   <data name="SaveFolder_WholeFolder" xml:space="preserve">
     <value>This is a whole Windows folder, not the folder of one game. A restore replaces everything in it.</value>

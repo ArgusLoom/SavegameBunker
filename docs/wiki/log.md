@@ -4,7 +4,7 @@ Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is 
 
 ## [2026-12-29] update | wording that spoke of the rebuild as unfinished
 
-`about.md` and `behaviors/ui-acceptance-script.md` no longer describe the exit gate and the draft texts as ahead. No behaviour entry changed.
+`about.md` and `behaviors/ui-acceptance-script.md` no longer describe the exit gate and the draft texts as ahead. The owner confirmed the last seven draft texts; two tests lost "draft" from their names (`behaviors/ui-shell.md`). No behaviour changed.
 
 ## [2026-12-29] update | About names the copyright without a year
 

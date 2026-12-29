@@ -154,7 +154,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Why it matters:** APP-12. "3 minutes ago" is wrong after a quiet hour. A timer on the injected clock posts one refresh a minute to the UI thread, which rewords the list and the pane from the times they already hold; it checks no game and reads no disk.
 
 ### BHV-UI-137 — A disconnected drive and a missing folder are different bands
-- **Test:** `VerdictBandViewModelTests.A_folder_missing_on_a_connected_drive_uses_the_draft_text_with_its_path` (App tests; `An_offline_drive_names_a_share_by_its_root...` and `Drive_missing_names_the_drive...` sit beside it)
+- **Test:** `VerdictBandViewModelTests.A_folder_missing_on_a_connected_drive_uses_its_own_text_with_its_path` (App tests; `An_offline_drive_names_a_share_by_its_root...` and `Drive_missing_names_the_drive...` sit beside it)
 - **Why it matters:** PA-14. An offline drive names the drive and asks to connect it or choose another folder; a folder that is missing on a connected drive says that a backup creates it, because the backup is still possible when there is save data. Then the band offers "Back up n games" in place of Check again, which could only find the same again (`StatusSweepTests.While_the_backup_folder_is_missing_the_band_backs_up_every_game_with_saves_in_one_run`); the startup reminder stays away.
 
 ### BHV-UI-138 — Refresh during a sweep checks every game of the new list again
@@ -415,7 +415,7 @@ to plan 07-01 and 110 to 119 to plan 07-05; plan 07-06 to 120 to 139, and plan 0
 - **Why it matters:** RST-08, PA-23, PA-26. Nothing was decided, so the next start asks again. A cancelled question ends as Not now and nothing more is asked or run; closing the window while a question is open is the same and the window closes.
 
 ### BHV-UI-192 — An unreadable journal and a journals folder that cannot be listed are said in plain words and change nothing
-- **Test:** `RecoveryFlowTests.An_unreadable_journal_says_so_names_no_game_and_opens_the_journals_folder` (and `RecoveryFlowTests.A_journals_folder_that_cannot_be_listed_gets_one_notice_with_its_path_and_the_start_goes_on`, `RecoveryEngineTests.An_unreadable_journal_is_reported_with_the_draft_text_and_left_untouched_and_Open_folder_opens_the_journals_folder`)
+- **Test:** `RecoveryFlowTests.An_unreadable_journal_says_so_names_no_game_and_opens_the_journals_folder` (and `RecoveryFlowTests.A_journals_folder_that_cannot_be_listed_gets_one_notice_with_its_path_and_the_start_goes_on`, `RecoveryEngineTests.An_unreadable_journal_is_reported_with_its_text_and_left_untouched_and_Open_folder_opens_the_journals_folder`)
 - **Why it matters:** RST-07, D-07. A journal that cannot be read names no game: the queue has no current game while it is asked, Open folder opens the journals folder and no row is disabled. A folder that cannot be listed gets one notice that names it, with no question per entry, and the start goes on.
 
 ### BHV-UI-193 — Folders that earlier restores left behind are warnings in the pane of their game, with no dialog
