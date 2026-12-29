@@ -95,6 +95,12 @@ accepted commit: 56e47d06b9149ce667352a042f7b0711411d032b
 
 The owner walked A1 to A8 on 2026-12-29 on the exe of this commit and answered each with ok, A4 with one remark for a later version. The README picture changed afterwards on the owner's wish; the README is not part of the download.
 
+source commit: e131b2c0d430c6d06702b2961d69ca14971102f3
+candidate commit: a927d68347f1b4f82ffcb0ca891c3006944baff0
+tree: 86621c2929d3251ac85c10fca5b0f6b0ca60f991
+
+The candidate is the local branch `cutover/main-candidate`, not pushed. Its tree is that of the source commit without `.planning/` and with three more lines in `.gitignore`, as decided in B1; so the two tree hashes differ by exactly that. The dry run of the source commit (`release.yml` run 52508706655) is green; its zip differs from the accepted one in the exe only, which carries the commit hash.
+
 ## Part A: a short re-run on the packed exe (about fifteen minutes)
 
 The exe is the one of the dry run above, in `TestResults/09-13-dry-1/release-binaries/` of the repository (not tracked; keep the folder until you have walked this part). Pick an empty folder on a local drive, write it for `<test folder>` and run in PowerShell 7 (`pwsh`) from the repository root. It makes `<test folder>/phase9` with the unzipped app in `app`, save folders, a backup folder, the folder `Delta saves` and two games lists: `three.json` (Alpha, Bravo, Charlie; Charlie has no save folder) and `old.json` (Fixture Game, with a backup 1.0.2 made of saves it had restored from a version 2 backup).

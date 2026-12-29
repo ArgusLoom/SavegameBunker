@@ -6,16 +6,16 @@ current_phase: 09
 current_phase_name: Cutover
 status: executing
 stopped_at: Completed 09-12-PLAN.md
-last_updated: "2026-12-29T00:26:27.680Z"
+last_updated: "2026-12-29T11:23:46.145Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 09 execution started
-state_head: 39d8ba29c44b1533c3db8e5c3ee54b9c7afb082c
+state_head: e131b2c0d430c6d06702b2961d69ca14971102f3
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 110
-  completed_plans: 107
-  percent: 98
+  completed_plans: 108
+  percent: 99
 ---
 
 # Project State
@@ -30,14 +30,14 @@ See: `.planning/PROJECT.md` (updated 2026-12-16)
 ## Current Position
 
 Phase: 09 (Cutover) — EXECUTING
-Plan: 13 of 15
+Plan: 14 of 15
 Status: In progress
 Last activity: 2026-12-28 — Phase 09 execution started
 (`70f6273`, `11887e8`: a busy folder switch is said, closing does not wait for the re-run check, timed-out
 settings no longer overwrite the file); wiki and SPEC (`a901839`); `.planning/codebase/` rewritten for v2.
 Before that: `ShellViewModel` split into `ShellStartup` and `ShellActions` (`e765d94`, `3947fc1`).
 
-Progress: [█████████░] 98% of phases
+Progress: [█████████░] 99% of phases
 V2 acceptance: 354 of 357 `_V2` results pass (99 %), the milestone's progress metric (ROADMAP "Progress metric"); Phase 5 exit, measured on the Windows dev host on 2026-12-16, the other 3 are platform skips, none pending (315 of 357 on the Linux leg, all other results platform skips)
 Also planned: Phase 08 (Remaining UI) — 18 plans
 
