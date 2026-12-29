@@ -216,7 +216,8 @@ public sealed class ArchiveStore
     }
 
     // The manifest's creation time, or null when there is none to be had now. One attempt with no wait: a held archive must not
-    // hold up the list. Only a real answer is remembered.
+    // hold up the list. Only a real answer is remembered. A list that does not fit its archive is about another backup (a v1
+    // backup over restored saves, D-04), so its time says nothing about this one: the answer is "none".
     private async Task<DateTime?> ReadCreatedUtcAsync(Listed file)
     {
         (string, long, DateTime) key = (file.FullPath, file.Length, file.LastWriteUtc);
@@ -244,8 +245,11 @@ public sealed class ArchiveStore
                         return null;
                     }
 
-                    _created[key] = read.Value?.CreatedUtc;
-                    return read.Value?.CreatedUtc;
+                    DateTime? made = read.Value is { } manifest && RestoreArchiveInspector.ListMismatch(zip, manifest, file.FullPath) is null
+                        ? manifest.CreatedUtc
+                        : null;
+                    _created[key] = made;
+                    return made;
                 }
             }
         }

@@ -323,6 +323,28 @@ public sealed class ArchiveStoreTests : IDisposable
     }
 
     [Fact]
+    [Trait("Behavior", "BHV-BACKUP-364")]
+    public void A_v1_backup_with_a_stale_list_is_ordered_by_its_file_time_and_not_by_the_time_its_list_names()
+    {
+        // The repeated hour: version 1 wrote a backup, and 20 minutes later, after the clock went back, one of restored saves.
+        _clock.SetUtcNow(new DateTimeOffset(2027, 1, 11, 0, 0, 0, TimeSpan.Zero));
+        string before = PlaceFixture("v1", "plain.zip", "2027-01-10_025000.zip");
+        string stale = PlaceFixture("v1-over-v2", "changed-flat.zip", "2027-01-10_021000.zip");
+        File.SetLastWriteTimeUtc(before, new DateTime(2027, 1, 10, 0, 50, 0, DateTimeKind.Utc));
+        File.SetLastWriteTimeUtc(stale, new DateTime(2027, 1, 10, 1, 10, 0, DateTimeKind.Utc));
+        FaultInjectingFileOperations files = new(new PhysicalFileOperations(_clock), FaultPlan.None);
+        ArchiveStore store = new(files, _clock);
+
+        ArchiveListing listing = store.List(Root, Game);
+        int opened = files.OpenedForRead.Count;
+        ArchiveListing again = store.List(Root, Game);
+
+        Assert.Equal([stale, before], listing.Archives.Select(a => a.FullPath));
+        Assert.Equal([stale, before], again.Archives.Select(a => a.FullPath));
+        Assert.Equal(opened, files.OpenedForRead.Count);
+    }
+
+    [Fact]
     [Trait("Behavior", "BHV-BACKUP-334")]
     public async Task File_times_a_sync_reset_do_not_change_the_order_because_the_manifests_decide()
     {

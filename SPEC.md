@@ -498,7 +498,8 @@ their time and size. The archive file's last-write time (UTC) and the time stamp
 newest. Where the two give different orders (a zone change or the repeated hour of daylight saving time
 bends the stamp; a sync client, unpacking or a new PC resets the file time), an archive whose stamp and
 file time lie more than a day apart counts by its stamp, and any other by the creation time in its
-manifest, or by its file time without a readable manifest. An archive dated more than a day after the PC's
+manifest, or by its file time without a readable manifest or with a list of files that does not fit the
+archive (a v1 backup over restored saves, see *Restore*: that list is about another backup). An archive dated more than a day after the PC's
 clock was made with a wrong clock and is listed last. "Restore…" on a backup restores exactly that one.
 "Restore newest backup…" and Ctrl+R take the newest backup that is neither partial nor a `-pre-restore`
 copy of v1.
