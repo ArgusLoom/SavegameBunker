@@ -33,7 +33,7 @@ One row for each point of section 5 of the milestone context. "Run above" is the
 |---|---|---|---|
 | M1 | The acceptance suite passes against `V2Driver` (and passed against `V1Driver` until phase 5) | Run above: Acceptance 423 passed, 0 failed; V2 progress 356 of 359, the other 3 are skips the gate allows. The V1 adapter passed its last run before 09-11 deleted it (`09-11-SUMMARY.md`: 375 results, 0 failed) | met |
 | M2 | Wiki lint clean with the exit-gate rules | `scripts/lint-wiki.ps1` above, `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`; CI `wiki-lint` for `56e47d0` | met |
-| M3 | The UI acceptance script passes completely against the current copy; every UI pitfall has an App test or a dated deferral | Script: 66 items, 53 answered in `07-UAT.md` and 13 in `08-UAT.md`. UIA-036 stands there as `fail`: its gap G-08-3 was fixed, the item was not walked again. Commit `746d6cd` (14 fixes) came after both walk-throughs. Pitfalls: table below | **open: part A of this file** |
+| M3 | The UI acceptance script passes completely against the current copy; every UI pitfall has an App test or a dated deferral | Script: 66 items, 53 answered in `07-UAT.md` and 13 in `08-UAT.md`. UIA-036 stands there as `fail`: its gap G-08-3 was fixed, the owner walked it again in part A (A1, pass). Commit `746d6cd` (14 fixes) came after both walk-throughs. Pitfalls: table below | met: part A walked on 2026-12-29 |
 | M4 | Every guarantee of the Backup and Restore sections of `SPEC.md` has a test; restore is covered for every crash point; the recovery drill passes | Table below; `RestoreCrashSweepTests.Every_fault_of_a_restore_over_a_live_folder_recovers_without_losing_a_save`, `RecoveryCrashSweepTests.Every_fault_of_a_recovery_action_lands_in_a_row_the_next_recovery_settles`, `RecoveryDrillTests` (all passed in the run above) | met |
 | M5 | The two named cases pass in the normal flow | (1) `RestoreContract.A_newest_backup_with_a_matching_manifest_and_a_corrupt_payload_is_never_the_safety_copy` and `ReuseTests.A_matching_manifest_over_a_corrupt_payload_is_never_reused_and_the_archive_is_kept`; (2) `RestoreContract.Restore_with_saves_only_in_an_unreadable_subfolder_stops_before_the_swap` | met |
 | M6 | The upgrade drill passes: a real v1 backup folder is listed and restored, also after a change of backup root | `UpgradeDrillTests.A_v1_backup_folder_is_listed_and_restored_and_stays_usable_after_a_move_to_a_new_folder`; `07-UAT.md` section 6 (`pass`) | met |
@@ -91,7 +91,9 @@ One row for each point of section 5 of the milestone context. "Run above" is the
 - Close any other copy of the app first: a second copy is turned away.
 - **What the app will remember afterwards.** The app will keep the test list as the last games list, and the place of the window. Opening your own games list once and closing the app sets both back.
 
-accepted commit: pending
+accepted commit: 56e47d06b9149ce667352a042f7b0711411d032b
+
+The owner walked A1 to A8 on 2026-12-29 on the exe of this commit and answered each with ok, A4 with one remark for a later version. The README picture changed afterwards on the owner's wish; the README is not part of the download.
 
 ## Part A: a short re-run on the packed exe (about fifteen minutes)
 
@@ -170,17 +172,17 @@ date: 2026-12-29
 
 Look at `docs/screenshot.png` (light) and `docs/screenshot-dark.png` (dark) and read `README.md`, which shows the light one. Both come from one start of the app with the same invented games. Both show German month names and decimal commas, and the free-space figure was removed from the status bar of both.
 
-result: pending
-observed: owner's words (German): "bild in readme MUSS dark theme haben, ändern"; changed on 2026-12-29, the README now shows `docs/screenshot-dark.png`. The rest of this item is still open.
-date:
+result: pass
+observed: owner's words (German): "bild in readme MUSS dark theme haben, ändern"; changed on 2026-12-29, the README now shows `docs/screenshot-dark.png`. Then: "A7 ok".
+date: 2026-12-29
 
 ### A8. One page of each guide
 
 Open `<test folder>/phase9/app/help/en/index.html` and `help/de/index.html`. On each start page switch the theme once between light and dark with the theme button at the top: the picture follows. The button also has a "system" step, so the first press may change nothing; press again. Then read one how-to page of each and switch the language once.
 
-result: pending
-observed:
-date:
+result: pass
+observed: owner's words (German): "A8 ok"
+date: 2026-12-29
 
 Not in part A: the recovery after an interrupted restore (UIA-056). Your walk of it in `07-UAT.md` counts, and the crash and drill tests cover it (rows R13 and R14 above).
 
