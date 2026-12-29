@@ -55,7 +55,7 @@ public enum RecoveryRow
     JournalConflict,
 }
 
-/// <summary>What the user may choose at a prompted row (RST-08 wording is Phase 7).</summary>
+/// <summary>What the user may choose at a prompted row (RST-08; the App words it).</summary>
 public enum RecoveryChoice
 {
     /// <summary>Move the staging folder in. The old folder is deleted only when the safety archive provably holds it.</summary>
@@ -107,7 +107,7 @@ public enum PutOldBackSource
 /// <param name="PutOldBackFrom">Set exactly when <paramref name="Choices"/> holds <see cref="RecoveryChoice.PutOldBack"/>.</param>
 /// <param name="PreviousSavesAreSafe">
 /// True when the journal is valid, no presence is unknown, the safety archive is verified, and either no aside folder
-/// exists or the one present is covered by the archive. Phase 7 words its prompt from it.
+/// exists or the one present is covered by the archive. The App words its prompt from it.
 /// </param>
 public sealed record RecoveryDecision(
     RecoveryRow Row,

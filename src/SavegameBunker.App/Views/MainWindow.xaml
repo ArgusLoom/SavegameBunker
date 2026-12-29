@@ -137,7 +137,7 @@
             </Style.Triggers>
         </Style>
 
-        <!--  The Settings menu (UI-SPEC section 7): the entries whose flows exist in this plan; the others join with their plans.  -->
+        <!--  The Settings menu (UI-SPEC section 7).  -->
         <ContextMenu
             x:Key="SettingsMenu"
             x:Shared="False"

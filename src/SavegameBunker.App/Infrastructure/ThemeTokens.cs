@@ -12,7 +12,7 @@ namespace SavegameBunker.App.Infrastructure;
 /// </summary>
 /// <remarks>
 /// The accent is the token's own indigo, not the Windows accent colour: the brand colour is the same on every
-/// machine. A high-contrast theme takes the dark column here; its own palette is not part of this plan.
+/// machine. A high-contrast theme takes the dark column here; it has no palette of its own.
 /// </remarks>
 internal static class ThemeTokens
 {

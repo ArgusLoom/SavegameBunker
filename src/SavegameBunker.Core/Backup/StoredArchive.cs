@@ -5,7 +5,7 @@ namespace SavegameBunker.Core.Backup;
 /// <summary>
 /// One archive file in a game's archive folder, as the listing sees it. It exists because a hand-renamed
 /// <c>.zip</c> has no <see cref="ArchiveName"/> (RESEARCH F4) but is still listed and still restorable
-/// (BAK-11), so Phase 5's <c>RestoreRequest</c> must accept this type, not a parsed name.
+/// (BAK-11), so <c>RestoreRequest</c> accepts this type, not a parsed name.
 /// </summary>
 /// <remarks>
 /// A listing opens no archive, so there is no manifest flag here: whether an archive is v2 is learned by

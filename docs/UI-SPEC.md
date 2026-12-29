@@ -549,7 +549,7 @@ scrolling stay available while something runs.
   "‹n› months ago"; after that "over a year ago". Singular forms where n is 1. A time ahead of the clock is
   shown as a date.
 - **Absolute date** appears only next to a relative one (backups list, restore question): the month as a short
-  name and the time, in the order of the user's short date ("25 Nov 2026, 21:14").
+  name and the time, in the order of the user's short date ("25 Nov 2027, 21:14").
 - Relative times refresh once a minute while the window is open.
 - **Sizes:** KB, MB, GB, TB (steps of 1024) with one decimal below 10 ("4.7 MB"), none above ("640 MB"); a
   folder that is not empty shows at least "0.1 KB". **Counts** use the culture's thousands separator.
@@ -670,7 +670,7 @@ Find games reasons have other words or layout than sections 6, 9 and 10.
 ## 16. Texts still marked as draft
 
 Every text in the window is the accepted one, except these, which no decision has confirmed. All are in
-`Strings.resx`. Its comments still say "draft" on many other keys; those were accepted on 2026-12-28.
+`Strings.resx`. Their comments there say "draft".
 
 | Key | Where |
 |-----|-------|

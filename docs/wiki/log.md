@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-29] update | wording that spoke of the rebuild as unfinished
+
+`about.md` and `behaviors/ui-acceptance-script.md` no longer describe the exit gate and the draft texts as ahead. No behaviour entry changed.
+
 ## [2026-12-29] update | About names the copyright without a year
 
 Owner decision: the build date beside it already names the year. BHV-UI-226 (`behaviors/ui-shell.md`) and the acceptance script follow; the license names 2027.

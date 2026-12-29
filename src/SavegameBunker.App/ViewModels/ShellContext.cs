@@ -4,7 +4,7 @@ using SavegameBunker.Core.Catalog;
 namespace SavegameBunker.App.ViewModels;
 
 /// <summary>
-/// The shell services a flow of Phase 8 works with, in one bundle, so that no new flow widens the constructor of
+/// The shell services a flow works with, in one bundle, so that no new flow widens the constructor of
 /// <see cref="ShellStartup"/> or <see cref="ShellActions"/>. <see cref="ShellViewModel"/> builds it once. A member is added when a flow
 /// first needs it.
 /// </summary>

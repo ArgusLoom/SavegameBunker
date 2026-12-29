@@ -18,7 +18,7 @@ This file describes version 2. The text that describes version 1.0.x is `SPEC.md
   so the round trip is the core feature and ships as one unit.
 - Every action works regardless of whether the game is currently installed. Save data outlives an
   uninstall, and archiving the saves of a game you just removed is a primary use case.
-- No cloud sync, no auto-update, no localization (UI text language doesn't matter, code/comments in English).
+- No cloud sync, no auto-update, no localization (the window is in English).
 
 ## Tech Stack
 - .NET 10 (LTS, pinned by `global.json`), C#

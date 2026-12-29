@@ -110,14 +110,14 @@ public sealed class CiWorkflowTests
     }
 
     [Fact]
-    public void Both_jobs_fail_when_the_gate_script_is_missing_on_dev_refactoring()
+    public void Both_jobs_fail_when_the_gate_script_is_missing_on_any_branch()
     {
         IReadOnlyList<string> lines = WorkflowLines();
 
         foreach (string job in new[] { WindowsJob, LinuxJob })
         {
             IReadOnlyList<string> block = JobBlock(lines, job);
-            Assert.Contains(block, line => line.Contains("hashFiles('scripts/check-test-skips.ps1') == ''", StringComparison.Ordinal));
+            Assert.Contains("        if: hashFiles('scripts/check-test-skips.ps1') == ''", block);
             Assert.Contains(block, line => line.Contains("hashFiles('scripts/check-test-skips.ps1') != ''", StringComparison.Ordinal));
         }
     }

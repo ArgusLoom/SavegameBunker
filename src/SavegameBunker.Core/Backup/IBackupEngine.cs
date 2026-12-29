@@ -3,9 +3,8 @@ using SavegameBunker.Core.Progress;
 namespace SavegameBunker.Core.Backup;
 
 /// <summary>
-/// The backup side of the engine the UI uses (ARCHITECTURE 9). Phase 2 declares the one member whose
-/// shape is already fixed; listing, verifying, relocating and deleting archives are added, with their
-/// implementations, in phases 4, 7 and 8.
+/// The backup side of the engine the UI uses (ARCHITECTURE 9). It has one member; listing,
+/// verifying, relocating and deleting archives are services of their own on <see cref="EngineServices"/>.
 /// </summary>
 public interface IBackupEngine
 {
