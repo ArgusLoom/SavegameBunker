@@ -159,6 +159,10 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     [ObservableProperty]
     public partial string? Caption { get; private set; }
 
+    /// <summary>A warning about the backups of the run that just ended, under the caption, or null.</summary>
+    [ObservableProperty]
+    public partial string? Note { get; private set; }
+
     /// <summary>The Fluent icon of the tile (UI-SPEC section 12.7).</summary>
     [ObservableProperty]
     public partial string IconName { get; private set; }
@@ -397,6 +401,14 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
     {
         string line = BulkSummary.Line(result.Counts, culture);
         Caption = result.FailedNames.Count > 0 ? line + Format(Strings.Bulk_Summary_Failed, string.Join(", ", result.FailedNames)) : line;
+        Note = result.Limits is { } limits
+            ? Format(
+                Strings.Bulk_TooLarge,
+                string.Join(", ", result.TooLargeNames),
+                SizeFormat.Count(limits.Files, culture),
+                SizeFormat.Count(limits.EmptyFolders, culture),
+                SizeFormat.Describe(limits.Bytes, culture))
+            : null;
         Buttons =
         [
             new BandButton(BandAction.ShowInFolder, Strings.Result_ShowInFolder, false),
@@ -642,6 +654,7 @@ internal sealed partial class VerdictBandViewModel : ObservableObject
         Kind = kind;
         Title = title;
         Caption = string.IsNullOrEmpty(caption) ? null : caption;
+        Note = null;
         IconName = icon;
         Tone = tone;
 

@@ -1977,6 +1977,14 @@ namespace SavegameBunker.App.Properties {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to This backup is too large for the app to restore (limit: {0} files, {1} empty folders, {2}). You can unzip it by hand..
+        /// </summary>
+        public static string Result_TooLarge {
+            get {
+                return ResourceManager.GetString("Result_TooLarge", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to {0} has no save folder yet, so there was nothing to back up..
         /// </summary>
         public static string Result_Nothing_Missing {
@@ -2254,6 +2262,14 @@ namespace SavegameBunker.App.Properties {
         public static string Bulk_Summary_Failed {
             get {
                 return ResourceManager.GetString("Bulk_Summary_Failed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Too large for the app to restore (limit: {1} files, {2} empty folders, {3}). You can unzip these backups by hand: {0}.
+        /// </summary>
+        public static string Bulk_TooLarge {
+            get {
+                return ResourceManager.GetString("Bulk_TooLarge", resourceCulture);
             }
         }
         /// <summary>

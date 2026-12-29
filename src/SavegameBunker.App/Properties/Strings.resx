@@ -932,6 +932,10 @@
     <value>Backed up {0}, but {1} files couldn't be read.</value>
     <comment>Snackbar after a partial backup: {0} the game, {1} the number of unreadable files (BHV-UI-150).</comment>
   </data>
+  <data name="Result_TooLarge" xml:space="preserve">
+    <value>This backup is too large for the app to restore (limit: {0} files, {1} empty folders, {2}). You can unzip it by hand.</value>
+    <comment>Second line of the snackbar when the backup is over a limit of the restore: {0} the most files, {1} the most empty folders, {2} the most bytes, already formatted (BHV-UI-331). Draft, the owner asked for the warning and not for these words.</comment>
+  </data>
   <data name="Result_Nothing_Missing" xml:space="preserve">
     <value>{0} has no save folder yet, so there was nothing to back up.</value>
     <comment>Draft text, snackbar when the save folder does not exist: {0} the game (BHV-UI-150).</comment>
@@ -1071,6 +1075,10 @@
   <data name="Bulk_Summary_Failed" xml:space="preserve">
     <value> · Failed: {0}</value>
     <comment>Added to the run's counts: the names of the games that failed, so the player knows which. Draft text to confirm in the spec.</comment>
+  </data>
+  <data name="Bulk_TooLarge" xml:space="preserve">
+    <value>Too large for the app to restore (limit: {1} files, {2} empty folders, {3}). You can unzip these backups by hand: {0}</value>
+    <comment>Line of the verdict band under the counts of a run when a backup of it is over a limit of the restore: {0} the names of those games, {1} the most files, {2} the most empty folders, {3} the most bytes (BHV-UI-332). The names stand last, so a long list cuts only itself. Draft, the owner asked for the warning and not for these words.</comment>
   </data>
   <data name="Band_Dismiss" xml:space="preserve">
     <value>×</value>

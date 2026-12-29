@@ -341,6 +341,56 @@ public sealed class RestoreArchiveInspectorTests : IDisposable
     private string[] Everything() =>
         [.. Directory.EnumerateFileSystemEntries(_temp.Root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)];
 
+    // ------------------------------------------------------------------ a backup warns about what is refused here (BHV-BACKUP-361)
+
+    [Theory]
+    [Trait("Behavior", "BHV-BACKUP-361")]
+    [InlineData(RestoreArchiveInspector.MaxEntries, 0, false)]
+    [InlineData(RestoreArchiveInspector.MaxEntries + 1, 0, true)]
+    [InlineData(1, RestoreArchiveInspector.MaxFolderEntries, false)]
+    [InlineData(1, RestoreArchiveInspector.MaxFolderEntries + 1, true)]
+    public async Task A_backup_warns_about_the_count_of_files_and_empty_folders_the_inspector_refuses(int files, int folders, bool over)
+    {
+        string[] names = [.. Names(files)];
+        string[] empty = [.. Enumerable.Range(0, folders).Select(index => $"d{index}")];
+        string path = ZipOf("count.zip", [.. names, .. empty.Select(folder => folder + "/")]);
+
+        ArchiveInspection result = await _inspector.InspectAsync(path, ThisGame, Ct);
+
+        AssertAgree(result, path, ListOf(names.Select(name => (name, 0L)), empty), over);
+    }
+
+    [Theory]
+    [Trait("Behavior", "BHV-BACKUP-361")]
+    [InlineData(RestoreArchiveInspector.MaxTotalBytes, false)]
+    [InlineData(RestoreArchiveInspector.MaxTotalBytes + 1, true)]
+    public async Task A_backup_warns_about_the_size_the_inspector_refuses(long bytes, bool over)
+    {
+        string path = _temp.Combine("size.zip");
+        WriteDeclaring(path, entries: 1, declaredBytes: bytes, zip64: true);
+
+        ArchiveInspection result = await _inspector.InspectAsync(path, ThisGame, Ct);
+
+        AssertAgree(result, path, ListOf([("big0.dat", bytes)], []), over);
+    }
+
+    // The list a backup writes for the same files and empty folders: what the backup engine measures.
+    private static Manifest ListOf(IEnumerable<(string Name, long Length)> files, string[] emptyFolders) =>
+        Manifest.Create("this-game", "tpl", Stamp, [.. files.Select(file => new ManifestFile(file.Name, file.Length, Stamp, new string('0', 64)))], emptyFolders, [], []);
+
+    private static void AssertAgree(ArchiveInspection result, string path, Manifest list, bool over)
+    {
+        Assert.Equal(over, RestoreLimits.Applied.AreExceededBy(list));
+        if (over)
+        {
+            AssertRefused(result, ErrorCode.ArchiveTooLarge, path);
+        }
+        else
+        {
+            Assert.Equal(InspectionVerdict.Usable, result.Verdict);
+        }
+    }
+
     private static IEnumerable<string> Names(int count, string? firstName = null) =>
         Enumerable.Range(0, count).Select(index => index == 0 && firstName is not null ? firstName : $"f{index}.dat");
 

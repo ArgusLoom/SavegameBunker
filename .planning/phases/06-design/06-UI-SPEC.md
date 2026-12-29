@@ -1008,3 +1008,12 @@ match its files.
 | Key | Draft |
 |-----|-------|
 | `Restore_Prompt_StaleManifest` | "The list of files in this backup does not match its files. This happens, for example, when version 1 of the app backs up saves that it restored from a version 2 backup. The list is ignored: the app can check each file for damage, but not whether files are missing or were replaced." |
+
+### Plan 09-13 (Phase 9)
+
+**Draft.** The owner asked for the warning on 2026-12-29 (09-UAT.md B6.4), not for these words.
+
+| Key | Draft |
+|-----|-------|
+| `Result_TooLarge` | "This backup is too large for the app to restore (limit: ‹0› files, ‹1› empty folders, ‹2›). You can unzip it by hand." |
+| `Bulk_TooLarge` | "Too large for the app to restore (limit: ‹1› files, ‹2› empty folders, ‹3›). You can unzip these backups by hand: ‹0›" |

@@ -49,3 +49,10 @@ and the app says so, for example **Backed up Example Quest, but 2 files couldn't
 - Close the game and back up again.
 
 If no file at all can be read, no backup is made.
+
+## Very large backups
+
+The app can't restore a backup with more than 100,000 files, more than 100,000 empty folders or more
+than 32 GiB. It still makes such a backup, checks it and keeps it, and it tells you: **This backup is
+too large for the app to restore.** To get these saves back, unzip the file by hand. **Show in folder**
+in that message leads to it.

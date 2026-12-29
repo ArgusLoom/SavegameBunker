@@ -354,3 +354,11 @@ stay on [Backup archive](backup-archive.md).
 ### BHV-BACKUP-359 — A v1 backup with a stale list never stands in for the saves
 - **Test:** `ReuseTests.A_v1_backup_with_a_stale_list_never_stands_in_for_the_saves` (Core tests; saves equal to the archive's files, and saves in the state the old list describes)
 - **Why it matters:** D-04. A backup that was never checked against a list could otherwise stand in for the current saves: "Back up" writes a new archive instead of answering "already backed up", and the old archive stays byte-identical. A restore's safety copy goes the same way ([BHV-RESTORE-156](restore-limits.md)).
+
+### BHV-BACKUP-361 — A backup is measured against the limits restore refuses, counted the same way
+- **Test:** `RestoreArchiveInspectorTests.A_backup_warns_about_the_count_of_files_and_empty_folders_the_inspector_refuses` and `A_backup_warns_about_the_size_the_inspector_refuses` (Core tests; exactly at each limit and one above it)
+- **Why it matters:** Owner decision 2026-12-29: a backup too large to be restored gets a warning. A warning that counted differently from the refusal would be silent about an archive the app will not restore, or alarm about one it will. The numbers are the constants of `RestoreArchiveInspector`; the list of files a backup writes is measured (files, empty folders as folder entries, bytes), and "more than" is the rule on both sides ([restore limits](restore-limits.md)).
+
+### BHV-BACKUP-362 — A backup over a restore limit is written and verified, and its result says so
+- **Test:** `BackupEngineTests.A_backup_over_a_restore_limit_is_written_and_verified_and_its_result_says_so` and `An_unchanged_game_and_a_partial_backup_over_a_restore_limit_say_so_too` (Core tests, with lowered limits)
+- **Why it matters:** It is a warning, never a refusal and never a question: the archive is the same as below the limit. `Created`, `Partial` and `Reused` carry the limits in `OverRestoreLimits`; an unchanged game says it too, from the manifest the reuse decision has read anyway. The safety copy of a restore is such a result as well, and the restore does not show it.

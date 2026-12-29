@@ -104,18 +104,24 @@ public abstract class EnsureBackupResult : GameOutcome
     {
     }
 
+    /// <summary>
+    /// The limits of a restore when the archive of this result (written now, or reused) is over one of them, so the app cannot
+    /// restore it; null for every other result. It is a warning, not a failure: the archive is verified and kept.
+    /// </summary>
+    public RestoreLimits? OverRestoreLimits { get; private protected init; }
+
     /// <summary>A new archive was written and verified, and nothing had to be skipped.</summary>
     public static EnsureBackupResult Created(BackupArchiveRef archive)
     {
         ArgumentNullException.ThrowIfNull(archive);
-        return new EnsureBackupCreated(archive, []);
+        return new EnsureBackupCreated(archive, [], null);
     }
 
     /// <summary>An existing complete archive still matches the save folder, so no new one was written.</summary>
     public static EnsureBackupResult Reused(BackupArchiveRef archive)
     {
         ArgumentNullException.ThrowIfNull(archive);
-        return new EnsureBackupReused(archive, []);
+        return new EnsureBackupReused(archive, [], null);
     }
 
     /// <summary>
@@ -131,27 +137,31 @@ public abstract class EnsureBackupResult : GameOutcome
             throw new ArgumentException("A partial result names at least one unreadable path.", nameof(unreadable));
         }
 
-        return new EnsureBackupPartial(archive, unreadable, []);
+        return new EnsureBackupPartial(archive, unreadable, [], null);
     }
 
     /// <summary>A new archive was written and verified, with informational notes (BAK-05).</summary>
-    public static EnsureBackupResult Created(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    public static EnsureBackupResult Created(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes, RestoreLimits? overRestoreLimits = null)
     {
         ArgumentNullException.ThrowIfNull(archive);
         ArgumentNullException.ThrowIfNull(notes);
-        return new EnsureBackupCreated(archive, notes);
+        return new EnsureBackupCreated(archive, notes, overRestoreLimits);
     }
 
     /// <summary>An existing archive was reused, with informational notes (BAK-05).</summary>
-    public static EnsureBackupResult Reused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    public static EnsureBackupResult Reused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes, RestoreLimits? overRestoreLimits = null)
     {
         ArgumentNullException.ThrowIfNull(archive);
         ArgumentNullException.ThrowIfNull(notes);
-        return new EnsureBackupReused(archive, notes);
+        return new EnsureBackupReused(archive, notes, overRestoreLimits);
     }
 
     /// <summary>A partial archive was written, with informational notes (BAK-05, BAK-08).</summary>
-    public static EnsureBackupResult Partial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable, IReadOnlyList<BackupNote> notes)
+    public static EnsureBackupResult Partial(
+        BackupArchiveRef archive,
+        IReadOnlyList<UnreadablePath> unreadable,
+        IReadOnlyList<BackupNote> notes,
+        RestoreLimits? overRestoreLimits = null)
     {
         ArgumentNullException.ThrowIfNull(archive);
         ArgumentNullException.ThrowIfNull(unreadable);
@@ -161,7 +171,7 @@ public abstract class EnsureBackupResult : GameOutcome
             throw new ArgumentException("A partial result names at least one unreadable path.", nameof(unreadable));
         }
 
-        return new EnsureBackupPartial(archive, unreadable, notes);
+        return new EnsureBackupPartial(archive, unreadable, notes, overRestoreLimits);
     }
 
     /// <summary>
@@ -218,8 +228,9 @@ public abstract class EnsureBackupResult : GameOutcome
 /// <summary>A new, verified, complete archive was written.</summary>
 public sealed class EnsureBackupCreated : EnsureBackupResult
 {
-    internal EnsureBackupCreated(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    internal EnsureBackupCreated(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes, RestoreLimits? overRestoreLimits)
     {
+        OverRestoreLimits = overRestoreLimits;
         Archive = archive;
         Notes = [.. notes];
     }
@@ -247,8 +258,9 @@ public sealed class EnsureBackupCreated : EnsureBackupResult
 /// <summary>An existing complete archive already matched the save folder.</summary>
 public sealed class EnsureBackupReused : EnsureBackupResult
 {
-    internal EnsureBackupReused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes)
+    internal EnsureBackupReused(BackupArchiveRef archive, IReadOnlyList<BackupNote> notes, RestoreLimits? overRestoreLimits)
     {
+        OverRestoreLimits = overRestoreLimits;
         Archive = archive;
         Notes = [.. notes];
     }
@@ -276,8 +288,9 @@ public sealed class EnsureBackupReused : EnsureBackupResult
 /// <summary>An archive was written, but some files could not be read and are not in it.</summary>
 public sealed class EnsureBackupPartial : EnsureBackupResult
 {
-    internal EnsureBackupPartial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable, IReadOnlyList<BackupNote> notes)
+    internal EnsureBackupPartial(BackupArchiveRef archive, IReadOnlyList<UnreadablePath> unreadable, IReadOnlyList<BackupNote> notes, RestoreLimits? overRestoreLimits)
     {
+        OverRestoreLimits = overRestoreLimits;
         Archive = archive;
         Unreadable = [.. unreadable];
         Notes = [.. notes];

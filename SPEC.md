@@ -1,6 +1,6 @@
 # SavegameBunker – Specification
 
-**Revised 2026-12-28.**
+**Revised 2026-12-29.**
 
 ## Purpose
 Windows 11 application that keeps a list of PC games in one window and does two things with each of
@@ -384,8 +384,13 @@ verifies every entry and publishes it:
   archive that does not pass is removed. An archive nobody can read is not a backup.
 - **Name.** Target path: `<backupRoot>\<id>\<yyyy-MM-dd_HHmmss>.zip`. The timestamp is taken after the
   archive is written and verified, not before, so a long backup never dates itself earlier than the save
-  files it just captured. Backup does not check the limits that restore puts on an archive (see
-  *Restore*).
+  files it just captured.
+- **Too large to restore.** A backup over one of the limits that restore puts on an archive (more than
+  100,000 files, 100,000 folder entries or 32 GiB, see *Restore*) is written, verified and kept like any
+  other; it is never refused and no question comes before it. The result then also says that the app cannot
+  restore it, names the limits and says that it can be unzipped by hand. The same holds for "Already backed
+  up" and for a partial backup, and the result line of several games names the games. The count is the one
+  restore makes, so a backup at a limit gets no warning.
 
 **Manifest.** A v2 archive holds the game's files at its root and one reserved entry,
 `.savegamebunker/manifest.json`, that lists every packed file with its length, source time and SHA-256,
@@ -782,10 +787,10 @@ an NVMe solid-state drive, Windows 11.
   wrong entry from becoming a wrong backup.
 
 ### Restore
-- **Size.** A restore refuses an archive that declares more than 100,000 files or 32 GiB, a guard against
-  zip bombs that sits far above a normal save folder. Backup enforces no such cap and gives no warning, so
-  the safety copy or backup of a very large save folder is a standard ZIP that this app will not restore;
-  unzip it by hand.
+- **Size.** A restore refuses an archive that declares more than 100,000 files, 100,000 folder entries or
+  32 GiB, a guard against zip bombs that sits far above a normal save folder. A backup of a very large save
+  folder is therefore a standard ZIP that this app will not restore; unzip it by hand. A backup says so when
+  it is made. The safety copy that a restore makes gives no such message.
 - **No undo.** A finished swap has no undo button; the earlier saves are in the safety copy, which can be
   restored like any backup. Restore and recovery prove by content what they delete; a write between the hash
   of a file and its delete is not seen.

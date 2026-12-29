@@ -61,3 +61,11 @@ Dateien konnten nicht gelesen werden).
 - Schließen Sie das Spiel und sichern Sie erneut.
 
 Wenn gar keine Datei gelesen werden kann, wird keine Sicherung erstellt.
+
+## Sehr große Sicherungen
+
+Eine Sicherung mit mehr als 100.000 Dateien, mehr als 100.000 leeren Ordnern oder mehr als 32 GiB kann
+die App nicht wiederherstellen. Sie erstellt eine solche Sicherung trotzdem, prüft und behält sie und
+sagt Ihnen: **This backup is too large for the app to restore.** (Diese Sicherung ist zu groß, als dass
+die App sie wiederherstellen könnte). Um diese Spielstände zurückzubekommen, entpacken Sie die Datei
+von Hand. **Show in folder** (im Ordner anzeigen) in dieser Meldung führt zu ihr.

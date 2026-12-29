@@ -27,8 +27,10 @@ These are deliberate.
   attributes, access rights, hard links or alternate data streams.
 - Unzipping by hand: Explorer can fail on paths longer than 260 characters. Restore with the app, or
   unzip into a short path.
-- Very large backups: a restore refuses more than 100,000 files or 32 GiB. A backup has no such
-  limit, so unzip a larger one by hand.
+- Very large backups: the app can't restore a backup with more than 100,000 files, more than 100,000
+  empty folders or more than 32 GiB. The backup is still made, and the app says so then; unzip it by
+  hand. The copy of your current saves that a restore makes first gives no such message. See
+  [Back up your saves](../how-to/back-up-your-saves.md).
 - Links: a junction or symbolic link inside a save folder is not followed, so what it points to is not
   in the backup.
 - Case-sensitive folders are not supported.

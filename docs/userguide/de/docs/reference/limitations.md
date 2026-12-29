@@ -32,8 +32,11 @@ Diese sind bewusst so getroffen.
   Datenströme.
 - Von Hand entpacken: Der Explorer kann bei Pfaden mit mehr als 260 Zeichen scheitern. Stellen Sie mit
   der App wieder her oder entpacken Sie in einen kurzen Pfad.
-- Sehr große Sicherungen: Eine Wiederherstellung lehnt mehr als 100.000 Dateien oder 32 GiB ab. Das
-  Sichern hat keine solche Grenze; entpacken Sie eine größere Sicherung deshalb von Hand.
+- Sehr große Sicherungen: Die App kann eine Sicherung mit mehr als 100.000 Dateien, mehr als 100.000
+  leeren Ordnern oder mehr als 32 GiB nicht wiederherstellen. Die Sicherung wird trotzdem erstellt, und
+  die App sagt das dabei; entpacken Sie sie von Hand. Die Kopie Ihrer jetzigen Spielstände, die eine
+  Wiederherstellung zuerst anlegt, meldet das nicht. Siehe
+  [Spielstände sichern](../how-to/back-up-your-saves.md).
 - Verknüpfungen: Einer Junction oder symbolischen Verknüpfung innerhalb eines Spielstand-Ordners wird
   nicht gefolgt. Was sie zeigt, ist also nicht in der Sicherung.
 - Ordner, in denen zwischen Groß- und Kleinschreibung unterschieden wird, werden nicht unterstützt.

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -15,6 +16,7 @@ using SavegameBunker.Core.Backup;
 using SavegameBunker.Core.Domain;
 using SavegameBunker.Core.Outcomes;
 using SavegameBunker.Core.Progress;
+using Wpf.Ui.Appearance;
 
 namespace SavegameBunker.App.Tests.ViewModels;
 
@@ -484,6 +486,77 @@ public sealed class BulkBackupTests(StaHost host)
             await rig.SettleAsync();
             Assert.DoesNotContain(rig.Shell.Band.Buttons, button => button.Action == BandAction.DismissResult);
         });
+    }
+
+    [Theory]
+    [InlineData(ApplicationTheme.Light)]
+    [InlineData(ApplicationTheme.Dark)]
+    [Trait("Behavior", "BHV-UI-332")]
+    public async Task A_run_names_the_backups_too_large_to_restore_and_the_smallest_window_shows_the_warning_whole(ApplicationTheme theme)
+    {
+        await host.InvokeAsync(async () =>
+        {
+            ThemeTokens.Attach(Application.Current);
+            ApplicationTheme before = ApplicationThemeManager.GetAppTheme();
+            ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            try
+            {
+                var limits = new RestoreLimits(100_000, 100_000, 32L << 30);
+                FakeEngine engine = Scripted(
+                    game => game.Value switch
+                    {
+                        "two" => EnsureBackupResult.Created(Archive(game), [], limits),
+                        "three" => EnsureBackupResult.Partial(Archive(game), [new UnreadablePath("a.sav", UnreadableReason.SharingViolation)], [], limits),
+                        _ => null,
+                    },
+                    null,
+                    Four[..3]);
+                using WindowRig rig = await WindowRig.OpenAsync(engine);
+                rig.Window.Width = 1000;
+                rig.Window.Height = 500;
+
+                rig.Shell.BackUpGamesCommand.Execute(null);
+                await rig.UntilAsync(() => rig.Engine.Queue.Current.Kind is null && rig.Shell.Band.Note is not null);
+                await rig.SettleAsync();
+
+                string count = 100_000.ToString("N0", CultureInfo.CurrentCulture);
+                Assert.Equal(
+                    Fmt(Strings.Bulk_TooLarge, "Bravo, Charlie", count, count, SizeFormat.Describe(32L << 30, CultureInfo.CurrentCulture)),
+                    Visuals.Get<TextBlock>(rig.Window, "BandNote").Text);
+                Assert.Equal(Line(3, 0, 0, 0, 0) + Fmt(Strings.Bulk_Summary_Incomplete, "1"), Visuals.Get<TextBlock>(rig.Window, "BandCaption").Text);
+                AssertWhole(rig, "BandNote");
+
+                // One game: the snackbar says it too, and its whole text stays inside the window.
+                Invoke(Buttons(rig).First(button => button.Content as string == Strings.Band_Dismiss));
+                await rig.SettleAsync();
+                Assert.Null(rig.Shell.Band.Note);
+                Assert.Equal(Visibility.Collapsed, Visuals.Get<TextBlock>(rig.Window, "BandNote").Visibility);
+                rig.Shell.Rows.SelectOnly(Id("two"));
+                rig.Shell.BackUpCommand.Execute(null);
+                await rig.UntilAsync(() => rig.Engine.Queue.Current.Kind is null && rig.Shell.Snackbar.IsVisible);
+                await rig.SettleAsync();
+
+                Assert.Contains("\n", Visuals.Get<TextBlock>(rig.Window, "SnackbarText").Text, StringComparison.Ordinal);
+                AssertWhole(rig, "SnackbarText");
+                AssertWhole(rig, "SnackbarAction");
+            }
+            finally
+            {
+                ApplicationThemeManager.Apply(before, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+            }
+        });
+
+        // Inside the window, and not cut by a height limit of its own.
+        static void AssertWhole(WindowRig rig, string name)
+        {
+            var part = Visuals.Get<FrameworkElement>(rig.Window, name);
+            var content = (FrameworkElement)rig.Window.Content;
+            Rect place = part.TransformToAncestor(content).TransformBounds(new Rect(part.RenderSize));
+            Assert.True(
+                part.IsVisible && place.Width > 0 && place.Left >= 0 && place.Top >= 0 && place.Right <= content.ActualWidth && place.Bottom <= content.ActualHeight,
+                $"{name} is outside the window: {place} of {content.ActualWidth} x {content.ActualHeight}.");
+            Assert.True(part.ActualHeight < part.MaxHeight, $"{name} is cut at {part.MaxHeight}.");
+        }
     }
 
     [Fact]

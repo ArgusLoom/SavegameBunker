@@ -99,24 +99,44 @@ internal sealed class BackupActions
         ArgumentNullException.ThrowIfNull(followUps);
         _ = nowLocal;
         return result.Match<BackupPresentation>(
-            created: created => new SnackbarPresentation(
-                saveBytes is { } bytes
-                    ? Format(Strings.Result_Created, culture, name, SizeFormat.Describe(bytes, culture), Strings.RelativeTime_JustNow)
-                    : Format(Strings.Result_CreatedNoSize, culture, name, Strings.RelativeTime_JustNow),
-                Strings.Result_ShowInFolder,
-                () => followUps.ShowInFolder(created.Archive.FullPath)),
-            reused: reused => new SnackbarPresentation(
-                Format(Strings.Result_Reused, culture, name, RelativeTimeFormat.Absolute(reused.Archive.Name.TakenAt, culture)),
-                Strings.Menu_BackUpAnyway,
-                () => followUps.BackUpAnyway(game)),
-            partialBackup: partial => new SnackbarPresentation(
-                partial.Unreadable.Count == 1
-                    ? Format(Strings.Result_Partial_One, culture, name)
-                    : Format(Strings.Result_Partial_Many, culture, name, partial.Unreadable.Count.ToString("N0", culture))),
+            created: created => WarnIfTooLarge(
+                new SnackbarPresentation(
+                    saveBytes is { } bytes
+                        ? Format(Strings.Result_Created, culture, name, SizeFormat.Describe(bytes, culture), Strings.RelativeTime_JustNow)
+                        : Format(Strings.Result_CreatedNoSize, culture, name, Strings.RelativeTime_JustNow),
+                    Strings.Result_ShowInFolder,
+                    () => followUps.ShowInFolder(created.Archive.FullPath)),
+                created.Archive),
+            reused: reused => WarnIfTooLarge(
+                new SnackbarPresentation(
+                    Format(Strings.Result_Reused, culture, name, RelativeTimeFormat.Absolute(reused.Archive.Name.TakenAt, culture)),
+                    Strings.Menu_BackUpAnyway,
+                    () => followUps.BackUpAnyway(game)),
+                reused.Archive),
+            partialBackup: partial => WarnIfTooLarge(
+                new SnackbarPresentation(
+                    partial.Unreadable.Count == 1
+                        ? Format(Strings.Result_Partial_One, culture, name)
+                        : Format(Strings.Result_Partial_Many, culture, name, partial.Unreadable.Count.ToString("N0", culture))),
+                partial.Archive),
             nothingToProtect: nothing => new SnackbarPresentation(
                 Format(nothing.Reason == NothingToProtectReason.SaveFolderMissing ? Strings.Result_Nothing_Missing : Strings.Result_Nothing_Empty, culture, name)),
             failed: failed => new DialogPresentation(FailureDialog(name, failed, followUps)),
             cancelled: _ => NoPresentation.Instance);
+
+        // A backup over a limit of the restore says so under its own result, and its one follow-up leads to the file to unzip.
+        SnackbarPresentation WarnIfTooLarge(SnackbarPresentation said, BackupArchiveRef archive) =>
+            result.OverRestoreLimits is { } limits
+                ? new SnackbarPresentation(
+                    said.Text + "\n" + Format(
+                        Strings.Result_TooLarge,
+                        culture,
+                        SizeFormat.Count(limits.Files, culture),
+                        SizeFormat.Count(limits.EmptyFolders, culture),
+                        SizeFormat.Describe(limits.Bytes, culture)),
+                    Strings.Result_ShowInFolder,
+                    () => followUps.ShowInFolder(archive.FullPath))
+                : said;
     }
 
     /// <summary>
