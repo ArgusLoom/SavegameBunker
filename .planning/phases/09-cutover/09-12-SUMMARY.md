@@ -10,7 +10,7 @@ requires:
     provides: the repository without v1 (09-11), release.yml with a dry run (09-05), the finished documents (09-06 to 09-10)
 provides:
   - 09-UAT.md with the gate, the milestone table, the proofs of the packed download and the owner's part
-  - a packed download of commit fcc599a, built twice with the same exe
+  - a packed download of commit b6e3e2b, built twice with the same exe
 affects: [09-13 history checkpoint, 09-14 merge, 09-15 release]
 
 actuals:
@@ -18,8 +18,8 @@ actuals:
   tasks: 3
   commits: 3
 commits: 3
-plan_head_before: fcc599a1d17fa3a9dc0f8eb6a04923b18957dc2f
-plan_head_after: 2fafe6f73c60a5c1f9e4f6485083005fd07936b4
+plan_head_before: b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d
+plan_head_after: e8db355ae654ce59341e2917537331a89b75696d
 
 tech-stack:
   added: []
@@ -82,7 +82,7 @@ The state without v1 passes the full gate, two release dry runs built the same e
 
 ## Accomplishments
 
-- Gate of commit `fcc599a` green, and a table of the twelve milestone success criteria (M3 open until the owner's part A).
+- Gate of commit `b6e3e2b` green, and a table of the twelve milestone success criteria (M3 open until the owner's part A).
 - Two dry runs with the same exe; the download unzipped over 1.0.2 left the games list byte for byte unchanged and listed the old backups.
 - Owner file with a re-run of eight items, the history decision with recomputed ranges, and the other open questions.
 
@@ -90,11 +90,11 @@ The state without v1 passes the full gate, two release dry runs built the same e
 
 | Task | Commit | Subject |
 |------|--------|---------|
-| 1 | `68159a1` | docs(09-12): gate and milestone criteria of the state without v1 |
-| 2 | `a95a341` | docs(09-12): the packed download over an old installation and the same exe twice |
-| 3 | `2fafe6f` | docs(09-12): the owner's file with the short re-run, the decisions and the history options |
+| 1 | `557f8ad` | docs(09-12): gate and milestone criteria of the state without v1 |
+| 2 | `d1ef757` | docs(09-12): the packed download over an old installation and the same exe twice |
+| 3 | `e8db355` | docs(09-12): the owner's file with the short re-run, the decisions and the history options |
 
-The three commits and the plan's closing commit are local. `origin/dev/refactoring` is `fcc599a`, the commit of the dry runs and the upgrade.
+The three commits and the plan's closing commit are local. `origin/dev/refactoring` is `b6e3e2b`, the commit of the dry runs and the upgrade.
 
 ## Test counts (as printed)
 
@@ -110,7 +110,7 @@ Skip gate 3430 results, 3394 passed, 36 skipped, 0 failed, V2 progress 356 of 35
 
 ## Packed download
 
-- `release.yml` runs 19 and 20 for `fcc599a`: exe SHA-256 `d9fc83defc29486b86e2b538ffa44f7070cf739365b81b34206f7933321318bd` in both (zips equal too).
+- `release.yml` runs 19 and 20 for `b6e3e2b`: exe SHA-256 `d9fc83defc29486b86e2b538ffa44f7070cf739365b81b34206f7933321318bd` in both (zips equal too).
 - The 1.0.2 zip matched its published checksum. Its only entry that the new zip lacks is `games.json`.
 - Local copy of the dry-run zip for the owner: `TestResults/09-12-dry-1/SavegameBunker-v2.0.0-win-x64.zip` (not tracked).
 
@@ -163,3 +163,9 @@ The owner's part of `09-UAT.md`.
 09-13 can start: every `result:` and `answer:` is `pending`, and the upgrade commit is written. `origin/main` is `efa08d1`; there is no tag for version 2, no release and no pull request. REL-02, REL-03 and REL-04 stay open; 09-13 to 09-15 list them too.
 
 ## Self-Check: PASSED
+
+## Hashes
+
+The last eight commits were rewritten on 2026-12-29 to take a line out of three commit messages; every tree stayed
+the same. This file names the new hashes. CI run 184, `wiki-lint` run 157 and the dry runs 19 and 20 are listed on
+GitHub under the old hash of `b6e3e2b`, `fcc599a`, and the exe of those dry runs carries the old hash.

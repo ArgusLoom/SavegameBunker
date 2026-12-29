@@ -4,7 +4,7 @@ This file is the owner's. An agent wrote the gate section and the proofs. It fil
 
 ## Gate before this file
 
-Run on 2026-12-29 at commit `fcc599a1d17fa3a9dc0f8eb6a04923b18957dc2f` (the state without v1), Release configuration.
+Run on 2026-12-29 at commit `b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d` (the state without v1), Release configuration.
 
 - `dotnet build SavegameBunker.sln -c Release`: 0 Warning(s), 0 Error(s).
 - `dotnet test`, one call per test project at the same time, no failure:
@@ -22,7 +22,7 @@ Run on 2026-12-29 at commit `fcc599a1d17fa3a9dc0f8eb6a04923b18957dc2f` (the stat
 - Release workflow dispatched twice for that commit (runs 19 and 20, one after the other; .NET SDK 10.0.405, image ubuntu24 20261129.29.1 both times): same exe, SHA-256 `d9fc83defc29486b86e2b538ffa44f7070cf739365b81b34206f7933321318bd`. The two zips are equal too, SHA-256 `b894fc5e99c5c26556e1df35f39dfae37eb3f7ef8aa7c9eeafcaf45ded2bf978`.
 - Two fresh local clones in folders of different length, published with the workflow's flags and the CI setting (`GITHUB_ACTIONS=true`): the same exe. Without that setting the two exes differ (generated regular-expression types carry a hash of the folder path). The reproducibility claim covers the CI image only.
 - Unzipped over a copy of a 1.0.2 folder with an invented games list: games.json unchanged, SHA-256 `837c5f41ccc8d4e25004605ea3a4f98dfd48d41fb6bebbe568926715a943688c` before and after. Started without an argument on this PC, used with invented games and fixture backups; the app's data folder was set aside for the run and was the same afterwards.
-upgrade commit: fcc599a1d17fa3a9dc0f8eb6a04923b18957dc2f
+upgrade commit: b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d
 
 A green gate is not your acceptance. The steps and questions below are.
 
@@ -209,7 +209,7 @@ The ranges of option C, recomputed for the present tip. Each boundary commit was
 | 4. Phases 4 and 5 | `0a0a986` | 224 | yes, 0 warnings, 0 errors |
 | 5. Phase 7 (and 1 commit of phase 4) | `8573473` | 136 | yes, 0 warnings, 0 errors |
 | 6. Phase 8 and 7 late commits of phase 7 | `dc50f77` | 191 | yes, 0 warnings, 0 errors |
-| 7. Phase 9 | the tip (code of `fcc599a`) | 67 plus the closing commits | yes, CI green at `fcc599a` |
+| 7. Phase 9 | the tip (code of `b6e3e2b`) | 67 plus the closing commits | yes, CI green at `b6e3e2b` |
 
 answer: pending
 observed:
