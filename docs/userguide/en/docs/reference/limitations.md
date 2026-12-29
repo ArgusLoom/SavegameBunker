@@ -10,7 +10,7 @@ These are deliberate.
 - It is not cloud sync or Steam Cloud. It copies your save folders to the folder you chose.
 - It is not a launcher. It never starts games or programs from your list or your backups.
 - It does not read the Windows registry. It doesn't need to know whether a game is installed.
-- The list of known games is checked by hand and ships with the app. It is not updated online, so
+- The list of more than 1,000 known games ships with the app. It is not updated online, so
   newer games and moved save folders are missing until the next release. See
   [Add a game](../how-to/add-a-game.md).
 
