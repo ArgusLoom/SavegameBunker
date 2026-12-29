@@ -4,7 +4,7 @@ This file is the owner's. An agent wrote the gate section and the proofs. It fil
 
 ## Gate before this file
 
-Run on 2026-12-29 at commit `b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d` (the state without v1), Release configuration.
+The download is built from commit `b5abc31ef720d10ebdaa25e7d97d20bd7c1edb97`. The full local suites below ran on 2026-12-29 at commit `b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d` (the state without v1), Release configuration. After it, nothing under `src/`, `build/` or `tests/` changed: the later commits add the dark screenshot to the guides and change planning files.
 
 - `dotnet build SavegameBunker.sln -c Release`: 0 Warning(s), 0 Error(s).
 - `dotnet test`, one call per test project at the same time, no failure:
@@ -15,14 +15,16 @@ Run on 2026-12-29 at commit `b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d` (the stat
 - Linux leg (`scripts/test-linux-leg.ps1`): Acceptance Passed 376, Skipped 53, Total 429; Core.Tests Passed 1499, Skipped 70, Total 1569; 1998 results, 1875 passed, 123 skipped, 0 failed. V2 progress: 317 of 359.
 - `scripts/test-scripts.ps1`: 67 passed, 0 failed.
 - `scripts/lint-wiki.ps1` (exit-gate rules on): 0 error(s), 0 warning(s).
-- CI for that commit, pushed to `dev/refactoring`: `test` run 184 and `wiki-lint` run 157, both green.
+- The orchestrator's own gate ran all six suites green on the tree of commit `bae8cb8` (the dark screenshot): Acceptance 423 passed, 6 skipped; App 1424 passed, 8 skipped; Core 1547 passed, 22 skipped; wiki lint 0 errors, 0 warnings.
+- CI for `b5abc31`, pushed to `dev/refactoring`: `test` run 187 and `wiki-lint` run 160, both green.
 
 ### The packed download
 
-- Release workflow dispatched twice for that commit (runs 19 and 20, one after the other; .NET SDK 10.0.405, image ubuntu24 20261129.29.1 both times): same exe, SHA-256 `d9fc83defc29486b86e2b538ffa44f7070cf739365b81b34206f7933321318bd`. The two zips are equal too, SHA-256 `b894fc5e99c5c26556e1df35f39dfae37eb3f7ef8aa7c9eeafcaf45ded2bf978`.
-- Two fresh local clones in folders of different length, published with the workflow's flags and the CI setting (`GITHUB_ACTIONS=true`): the same exe. Without that setting the two exes differ (generated regular-expression types carry a hash of the folder path). The reproducibility claim covers the CI image only.
-- Unzipped over a copy of a 1.0.2 folder with an invented games list: games.json unchanged, SHA-256 `837c5f41ccc8d4e25004605ea3a4f98dfd48d41fb6bebbe568926715a943688c` before and after. Started without an argument on this PC, used with invented games and fixture backups; the app's data folder was set aside for the run and was the same afterwards.
-upgrade commit: b6e3e2bb132e38ef5f78c9e96cbc63055db2b41d
+- Release workflow dispatched twice for `b5abc31` (runs 23 and 24, one after the other; the jobs that need a tag, `release`, `attest` and `pages`, were skipped; .NET SDK 10.0.405, image ubuntu-24.04 20261129.29.1 in the package job both times): same exe, SHA-256 `031b786b7763ae580feba07b8c7516b9bf2223687c669006470cd18d93dd5f2e`. The two zips are equal too, SHA-256 `5f1a79dd693d2ec651a83958613897b2e114ae2dbe5dafad97fc96ae12bb6918`.
+- Both zips hold `assets/screenshot.png` and `assets/screenshot-dark.png` in `help/en` and `help/de`, byte for byte the files in `docs/`. In a headless browser with its own empty profile, the start page of both guides, opened from the unzipped folder, shows the picture of the reader's theme and follows the theme button.
+- Two fresh local clones in folders of different length, published with the workflow's flags and the CI setting (`GITHUB_ACTIONS=true`): the same exe. Without that setting the two exes differ (generated regular-expression types carry a hash of the folder path). The reproducibility claim covers the CI image only. Checked at `b6e3e2b`, not repeated.
+- Unzipped over a copy of a 1.0.2 folder with an invented games list: games.json unchanged, SHA-256 `797d0e4968e84e8dc21733de07ce44abb048ee837ad90b99f694394fd43ac943` before and after. Started without an argument on this PC, used with invented games and fixture backups; the app's data folder was set aside for the run and was the same afterwards.
+upgrade commit: b5abc31ef720d10ebdaa25e7d97d20bd7c1edb97
 
 A green gate is not your acceptance. The steps and questions below are.
 
@@ -33,13 +35,13 @@ One row for each point of section 5 of the milestone context. "Run above" is the
 | # | Criterion | Proof | State |
 |---|---|---|---|
 | M1 | The acceptance suite passes against `V2Driver` (and passed against `V1Driver` until phase 5) | Run above: Acceptance 423 passed, 0 failed; V2 progress 356 of 359, the other 3 are skips the gate allows. The V1 adapter passed its last run before 09-11 deleted it (`09-11-SUMMARY.md`: 375 results, 0 failed) | met |
-| M2 | Wiki lint clean with the exit-gate rules | `scripts/lint-wiki.ps1` above, `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`; CI `wiki-lint` run 157 | met |
+| M2 | Wiki lint clean with the exit-gate rules | `scripts/lint-wiki.ps1` above, `ExitGatePassed = $true` in `scripts/test-vocabulary.psd1`; CI `wiki-lint` run 160 | met |
 | M3 | The UI acceptance script passes completely against the current copy; every UI pitfall has an App test or a dated deferral | Script: 66 items, 53 answered in `07-UAT.md` and 13 in `08-UAT.md`. UIA-036 stands there as `fail`: its gap G-08-3 was fixed, the item was not walked again. Commit `746d6cd` (14 fixes) came after both walk-throughs. Pitfalls: table below | **open: part A of this file** |
 | M4 | Every guarantee of the Backup and Restore sections of `SPEC.md` has a test; restore is covered for every crash point; the recovery drill passes | Table below; `RestoreCrashSweepTests.Every_fault_of_a_restore_over_a_live_folder_recovers_without_losing_a_save`, `RecoveryCrashSweepTests.Every_fault_of_a_recovery_action_lands_in_a_row_the_next_recovery_settles`, `RecoveryDrillTests` (all passed in the run above) | met |
 | M5 | The two named cases pass in the normal flow | (1) `RestoreContract.A_newest_backup_with_a_matching_manifest_and_a_corrupt_payload_is_never_the_safety_copy` and `ReuseTests.A_matching_manifest_over_a_corrupt_payload_is_never_reused_and_the_archive_is_kept`; (2) `RestoreContract.Restore_with_saves_only_in_an_unreadable_subfolder_stops_before_the_swap` | met |
 | M6 | The upgrade drill passes: a real v1 backup folder is listed and restored, also after a change of backup root | `UpgradeDrillTests.A_v1_backup_folder_is_listed_and_restored_and_stays_usable_after_a_move_to_a_new_folder`; `07-UAT.md` section 6 (`pass`) | met |
 | M7 | The known limits of `SPEC.md` are removed or corrected as listed | `SPEC.md` "Known limits of the promise": entries for wall-clock comparison, checking a backup later, a game that writes during a backup, what an archive does not carry, unzipping by hand, the folder `.savegamebunker/`, three folders apart. The FAT32 catalog guard window, the catalog write race and "never a checksum" are no longer in `SPEC.md` | met (read, no test) |
-| M8 | Core tests and the V2 acceptance suite build and run on Linux | Linux leg above; job `test-linux` of CI `test` run 184 | met |
+| M8 | Core tests and the V2 acceptance suite build and run on Linux | Linux leg above; job `test-linux` of CI `test` run 187 | met |
 | M9 | No service returns preformatted UI text | `ResxCoverageTests.Every_error_code_declares_its_parameters_and_has_a_matching_resx_text`, `MessagesTests.Diagnostic_detail_is_never_part_of_the_text`. Search of Core: English sentences exist only as `Detail` of an error, which the App puts in the log and never in a text | met |
 | M10 | Performance targets measured on the reference machine and recorded in `SPEC.md` | `SPEC.md` "Performance" (measured figures); `07-UAT.md` section 5 (`pass`); `StartupTimeTests.With_100_games_and_a_check_that_is_held_open_the_window_is_shown_filled_and_usable`; `VerdictBandViewModelTests.Other_phases_show_the_percent_the_bytes_the_speed_and_the_time_left`. The hardware wording is still a draft, and the figures were not measured again for this commit | met, one wording open (part B) |
 | M11 | `SPEC.md` and README say that a portable run still writes under `%LOCALAPPDATA%` on each machine | `SPEC.md` "This machine"; `README.md`, "The app keeps a few files on each PC" | met |
@@ -96,7 +98,7 @@ accepted commit: pending
 
 ## Part A: a short re-run on the packed exe (about fifteen minutes)
 
-The exe is the one of the dry run above, in `TestResults/09-12-dry-1/` of the repository (not tracked; keep the folder until you have walked this part). Pick an empty folder on a local drive, write it for `<test folder>` and run in PowerShell 7 (`pwsh`) from the repository root. It makes `<test folder>/phase9` with the unzipped app in `app`, save folders, a backup folder, the folder `Delta saves` and two games lists: `three.json` (Alpha, Bravo, Charlie; Charlie has no save folder) and `old.json` (Fixture Game, with a backup 1.0.2 made of saves it had restored from a version 2 backup).
+The exe is the one of the dry run above, in `TestResults/09-12c-dry-1/release-binaries/` of the repository (not tracked; keep the folder until you have walked this part). Pick an empty folder on a local drive, write it for `<test folder>` and run in PowerShell 7 (`pwsh`) from the repository root. It makes `<test folder>/phase9` with the unzipped app in `app`, save folders, a backup folder, the folder `Delta saves` and two games lists: `three.json` (Alpha, Bravo, Charlie; Charlie has no save folder) and `old.json` (Fixture Game, with a backup 1.0.2 made of saves it had restored from a version 2 backup).
 
 ```powershell
 $T='<test folder>'
@@ -107,7 +109,7 @@ Set-Content "$w/Delta saves/slot1.sav" 'delta'
 $fx='tests/SavegameBunker.Acceptance/Fixtures/archives/v1-over-v2/changed-tree.zip'
 Copy-Item $fx "$w/backups/fixture-game/2026-12-28_203847.zip"
 Expand-Archive $fx "$w/saves/fixture-game"
-Expand-Archive 'TestResults/09-12-dry-1/SavegameBunker-v2.0.0-win-x64.zip' "$w/app"
+Expand-Archive 'TestResults/09-12c-dry-1/release-binaries/SavegameBunker-v2.0.0-win-x64.zip' "$w/app"
 $three = foreach($g in 'alpha','bravo','charlie'){ [ordered]@{id=$g; displayName=$g.Substring(0,1).ToUpper()+$g.Substring(1); saveDirTemplate="$w/saves/$g"} }
 [ordered]@{backupRoot="$w/backups"; games=@($three)} | ConvertTo-Json -Depth 4 | Set-Content "$w/three.json"
 $old = [ordered]@{id='fixture-game'; displayName='Fixture Game'; saveDirTemplate="$w/saves/fixture-game"}
@@ -168,7 +170,7 @@ date:
 
 ### A7. The screenshot and the README
 
-Look at `docs/screenshot.png` and read `README.md`. The picture shows German month names and decimal commas, and the free-space figure was removed from its status bar by hand.
+Look at `docs/screenshot.png` (light) and `docs/screenshot-dark.png` (dark) and read `README.md`, which shows the light one. Both come from one start of the app with the same invented games. Both show German month names and decimal commas, and the free-space figure was removed from the status bar of both.
 
 result: pending
 observed:
@@ -176,7 +178,7 @@ date:
 
 ### A8. One page of each guide
 
-Open `<test folder>/phase9/app/help/en/index.html` and `help/de/index.html`, read one how-to page of each and switch the language once on the page.
+Open `<test folder>/phase9/app/help/en/index.html` and `help/de/index.html`. On each start page switch the theme once between light and dark with the theme button at the top: the picture follows. The button also has a "system" step, so the first press may change nothing; press again. Then read one how-to page of each and switch the language once.
 
 result: pending
 observed:
@@ -190,11 +192,11 @@ The recommendation comes first in each.
 
 **Recommendation: option C**, and keep `origin/dev/refactoring` (B2). It comes closest to one commit per phase without any conflict, and the released tree is identical to the tested one.
 
-A single commit is excluded (your rule). Your preference is one commit per phase. In option C phases 4 and 5, and phases 2 and 6, cannot be separated, because their work overlaps in time. Figures: from `main` (`efa08d1`) to the upgrade commit there are 959 commits and no merge commit; the planning commits that close this phase come on top.
+A single commit is excluded (your rule). Your preference is one commit per phase. In option C phases 4 and 5, and phases 2 and 6, cannot be separated, because their work overlaps in time. Figures: from `main` (`efa08d1`) to the upgrade commit there are 967 commits and no merge commit; the planning commits that close this phase come on top.
 
 | Option | Commits on `main` | What is lost | Risk | How the final tree is proven identical |
 |---|---|---|---|---|
-| Option A: fast-forward | 959 plus the closing commits | nothing; your preference is not met | none, nothing is rewritten | `main` is the same commit as the branch tip |
+| Option A: fast-forward | 967 plus the closing commits | nothing; your preference is not met | none, nothing is rewritten | `main` is the same commit as the branch tip |
 | Option B: merge commit (`--no-ff`) | the same plus 1 (`git log --first-parent` shows one) | nothing; your preference is met only in that view | none | the tree of the merge equals the tree of the tip (`git rev-parse <commit>^{tree}`) |
 | Option C: one squashed commit per range, on the boundary trees | 7 plus the closing commit | the single commits and their messages on `main`; hashes cited in `.planning/` resolve only while the branch is kept | low: `git commit-tree` takes existing trees, so there is no conflict and no new tree | each commit has the tree of its boundary, the last one the tree of the tip |
 | Option D: regroup by phase scope | 9 plus the closing commit | as C, and 39 commits without a phase scope are assigned by hand | high: reordering interleaved commits gives conflicts, and the trees in between are new and untested | only the final tree can be compared with the tip |
@@ -209,7 +211,7 @@ The ranges of option C, recomputed for the present tip. Each boundary commit was
 | 4. Phases 4 and 5 | `0a0a986` | 224 | yes, 0 warnings, 0 errors |
 | 5. Phase 7 (and 1 commit of phase 4) | `8573473` | 136 | yes, 0 warnings, 0 errors |
 | 6. Phase 8 and 7 late commits of phase 7 | `dc50f77` | 191 | yes, 0 warnings, 0 errors |
-| 7. Phase 9 | the tip (code of `b6e3e2b`) | 67 plus the closing commits | yes, CI green at `b6e3e2b` |
+| 7. Phase 9 | the tip | 75 plus the closing commits | yes, CI green at `b5abc31` |
 
 answer: pending
 observed:
@@ -324,7 +326,7 @@ date:
 - The steps of the guide were checked against `SPEC.md` and the view code, not followed one by one in the app.
 - The release jobs that publish, attest and deploy the pages never ran in their new form; they run only for a tag.
 - Save folders with online-only OneDrive files were never tried with a real client (D-03).
-- The first start of the packed exe, which unpacks itself, took 1287 ms to a usable window with three games; the second start took 882 ms. The target of 1 second was measured with a build that was not packed into one file.
+- The first start of the packed exe, which unpacks itself, took 1287 ms and 1380 ms to a usable window with three games in two runs; the second start took 882 ms and 986 ms. The target of 1 second was measured with a build that was not packed into one file.
 - Comments in `scripts/check-test-skips.ps1` still speak of version 1.
 
 answer: pending

@@ -50,7 +50,7 @@ coverage:
     requirement: "REL-02"
     verification:
       - kind: other
-        ref: "release.yml runs 19 and 20 (workflow_dispatch), SHA-256 of SavegameBunker.exe compared"
+        ref: "release.yml runs 23 and 24 for b5abc31 (workflow_dispatch), SHA-256 of SavegameBunker.exe compared"
         status: pass
     human_judgment: false
   - id: D3
@@ -112,7 +112,7 @@ Skip gate 3430 results, 3394 passed, 36 skipped, 0 failed, V2 progress 356 of 35
 
 - `release.yml` runs 19 and 20 for `b6e3e2b`: exe SHA-256 `d9fc83defc29486b86e2b538ffa44f7070cf739365b81b34206f7933321318bd` in both (zips equal too).
 - The 1.0.2 zip matched its published checksum. Its only entry that the new zip lacks is `games.json`.
-- Local copy of the dry-run zip for the owner: `TestResults/09-12-dry-1/SavegameBunker-v2.0.0-win-x64.zip` (not tracked).
+- The zip of these runs is superseded. The one for the owner is named under "Repeat on b5abc31".
 
 ## Real app, as seen
 
@@ -169,3 +169,18 @@ The owner's part of `09-UAT.md`.
 The last eight commits were rewritten on 2026-12-29 to take a line out of three commit messages; every tree stayed
 the same. This file names the new hashes. CI run 184, `wiki-lint` run 157 and the dry runs 19 and 20 are listed on
 GitHub under the old hash of `b6e3e2b`, `fcc599a`, and the exe of those dry runs carries the old hash.
+
+## Repeat on b5abc31
+
+The download changed after the first run: the start page of both guides shows a light or a dark screenshot. Task 2 was done again on `b5abc31`.
+
+- **CI:** `test` run 187 and `wiki-lint` run 160 green.
+- **Suites:** not run again by this plan. Nothing under `src/`, `build/` or `tests/` differs from `b6e3e2b`; the orchestrator reports all six suites green on the tree of `bae8cb8` (Acceptance 423/6, App 1424/8, Core 1547/22 passed/skipped, wiki lint 0/0).
+- **Dry runs:** 23 and 24, exe SHA-256 `031b786b7763ae580feba07b8c7516b9bf2223687c669006470cd18d93dd5f2e` in both, zips equal. Both hold both pictures for `en` and `de`.
+- **Owner's zip:** `TestResults/09-12c-dry-1/release-binaries/SavegameBunker-v2.0.0-win-x64.zip` (not tracked).
+- **Upgrade over 1.0.2:** `games.json` unchanged; the same list, backup, plain v1 restore, D-04 question (one render, 1000 x 500, dark), restore over the leftover folder, About, theme and second start, with the same results. No `owner-aside` before or after, the data folder the same. First start 1380 ms, second 986 ms.
+- **Guides:** checked in a headless browser with its own profile, not in the owner's browser. The picture follows the reader's theme and the theme button.
+- **Verify:** Task 2 (with the `09-12c-*` folders and lists, the two sitemap names excluded as before) and Task 3 passed.
+- **Not repeated:** the clone cross-check, the other restore-question renders, and the run of the owner's A2, A3 and A6 steps. Part A's script was run again with the new zip.
+
+Runs 21 and 22 were dry runs for `234d238`, a commit that was rewritten afterwards. They do not count and published nothing. This plan's script had dispatched run 22 before it was stopped. Their downloads (`TestResults/09-12b-dry-1`) are unused.
