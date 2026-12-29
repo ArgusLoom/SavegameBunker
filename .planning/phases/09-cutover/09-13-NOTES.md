@@ -122,3 +122,5 @@ gate exit 0. App suite in the main tree: 270 and 1159 passed, 8 skipped.
 - Second review and second audit (requested by the owner): no open blocker after `56e47d0`. Their two reports stay local and uncommitted until 2.0.0 is released.
 - Left for later: hashes for the packages that build the guide, and the order "release before attestation".
 - For the owner: whether 1.0.2 gets a security note when 2.0.0 is out, and the first name in older commits of this branch. The seven packages for `main` must not carry that name: the boundary trees need the two neutral lines of `ac771e3`.
+- Owner's answers (2026-12-29, German): "ja, vornamen ersetzen und kurzen hinweis zu 1.0.2 machen". The seven packages carry the neutral name. A short security note for 1.0.2 is drafted locally and is published only together with 2.0.0.
+- Trial of the seven packages in a throwaway clone: each builds with 0 warnings and 0 errors, none holds `.planning/`, and the last one differs from the tip only by the ignore line. The real candidate is built after the owner's part A.
