@@ -89,7 +89,7 @@ public sealed class ArchiveStore
     /// change or the repeated hour of daylight saving time (the stamp is wrong) and after a sync client, an unpacked copy or
     /// a new PC reset the file times (the file time is wrong). Only for the archives whose two orders disagree, the name's stamp
     /// decides when it lies more than a day from the file time, and otherwise the manifest's <c>createdUtc</c>, or the file
-    /// time where there is no readable manifest (BHV-BACKUP-334). An archive dated more than a day after the
+    /// time where there is no readable manifest or its list does not fit the archive (BHV-BACKUP-334, 364). An archive dated more than a day after the
     /// clock was made while the clock was wrong and comes last (BHV-BACKUP-356). Within one write time the time
     /// shown (the name's stamp, otherwise the local write time) decides, then two parsed names order by
     /// <see cref="ArchiveNameComparer"/> (sequence as a number) and the rest by path, descending without
