@@ -95,10 +95,11 @@ accepted commit: 56e47d06b9149ce667352a042f7b0711411d032b
 
 The owner walked A1 to A8 on 2026-12-29 on the exe of this commit and answered each with ok, A4 with one remark for a later version. The README picture changed afterwards on the owner's wish; the README is not part of the download.
 
-source commit: eca17d68c9a6810141ec56b8c992ae4e7e75a626
-candidate commit: a73e7431e939caad758fc7a21814464f2cae385c
+source commit: 7b2204cb1f33585ecb35bb72eedecad64c58882b
+candidate commit: e22de2e818a052419cd903a29daf69d85eb4a9ca
+earlier candidate, replaced: a73e7431e939caad758fc7a21814464f2cae385c (source eca17d68c9a6810141ec56b8c992ae4e7e75a626)
 earlier candidate, replaced: a927d68347f1b4f82ffcb0ca891c3006944baff0 (source e131b2c0d430c6d06702b2961d69ca14971102f3)
-tree: 86621c2929d3251ac85c10fca5b0f6b0ca60f991
+tree: f327457b7533a99524787c990ef11fdad3fb28ef
 
 The candidate is the local branch `cutover/main-candidate`, not pushed. Its tree is that of the source commit without `.planning/` and with three more lines in `.gitignore`, as decided in B1; so the two tree hashes differ by exactly that. The dry run of the source commit (`release.yml` run 52508706655) is green; its zip differs from the accepted one in the exe only, which carries the commit hash.
 
@@ -118,10 +119,22 @@ Three more commits followed: the copyright without a year and 2027 in the licens
 main pushed: a73e7431e939caad758fc7a21814464f2cae385c, 2026-12-29
 Its tree is that of the source commit without `.planning/` and with the three lines in `.gitignore`. The seven earlier commits stay as they are, because the ruleset forbids a rewrite.
 Runs on `main`: `wiki-lint` 52529449780, `test` 52529449778 and the release dry run 52529451205 green. The first attempt of `test` was cancelled by the shared concurrency group of the dry run and was run again.
-tested main commit: a73e7431e939caad758fc7a21814464f2cae385c
-tested exe: bf67bffbca5ec904f963846ce58742104bcc6df6eb98fb2c05a3fe5310bbd748
+First tested commit of this push, replaced below: a73e7431e939caad758fc7a21814464f2cae385c
+Its exe, replaced below: bf67bffbca5ec904f963846ce58742104bcc6df6eb98fb2c05a3fe5310bbd748
 Built with .NET SDK 10.0.405 on runner image ubuntu24 20261129.29.1; zip SHA-256 `d87741199421fd77761463665b7d13b8cb0f6bf5a9e0a2e9044958b61fd31a05`.
 Upgrade over 1.0.2 repeated with this exe: games list unchanged, one backup, a plain version 1 restore, the restore with the odd list of files, About "Version 2.0 · Built 1 Jan. 2027 · © ArgusLoom", second start, no error in the log; the owner's data folder is the same afterwards.
+
+### Third push to main
+
+One more commit followed: README and the 2.0.0 notes, rewritten for players. The owner read both and answered (German, 2026-12-29): "ja, passt so, push nach main". An ordinary push, no force.
+
+main pushed: e22de2e818a052419cd903a29daf69d85eb4a9ca, 2026-12-29
+Its tree is that of the source commit without `.planning/` and with the three lines in `.gitignore`.
+Runs on `main`: `wiki-lint` 52542785393, `test` 52542785337 and the release dry run 52544127850 green. The notes of the dry run are the changelog section.
+tested main commit: e22de2e818a052419cd903a29daf69d85eb4a9ca
+tested exe: 30e6b04256b0068f878af4a7ca39c7ff184e2ea7acb76ece7dfd28546f78d0be
+Built with .NET SDK 10.0.405 on runner image ubuntu24 20261129.29.1; zip SHA-256 `dab4956b608a65392a41ce498e5a48913bbb356e0638556add1ef024cbc70a82`.
+Upgrade over 1.0.2 repeated with this exe, with the same results as in the second push; the owner's data folder is the same afterwards.
 The owner confirmed the last seven draft texts on 2026-12-29.
 
 ## Part A: a short re-run on the packed exe (about fifteen minutes)
