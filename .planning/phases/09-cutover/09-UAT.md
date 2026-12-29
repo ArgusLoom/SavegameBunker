@@ -121,56 +121,57 @@ The item numbers are those of `docs/wiki/behaviors/ui-acceptance-script.md`, whe
 
 This item was recorded `fail` in Phase 8 and its gap (G-08-3) was fixed without a new walk. Walk all five steps. Above all: with a folder typed with forward slashes in "Save folder", "Browse…" opens the picker and no error appears.
 
-result: pending
-observed:
-date:
+result: pass
+observed: owner's words (German): "A1 ok", twice; walked with a German step list given in the chat. After the first answer the games list held no new game, so the last step (press "Add game") was asked for again; then the agent saw "Delta test" in `three.json` and one write in the log. Whether the button was pressed the first time was not said; the log shows no write before.
+date: 2026-12-29
 
 ### A2. UIA-061: Reopen last games list
 
 Close the app, start it once with `old.json`, and choose "Reopen last games list" in the Settings menu. It offers `three.json` and loads it.
 
-result: pending
-observed:
-date:
+result: pass
+observed: owner's words (German): "A2 ok"; the app's log shows the start with `old.json`, the reopen of `three.json` with 4 games, and a reopen of `old.json` after it.
+date: 2026-12-29
 
 ### A3. UIA-034, last case: a restore that fails
 
 Hold one of Alpha's files open in a second `pwsh`: `$h=[IO.File]::Open('<test folder>/phase9/saves/alpha/slot1.sav','Open','Read','Read')`. Press "Restore…" on Alpha's older backup and confirm. A dialog says Alpha couldn't be restored and why, and nothing in the save folder changed. Then run `$h.Dispose()`.
 
-result: pending
-observed:
-date:
+result: pass
+observed: owner's words (German): "A3 ok"; the agent checked afterwards: the log names `SaveFolderInUse`, Alpha's three files are as before the restore, the safety copy equals them, and no journal or staging folder is left.
+date: 2026-12-29
 
 ### A4. The buttons of the detail pane
 
 With Alpha selected, use each once: "Back up", the "…" menu, "Open" beside the save folder, "Restore…" and the trash button of a backup (answer Cancel both times). Each does what its tooltip or label says (UIA-050 lists the tooltips). "Open" must show the save folder in Explorer; this call changed after the last download, so please look at it.
 
-result: pending
-observed:
-date:
+result: pass, with one remark
+observed: owner's words (German): "2. "..." schließen mit esc klappt nicht, aber egal oder. rest passt". The step list in the chat asked for Esc on the "…" menu, which this item does not ask for; it did not close the menu. "Open" with Explorer was asked about by name and is covered by "rest passt". The log shows the declined restore, and all three backups are still there.
+follow-up: Esc on the "…" menu, for a later version (`WISHLIST.md`); the cause is not known yet
+date: 2026-12-29
 
 ### A5. UIA-062, steps 1 and 2: the place of the window
 
 Move and resize the window, close it, start it again: it comes back where it was. Repeat maximized. If you have a second screen, close the app on it, disconnect the screen and start again: the window opens on the main screen. Without a second screen, answer for the first part and say so.
 
-result: pending
-observed:
-date:
+result: pass
+observed: owner's words (German): "A5 ok, mit zweitem Bildschirm getestet"
+date: 2026-12-29
 
 ### A6. The restore question of a backup made after going back to 1.0.2 (D-04)
 
 Start with `old.json`. Press "Restore…" on the backup of Fixture Game. The question ends with the sentence that the list of files does not match and is ignored; Cancel is the default. Read it in the smallest window, in the light and in the dark theme. Then confirm. Expected: the game is restored, and the old save folder stays beside it (it holds `.savegamebunker`), with a notice that names it and says it may hold saves that are in no backup.
 
-result: pending
-observed:
-date:
+result: pass
+observed: owner's words (German): "A6 ok"; the agent checked afterwards: two declined questions and one restore in the log, all four restored files equal the backup, and the old save folder stays beside it with its `.savegamebunker` folder.
+date: 2026-12-29
 
 ### A7. The screenshot and the README
 
 Look at `docs/screenshot.png` (light) and `docs/screenshot-dark.png` (dark) and read `README.md`, which shows the light one. Both come from one start of the app with the same invented games. Both show German month names and decimal commas, and the free-space figure was removed from the status bar of both.
 
 result: pending
-observed:
+observed: owner's words (German): "bild in readme MUSS dark theme haben, ändern"; changed on 2026-12-29, the README now shows `docs/screenshot-dark.png`. The rest of this item is still open.
 date:
 
 ### A8. One page of each guide

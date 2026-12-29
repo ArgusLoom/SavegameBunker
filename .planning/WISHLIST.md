@@ -136,3 +136,4 @@ Phase 9's `deferred-items.md`.
   `alternate.html` replaces the first such segment of the path. Seen by reading the script, not tried.
 - **Comments in `scripts/check-test-skips.ps1`** still speak of version 1 (`-MinV1Results`, `DecisionSkipReason`).
   Its behaviour is unaffected.
+- **Esc does not close the "…" menu of the detail pane** (owner, 2026-12-29, part A of Phase 9; "aber egal oder"). A click beside the menu is the way out. Not reproduced or explained yet. One thing to check first: the window takes the first Esc for the message at the bottom while that is visible (`MainWindow.xaml.cs`, `PreviewKeyDown`). The Settings menu opens the same way and may behave the same.
