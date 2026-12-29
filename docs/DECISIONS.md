@@ -126,6 +126,57 @@ behaviour; this page is the short version for anyone wondering "why doesn't it j
 | v2.0 (owner, 2026-12-28; D-06): the download carries `THIRD-PARTY-NOTICES.txt` with the unchanged license and notice files of every package inside the exe and the notices of `dotnet/wpf`, under a head that links the .NET Library License and the Windows SDK license; the exe stays self-contained | The components travel inside the exe, so their notices travel with it; the Microsoft licenses are linked rather than copied, and whether a link is legally enough was not settled. Rejected: a framework-dependent download, which would ask every player to install .NET first. |
 | v2.0 (D-07): the reproducibility claim covers the exe only, rebuilt from its tag on the same CI image with the same SDK version; the release notes record the SDK version and the image instead of pinning them | Builds on two different systems gave different files, and the image alone does not fix the SDK. Rejected: an exact SDK pin, and a claim of equal bytes on any machine. |
 | v2.0: source files are checked out with LF everywhere, the solution file excepted | The compiler takes the line endings of a multi-line literal from the checkout, so a CRLF checkout built a different exe from the same commit. Rejected: leaving the line endings to each system's Git setting. |
+| v2.0 (ARCH-03, ARCH-04): every v2 project builds with `AnalysisLevel` `10.0-all` (OD21) and warnings as errors, with a curated suppression list per project | `latest-all` with warnings as errors lets every new SDK feature band add rules and break a build nobody touched; a fixed level moves only when a person edits it. |
+| v2.0: the test projects use `xunit.v3.mtp-off`, not the default `xunit.v3` package | The default package runs on Microsoft.Testing.Platform, which on the .NET 10 SDK refuses the classic `dotnet test <solution>` form until `global.json` switches the runner, and then the command shapes change. The `mtp-off` package keeps the commands of CI and of the guides. v3 was chosen for its built-in runtime skip. |
+
+## Owner decisions (OD numbers)
+
+Code, tests and the wiki cite the owner decisions of v2.0 by number. OD1 to OD17 were decided on 2026-12-07,
+OD18 to OD25 on 2026-12-08 after the research for the milestone. The rows above give the longer reasoning.
+
+| Id | Decision | Why |
+|----|----------|-----|
+| OD1 | The backup folder, an archive folder and a save folder may not overlap | Refusing the layout removes a class of defects that excluding by location could not; the rule that the same volume is fine stays |
+| OD2 | A `settings.json` holds machine-level preferences and never chooses which catalog loads | Window state, the last catalog and the log level belong to the machine |
+| OD3 | Build-only analyzer packages (`PrivateAssets="all"`) are allowed; the rule reads "exactly two shipped packages" | A ban list is enforced at compile time and ships nothing |
+| OD4 | v2 is a new design with preserved knowledge and reused leaves, not a restructuring of v1 | v1's shape would have constrained the new design; a rewrite from prose alone cannot fail a build, so v1's engine behaviour was first made executable as the acceptance suite |
+| OD5 | No code signing | The SmartScreen explanation in the README and the user guide stays |
+| OD6 | A German UI is only made possible, not delivered | All texts come from `.resx` |
+| OD7 | An online known-games source (the Ludusavi manifest) is deferred | Not part of v2.0 |
+| OD8 | An unchanged game is always skipped; "Back up anyway" in the row menu overrides | A second copy is made only when the player asks for it |
+| OD9 | The wiki follows the schema in [`docs/wiki/about.md`](wiki/about.md) | One shape for the knowledge that a rebuild has to keep |
+| OD10 | v2.0 ends with a lean cutover; mutation testing, an SBOM and a winget manifest are left for v2.1 | Keeps the milestone at the product |
+| OD11 | The plan was trimmed against overengineering: only engine tests ported, two projects, no event reducer, a journal for restore only, two value types | Ceremony costs more than it saves at this size. v1 stayed in the tree as the oracle until it had nothing left to prove |
+| OD12 | The list of files sits at the reserved path `.savegamebunker/`, the game's files at the archive root | A payload folder would make every restore by hand one level deeper for a collision no game is known to cause |
+| OD13 | Restore asks first, then takes the safety copy, then swaps | A declined restore writes nothing, so restore never deletes an archive |
+| OD14 | One running instance | Removes the need for a lock on the catalog and for ownership of a restore across processes; two games lists in two windows at once are given up |
+| OD15 | No archive kind (`-pre-restore`) for new archives | A safety copy is an ordinary backup; the restore result names it |
+| OD16 | Layout and presentation may change in v2.0; every function and shortcut stays, in one main window with the games at its centre. The status word is "Backed up" | The v1 look was not a goal of its own. A dashboard that hides the games behind a click does not qualify |
+| OD17 | Two suspected v1 defects (an unreadable subfolder read as empty; a save folder that is a link) were not investigated or fixed in v1 | v2 closes both by design and proves it with its own tests |
+| OD18 | An online-only OneDrive file is downloaded and hashed; equal metadata never counts as equal content | A placeholder's length proves nothing about content |
+| OD19 | A leftover old folder is cleaned without asking only when the safety archive is verified and holds it | No silent step may delete the last copy of saves |
+| OD20 | Restore stops before any write when a save file cannot be read, and writes no `-partial` archive first | The player learns which file blocks while nothing has changed |
+| OD21 | `AnalysisLevel` `10.0-all`, not `latest-all` | A new SDK feature band cannot break an untouched build |
+| OD22 | A message before any window exists goes through one exempt file that calls `MessageBoxW` | No window exists yet for the WPF message box; the ban exemption is named in an allowlist test |
+| OD23 | No comments in `settings.json` | The file is round-tripped through a JSON object that cannot keep them |
+| OD24 | A proof that content is equal is remembered across launches (changed on 2026-12-24 from "for the session") | Row, summary and reminder agree, and a synced folder does not read "Changed" at every start |
+| OD25 | The single-instance mutex is `Global\SavegameBunker.<user SID>`, and access denied counts as running | A second session of the same user is refused too |
+
+## Considered and rejected for v2.0
+
+| Not done | Why |
+|----------|-----|
+| A DI container, MediatR or CQRS layers | Ceremony at this size with one maintainer; one explicit composition root reads better |
+| Four or five projects, or a separate Windows platform project | There is one real boundary, Windows and WPF against the domain, and two projects express it |
+| An event and reducer model, or a state machine beside the queue | One window with one queue whose current item is the state is enough |
+| One generic step executor, or one "copy files" engine, for backup and restore | They share one question, "is there a readable archive that fully holds these saves?" (`EnsureBackup`); publishing a ZIP and replacing the player's data stay apart on purpose |
+| A journal for backup | Staging, verification and a rename without overwrite already leave no partial archive |
+| A lock on the catalog across processes, and a journal updated at every step | One instance (OD14) and reading progress from the disk make both unnecessary |
+| A value type for every kind of path | Only `GameId` and `ArchiveName` carry a safety rule |
+| A content-addressed store that deduplicates | It breaks "open the backup in Explorer", the most important property of a backup tool for this audience |
+| Another UI framework (WinUI 3, Avalonia, MAUI) | WPF fits |
+| A plugin system for game sources | To be built when a second source exists |
+| Volume shadow copy for locked files | It needs elevation, which conflicts with "runs with no setup" |
 
 ## Open
 

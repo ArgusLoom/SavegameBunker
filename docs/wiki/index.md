@@ -1,7 +1,7 @@
 ---
 type: index
 description: "Map of every wiki page, one line each, grouped by folder; read first on every query"
-last_verified: 2026-12-23
+last_verified: 2026-12-29
 status: stable
 applies_to: both
 ---
@@ -60,12 +60,15 @@ applies_to: both
 
 ## concepts
 
+- [Accepted gaps of 2.0.0](concepts/accepted-gaps.md): gaps left for a later version and security risks accepted in review, beyond the limits SPEC names.
 - [Archive layout](concepts/archive-layout.md): what is inside a backup archive, files at the root with forward-slash names and no directory entries, how it is verified, and the manifest folder of OD12.
 - [Archive manifest](concepts/archive-manifest.md): the v2 manifest at `.savegamebunker/manifest.json`: its JSON members, the fail-closed parsing rules, the 64 MiB cap, deterministic bytes and why it has no archive kind.
 - [Archive naming](concepts/archive-naming.md): how v1 names an archive, the timestamp, the `-pre-restore`, `-partial` and `-N` suffixes, the collision ladder and how a name is read back.
 - [Fixture corpus](concepts/fixture-corpus.md): the static archives and catalogs the acceptance suite reads, what each proves for v2, how v1 wrote them, and why they are regenerated only by a deliberate decision.
 - [Known folders](concepts/known-folders.md): why templates use the `%DOCUMENTS%` and `%SAVEDGAMES%` pseudo-variables, how they are resolved and converted back, and why `%USERPROFILE%` is wrong on a relocated machine.
 - [Layout generators](concepts/layout-generators.md): which filesystem layout each acceptance-suite generator builds, the v1 risk it reproduces, and the layouts that cannot be built (OneDrive placeholder, writer-open).
+- [Recovery state table](concepts/recovery-state-table.md): the specification of restore recovery, with its inputs, rows, step sequences and the one deletion rule.
+- [Requirement ids](concepts/requirement-ids.md): what the v2.0 requirement ids cited in code and wiki stand for.
 - [Reparse points](concepts/reparse-points.md): how junctions, symlinks and OneDrive cloud placeholders differ and how v1 treats each, with the two limits OD17 leaves to v2.
 - [Threading and progress](concepts/threading-and-progress.md): how v1 keeps filesystem work off the UI thread, with Task.Run around synchronous services, progress reporters built on the UI thread and dialogs marshalled by one service.
 - [V1 driver mapping](concepts/v1-driver-mapping.md): history: how V1Driver turned v1's prose failure messages into neutral codes: derivation order, matching rules, and one reviewed row per message-producing line of the v1 services.
@@ -73,6 +76,7 @@ applies_to: both
 
 ## pitfalls
 
+- [Ban lists that ban nothing](pitfalls/banned-api-list-gaps.md): a BannedApiAnalyzers entry can match nothing without any diagnostic, and the guards that cover it (BHV-BUILD-001).
 - [Busy gating](pitfalls/ui-busy-gating.md): why row actions must stay inert during a bulk run, a Refresh or a folder pick, and why one counted gate beats per-command flags (BHV-UI-002, BHV-UI-012).
 - [Dialog thread marshalling](pitfalls/ui-dialog-thread-marshalling.md): services call back from background threads, so one dialog service marshals every call and no view model touches a window (BHV-UI-054, BHV-UI-055).
 - [Files locked during backup](pitfalls/files-locked-during-backup.md): an unreadable file, a vanished file and a failing listing are three outcomes, and a partial archive is never complete (BHV-BACKUP-008, BHV-BACKUP-011).
@@ -87,6 +91,7 @@ applies_to: both
 - [Resource lookups that fail quietly](pitfalls/ui-silent-resource-failures.md): a missing DynamicResource key renders the default, and a lazily loaded resource dictionary is not safe to read from worker threads (BHV-UI-016, BHV-UI-017).
 - [Same-second archive names](pitfalls/same-second-archive-names.md): a wall-clock name is neither unique nor culture-safe, so the final publish never overwrites and one reader parses every suffix (BHV-BACKUP-002, BHV-BACKUP-022).
 - [Verification must be independent](pitfalls/verification-must-be-independent.md): a check that derives its expectation from the same walk, or compares only names and lengths, cannot fail (BHV-RESTORE-017).
+- [WPF-UI style keys](pitfalls/ui-wpfui-style-keys.md): a style of a `ui:` control must name the `ui:` type, or the window fails when it loads.
 - [ZIP entry names](pitfalls/zip-entry-names.md): the entry name, the relative skip path and the extracted file are three strings that must be compared in one key form (BHV-RESTORE-017).
 
 ## cases

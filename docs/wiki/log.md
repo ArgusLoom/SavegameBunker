@@ -2,6 +2,10 @@
 
 Newest entry first. Format: `## [YYYY-MM-DD] <op> | <subject>`, where `<op>` is `ingest`, `query`, `lint`, `update`, `create`, `merge` or `review`.
 
+## [2026-12-29] create | knowledge of the v2.0 planning files moved into tracked documents
+
+New: `concepts/recovery-state-table.md` (the specification of restore recovery), `concepts/requirement-ids.md`, `concepts/accepted-gaps.md`, `pitfalls/banned-api-list-gaps.md`, `pitfalls/ui-wpfui-style-keys.md`. `sources/dotnet-zip-and-file-apis.md` holds the measured figures. `docs/DECISIONS.md` lists the owner decisions OD1 to OD25 and what was rejected.
+
 ## [2026-12-29] update | a backup too large to be restored says so
 
 Owner decision: the backup is written and kept, and the app says that it cannot restore it. New: BHV-BACKUP-361 and 362 (`behaviors/backup-engine.md`), BHV-UI-331 and 332 (`behaviors/ui-shell.md`).

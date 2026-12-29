@@ -1,11 +1,9 @@
 ---
 type: source
 description: "Microsoft Learn pages on ZIP handling in .NET: the best-practices guidance, the ZipArchive constructor and the entry last-write-time limits"
-last_verified: 2026-12-11
+last_verified: 2026-12-29
 status: stable
 applies_to: both
-sources:
-  - .planning/spikes/03-compression-level/README.md
 ---
 
 # .NET ZIP and file APIs
@@ -48,11 +46,25 @@ throws.
   not depend on the machine's code page ([Backup engine](../behaviors/backup-engine.md), BHV-BACKUP-264 and 273).
 - **Observed in v2 (plan 04-05): Zip64.** `ZipArchive` wrote a Zip64 end-of-central-directory record on its own for a
   tree of 65,536 files, and the archive verified (BHV-BACKUP-277).
-- **Observed in v2 (plan 04-05): compression level.** The measurement is in `.planning/spikes/03-compression-level/README.md`,
-  on three generated sets shaped like saves. `Fastest` packed 1.5x, 2.6x and 2.1x as fast as `Optimal`, with archives 46 %,
-  18 % and 5 % larger. It meets the owner's rule (at least about twice as fast for under about 15 % larger) only on
-  the set that does not compress, so `Optimal` stays. The figures are synthetic; the spike takes real folders on the
-  command line for the owner to repeat.
+- **Observed in v2 (plan 04-05): compression level.** Measured on 2026-12-11 on three generated sets shaped like
+  saves, so these are synthetic figures and no real save folder was measured:
+
+  | Set | `Optimal` | `Fastest` |
+  |-----|-----------|-----------|
+  | 3,000 small text files, 11.1 MB | 2.6 MB in 338 ms | 3.8 MB in 230 ms (1.47x as fast, 45.9 % larger) |
+  | 40 structured binary files, 40 MB | 27.2 MB in 899 ms | 32.1 MB in 344 ms (2.61x, 18.0 % larger) |
+  | 35 files that do not compress, 45 MB | 45.0 MB in 1,146 ms | 47.5 MB in 548 ms (2.09x, 5.4 % larger) |
+
+  The owner's rule was: take `Fastest` if it is at least about twice as fast for under about 15 % larger. Only the
+  set that does not compress meets it, so `Optimal` stays.
+- **Measured (milestone research, 2026-12-07; Windows in Central European time and Linux in UTC).** An entry time is
+  a DOS time and is floored to an even second, and .NET writes no extra field with a finer time. The round trip
+  depends on the machine's zone: the setter keeps the wall-clock digits and the getter attaches the local offset, so
+  a test that asserts an entry time behaves differently on the two runners. The setter throws for a time before 1980
+  or after 2107. `ZipArchive.CreateEntry` reads the wall clock for the default time, so a writer sets
+  `LastWriteTime` itself. A name with characters beyond ASCII sets the UTF-8 flag by itself. `ZipArchive` accepts
+  `Save.dat` beside `save.dat`, two entries with one name, and both the composed and the decomposed spelling of a
+  name, so the unique-destination check is the reader's own.
 - **For the rebuild, not yet on another page.** The extraction name rewriting and the best-effort containment are
   reasons a v2 membership check against the manifest must compare the names as they land on disk and not only as they
   are written in the archive. That is an open point in the research, not settled behaviour; the explicit UTF-8 encoding

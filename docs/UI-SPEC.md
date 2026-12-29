@@ -397,7 +397,7 @@ or Space activates) with a bold name and a one-line description:
 
 Neither card is the default and neither is pre-focused: the player has to choose, and Enter alone does
 nothing destructive. Only the choices that are safe for the state found on disk are drawn, as the
-[recovery state table](wiki/behaviors/restore-recovery-table.md) decides. The footer holds **Open folder**,
+[recovery state table](wiki/concepts/recovery-state-table.md) decides. The footer holds **Open folder**,
 which opens the game's save folder (its parent when it does not exist, the journals folder when the journal
 names no game folder, D-07), changes nothing and leaves the dialog open; and **Not now** (accent, default),
 which closes without touching anything, so the dialog asks again at the next start. **Keep the folders and
