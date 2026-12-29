@@ -30,13 +30,14 @@ public sealed class BusyThreadPoolTests
         ThreadPool.GetMinThreads(out int minWorkers, out int minPorts);
         ThreadPool.GetMaxThreads(out int maxWorkers, out int maxPorts);
         int workers = Environment.ProcessorCount;
+        var holders = new Task[workers * 4];
         Task<(string? Path, bool TimedOut)> asked;
         try
         {
             Assert.True(ThreadPool.SetMinThreads(workers, minPorts) && ThreadPool.SetMaxThreads(workers, maxPorts));
-            for (int i = 0; i < workers * 4; i++)
+            for (int i = 0; i < holders.Length; i++)
             {
-                ThreadPool.QueueUserWorkItem(_ => release.Wait(TimeSpan.FromSeconds(30)));
+                holders[i] = Task.Run(() => release.Wait(TimeSpan.FromSeconds(30)), CancellationToken.None);
             }
 
             asked = bounded.ResolveAsync(folder, TestContext.Current.CancellationToken);
@@ -52,6 +53,8 @@ public sealed class BusyThreadPoolTests
             ThreadPool.SetMinThreads(minWorkers, minPorts);
         }
 
+        // Those that waited for a thread start only now; they need the event until they are done.
+        await Task.WhenAll(holders);
         var (resolved, timedOut) = await asked;
         Assert.False(timedOut);
         Assert.Equal(folder, resolved);
