@@ -589,7 +589,7 @@ The owner replaced the known-games table with a larger import and decided the ta
 
 ## [2026-12-09] review | AppData outside the profile
 
-`behaviors/path-resolution.md` (BHV-PATHS-017) now says the longest-root test skips with `platform: known-folder` on a machine that redirects AppData out of the user profile, as BHV-PATHS-025 already does for Documents. The test previously asserted the redirect away with a bare prefix check, which also accepted a sibling profile such as `Juri2` next to `Juri`; the shared guard now compares by relative path. Pages touched: `behaviors/path-resolution.md`, `log.md`.
+`behaviors/path-resolution.md` (BHV-PATHS-017) now says the longest-root test skips with `platform: known-folder` on a machine that redirects AppData out of the user profile, as BHV-PATHS-025 already does for Documents. The test previously asserted the redirect away with a bare prefix check, which also accepted a sibling profile such as `Player2` next to `Player`; the shared guard now compares by relative path. Pages touched: `behaviors/path-resolution.md`, `log.md`.
 
 ## [2026-12-09] review | temp root sweep wiring
 

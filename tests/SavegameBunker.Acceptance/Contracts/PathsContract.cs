@@ -588,7 +588,7 @@ public abstract class PathsContract : AcceptanceContract
     // The ToTemplate precedence tests need the folder to lie inside the profile, or there is nothing to win over.
     private static void RequireInsideProfile(IEngineDriver driver, string folder, string name)
     {
-        // Compared by relative path, not by string prefix: "C:\Users\Juri2" is not inside "C:\Users\Juri".
+        // Compared by relative path, not by string prefix: "C:\Users\Player2" is not inside "C:\Users\Player".
         var relative = Path.GetRelativePath(driver.Folders.UserProfile, folder);
         if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
             Assert.Skip($"platform: known-folder {name} is outside the user profile on this machine");

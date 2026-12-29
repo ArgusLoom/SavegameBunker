@@ -26,6 +26,8 @@ nav = [
 
 [project.theme]
 language = "de"
+# No web fonts: the guide also ships offline, and a reader should not contact a font server.
+font = false
 # Shared with the en config; overrides partials/alternate.html so the language
 # switcher navigates via JavaScript instead of rendering a path href.
 # The help pack ships on file://, where a root-absolute alternate link like

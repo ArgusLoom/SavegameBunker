@@ -47,7 +47,7 @@ findings:
   info: 3
   total: 7
   necessity: 0
-status: issues_found
+status: fixed
 ---
 
 # Phase 9: Code Review Report
@@ -222,3 +222,18 @@ before the tag), or push during a dry run.
 
 _Reviewed: 2026-12-29_
 _Depth: standard_
+
+## State of the findings (2026-12-29)
+
+| Finding | State |
+|---|---|
+| CR-01, WR-03 | fixed in `38b4080` |
+| WR-01 | fixed in `bca64a3` |
+| WR-02 | fixed in `94714dc`, comment in `7fd4c98` |
+| IN-01, IN-02 | fixed in `8188d1b` |
+| IN-03 | no code change; the push CI ends before a dry run is dispatched |
+
+Two tests failed in the gate of `a370e57` while a second test run loaded the PC. `Restores_in_separate_engines_running_side_by_side_all_succeed`
+showed a product defect: the 3 s limit of a path resolve counted the wait for a pool thread, so a healthy folder could count as
+unknown and a backup or restore was refused (fixed in `a67c8e1`). The other one was a test that waited while another window could take
+the focus (`647ddc3`).
