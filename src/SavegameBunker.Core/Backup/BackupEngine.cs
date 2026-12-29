@@ -10,7 +10,7 @@ namespace SavegameBunker.Core.Backup;
 
 /// <summary>
 /// <see cref="IBackupEngine"/>: makes sure a game's save folder is on the backup volume by writing a new,
-/// verified archive (BAK-03, BAK-05, BAK-08). The one function behind the Backup button and, in Phase 5, the
+/// verified archive (BAK-03, BAK-05, BAK-08). The one function behind the Backup button and the
 /// restore safety copy (C4, OD13).
 /// </summary>
 /// <remarks>

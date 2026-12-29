@@ -9,7 +9,7 @@ applies_to: both
 # About this wiki
 
 The wiki is a project knowledge base in `docs/wiki/`, written by the LLM and reviewed like code. It
-serves two readers: AI sessions doing the v2 rebuild, and human contributors asking "why does it do
+serves two readers: AI sessions working on the code, and human contributors asking "why does it do
 that" or "what went wrong here before". This page is the full rule set. [CLAUDE.md](../../CLAUDE.md)
 carries the short version for every session.
 
@@ -142,7 +142,7 @@ Given/When/Then. One page per feature area. Two kinds of entry:
 
 - IDs are stable and never reused: `BHV-<AREA>-<NNN>`.
 - An entry with a **Test** line is an index entry: the title plus links, nothing restated. When a decision
-  changes the behaviour, the test asserts the v2 expectation, carries `[Trait("Decision", "OD1")]` and is
+  changes the behaviour, the test asserts the v2 expectation, carries `[Trait("Decision", "OD1")]` and
   was skipped on the v1 driver; the entry gains a **Replaced v1 behaviour** line saying what v1 did. A note
   such as "skipped on v1 with `decision:OD1`" on an entry records what happened until the cutover.
 - An entry with Given, When, Then, Evidence and v2 coverage is a **prose block**, only for behaviour no
@@ -254,7 +254,7 @@ Always an error (exit 1):
 - a v1 test that is neither named in a **Ported from** line nor listed in `unmapped-v1-tests.md`. The list
   of v1 tests is the set of `[Fact]` and `[Theory]` methods in `tests/` at tag `v1.0.2`, read with `git`.
 
-Deferred rules are warnings until phase 1 passes its exit gate and errors afterwards: a **Test** line that
+Deferred rules were warnings until the wiki passed its exit gate and are errors since: a **Test** line that
 names a missing test or a test with another trait, a `Behavior` trait naming an ID the wiki does not
 define, an `@v1.0.2` citation whose file does not exist at the tag, a class section still `Status:
 pending` and an active feature-inventory entry that no UI acceptance item covers. The switch is

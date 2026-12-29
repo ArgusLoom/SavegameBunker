@@ -14,7 +14,7 @@ public enum SaveFolderState
 }
 
 /// <summary>
-/// What one metadata-only walk of a game's save folder saw, the first half of a game row (Phase 7 input).
+/// What one metadata-only walk of a game's save folder saw, the first half of a game row.
 /// </summary>
 /// <param name="State">Whether saves were found.</param>
 /// <param name="FileCount">How many readable files the walk counted.</param>
@@ -38,7 +38,7 @@ public sealed record SaveSummary(
 /// <summary>
 /// One game's status: the save summary and the single verdict that the row, the bulk "back up all changed"
 /// button and the startup reminder all read, so they cannot disagree (BAK-09, BAK-10, BAK-14). This is the
-/// input to Phase 7's row model; no text lives here.
+/// input to the App's row model; no text lives here.
 /// </summary>
 /// <param name="Save">What the walk saw.</param>
 /// <param name="Verdict">The verdict; <see cref="BackupNeed.Of"/> turns it into "needs a backup".</param>

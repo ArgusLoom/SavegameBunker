@@ -7,7 +7,7 @@ namespace SavegameBunker.Core.Backup;
 /// <param name="IsSelected">True when the user ticked the row.</param>
 public sealed record BulkCandidate(string Name, StatusVerdictKind Verdict, bool IsBusy, bool IsSelected);
 
-/// <summary>The shape of the sentence that closes a bulk run; Phase 7 turns it into text.</summary>
+/// <summary>The shape of the sentence that closes a bulk run; the App turns it into text.</summary>
 public enum BulkRunOutcomeKind
 {
     /// <summary>One game was handled and it worked.</summary>
@@ -35,7 +35,7 @@ public sealed record BulkRunOutcome(BulkRunOutcomeKind Kind, int Succeeded, int 
 
 /// <summary>
 /// The pure rules every bulk path shares (BAK-14): which rows a bulk run covers and how it closes. They
-/// return kinds, counts and names, never sentences; the text belongs to the App's resources in Phase 7.
+/// return kinds, counts and names, never sentences; the text belongs to the App's resources.
 /// </summary>
 public static class BulkRunRules
 {

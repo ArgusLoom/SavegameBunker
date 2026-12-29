@@ -12,7 +12,7 @@ namespace SavegameBunker.Core.Restore;
 public sealed record RecoveryScan(bool Readable, IReadOnlyList<JournalEntry> Entries);
 
 /// <summary>
-/// One journal as recovery saw it: the table's inputs, the decision, and the display values Phase 7 shows without
+/// One journal as recovery saw it: the table's inputs, the decision, and the display values the App shows without
 /// opening the catalog (RST-07, D-07).
 /// </summary>
 /// <param name="Entry">The journal file.</param>

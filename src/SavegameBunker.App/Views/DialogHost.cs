@@ -17,7 +17,7 @@ namespace SavegameBunker.App.Views;
 /// of the <see cref="CommandGate"/> is set on the UI thread before the dialog shows and cleared in every case before the call that
 /// showed it completes, so a flow that starts a backup right after <see cref="ShowAsync"/> returned gets it started. Between two
 /// queued dialogs the flag is clear for a moment; that is accepted, because the next dialog opens in the same turn of the UI thread.
-/// A window that is itself modal (a child window) would not be covered by this flag; no flow of this plan opens one.
+/// A window that is itself modal (a child window) would not be covered by this flag; no flow opens one.
 /// </remarks>
 internal sealed class DialogHost : IShellDialogs
 {

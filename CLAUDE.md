@@ -146,7 +146,7 @@ implementations of small Core interfaces (`WindowsPathCanonicalizer`, `KnownFold
   The swap runs at the resolved target of a linked save folder. A write-once journal is flushed
   after `EnsureBackup` and before the first restore mutation. The order stays load-bearing.
 
-App architecture (Phase 7, PA-25):
+App architecture (PA-25):
 
 - **App layers:** Views hold XAML and view-only code-behind; ViewModels name no WPF type (`ViewModelBoundaryTests`, BHV-UI-101); `Infrastructure` is the one folder that may name the dispatcher and other Windows types.
 - **Commands:** `CommandGate` is the only command factory; a command that starts work asks `Gate.CanStart`, and every command raises its state again on each change of the queue. The queue stays single-slot and its current item is the UI state.
@@ -156,8 +156,7 @@ App architecture (Phase 7, PA-25):
 - **Settings and log:** `settings.json` (`windowState`, `lastCatalog`, `logLevel`) never chooses which catalog loads and is never written when it does not parse; the log (`logs/savegamebunker.log`, 1 MB, 5 files) holds ids, paths, counts and codes, never file contents.
 - **App tests:** wait for a state, never for a time; a view test asserts what the window shows; never assert a shown size above 1000 x 500; format expected dates and numbers with the app's own formatter (CI runs in en-US).
 
-The engine slices were built in phases 3–5 and have all landed (2026-12-16): `V2Driver` reports no
-slice "not implemented" any more, and `scripts/skip-allowance.json` allows no `pending:` skip.
+`V2Driver` covers every slice of the engine, and `scripts/skip-allowance.json` allows no `pending:` skip.
 
 ## Conventions that differ from defaults
 
@@ -169,9 +168,9 @@ slice "not implemented" any more, and `scripts/skip-allowance.json` allows no `p
 
 ## Planning workflow
 
-Planning is driven by GSD in a `.planning/` directory. From after v2.0.0 on it is local only and
-git-ignored (owner decision 2026-12-29); up to that release it is still tracked. No tracked file may
-depend on it: code, tests, shipped docs and the wiki must make sense without it. It holds:
+Planning is driven by GSD in a `.planning/` directory. It is local only and never
+part of `main` (owner decision 2026-12-29). No tracked file may depend on it: code, tests, shipped
+docs and the wiki must make sense without it. It holds:
 
 - `.planning/ROADMAP.md` — milestone history and the active milestone, if any
 - `.planning/STATE.md` — current position, carried-in concerns and triaged defects (Blockers)

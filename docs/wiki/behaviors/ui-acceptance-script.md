@@ -28,7 +28,7 @@ pages the inventory links.
   be run alone.
 - Describe every step by what it does ("start a backup of Alpha"), never by where a control sits. A step names a
   control by its label only to say which function to use.
-- The expected texts are the texts of `Strings.resx` as built. A text that no decision worded is a draft in section 16 of
+- The expected texts are the texts of `Strings.resx` as built. A text that no decision worded is listed in section 16 of
   the UI-SPEC and the owner confirms or rewords it at acceptance; a reworded string is a reviewed change to this
   page, not a failure of the item. `{0}` marks a value the tester reads off the screen. A date or number is never
   compared with a literal: read it off the screen in the form the window uses for the machine's culture.

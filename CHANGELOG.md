@@ -26,6 +26,9 @@ that touches your saves. Your games list and your backups carry over.
   the next start says so and offers only the steps that are safe in that state.
 - **Moving the backup folder** offers to copy your backups to the new place. The old ones are never
   deleted.
+- **A warning for very large backups.** The app does not restore a backup with more than 100,000 files,
+  100,000 empty folders or 32 GiB. It still makes and checks such a backup, and says that you have to
+  unzip it by hand.
 - **A settings file and a log.** The window opens where you closed it, **Reopen last games list**
   brings back the games list you used last, and **Open log folder** shows the log.
 - **One copy at a time.** A second start says that SavegameBunker is already running.

@@ -92,7 +92,7 @@ public sealed class EngineServices
     /// <summary>The known-games scan: which entries of the bundled table have saves on this machine (BAK-13).</summary>
     public KnownGamesScanner Scanner { get; }
 
-    /// <summary>Copies a backup folder's archives to a new one, verifying each copy and never overwriting; Phase 7's "change backup folder" calls it (BAK-15).</summary>
+    /// <summary>Copies a backup folder's archives to a new one, verifying each copy and never overwriting; the App's "change backup folder" calls it (BAK-15).</summary>
     public ArchiveRelocator Relocator { get; }
 
     /// <summary>

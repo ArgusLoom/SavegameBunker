@@ -21,7 +21,7 @@ namespace SavegameBunker.Core.IO;
 ///
 /// v1's <c>HasAnyFile</c> is not copied. It counted a subfolder that threw while being listed as
 /// holding no files, so an access-denied save folder could read as empty, which BAK-08 forbids.
-/// Phase 4's Snapshot replaces it with <c>Snapshot.IsProvablyEmpty</c>, which answers "not provably
+/// The snapshot replaces it with <c>Snapshot.IsProvablyEmpty</c>, which answers "not provably
 /// empty" for anything it could not read.
 /// </remarks>
 public static class ReparseRules

@@ -154,7 +154,7 @@ internal sealed record GameState
 
     /// <summary>
     /// The sort rank inside "Needs you", lowest first: attention, can't check, incomplete, changed together with not fully
-    /// checked, never (UI-SPEC section 3 and the Phase 7 draft of section 16). Every other state sorts A to Z, so it takes
+    /// checked, never (UI-SPEC section 3). Every other state sorts A to Z, so it takes
     /// the rank after these.
     /// </summary>
     internal int Urgency => Kind switch

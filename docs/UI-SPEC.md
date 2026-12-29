@@ -549,7 +549,7 @@ scrolling stay available while something runs.
   "‹n› months ago"; after that "over a year ago". Singular forms where n is 1. A time ahead of the clock is
   shown as a date.
 - **Absolute date** appears only next to a relative one (backups list, restore question): the month as a short
-  name and the time, in the order of the user's short date ("25 Nov 2026, 21:14").
+  name and the time, in the order of the user's short date ("25 Nov 2027, 21:14").
 - Relative times refresh once a minute while the window is open.
 - **Sizes:** KB, MB, GB, TB (steps of 1024) with one decimal below 10 ("4.7 MB"), none above ("640 MB"); a
   folder that is not empty shows at least "0.1 KB". **Counts** use the culture's thousands separator.
@@ -669,13 +669,5 @@ Find games reasons have other words or layout than sections 6, 9 and 10.
 
 ## 16. Texts still marked as draft
 
-Every text in the window is the accepted one, except these, which no decision has confirmed. All are in
-`Strings.resx`. Its comments still say "draft" on many other keys; those were accepted on 2026-12-28.
-
-| Key | Where |
-|-----|-------|
-| `Result_TooLarge`, `Bulk_TooLarge` | The "too large to restore" warning of a backup or a restore, for one game and for several (sections 4 and 9) |
-| `Restore_Result_Incomplete` | Second line of the result after a restore of an incomplete backup (section 9) |
-| `SaveFolder_Shared`, `SaveFolder_DriveRoot` | Two warnings under a save folder (section 9) |
-| `Restore_Prompt_ReplacesLink` | The restore question, when the save folder is a link |
-| `FolderChoice_Body` | "Where should backups go?" |
+None. The owner confirmed the last seven on 2026-12-29. A new text that no decision worded is marked as a draft
+in its comment in `Strings.resx` and listed here until it is confirmed.

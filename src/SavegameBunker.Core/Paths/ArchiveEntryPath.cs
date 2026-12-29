@@ -3,8 +3,8 @@ using SavegameBunker.Core.Outcomes;
 namespace SavegameBunker.Core.Paths;
 
 /// <summary>
-/// A validated archive entry name: the one name rule used by backup (phase 4, entries written) and
-/// restore (phase 5, manifest validation before the swap), CONT-03. An archive is a file anyone
+/// A validated archive entry name: the one name rule used by backup (entries written) and
+/// restore (manifest validation before the swap), CONT-03. An archive is a file anyone
 /// could have crafted or renamed, so a name that could land outside the restore folder, or that
 /// Windows would read as something else, is refused with a typed code (T-02-22).
 /// </summary>

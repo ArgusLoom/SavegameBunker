@@ -39,7 +39,7 @@ public enum ArchiveKind
 /// order numerically (<see cref="ArchiveNameComparer"/>); v1 sorted the path as a string. So
 /// "newest" in a mixed folder can pick a different file than v1 did.
 ///
-/// Phase 4 passes <c>TimeProvider.GetLocalNow()</c> to <see cref="ForBackup"/> and owns the
+/// The backup engine passes <c>TimeProvider.GetLocalNow()</c> to <see cref="ForBackup"/> and owns the
 /// collision limit. The name is a label; for a v2 archive the manifest is the truth.
 /// </remarks>
 public sealed class ArchiveName : IEquatable<ArchiveName>

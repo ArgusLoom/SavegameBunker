@@ -29,7 +29,7 @@ internal enum DetailMode
 }
 
 /// <summary>One backup of the selected game as the pane lists it.</summary>
-/// <param name="Archive">The archive; later plans restore or delete by it.</param>
+/// <param name="Archive">The archive; Restore and delete act on it.</param>
 /// <param name="AgeText">Line 1: the age, relative ("14 days ago").</param>
 /// <param name="DateText">Line 2: the date and time, absolute.</param>
 /// <param name="SizeText">The archive's size.</param>
@@ -130,8 +130,7 @@ internal sealed record MultiEntry(GameId Id, string Name, string Monogram, int H
 /// thread, and a list that arrives after the selection moved on is dropped (T-07-17).
 /// </summary>
 /// <remarks>
-/// The pane has data and no commands of its own yet: Back up comes from the shell's command, and the Restore and delete
-/// buttons get their actions in later plans, so this plan adds no button without a handler.
+/// The commands that start work are not here: Back up, Restore and delete come from the shell.
 /// </remarks>
 internal sealed partial class DetailViewModel : ObservableObject
 {

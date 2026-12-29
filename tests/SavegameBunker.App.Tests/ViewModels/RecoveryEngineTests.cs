@@ -177,7 +177,7 @@ public sealed class RecoveryEngineTests
 
     [Fact]
     [Trait("Behavior", "BHV-UI-192")]
-    public async Task An_unreadable_journal_is_reported_with_the_draft_text_and_left_untouched_and_Open_folder_opens_the_journals_folder()
+    public async Task An_unreadable_journal_is_reported_with_its_text_and_left_untouched_and_Open_folder_opens_the_journals_folder()
     {
         using AppWorld world = AppWorld.Create(("alpha", "Alpha Quest"));
         await world.WriteUnreadableJournalAsync();

@@ -108,7 +108,7 @@ internal sealed record BandButton(BandAction Action, string Text, bool IsPrimary
 /// <remarks>
 /// The two-line limit and the tooltip of a long title are view matters; the view model gives the full text. A progress
 /// report counts only while its operation is the current one, so a late report of an operation that ended changes nothing
-/// (APP-12, T-07-17). The bulk rows of the table come with the bulk run itself.
+/// (APP-12, T-07-17).
 /// </remarks>
 internal sealed partial class VerdictBandViewModel : ObservableObject
 {

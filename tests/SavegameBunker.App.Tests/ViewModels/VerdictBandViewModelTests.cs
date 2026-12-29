@@ -187,7 +187,7 @@ public sealed class VerdictBandViewModelTests(StaHost host)
 
     [Fact]
     [Trait("Behavior", "BHV-UI-137")]
-    public void A_folder_missing_on_a_connected_drive_uses_the_draft_text_with_its_path()
+    public void A_folder_missing_on_a_connected_drive_uses_its_own_text_with_its_path()
     {
         (RowListViewModel rows, VerdictBandViewModel band, _) = Loaded([("a", "Alpha")]);
         Status(rows, "a", StatusVerdictKind.NeverBackedUp);
