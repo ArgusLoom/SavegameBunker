@@ -1,7 +1,7 @@
 ---
 type: behavior
 description: "The overlap rule on resolved paths: a backup root, an archive folder and a save folder may not be equal, inside or containing, under any spelling, with a time limit and an Unknown verdict that fails closed"
-last_verified: 2026-12-10
+last_verified: 2026-12-29
 status: stable
 applies_to: v2
 sources:
@@ -101,3 +101,7 @@ because the acceptance suite does not reference the App project and the portable
 ### BHV-LAYOUT-020 — A verbatim path with a dot segment does not resolve
 - **Test:** `LayoutWindowsFixtureTests.A_verbatim_path_with_a_dot_segment_does_not_resolve` (App tests)
 - **Why it matters:** [Final paths on Windows](../pitfalls/final-paths-on-windows.md): `Path.GetFullPath` leaves a `\\?\` path alone, so a `.` or `..` segment would reach `CreateFileW` literally, the open would fail as "missing" and the walk would judge the lexical path instead of the folder it names. The canonicalizer answers Unknown for it, like any path it cannot resolve. The same path without the dot segment still resolves.
+
+### BHV-LAYOUT-021 — A busy thread pool does not make a folder unknown
+- **Test:** `BusyThreadPoolTests.A_busy_thread_pool_does_not_make_a_folder_unknown` (Core tests)
+- **Why it matters:** CAT-04: the 3 s limit is for a disk or share that does not answer. A resolve that waited in the pool behind other work spent the limit before it had asked anything, so a healthy folder was Unknown, its whole volume was marked slow and a backup or restore was refused. Each resolve runs on a thread of its own.

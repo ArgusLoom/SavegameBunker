@@ -8,7 +8,9 @@ namespace SavegameBunker.Core.Layout;
 /// block one resolve for over 20 s (spike 02) and a load must never freeze startup (CAT-04, T-03-03).
 /// </summary>
 /// <remarks>
-/// A resolve that misses the limit is abandoned, not cancelled: the call keeps running on the pool, and
+/// Each resolve gets a thread of its own, so the limit measures the disk and not the wait for a pool
+/// thread: a busy pool alone made a healthy folder Unknown and its whole volume slow.
+/// A resolve that misses the limit is abandoned, not cancelled: the call keeps running on its thread, and
 /// its volume (the path root, compared ignoring case) is marked slow until that call returns. While the
 /// mark stands, every resolve on that volume answers null at once without calling the canonicalizer, so
 /// a dead share costs at most one time limit per volume per check. Null always means Unknown and fails
@@ -45,7 +47,8 @@ internal sealed class BoundedCanonicalizer
         }
 
         var inner = _inner;
-        var call = Task.Run(() => inner.Canonicalize(path), CancellationToken.None);
+        var call = Task.Factory.StartNew(
+            () => inner.Canonicalize(path), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         try
         {
             return (await call.WaitAsync(_limit, _clock, cancellationToken).ConfigureAwait(false), false);
