@@ -47,6 +47,14 @@ No. You start every backup. If games need one, the app asks once when you open i
 **I have Steam Cloud. Do I need this?**
 Steam Cloud keeps your latest save in sync, even if that save is broken. SavegameBunker keeps the older ones too.
 
+**Does it send anything over the internet?**
+No. The app has no telemetry and no update check. Links, such as the one to PCGamingWiki, open in your browser.
+
+**How do I get updates?**
+Look at the [releases page](https://github.com/ArgusLoom/SavegameBunker/releases) now and then, because the app
+doesn't tell you about new versions. To update, close the app and unzip the new version over the old folder. Your
+games list stays as it is.
+
 **Where should my backups go?**
 Best on a different drive. A folder on the same drive helps against bad patches and accidents, but not if the
 drive fails.
@@ -67,7 +75,10 @@ tie their saves to one account or PC, and the app can't change that.
 - High Contrast, screen readers and Alt access keys are not supported.
 - Treat a games list or backup from someone else like any file from a stranger.
 
-The guide has [the full list](https://argusloom.github.io/SavegameBunker/en/reference/limitations.html).
+If you need automatic backups, registry saves, Linux support or a much larger list of games, take a look at
+[Ludusavi](https://github.com/mtkennerly/ludusavi).
+
+The guide has [the full list of limits](https://argusloom.github.io/SavegameBunker/en/reference/limitations.html).
 
 ## Help and feedback
 
