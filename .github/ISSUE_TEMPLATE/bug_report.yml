@@ -1,0 +1,35 @@
+name: Report a problem
+description: Something in SavegameBunker doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security problem? Please [report it privately](https://github.com/ArgusLoom/SavegameBunker/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Tell us what you did, what you expected and what you got instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: In the app, open **Settings**, then **About SavegameBunker**, and click **Copy version**.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Which game?
+      description: Leave this empty if it isn't about one game.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >-
+        If you can, add the lines from around the time it happened. **Settings**, then **Open log folder** shows
+        the file. It holds no contents of your files, but folder paths in it can contain your Windows user name.
+      render: text
