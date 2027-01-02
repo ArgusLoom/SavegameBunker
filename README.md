@@ -1,6 +1,5 @@
 # SavegameBunker
 
-[![Tests](https://github.com/ArgusLoom/SavegameBunker/actions/workflows/test.yml/badge.svg)](https://github.com/ArgusLoom/SavegameBunker/actions/workflows/test.yml)
 [![Latest release](https://img.shields.io/github/v/release/ArgusLoom/SavegameBunker?label=release&color=4dd300)](https://github.com/ArgusLoom/SavegameBunker/releases/latest)
 ![Windows 11](https://img.shields.io/badge/Windows%2011-64--bit-0078D4?logo=windows11&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -88,6 +87,8 @@ The [releases page](https://github.com/ArgusLoom/SavegameBunker/releases) lists 
 to upgrade from 1.0.x.
 
 ## For developers
+
+[![Tests](https://github.com/ArgusLoom/SavegameBunker/actions/workflows/test.yml/badge.svg)](https://github.com/ArgusLoom/SavegameBunker/actions/workflows/test.yml)
 
 A WPF app on .NET 10. Start with [Building and releasing](docs/BUILDING.md). The
 [specification](SPEC.md) says what the app does, [Design decisions](docs/DECISIONS.md) says why, and the
